@@ -30,9 +30,10 @@ echo "== 出す版: $NAME"
 npm run check
 npm run e2e
 
-# 公開する版だけ、計測をサーバーの受け口（/m）へ送る。開発中やテストのビルドは、どこへも送らない。
-VITE_METRICS_URL=/m npm run build
-if ! grep -q '"/m"' dist/assets/*.js; then
+# 公開する版だけ、計測をサーバーの受け口（/m）へ送る（送り先は .env.deploy）。
+# 開発中やテストのビルドは、どこへも送らない。
+npm run build -- --mode deploy
+if ! grep -q 'sendBeacon' dist/assets/*.js || ! grep -qE '[`"'"'"']/m[`"'"'"']' dist/assets/*.js; then
   echo "ビルドに計測の送り先（/m）が入っていません。" >&2
   exit 1
 fi
