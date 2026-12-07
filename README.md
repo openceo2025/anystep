@@ -4,7 +4,9 @@
 どの手でも、その場で「なぜそうしていいの？」を開けます。問題はレベル別にランダムに出るほか、自分で入力もできます。
 「〇〇STEP」シリーズの1つ目で、サーバーなしの静的サイトとして動きます（Vite + TypeScript、実行時に読みこむ外部ライブラリなし）。
 
-計画・いまの状態・次にやることは [docs/PLAN.md](docs/PLAN.md)、Phase 1 の設計は [docs/PHASE1.md](docs/PHASE1.md)、作業のきまりは [CLAUDE.md](CLAUDE.md) にあります。
+計画・いまの状態・次にやることは [docs/PLAN.md](docs/PLAN.md)、Phase 1 の設計は [docs/PHASE1.md](docs/PHASE1.md)、作業のきまりは [CLAUDE.md](CLAUDE.md)、公開のしかたは [docs/DEPLOY.md](docs/DEPLOY.md) にあります。
+
+限定公開（検索に出さない）の場所は `https://step.mind-atlas.org/equation/` です。2026-12-08 にサーバーに置きました。DNS のレコードと https がそろうと開けます。
 
 ## 動かし方
 
@@ -19,6 +21,7 @@ Node 24 以上が要ります（`.ts` をそのまま実行するため）。
 | `npm run e2e` | ビルドして、ブラウザでテスト（約1.5分）。はじめての PC では先に `npx playwright install chromium` |
 | `npm run build` | 本番用のファイルを `dist/` に作る |
 | `npm run preview` | `dist/` を見る（http://localhost:8124/equation/） |
+| `bash deploy/deploy.sh` | VPS（step.mind-atlas.org）に出す。Git Bash から。くわしくは [docs/DEPLOY.md](docs/DEPLOY.md) |
 
 このPCではポート 5173 が使えないので、開発は 8123、preview は 8124、e2e は 8125 を使います。
 
@@ -48,7 +51,9 @@ src/steps/equation/         方程式STEP
 src/styles/                 見た目（app.css）と文字（fonts.ts）
 tests/                      Node のテスト（node --test）
 e2e/                        ブラウザのテスト（Playwright）
-docs/                       計画と設計
+deploy/                     VPS に出すしくみ（deploy.sh と、サーバーに置く設定の元）
+.env.deploy                 公開する版だけの設定（計測の送り先）
+docs/                       計画と設計、公開のしかた、子どもテストのやり方
 ```
 
 くわしい地図は [docs/PLAN.md の 5.](docs/PLAN.md) にあります。
@@ -92,10 +97,11 @@ URL が正です。画面は URL から作るので、再読みこみしても�
 
 利用者はほぼ全員が子どもなので、だれが使ったかは知らなくてよい、という考えで作っています（約束はコードの [src/core/metrics.ts](src/core/metrics.ts) の先頭にも書いてあります）。
 
-- 送り先（`VITE_METRICS_URL`）が決まっていなければ、何も送りません（いまは決まっていません）。ブラウザで「追跡しないでください」（DNT / GPC）が有効なときも送りません。
+- 送り先（`VITE_METRICS_URL`）が無いビルドは、何も送りません（`npm run dev`・`preview`・`e2e` はこれ）。公開している版（`deploy.sh` が `.env.deploy` を使ってビルドする）だけが、同じサーバーの受け口 `/m` に送ります。ブラウザで「追跡しないでください」（DNT / GPC）が有効なときも送りません。
 - **送るもの**：サービス名、ステップ名、出来事の名前と中身、「はじめて使った週の月曜日」、「使った日数の区分」（1 / 2 / 3-6 / 7-13 / 14+）。
   - 出来事：`visit`（ページを開いた）、`day`（その日の最初の1回）、`start`（問題を開いた）、`done`（最後まで進んだ）、`why`（「なぜ？」を開いた）、`mode`（ふつう／こまかく）、`share`（共有した）、`input_error`（入力のエラー。決まった文言だけ）、`bad_link`（開けないリンク）。
-- **送らないもの**：名前・メール・端末を見分ける番号、Cookie、入力した式。受け口（P0-8 で作る）でも IP アドレスなどは残しません。
+- **送らないもの**：名前・メール・端末を見分ける番号、Cookie、入力した式。
+- **受け口で残すもの**：受けとった中身と、受けとった時刻だけ。IP アドレスや端末の種類は残しません（nginx の設定は `deploy/nginx/`、記録の見かたは [docs/DEPLOY.md](docs/DEPLOY.md)）。
 - **端末に保存するもの**（localStorage）：`as-first` `as-days` `as-last` `as-week`（計測のための日付と日数）、`hs-draft`（入力中の式の下書き）、`hs-fine`（途中式のくわしさ）。
 
 ## 文字（フォント）

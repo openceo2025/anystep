@@ -34,10 +34,10 @@ Phase 1 の設計は [PHASE1.md](PHASE1.md) に分けてあります。
 | テスト（旧版との一致・途中式の正しさ・共有コードの往復・入力エディタ・URL・文言の棚卸し・固定コード） | 済（19本、約40秒。`npm run test:full` は10万問で約60秒） |
 | ブラウザでのテスト（e2e。全体の流れ・はみ出し・動きの時間） | 済（29本、約1.5分。`npm run e2e`） |
 | 共有URL（式がURLに入る）と履歴（もどる・すすむ） | 済 |
-| 匿名の利用計測 | しくみは済。送り先が未定。再訪率のための追加が P0-2 |
+| 匿名の利用計測 | 済（再訪率のための `day` も P0-2 で済）。公開している版は、同じサーバーの受け口 `/m` へ送る（P0-8） |
 | 出荷条件の自動検査（3つ。漢字はやらないと決めた） | 済。「どの行でも解が変わらない」「10万問で例外ゼロ」（`npm run test:full`）、「はみ出し」（`npm run e2e`）。どれも 2026-12-08 |
 | README | 済（2026-12-08） |
-| 公開 | 置き場所は決まった（いまの VPS、`step.mind-atlas.org`）。P0-8 |
+| 公開 | VPS に置いた（2026-12-08。限定公開で、検索に出さない）。DNS のレコードと https が残り。P0-8、くわしくは [DEPLOY.md](DEPLOY.md) |
 
 2026-12-07 に確かめたこと：
 
@@ -138,6 +138,13 @@ e2e/smoke.spec.ts               ひととおりの流れ（動きを減らす設
 e2e/layout.spec.ts              はみ出し（各レベル2,000問から長い50問 × 幅 320/375/768）
 e2e/motion.spec.ts              動きの時間と目印（アニメーションあり）
 e2e/util.ts                     e2e の共通の道具（最後まで進める、式の欄を測る）
+.env.deploy                     公開する版だけの設定（計測の送り先 /m）
+deploy/deploy.sh                テスト → ビルド → VPS へ送る → 切りかえ → 確かめる（Git Bash から）
+deploy/nginx/                   step.mind-atlas.org の nginx の設定（https あり ／ 証明書の前の http だけ）
+deploy/logrotate-anystep        計測の記録を月ごとにまとめて長く残す
+deploy/letsencrypt-reload-nginx 証明書の更新のあと、nginx に読みなおさせる
+docs/DEPLOY.md                  公開のしかた（サーバーのどこに何があるか、出す・もどす・計測の記録を見る）
+docs/usability-test.md          子どもテストのやり方と観察シート
 ```
 
 **コマンド**
@@ -150,6 +157,7 @@ e2e/util.ts                     e2e の共通の道具（最後まで進める�
 | `npm run build` | 本番ビルド（`dist/`） |
 | `npm run preview` | ビルドしたものを見る（http://localhost:8124/equation/）。Claude のブラウザ枠からは `anystep-preview` |
 | `npm run e2e` | ビルドして、ブラウザ（Playwright の Chromium）でテスト。約1.5分 |
+| `bash deploy/deploy.sh` | VPS に出す（Git Bash から。ユーザーの OK のあと）。約3分。[DEPLOY.md](DEPLOY.md) |
 
 **環境の注意**
 
@@ -173,7 +181,7 @@ e2e/util.ts                     e2e の共通の道具（最後まで進める�
 | P0-5 | フォントを自分のサーバーから配る | 済（2026-12-08） | 不要 |
 | P0-6 | README | 済（2026-12-08） | 不要 |
 | P0-7 | コミット | 済（2026-12-08。このあとは区切りごとに） | 不要 |
-| P0-8 | 限定公開（VPS の `step.mind-atlas.org`） | 残 | DNS のレコードはユーザーが足す |
+| P0-8 | 限定公開（VPS の `step.mind-atlas.org`） | ほぼ済（2026-12-08。VPS に置いた。DNS のレコードと https が残り） | DNS のレコードはユーザーが足す |
 | P0-9 | 子ども5〜10人のテストと直し | 待ち（あとで） | 要る |
 | P0-10 | 公開 | 待ち | 要る |
 
@@ -279,6 +287,24 @@ b. **はみ出し**（スマホ幅で式がはみ出さないか）。ブラウ�
 - 進む条件：子ども5〜10人が、説明なしで最後まで進める。
 - 公開の前に「8. 公開前のチェック」を済ませる。
 
+**P0-8 の結果（2026-12-08）**
+- VPS に置いた。サーバーのどこに何を置いたか、出し方・もどし方・計測の記録の見かたは [DEPLOY.md](DEPLOY.md)。
+- nginx：このサイト用の設定を、別のファイル（`step-anystep`）で足した。ほかのサイトのファイルにはさわっていない。足したあとも、mind-atlas.org が 200 を返し、名前の合わないアクセスがいままでどおり（aurora の設定の 308）であることを確かめた。
+- 検索に出さない：`equation/index.html` の `noindex` と、すべての返事につく `X-Robots-Tag: noindex, nofollow`。
+- 計測の受け口 `/m`：nginx だけで作った。受けとった JSON と時刻だけを記録し、IP アドレスや端末の種類は書かない。記録は月ごとにまとめて10年残す。
+- アクセスの記録にも、IP アドレス・端末の種類・参照元・URL の「?」から後ろ（式が入る）を書かない。
+- 見つけて直したこと：
+  1. 同じ nginx の上の段（`conf.d`）に、mind-atlas の解析用の記録（IP アドレスと端末の種類つき）があり、何もしないと、このサイトのアクセスもそこに書かれる。server ごとに access_log を書いて防いだ（mind-atlas の記録に、このサイトの行が無いことを確かめた）。
+  2. 設定のファイル名が `aurora` より前に並ぶと、名前の合わないアクセスの受け手を横取りする。`step-anystep` にした。
+  3. Git Bash から環境変数で `/m` を渡すと、`M:/` に化けた。`deploy.sh` の確かめで、送る前に止まった。`.env.deploy` に書くようにした。
+  4. 大きすぎる中身を断ったとき、nginx がエラーの記録に IP アドレスを書いた。受け口では、エラーの記録を重いものだけにした（試したときの1行は消した）。
+- 確かめたこと（DNS の前なので、名前を IP に向けて）：
+  - `deploy.sh` をとおして出した（テスト19本・e2e 29本 → ビルド → 送る → 切りかえ → 新しい版か）。古い版を消す部分は、サーバーの上の作りものの版で試した（新しい5つと、いま配っている版が残る。もどしたあとでも消さない）。
+  - curl で：ヘッダー、gzip（CSS 304KB → 98KB）、キャッシュ（assets は1年、HTML は毎回確かめる）、文字のファイルの種類（`font/woff2`）、`/equation` → `/equation/`（? から後ろも残る）、`/m` の 204・405・413、日本語の中身がそのまま記録されること。
+  - 本物のブラウザ（Playwright の Chromium、幅 375px）で：ホーム → 初級を最後まで。コンソールのエラー無し、外への通信無し、文字（Zen Maru Gothic・Noto Serif）が読みこまれた、横スクロール無し、計測4件（day・visit・start・done）が 204 で届き、記録に IP アドレスが無い。試しの計測の記録は消した。
+- 残り：DNS のレコード（ユーザー）→ 証明書 → https の設定に置きかえ → https で確かめる（[DEPLOY.md](DEPLOY.md) の 6.）。
+- 子どもテストのやり方と観察シートは [usability-test.md](usability-test.md) に書いた（P0-9 の準備）。
+
 ## 7. ユーザーにしか決められないこと
 
 **決まったこと**（2026-12-08）
@@ -300,7 +326,7 @@ b. **はみ出し**（スマホ幅で式がはみ出さないか）。ブラウ�
 | 決めること | おすすめ | 進むもの |
 |---|---|---|
 | GitHub などに置くか（非公開） | 置く（バックアップと、あとの自動デプロイのため） | — |
-| DNS に `step.mind-atlas.org` を足す | ユーザーが足す（VPS の IP アドレスへ） | P0-8 |
+| DNS に `step.mind-atlas.org` を足す | ユーザーが、ムームードメインで `mind-atlas.org` に `step` の A レコード（`160.251.141.158`）を足す | P0-8 の https |
 
 Phase 1 で決めることは [PHASE1.md](PHASE1.md) の 8. にある。
 
@@ -311,8 +337,9 @@ Phase 1 で決めることは [PHASE1.md](PHASE1.md) の 8. にある。
 - [ ] フォントの出どころとライセンスの表記。
 - [ ] OGP画像（1200×630）、アプリのアイコン（192 / 512）、`manifest.webmanifest`（ブランド名は「〇〇STEP」）。
 - [ ] `robots.txt`、`sitemap.xml`、404 のページ。
-- [ ] 置き場所でのヘッダー（CSP、`X-Content-Type-Options`、`Referrer-Policy`）。`index.html` の中のスクリプトは外に出す。
-- [ ] `noindex` を外す。
+- [x] 置き場所でのヘッダーのうち、`X-Content-Type-Options` と `Referrer-Policy`（P0-8）。
+- [ ] CSP。先に `index.html` の中のスクリプトを外に出す。
+- [ ] `noindex` を外す（`equation/index.html` の meta と、`deploy/nginx/step-anystep.conf` の `X-Robots-Tag`）。
 - [ ] スマホの実機（iPhone と Android）で、共有メニュー、ホーム画面への追加、文字の大きさを変えたときの見え方。
 
 ## 9. このあとの道すじ
@@ -338,3 +365,5 @@ Phase 1 で決めることは [PHASE1.md](PHASE1.md) の 8. にある。
 - `box-sizing` のリセットは「旧版はこの前提で作られていた」という判断で入れた。旧版が実際に表示されていた環境との見た目の差は、ユーザーの目で1度見てもらう。
 - スマホの共有メニュー（`navigator.share`）。パソコンでのリンクのコピーだけ確かめた。
 - 「なぜ？」シートは、Tab キーでシートの外へフォーカスが出る（旧版と同じ）。Phase 1 のシェルの切り出し（[PHASE1.md](PHASE1.md) の P1-1）で直す。
+- https の設定（`deploy/nginx/step-anystep.conf`）は、まだ一度もサーバーで読みこませていない（証明書をとってから置く）。置いたら、`certbot renew --dry-run` で更新も1度試す。mind-atlas.org が HSTS（`includeSubDomains`）を出しているので、step.mind-atlas.org は https でないと開けないブラウザが多い。
+- 計測の受け口には鍵が無いので、だれでも送れる。再訪率などを数えるしくみは、記録がたまってから作る（形のおかしい行は捨てる）。
