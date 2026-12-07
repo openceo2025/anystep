@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>方程式ステップ</title>
+<meta name="description" content="一次方程式の解き方を、式が1行ずつ動くアニメーションで見て学べます。「なぜそうしていいの？」も、その場でたしかめられます。">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#F2F6FB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1626" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="方程式ステップ">
+<meta property="og:description" content="一次方程式の解き方を、式が1行ずつ動くアニメーションで見て学べます。「なぜそうしていいの？」も、その場でたしかめられます。">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Serif:ital,wght@0,400;0,500;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/src/styles/app.css">
+</head>
+<body>
+<noscript><p class="nojs">このページは JavaScript を使って、式を動かして見せます。ブラウザの設定で JavaScript を有効にしてから、もう一度開いてください。</p></noscript>
+<div class="app">
+
+<section id="home" class="scr">
+  <div class="home-top">
+    <h1>方程式ステップ</h1>
+    <span class="bar"></span>
+  </div>
+  <nav class="menu">
+    <button class="card c1" data-lv="1" id="go-lv1"><span class="ic"><i data-ic="sprout"></i></span><span class="ctx"><span class="t1">初級</span><span class="t2" style="display:block">移項・係数</span></span><i class="chev" data-ic="right"></i></button>
+    <button class="card c2" data-lv="2" id="go-lv2"><span class="ic"><i data-ic="bars"></i></span><span class="ctx"><span class="t1">中級</span><span class="t2" style="display:block">分配法則</span></span><i class="chev" data-ic="right"></i></button>
+    <button class="card c3" data-lv="3" id="go-lv3"><span class="ic"><i data-ic="star"></i></span><span class="ctx"><span class="t1">上級</span><span class="t2" style="display:block">小数・分数</span></span><i class="chev" data-ic="right"></i></button>
+    <button class="card c4" data-lv="4" id="go-lv4"><span class="ic"><i data-ic="flame"></i></span><span class="ctx"><span class="t1">鬼</span><span class="t2" style="display:block">総合</span></span><i class="chev" data-ic="right"></i></button>
+    <button class="card c5" id="go-input"><span class="ic"><i data-ic="pencil"></i></span><span class="ctx"><span class="t1">問題を入力</span></span><i class="chev" data-ic="right"></i></button>
+  </nav>
+  <p class="foot">問題は毎回ランダムに出ます</p>
+</section>
+
+<section id="input" class="scr" hidden>
+  <header class="hdr">
+    <button class="circ" id="in-back" aria-label="もどる"><i data-ic="left"></i></button>
+    <div><div class="ttl">方程式ステップ</div><span class="bar"></span></div>
+    <span></span>
+  </header>
+  <h2 class="h2">問題を入力</h2>
+  <div class="icard">
+    <div class="sidelbl"><span id="lbl-L" class="on">左辺</span><span class="mid"></span><span id="lbl-R">右辺</span></div>
+    <div class="edwrap">
+      <div class="eside on" id="ed-L" role="textbox" aria-label="左辺" tabindex="0"></div>
+      <div class="eeq">=</div>
+      <div class="eside" id="ed-R" role="textbox" aria-label="右辺" tabindex="0"></div>
+    </div>
+    <div class="mv">
+      <button id="mv-left"><i data-ic="left"></i>左に移動</button>
+      <button id="mv-right">右に移動<i data-ic="right"></i></button>
+    </div>
+    <div class="emsg" id="emsg"></div>
+  </div>
+  <div class="kp" id="kp">
+    <div class="fn4">
+      <button class="fk frk" data-k="frac" id="k-frac"><span class="fracg"><span>a</span><i></i><span>b</span></span>分数</button>
+      <button class="fk" data-k="paren" id="k-paren"><span class="g">( )</span>かっこ</button>
+      <button class="fk" data-k="x" id="k-x"><span class="g" style="font-style:italic">x</span>文字 x</button>
+      <button class="fk" data-k="del" id="k-del"><i data-ic="backspace"></i>削除</button>
+    </div>
+    <button class="digit" data-k="7">7</button><button class="digit" data-k="8">8</button><button class="digit" data-k="9">9</button>
+    <button class="opk" data-k="+" aria-label="たす">+</button><button class="opk" data-k="-" aria-label="ひく">−</button>
+    <button class="digit" data-k="4">4</button><button class="digit" data-k="5">5</button><button class="digit" data-k="6">6</button>
+    <button class="opk" data-k="*" aria-label="かける">×</button><button class="opk" data-k="/" aria-label="わる">÷</button>
+    <button class="digit" data-k="1">1</button><button class="digit" data-k="2">2</button><button class="digit" data-k="3">3</button>
+    <button class="go" id="k-go"><span>この問題を<wbr>解く</span><i data-ic="right"></i></button>
+    <button class="digit zero" data-k="0">0</button><button class="digit" data-k=".">.</button>
+  </div>
+</section>
+
+<section id="solve" class="scr" hidden>
+  <header class="hdr">
+    <button class="circ" id="sv-back" aria-label="もどる"><i data-ic="left"></i></button>
+    <div><div class="ttl">方程式ステップ</div><span class="bar"></span></div>
+    <button class="circ" id="sv-new" aria-label="別の問題"><i data-ic="shuffle"></i></button>
+  </header>
+  <div style="text-align:center"><span class="lvtag" id="sv-lv"></span></div>
+  <div class="pcard">
+    <div><span class="chip">問題</span></div>
+    <div class="eqbox" id="sv-prob"></div>
+    <div class="goal" id="sv-goal"><i data-ic="bulb"></i><div><div class="gl">いまの目的</div><div class="gt" id="sv-goal-t"></div></div></div>
+  </div>
+  <div class="lhead">
+    <span class="lt">途中式</span>
+    <div class="seg" role="group" aria-label="途中式のくわしさ">
+      <button id="md-n" aria-pressed="false">ふつう</button><button id="md-f" aria-pressed="true">こまかく</button>
+    </div>
+  </div>
+  <ol class="steps" id="steps"></ol>
+  <div id="done"></div>
+  <div class="spacer"></div>
+  <div class="ctrl">
+    <button id="c-first"><i data-ic="first"></i>最初へ</button>
+    <button id="c-prev"><i data-ic="prev"></i>1つもどる</button>
+    <button id="c-play" aria-label="いまの手順のアニメーションをもう一度再生"><i data-ic="play"></i><span>再生</span></button>
+    <button id="c-next" class="pri"><span class="tip">ここをおしてスタート</span><i data-ic="next"></i>1つすすむ</button>
+  </div>
+</section>
+
+</div>
+<div id="sheet" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/src/steps/equation/main.ts"></script>
+</body>
+</html>
