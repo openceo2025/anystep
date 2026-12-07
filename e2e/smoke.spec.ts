@@ -6,11 +6,19 @@ import { advanceToEnd, watchErrors } from './util.ts';
 test.use({ contextOptions: { reducedMotion: 'reduce' }, viewport: { width: 375, height: 740 } });
 
 let errs: string[] = [];
-test.beforeEach(({ page }) => {
+/** このサイトの外への通信（文字を Google から読む、など）。子どもの端末の情報を外へ出さないため、1つも無いことを確かめる。 */
+let outside: string[] = [];
+test.beforeEach(({ page, baseURL }) => {
   errs = watchErrors(page);
+  outside = [];
+  page.on('request', (r) => {
+    const u = r.url();
+    if (!u.startsWith(baseURL!) && !u.startsWith('data:') && u !== 'about:blank') outside.push(u);
+  });
 });
 test.afterEach(() => {
   expect(errs, 'コンソールのエラーや、ページの中の例外').toEqual([]);
+  expect(outside, 'このサイトの外への通信').toEqual([]);
 });
 
 /** シートを開くと履歴が1件ふえ、とじるともどる。もどり終わるのを待つ（続けて開くときに、前のもどりとまざらないように）。 */

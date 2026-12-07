@@ -1,4 +1,5 @@
 /* 方程式STEP：起動と、画面どうしのつなぎ */
+import '../../styles/fonts.ts';
 import { $, showScreen, toast } from '../../core/dom.ts';
 import { paintIcons } from '../../core/icons.ts';
 import { initMetrics, track } from '../../core/metrics.ts';
@@ -132,7 +133,12 @@ function boot(): void {
     clearTimeout(rt);
     rt = window.setTimeout(refitAll, 150);
   });
-  if (document.fonts && document.fonts.ready) void document.fonts.ready.then(refitAll);
+  if (document.fonts && document.fonts.ready) {
+    void document.fonts.ready.then(refitAll);
+    /* 文字は、使うときにはじめて読みこまれる（式の文字は、はじめて式を出したとき）。
+     * そのたびに合わせ直さないと、代わりの文字で測った大きさのままになり、はみ出すことがある。 */
+    document.fonts.addEventListener('loadingdone', () => refitAll());
+  }
 
   track('visit', { from: nav.current().name });
   nav.start();
