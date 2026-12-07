@@ -280,6 +280,18 @@ svg{display:block}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0}
 
+/* 「動きを減らす」設定のとき（上の旧版の指定を、ここで上書きする）。
+ * 旧版は、すべての要素の transition の時間を 0.01ms にしていた。transition を書いていない要素は、
+ * どの性質も transition の対象（初期値が all）なので、文字の大きさを変えるだけで一瞬の transition が始まる。
+ * すると、式の幅を合わせる処理（fitBox）が、変える前の大きさのまま測ってしまい、式がはみ出したり、
+ * 11px まで縮みすぎたりした（e2e の layout で見つけた）。時間を 0 にして、すぐに変わるようにする。 */
+@media (prefers-reduced-motion:reduce){*{transition-duration:0s!important}}
+
+/* 11px まで縮めても式が入らないとき（fitBox が .uneven をつける）：
+ * 辺の幅を、中身より細くしない。長い辺が広がり、そのぶんだけ＝が中央からずれる。
+ * 両辺が半分の幅に入るときは、ふだんと同じく＝が中央に来る。 */
+.eqbox.uneven .eq{grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr)}
+
 /* 短いお知らせ（リンクをコピーしました など） */
 .toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));z-index:60;transform:translate(-50%,10px);max-width:min(420px,calc(100% - 32px));width:max-content;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700;line-height:1.5;text-align:center;padding:10px 16px;border-radius:14px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
 .toast.on{opacity:1;transform:translate(-50%,0)}
