@@ -31,10 +31,10 @@ Phase 1 の設計は [PHASE1.md](PHASE1.md) に分けてあります。
 | git化と土台（Vite 8 + TypeScript 7、実行時の依存ゼロ） | 済。ただし**コミットはまだ1つも無い** |
 | 文字コード・viewport などの修正（旧版は doctype が無く文字化けした） | 済 |
 | エンジンと画面の分離（エンジンは画面なしで動く） | 済 |
-| テスト（旧版との一致・途中式の正しさ・共有コードの往復） | 済（10本、約22秒）。足すぶんは P0-1 |
+| テスト（旧版との一致・途中式の正しさ・共有コードの往復・入力エディタ・URL・文言の棚卸し・固定コード） | 済（17本、約40秒。`npm run test:full` は10万問で約60秒） |
 | 共有URL（式がURLに入る）と履歴（もどる・すすむ） | 済 |
 | 匿名の利用計測 | しくみは済。送り先が未定。再訪率のための追加が P0-2 |
-| 出荷条件の自動検査（3つ。漢字はやらないと決めた） | 「どの行でも解が変わらない」は済。「10万問で例外ゼロ」は今は4万問（P0-1 f で10万問に）。「はみ出し」は P0-4 b |
+| 出荷条件の自動検査（3つ。漢字はやらないと決めた） | 「どの行でも解が変わらない」「10万問で例外ゼロ」（2026-12-08、`npm run test:full`）は済。「はみ出し」は P0-4 b |
 | README | 残（P0-6） |
 | 公開 | 置き場所は決まった（いまの VPS、`step.mind-atlas.org`）。P0-8 |
 
@@ -124,6 +124,10 @@ tests/helpers.ts                種つき乱数、旧版の読みこみ（loadLe
 tests/equation.legacy.test.ts   旧版と同じ結果になるか
 tests/equation.property.test.ts 途中式の正しさ（violations）
 tests/equation.codec.test.ts    共有コードの往復
+tests/equation.frozen.test.ts   前に配ったコードが、いまも同じ式に開くか（表は tests/data/frozen-codes.ts）
+tests/equation.editor.test.ts   入力エディタが旧版と同じか、下書きの確かめ
+tests/equation.route.test.ts    URL と、計測の日付の計算
+tests/strings.test.ts           文言の棚卸し（旧版の文言が新しいソースに残っているか）
 ```
 
 **コマンド**
@@ -132,6 +136,7 @@ tests/equation.codec.test.ts    共有コードの往復
 |---|---|
 | `npm run dev` | 開発サーバー（http://localhost:8123/equation/）。Claude のブラウザ枠からは `.claude/launch.json` の `anystep-dev` |
 | `npm run check` | 型チェック＋テスト |
+| `npm run test:full` | テストを、出荷条件の回数（ランダム10万問など）で回す |
 | `npm run build` | 本番ビルド（`dist/`） |
 | `npm run preview` | ビルドしたものを見る（http://localhost:8124/equation/） |
 
@@ -148,13 +153,13 @@ tests/equation.codec.test.ts    共有コードの往復
 
 | 番号 | 作業 | 状態 | ユーザーの返事 |
 |---|---|---|---|
-| P0-1 | テストを足す（製品コードは変えない） | 残 | 不要 |
+| P0-1 | テストを足す（製品コードは変えない） | 済 | 不要 |
 | P0-2 | 計測に「その日の最初の1回」を足す | 残 | 不要 |
 | P0-3 | 小さな直しと、目で見る確認 | 残 | a だけ一言伝える |
 | P0-4 | 出荷条件の残り（はみ出し）。漢字はやらない | 残 | 不要（Playwright は許可済み） |
 | P0-5 | フォントを自分のサーバーから配る | 残 | 不要 |
 | P0-6 | README | 残 | 不要 |
-| P0-7 | コミット | 残 | 不要（許可済み） |
+| P0-7 | コミット | 済（2026-12-08。このあとは区切りごとに） | 不要 |
 | P0-8 | 限定公開（VPS の `step.mind-atlas.org`） | 残 | DNS のレコードはユーザーが足す |
 | P0-9 | 子ども5〜10人のテストと直し | 待ち（あとで） | 要る |
 | P0-10 | 公開 | 待ち | 要る |

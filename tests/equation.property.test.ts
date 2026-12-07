@@ -8,7 +8,11 @@ import { evalSum, solveLin, type Equation } from '../src/steps/equation/model.ts
 import { parseEquation, UserError } from '../src/steps/equation/parse.ts';
 import { eqText } from '../src/steps/equation/render.ts';
 import { solveSteps, type Solution } from '../src/steps/equation/steps.ts';
-import { J, chars, frac, makeInputFuzzer, makeRng } from './helpers.ts';
+import { FULL, J, chars, frac, makeInputFuzzer, makeRng } from './helpers.ts';
+
+/* ふだんは速く（各レベル1万問）、`npm run test:full` では出荷条件の10万問（各レベル2.5万問）を回す */
+const PER_LEVEL = FULL ? 25000 : 10000;
+const INPUTS = FULL ? 100000 : 30000;
 
 /** 途中式が満たすべき性質。破っていたら理由の一覧を返す。 */
 export function violations(eq0: Equation, sol: Solution): string[] {
@@ -42,7 +46,7 @@ export function violations(eq0: Equation, sol: Solution): string[] {
   return errs;
 }
 
-test('ランダム出題：各レベル1万問、すべての行で等式が保たれ、正しい答えで終わる', () => {
+test(`ランダム出題：各レベル${PER_LEVEL}問、すべての行で等式が保たれ、正しい答えで終わる`, () => {
   const rng = makeRng(1);
   const gen = makeGenerator(rng);
   for (const lv of [1, 2, 3, 4] as Level[]) {
@@ -50,7 +54,7 @@ test('ランダム出題：各レベル1万問、すべての行で等式が保�
     const seen = new Set<string>();
     let fallback = 0,
       maxLines = 0;
-    for (let i = 0; i < 10000; i++) {
+    for (let i = 0; i < PER_LEVEL; i++) {
       const { eq, sol } = gen.generate(lv);
       const key = eqText(eq);
       seen.add(key);
@@ -59,16 +63,16 @@ test('ランダム出題：各レベル1万問、すべての行で等式が保�
       assert.deepEqual(errs, [], `Lv${lv} ${key}`);
       maxLines = Math.max(maxLines, sol.S.filter((s) => !s.mid).length);
     }
-    assert.ok(fallback <= 5, `Lv${lv}: 予備の問題に落ちすぎ (${fallback})`);
+    assert.ok(fallback <= Math.ceil((5 * PER_LEVEL) / 10000), `Lv${lv}: 予備の問題に落ちすぎ (${fallback})`);
     assert.ok(seen.size > 3000, `Lv${lv}: 問題の種類が少ない (${seen.size})`);
     assert.ok(maxLines <= 14, `Lv${lv}: 途中式が長すぎる (${maxLines}行)`);
   }
 });
 
-test('問題を入力：ランダムな式3万本、読めた式はすべて正しく解ける', () => {
+test(`問題を入力：ランダムな式${INPUTS}本、読めた式はすべて正しく解ける`, () => {
   const fz = makeInputFuzzer(makeRng(7));
   let solved = 0;
-  for (let i = 0; i < 30000; i++) {
+  for (let i = 0; i < INPUTS; i++) {
     const L = fz.side(),
       R = fz.side();
     let eq: Equation;
@@ -81,7 +85,7 @@ test('問題を入力：ランダムな式3万本、読めた式はすべて正�
     assert.deepEqual(violations(eq, solveSteps(eq)), [], eqText(eq));
     solved++;
   }
-  assert.ok(solved > 25000, `解けた式が少ない: ${solved}`);
+  assert.ok(solved > INPUTS * 0.83, `解けた式が少ない: ${solved}`);
 });
 
 test('問題を入力：代表的な式と、ていねいなエラー文言', () => {

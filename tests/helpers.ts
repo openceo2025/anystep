@@ -26,6 +26,11 @@ export function makeRng(seed: number = 1): SeededRng {
 /** JSON を通して比べる（キーの順番や -0 のちがいを無視する） */
 export const J = <T>(o: T): T => JSON.parse(JSON.stringify(o)) as T;
 
+/** `npm run test:full` のときだけ、回数をふやす。
+ * npm は、実行中のスクリプトの名前を環境変数 npm_lifecycle_event に入れる（Windows でも同じ）。
+ * 「FULL=1 node …」の書き方は Windows の npm では動かないので、こちらで見分ける。 */
+export const FULL = process.env.npm_lifecycle_event === 'test:full';
+
 export const legacySource = (): string => readFileSync(new URL('../legacy/equation-step.html', import.meta.url), 'utf8');
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -40,6 +45,15 @@ export interface Legacy {
   solveLin(eq: any): any;
   edFill(L: any, R: any): void;
   edParse(): any;
+  /* 入力エディタ（画面にさわる edRender・edTap は呼ばない） */
+  ED: { L: any[]; R: any[]; cur: { arr: any[]; pos: number }; lists: any[][] };
+  edInsert(k: string): void;
+  edBack(): void;
+  edMove(dir: number): void;
+  edPositions(): { arr: any[]; pos: number }[];
+  edIndex(ps: { arr: any[]; pos: number }[]): number;
+  edRenderList(arr: any[]): string;
+  edSideOf(arr: any[]): 'L' | 'R';
 }
 
 /** 旧版の <script> をそのまま動かして、中の関数を取り出す。Math.random だけ種つき乱数に差しかえる。 */
@@ -52,7 +66,9 @@ export function loadLegacy(rng: () => number): Legacy {
     'localStorage',
     'document',
     'Math',
-    src + '\nreturn {generate,solveSteps,buildWhy,renderEq,renderExpr,psum,numlineSVG,solveLin,edFill,edParse};',
+    src +
+      '\nreturn {generate,solveSteps,buildWhy,renderEq,renderExpr,psum,numlineSVG,solveLin,edFill,edParse,' +
+      'ED,edInsert,edBack,edMove,edPositions,edIndex,edRenderList,edSideOf};',
   );
   return fn(() => ({ matches: false }), { getItem: () => null, setItem() {} }, {}, math) as Legacy;
 }
