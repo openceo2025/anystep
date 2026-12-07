@@ -16,8 +16,10 @@ import { Q1, qdecPlaces, qeq, qint, type Rat } from '../../core/rational.ts';
 import type { Equation, Fmt, Term } from './model.ts';
 import type { EdNode } from './parse.ts';
 
-const MAX_LEN = 240;
-const MAX_DEPTH = 3;
+/** コードの長さの上限（URL が長くなりすぎないように） */
+export const MAX_LEN = 240;
+/** 分数の中に分数を入れられる段の数 */
+export const MAX_DEPTH = 3;
 
 const TO_CODE: Record<string, string> = { '+': 'P', '-': '-', '*': 'T', '/': 'D', '(': 'O', ')': 'C', '.': '.', x: 'x' };
 const FROM_CODE: Record<string, string> = Object.fromEntries(Object.entries(TO_CODE).map(([k, v]) => [v, k]));

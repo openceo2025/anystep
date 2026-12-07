@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "〇〇ステップ: 手順のある学びを、1手ずつ動きで見せる教材シリーズ",
+  "description": "〇〇STEP: 手順のある学びを、1手ずつ動きで見せる教材シリーズ",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

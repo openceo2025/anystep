@@ -1,7 +1,7 @@
 /* 「問題を入力」の画面 */
 import { $, showScreen, store } from '../../../core/dom.ts';
 import { track } from '../../../core/metrics.ts';
-import { decodeNodes, encodeNodes } from '../codec.ts';
+import { MAX_DEPTH, MAX_LEN, decodeNodes, encodeNodes } from '../codec.ts';
 import { createEditor, edBack, edChars, edFill, edInsert, edMove, edRenderSides, sanitizeNodes, type Side } from '../editor.ts';
 import { parseEquation, UserError } from '../parse.ts';
 import { solveSteps } from '../steps.ts';
@@ -71,7 +71,8 @@ function goSolve(): void {
     solveSteps(parseEquation(ED.L, ED.R));
     const code = encodeNodes(ED.L, ED.R);
     if (!decodeNodes(code)) {
-      setMsg('式が長すぎます。もう少し短い式にしてください');
+      /* 共有リンクにできない式：長すぎるか、分数の中の分数が深すぎる */
+      setMsg(code.length > MAX_LEN ? '式が長すぎます。もう少し短い式にしてください' : `分数の中に分数を入れるのは、${MAX_DEPTH}段までにしてください`);
       return;
     }
     handlers.solve(code);

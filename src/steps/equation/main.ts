@@ -1,4 +1,4 @@
-/* 方程式ステップ：起動と、画面どうしのつなぎ */
+/* 方程式STEP：起動と、画面どうしのつなぎ */
 import { $, showScreen, toast } from '../../core/dom.ts';
 import { paintIcons } from '../../core/icons.ts';
 import { initMetrics, track } from '../../core/metrics.ts';
@@ -15,7 +15,7 @@ import { initSolve, leaveSolve, openSolve, solveKey } from './ui/solve.ts';
 import { refitAll } from './ui/view.ts';
 import { closeWhy, dismissWhy, isWhyOpen } from './ui/why.ts';
 
-const NAME = '方程式ステップ';
+const NAME = '方程式STEP';
 const HOME: Route = { name: 'home' };
 
 /** いま出ている画面 */

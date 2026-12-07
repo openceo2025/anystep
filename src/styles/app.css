@@ -1,4 +1,4 @@
-/* 方程式ステップの見た目。上の部分は旧版（legacy/equation-step.html）の <style> と同じ内容。 */
+/* 方程式STEPの見た目。上の部分は旧版（legacy/equation-step.html）の <style> と同じ内容。 */
 :root{
   --bg:#F2F6FB; --deco:#E1EBF8; --surface:#FFFFFF; --surface-2:#EDF3FA; --surface-3:#E2EBF6;
   --ink:#14213D; --ink-2:#56668A; --ink-3:#8795AE; --line:#D8E2EE;

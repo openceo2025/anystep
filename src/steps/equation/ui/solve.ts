@@ -56,6 +56,8 @@ const APP = {
   /** 問題を開くたびに1ふえる。古い問題のアニメーションが、新しい問題の画面をさわらないようにする。 */
   run: 0,
   doneSent: false,
+  /** 答え（完了カード）を出してよいか。最後の行の動きが終わってから true にする（答えが先に見えないように）。 */
+  doneShown: false,
 };
 let handlers: SolveHandlers;
 
@@ -129,8 +131,11 @@ function curRow(): HTMLElement | null {
 function updateUI(): void {
   const end = APP.k >= APP.lines.length,
     ln = APP.k > 0 ? APP.lines[APP.k - 1] : null;
+  /* 最後の行より前にもどったら、答えはまた隠す（もう一度最後まで動いてから出す） */
+  if (!end) APP.doneShown = false;
+  const done = end && APP.doneShown;
   const goal = $('sv-goal');
-  if (end && !APP.sol.res.none) {
+  if (done && !APP.sol.res.none) {
     goal.classList.add('done');
     $('sv-goal-t').textContent = 'xだけになった！';
   } else {
@@ -144,7 +149,7 @@ function updateUI(): void {
   $('c-next').classList.toggle('nudge', APP.k === 0 && !APP.busy);
   $('md-n').setAttribute('aria-pressed', String(!APP.fine));
   $('md-f').setAttribute('aria-pressed', String(APP.fine));
-  renderDone(end);
+  renderDone(done);
 }
 function vText(q: Rat): string {
   return q.d === 1 ? String(q.n).replace('-', MINUS) : `${q.n < 0 ? MINUS : ''}${Math.abs(q.n)}/${q.d}`;
@@ -221,6 +226,8 @@ async function advance(): Promise<boolean> {
     }
   } finally {
     if (alive()) {
+      /* 最後の行まで動き終わったので、ここで答えを出す */
+      if (APP.k >= APP.lines.length) APP.doneShown = true;
       APP.busy = false;
       updateUI();
     }
@@ -330,6 +337,7 @@ export function openSolve(lv: 0 | Level, eq: Equation, sol: Solution): void {
   APP.plain = false;
   APP.busy = false;
   APP.doneSent = false;
+  APP.doneShown = false;
   APP.fine = store.get('hs-fine') !== '0';
   computeLines();
   APP.k = 0;

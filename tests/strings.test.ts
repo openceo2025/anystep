@@ -11,7 +11,9 @@ import { legacySource } from './helpers.ts';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 /** 旧版にあって、新しいソースから意図して消した文言（→ 理由） */
-const CHANGED: Record<string, string> = {};
+const CHANGED: Record<string, string> = {
+  方程式ステップ: 'ブランド名を「〇〇STEP」にした（2026-12-08 ユーザーの決定）。いまは「方程式STEP」',
+};
 
 /** かな・漢字が2文字以上つづく所（記号やスペースで区切る） */
 const RUNS = /[ぁ-ゖァ-ヺー々一-鿿]{2,}/g;
