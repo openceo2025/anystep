@@ -1,0 +1,19 @@
+# 〇〇STEP（anystep）の計測の記録。サーバーの /etc/logrotate.d/anystep はこの写し。
+# 再訪率など、何か月もさかのぼって数えるので、nginx のほかの記録（14日で消える）とは分けて、長く残す。
+# 月がかわるごとに、前の月の分を metrics.log-YYYYMM.gz にまとめる（10年ぶん残す）。
+/var/log/anystep/metrics.log {
+	monthly
+	dateext
+	dateyesterday
+	dateformat -%Y%m
+	rotate 120
+	missingok
+	notifempty
+	compress
+	delaycompress
+	create 0640 www-data adm
+	sharedscripts
+	postrotate
+		invoke-rc.d nginx rotate >/dev/null 2>&1
+	endscript
+}

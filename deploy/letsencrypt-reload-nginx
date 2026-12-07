@@ -1,0 +1,6 @@
+#!/bin/sh
+# step.mind-atlas.org の証明書が新しくなったときだけ、nginx に読みなおさせる。
+# サーバーの /etc/letsencrypt/renewal-hooks/deploy/step-anystep-reload-nginx はこの写し。
+# （証明書の更新は certbot.timer が自動でする。読みなおさないと、古い証明書のまま期限が切れる）
+[ "${RENEWED_LINEAGE:-}" = /etc/letsencrypt/live/step.mind-atlas.org ] || exit 0
+nginx -t && systemctl reload nginx
