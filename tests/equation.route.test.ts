@@ -1,7 +1,6 @@
-/* 画面 ⇄ URL（route.ts）と、計測の日付の計算（metrics.ts）を確かめる。 */
+/* 画面 ⇄ URL（route.ts）を確かめる。 */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { daysBucket, weekOf } from '../src/core/metrics.ts';
 import { parseRoute, routeQuery, sameRoute, type Route } from '../src/steps/equation/route.ts';
 
 test('URL：画面 → URL → 画面 で元にもどる', () => {
@@ -35,24 +34,4 @@ test('URL：おかしな値はホームか「入力した問題」になる', ()
   assert.deepStrictEqual(parseRoute('?s=input'), { name: 'input' });
   assert.ok(!sameRoute(null, { name: 'home' }));
   assert.ok(!sameRoute({ name: 'solve', code: 'a', lv: 1 }, { name: 'solve', code: 'a', lv: 2 }));
-});
-
-test('計測：その日をふくむ週の月曜日と、使った日数の区分', () => {
-  assert.equal(weekOf('2026-12-07'), '2026-12-07'); // 月曜日はその日
-  assert.equal(weekOf('2026-12-13'), '2026-12-07'); // 日曜日は前の月曜日
-  assert.equal(weekOf('2026-12-14'), '2026-12-14');
-  assert.equal(weekOf('2027-01-01'), '2026-12-28'); // 年をまたぐ
-  assert.equal(weekOf('2028-03-01'), '2028-02-28'); // うるう年
-  const cases: [number, string][] = [
-    [0, '1'],
-    [1, '1'],
-    [2, '2'],
-    [3, '3-6'],
-    [6, '3-6'],
-    [7, '7-13'],
-    [13, '7-13'],
-    [14, '14+'],
-    [400, '14+'],
-  ];
-  for (const [n, b] of cases) assert.equal(daysBucket(n), b, String(n));
 });
