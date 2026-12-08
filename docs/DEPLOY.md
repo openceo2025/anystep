@@ -1,6 +1,6 @@
 # 公開のしかた（VPS）
 
-いまは `step.mind-atlas.org` で限定公開しています（検索に出さない）。
+いまは `https://step.mind-atlas.org/equation/` で限定公開しています（検索に出さない。2026-12-08 から）。
 ここには、サーバーのどこに何を置いたか、出し方、もどし方、計測の記録の見かたを書きます。
 公開（出すこと）は、ユーザーの OK のあとで行います（[CLAUDE.md](../CLAUDE.md)）。
 
@@ -51,6 +51,7 @@ ssh -i ~/.ssh/mind-atlas-api-key-01.pem root@160.251.141.158 'cat /var/log/anyst
 - 前の月までの分は `metrics.log-YYYYMM.gz`（月がかわると、logrotate がまとめる）。
 - 1行が1件：`{"t": 受けとった時刻（日本時間）, "b": アプリが送った JSON を文字列にしたもの}`。`b` の中身は [README の「計測で送るもの・送らないもの」](../README.md) のとおり。
 - 受け口に鍵は無いので、だれでも送れる。数えるときは、形のおかしい行を捨てる。
+- ロボット（自動で見て回るプログラム）も来る。証明書を出すと公開の記録に載るので、それを見て、すぐに来る。2026-12-08 は、証明書を出して1分ほどで `/.env` などをさぐるアクセスがあり、JS を動かして `day`・`visit` を送ってきたものも2件あった。数えるときは、`start` の無い `day`・`visit` の扱いなどを考える。
 - IP アドレス・端末の種類・Cookie は、どこにも書かない。受け口で断ったもの（405・413・429）は、アクセスの記録の方に、IP アドレスなしで残る。
 - 再訪率の数え方は [src/core/metrics.ts](../src/core/metrics.ts) の先頭と、[PLAN.md](PLAN.md) の P0-2 にある。
 
@@ -78,15 +79,13 @@ ssh -i $K $H 'F=/etc/nginx/sites-available/step-anystep; cp -a $F /tmp/step-anys
 3. `logrotate-anystep` と `letsencrypt-reload-nginx` を置く（上の表の場所。hook は 755）
 4. 出す。DNS の前だったので、名前を IP に向けて確かめた：
    `ANYSTEP_SITE=http://step.mind-atlas.org ANYSTEP_CURL_OPTS="--resolve step.mind-atlas.org:80:160.251.141.158" bash deploy/deploy.sh`
-
-まだのこと：
-
-5. DNS：ムームードメインで、`mind-atlas.org` に `step` の A レコード（`160.251.141.158`）を足す（ユーザー）。
-6. 証明書をとる（DNS が引けるようになってから）：
-   `certbot certonly --webroot -w /var/www/anystep-step/acme -d step.mind-atlas.org`
-   （更新は certbot.timer が自動でする。更新のあとの nginx の読みなおしは、3. の hook がする）
-7. `step-anystep.conf`（https あり）に置きかえる（5. の手順）。http は https へ案内するだけになる。
-8. https で確かめる：`bash deploy/deploy.sh` をもう一度（いつもの形で）回し、ブラウザでも開く。
+5. DNS：ムームーDNS の「カスタム設定」で、`mind-atlas.org` に `step` の A レコード（`160.251.141.158`）を足した（ユーザー）。
+6. 証明書をとった（DNS が引けるようになってから。先に、確認用の場所に置いた試しのファイルが外から読めることを確かめた）：
+   `certbot certonly --webroot -w /var/www/anystep-step/acme -d step.mind-atlas.org --non-interactive`
+   - mind-atlas.org のほかの証明書と同じアカウント。期限は 2027-03-08。更新は certbot.timer が自動でする。更新のあとの nginx の読みなおしは、3. の hook がする。
+   - `certbot renew --dry-run --cert-name step.mind-atlas.org` も通った（端末なしで動かすと、はじめにわざと数分待つ）。
+7. `step-anystep.conf`（https あり）に置きかえた（5. の手順）。http は、証明書の確認用と `/m-sink` のほかは https へ案内する。
+8. https で確かめた：`bash deploy/deploy.sh`（いつもの形）、curl、本物のブラウザ。
 
 ## 7. 気をつけること
 

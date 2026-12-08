@@ -6,7 +6,7 @@
 
 計画・いまの状態・次にやることは [docs/PLAN.md](docs/PLAN.md)、Phase 1 の設計は [docs/PHASE1.md](docs/PHASE1.md)、作業のきまりは [CLAUDE.md](CLAUDE.md)、公開のしかたは [docs/DEPLOY.md](docs/DEPLOY.md) にあります。
 
-限定公開（検索に出さない）の場所は `https://step.mind-atlas.org/equation/` です。2026-12-08 にサーバーに置きました。DNS のレコードと https がそろうと開けます。
+いまは `https://step.mind-atlas.org/equation/` で限定公開しています（検索に出さない。2026-12-08 から）。
 
 ## 動かし方
 
