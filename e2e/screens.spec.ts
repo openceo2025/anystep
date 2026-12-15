@@ -25,8 +25,11 @@ async function stepOnce(page: Page): Promise<void> {
   await expect(page.locator('#c-play')).toBeEnabled();
 }
 
+/* 画面の下に固定した操作ボタン（.ctrl）は、ページ全体の写真でも「いまのスクロール位置」に写る。
+ * スクロール位置は文字の読みこみの早さでずれることがあるので、写す前にいちばん上へもどす。 */
 async function shot(page: Page, name: string): Promise<void> {
   await fontsReady(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
   await expect(page).toHaveScreenshot(name, { fullPage: true });
 }
 
@@ -57,5 +60,6 @@ test('写真：なぜ？シート', async ({ page }) => {
   await page.locator('#steps .row.cur button[data-act="why"]').click();
   await expect(page.locator('#sheet [role="dialog"]')).toBeVisible();
   await fontsReady(page);
-  await expect(page).toHaveScreenshot('why.png');
+  /* うしろの画面はスクロール位置でずれるので、シートだけを写す */
+  await expect(page.locator('#sheet .sheet')).toHaveScreenshot('why.png');
 });
