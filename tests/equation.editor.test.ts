@@ -13,7 +13,7 @@ import {
   edRenderSides,
   sanitizeNodes,
   type Editor,
-} from '../src/steps/equation/editor.ts';
+} from '../src/core/editor.ts';
 import type { EdNode } from '../src/steps/equation/parse.ts';
 import { J, chars, frac, loadLegacy, makeRng, type Legacy } from './helpers.ts';
 

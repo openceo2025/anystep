@@ -3,9 +3,16 @@
  * 式は「ノードの列」で持つ。
  *   {t:'c', v:'3'|'x'|'+'|'-'|'*'|'/'|'.'|'('|')'}   1文字
  *   {t:'f', n:[...], d:[...]}                          分数（分子の列・分母の列）
- * カーソルは「どの列の、何番目のすきまにいるか」。 */
-import type { EdNode } from './parse.ts';
-import { MINUS } from './render.ts';
+ * カーソルは「どの列の、何番目のすきまにいるか」。
+ *
+ * どのステップでも使う（P1-1 で src/steps/equation/ から移した）。いまは方程式の形（左辺・右辺、x）だけ。
+ * 入力欄が1つのものや、累乗・ほかの文字のノードは、正負の数（P1-3）を作るときに足す。 */
+import type { EdNode } from './step.ts';
+
+export type { EdNode };
+
+/** 画面に出すマイナス（U+2212） */
+const MINUS = '−';
 
 export type Side = 'L' | 'R';
 export interface Cursor {

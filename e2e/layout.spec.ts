@@ -14,6 +14,8 @@ import { makeRng } from '../tests/helpers.ts';
 import { advanceToEnd, fontsReady, measureBoxes, watchErrors } from './util.ts';
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
+/* 1本で50問を開く。ほかのテストと並んで動くと、鬼レベルは3分をこえることがある（2026-12-15、24並列で約3.3分。1本だけなら約1.5分） */
+test.setTimeout(360_000);
 
 const PER_LEVEL = 2000;
 const TAKE = 50;

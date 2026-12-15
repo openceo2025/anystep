@@ -1,7 +1,9 @@
-/* 画面 ⇄ URL（route.ts）を確かめる。 */
+/* 画面 ⇄ URL（src/shell/route.ts）を確かめる。方程式STEP（レベルは4つ）で見る。 */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseRoute, routeQuery, sameRoute, type Route } from '../src/steps/equation/route.ts';
+import { parseRoute as parse, routeQuery, sameRoute, type Route } from '../src/shell/route.ts';
+
+const parseRoute = (s: string): Route => parse(s, 4);
 
 test('URL：画面 → URL → 画面 で元にもどる', () => {
   const routes: Route[] = [

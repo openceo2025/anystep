@@ -1,21 +1,16 @@
-/* 解く画面：途中式を1行ずつ出して、動きで見せる */
-import { TM, playRange } from '../../../core/anim.ts';
-import { $, RM, showScreen, sleep, store } from '../../../core/dom.ts';
-import { IC, paintIcons } from '../../../core/icons.ts';
-import { track } from '../../../core/metrics.ts';
-import { qeq, type Rat } from '../../../core/rational.ts';
-import type { Level } from '../generate.ts';
-import { clone, evalSum, type Equation } from '../model.ts';
-import { MINUS } from '../render.ts';
-import type { Solution, StepState } from '../steps.ts';
-import { legendHTML, setEq } from './view.ts';
+/* 解く画面：途中式を1行ずつ出して、動きで見せる。どのステップでも同じわくで、式の中身はステップ定義からもらう。 */
+import { TM, playRange } from '../core/anim.ts';
+import { $, RM, showScreen, sleep, store } from '../core/dom.ts';
+import { IC, paintIcons } from '../core/icons.ts';
+import { track } from '../core/metrics.ts';
+import type { ShellSolution, ShellState, StepDef } from '../core/step.ts';
 import { closeWhy, openWhy } from './why.ts';
 
 export interface SolveHandlers {
   /** 左上の「もどる」 */
-  back(lv: 0 | Level): void;
+  back(lv: number): void;
   /** 「次の問題」「別の問題」（レベル出題）／「別の問題を入力」（入力した問題） */
-  next(lv: 0 | Level): void;
+  next(lv: number): void;
   /** 「この問題を共有」 */
   share(): void;
   /** 「なぜ？」シートを開いた／人がとじた */
@@ -33,19 +28,17 @@ interface Line {
   sub: boolean;
 }
 
-const LV: Record<number, { name: string; c: string }> = {
-  1: { name: '初級', c: '--lv1' },
-  2: { name: '中級', c: '--lv2' },
-  3: { name: '上級', c: '--lv3' },
-  4: { name: '鬼', c: '--lv4' },
-  0: { name: '入力した問題', c: '--lv5' },
-};
+/* シェルは、問題 P と状態 S の中を見ない。ここでは型を unknown にして持ち、ステップ定義に渡すだけにする。 */
+type AnyDef = StepDef<unknown, ShellState, ShellSolution>;
+let def: AnyDef;
+/** レベルの番号 → タグの名前と色（0 は入力した問題） */
+let LV: Record<number, { name: string; c: string }> = {};
 
 const APP = {
-  lv: 0 as 0 | Level,
-  /* eq0 と sol は openSolve が必ず先に入れる */
-  eq0: null as unknown as Equation,
-  sol: null as unknown as Solution,
+  lv: 0,
+  /* p と sol は openSolve が必ず先に入れる */
+  p: null as unknown,
+  sol: null as unknown as ShellSolution,
   fine: true,
   expanded: new Set<number>(),
   lines: [] as Line[],
@@ -61,8 +54,8 @@ const APP = {
 };
 let handlers: SolveHandlers;
 
-const draw = (box: HTMLElement, s: StepState): void => setEq(box, s.eq);
-const hintOf = (s: StepState): StepState['hint'] => s.hint;
+const draw = (box: HTMLElement, s: ShellState): void => def.draw(box, s);
+const hintOf = (s: ShellState): ShellState['hint'] => s.hint;
 
 /* 行 = 途中式として書く状態（mid は動きの途中なので行にしない） */
 const realIn = (gi: number): number[] => {
@@ -90,7 +83,7 @@ function lineInfo(ln: Line): { label: string; desc: string } {
     s = S[ln.si];
   const single = fineCount(ln.g) <= 1,
     isFine = APP.fine || ln.sub;
-  return { label: ln.si === 0 ? '項に色をつける' : isFine && !single ? s.label : g.label, desc: isFine || single ? s.desc : g.desc };
+  return { label: ln.si === 0 ? def.first.label : isFine && !single ? s.label : g.label, desc: isFine || single ? s.desc : g.desc };
 }
 function rowHTML(ln: Line, i: number, cur: boolean): string {
   const inf = lineInfo(ln);
@@ -101,7 +94,7 @@ function rowHTML(ln: Line, i: number, cur: boolean): string {
       acts += `<button data-act="more"><i data-ic="doc"></i>${APP.expanded.has(ln.g) ? 'まとめて見る' : 'もっと細かく'}</button>`;
     acts += '</div>';
   }
-  const legend = ln.si === 0 ? legendHTML(APP.eq0) : '';
+  const legend = ln.si === 0 ? def.first.legend(APP.p) : '';
   return `<li class="row${ln.sub ? ' sub' : ''}${cur ? ' cur' : ''}" data-i="${i}" tabindex="0" title="タップでアニメーションをもう一度"><div class="rh"><div class="num">${i + 1}</div><span class="chip">${inf.label}</span></div><div class="eqbox"></div>${cur ? `<div class="desc">${inf.desc}</div>` : ''}${legend}${acts}</li>`;
 }
 function renderRows(animFrom?: number): void {
@@ -121,7 +114,7 @@ function renderRows(animFrom?: number): void {
   list.querySelectorAll<HTMLElement>('.row').forEach((row, i) => {
     const box = row.querySelector<HTMLElement>('.eqbox')!;
     if (APP.plain) box.classList.add('plain');
-    setEq(box, APP.sol.S[animFrom != null && i === n - 1 ? animFrom : APP.lines[i].si].eq);
+    def.draw(box, APP.sol.S[animFrom != null && i === n - 1 ? animFrom : APP.lines[i].si]);
   });
   updateUI();
 }
@@ -135,12 +128,13 @@ function updateUI(): void {
   if (!end) APP.doneShown = false;
   const done = end && APP.doneShown;
   const goal = $('sv-goal');
-  if (done && !APP.sol.res.none) {
+  const doneGoal = done ? def.goal.done(APP.sol) : null;
+  if (doneGoal != null) {
     goal.classList.add('done');
-    $('sv-goal-t').textContent = 'xだけになった！';
+    $('sv-goal-t').textContent = doneGoal;
   } else {
     goal.classList.remove('done');
-    $('sv-goal-t').textContent = ln ? APP.sol.G[ln.g].goal : 'x だけにする';
+    $('sv-goal-t').textContent = ln ? APP.sol.G[ln.g].goal : def.goal.start;
   }
   $<HTMLButtonElement>('c-first').disabled = APP.k < 1 || APP.busy;
   $<HTMLButtonElement>('c-prev').disabled = APP.k < 1 || APP.busy;
@@ -150,9 +144,6 @@ function updateUI(): void {
   $('md-n').setAttribute('aria-pressed', String(!APP.fine));
   $('md-f').setAttribute('aria-pressed', String(APP.fine));
   renderDone(done);
-}
-function vText(q: Rat): string {
-  return q.d === 1 ? String(q.n).replace('-', MINUS) : `${q.n < 0 ? MINUS : ''}${Math.abs(q.n)}/${q.d}`;
 }
 function renderDone(end: boolean): void {
   const el = $('done');
@@ -164,16 +155,7 @@ function renderDone(end: boolean): void {
     el.innerHTML = '';
     return;
   }
-  const r = APP.sol.res;
-  let top: string,
-    check = '';
-  if (r.none) top = r.all ? 'xにどんな数を入れても成り立つ' : '解なし';
-  else {
-    top = `答え <span class="m" style="font-family:var(--math);font-size:22px">x = ${vText(r.x)}</span>`;
-    const l = evalSum(APP.eq0.L, r.x),
-      rr = evalSum(APP.eq0.R, r.x);
-    check = `<div class="check"><b>たしかめ</b>　はじめの式に x = <span class="m">${vText(r.x)}</span> を入れると<br>左辺 = <span class="m">${vText(l)}</span>、右辺 = <span class="m">${vText(rr)}</span>　${qeq(l, rr) ? '→ 等しい！' : ''}</div>`;
-  }
+  const { top, check } = def.done(APP.p, APP.sol);
   el.innerHTML = `<div class="done-card"><div class="done-top"><span class="ck">${IC.check}</span><b>${top}</b></div>${check}<div class="btns"><button class="btn" id="d-replay">最初にもどる</button><button class="btn" id="d-plain">${APP.plain ? '色つきにもどす' : '途中式だけ見る'}</button><button class="btn pri" id="d-next">${APP.lv ? '次の問題' : '別の問題を入力'}</button><button class="btn shr" id="d-share">${IC.share}この問題を共有</button></div></div>`;
   $('d-replay').onclick = toFirst;
   $('d-plain').onclick = () => {
@@ -200,7 +182,7 @@ async function colorIn(box: HTMLElement): Promise<void> {
 }
 async function showFirst(box: HTMLElement): Promise<void> {
   box.classList.add('mono');
-  setEq(box, APP.sol.S[0].eq);
+  def.draw(box, APP.sol.S[0]);
   await colorIn(box);
 }
 
@@ -322,16 +304,19 @@ async function toggleMore(gi: number): Promise<void> {
 function why(i: number): void {
   const ln = APP.lines[i];
   const list = APP.fine || ln.sub || ln.si === 0 ? [ln.si] : realIn(ln.g);
-  openWhy(APP.sol, APP.eq0, list, handlers.whyDismissed);
+  openWhy(
+    list.map((si) => def.why(APP.p, APP.sol, si)),
+    handlers.whyDismissed,
+  );
   handlers.whyOpened();
-  track('why', { kind: list.map((si) => APP.sol.S[si].w?.kind ?? 'none').join('+') });
+  track('why', { kind: list.map((si) => def.whyKind(APP.sol.S[si])).join('+') });
 }
 
 /** その問題を開く（1行目を出す前の状態から） */
-export function openSolve(lv: 0 | Level, eq: Equation, sol: Solution): void {
+export function openSolve(lv: number, p: unknown, sol: ShellSolution): void {
   APP.run++;
   APP.lv = lv;
-  APP.eq0 = clone(eq);
+  APP.p = p;
   APP.sol = sol;
   APP.expanded = new Set();
   APP.plain = false;
@@ -350,7 +335,7 @@ export function openSolve(lv: 0 | Level, eq: Equation, sol: Solution): void {
   showScreen('solve');
   const pb = $('sv-prob');
   pb.classList.add('plain');
-  setEq(pb, eq);
+  def.drawProblem(pb, p);
   renderRows();
 }
 
@@ -361,7 +346,12 @@ export function leaveSolve(): void {
   closeWhy();
 }
 
-export function initSolve(h: SolveHandlers): void {
+export function initSolve<P, S extends ShellState, Sol extends ShellSolution<S>>(d: StepDef<P, S, Sol>, h: SolveHandlers): void {
+  def = d as unknown as AnyDef;
+  LV = { 0: { name: d.inputTag.name, c: d.inputTag.color } };
+  d.levels.forEach((l) => {
+    LV[l.lv] = { name: l.name, c: l.color };
+  });
   handlers = h;
   $('sv-back').onclick = () => handlers.back(APP.lv);
   $('sv-new').onclick = () => {

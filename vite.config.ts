@@ -31,6 +31,14 @@ export default defineConfig({
         index: 'index.html',
         equation: 'equation/index.html',
       },
+      output: {
+        /* 文字の CSS（gzip で約100KB）は、どのステップのページでも同じなので、1つの共通ファイル（fonts-*.css）に分ける。
+         * ページごとの CSS に入れると、単元がふえたときに、ページを移るたびに同じものを読みなおすことになる。
+         * 共通ファイルなら、ブラウザは1回読めば、ほかのページではキャッシュを使う（assets は1年キャッシュ）。 */
+        codeSplitting: {
+          groups: [{ name: 'fonts', test: /[\\/]@fontsource[\\/]|[\\/]src[\\/]styles[\\/]fonts\.ts$/ }],
+        },
+      },
     },
   },
 });

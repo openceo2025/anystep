@@ -5,12 +5,11 @@
 import { Q, Q1, qFromStr, qabs, qdiv, qeq, qint, qmul, type Rat } from '../../core/rational.ts';
 import { hasX, linSum, solveLin, tF, tN, tP, tX, type Equation, type Term } from './model.ts';
 
-export type EdNode = { t: 'c'; v: string } | { t: 'f'; n: EdNode[]; d: EdNode[] };
+import { UserError, type EdNode } from '../../core/step.ts';
 
-/** 入力した人に見せるエラー（文言をそのまま画面に出してよい） */
-export class UserError extends Error {
-  readonly user = true;
-}
+/* ノードの型と、入力した人に見せるエラーは、どのステップでも同じものを使う（src/core/step.ts） */
+export { UserError, type EdNode };
+
 const PErr = (m: string): UserError => new UserError(m);
 
 type Token = { ty: 'frac'; n: EdNode[]; d: EdNode[] } | { ty: 'num'; s: string } | { ty: '+' | '-' | '*' | '/' | '(' | ')' | 'x' };

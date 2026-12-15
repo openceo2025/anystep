@@ -5,7 +5,7 @@
  *  hint: その1手をどう動かして見せるか（アニメーション側が読む）
  *  w: その1手の「なぜ？」用データ
  */
-import type { Hint } from '../../core/anim.ts';
+import type { Hint } from '../../core/step.ts';
 import { Q, Q0, Q1, gcd, qdiv, qeq, qText, type Rat } from '../../core/rational.ts';
 import {
   clone,

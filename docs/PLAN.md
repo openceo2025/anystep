@@ -31,8 +31,8 @@ Phase 1 の設計は [PHASE1.md](PHASE1.md) に分けてあります。
 | git化と土台（Vite 8 + TypeScript 7、実行時の依存ゼロ） | 済。コミットは区切りごと（2026-12-08 から） |
 | 文字コード・viewport などの修正（旧版は doctype が無く文字化けした） | 済 |
 | エンジンと画面の分離（エンジンは画面なしで動く） | 済 |
-| テスト（旧版との一致・途中式の正しさ・共有コードの往復・入力エディタ・URL・文言の棚卸し・固定コード） | 済（19本、約40秒。`npm run test:full` は10万問で約60秒） |
-| ブラウザでのテスト（e2e。全体の流れ・はみ出し・動きの時間） | 済（29本、約1.5分。`npm run e2e`） |
+| テスト（旧版との一致・途中式の正しさ・共有コードの往復・入力エディタ・URL・文言の棚卸し・固定コード・import の向き） | 済（20本、約50秒。`npm run test:full` は10万問で約60秒） |
+| ブラウザでのテスト（e2e。全体の流れ・はみ出し・動きの時間・画面写真） | 済（34本、約2.5分。`npm run e2e`。2026-12-15 に画面写真と Tab の確認を足した） |
 | 共有URL（式がURLに入る）と履歴（もどる・すすむ） | 済 |
 | 匿名の利用計測 | 済（再訪率のための `day` も P0-2 で済）。公開している版は、同じサーバーの受け口 `/m` へ送る（P0-8） |
 | 出荷条件の自動検査（3つ。漢字はやらないと決めた） | 済。「どの行でも解が変わらない」「10万問で例外ゼロ」（`npm run test:full`）、「はみ出し」（`npm run e2e`）。どれも 2026-12-08 |
@@ -59,7 +59,7 @@ Phase 1 の設計は [PHASE1.md](PHASE1.md) に分けてあります。
 
 - `legacy/` は変更しない。旧版はテストの「正解」。エンジンを直したら、旧版との一致テストが通ることを必ず確かめる。
 - 文言は1文字まで正確に。マイナスは U+2212「−」（ASCII の `-` ではない）。全角スペース（U+3000）が入っている文言もある。
-- エンジン（`model / render / steps / why / generate / parse / editor / codec / route`）は画面に依存させない。Node のテストでそのまま動くこと。画面にさわるコードは `ui/` と `src/core/` の画面用ファイルに置く。
+- エンジン（`model / render / steps / why / generate / parse / codec`、`src/core/editor.ts`・`step.ts`、`src/shell/route.ts`）は画面に依存させない。Node のテストでそのまま動くこと。画面にさわるコードは `src/shell/`、各ステップの `ui/`、`src/core/` の画面用ファイルに置く。import の向きは `tests/deps.test.ts` が確かめる。
 - 子どもの個人情報は取らない。式・名前・端末を見分ける情報を外へ送らない（計測の約束は `src/core/metrics.ts` の先頭に書いてある）。
 - 依存パッケージは増やさない。増やしてよいのは、この文書に書いてあるもの（Playwright、@fontsource）だけ。ほかに要るときはユーザーに聞く。
 - コードのコメントは、いまと同じく、やさしい日本語で「なぜそうしているか」を書く。
@@ -101,17 +101,25 @@ Phase 1 の設計は [PHASE1.md](PHASE1.md) に分けてあります。
 ```
 legacy/equation-step.html       旧版。テストの正解。変更しない（改行も CRLF のまま）
 index.html                      入口。いまは /equation/ へ送るだけ
-equation/index.html             方程式STEPのページ（画面の骨組み）
+equation/index.html             方程式STEPのページ（<head> と空の .app。画面はシェルが組み立てる）
 public/favicon.svg
 src/styles/app.css              見た目。上は旧版の <style> そのまま。下に公開版で足したもの
-src/styles/fonts.ts             文字（@fontsource から。Google Fonts は使わない）
+src/styles/fonts.ts             文字（@fontsource から。Google Fonts は使わない）。ビルドでは共通ファイル fonts-*.css になる
+src/core/step.ts                ステップ定義（StepDef）の型。Hint・UserError・EdNode もここ（画面なし）
+src/core/editor.ts              入力エディタの中身と操作（画面なし。P1-1 で equation から移した）
 src/core/rational.ts            有理数
-src/core/anim.ts                式のアニメーション（data-id が同じ要素を動かす）と Hint の型
+src/core/anim.ts                式のアニメーション（data-id が同じ要素を動かす）
 src/core/dom.ts                 $ / sleep / RM / showScreen / toast / store
 src/core/icons.ts               アイコン
 src/core/nav.ts                 履歴（URLが正、アプリ内のもどる、シート）
 src/core/metrics.ts             匿名の利用計測
 src/core/share.ts               共有メニュー／リンクのコピー
+src/shell/                      画面のわく（P1-1）。どのステップでも同じ。src/steps/ を import しない
+  app.ts                        startStep(def)：画面を組み立て、URL と画面をつなぐ
+  markup.ts                     ホーム・入力・解く画面の HTML
+  solve.ts  input.ts  why.ts    解く画面・入力の画面・なぜ？シート（シートの間、うしろの .app は inert）
+  view.ts                       式の欄の大きさ合わせ（fitBox / refitAll）
+  route.ts                      画面 ⇄ URL の ? より後ろ
 src/steps/equation/
   model.ts                      項と式のデータ、基本の計算
   render.ts                     式 → HTML／文字
@@ -119,24 +127,25 @@ src/steps/equation/
   why.ts                        「なぜ？」の材料（buildWhy）
   generate.ts                   レベル別の出題
   parse.ts                      入力した式を読む（parseEquation / UserError）
-  editor.ts                     入力エディタの中身と操作（画面なし）
   codec.ts                      式 ⇄ URL用のコード
-  route.ts                      画面 ⇄ URL の ? より後ろ
-  main.ts                       起動と、画面どうしのつなぎ
-  ui/view.ts  ui/solve.ts  ui/why.ts  ui/input.ts   画面
+  main.ts                       起動（startStep(equationStep) だけ）
+  ui/step.ts                    方程式STEPのステップ定義（equationStep）
+  ui/view.ts                    方程式を描く（setEq / legendHTML）
 tests/helpers.ts                種つき乱数、旧版の読みこみ（loadLegacy）、ランダムな入力式
 tests/equation.legacy.test.ts   旧版と同じ結果になるか
 tests/equation.property.test.ts 途中式の正しさ（violations）
 tests/equation.codec.test.ts    共有コードの往復
 tests/equation.frozen.test.ts   前に配ったコードが、いまも同じ式に開くか（表は tests/data/frozen-codes.ts）
 tests/equation.editor.test.ts   入力エディタが旧版と同じか、下書きの確かめ
-tests/equation.route.test.ts    URL ⇄ 画面
+tests/route.test.ts             URL ⇄ 画面（シェルの route.ts）
+tests/deps.test.ts              import の向き（シェル → ステップ、エンジン → 画面、ステップどうし、を読まない）
 tests/metrics.test.ts           計測の日付の計算（週の月曜日、その日の最初の1回）
 tests/strings.test.ts           文言の棚卸し（旧版の文言が新しいソースに残っているか）
 playwright.config.ts            e2e の設定（ビルドしてから、ポート 8125 の preview で開く）
 e2e/smoke.spec.ts               ひととおりの流れ（動きを減らす設定で）
 e2e/layout.spec.ts              はみ出し（各レベル2,000問から長い50問 × 幅 320/375/768）
 e2e/motion.spec.ts              動きの時間と目印（アニメーションあり）
+e2e/screens.spec.ts             画面写真の比較（P1-1 の前にとった写真と同じか。幅 375）
 e2e/util.ts                     e2e の共通の道具（最後まで進める、式の欄を測る）
 .env.deploy                     公開する版だけの設定（計測の送り先 /m）
 deploy/deploy.sh                テスト → ビルド → VPS へ送る → 切りかえ → 確かめる（Git Bash から）
@@ -374,9 +383,7 @@ Phase 1 の日程と作業は [PHASE1.md](PHASE1.md) の 2. にある。
 
 - アニメーションの間合いを、人の目で見ること。時間と目印は e2e の motion で確かめた（P0-4 b）が、「見て自然か」はまだ。子どもテスト（P0-9）の前に、ユーザーに1度見てもらう。
 - ＝を中央からずらした行（`.uneven`）の見え方。e2e では収まることを確かめ、画像で1度見た。スマホの実機ではまだ。
-- 文字の CSS（gzip 約100KB）は、ページごとの CSS に入る。Phase 1 でページ（単元）がふえたら、ページごとに同じものを読まないよう、共通のファイルに分ける（P1-1 のシェルの切り出しのときに）。
 - `box-sizing` のリセットは「旧版はこの前提で作られていた」という判断で入れた。旧版が実際に表示されていた環境との見た目の差は、ユーザーの目で1度見てもらう。
 - スマホの共有メニュー（`navigator.share`）。パソコンでのリンクのコピーだけ確かめた。
-- 「なぜ？」シートは、Tab キーでシートの外へフォーカスが出る（旧版と同じ）。Phase 1 のシェルの切り出し（[PHASE1.md](PHASE1.md) の P1-1）で直す。
 - 証明書の本当の更新（2027年2月ごろ）のあと、nginx が新しい証明書を読みなおすか（hook）は、まだ見ていない。更新の試し（`--dry-run`）は通った。mind-atlas.org が HSTS（`includeSubDomains`）を出しているので、証明書が切れると step.mind-atlas.org を開けないブラウザが多い。
 - 計測の受け口には鍵が無いので、だれでも送れる。ロボットも JS を動かして送ってくる（証明書を出して1分ほどで2件）。再訪率などを数えるしくみは、記録がたまってから作る（形のおかしい行を捨てる。ロボットらしいものの扱いを決める）。

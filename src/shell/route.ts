@@ -1,22 +1,23 @@
-/* どの画面を出すかを、URL（? より後ろ）と行き来する。画面には依存しない。
+/* どの画面を出すかを、URL（? より後ろ）と行き来する。画面には依存しない。どのステップでも同じ形。
  *
  *   （なし）          ホーム（レベルをえらぶ）
  *   ?s=input          問題を入力
- *   ?q=コード          その式を解く（入力した問題）
- *   ?q=コード&lv=2     その式を解く（中級として出題された問題）
- *   ?lv=2             中級の問題を1問つくって、上の形に置きかえる
+ *   ?q=コード          その問題を解く（入力した問題）
+ *   ?q=コード&lv=2     その問題を解く（レベル2として出題された問題）
+ *   ?lv=2             レベル2の問題を1問つくって、上の形に置きかえる
  *
- * 式そのものが URL に入るので、リンクを送れば同じ問題・同じ途中式が開く。 */
-import type { Level } from './generate.ts';
+ * 問題そのものが URL に入るので、リンクを送れば同じ問題・同じ途中式が開く。
+ * lv は 1 〜 maxLv（ステップのレベルの数）。0 は「入力した問題」。 */
 
-export type Route = { name: 'home' } | { name: 'input' } | { name: 'solve'; code: string; lv: 0 | Level } | { name: 'level'; lv: Level };
+export type Route = { name: 'home' } | { name: 'input' } | { name: 'solve'; code: string; lv: number } | { name: 'level'; lv: number };
 export type RouteName = Route['name'];
 
-export function parseRoute(search: string): Route {
+export function parseRoute(search: string, maxLv: number): Route {
   const q = new URLSearchParams(search);
   const code = q.get('q'),
     lvRaw = q.get('lv') ?? '';
-  const lv = (/^[1-4]$/.test(lvRaw) ? Number(lvRaw) : 0) as 0 | Level;
+  /* 1桁の数で、1 〜 maxLv のものだけ（'2x' や '02' は使わない） */
+  const lv = /^[1-9]$/.test(lvRaw) && Number(lvRaw) <= maxLv ? Number(lvRaw) : 0;
   if (code) return { name: 'solve', code, lv };
   if (lv) return { name: 'level', lv };
   if (q.get('s') === 'input') return { name: 'input' };

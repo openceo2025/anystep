@@ -25,16 +25,17 @@ Node 24 以上が要ります（`.ts` をそのまま実行するため）。
 
 このPCではポート 5173 が使えないので、開発は 8123、preview は 8124、e2e は 8125 を使います。
 
-### ビルド結果の大きさ（2026-12-08）
+### ビルド結果の大きさ（2026-12-15）
 
 | もの | 大きさ | gzip |
 |---|---|---|
-| JS | 65KB | 24KB |
-| CSS（文字の指定をふくむ） | 304KB | 103KB |
+| JS（方程式STEP） | 71KB | 26KB |
+| CSS（方程式STEPのページ） | 20KB | 5KB |
+| CSS（文字の指定。どのページも同じ共通ファイル `fonts-*.css`） | 283KB | 97KB |
 | 文字のファイル（woff2、398個） | 合わせて 6.5MB | — |
 | `dist/` 全体 | 6.9MB | — |
 
-文字のファイルは、文字の種類ごとに小さく分かれています。ブラウザが読むのは、画面に出る文字のぶんだけです（入力画面で23個）。CSS の大半は、その分け方の指定（unicode-range）です。
+文字のファイルは、文字の種類ごとに小さく分かれています。ブラウザが読むのは、画面に出る文字のぶんだけです（入力画面で23個）。文字の CSS の大半は、その分け方の指定（unicode-range）です。文字の CSS は共通ファイルなので、ステップのページがふえても1回読めばすみます（`vite.config.ts` の `codeSplitting`）。
 
 ## フォルダの構成
 
@@ -42,12 +43,14 @@ Node 24 以上が要ります（`.ts` をそのまま実行するため）。
 legacy/equation-step.html   旧版（1ファイルのHTML）。テストの正解なので変更しない
 index.html                  入口。いまは /equation/ へ送るだけ
 equation/index.html         方程式STEPのページ（画面の骨組み）
-src/core/                   どのステップでも使うもの（有理数、アニメーション、履歴、計測、共有、画面の道具）
+src/core/                   どのステップでも使うもの（ステップ定義の型、入力エディタ、有理数、アニメーション、履歴、計測、共有、画面の道具）
+src/shell/                  画面のわく（シェル）。ホーム・入力・解く画面・「なぜ？」シート・URL。中身はステップ定義からもらう
 src/steps/equation/         方程式STEP
-  model / render / steps / why / generate / parse / editor / codec / route
+  model / render / steps / why / generate / parse / codec
                             エンジン。画面に依存しないので、Node のテストでそのまま動く
-  main.ts                   起動と、画面どうしのつなぎ
-  ui/                       画面（解く・入力・「なぜ？」・式の描画）
+  ui/step.ts                ステップ定義（シェルに渡す、方程式ならではの中身）
+  ui/view.ts                式の描画
+  main.ts                   起動（startStep(equationStep) だけ）
 src/styles/                 見た目（app.css）と文字（fonts.ts）
 tests/                      Node のテスト（node --test）
 e2e/                        ブラウザのテスト（Playwright）

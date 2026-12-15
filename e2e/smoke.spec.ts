@@ -88,6 +88,25 @@ test('なぜ？：とじるボタン・外がわのタップ・Esc・端末の�
   await expect(page.locator('#steps .row.cur')).toHaveAttribute('data-i', '1');
 });
 
+test('なぜ？：開いているあいだ、Tab でうしろの画面へフォーカスが出ない。とじると開いたボタンへもどる', async ({ page }) => {
+  await page.goto('/equation/?q=x-3E4&lv=1');
+  await stepOnce(page);
+  await stepOnce(page);
+  const why = page.locator('#steps .row.cur button[data-act="why"]');
+  await why.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#sheet [role="dialog"]')).toBeVisible();
+  await expect(page.locator('#w-close')).toBeFocused();
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => !!document.activeElement?.closest('.app')), `Tab ${i + 1} 回目`).toBe(false);
+  }
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#sheet [role="dialog"]')).toHaveCount(0);
+  await expect(page.locator('.app')).not.toHaveAttribute('inert');
+  await expect(page.locator('#steps .row.cur button[data-act="why"]')).toBeFocused();
+});
+
 test('なぜ？：開いたまま再読みこみしても、シートの1件は残らず、「すすむ」でもどってもはねかえる', async ({ page }) => {
   await page.goto('/equation/?q=x-3E4&lv=1');
   await stepOnce(page);

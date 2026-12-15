@@ -1,20 +1,19 @@
-/* 「問題を入力」の画面 */
-import { $, showScreen, store } from '../../../core/dom.ts';
-import { track } from '../../../core/metrics.ts';
-import { MAX_DEPTH, MAX_LEN, decodeNodes, encodeNodes } from '../codec.ts';
-import { createEditor, edBack, edChars, edFill, edInsert, edMove, edRenderSides, sanitizeNodes, type Side } from '../editor.ts';
-import { parseEquation, UserError } from '../parse.ts';
-import { solveSteps } from '../steps.ts';
+/* 「問題を入力」の画面。キーパッドとエディタはどのステップでも同じで、式の確かめ方・例・上の行のキーはステップ定義から。 */
+import { $, showScreen, store } from '../core/dom.ts';
+import { createEditor, edBack, edFill, edInsert, edMove, edRenderSides, sanitizeNodes, type Side } from '../core/editor.ts';
+import { track } from '../core/metrics.ts';
+import { UserError, type InputDef } from '../core/step.ts';
 
 export interface InputHandlers {
   /** 左上の「もどる」 */
   back(): void;
-  /** 「この問題を解く」。code は式のコード（URL に入れる形）。 */
+  /** 「この問題を解く」。code は問題のコード（URL に入れる形）。 */
   solve(code: string): void;
 }
 
 const ED = createEditor();
 let handlers: InputHandlers;
+let def: InputDef;
 
 function edRender(): void {
   const v = edRenderSides(ED);
@@ -24,7 +23,7 @@ function edRender(): void {
     el.classList.toggle('on', v.on === s);
     $('lbl-' + s).classList.toggle('on', v.on === s);
   }
-  store.set('hs-draft', JSON.stringify({ L: ED.L, R: ED.R }));
+  store.set(def.draftKey, JSON.stringify({ L: ED.L, R: ED.R }));
 }
 function edTap(e: MouseEvent, side: Side): void {
   const t = e.target as HTMLElement;
@@ -52,9 +51,11 @@ function setMsg(err?: string): void {
     return;
   }
   m.className = 'emsg';
-  m.innerHTML = '左辺・右辺をタップして入力　<button id="ex-fill">例を入れる</button>';
+  m.innerHTML = `${def.hint}　<button id="ex-fill">例を入れる</button>`;
   $('ex-fill').onclick = () => {
-    edFill(ED, [{ t: 'f', n: edChars('(2x+3)'), d: edChars('4') }], [...edChars('x-'), { t: 'f', n: edChars('1'), d: edChars('2') }]);
+    /* 例のノード列は定義のものなので、写してから入れる（入力で書きかえられても、例は変わらない） */
+    const [L, R] = structuredClone(def.example);
+    edFill(ED, L, R);
     edRender();
     setMsg();
   };
@@ -68,14 +69,13 @@ function keyPress(k: string): void {
 function goSolve(): void {
   try {
     /* ここで読みとりと途中式づくりを通して、解ける式だけを先へ進める */
-    solveSteps(parseEquation(ED.L, ED.R));
-    const code = encodeNodes(ED.L, ED.R);
-    if (!decodeNodes(code)) {
-      /* 共有リンクにできない式：長すぎるか、分数の中の分数が深すぎる */
-      setMsg(code.length > MAX_LEN ? '式が長すぎます。もう少し短い式にしてください' : `分数の中に分数を入れるのは、${MAX_DEPTH}段までにしてください`);
+    const res = def.check(ED.L, ED.R);
+    if (typeof res !== 'string') {
+      /* 共有リンクにできない式（長すぎる、など） */
+      setMsg(res.error);
       return;
     }
-    handlers.solve(code);
+    handlers.solve(res);
   } catch (e) {
     if (e instanceof UserError) {
       setMsg(e.message);
@@ -94,7 +94,8 @@ export function openInput(): void {
   setMsg();
 }
 
-export function initInput(h: InputHandlers): void {
+export function initInput(d: InputDef, h: InputHandlers): void {
+  def = d;
   handlers = h;
   $('in-back').onclick = () => handlers.back();
   $('mv-left').onclick = () => {
@@ -114,9 +115,9 @@ export function initInput(h: InputHandlers): void {
   $('ed-R').addEventListener('click', (e) => edTap(e, 'R'));
   /* 前に入力していた式（下書き）をもどす */
   try {
-    const d = JSON.parse(store.get('hs-draft') || 'null') as { L?: unknown; R?: unknown } | null;
-    const L = d && sanitizeNodes(d.L),
-      R = d && sanitizeNodes(d.R);
+    const dr = JSON.parse(store.get(def.draftKey) || 'null') as { L?: unknown; R?: unknown } | null;
+    const L = dr && sanitizeNodes(dr.L),
+      R = dr && sanitizeNodes(dr.R);
     if (L && R) edFill(ED, L, R);
   } catch {
     /* こわれた下書きは使わない */

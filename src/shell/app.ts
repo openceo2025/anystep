@@ -1,0 +1,146 @@
+/* ステップのページを起動する（シェルの入口）。ステップは startStep(定義) を呼ぶだけでよい。
+ *
+ * 画面を組み立て、URL と画面をつなぎ、解く画面・入力の画面・なぜ？シートに、ステップ定義の中身を渡す。 */
+import '../styles/fonts.ts';
+import { $, showScreen, toast } from '../core/dom.ts';
+import { paintIcons } from '../core/icons.ts';
+import { initMetrics, track } from '../core/metrics.ts';
+import { createNav } from '../core/nav.ts';
+import { shareLink } from '../core/share.ts';
+import type { ShellSolution, ShellState, StepDef } from '../core/step.ts';
+import { initInput, inputKey, openInput } from './input.ts';
+import { pageHTML } from './markup.ts';
+import { parseRoute, routeQuery, sameRoute, type Route } from './route.ts';
+import { initSolve, leaveSolve, openSolve, solveKey } from './solve.ts';
+import { refitAll } from './view.ts';
+import { closeWhy, dismissWhy, isWhyOpen } from './why.ts';
+
+const HOME: Route = { name: 'home' };
+
+export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>(def: StepDef<P, S, Sol>): void {
+  const NAME = def.name;
+  const maxLv = Math.max(...def.levels.map((l) => l.lv));
+
+  /** いま出ている画面 */
+  let shown: Route | null = null;
+  /** いま解いている問題の文字（共有するときの文に使う） */
+  let shownText = '';
+
+  function render(r: Route, fresh: boolean): void {
+    /* 「もどる」でシートだけをとじたとき：同じ問題なので、進み具合はそのままにする */
+    if (!fresh && sameRoute(shown, r)) {
+      closeWhy();
+      return;
+    }
+    leaveSolve();
+    switch (r.name) {
+      case 'home':
+        showScreen('home');
+        document.title = NAME;
+        break;
+      case 'input':
+        openInput();
+        document.title = `問題を入力｜${NAME}`;
+        break;
+      case 'level':
+        /* レベルだけが指定されたリンク：1問つくって、その問題の URL に置きかえる */
+        nav.replace(newProblem(r.lv));
+        return;
+      case 'solve': {
+        try {
+          const p = def.open(r.code);
+          shownText = def.text(p);
+          openSolve(r.lv, p, def.solve(p));
+          document.title = `${shownText} の解き方｜${NAME}`;
+          track('start', { lv: r.lv });
+        } catch (e) {
+          /* こわれたリンク、まだあつかえない問題のリンク */
+          console.warn('問題を開けませんでした', e);
+          toast('この問題のリンクは開けませんでした');
+          track('bad_link');
+          nav.replace(HOME);
+          return;
+        }
+        break;
+      }
+    }
+    shown = r;
+  }
+
+  /** そのレベルの問題を1問つくる（いま出ている問題とは別のものにする） */
+  function newProblem(lv: number): Route {
+    const now = shown && shown.name === 'solve' ? shown.code : '';
+    let code = '';
+    for (let i = 0; i < 6; i++) {
+      code = def.newCode(lv);
+      if (code !== now) break;
+    }
+    return { name: 'solve', code, lv };
+  }
+
+  const nav = createNav<Route>({ parse: (s) => parseRoute(s, maxLv), query: routeQuery, render });
+
+  async function share(): Promise<void> {
+    if (!shown || shown.name !== 'solve') return;
+    const url = nav.href(shown);
+    const res = await shareLink({ title: NAME, text: `${shownText} の解き方`, url });
+    if (res === 'copied') toast('リンクをコピーしました');
+    else if (res === 'failed') toast('コピーできませんでした。上のアドレスをコピーしてください');
+    if (res === 'copied' || res === 'shared') track('share', { how: res });
+  }
+
+  /* 画面を組み立てる（ページの HTML には、空の .app だけがある） */
+  document.querySelector<HTMLElement>('.app')!.innerHTML = pageHTML(def);
+  paintIcons();
+  initMetrics(def.id);
+
+  document.querySelectorAll<HTMLElement>('[data-lv]').forEach((b) =>
+    b.addEventListener('click', () => {
+      nav.push(newProblem(Number(b.dataset.lv)));
+    }),
+  );
+  $('go-input').onclick = () => nav.push({ name: 'input' });
+
+  initInput(def.input, {
+    back: () => nav.back(['home'], HOME),
+    solve: (code) => nav.push({ name: 'solve', code, lv: 0 }),
+  });
+  initSolve(def, {
+    back: () => nav.back(['home', 'input'], HOME),
+    next: (lv) => {
+      if (lv) nav.replace(newProblem(lv));
+      else if (nav.prev() === 'input') nav.back(['input'], { name: 'input' });
+      else nav.push({ name: 'input' });
+    },
+    share: () => void share(),
+    whyOpened: () => nav.sheetOpened(),
+    whyDismissed: () => nav.sheetDismissed(),
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (isWhyOpen()) {
+      if (e.key === 'Escape') dismissWhy();
+      return;
+    }
+    /* Ctrl や Alt との組み合わせは、ブラウザの操作（拡大・もどる など）にまかせる */
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!$('input').hidden) inputKey(e);
+    else if (!$('solve').hidden) solveKey(e);
+  });
+
+  /* 画面の幅が変わったとき・文字（フォント）の読みこみが終わったときに、式の大きさを合わせ直す */
+  let rt: number | undefined;
+  window.addEventListener('resize', () => {
+    clearTimeout(rt);
+    rt = window.setTimeout(refitAll, 150);
+  });
+  if (document.fonts && document.fonts.ready) {
+    void document.fonts.ready.then(refitAll);
+    /* 文字は、使うときにはじめて読みこまれる（式の文字は、はじめて式を出したとき）。
+     * そのたびに合わせ直さないと、代わりの文字で測った大きさのままになり、はみ出すことがある。 */
+    document.fonts.addEventListener('loadingdone', () => refitAll());
+  }
+
+  track('visit', { from: nav.current().name });
+  nav.start();
+}

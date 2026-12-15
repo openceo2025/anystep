@@ -8,16 +8,10 @@
  * （box.dataset.lock があれば、その大きさ以下にする）。
  * いまは方程式STEPだけが使う。ほかのステップで要るものが見えてから、共通の形に育てる。 */
 import { RM, sleep } from './dom.ts';
+import type { Hint } from './step.ts';
 
-/** その1手を、どう動かして見せるか */
-export interface Hint {
-  /** ＝をこえて動く要素（data-id → こえ方） */
-  paths?: Record<string, 'over' | 'under'>;
-  /** 1つにまとまる要素（できあがる data-id → もとの data-id たち） */
-  merges?: Record<string, string[]>;
-  /** 両辺の上に出す目印（例：「×6」） */
-  badge?: string;
-}
+/* Hint の型は、エンジンも使うので画面なしのファイル（step.ts）に置いた */
+export type { Hint };
 export type Draw<T> = (box: HTMLElement, state: T) => void;
 
 export const TM = { base: 1400, rise: 1000, hold: 2100, desc: 1000, uRise: 950, uHold: 900, uDesc: 950, gap: 650, color: 240 };
