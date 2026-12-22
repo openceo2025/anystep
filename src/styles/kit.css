@@ -28,6 +28,7 @@
 [hidden]{display:none!important}
 /* 新しい単元とホーム：日本語は、文節の切れ目で折り返す（使えないブラウザでは、ふつうに折り返す） */
 .kit{word-break:auto-phrase}
+.w{display:inline-block}
 .kit .t1,.kit .t2,.kit .gt,.kit h1,.kit h3,.kit .qq{text-wrap:balance}
 .kit .desc,.kit .ptext,.kit .pttext,.kit .wt,.kit .rule,.kit .nt,.kit .check,.kit .labsay,.kit .warnbox{text-wrap:pretty}
 
@@ -239,6 +240,11 @@
 .stars i{font-style:normal;color:var(--ink-3);opacity:.4}
 .c6{background:var(--lv6-soft)} .c6 .ic{background:var(--lv6)}
 .card.c5 .t1,.card.c6 .t1{font-size:21px}
+.pres{background:var(--surface-2);border-radius:20px;padding:12px 14px 14px}
+.pres p{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--ink-2);text-align:center}
+.pres div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pres a{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:6px 15px;border-radius:99px;background:var(--surface);color:var(--ink);text-decoration:none;font-size:14px;font-weight:700;box-shadow:0 1px 3px rgba(20,33,61,.07)}
+.pres small{font-size:11px;color:var(--ink-3)}
 .nears{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
 .near{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);background:var(--surface);border-radius:18px;padding:11px 12px;font-size:14px;font-weight:700;line-height:1.35;box-shadow:0 1px 3px rgba(20,33,61,.07)}
 .near small{display:block;font-size:11px;font-weight:500;color:var(--ink-3)}

@@ -7,7 +7,7 @@ import { paintIcons } from '../core/icons.ts';
 import { initMetrics, track } from '../core/metrics.ts';
 import { createNav } from '../core/nav.ts';
 import { shareLink } from '../core/share.ts';
-import { loadRec } from '../core/rec.ts';
+import { loadRec, setLast } from '../core/rec.ts';
 import { isForm, type ShellSolution, type ShellState, type StepDef } from '../core/step.ts';
 import { decodeVals, encodeVals } from '../kit/codec.ts';
 import { formKey, initForm, openForm, setForm } from './form.ts';
@@ -68,6 +68,7 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
           const p = def.open(r.code);
           shownText = def.text(p);
           openSolve(r.lv, p, def.solve(p), !!r.try);
+          setLast(def.id);
           document.title = `${shownText} の解き方｜${NAME}`;
           /* 「問題を入力」を開いたとき、同じ問題の数を変えてためせるように、型と数を入れておく */
           const v = form && !r.lv ? decodeVals(r.code) : null;
