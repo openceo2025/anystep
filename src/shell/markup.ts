@@ -165,7 +165,7 @@ ${header(d.name, 'sv-back', '<button class="circ" id="sv-new" aria-label="別の
     </div>
   </div>
   <ol class="steps" id="steps"></ol>
-  <div id="quiz" class="quiz" hidden aria-live="polite"></div>
+  <div id="quiz" class="quiz kit" hidden aria-live="polite"></div>
   <div id="done"></div>
   <div class="spacer"></div>
   <div class="ctrl" id="ctrl-see">
@@ -184,7 +184,7 @@ ${header(d.name, 'sv-back', '<button class="circ" id="sv-new" aria-label="別の
 ${
   d.points?.length
     ? `
-<section id="points" class="scr" hidden>
+<section id="points" class="scr kit" hidden>
 ${header(d.name, 'pt-back', '<span></span>')}
   <h2 class="h2">まとめ</h2>
   <div id="pt-list" class="ptlist"></div>

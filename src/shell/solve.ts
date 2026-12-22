@@ -209,7 +209,7 @@ function renderDone(end: boolean): void {
     const all = APP.asked,
       ok = APP.first;
     const head = !all ? '' : ok === all ? 'ぜんぶ1回目で正解！' : `1回目で正解：${ok} / ${all}`;
-    const miss = APP.misses.length ? `<div class="check miss"><b>気をつけるところ</b><ul>${APP.misses.map((m) => `<li>${m}</li>`).join('')}</ul></div>` : '';
+    const miss = APP.misses.length ? `<div class="check miss"><b>気をつけるところ</b><ul>${APP.misses.slice(0, 4).map((m) => `<li>${m}</li>`).join('')}</ul></div>` : '';
     el.innerHTML = card(
       `${head ? `<div class="score${ok === all ? ' full' : ''}">${head}</div>` : ''}${check}${miss}<div class="btns"><button class="btn pri" id="d-next">${APP.lv ? 'もう1問' : '別の問題を入力'}</button><button class="btn" id="d-replay">もう一度やる</button><button class="btn" id="d-mode">見るで確かめる</button>${share}</div>`,
     );
@@ -276,11 +276,20 @@ function askQuiz(v: QuizView, alive: () => boolean): Promise<void> {
       quizNow = null;
       b.classList.add('ok');
       mk.innerHTML = IC.check;
+      /* 正しくえらべたときの一言。読めるだけの間をおいてから、次へ進む（動きを減らす設定の人にも） */
+      let ms = RM ? 0 : 650;
+      if (v.good) {
+        const w = b.parentElement!.querySelector<HTMLElement>('.qw')!;
+        w.innerHTML = v.good;
+        w.classList.add('gd');
+        w.hidden = false;
+        ms = Math.min(2600, 700 + (w.textContent ?? '').length * 50);
+      }
       el.querySelectorAll('button').forEach((x) => {
         x.disabled = true;
       });
       updateUI();
-      void sleep(RM ? 0 : 650).then(() => {
+      void sleep(ms).then(() => {
         if (!alive()) return;
         hideQuiz();
         resolve();
