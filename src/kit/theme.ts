@@ -111,6 +111,10 @@ export interface Kind {
   k: string;
   /** 型をえらぶチップの文字 */
   name: string;
+  /** 型が多い単元（6つ以上）で、似た型をまとめる見出し（例：'速さ'） */
+  group?: string;
+  /** 型をえらぶ一覧に出す、小さな説明（例：'池のまわりで出会う・追いつく'。20字くらいまで） */
+  sub?: string;
   form: string;
   f: FieldDef[];
   o?: OptDef[];
