@@ -7,6 +7,8 @@ import { MAX_DEPTH, MAX_LEN, decodeNodes, encodeEquation, encodeNodes } from '..
 import { generate, type Level } from '../generate.ts';
 import { evalSum, type Equation } from '../model.ts';
 import { parseEquation } from '../parse.ts';
+import { points } from '../points.ts';
+import { practiceView } from '../practice.ts';
 import { MINUS, eqText, renderExpr } from '../render.ts';
 import { solveSteps, type Solution, type StepState } from '../steps.ts';
 import { buildWhy, numlineSVG, type WhyView } from '../why.ts';
@@ -86,6 +88,10 @@ export const equationStep: StepDef<Equation, StepState, Solution> = {
   },
   why: whyPart,
   whyKind: (s) => s.w?.kind ?? 'none',
+  quiz: practiceView,
+  points,
+  /* まとめの例題は、左辺と右辺の2つの欄で書いてある */
+  exampleCode: (v) => encodeNodes(v.f[0], v.f[1]),
   input: {
     sides: ['左辺', '右辺'],
     hint: '左辺・右辺をタップして入力',

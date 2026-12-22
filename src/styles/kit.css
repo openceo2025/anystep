@@ -166,6 +166,7 @@
 .qc button.ng .mk{background:var(--warn);color:#fff}
 .qw{font-size:14px;line-height:1.6;color:var(--warn);font-weight:700;padding:6px 10px 2px 46px}
 .qw .im{color:inherit}
+.qw.gd{color:var(--ok)}
 #ctrl-try button{font-size:12px}
 
 /* なぜ？ */
