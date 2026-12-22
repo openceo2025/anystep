@@ -1,4 +1,4 @@
-# 正負の計算STEP（signed）
+# 正負の数STEP（signed）
 
 中1・正の数・負の数・「正負の数の計算」。書き方は [AUTHORING.md](../AUTHORING.md)。
 

@@ -1,4 +1,4 @@
-# 負の数STEP（number）
+# 数直線STEP（number）
 
 中1・正の数・負の数・「正の数・負の数」。書き方は [AUTHORING.md](../AUTHORING.md)。
 
