@@ -1,0 +1,364 @@
+/* 「問題を入力」の画面（いろいろな型の欄をもつもの）。キットで作る単元で使う。
+ *
+ * 型（Kind）の form の文の中に、数や式の欄と、選択肢をうめこんで出す。
+ *   例）1個 [ 120 ] 円のりんごと、1個 [ 80 ] 円のみかんを、合わせて [ 10 ] 個買う
+ * 文章題も図形の問題も、この「型＋数字」で、好きな数の問題を解ける。
+ * 方程式STEP の「左辺・右辺」の画面は input.ts（エディタの中身は同じ editor.ts）。 */
+import { $, showScreen, store } from '../core/dom.ts';
+import { createEditor, edBack, edFill, edInsert, edMove, edRender, sanitizeNodes, type Editor } from '../core/editor.ts';
+import { paintIcons } from '../core/icons.ts';
+import { track } from '../core/metrics.ts';
+import { UserError, type EdNode, type FormDef } from '../core/step.ts';
+import type { Kind } from '../kit/theme.ts';
+import type { Vals } from '../kit/vals.ts';
+import { rich } from '../math/m.ts';
+import type { InputHandlers } from './input.ts';
+import { createStage, type Stage } from './stage.ts';
+import { onRefit } from './view.ts';
+
+/** 下書きや共有コードで使ってよい文字 */
+const CHARS = '0123456789.+-*/(),:=<>≦≧abcdefghijklmnopqrstuvwxyzπ';
+const ALL_OPS = '+-*/.';
+
+interface One {
+  kind: Kind;
+  ed: Editor;
+  /** えらんでいる選択肢（値） */
+  o: string[];
+  /** 次に入れる例の番号 */
+  ex: number;
+}
+let def: FormDef;
+let handlers: InputHandlers;
+let forms: One[] = [];
+let at = 0;
+let fig: Stage | null = null;
+/** 上の行のキーが、いま何の並びになっているか（同じなら作り直さない） */
+let keysNow = '';
+
+const now = (): One => forms[at];
+const valsOf = (f: One): Vals => ({ k: f.kind.k, f: f.ed.F, o: f.o });
+
+/* ---- 欄と文を描く ---- */
+
+/** form の文を、欄 {0}・選択 {a} の所で切る。$…$ の中の {} は式の記法なので、切らない */
+function pieces(line: string): (string | { f: number } | { o: number })[] {
+  const out: (string | { f: number } | { o: number })[] = [];
+  let buf = '',
+    math = false;
+  for (let i = 0; i < line.length; i++) {
+    if (line[i] === '$') math = !math;
+    const m = math ? null : /^\{(\d+|[a-z])\}/.exec(line.slice(i));
+    if (m) {
+      if (buf) out.push(buf);
+      buf = '';
+      out.push(/\d/.test(m[1]) ? { f: Number(m[1]) } : { o: m[1].charCodeAt(0) - 97 });
+      i += m[0].length - 1;
+    } else buf += line[i];
+  }
+  if (buf) out.push(buf);
+  return out;
+}
+function optHTML(f: One, i: number): string {
+  const d = f.kind.o![i];
+  /* 数が少なく短いものは、ならべて一目で見えるように。多いものは、端末の選択メニューで */
+  const wide = d.items.reduce((s, x) => s + x.t.length, 0) > 14 || d.items.length > 4;
+  if (wide)
+    return `<select class="fopt" data-o="${i}" aria-label="${d.name}">${d.items.map((x) => `<option value="${x.v}"${x.v === f.o[i] ? ' selected' : ''}>${x.t}</option>`).join('')}</select>`;
+  return `<span class="fseg" data-o="${i}" role="group" aria-label="${d.name}">${d.items.map((x) => `<button data-v="${x.v}" aria-pressed="${x.v === f.o[i]}">${x.t}</button>`).join('')}</span>`;
+}
+/** 型をえらんだときに、欄の置き場所を作る（中身は render が入れる） */
+function layout(): void {
+  const f = now();
+  $('fm-body').innerHTML = f.kind.form
+    .split('\n')
+    .map((line) => {
+      const ps = pieces(line);
+      const h = ps
+        .map((p) => {
+          if (typeof p === 'string') return `<span class="ft">${rich(p)}</span>`;
+          if ('o' in p) return optHTML(f, p.o);
+          const d = f.kind.f[p.f];
+          return `<span class="fld ${d.size ?? 'm'}" data-f="${p.f}" role="textbox" tabindex="0" aria-label="${d.name}"></span>`;
+        })
+        .join('');
+      const full = ps.some((p) => typeof p !== 'string' && 'f' in p && ['l', 'full'].includes(f.kind.f[p.f].size ?? 'm'));
+      return `<div class="frow${full ? ' wide' : ''}">${h}</div>`;
+    })
+    .join('');
+  document.querySelectorAll<HTMLElement>('#fm-kinds button').forEach((b, i) => {
+    b.setAttribute('aria-selected', String(i === at));
+    if (i === at) b.scrollIntoView({ block: 'nearest', inline: 'center' });
+  });
+  render();
+}
+
+const FN: Record<string, string> = {
+  frac: '<span class="fracg"><span>a</span><i></i><span>b</span></span>分数',
+  paren: '<span class="g">( )</span>かっこ',
+  sq: '<span class="g"><em>x</em><sup>2</sup></span>2乗',
+  pow: '<span class="g"><em>x</em><sup>□</sup></span>累乗',
+  root: '<span class="g">√</span>ルート',
+  π: '<span class="g"><em>π</em></span>パイ',
+  ',': '<span class="g">,</span>コンマ',
+  ':': '<span class="g">:</span>比',
+  '=': '<span class="g">=</span>イコール',
+};
+function keypad(): void {
+  const f = now(),
+    { on } = edRender(f.ed);
+  const d = f.kind.f[on];
+  const keys = d?.keys ?? [];
+  const ops = d?.ops ?? ALL_OPS;
+  const id = `${keys.join(' ')}|${ops}`;
+  if (id === keysNow) return;
+  keysNow = id;
+  const box = $('kp-fn');
+  box.innerHTML =
+    keys.map((k) => `<button class="fk${k === 'frac' ? ' frk' : ''}" data-k="${k}">${FN[k] ?? `<span class="g"><em>${k}</em></span>文字 ${k}`}</button>`).join('') +
+    '<button class="fk" data-k="del" id="k-del"><i data-ic="backspace"></i>削除</button>';
+  const n = keys.length + 1;
+  box.style.gridTemplateColumns = `repeat(${n > 6 ? Math.ceil(n / 2) : n},1fr)`;
+  paintIcons(box);
+  document.querySelectorAll<HTMLButtonElement>('#kp button[data-k]').forEach((b) => {
+    if (ALL_OPS.includes(b.dataset.k!)) b.disabled = !ops.includes(b.dataset.k!);
+  });
+}
+
+function render(): void {
+  const f = now(),
+    v = edRender(f.ed);
+  document.querySelectorAll<HTMLElement>('#fm-body .fld').forEach((el) => {
+    const i = Number(el.dataset.f);
+    el.innerHTML = v.html[i];
+    el.classList.toggle('on', v.on === i);
+  });
+  keypad();
+  preview();
+  save();
+}
+/** 打っているあいだの図。読めない間は、前の図を残す（まだ1つも出していなければ、かくしておく） */
+function preview(): void {
+  const f = now(),
+    box = $('fm-fig');
+  if (!f.kind.preview) {
+    box.hidden = true;
+    return;
+  }
+  let s = null;
+  try {
+    s = f.kind.preview(valsOf(f));
+  } catch (e) {
+    if (!(e instanceof UserError)) console.warn('図を出せませんでした', e);
+  }
+  if (!s) {
+    box.classList.add('stale');
+    return;
+  }
+  box.classList.remove('stale');
+  const first = box.hidden;
+  box.hidden = false;
+  if (!fig) {
+    fig = createStage(box, { maxH: () => Math.max(120, window.innerHeight * 0.3) });
+    onRefit(() => fig?.refit());
+  }
+  if (first) fig.show(s);
+  else void fig.to(s, { ms: 350 });
+}
+
+function save(): void {
+  store.set(def.draftKey, JSON.stringify({ k: now().kind.k, v: Object.fromEntries(forms.map((f) => [f.kind.k, { f: f.ed.F, o: f.o }])) }));
+}
+function load(): void {
+  try {
+    const dr = JSON.parse(store.get(def.draftKey) || 'null') as { k?: unknown; v?: Record<string, { f?: unknown; o?: unknown }> } | null;
+    if (!dr || typeof dr !== 'object') return;
+    const i = forms.findIndex((f) => f.kind.k === dr.k);
+    if (i >= 0) at = i;
+    for (const f of forms) {
+      const d = dr.v?.[f.kind.k];
+      if (!d || !Array.isArray(d.f) || d.f.length !== f.ed.F.length || !Array.isArray(d.o)) continue;
+      const lists = (d.f as unknown[]).map((x) => sanitizeNodes(x, 0, CHARS, true));
+      if (lists.some((l) => !l)) continue;
+      edFill(f.ed, ...(lists as EdNode[][]));
+      f.kind.o?.forEach((o, j) => {
+        const v = (d.o as unknown[])[j];
+        if (o.items.some((x) => x.v === v)) f.o[j] = v as string;
+      });
+    }
+  } catch {
+    /* こわれた下書きは使わない */
+  }
+}
+
+/* ---- 操作 ---- */
+
+function setMsg(err?: string): void {
+  const m = $('emsg');
+  if (err) {
+    m.className = 'emsg err';
+    m.textContent = err;
+    return;
+  }
+  m.className = 'emsg';
+  const note = now().kind.note;
+  m.innerHTML = `${note ? `${rich(note)}　` : ''}<button id="ex-fill">例を入れる</button>`;
+  $('ex-fill').onclick = () => {
+    const f = now(),
+      ex = f.kind.ex[f.ex % f.kind.ex.length];
+    f.ex++;
+    fill(f, ex);
+    layout();
+    setMsg();
+  };
+}
+function fill(f: One, v: Vals): void {
+  edFill(f.ed, ...structuredClone(v.f));
+  f.o = [...v.o];
+}
+function keyPress(k: string): void {
+  const ed = now().ed;
+  if (k === 'del') edBack(ed);
+  else edInsert(ed, k);
+  render();
+  setMsg();
+}
+function tap(e: MouseEvent): void {
+  const t = e.target as HTMLElement,
+    ed = now().ed;
+  const seg = t.closest<HTMLElement>('.fseg button');
+  if (seg) {
+    const box = seg.closest<HTMLElement>('.fseg')!;
+    now().o[Number(box.dataset.o)] = seg.dataset.v!;
+    box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === seg)));
+    render();
+    setMsg();
+    return;
+  }
+  const fld = t.closest<HTMLElement>('.fld');
+  if (!fld) return;
+  const ek = t.closest<HTMLElement>('.ek'),
+    slot = t.closest<HTMLElement>('[data-slot]');
+  if (ek) {
+    const arr = ed.lists[Number(ek.dataset.l)],
+      i = Number(ek.dataset.i),
+      r = ek.getBoundingClientRect();
+    ed.cur = { arr, pos: e.clientX < r.left + r.width / 2 ? i : i + 1 };
+  } else {
+    const arr = slot ? ed.lists[Number(slot.dataset.slot)] : ed.F[Number(fld.dataset.f)];
+    ed.cur = { arr, pos: arr.length };
+  }
+  render();
+}
+function goSolve(): void {
+  try {
+    const res = def.check(valsOf(now()));
+    if (typeof res !== 'string') setMsg(res.error);
+    else handlers.solve(res);
+  } catch (e) {
+    if (e instanceof UserError) {
+      setMsg(e.message);
+      track('input_error', { msg: e.message });
+    } else {
+      setMsg('この問題はまだあつかえません。入れた数や式を確認してください');
+      console.error(e);
+      track('input_error', { msg: '(unexpected)' });
+    }
+  }
+}
+
+export function openForm(): void {
+  showScreen('input');
+  keysNow = '';
+  layout();
+  setMsg();
+}
+/** 解いていた問題を、入力の画面に入れておく（「数を変えてもう一度」のため） */
+export function setForm(v: Vals): void {
+  const i = forms.findIndex((f) => f.kind.k === v.k);
+  if (i < 0 || v.f.length !== forms[i].ed.F.length) return;
+  at = i;
+  fill(forms[i], v);
+}
+
+export function initForm(d: FormDef, h: InputHandlers): void {
+  def = d;
+  handlers = h;
+  forms = d.kinds.map((kind) => ({ kind, ed: { ...createEditor(kind.f.length), signs: true }, o: (kind.o ?? []).map((o) => o.items[0].v), ex: 0 }));
+  load();
+  /* どの型も、はじめは1つめの欄から */
+  forms.forEach((f) => {
+    f.ed.cur = { arr: f.ed.F[0], pos: f.ed.F[0].length };
+  });
+  $('in-back').onclick = () => handlers.back();
+  const move = (dir: number) => (): void => {
+    edMove(now().ed, dir);
+    render();
+  };
+  $('mv-left').onclick = move(-1);
+  $('mv-right').onclick = move(1);
+  $('kp').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-k]');
+    if (b && !b.disabled) keyPress(b.dataset.k!);
+  });
+  $('k-go').onclick = goSolve;
+  $('fm-body').addEventListener('click', tap);
+  $('fm-body').addEventListener('change', (e) => {
+    const s = e.target as HTMLSelectElement;
+    if (!s.matches('select[data-o]')) return;
+    now().o[Number(s.dataset.o)] = s.value;
+    render();
+    setMsg();
+  });
+  /* Tab で欄に来たとき */
+  $('fm-body').addEventListener('focusin', (e) => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>('.fld');
+    if (!el || el.classList.contains('on')) return;
+    const arr = now().ed.F[Number(el.dataset.f)];
+    now().ed.cur = { arr, pos: arr.length };
+    render();
+  });
+  document.getElementById('fm-kinds')?.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('button[data-kind]');
+    if (!b) return;
+    at = Number(b.dataset.kind);
+    keysNow = '';
+    $('fm-fig').hidden = true;
+    layout();
+    setMsg();
+  });
+}
+
+/** 入力画面でのキー操作（パソコンのキーボードでも打てるように） */
+export function formKey(e: KeyboardEvent): void {
+  if (e.target instanceof HTMLSelectElement) return;
+  const f = now(),
+    { on } = edRender(f.ed),
+    d = f.kind.f[on];
+  const keys = d?.keys ?? [],
+    ops = d?.ops ?? ALL_OPS;
+  const has = (k: string): boolean => (keys as string[]).includes(k);
+  let k: string | null = null;
+  const c = e.key;
+  if (/^[0-9]$/.test(c)) k = c;
+  else if (c.length === 1 && ALL_OPS.includes(c) && c !== '/') k = ops.includes(c) ? c : null;
+  else if (c === '/') k = has('frac') ? 'frac' : ops.includes('/') ? '/' : null;
+  else if (c === '(') k = has('paren') ? 'paren' : null;
+  else if (c === '^') k = has('pow') ? 'pow' : has('sq') ? 'sq' : null;
+  else if (c === ',' || c === ':' || c === '=') k = has(c) ? c : null;
+  else if (/^[a-zA-Z]$/.test(c)) k = has(c.toLowerCase()) ? c.toLowerCase() : null;
+  if (k) {
+    keyPress(k);
+    e.preventDefault();
+  } else if (c === ')' || c === 'ArrowRight' || c === 'ArrowLeft') {
+    edMove(f.ed, c === 'ArrowLeft' ? -1 : 1);
+    render();
+    e.preventDefault();
+  } else if (c === 'Backspace') {
+    keyPress('del');
+    e.preventDefault();
+  } else if (c === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
+    goSolve();
+    e.preventDefault();
+  }
+}

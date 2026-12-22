@@ -15,19 +15,22 @@ export function fitBox(box: HTMLElement): void {
   if (box.dataset.lock) fs0 = Math.min(fs0, +box.dataset.lock);
   box.classList.remove('uneven');
   box.style.fontSize = fs0 + 'px';
-  const eq = box.querySelector('.eq');
-  if (!eq || box.clientWidth < 60) return;
+  /* 1つの欄に、式が何行かあることもある（連立方程式など）。どの行も同じ大きさにそろえる */
+  const eqs = [...box.querySelectorAll('.eq')];
+  if (!eqs.length || box.clientWidth < 60) return;
   /* どちらかの辺の中身が、辺の枠か式の欄からはみ出しているか（1px まではよい） */
   const over = (): boolean => {
     const b = box.getBoundingClientRect();
-    return [...eq.querySelectorAll(':scope>.side')].some((sd) => {
-      const k = sd.children;
-      if (!k.length) return false;
-      const r = sd.getBoundingClientRect(),
-        a = k[0].getBoundingClientRect(),
-        z = k[k.length - 1].getBoundingClientRect();
-      return a.left < Math.max(r.left, b.left) - 1 || z.right > Math.min(r.right, b.right) + 1;
-    });
+    return eqs.some((eq) =>
+      [...eq.querySelectorAll(':scope>.side')].some((sd) => {
+        const k = sd.children;
+        if (!k.length) return false;
+        const r = sd.getBoundingClientRect(),
+          a = k[0].getBoundingClientRect(),
+          z = k[k.length - 1].getBoundingClientRect();
+        return a.left < Math.max(r.left, b.left) - 1 || z.right > Math.min(r.right, b.right) + 1;
+      }),
+    );
   };
   const shrink = (): void => {
     let fs = fs0;
@@ -49,4 +52,13 @@ export function refitAll(): void {
   document.querySelectorAll<HTMLElement>('.eqbox').forEach((b) => {
     if (b.querySelector('.eq')) fitBox(b);
   });
+  refits.forEach((f) => f());
+}
+/** 式のほかに、幅に合わせ直すもの（図の舞台） */
+const refits = new Set<() => void>();
+export function onRefit(f: () => void): () => void {
+  refits.add(f);
+  return () => {
+    refits.delete(f);
+  };
 }

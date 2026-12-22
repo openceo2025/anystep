@@ -37,8 +37,19 @@ function compare(lg: Legacy, ed: Editor, tag: string): void {
   const ED = lg.ED;
   assert.deepStrictEqual(J({ L: ed.L, R: ed.R }), J({ L: ED.L, R: ED.R }), `${tag} 中身`);
   assert.equal(edIndex(ed, edPositions(ed)), lg.edIndex(lg.edPositions()), `${tag} カーソル`);
-  assert.deepStrictEqual(edRenderSides(ed), legacyView(lg), `${tag} 描画`);
+  assert.deepStrictEqual(noSlot(edRenderSides(ed)), noSlot(legacyView(lg)), `${tag} 描画`);
+  /* 分数の上と下の番号（data-slot）は、旧版にまちがいがあった（分子の中に分数があると、分母の番号がずれる）ので比べない。
+   * かわりに、画面のとおりの順にならんだ番号が、ちょうど列の数だけあるかを見る */
+  const v = edRenderSides(ed);
+  const slots = [...(v.L + v.R).matchAll(/data-slot="(\d+)"/g)].map((m) => Number(m[1]));
+  const inner = ed.lists.filter((l) => l !== ed.L && l !== ed.R);
+  assert.deepStrictEqual(
+    slots.map((i) => ed.lists[i]),
+    inner,
+    `${tag} 分数の番号`,
+  );
 }
+const noSlot = <T extends { L: string; R: string }>(v: T): T => ({ ...v, L: v.L.replace(/ data-slot="\d+"/g, ''), R: v.R.replace(/ data-slot="\d+"/g, '') });
 
 test('入力エディタ：ランダムなキー操作（3,000通り×30回）で、旧版と同じ中身・カーソル・描画になる', () => {
   const lg = loadLegacy(Math.random);

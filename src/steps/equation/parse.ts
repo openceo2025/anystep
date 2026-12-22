@@ -29,6 +29,8 @@ function tokenize(arr: EdNode[]): Token[] {
       i++;
       continue;
     }
+    /* 累乗と √ のキーは方程式STEP には無い。細工したリンクなどで来たときのため */
+    if (n.t !== 'c') throw PErr('累乗や √ のある式は、ここではあつかえません');
     if (/[0-9.]/.test(n.v)) {
       let s = '';
       for (let c = arr[i]; i < arr.length && c.t === 'c' && /[0-9.]/.test(c.v); c = arr[i]) {

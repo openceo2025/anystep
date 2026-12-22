@@ -1,9 +1,10 @@
 /* import の向きを確かめる（PHASE1.md 3.3）。
  *
  *   - シェル（src/shell/）は、ステップ（src/steps/）を読まない。ステップをふやしても、シェルを直さずにすむように。
- *   - エンジン（各ステップの ui/ と main.ts 以外のファイル、src/math/）は、画面のファイルを読まない。
+ *   - エンジン（各ステップの ui/ と main.ts 以外のファイル、src/math/・src/figure/・src/kit/）は、画面のファイルを読まない。
  *     Node のテストでそのまま動かすため（画面のファイルは document などにさわる）。
- *   - ステップどうしは読まない。共通に使うものは src/core/ か src/math/ に置く。 */
+ *   - ステップどうしは読まない。共通に使うものは src/core/・src/math/・src/figure/・src/kit/ に置く。
+ *   - ホーム（src/home/）は、ステップを読まない（どの単元の中身も読みこまず、軽くしておくため）。 */
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -41,8 +42,8 @@ function importsOf(file: string): string[] {
   return out;
 }
 
-/** エンジンのファイルか（画面のファイルでないか） */
-const isEngine = (f: string): boolean => f.startsWith('math/') || (/^steps\/[^/]+\//.test(f) && !/^steps\/[^/]+\/(ui\/|main\.ts$)/.test(f));
+/** エンジンのファイルか（画面のファイルでないか）。図のデータ（figure/）と単元のキット（kit/）も、画面なしで動く */
+const isEngine = (f: string): boolean => /^(math|figure|kit)\//.test(f) || (/^steps\/[^/]+\//.test(f) && !/^steps\/[^/]+\/(ui\/|main\.ts$)/.test(f));
 const stepOf = (f: string): string | null => f.match(/^steps\/([^/]+)\//)?.[1] ?? null;
 
 test('import の向き：シェルはステップを読まない、エンジンは画面を読まない、ステップどうしは読まない', () => {
@@ -52,7 +53,7 @@ test('import の向き：シェルはステップを読まない、エンジン�
   for (const file of files) {
     const f = rel(file);
     for (const to of importsOf(file)) {
-      if (f.startsWith('shell/') && to.startsWith('steps/')) bad.push(`${f} → ${to}（シェルがステップを読んでいる）`);
+      if (/^(shell|home)\//.test(f) && to.startsWith('steps/')) bad.push(`${f} → ${to}（シェルやホームがステップを読んでいる）`);
       if (isEngine(f) && (to.startsWith('shell/') || CORE_UI.includes(to) || /^steps\/[^/]+\/ui\//.test(to)))
         bad.push(`${f} → ${to}（エンジンが画面のファイルを読んでいる）`);
       const a = stepOf(f),

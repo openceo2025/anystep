@@ -5,11 +5,18 @@
  *   ?q=コード          その問題を解く（入力した問題）
  *   ?q=コード&lv=2     その問題を解く（レベル2として出題された問題）
  *   ?lv=2             レベル2の問題を1問つくって、上の形に置きかえる
+ *   …&m=t             「やってみる」で開く（次の1手を自分でえらぶ）。無ければ「見て学ぶ」
+ *   ?s=points         まとめ（要点）
  *
  * 問題そのものが URL に入るので、リンクを送れば同じ問題・同じ途中式が開く。
  * lv は 1 〜 maxLv（ステップのレベルの数）。0 は「入力した問題」。 */
 
-export type Route = { name: 'home' } | { name: 'input' } | { name: 'solve'; code: string; lv: number } | { name: 'level'; lv: number };
+export type Route =
+  | { name: 'home' }
+  | { name: 'input' }
+  | { name: 'points' }
+  | { name: 'solve'; code: string; lv: number; try?: true }
+  | { name: 'level'; lv: number; try?: true };
 export type RouteName = Route['name'];
 
 export function parseRoute(search: string, maxLv: number): Route {
@@ -18,9 +25,11 @@ export function parseRoute(search: string, maxLv: number): Route {
     lvRaw = q.get('lv') ?? '';
   /* 1桁の数で、1 〜 maxLv のものだけ（'2x' や '02' は使わない） */
   const lv = /^[1-9]$/.test(lvRaw) && Number(lvRaw) <= maxLv ? Number(lvRaw) : 0;
-  if (code) return { name: 'solve', code, lv };
-  if (lv) return { name: 'level', lv };
+  const mode = q.get('m') === 't' ? ({ try: true } as const) : {};
+  if (code) return { name: 'solve', code, lv, ...mode };
+  if (lv) return { name: 'level', lv, ...mode };
   if (q.get('s') === 'input') return { name: 'input' };
+  if (q.get('s') === 'points') return { name: 'points' };
   return { name: 'home' };
 }
 
@@ -31,16 +40,18 @@ export function routeQuery(r: Route): string {
       return '';
     case 'input':
       return '?s=input';
+    case 'points':
+      return '?s=points';
     case 'level':
-      return '?lv=' + r.lv;
+      return '?lv=' + r.lv + (r.try ? '&m=t' : '');
     case 'solve':
-      return '?q=' + encodeURIComponent(r.code) + (r.lv ? '&lv=' + r.lv : '');
+      return '?q=' + encodeURIComponent(r.code) + (r.lv ? '&lv=' + r.lv : '') + (r.try ? '&m=t' : '');
   }
 }
 
 export function sameRoute(a: Route | null, b: Route): boolean {
   if (!a || a.name !== b.name) return false;
-  if (a.name === 'solve' && b.name === 'solve') return a.code === b.code && a.lv === b.lv;
-  if (a.name === 'level' && b.name === 'level') return a.lv === b.lv;
+  if (a.name === 'solve' && b.name === 'solve') return a.code === b.code && a.lv === b.lv && a.try === b.try;
+  if (a.name === 'level' && b.name === 'level') return a.lv === b.lv && a.try === b.try;
   return true;
 }

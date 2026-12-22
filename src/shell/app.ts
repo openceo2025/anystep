@@ -2,14 +2,18 @@
  *
  * 画面を組み立て、URL と画面をつなぎ、解く画面・入力の画面・なぜ？シートに、ステップ定義の中身を渡す。 */
 import '../styles/fonts.ts';
-import { $, showScreen, toast } from '../core/dom.ts';
+import { $, showScreen, store, toast } from '../core/dom.ts';
 import { paintIcons } from '../core/icons.ts';
 import { initMetrics, track } from '../core/metrics.ts';
 import { createNav } from '../core/nav.ts';
 import { shareLink } from '../core/share.ts';
-import type { ShellSolution, ShellState, StepDef } from '../core/step.ts';
-import { initInput, inputKey, openInput } from './input.ts';
-import { pageHTML } from './markup.ts';
+import { loadRec } from '../core/rec.ts';
+import { isForm, type ShellSolution, type ShellState, type StepDef } from '../core/step.ts';
+import { decodeVals, encodeVals } from '../kit/codec.ts';
+import { formKey, initForm, openForm, setForm } from './form.ts';
+import { initInput, inputKey, openInput, type InputHandlers } from './input.ts';
+import { pageHTML, recLine } from './markup.ts';
+import { initPoints, openPoints } from './points.ts';
 import { parseRoute, routeQuery, sameRoute, type Route } from './route.ts';
 import { initSolve, leaveSolve, openSolve, solveKey } from './solve.ts';
 import { refitAll } from './view.ts';
@@ -20,6 +24,9 @@ const HOME: Route = { name: 'home' };
 export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>(def: StepDef<P, S, Sol>): void {
   const NAME = def.name;
   const maxLv = Math.max(...def.levels.map((l) => l.lv));
+  const form = isForm(def.input) ? def.input : null;
+  /** ホームでえらんでいる学び方（やってみる か） */
+  let tryIt = !!def.quiz && store.get('as-mode') === 't';
 
   /** いま出ている画面 */
   let shown: Route | null = null;
@@ -36,22 +43,35 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
     switch (r.name) {
       case 'home':
         showScreen('home');
+        paintHome();
         document.title = NAME;
         break;
       case 'input':
-        openInput();
+        if (form) openForm();
+        else openInput();
         document.title = `問題を入力｜${NAME}`;
+        break;
+      case 'points':
+        if (!def.points?.length) {
+          nav.replace(HOME);
+          return;
+        }
+        openPoints();
+        document.title = `まとめ｜${NAME}`;
         break;
       case 'level':
         /* レベルだけが指定されたリンク：1問つくって、その問題の URL に置きかえる */
-        nav.replace(newProblem(r.lv));
+        nav.replace(newProblem(r.lv, !!r.try));
         return;
       case 'solve': {
         try {
           const p = def.open(r.code);
           shownText = def.text(p);
-          openSolve(r.lv, p, def.solve(p));
+          openSolve(r.lv, p, def.solve(p), !!r.try);
           document.title = `${shownText} の解き方｜${NAME}`;
+          /* 「問題を入力」を開いたとき、同じ問題の数を変えてためせるように、型と数を入れておく */
+          const v = form && !r.lv ? decodeVals(r.code) : null;
+          if (v) setForm(v);
           track('start', { lv: r.lv });
         } catch (e) {
           /* こわれたリンク、まだあつかえない問題のリンク */
@@ -68,14 +88,24 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
   }
 
   /** そのレベルの問題を1問つくる（いま出ている問題とは別のものにする） */
-  function newProblem(lv: number): Route {
+  function newProblem(lv: number, asTry: boolean): Route {
     const now = shown && shown.name === 'solve' ? shown.code : '';
     let code = '';
     for (let i = 0; i < 6; i++) {
       code = def.newCode(lv);
       if (code !== now) break;
     }
-    return { name: 'solve', code, lv };
+    return { name: 'solve', code, lv, ...(asTry && def.quiz ? { try: true } : {}) };
+  }
+  /** ホームの、学び方の切りかえと、レベルごとの記録 */
+  function paintHome(): void {
+    const rec = loadRec().t[def.id] ?? {};
+    document.querySelectorAll<HTMLElement>('[data-rec]').forEach((el) => {
+      el.innerHTML = recLine(rec[el.dataset.rec!]);
+    });
+    if (!def.quiz) return;
+    $('mode-see').setAttribute('aria-pressed', String(!tryIt));
+    $('mode-try').setAttribute('aria-pressed', String(tryIt));
   }
 
   const nav = createNav<Route>({ parse: (s) => parseRoute(s, maxLv), query: routeQuery, render });
@@ -96,19 +126,39 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
 
   document.querySelectorAll<HTMLElement>('[data-lv]').forEach((b) =>
     b.addEventListener('click', () => {
-      nav.push(newProblem(Number(b.dataset.lv)));
+      nav.push(newProblem(Number(b.dataset.lv), tryIt));
     }),
   );
   $('go-input').onclick = () => nav.push({ name: 'input' });
+  if (def.quiz)
+    for (const m of ['see', 'try'])
+      $('mode-' + m).onclick = () => {
+        tryIt = m === 'try';
+        store.set('as-mode', tryIt ? 't' : 's');
+        paintHome();
+      };
 
-  initInput(def.input, {
+  const inputTo: InputHandlers = {
     back: () => nav.back(['home'], HOME),
     solve: (code) => nav.push({ name: 'solve', code, lv: 0 }),
-  });
+  };
+  if (isForm(def.input)) initForm(def.input, inputTo);
+  else initInput(def.input, inputTo);
+  if (def.points?.length) {
+    $('go-points').onclick = () => nav.push({ name: 'points' });
+    initPoints(def.points, {
+      back: () => nav.back(['home'], HOME),
+      example: (v) => nav.push({ name: 'solve', code: def.exampleCode?.(v) ?? encodeVals(v), lv: 0 }),
+    });
+  }
   initSolve(def, {
-    back: () => nav.back(['home', 'input'], HOME),
+    back: () => nav.back(['home', 'input', 'points', 'solve'], HOME),
+    mode: (asTry) => {
+      if (!shown || shown.name !== 'solve') return;
+      nav.replace({ name: 'solve', code: shown.code, lv: shown.lv, ...(asTry ? { try: true } : {}) });
+    },
     next: (lv) => {
-      if (lv) nav.replace(newProblem(lv));
+      if (lv) nav.replace(newProblem(lv, !!shown && shown.name === 'solve' && !!shown.try));
       else if (nav.prev() === 'input') nav.back(['input'], { name: 'input' });
       else nav.push({ name: 'input' });
     },
@@ -124,7 +174,10 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
     }
     /* Ctrl や Alt との組み合わせは、ブラウザの操作（拡大・もどる など）にまかせる */
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (!$('input').hidden) inputKey(e);
+    if (!$('input').hidden) {
+      if (form) formKey(e);
+      else inputKey(e);
+    }
     else if (!$('solve').hidden) solveKey(e);
   });
 

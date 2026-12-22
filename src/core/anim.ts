@@ -3,10 +3,11 @@
  * 同じ data-id の要素は「同じもの」。前の状態と次の状態を並べて、動きを補間する。
  *   'over'  ：＝の真上まで上がって止まり、符号だけを大きくしてひっくり返す（移項）
  *   'under' ：＝の真下をくぐる。符号はそのまま（係数 → 分母）
+ *   'flip'  ：その場で浮き上がって、符号だけをひっくり返す（ひき算をたし算に・かっこをはずす）
  *
  * 何を描くかは draw にまかせる。draw は box の中身を描き、box.style.fontSize を決める
  * （box.dataset.lock があれば、その大きさ以下にする）。
- * いまは方程式STEPだけが使う。ほかのステップで要るものが見えてから、共通の形に育てる。 */
+ * 方程式STEP と、キットで作る単元（src/kit/）のどちらも、この動きを使う。 */
 import { RM, sleep } from './dom.ts';
 import type { Hint } from './step.ts';
 
@@ -16,6 +17,46 @@ export type Draw<T> = (box: HTMLElement, state: T) => void;
 
 export const TM = { base: 1400, rise: 1000, hold: 2100, desc: 1000, uRise: 950, uHold: 900, uDesc: 950, gap: 650, color: 240 };
 const EASE = 'cubic-bezier(.45,.05,.3,1)';
+
+/* ---- とばす（動きを、すぐ最後まで進める） ----
+ * 動きは「浮く → ひっくり返る → 下りる」のように、いくつもの短い動きの続きでできている。
+ * 1コマごとに、いま動いているものを終わらせることをくり返すと、どの順で動いていても、正しい最後の形にたどりつく。 */
+let rush = false;
+const wakers = new Set<() => void>();
+/** 待つ。ただし「とばす」がおされたら、すぐに先へ進む */
+export const wait = (ms: number): Promise<void> =>
+  rush || ms <= 0
+    ? Promise.resolve()
+    : new Promise((resolve) => {
+        const go = (): void => {
+          clearTimeout(t);
+          wakers.delete(go);
+          resolve();
+        };
+        const t = setTimeout(go, ms);
+        wakers.add(go);
+      });
+/** いま動いている式を、すぐ最後の形まで進める。calm() を呼ぶまで続く */
+export function hurry(root: HTMLElement): void {
+  if (rush) return;
+  rush = true;
+  const tick = (): void => {
+    if (!rush) return;
+    [...wakers].forEach((f) => f());
+    root.getAnimations({ subtree: true }).forEach((a) => {
+      try {
+        a.finish();
+      } catch {
+        /* くり返しの動き（目立たせるための点滅など）は終わらせられない。そのままでよい */
+      }
+    });
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
+export const calm = (): void => {
+  rush = false;
+};
 const NOTE_FLIP = '符号が反転！';
 const NOTE_KEEP = '符号はそのまま';
 
@@ -68,16 +109,24 @@ function idParent(el: HTMLElement, box: HTMLElement | null): string | null {
   }
   return null;
 }
-function floater(layer: HTMLElement, node: HTMLElement, cx: number, cy: number): { w: HTMLElement; inner: HTMLElement } {
+/** 中身の文字が無く、まわりに合わせてのびる部品（分数の線・√ の線など）。写すときは大きさも写す */
+const STRETCH = '.fb,.rl,.rk,.mbr';
+function floater(layer: HTMLElement, a: Snap): { w: HTMLElement; inner: HTMLElement } {
+  const node = a.el;
   const w = document.createElement('div');
   w.className = 'fly';
-  w.style.left = cx + 'px';
-  w.style.top = cy + 'px';
+  w.style.left = a.cx + 'px';
+  w.style.top = a.cy + 'px';
   const inner = node.cloneNode(true) as HTMLElement;
   inner.removeAttribute('style');
   inner.style.position = 'absolute';
   inner.style.transform = 'translate(-50%,-50%)';
   inner.style.whiteSpace = 'nowrap';
+  if (node.matches(STRETCH)) {
+    /* もとの部品はもう画面に無いので、前に測っておいた大きさを使う */
+    inner.style.width = a.w + 'px';
+    inner.style.height = a.h + 'px';
+  }
   w.appendChild(inner);
   layer.appendChild(w);
   return { w, inner };
@@ -138,7 +187,7 @@ function note(parent: HTMLElement, text: string, cls: string, top: number): HTML
 }
 
 /* ＝の真上で止まって、符号だけをひっくり返す */
-async function signFlip(box: HTMLElement, w: HTMLElement, inner: HTMLElement, b: Snap, em: number): Promise<void> {
+async function signFlip(box: HTMLElement, w: HTMLElement, inner: HTMLElement, b: Snap, em: number, overEq: boolean): Promise<void> {
   let sg = ownSign(inner);
   if (!sg) {
     sg = document.createElement('span');
@@ -149,12 +198,12 @@ async function signFlip(box: HTMLElement, w: HTMLElement, inner: HTMLElement, b:
   }
   const nsg = ownSign(b.el),
     newSign = nsg ? nsg.textContent : '+';
-  const es = box.querySelector('.es');
+  const es = overEq ? box.querySelector('.es') : null;
   if (es) es.classList.add('esHot');
   const bd = note(w, NOTE_FLIP, 'flipb', -em * 1.25);
   sg.classList.add('sgHot');
   await sg.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.9)' }], { duration: 380, easing: 'ease-out', fill: 'forwards' }).finished;
-  await sleep(300);
+  await wait(300);
   await sg.animate([{ transform: 'scale(1.9) rotateY(0deg)' }, { transform: 'scale(1.9) rotateY(90deg)' }], {
     duration: 330,
     easing: 'ease-in',
@@ -166,7 +215,7 @@ async function signFlip(box: HTMLElement, w: HTMLElement, inner: HTMLElement, b:
     easing: 'ease-out',
     fill: 'forwards',
   }).finished;
-  await sleep(480);
+  await wait(480);
   await sg.animate([{ transform: 'scale(1.9)' }, { transform: 'scale(1)' }], { duration: 280, fill: 'forwards' }).finished;
   sg.classList.remove('sgHot');
   bd.remove();
@@ -176,7 +225,7 @@ async function holdUnder(box: HTMLElement, w: HTMLElement, em: number): Promise<
   const es = box.querySelector('.es');
   if (es) es.classList.add('esHot');
   const bd = note(w, NOTE_KEEP, 'underb', em * 2.4);
-  await sleep(TM.uHold);
+  await wait(TM.uHold);
   bd.remove();
   if (es) es.classList.remove('esHot');
 }
@@ -185,21 +234,22 @@ async function flight(
   layer: HTMLElement,
   a: Snap,
   b: Snap,
-  path: 'over' | 'under' | undefined,
+  path: 'over' | 'under' | 'flip' | undefined,
   em: number,
   eqc: Snap | undefined,
   B: Map<string, Snap>,
 ): Promise<void> {
-  const { w, inner } = floater(layer, a.el, a.cx, a.cy);
+  const { w, inner } = floater(layer, a);
   hideIds(inner, (d) => B.has(d) && !b.el.contains(B.get(d)!.el));
   const dx = b.cx - a.cx,
     dy = b.cy - a.cy;
-  if (path === 'over' || path === 'under') {
-    const up = path === 'over';
-    const ax = (eqc ? eqc.cx : (a.cx + b.cx) / 2) - a.cx;
-    const ay = up ? Math.min(0, dy) - em * 1.75 : Math.max(0, dy) + em * 1.55;
+  if (path) {
+    const up = path !== 'under';
+    const ax = (path !== 'flip' && eqc ? eqc.cx : (a.cx + b.cx) / 2) - a.cx;
+    /* 符号が反転するものは、＝の上でも、その場でも、となりの式とぶつからない高さまで上げる */
+    const ay = up ? Math.min(0, dy) - em * (path === 'flip' ? 1.3 : 1.75) : Math.max(0, dy) + em * 1.55;
     await w.animate(riseFrames(ax, ay), { duration: up ? TM.rise : TM.uRise, fill: 'forwards' }).finished;
-    if (up) await signFlip(box, w, inner, b, em);
+    if (up) await signFlip(box, w, inner, b, em, path === 'over');
     else await holdUnder(box, w, em);
     await w.animate(descFrames(ax, ay, dx, dy), { duration: up ? TM.desc : TM.uDesc, fill: 'forwards' }).finished;
   } else {
@@ -232,7 +282,7 @@ export async function morph<T>(box: HTMLElement, draw: Draw<T>, from: T, to: T, 
   const kinds = [...flying].map((id) => paths[id]);
   let lead = 0,
     dur = TM.base;
-  if (kinds.includes('over')) {
+  if (kinds.includes('over') || kinds.includes('flip')) {
     lead = TM.rise + TM.hold;
     dur = TM.desc;
   } else if (kinds.includes('under')) {
@@ -263,7 +313,7 @@ export async function morph<T>(box: HTMLElement, draw: Draw<T>, from: T, to: T, 
     for (const f of froms) {
       const a = A.get(f);
       if (!a) continue;
-      const { w, inner } = floater(layer, a.el, a.cx, a.cy);
+      const { w, inner } = floater(layer, a);
       hideIds(inner, (d) => B.has(d));
       const fr = arcFrames(b.cx - a.cx, b.cy - a.cy, -em * 0.55, 0.06);
       fr[fr.length - 1].opacity = 0;
@@ -305,9 +355,12 @@ export async function morph<T>(box: HTMLElement, draw: Draw<T>, from: T, to: T, 
       dx -= pd.dx;
       dy -= pd.dy;
     }
-    const changed = A.get(id)!.txt !== b.txt && !mergeTo.has(id);
-    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 && !changed) continue;
-    add(b.el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: dur, delay: lead, easing: EASE, fill: 'backwards' }).finished);
+    const a = A.get(id)!;
+    const changed = a.txt !== b.txt && !mergeTo.has(id);
+    /* 分数の線や √ の線は、長さも前の行から続けて変える */
+    const sx = b.el.matches('.fb,.rl') && b.w > 0 && Math.abs(a.w - b.w) > 1 ? ` scaleX(${a.w / b.w})` : '';
+    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 && !changed && !sx) continue;
+    add(b.el.animate([{ transform: `translate(${dx}px,${dy}px)${sx}` }, { transform: 'none' }], { duration: dur, delay: lead, easing: EASE, fill: 'backwards' }).finished);
     if (changed && (b.el.classList.contains('tm') || b.el.classList.contains('nm')))
       b.el.animate(
         [{ boxShadow: '0 0 0 0 rgba(255,138,61,0)' }, { boxShadow: '0 0 0 5px rgba(255,138,61,.6)', offset: 0.55 }, { boxShadow: '0 0 0 0 rgba(255,138,61,0)' }],
@@ -342,7 +395,7 @@ export async function morph<T>(box: HTMLElement, draw: Draw<T>, from: T, to: T, 
     if (B.has(id) || mergeSrc.has(id)) continue;
     const pid = idParent(a.el, null);
     if (pid && (!B.has(pid) || mergeSrc.has(pid))) continue;
-    const { w, inner } = floater(layer, a.el, a.cx, a.cy);
+    const { w, inner } = floater(layer, a);
     hideIds(inner, (d) => B.has(d) || mergeSrc.has(d));
     add(
       w.animate(
@@ -402,6 +455,8 @@ export async function playRange<T>(
   i1: number,
   hintOf: (frame: T) => Hint | null | undefined,
   alive: () => boolean = () => true,
+  /** 式の動きと同時に動かすもの（図）。j は、いま向かっている frames の番号 */
+  also?: (j: number) => Promise<void> | undefined,
 ): Promise<void> {
   if (i0 >= i1) {
     draw(box, frames[i1]);
@@ -417,7 +472,7 @@ export async function playRange<T>(
   if (Number.isFinite(m)) box.dataset.lock = String(m);
   for (let j = i0 + 1; j <= i1; j++) {
     if (!alive()) return;
-    await morph(box, draw, frames[j - 1], frames[j], hintOf(frames[j]));
-    if (j < i1) await sleep(RM ? 0 : TM.gap);
+    await Promise.all([morph(box, draw, frames[j - 1], frames[j], hintOf(frames[j])), also?.(j)]);
+    if (j < i1) await wait(RM ? 0 : TM.gap);
   }
 }

@@ -19,7 +19,7 @@ export async function fontsReady(page: Page): Promise<void> {
 }
 
 /** 「1つすすむ」を、答えが出るまで押しつづける。押した回数を返す。
- * 動いている間はボタンが押せないので、押せるようになるのを待ちながら押す。 */
+ * 動いている間、このボタンは「とばす」になる（data-skip）。とばすと動きを確かめられないので、終わるのを待って押す。 */
 export async function advanceToEnd(page: Page, limitMs = 30_000): Promise<number> {
   return page.evaluate(async (limit) => {
     const nx = document.getElementById('c-next') as HTMLButtonElement;
@@ -28,7 +28,7 @@ export async function advanceToEnd(page: Page, limitMs = 30_000): Promise<number
     let clicks = 0;
     while (performance.now() - t0 < limit) {
       if (done.textContent!.trim()) return clicks;
-      if (!nx.disabled) {
+      if (!nx.disabled && !nx.hasAttribute('data-skip')) {
         nx.click();
         clicks++;
       }

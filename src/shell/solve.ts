@@ -1,9 +1,17 @@
-/* 解く画面：途中式を1行ずつ出して、動きで見せる。どのステップでも同じわくで、式の中身はステップ定義からもらう。 */
-import { TM, playRange } from '../core/anim.ts';
+/* 解く画面：途中式を1行ずつ出して、動きで見せる。どのステップでも同じわくで、式の中身はステップ定義からもらう。
+ *
+ * 学び方は2つ。
+ *   見て学ぶ   「1つすすむ」で1手ずつ進む。
+ *   やってみる  次の1手を、選択肢から自分でえらぶ。正しくえらぶと、見て学ぶと同じ動きで次の行へ進む。
+ *             まちがえたら、正解は見せずに一言を出して、もう一度えらんでもらう（PHASE1.md 6.2）。 */
+import { TM, calm, hurry, playRange, wait } from '../core/anim.ts';
 import { $, RM, showScreen, sleep, store } from '../core/dom.ts';
 import { IC, paintIcons } from '../core/icons.ts';
 import { track } from '../core/metrics.ts';
-import type { ShellSolution, ShellState, StepDef } from '../core/step.ts';
+import { record } from '../core/rec.ts';
+import type { QuizView, ShellSolution, ShellState, StepDef } from '../core/step.ts';
+import { createStage, type Stage } from './stage.ts';
+import { fitBox, onRefit } from './view.ts';
 import { closeWhy, openWhy } from './why.ts';
 
 export interface SolveHandlers {
@@ -13,6 +21,8 @@ export interface SolveHandlers {
   next(lv: number): void;
   /** 「この問題を共有」 */
   share(): void;
+  /** 同じ問題を、もう1つの学び方で開く */
+  mode(tryIt: boolean): void;
   /** 「なぜ？」シートを開いた／人がとじた */
   whyOpened(): void;
   whyDismissed(): void;
@@ -51,8 +61,31 @@ const APP = {
   doneSent: false,
   /** 答え（完了カード）を出してよいか。最後の行の動きが終わってから true にする（答えが先に見えないように）。 */
   doneShown: false,
+  /** やってみる か */
+  tryIt: false,
+  /** やってみる：問いの数、1回目で正しくえらべた数、まちがえたときの一言（同じものは1回だけ） */
+  asked: 0,
+  first: 0,
+  misses: [] as string[],
 };
 let handlers: SolveHandlers;
+/** 図の舞台（図のある問題だけ使う） */
+let stage: Stage;
+/** いま図を出しているか */
+let hasFig = false;
+/** S の番号ごとの図。無ければ null */
+const figOf = (si: number): ReturnType<NonNullable<AnyDef['figure']>> => def.figure?.(APP.sol, si) ?? null;
+/** 動かさずに、その行の図にする */
+function setFig(si: number | null): void {
+  if (!hasFig) return;
+  stage.show(si === null ? null : (figOf(si)?.scene ?? null));
+}
+/** 前の図から、その行の図へ動かす */
+function moveFig(si: number): Promise<void> | undefined {
+  if (!hasFig) return undefined;
+  const f = figOf(si);
+  return f ? stage.to(f.scene, { ms: f.ms, tween: f.tween }) : undefined;
+}
 
 const draw = (box: HTMLElement, s: ShellState): void => def.draw(box, s);
 const hintOf = (s: ShellState): ShellState['hint'] => s.hint;
@@ -83,26 +116,29 @@ function lineInfo(ln: Line): { label: string; desc: string } {
     s = S[ln.si];
   const single = fineCount(ln.g) <= 1,
     isFine = APP.fine || ln.sub;
-  return { label: ln.si === 0 ? def.first.label : isFine && !single ? s.label : g.label, desc: isFine || single ? s.desc : g.desc };
+  return { label: ln.si === 0 ? def.first.label || s.label : isFine && !single ? s.label : g.label, desc: isFine || single ? s.desc : g.desc };
 }
 function rowHTML(ln: Line, i: number, cur: boolean): string {
   const inf = lineInfo(ln);
   let acts = '';
   if (cur) {
-    acts = '<div class="acts"><button data-act="why"><i data-ic="q"></i>なぜ？</button>';
-    if (!APP.fine && ln.g > 0 && fineCount(ln.g) > 1)
+    if (whyList(ln).length) acts += '<button data-act="why"><i data-ic="q"></i>なぜ？</button>';
+    /* やってみるでは、行の数が変わると問いの順とずれるので、「もっと細かく」は出さない */
+    if (!APP.fine && !APP.tryIt && ln.g > 0 && fineCount(ln.g) > 1)
       acts += `<button data-act="more"><i data-ic="doc"></i>${APP.expanded.has(ln.g) ? 'まとめて見る' : 'もっと細かく'}</button>`;
-    acts += '</div>';
+    if (acts) acts = `<div class="acts">${acts}</div>`;
   }
   const legend = ln.si === 0 ? def.first.legend(APP.p) : '';
-  return `<li class="row${ln.sub ? ' sub' : ''}${cur ? ' cur' : ''}" data-i="${i}" tabindex="0" title="タップでアニメーションをもう一度"><div class="rh"><div class="num">${i + 1}</div><span class="chip">${inf.label}</span></div><div class="eqbox"></div>${cur ? `<div class="desc">${inf.desc}</div>` : ''}${legend}${acts}</li>`;
+  return `<li class="row${ln.sub ? ' sub' : ''}${cur ? ' cur' : ''}" data-i="${i}" tabindex="0" title="タップでアニメーションをもう一度"><div class="rh"><div class="num">${i + 1}</div><span class="chip">${inf.label}</span></div><div class="eqbox"></div>${cur && inf.desc ? `<div class="desc">${inf.desc}</div>` : ''}${legend}${acts}</li>`;
 }
 function renderRows(animFrom?: number): void {
   const list = $('steps'),
     n = APP.k;
   list.classList.toggle('plainmode', APP.plain);
   if (n === 0) {
-    list.innerHTML = '<li class="hint">「1つすすむ」をおすと、式が1つずつ動いていくよ</li>';
+    /* やってみるでは、1行目がすぐに自動で出る */
+    list.innerHTML = APP.tryIt ? '' : `<li class="hint">「1つすすむ」をおすと、${hasFig ? '図と式' : '式'}が1つずつ動いていくよ</li>`;
+    setFig(0);
     updateUI();
     return;
   }
@@ -116,8 +152,10 @@ function renderRows(animFrom?: number): void {
     if (APP.plain) box.classList.add('plain');
     def.draw(box, APP.sol.S[animFrom != null && i === n - 1 ? animFrom : APP.lines[i].si]);
   });
+  setFig(animFrom ?? APP.lines[n - 1].si);
   updateUI();
 }
+const startGoal = (): string => (typeof def.goal.start === 'function' ? def.goal.start(APP.p) : def.goal.start);
 function curRow(): HTMLElement | null {
   return $('steps').querySelector<HTMLElement>('.row.cur');
 }
@@ -134,13 +172,22 @@ function updateUI(): void {
     $('sv-goal-t').textContent = doneGoal;
   } else {
     goal.classList.remove('done');
-    $('sv-goal-t').textContent = ln ? APP.sol.G[ln.g].goal : def.goal.start;
+    /* やってみるでは、これからえらぶ手の目的を出す（何をすればよいかの手がかりになる） */
+    const at = APP.tryIt && !end && APP.k > 0 && !APP.busy ? APP.lines[APP.k] : ln;
+    $('sv-goal-t').textContent = (at && APP.sol.G[at.g].goal) || startGoal();
   }
   $<HTMLButtonElement>('c-first').disabled = APP.k < 1 || APP.busy;
   $<HTMLButtonElement>('c-prev').disabled = APP.k < 1 || APP.busy;
-  $<HTMLButtonElement>('c-next').disabled = end || APP.busy;
   $<HTMLButtonElement>('c-play').disabled = APP.k < 1 || APP.busy;
-  $('c-next').classList.toggle('nudge', APP.k === 0 && !APP.busy);
+  /* 動いているあいだは「とばす」になる（おすと、すぐ最後の形になる） */
+  const nx = $<HTMLButtonElement>('c-next'),
+    skip = APP.busy && !RM;
+  nx.disabled = skip ? false : end || APP.busy;
+  nx.toggleAttribute('data-skip', skip);
+  nx.querySelector('.lb')!.textContent = skip ? 'とばす' : '1つすすむ';
+  nx.classList.toggle('nudge', APP.k === 0 && !APP.busy);
+  $<HTMLButtonElement>('t-play').disabled = APP.k < 1 || APP.busy;
+  $<HTMLButtonElement>('t-hint').disabled = !quizNow;
   $('md-n').setAttribute('aria-pressed', String(!APP.fine));
   $('md-f').setAttribute('aria-pressed', String(APP.fine));
   renderDone(done);
@@ -156,26 +203,140 @@ function renderDone(end: boolean): void {
     return;
   }
   const { top, check } = def.done(APP.p, APP.sol);
-  el.innerHTML = `<div class="done-card"><div class="done-top"><span class="ck">${IC.check}</span><b>${top}</b></div>${check}<div class="btns"><button class="btn" id="d-replay">最初にもどる</button><button class="btn" id="d-plain">${APP.plain ? '色つきにもどす' : '途中式だけ見る'}</button><button class="btn pri" id="d-next">${APP.lv ? '次の問題' : '別の問題を入力'}</button><button class="btn shr" id="d-share">${IC.share}この問題を共有</button></div></div>`;
-  $('d-replay').onclick = toFirst;
-  $('d-plain').onclick = () => {
-    APP.plain = !APP.plain;
-    renderRows();
-  };
+  const card = (body: string): string => `<div class="done-card"><div class="done-top"><span class="ck">${IC.check}</span><b>${top}</b></div>${body}</div>`;
+  const share = `<button class="btn shr" id="d-share">${IC.share}この問題を共有</button>`;
+  if (APP.tryIt) {
+    const all = APP.asked,
+      ok = APP.first;
+    const head = !all ? '' : ok === all ? 'ぜんぶ1回目で正解！' : `1回目で正解：${ok} / ${all}`;
+    const miss = APP.misses.length ? `<div class="check miss"><b>気をつけるところ</b><ul>${APP.misses.map((m) => `<li>${m}</li>`).join('')}</ul></div>` : '';
+    el.innerHTML = card(
+      `${head ? `<div class="score${ok === all ? ' full' : ''}">${head}</div>` : ''}${check}${miss}<div class="btns"><button class="btn pri" id="d-next">${APP.lv ? 'もう1問' : '別の問題を入力'}</button><button class="btn" id="d-replay">もう一度やる</button><button class="btn" id="d-mode">見るで確かめる</button>${share}</div>`,
+    );
+    $('d-replay').onclick = restartTry;
+  } else {
+    const tryBtn = def.quiz ? `<button class="btn try" id="d-mode">${IC.hand}この問題を自分でやってみる</button>` : '';
+    el.innerHTML = card(
+      `${check}<div class="btns"><button class="btn" id="d-replay">最初にもどる</button><button class="btn" id="d-plain">${APP.plain ? '色つきにもどす' : '途中式だけ見る'}</button><button class="btn pri" id="d-next">${APP.lv ? '次の問題' : '別の問題を入力'}</button>${tryBtn}${share}</div>`,
+    );
+    $('d-replay').onclick = toFirst;
+    $('d-plain').onclick = () => {
+      APP.plain = !APP.plain;
+      renderRows();
+    };
+  }
+  const m = document.getElementById('d-mode');
+  if (m) m.onclick = () => handlers.mode(!APP.tryIt);
   $('d-next').onclick = () => handlers.next(APP.lv);
   $('d-share').onclick = () => handlers.share();
+  el.querySelectorAll<HTMLElement>('.eqbox').forEach(fitBox);
+}
+
+/* ---- やってみる：次の1手をえらぶ ---- */
+
+/** いま出している問い（無ければ null） */
+let quizNow: { v: QuizView; pick(i: number): void } | null = null;
+function hideQuiz(): void {
+  quizNow = null;
+  const el = $('quiz');
+  el.hidden = true;
+  el.innerHTML = '';
+}
+/** 問いを1つ出し、正しくえらばれるまで待つ */
+function askQuiz(v: QuizView, alive: () => boolean): Promise<void> {
+  const el = $('quiz');
+  el.innerHTML = `<div class="qz"><div class="qq"><span class="qn">${IC.hand}</span><span>${v.q}</span></div><div class="qh" hidden></div><div class="qcs">${v.choices
+    .map((c, i) => `<div class="qc"><button data-c="${i}"${c.line ? ' class="ln"' : ''}><span class="mk">${i + 1}</span>${c.html}</button><div class="qw" hidden></div></div>`)
+    .join('')}</div></div>`;
+  el.hidden = false;
+  el.querySelectorAll<HTMLElement>('.eqbox').forEach(fitBox);
+  let clean = true;
+  APP.asked++;
+  /* 何番目の問いか（テストや画面写真の道具が、次の問いに変わったことを見分けられるように） */
+  el.dataset.n = String(APP.asked);
+  return new Promise((resolve) => {
+    const pick = (i: number): void => {
+      const c = v.choices[i],
+        b = el.querySelector<HTMLButtonElement>(`button[data-c="${i}"]`);
+      if (!c || !b || b.disabled || !quizNow) return;
+      const mk = b.querySelector<HTMLElement>('.mk')!;
+      if (!c.ok) {
+        if (clean) clean = false;
+        if (!APP.misses.includes(c.why)) APP.misses.push(c.why);
+        b.disabled = true;
+        b.classList.add('ng');
+        mk.innerHTML = IC.cross;
+        const w = b.parentElement!.querySelector<HTMLElement>('.qw')!;
+        w.innerHTML = c.why;
+        w.hidden = false;
+        w.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
+        return;
+      }
+      if (clean) APP.first++;
+      quizNow = null;
+      b.classList.add('ok');
+      mk.innerHTML = IC.check;
+      el.querySelectorAll('button').forEach((x) => {
+        x.disabled = true;
+      });
+      updateUI();
+      void sleep(RM ? 0 : 650).then(() => {
+        if (!alive()) return;
+        hideQuiz();
+        resolve();
+      });
+    };
+    quizNow = { v, pick };
+    el.querySelectorAll<HTMLElement>('button[data-c]').forEach((b) => {
+      b.onclick = () => pick(Number(b.dataset.c));
+    });
+    updateUI();
+    el.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
+  });
+}
+function showHint(): void {
+  if (!quizNow) return;
+  const h = $('quiz').querySelector<HTMLElement>('.qh')!;
+  h.innerHTML = `<b>ヒント</b>　${quizNow.v.hint}`;
+  h.hidden = false;
+  h.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
+}
+/** やってみるを、はじめの行から順に進める（問い → 動き → 問い …） */
+async function runTry(): Promise<void> {
+  const run = APP.run;
+  const alive = (): boolean => run === APP.run;
+  /* 画面が切りかわってすぐ動くと、どこが動いたか分からないので、少し待つ */
+  await sleep(RM ? 0 : 450);
+  if (!alive()) return;
+  track('try_start', { lv: APP.lv });
+  if (!(await advance())) return;
+  while (alive() && APP.k < APP.lines.length) {
+    const qs = def.quiz?.(APP.p, APP.sol, APP.lines[APP.k].g) ?? [];
+    for (const q of qs) {
+      await askQuiz(q, alive);
+      if (!alive()) return;
+    }
+    if (!qs.length) await sleep(RM ? 0 : 700);
+    /* 人が行をタップして「もう一度」を見ているあいだは、終わるまで待つ */
+    while (alive() && APP.busy) await sleep(60);
+    if (!alive() || !(await advance())) return;
+  }
+}
+function restartTry(): void {
+  openSolve(APP.lv, APP.p, APP.sol, true);
 }
 
 /* はじめの式に、項ごとの色を順につける */
 async function colorIn(box: HTMLElement): Promise<void> {
   box.classList.add('mono');
-  const tms = [...box.querySelectorAll<HTMLElement>('.side>.tm, .tb .tm')];
+  const tms = [...box.querySelectorAll<HTMLElement>('.side>.tm, .tb .tm, .mx .tm')];
   tms.forEach((t, i) => {
     t.style.transitionDelay = i * TM.color + 'ms';
   });
-  await sleep(RM ? 0 : 500);
+  await wait(RM ? 0 : 500);
   box.classList.remove('mono');
-  await sleep(RM ? 0 : tms.length * TM.color + 700);
+  /* 項の色がひとつも無い式（図だけの行など）は、待たない */
+  await wait(RM || !tms.length ? 0 : tms.length * TM.color + 700);
   tms.forEach((t) => {
     t.style.transitionDelay = '';
   });
@@ -183,7 +344,8 @@ async function colorIn(box: HTMLElement): Promise<void> {
 async function showFirst(box: HTMLElement): Promise<void> {
   box.classList.add('mono');
   def.draw(box, APP.sol.S[0]);
-  await colorIn(box);
+  /* 図は、問題を開いたときからもう出ている。1行目に動きがあれば（書きこみなど）見せる */
+  await Promise.all([colorIn(box), figOf(0)?.tween ? moveFig(0) : undefined]);
 }
 
 async function advance(): Promise<boolean> {
@@ -204,9 +366,10 @@ async function advance(): Promise<boolean> {
       renderRows(from);
       const row = curRow()!;
       row.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
-      await playRange(row.querySelector<HTMLElement>('.eqbox')!, draw, APP.sol.S, from, APP.lines[APP.k - 1].si, hintOf, alive);
+      await playRange(row.querySelector<HTMLElement>('.eqbox')!, draw, APP.sol.S, from, APP.lines[APP.k - 1].si, hintOf, alive, moveFig);
     }
   } finally {
+    calm();
     if (alive()) {
       /* 最後の行まで動き終わったので、ここで答えを出す */
       if (APP.k >= APP.lines.length) APP.doneShown = true;
@@ -217,9 +380,23 @@ async function advance(): Promise<boolean> {
   if (!alive()) return false;
   if (APP.k >= APP.lines.length && !APP.doneSent) {
     APP.doneSent = true;
-    track('done', { lv: APP.lv, lines: APP.lines.length, fine: APP.fine });
+    if (APP.tryIt) {
+      const miss = APP.asked - APP.first;
+      track('try_done', { lv: APP.lv, miss: miss === 0 ? '0' : miss === 1 ? '1' : miss <= 3 ? '2-3' : '4+' });
+      record(def.id, APP.lv, 'try');
+      if (APP.asked && !miss) record(def.id, APP.lv, 'clear');
+    } else {
+      track('done', { lv: APP.lv, lines: APP.lines.length, fine: APP.fine });
+      record(def.id, APP.lv, 'see');
+    }
+    $('done').scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
   }
   return true;
+}
+/** 動いている途中なら、すぐ最後の形にする */
+function skipMove(): void {
+  hurry($('steps'));
+  stage.finish();
 }
 function stepBack(): void {
   if (APP.busy || APP.k < 1) return;
@@ -245,9 +422,20 @@ async function replayRow(i: number): Promise<void> {
   APP.busy = true;
   updateUI();
   try {
-    if (i === 0) await showFirst(box);
-    else await playRange(box, draw, APP.sol.S, APP.lines[i - 1].si, APP.lines[i].si, hintOf, alive);
+    if (i === 0) {
+      setFig(0);
+      await showFirst(box);
+    } else {
+      setFig(APP.lines[i - 1].si);
+      await playRange(box, draw, APP.sol.S, APP.lines[i - 1].si, APP.lines[i].si, hintOf, alive, moveFig);
+    }
+    /* 前のほうの行を見なおしたあとは、図をいまの行にもどす */
+    if (alive() && i !== APP.k - 1) {
+      await sleep(RM ? 0 : 900);
+      if (alive()) setFig(APP.lines[APP.k - 1].si);
+    }
   } finally {
+    calm();
     if (alive()) {
       APP.busy = false;
       updateUI();
@@ -301,9 +489,14 @@ async function toggleMore(gi: number): Promise<void> {
     if (run !== APP.run) break;
   }
 }
-function why(i: number): void {
-  const ln = APP.lines[i];
+/** その行の「なぜ？」に出す手（S の番号）。無ければ空 */
+function whyList(ln: Line): number[] {
   const list = APP.fine || ln.sub || ln.si === 0 ? [ln.si] : realIn(ln.g);
+  return def.hasWhy ? list.filter((si) => def.hasWhy!(APP.sol, si)) : list;
+}
+function why(i: number): void {
+  const list = whyList(APP.lines[i]);
+  if (!list.length) return;
   openWhy(
     list.map((si) => def.why(APP.p, APP.sol, si)),
     handlers.whyDismissed,
@@ -312,9 +505,13 @@ function why(i: number): void {
   track('why', { kind: list.map((si) => def.whyKind(APP.sol.S[si])).join('+') });
 }
 
-/** その問題を開く（1行目を出す前の状態から） */
-export function openSolve(lv: number, p: unknown, sol: ShellSolution): void {
+/** その問題を開く（1行目を出す前の状態から）。tryIt なら「やってみる」 */
+export function openSolve(lv: number, p: unknown, sol: ShellSolution, tryIt: boolean = false): void {
   APP.run++;
+  APP.tryIt = tryIt && !!def.quiz;
+  APP.asked = 0;
+  APP.first = 0;
+  APP.misses = [];
   APP.lv = lv;
   APP.p = p;
   APP.sol = sol;
@@ -323,26 +520,47 @@ export function openSolve(lv: number, p: unknown, sol: ShellSolution): void {
   APP.busy = false;
   APP.doneSent = false;
   APP.doneShown = false;
-  APP.fine = store.get('hs-fine') !== '0';
+  /* やってみるは、いつも「ふつう」のまとまりで進む */
+  APP.fine = !APP.tryIt && store.get('hs-fine') !== '0';
   computeLines();
   APP.k = 0;
+  hasFig = !!figOf(0);
+  hideQuiz();
+  $('ctrl-see').hidden = APP.tryIt;
+  $('ctrl-try').hidden = !APP.tryIt;
+  $('sv-seg').hidden = APP.tryIt;
+  $('sv-fig').hidden = !hasFig;
   const tag = $('sv-lv'),
     c = LV[lv];
-  tag.textContent = c.name;
+  tag.textContent = APP.tryIt ? `やってみる・${c.name}` : c.name;
   tag.style.background = `var(${c.c}-soft)`;
   tag.style.color = `var(${c.c})`;
   $('sv-new').style.visibility = lv ? 'visible' : 'hidden';
   showScreen('solve');
+  const tx = $('sv-text'),
+    html = def.promptHTML?.(p) ?? '';
+  tx.innerHTML = html;
+  tx.hidden = !html;
   const pb = $('sv-prob');
   pb.classList.add('plain');
   def.drawProblem(pb, p);
+  /* はりついた図のぶんだけ、行が下に止まるようにする（図のうしろにかくれないように） */
   renderRows();
+  figRoom();
+  if (APP.tryIt) void runTry();
+}
+/** 上にはりつく図の高さを、CSS に伝える */
+function figRoom(): void {
+  $('solve').style.setProperty('--figh', hasFig ? `${$('sv-fig').offsetHeight + 8}px` : '0px');
 }
 
 /** 解く画面をはなれる（動いているアニメーションに、もう画面をさわらせない） */
 export function leaveSolve(): void {
   APP.run++;
   APP.busy = false;
+  calm();
+  stage.finish();
+  hideQuiz();
   closeWhy();
 }
 
@@ -353,14 +571,24 @@ export function initSolve<P, S extends ShellState, Sol extends ShellSolution<S>>
     LV[l.lv] = { name: l.name, c: l.color };
   });
   handlers = h;
+  /* 高さの足りない画面（小さいスマホ・横向き）では、図を小さくして、式の行が見えるようにする */
+  stage = createStage($('sv-fig'), { maxH: () => Math.max(130, window.innerHeight * 0.37) });
+  onRefit(() => {
+    stage.refit();
+    figRoom();
+  });
   $('sv-back').onclick = () => handlers.back(APP.lv);
   $('sv-new').onclick = () => {
-    if (!APP.busy && APP.lv) handlers.next(APP.lv);
+    if ((!APP.busy || APP.tryIt) && APP.lv) handlers.next(APP.lv);
   };
   $('c-first').onclick = toFirst;
   $('c-prev').onclick = stepBack;
-  $('c-next').onclick = () => void advance();
+  $('c-next').onclick = goNext;
   $('c-play').onclick = replayCurrent;
+  $('t-again').onclick = restartTry;
+  $('t-play').onclick = replayCurrent;
+  $('t-hint').onclick = showHint;
+  $('t-see').onclick = () => handlers.mode(false);
   $('md-n').onclick = () => setFine(false);
   $('md-f').onclick = () => setFine(true);
   $('steps').addEventListener('click', (e) => {
@@ -378,12 +606,25 @@ export function initSolve<P, S extends ShellState, Sol extends ShellSolution<S>>
   });
 }
 
-/** 解く画面でのキー操作（→ すすむ ／ ← もどる ／ 行で Enter・スペース：もう一度） */
+/** 「1つすすむ」。動いている途中なら「とばす」 */
+function goNext(): void {
+  if (APP.busy) skipMove();
+  else void advance();
+}
+
+/** 解く画面でのキー操作（→ すすむ ／ ← もどる ／ 行で Enter・スペース：もう一度 ／ やってみるは 1〜4 でえらぶ） */
 export function solveKey(e: KeyboardEvent): void {
   const t = e.target as HTMLElement | null;
+  if (APP.tryIt) {
+    if (/^[1-4]$/.test(e.key) && quizNow) {
+      e.preventDefault();
+      quizNow.pick(Number(e.key) - 1);
+    }
+    return;
+  }
   if (e.key === 'ArrowRight') {
     e.preventDefault();
-    void advance();
+    goNext();
   } else if (e.key === 'ArrowLeft') {
     e.preventDefault();
     stepBack();

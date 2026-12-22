@@ -29,6 +29,7 @@ function enc(arr: EdNode[]): string {
   return arr
     .map((n) => {
       if (n.t === 'f') return 'F' + enc(n.n) + 'V' + enc(n.d) + 'Z';
+      if (n.t !== 'c') throw new Error('コードにできないノード: ' + n.t);
       if (isDigit(n.v)) return n.v;
       const c = TO_CODE[n.v];
       if (!c) throw new Error('コードにできない文字: ' + n.v);

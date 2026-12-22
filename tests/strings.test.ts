@@ -6,6 +6,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { stepPage } from '../scripts/pages.ts';
+import { themeOf } from '../src/catalog.ts';
 import { legacySource } from './helpers.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -39,8 +41,8 @@ function legacyTexts(): Set<string> {
 
 /** 新しいソース（src の .ts と、ページの HTML）を1つの文字列にしたもの */
 function newSource(): string {
-  const files = [...listFiles(join(ROOT, 'src'), /\.ts$/), join(ROOT, 'equation', 'index.html')];
-  return files.map((f) => readFileSync(f, 'utf8')).join('\n').replace(/<wbr>/g, '');
+  const files = listFiles(join(ROOT, 'src'), /\.ts$/);
+  return [...files.map((f) => readFileSync(f, 'utf8')), stepPage(themeOf('equation')!)].join('\n').replace(/<wbr>/g, '');
 }
 
 test('文言の棚卸し：旧版の文言は、新しいソースのどこかにある（変えたものは CHANGED に理由つき）', () => {

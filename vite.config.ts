@@ -1,4 +1,5 @@
 import { defineConfig, type Plugin } from 'vite';
+import { pageInputs, pages } from './scripts/pages.ts';
 
 /* @fontsource の CSS は、1つの文字のファイルを woff2 と woff（古いブラウザ用）の2つの形で書いている。
  * このサイトは es2022 が動くブラウザ（Safari 15 以降など）向けで、どれも woff2 を読めるので、woff の指定を消す。
@@ -15,10 +16,10 @@ function woff2Only(): Plugin {
   };
 }
 
-// ステップごとに1ページ（equation/ など）。base を相対にして、どのパスに置いても動くようにする。
+// 単元ごとに1ページ（equation/ など。HTML は scripts/pages.ts が作る）。base を相対にして、どのパスに置いても動くようにする。
 export default defineConfig({
   base: './',
-  plugins: [woff2Only()],
+  plugins: [pages(), woff2Only()],
   server: { port: 8123, strictPort: true },
   preview: { port: 8124, strictPort: true },
   build: {
@@ -27,10 +28,7 @@ export default defineConfig({
      * 画面に出ない文字のぶんまで全部読むことになる。ファイルのままなら、ブラウザは要る文字のぶんだけを読む。 */
     assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
     rollupOptions: {
-      input: {
-        index: 'index.html',
-        equation: 'equation/index.html',
-      },
+      input: pageInputs(),
       output: {
         /* 文字の CSS（gzip で約100KB）は、どのステップのページでも同じなので、1つの共通ファイル（fonts-*.css）に分ける。
          * ページごとの CSS に入れると、単元がふえたときに、ページを移るたびに同じものを読みなおすことになる。
