@@ -1,8 +1,8 @@
 /* 正負の数の計算（中1）。計算そのものは src/kit/arith.ts。ここには、出題・入力・まとめを書く。 */
-import { Q, qmul, type Rat } from '../../core/rational.ts';
+import { Q, qmul, qneg, type Rat } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
 import { arrowsFig, Arith, WHY_ORDER } from '../../kit/arith.ts';
-import { steps } from '../../kit/build.ts';
+import { choose, steps } from '../../kit/build.ts';
 import { calc, calc0, ctr } from '../../kit/line.ts';
 import { until, type Tools } from '../../kit/rng.ts';
 import type { Point, Theme } from '../../kit/theme.ts';
@@ -314,6 +314,14 @@ export const theme: Theme<P> = {
     const v = a.run();
     const dec = !!a.last && a.last.f === 'd';
     const s = nMx(v, dec);
+    /* かっこの中が 0 になる式などで、問いが1つも作れなかったときは、答えをたずねる */
+    if (!b.asked)
+      b.ask(
+        choose('計算すると、どれ？', `$${s}$`, [
+          v.n !== 0 ? [`$${nMx(qneg(v), dec)}$`, '符号を、もう一度たしかめよう'] : ['$1$', '0 に何をかけても、0 になるよ'],
+          ['$-1$', 'かっこの中から、順に計算してみよう'],
+        ]),
+      );
     return b.done({
       answer: `$${s}$`,
       check: checkText(p, v, s, a),

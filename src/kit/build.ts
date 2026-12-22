@@ -86,6 +86,10 @@ export class Builder {
     if (list.length) this.G[this.G.length - 1].quiz = list;
     return this;
   }
+  /** やってみるの問いが、もう1つでもついているか */
+  get asked(): boolean {
+    return this.G.some((g) => !!g.quiz?.length);
+  }
   done(o: Omit<KitSolution, 'S' | 'G'>): KitSolution {
     return { S: this.S, G: this.G, ...o };
   }

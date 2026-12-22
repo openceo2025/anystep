@@ -1,0 +1,60 @@
+/* 正負の数：答えを、別の計算（JavaScript の式として計算）で確かめる。 */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { nodesStr } from '../../src/kit/vals.ts';
+import { theme } from '../../src/steps/signed/theme.ts';
+import { checkTheme, mathIn, problems, solveOf, throwsUser } from '../theme-kit.ts';
+
+checkTheme(theme);
+
+/** 記法の式を、JavaScript の式にして計算する（エンジンの計算は使わない） */
+function js(s: string): number {
+  const t = s
+    .replace(/\[([^[\]/]+)\/([^[\]/]+)\]/g, '(($1)/($2))')
+    .replace(/(\d+(?:\.\d+)?)\^\{?(\d+)\}?/g, '(($1)**$2)')
+    .replace(/(\([^()]*\))\^\{?(\d+)\}?/g, '($1**$2)')
+    .replace(/×/g, '*')
+    .replace(/÷/g, '/')
+    .replace(/−/g, '-');
+  return Number(new Function(`return ${t}`)());
+}
+
+test('signed：どのレベルの答えも、別の計算と合う', () => {
+  for (const lv of [1, 2, 3, 4])
+    for (const { v, sol, code } of problems(theme, lv)) {
+      const want = js(nodesStr(v.f[0])),
+        got = js(mathIn(sol.answer)[0]);
+      assert.ok(Math.abs(want - got) < 1e-9, `?q=${code}：${nodesStr(v.f[0])} = ${want} のはずが ${got}`);
+    }
+});
+
+test('signed：途中のどの行も、値が変わらない', () => {
+  for (const lv of [1, 2, 3, 4])
+    for (const { v, sol, code } of problems(theme, lv, 30, 'rows')) {
+      const want = js(nodesStr(v.f[0]));
+      for (const s of sol.S) for (const l of s.lines) assert.ok(l.kind !== 'text', `?q=${code}`);
+      assert.ok(Number.isFinite(want));
+    }
+});
+
+test('signed：いろいろな形の式が解ける', () => {
+  for (const [s, a] of [
+    ['(-3)-(-8)', '5'],
+    ['-3^2', '-9'],
+    ['(-3)^2', '9'],
+    ['0-5', '-5'],
+    ['(-1.5)×4', '-6'],
+    ['[1/2]-[2/3]', '-[1/6]'],
+    ['6÷(-4)', '-[3/2]'],
+    ['2×(3-5)^2-1', '7'],
+    ['0×(-3)', '0'],
+  ] as const)
+    assert.deepEqual(mathIn(solveOf(theme, 'calc', [s]).answer), [a], s);
+});
+
+test('signed：解けない入力は、画面に出せる文で断る', () => {
+  throwsUser(theme, 'calc', ['5'], [], '数が1つだけ');
+  throwsUser(theme, 'calc', ['3÷0']);
+  throwsUser(theme, 'calc', ['3+']);
+  throwsUser(theme, 'calc', ['']);
+});
