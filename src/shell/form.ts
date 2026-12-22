@@ -86,11 +86,22 @@ function layout(): void {
       return `<div class="frow${full ? ' wide' : ''}">${h}</div>`;
     })
     .join('');
-  document.querySelectorAll<HTMLElement>('#fm-kinds button').forEach((b, i) => {
-    b.setAttribute('aria-selected', String(i === at));
-    if (i === at) b.scrollIntoView({ block: 'nearest', inline: 'center' });
+  document.querySelectorAll<HTMLElement>('#fm-kinds button').forEach((b) => {
+    const on = Number(b.dataset.kind) === at;
+    b.setAttribute('aria-selected', String(on));
+    if (on && b.offsetParent) b.scrollIntoView({ block: 'nearest', inline: 'center' });
   });
+  const name = document.getElementById('fm-now');
+  if (name) name.textContent = f.kind.name;
   render();
+}
+/** 型の一覧をひらく・とじる。ひらいている間は、欄とキーをかくす */
+function pick(open: boolean): void {
+  const b = document.getElementById('fm-pick');
+  if (!b) return;
+  b.setAttribute('aria-expanded', String(open));
+  $('fm-kinds').hidden = !open;
+  $('input').classList.toggle('picking', open);
 }
 
 const FN: Record<string, string> = {
@@ -269,6 +280,8 @@ function goSolve(): void {
 
 export function openForm(): void {
   showScreen('input');
+  /* 型が多い単元で、まだ何も打っていないときは、型をえらぶ所から */
+  pick(forms.every((f) => f.ed.F.every((x) => !x.length)));
   keysNow = '';
   layout();
   setMsg();
@@ -291,6 +304,8 @@ export function initForm(d: FormDef, h: InputHandlers): void {
     f.ed.cur = { arr: f.ed.F[0], pos: f.ed.F[0].length };
   });
   $('in-back').onclick = () => handlers.back();
+  const pk = document.getElementById('fm-pick');
+  if (pk) pk.onclick = () => pick(pk.getAttribute('aria-expanded') !== 'true');
   const move = (dir: number) => (): void => {
     edMove(now().ed, dir);
     render();
@@ -322,6 +337,7 @@ export function initForm(d: FormDef, h: InputHandlers): void {
     const b = (e.target as HTMLElement).closest<HTMLElement>('button[data-kind]');
     if (!b) return;
     at = Number(b.dataset.kind);
+    pick(false);
     keysNow = '';
     $('fm-fig').hidden = true;
     layout();
@@ -331,7 +347,7 @@ export function initForm(d: FormDef, h: InputHandlers): void {
 
 /** 入力画面でのキー操作（パソコンのキーボードでも打てるように） */
 export function formKey(e: KeyboardEvent): void {
-  if (e.target instanceof HTMLSelectElement) return;
+  if (e.target instanceof HTMLSelectElement || $('input').classList.contains('picking')) return;
   const f = now(),
     { on } = edRender(f.ed),
     d = f.kind.f[on];

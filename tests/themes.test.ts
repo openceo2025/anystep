@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { AREAS, THEMES } from '../src/catalog.ts';
+import { AREAS, MAKING, READY, THEMES } from '../src/catalog.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -24,7 +24,8 @@ test('カタログ：id が重ならず、前提の単元があり、レベル�
 });
 
 test('カタログの単元には、ファイルとテストがある', () => {
-  for (const t of THEMES) {
+  for (const id of MAKING) assert.ok(THEMES.some((t) => t.id === id), `作っている途中の「${id}」が、カタログに無い`);
+  for (const t of READY) {
     const dir = join(ROOT, 'src', 'steps', t.id);
     assert.ok(existsSync(join(dir, 'main.ts')), `${t.id}：main.ts が無い`);
     if (t.id === 'equation') continue;
@@ -35,7 +36,7 @@ test('カタログの単元には、ファイルとテストがある', () => {
 });
 
 test('単元のソースに、画面に出してはいけない書き方が無い', () => {
-  for (const t of THEMES) {
+  for (const t of READY) {
     if (t.id === 'equation') continue;
     const dir = join(ROOT, 'src', 'steps', t.id);
     for (const f of readdirSync(dir, { recursive: true }) as string[]) {

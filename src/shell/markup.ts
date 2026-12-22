@@ -64,12 +64,29 @@ const MOVE = `    <div class="mv">
       <button id="mv-left"><i data-ic="left"></i>左に移動</button>
       <button id="mv-right">右に移動<i data-ic="right"></i></button>
     </div>`;
+/** これより型が多い単元は、一覧からえらぶ */
+const MANY_KINDS = 5;
+/** 型の一覧。えらんでいる型の名前のボタンをおすと、ひらく（form.ts） */
+function kindList(d: FormDef): string {
+  const groups: { name: string; html: string }[] = [];
+  d.kinds.forEach((k, i) => {
+    const name = k.group ?? '';
+    let g = groups.find((x) => x.name === name);
+    if (!g) groups.push((g = { name, html: '' }));
+    g.html += `<button data-kind="${i}" aria-selected="false"><b>${k.name}</b>${k.sub ? `<small>${k.sub}</small>` : ''}</button>`;
+  });
+  return `  <button class="kpick" id="fm-pick" aria-expanded="false" aria-controls="fm-kinds"><span><small>問題の型</small><b id="fm-now"></b></span><span class="kchg">ほかの型<i data-ic="down"></i></span></button>
+  <div class="klist" id="fm-kinds" role="group" aria-label="問題の型" hidden>${groups.map((g) => `${g.name ? `<h3>${g.name}</h3>` : ''}<div>${g.html}</div>`).join('')}</div>\n`;
+}
 /** 入力の画面：いろいろな型の欄（中身は form.ts が作る） */
 function formInput(d: FormDef): string {
+  /* 型が少なければ、チップをならべて一目で。多ければ、見出しで分けた一覧からえらぶ */
   const tabs =
-    d.kinds.length > 1
-      ? `  <div class="kinds" id="fm-kinds" role="tablist" aria-label="問題の型">${d.kinds.map((k, i) => `<button role="tab" data-kind="${i}" aria-selected="false">${k.name}</button>`).join('')}</div>\n`
-      : '';
+    d.kinds.length > MANY_KINDS
+      ? kindList(d)
+      : d.kinds.length > 1
+        ? `  <div class="kinds" id="fm-kinds" role="tablist" aria-label="問題の型">${d.kinds.map((k, i) => `<button role="tab" data-kind="${i}" aria-selected="false">${k.name}</button>`).join('')}</div>\n`
+        : '';
   return `${tabs}  <div class="icard form">
     <div class="fmbody" id="fm-body"></div>
     <div class="fmfig" id="fm-fig" hidden></div>

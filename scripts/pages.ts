@@ -5,7 +5,9 @@
  *   /          テーマを選ぶホーム（src/home/）
  *   /<id>/     各単元（src/steps/<id>/main.ts）
  * <title>・説明・OGP は、検索や、リンクを送ったときの表示に使われるので、JavaScript に頼らず HTML に書いておく。 */
+import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { THEMES, type ThemeInfo } from '../src/catalog.ts';
 import { HOME_ABOUT, HOME_NAME, homeHTML } from '../src/home/markup.ts';
@@ -53,10 +55,11 @@ export const stepPage = (t: ThemeInfo): string =>
   });
 export const homePage = (): string => page({ title: HOME_NAME, about: HOME_ABOUT, css: ['app', 'kit', 'home'], body: homeHTML(), script: '/src/home/main.ts', cls: 'kit' });
 
-/** ページのファイル名（root からの相対パス） → 中身 */
+const STEPS = fileURLToPath(new URL('../src/steps/', import.meta.url));
+/** ページのファイル名（root からの相対パス） → 中身。main.ts がまだ無い単元（作っている途中）は、ページも作らない */
 export function allPages(): Map<string, string> {
   const m = new Map<string, string>([['index.html', homePage()]]);
-  for (const t of THEMES) m.set(`${t.id}/index.html`, stepPage(t));
+  for (const t of THEMES) if (existsSync(resolve(STEPS, t.id, 'main.ts'))) m.set(`${t.id}/index.html`, stepPage(t));
   return m;
 }
 
@@ -64,7 +67,7 @@ export function allPages(): Map<string, string> {
 export const pageInputs = (): Record<string, string> => Object.fromEntries([...allPages().keys()].map((f) => [f === 'index.html' ? 'index' : f.split('/')[0], f]));
 
 export function pages(): Plugin {
-  const all = allPages();
+  let all = allPages();
   let root = process.cwd();
   const nameOf = (id: string): string | null => {
     for (const f of all.keys()) if (id === f || resolve(root, f).split('\\').join('/') === id.split('\\').join('/')) return f;
@@ -90,6 +93,8 @@ export function pages(): Plugin {
       server.middlewares.use((req, res, next) => {
         const url = new URL(req.url ?? '/', 'http://localhost');
         const path = url.pathname;
+        /* 単元のファイルを足したときに、開発サーバーを起動しなおさなくてよいように */
+        if (path.endsWith('/') || path.endsWith('.html')) all = allPages();
         if (all.has(`${path.slice(1)}/index.html`)) {
           res.writeHead(302, { Location: `${path}/${url.search}` });
           res.end();

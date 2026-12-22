@@ -157,10 +157,15 @@ async function inputs(b: Browser): Promise<Shot[]> {
   const n = Math.max(1, await page.locator('#fm-kinds button').count());
   const out: Shot[] = [];
   for (let i = 0; i < n; i++) {
-    if (n > 1) await page.locator('#fm-kinds button').nth(i).click();
+    if (n > 1) {
+      const pk = page.locator('#fm-pick');
+      if ((await pk.count()) && (await pk.getAttribute('aria-expanded')) !== 'true') await pk.click();
+      if (i === 0 && (await pk.count())) out.push({ png: await page.screenshot({ fullPage: true }), cap: '型の一覧' });
+      await page.locator('#fm-kinds button').nth(i).click();
+    }
     await page.click('#ex-fill');
     await settle(page);
-    out.push({ png: await page.screenshot({ fullPage: true }), cap: n > 1 ? ((await page.locator('#fm-kinds button').nth(i).textContent()) ?? '') : '入力' });
+    out.push({ png: await page.screenshot({ fullPage: true }), cap: n > 1 ? ((await page.locator('#fm-kinds button').nth(i).textContent()) ?? '').slice(0, 24) : '入力' });
   }
   await page.context().close();
   return out;

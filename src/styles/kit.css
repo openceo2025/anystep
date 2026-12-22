@@ -176,6 +176,22 @@
 .kinds::-webkit-scrollbar{display:none}
 .kinds button{flex:none;border-radius:99px;background:var(--surface);padding:9px 15px;font-size:14px;font-weight:700;color:var(--ink-2);box-shadow:0 1px 3px rgba(20,33,61,.08)}
 .kinds button[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+/* 型が多い単元：えらんでいる型の名前をおすと、見出しで分けた一覧がひらく */
+.kpick{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:var(--surface);border-radius:16px;padding:10px 12px 10px 16px;box-shadow:0 1px 3px rgba(20,33,61,.08);text-align:left}
+.kpick small{display:block;font-size:11.5px;font-weight:700;color:var(--ink-3)}
+.kpick b{font-size:16.5px}
+.kchg{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:7px 10px 7px 13px}
+.kchg svg{width:16px;height:16px;transition:transform .2s}
+.kpick[aria-expanded="true"] .kchg svg{transform:rotate(180deg)}
+.klist{display:flex;flex-direction:column;gap:6px;padding-bottom:20px}
+.klist[hidden]{display:none}
+.klist h3{margin:10px 4px 0;font-size:13px;font-weight:700;color:var(--ink-2)}
+.klist div{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
+.klist button{background:var(--surface);border-radius:14px;padding:11px 13px;text-align:left;box-shadow:0 1px 3px rgba(20,33,61,.08);border:2px solid transparent;min-height:52px}
+.klist button b{display:block;font-size:15px;line-height:1.4}
+.klist button small{display:block;font-size:12px;color:var(--ink-2);line-height:1.45;margin-top:1px}
+.klist button[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.picking .icard,.picking .kp{display:none}
 .fmbody{display:flex;flex-direction:column;gap:10px;padding:4px 2px}
 .frow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 5px;font-size:16px;font-weight:700;line-height:1.5}
 .frow.wide{flex-wrap:nowrap}

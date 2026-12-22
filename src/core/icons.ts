@@ -8,6 +8,7 @@ export const IC: Record<string, string> = {
     '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.3c.6 3.3 2.4 4.9 4.1 6.7 1.6 1.7 2.9 3.6 2.9 6.3a7 7 0 0 1-14 0c0-2.7 1.4-4.6 2.8-6 .2 1.7.9 2.9 2.2 3.6-.4-3.9.6-7.7 2-10.6z"/><path style="fill:var(--lv4)" d="M12 20.6a3 3 0 0 1-3-3c0-1.7 1.3-2.8 2.3-4.1.3 1.2 1 1.9 1.9 2.4.3-.8.3-1.6.2-2.4 1 1 1.6 2.3 1.6 4a3 3 0 0 1-3 3.1z"/></svg>',
   pencil: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 20l1.2-4.7L15.6 4.9a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.7 18.8z"/></svg>',
   right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>',
   left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
   backspace:
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M8.5 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.5L2.5 12z"/><path d="M11.5 9l5.5 6M17 9l-5.5 6"/></svg>',

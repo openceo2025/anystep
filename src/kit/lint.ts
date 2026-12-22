@@ -190,6 +190,10 @@ export function lintTheme<P>(t: Theme<P>): string[] {
       if (o.items.some((x) => !/^[a-z0-9]+$/.test(x.v))) out.push(`型「${k.k}」の選択 ${o.name} の値は英小文字と数字だけ`);
     });
     checkText(`型「${k.k}」の案内`, k.note, out, { empty: true });
+    if ([...k.name].length > 14) out.push(`型「${k.k}」の名前が長い（${[...k.name].length}字、14字まで）`);
+    if (k.sub && [...k.sub].length > 24) out.push(`型「${k.k}」の説明が長い（${[...k.sub].length}字、24字まで）`);
+    /* 型が多いと、一覧からえらぶ画面になる。見出しと説明が無いと、自分の問題の型を見つけられない */
+    if (t.kinds.length > 5 && (!k.group || !k.sub)) out.push(`型「${k.k}」に、見出し（group）と説明（sub）をつける（型が6つ以上の単元）`);
     if (!k.ex.length) out.push(`型「${k.k}」に例が無い`);
     k.ex.forEach((v, i) => {
       if (v.k !== k.k) out.push(`型「${k.k}」の例${i + 1} の型がちがう`);
@@ -200,8 +204,8 @@ export function lintTheme<P>(t: Theme<P>): string[] {
       }
     });
   }
-  if (t.points.length < 4) out.push(`まとめが少ない（${t.points.length}、4つ以上）`);
-  if (!t.points.some((p) => p.lab)) out.push('まとめに、動かせる図（lab）が1つも無い');
+  if (t.points.length < 6) out.push(`まとめが少ない（${t.points.length}、6つ以上）`);
+  if (t.points.filter((p) => p.lab).length < 2) out.push('まとめに、動かせる図（lab）が2つ以上いる');
   t.points.forEach((p, i) => {
     const w = `まとめ${i + 1}「${p.title}」`;
     checkText(`${w} の題`, p.title, out, { max: 26 });
