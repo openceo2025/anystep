@@ -111,7 +111,14 @@ export interface DimEl extends Base {
   off?: number;
   size?: number;
 }
-export type El = SegEl | PolyEl | CircEl | ArcEl | AngEl | DotEl | TxtEl | DimEl;
+/** 方眼（1つの部品でたくさんの線をひく） */
+export interface GridEl extends Base {
+  k: 'grid';
+  box: { x0: number; y0: number; x1: number; y1: number };
+  sx: number;
+  sy: number;
+}
+export type El = SegEl | PolyEl | CircEl | ArcEl | AngEl | DotEl | TxtEl | DimEl | GridEl;
 
 export interface View {
   x0: number;
@@ -144,6 +151,7 @@ export const arc = (id: string, c: P2, r: number, a0: number, a1: number, o: Opt
 export const dotp = (id: string, p: P2, o: Opt<DotEl> = {}): DotEl => ({ k: 'dot', id, p, ...o });
 export const txt = (id: string, p: P2, v: string, o: Opt<TxtEl> = {}): TxtEl => ({ k: 'txt', id, p, v, ...o });
 export const dim = (id: string, a: P2, b: P2, v: string, o: Opt<DimEl> = {}): DimEl => ({ k: 'dim', id, a, b, v, ...o });
+export const gridEl = (id: string, box: GridEl['box'], sx: number, sy: number, o: Opt<GridEl> = {}): GridEl => ({ k: 'grid', id, box, sx, sy, pen: 'g', o: 0.34, enter: 'none', ...o });
 
 /** 角 AOB の印。小さいほうの角につける（reflex なら大きいほう） */
 export function ang(id: string, a: P2, o: P2, b: P2, opt: Opt<AngEl> & { reflex?: boolean } = {}): AngEl {
@@ -173,6 +181,30 @@ export function vtx(id: string, p: P2, name: string, from: P2, opt: Opt<TxtEl> &
   const { d = 14, ...rest } = opt;
   const dir = dist(p, from) < 1e-9 ? 90 : dirOf(from, p);
   const r = dir * (Math.PI / 180);
+  return { k: 'txt', id, p, v: name, dx: d * Math.cos(r), dy: -d * Math.sin(r), ...rest };
+}
+/** 点の名前を、まわりの線にいちばん重ならない向きに置く。lines は図の線、k は「座標の 1 が、画面で何 px になるか」の見積もり。
+ *  from を書くと、できるだけ from の反対がわ（外がわ）をえらぶ */
+export function vtxFree(id: string, p: P2, name: string, lines: readonly (readonly [P2, P2])[], k: number, opt: Opt<TxtEl> & { d?: number; from?: P2 } = {}): TxtEl {
+  const { d = 13, from, ...rest } = opt;
+  const want = from && dist(p, from) > 1e-9 ? dirOf(from, p) : null;
+  let best = { s: -1e9, a: 90 };
+  for (let a = 0; a < 360; a += 15) {
+    const c: P2 = [p[0] * k + d * Math.cos((a * Math.PI) / 180), p[1] * k + d * Math.sin((a * Math.PI) / 180)];
+    let m = 15;
+    for (const [u, v] of lines) {
+      const ux = u[0] * k,
+        uy = u[1] * k,
+        dx = v[0] * k - ux,
+        dy = v[1] * k - uy;
+      const t = Math.min(1, Math.max(0, ((c[0] - ux) * dx + (c[1] - uy) * dy) / (dx * dx + dy * dy || 1)));
+      m = Math.min(m, Math.hypot(c[0] - ux - dx * t, c[1] - uy - dy * t));
+    }
+    const off = want === null ? 0 : Math.abs(((a - want + 540) % 360) - 180);
+    const s = m - off * 0.028;
+    if (s > best.s + 1e-9) best = { s, a };
+  }
+  const r = (best.a * Math.PI) / 180;
   return { k: 'txt', id, p, v: name, dx: d * Math.cos(r), dy: -d * Math.sin(r), ...rest };
 }
 /** 辺の長さなどの文字。辺の真ん中から、from の反対がわ（外がわ）へ d px ずらして置く */
@@ -349,6 +381,13 @@ export function elSVG(e: El, T: Tr, draw: number = 1): string {
       const g = dimGeo(e, T);
       return `<path d="M${f1(g.x0)} ${f1(g.y0)}Q${f1(g.qx)} ${f1(g.qy)} ${f1(g.x1)} ${f1(g.y1)}" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="3 3" opacity="${f1(draw * 0.8)}"/>`;
     }
+    case 'grid': {
+      const { x0, y0, x1, y1 } = e.box;
+      let d = '';
+      for (let i = Math.ceil(x0 / e.sx - 1e-6); i * e.sx <= x1 + 1e-6; i++) d += `M${f1(T.x([i * e.sx, y0]))} ${f1(T.y([0, y0]))}V${f1(T.y([0, y1]))}`;
+      for (let i = Math.ceil(y0 / e.sy - 1e-6); i * e.sy <= y1 + 1e-6; i++) d += `M${f1(T.x([x0, 0]))} ${f1(T.y([0, i * e.sy]))}H${f1(T.x([x1, 0]))}`;
+      return `<path d="${d}" fill="none" stroke="currentColor" stroke-width="0.8"/>`;
+    }
     case 'txt':
       return '';
   }
@@ -452,6 +491,7 @@ function between(a: El, b: El, t: number): El | null {
     /* 中身が変わる文字は、半分まで来たところで入れかえる */
     return { ...b, ...c, v: t < 0.5 ? a.v : b.v, p: lp(a.p, b.p, t), dx: ln(a.dx, b.dx, 0, t), dy: ln(a.dy, b.dy, 0, t), size: ln(a.size, b.size, 15, t) };
   }
+  if (a.k === 'grid' && b.k === 'grid') return { ...b, ...c };
   if (a.k === 'dim' && b.k === 'dim') return { ...b, ...c, a: lp(a.a, b.a, t), b: lp(a.b, b.b, t), v: t < 0.5 ? a.v : b.v, off: ln(a.off, b.off, 16, t) };
   return null;
 }
@@ -502,6 +542,19 @@ export function frameAt(a: Scene | null, b: Scene, t: number): { view: View; els
   const va = a?.view ?? b.view,
     vb = b.view;
   return { view: { x0: lerp(va.x0, vb.x0, u), y0: lerp(va.y0, vb.y0, u), x1: lerp(va.x1, vb.x1, u), y1: lerp(va.y1, vb.y1, u) }, els };
+}
+
+/** ほかの文字と重なる「なくてもよい文字」（目もりの数字など。low で見分ける）を、図から除く */
+export function declutter(s: Scene, low: (id: string) => boolean, W: number = BASE_W): Scene {
+  const T = transform(s, W, sceneHeight(s, W));
+  const rect = (e: El): ReturnType<typeof labelRect> | null => {
+    const l = labelOf(e, T);
+    return l && l.o > 0.2 ? labelRect(l) : null;
+  };
+  const keep = s.els.filter((e) => !low(e.id)).map(rect);
+  const ok = (r: ReturnType<typeof labelRect> | null): boolean =>
+    !r || keep.every((k) => !k || Math.min(r.x1, k.x1) - Math.max(r.x0, k.x0) < -3 || Math.min(r.y1, k.y1) - Math.max(r.y0, k.y0) < 2);
+  return { ...s, els: s.els.filter((e) => !low(e.id) || ok(rect(e))) };
 }
 
 /* ---- 図の確かめ（テスト用） ---- */
