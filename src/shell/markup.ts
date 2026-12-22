@@ -2,7 +2,8 @@
  *
  * もとは equation/index.html に直接書いていたもの（P1-1 で移した）。ステップがふえても、画面の作りは1か所で直せる。
  * <head>（タイトル・説明・OGP）と <noscript> は、検索やリンクの表示に要るので、各ページの HTML に残す。 */
-import { AREAS, around, themeOf, type ThemeInfo } from '../catalog.ts';
+import { AREAS, READY, around, themeOf, type ThemeInfo } from '../catalog.ts';
+import { phraseHTML } from '../core/phrase.ts';
 import { stars, type LevelRec } from '../core/rec.ts';
 import { isForm, type FormDef, type InputDef, type LevelDef } from '../core/step.ts';
 
@@ -36,6 +37,12 @@ const header = (name: string, backId: string, right: string): string => `  <head
     ${right}
   </header>`;
 
+/** つまずいたときに、もどる単元。前に習ったことがあいまいなまま進むと、どんな説明を読んでも分からないので */
+function preLinks(t: ThemeInfo | undefined): string {
+  const list = (t?.pre ?? []).map(themeOf).filter((x): x is ThemeInfo => !!x && READY.includes(x));
+  if (!list.length) return '';
+  return `<section class="pres" aria-label="先にやっておくとよい単元"><p>むずかしいと感じたら、先にこの単元へ</p><div>${list.map((x) => `<a href="../${x.id}/"><small>中${x.grade}</small>${x.name}</a>`).join('')}</div></section>`;
+}
 function nearLinks(id: string): string {
   const { prev, next } = around(id);
   if (!prev && !next) return '';
@@ -101,11 +108,11 @@ export function pageHTML(d: ShellPage): string {
   return `
 
 <section id="home" class="scr">
-  <div class="home-bar"><a class="allbtn" href="../"><i data-ic="grid"></i>すべての単元</a>${info ? `<span class="where">中${info.grade}・${AREAS[info.area].name}</span>` : ''}</div>
+  <div class="home-bar"><a class="allbtn" href="../${info ? `#${d.id}` : ''}"><i data-ic="grid"></i>すべての単元</a>${info ? `<span class="where">中${info.grade}・${AREAS[info.area].name}</span>` : ''}</div>
   <div class="home-top">
     <h1>${d.name}</h1>
     <span class="bar"></span>
-    ${info ? `<p class="lead">${info.desc}</p>` : ''}
+    ${info ? `<p class="lead">${phraseHTML(info.desc)}</p>` : ''}
   </div>
 ${
   canTry
@@ -119,6 +126,7 @@ ${d.levels.map((l) => '    ' + levelCard(l)).join('\n')}
     <button class="card c5" id="go-input"><span class="ic"><i data-ic="pencil"></i></span><span class="ctx"><span class="t1">問題を入力</span>${isForm(d.input) ? '<span class="t2" style="display:block">自分の問題を、解説つきで解く</span>' : ''}</span><i class="chev" data-ic="right"></i></button>
 ${d.points?.length ? '    <button class="card c6" id="go-points"><span class="ic"><i data-ic="book"></i></span><span class="ctx"><span class="t1">まとめ</span><span class="t2" style="display:block">きまり・公式・動かせる図</span></span><i class="chev" data-ic="right"></i></button>\n' : ''}  </nav>
   <p class="foot">${d.homeFoot}</p>
+  ${preLinks(info)}
   ${nearLinks(d.id)}
 </section>
 

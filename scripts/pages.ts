@@ -14,7 +14,7 @@ import { HOME_ABOUT, HOME_NAME, homeHTML } from '../src/home/markup.ts';
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-function page(o: { title: string; about: string; css: string[]; body: string; script: string; cls?: string }): string {
+function page(o: { title: string; about: string; css: string[]; body: string; script: string; cls?: string; head?: string }): string {
   return `<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -31,7 +31,7 @@ function page(o: { title: string; about: string; css: string[]; body: string; sc
 <meta property="og:title" content="${esc(o.title)}">
 <meta property="og:description" content="${esc(o.about)}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-${o.css.map((c) => `<link rel="stylesheet" href="/src/styles/${c}.css">`).join('\n')}
+${o.head ? `${o.head}\n` : ''}${o.css.map((c) => `<link rel="stylesheet" href="/src/styles/${c}.css">`).join('\n')}
 </head>
 <body${o.cls ? ` class="${o.cls}"` : ''}>
 ${o.body}
@@ -53,7 +53,17 @@ export const stepPage = (t: ThemeInfo): string =>
     /* kit：新しい単元の印。方程式STEP の見た目は、もとのままにする */
     cls: t.id === 'equation' ? '' : 'kit',
   });
-export const homePage = (): string => page({ title: HOME_NAME, about: HOME_ABOUT, css: ['app', 'kit', 'home'], body: homeHTML(), script: '/src/home/main.ts', cls: 'kit' });
+export const homePage = (): string =>
+  page({
+    title: `${HOME_NAME}｜1手ずつ動くから、分かる`,
+    about: HOME_ABOUT,
+    css: ['app', 'kit', 'home'],
+    body: homeHTML(),
+    script: '/src/home/main.ts',
+    cls: 'kit',
+    /* はじめのころ、方程式STEP は / にあった。そのころに配った問題のリンク（/?q=…）を生かす */
+    head: `<script>if(/[?&](q|lv|s)=/.test(location.search))location.replace('equation/'+location.search+location.hash)</script>`,
+  });
 
 const STEPS = fileURLToPath(new URL('../src/steps/', import.meta.url));
 /** ページのファイル名（root からの相対パス） → 中身。main.ts がまだ無い単元（作っている途中）は、ページも作らない */
