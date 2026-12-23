@@ -1002,7 +1002,7 @@ export const THEMES: ThemeInfo[] = [
 export const MAKING: readonly string[] = [
   'pattern', 'ratio', 
   'inverse', 'propuse', 'move', 'construct', 'space', 
-  'poly', 'explain', 'rearrange', 'word2', 'lineq', 'lineuse',
+  'poly', 'explain', 'rearrange', 'word2', 'lineuse',
   'coordarea', 'polygon', 'isosceles', 'parallelogram', 'prob', 'boxplot',
   'calcuse', 'quadratic', 'word3', 'parabola',
   'parabline', 'similar', 'ratioline', 'simarea', 'circle', 'pythagoras', 'pythause', 'sample',
