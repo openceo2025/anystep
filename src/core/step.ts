@@ -100,6 +100,8 @@ export interface FormDef {
   draftKey: string;
   /** 打ったものを確かめて、URL に入れるコードを返す（InputDef の check と同じ約束） */
   check(v: Vals): string | { error: string };
+  /** その問題のはじめの図。見本の図（Kind の preview）を書いていない型で、打っているあいだに見せる */
+  first?(v: Vals): Scene | null;
 }
 export const isForm = (i: InputDef | FormDef): i is FormDef => 'kinds' in i;
 

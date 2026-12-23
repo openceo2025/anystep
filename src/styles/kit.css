@@ -226,7 +226,7 @@
 .klist button b{display:block;font-size:15px;line-height:1.4}
 .klist button small{display:block;font-size:12px;color:var(--ink-2);line-height:1.45;margin-top:1px}
 .klist button[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft)}
-.picking .icard,.picking .kp{display:none}
+.picking .icard,.picking .kp,.picking .exf{display:none}
 .fmbody{display:flex;flex-direction:column;gap:10px;padding:4px 2px}
 .frow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 5px;font-size:16px;font-weight:700;line-height:1.5}
 .frow.wide{flex-wrap:nowrap}
@@ -378,6 +378,30 @@
   *,*::before,*::after{animation-delay:0s!important}
   *::before,*::after{animation-duration:.01ms!important;transition-duration:0s!important}
 }
+
+/* ---- 入力の画面：キーは、いつも画面の下に ----
+ * 図が出たり、欄の行がふえたりするたびにキーの場所が動くと、打っているとちゅうで、となりのキーを押してしまう。
+ * 欄や図が長いときは、キーの上の所だけを動かして見る。 */
+.kit #input:not([hidden]){min-height:calc(100vh - 12px);min-height:calc(100dvh - 12px);margin-bottom:-24px}
+.kit #input .kp{position:sticky;bottom:0;z-index:5;margin:auto -16px 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);box-shadow:0 -8px 18px -12px rgba(20,33,61,.3)}
+.kit #input .fld,.kit #input .emsg{scroll-margin:72px 0 350px}
+/* 「例を入れる」は、見出しの右に。欄の下に置くと、長い型では、下のキーにかくれて気づかない */
+.h2row{position:relative}
+.exf{position:absolute;right:0;top:50%;transform:translateY(-50%);min-height:36px;padding:0 13px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700}
+.kit .emsg:empty{display:none}
+/* せの低い画面では、キーを少し小さくして、欄と図の見える所をのこす */
+@media (max-height:700px){
+  .kit #input .kp{gap:6px;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+  .kit #input .kp button{min-height:46px;font-size:23px}
+  .kit #input .kp .fk{min-height:50px;font-size:11px}
+  .kit #input .kp .fk .g{font-size:20px}
+  .kit #input .kp .go{font-size:16px}
+  .kit #input .fld,.kit #input .emsg{scroll-margin-bottom:290px}
+}
+/* よこ向きのスマホでは、キーだけで画面がうまるので、下にとめない */
+@media (max-height:480px){.kit #input .kp{position:static;margin-top:0;box-shadow:none}.kit #input .fld,.kit #input .emsg{scroll-margin-bottom:0}}
+/* パソコンの大きな画面では、欄のすぐ下に置く（はなれていると見にくい） */
+@media (min-height:900px) and (hover:hover) and (pointer:fine){.kit #input .kp{margin-top:0;box-shadow:none}}
 
 /* 「この問題を解く」：右の矢印が、ボタンのふちにくっつかないようにする */
 .kit .kp .go{gap:3px;font-size:17px;padding:0 6px}

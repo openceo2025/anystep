@@ -97,9 +97,9 @@ function formInput(d: FormDef): string {
         : '';
   return `${tabs}  <div class="icard form">
     <div class="fmbody" id="fm-body"></div>
+    <div class="emsg" id="emsg"></div>
     <div class="fmfig" id="fm-fig" hidden></div>
 ${MOVE}
-    <div class="emsg" id="emsg"></div>
   </div>`;
 }
 
@@ -135,7 +135,7 @@ ${d.points?.length ? '    <button class="card c6" id="go-points"><span class="ic
 
 <section id="input" class="scr" hidden>
 ${header(d.name, 'in-back', '<span></span>')}
-  <h2 class="h2">問題を入力</h2>
+${isForm(d.input) ? '  <div class="h2row"><h2 class="h2">問題を入力</h2><button class="exf" id="ex-fill">例を入れる</button></div>' : '  <h2 class="h2">問題を入力</h2>'}
 ${isForm(d.input) ? formInput(d.input) : sidesInput(d.input)}
   <div class="kp" id="kp">
     <div class="fn4" id="kp-fn">

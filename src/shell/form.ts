@@ -9,7 +9,7 @@ import { createEditor, edBack, edFill, edInsert, edMove, edRender, sanitizeNodes
 import { paintIcons } from '../core/icons.ts';
 import { maskMsg, track } from '../core/metrics.ts';
 import { UserError, type EdNode, type FormDef } from '../core/step.ts';
-import { tidy } from '../figure/scene.ts';
+import { tidy, type Scene } from '../figure/scene.ts';
 import type { Kind } from '../kit/theme.ts';
 import type { Vals } from '../kit/vals.ts';
 import { rich } from '../math/m.ts';
@@ -63,10 +63,12 @@ function pieces(line: string): (string | { f: number } | { o: number })[] {
   if (buf) out.push(buf);
   return out;
 }
-function optHTML(f: One, i: number): string {
+function optHTML(f: One, i: number, post = ''): string {
   const d = f.kind.o![i];
-  /* 数が少なく短いものは、ならべて一目で見えるように。多いものは、端末の選択メニューで */
-  const wide = d.items.reduce((s, x) => s + x.t.length, 0) > 14 || d.items.length > 4;
+  /* 数が少なく短いものは、ならべて一目で見えるように。多いものと、すぐあとの文字（「は、」など）を
+   * 入れると、せまい画面の行（300px）からはみ出すものは、端末の選択メニューで */
+  const n = d.items.reduce((s, x) => s + x.t.length, 0);
+  const wide = n > 14 || d.items.length > 4 || n * 14.5 + d.items.length * 22 + post.length * 16 > 300;
   if (wide)
     return `<select class="fopt" data-o="${i}" aria-label="${d.name}">${d.items.map((x) => `<option value="${x.v}"${x.v === f.o[i] ? ' selected' : ''}>${x.t}</option>`).join('')}</select>`;
   return `<span class="fseg" data-o="${i}" role="group" aria-label="${d.name}">${d.items.map((x) => `<button data-v="${x.v}" aria-pressed="${x.v === f.o[i]}">${x.t}</button>`).join('')}</span>`;
@@ -106,7 +108,7 @@ function layout(): void {
         .map((p, i) => {
           if (typeof p === 'string') return ft(p);
           const d = 'f' in p ? f.kind.f[p.f] : null;
-          const el = d ? `<span class="fld ${d.size ?? 'm'}" data-f="${(p as { f: number }).f}" role="textbox" tabindex="0" aria-label="${d.name}"></span>` : optHTML(f, (p as { o: number }).o);
+          const el = d ? `<span class="fld ${d.size ?? 'm'}" data-f="${(p as { f: number }).f}" role="textbox" tabindex="0" aria-label="${d.name}"></span>` : optHTML(f, (p as { o: number }).o, stick[i][1]);
           const [pre, post] = stick[i];
           const one = `${ft(pre)}${el}${ft(post)}`;
           /* 「（□，□）」は、2つの欄をひとまとまりにする（かっこの途中で行が変わると、座標に見えない） */
@@ -179,20 +181,52 @@ function render(): void {
     el.classList.toggle('on', v.on === i);
   });
   keypad();
+  /* 打っている欄が、下にとめたキーにかくれないように。キーの高さは、型によってちがうので、測る */
+  const el = document.querySelector<HTMLElement>('#fm-body .fld.on'),
+    kp = $('kp');
+  if (el) {
+    el.style.scrollMarginBottom = getComputedStyle(kp).position === 'sticky' ? `${kp.offsetHeight + 12}px` : '';
+    el.scrollIntoView({ block: 'nearest' });
+  }
   preview();
   save();
 }
-/** 打っているあいだの図。読めない間は、前の図を残す（まだ1つも出していなければ、かくしておく） */
+/** いま出ている図の型。型をかえたら、前の型の図は残さない */
+let figKind = '';
+/** はじめの図を作るまでの待ち時間の番号と、前に作ったときにかかった時間（ミリ秒） */
+let timer = 0,
+  spent = 0;
+/** 打っているあいだの図。見本の図（preview）を書いていない型では、その問題のはじめの図を使う。
+ *  はじめの図は、問題を解いて作る。1字打つたびに作ると、遅い端末では指についてこないので、手が止まってから作る */
 function preview(): void {
   const f = now(),
-    box = $('fm-fig');
-  if (!f.kind.preview) {
+    box = $('fm-fig'),
+    { preview: own } = f.kind,
+    first = def.first?.bind(def);
+  clearTimeout(timer);
+  if (figKind !== f.kind.k) {
+    figKind = f.kind.k;
     box.hidden = true;
-    return;
   }
+  if (own) return picture(() => own(valsOf(f)));
+  if (!first) return;
+  timer = window.setTimeout(
+    () => {
+      /* 待っているあいだに、ほかの画面へ行っていたら、何もしない */
+      if (!$('fm-body').offsetParent) return;
+      const t0 = performance.now();
+      picture(() => first(valsOf(f)));
+      spent = performance.now() - t0;
+    },
+    box.hidden ? 60 : Math.min(1000, 200 + spent * 4),
+  );
+}
+/** 図を出す。読めない間は、前の図をうすく残す（まだ1つも出していなければ、かくしておく） */
+function picture(make: () => Scene | null): void {
+  const box = $('fm-fig');
   let s = null;
   try {
-    const raw = f.kind.preview(valsOf(f));
+    const raw = make();
     s = raw && tidy(raw);
   } catch (e) {
     if (!(e instanceof UserError)) console.warn('図を出せませんでした', e);
@@ -246,19 +280,20 @@ function setMsg(err?: string): void {
   if (err) {
     m.className = 'emsg err';
     m.textContent = err;
+    m.scrollIntoView({ block: 'nearest' });
     return;
   }
   m.className = 'emsg';
-  const note = now().kind.note;
-  m.innerHTML = `${note ? `${rich(note)}　` : ''}<button id="ex-fill">例を入れる</button>`;
-  $('ex-fill').onclick = () => {
-    const f = now(),
-      ex = f.kind.ex[f.ex % f.kind.ex.length];
-    f.ex++;
-    fill(f, ex);
-    layout();
-    setMsg();
-  };
+  m.innerHTML = rich(now().kind.note ?? '');
+}
+/** 「例を入れる」。おすたびに、つぎの例にする */
+function example(): void {
+  const f = now(),
+    ex = f.kind.ex[f.ex % f.kind.ex.length];
+  f.ex++;
+  fill(f, ex);
+  layout();
+  setMsg();
 }
 function fill(f: One, v: Vals): void {
   edFill(f.ed, ...structuredClone(v.f));
@@ -377,6 +412,7 @@ export function initForm(d: FormDef, h: InputHandlers): void {
     now().ed.cur = { arr, pos: arr.length };
     render();
   });
+  $('ex-fill').onclick = example;
   document.getElementById('fm-kinds')?.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('button[data-kind]');
     if (!b) return;

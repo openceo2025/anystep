@@ -143,6 +143,7 @@ export function kitStep<P>(t: Theme<P>): StepDef<KitProblem<P>, KitState, KitSol
         const code = encodeVals(v);
         return code.length > MAX_CODE ? { error: '長すぎます。もう少し短くしてください' } : code;
       },
+      first: (v: Vals) => t.solve(t.read(v)).S[0].fig ?? null,
     },
   };
 }
