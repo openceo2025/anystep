@@ -1004,7 +1004,7 @@ export const MAKING: readonly string[] = [
   'inverse', 'propuse', 'move', 'construct', 'space', 
   'explain', 'rearrange', 'word2', 'lineuse',
   'coordarea', 'polygon', 'parallelogram', 'boxplot',
-  'calcuse', 'quadratic', 'word3', 'parabola',
+  'calcuse', 'word3', 'parabola',
   'parabline', 'ratioline', 'simarea', 'circle', 'pythagoras', 'pythause', 'sample',
 ];
 /** 公開できる単元（ホームに出す・前後のリンクに出す） */
