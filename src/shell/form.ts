@@ -70,9 +70,9 @@ function optHTML(f: One, i: number): string {
   return `<span class="fseg" data-o="${i}" role="group" aria-label="${d.name}">${d.items.map((x) => `<button data-v="${x.v}" aria-pressed="${x.v === f.o[i]}">${x.t}</button>`).join('')}</span>`;
 }
 /** 欄や選択のすぐあとの、はなしたくない文字（単位・助詞・句読点・とじかっこ） */
-const STICK = /^ ?(?:cm|mm|km|m|kg|g|mL|dL|L|°|％|%|円|人|個|本|枚|点|回|分|秒|倍|番目|角形)?(?:[はがをにのともでへや]|から|より)?[、。，．）」』？！]*/;
+const STICK = /^ ?(?:cm|mm|km|m|kg|g|mL|dL|L|°|％|%|円|人|個|本|枚|点|回|分|秒|倍|番目|角形)?(?:[はがをにのともでへや]|から|より)?[、。，．）」』？！,)]*/;
 /** 欄のすぐ前の、はなしたくない文字（ひらきかっこ） */
-const OPEN = /[（「『]+$/;
+const OPEN = /[（「『(]+$/;
 /** 型をえらんだときに、欄の置き場所を作る（中身は render が入れる） */
 function layout(): void {
   const f = now();
@@ -83,21 +83,25 @@ function layout(): void {
     .map((line) => {
       const ps = pieces(line);
       const ft = (t: string): string => (t ? `<span class="ft">${rich(t)}</span>` : '');
+      /* 先に、欄の前後の短い文字を、となりの文から切りとっておく。
+       * のびる欄（l・full）は、行いっぱいに広がるので、そのまま */
+      const stick = ps.map((p, i): [string, string] => {
+        if (typeof p === 'string' || ('f' in p && ['l', 'full'].includes(f.kind.f[p.f].size ?? 'm'))) return ['', ''];
+        const a = ps[i - 1],
+          z = ps[i + 1];
+        const pre = typeof a === 'string' && !/\$/.test(a) ? (OPEN.exec(a)?.[0] ?? '') : '',
+          post = typeof z === 'string' ? STICK.exec(z)![0] : '';
+        if (pre) ps[i - 1] = (a as string).slice(0, -pre.length);
+        if (post) ps[i + 1] = (z as string).slice(post.length);
+        return [pre, post];
+      });
       const h = ps
         .map((p, i) => {
           if (typeof p === 'string') return ft(p);
-          /* のびる欄（l・full）は、行いっぱいに広がるので、そのまま。ほかの欄は、前後の短い文字と1つにまとめる */
-          const grow = 'f' in p && ['l', 'full'].includes(f.kind.f[p.f].size ?? 'm');
           const d = 'f' in p ? f.kind.f[p.f] : null;
           const el = d ? `<span class="fld ${d.size ?? 'm'}" data-f="${(p as { f: number }).f}" role="textbox" tabindex="0" aria-label="${d.name}"></span>` : optHTML(f, (p as { o: number }).o);
-          const a = ps[i - 1],
-            z = ps[i + 1];
-          const pre = !grow && typeof a === 'string' && !/\$/.test(a) ? (OPEN.exec(a)?.[0] ?? '') : '',
-            post = !grow && typeof z === 'string' ? STICK.exec(z)![0] : '';
-          if (pre) ps[i - 1] = '';
-          if (post) ps[i + 1] = (z as string).slice(post.length);
-          const head = pre ? ft((a as string).slice(0, -pre.length)) : '';
-          return `${head}${pre || post ? `<span class="fnw">${ft(pre)}${el}${ft(post)}</span>` : el}`;
+          const [pre, post] = stick[i];
+          return pre || post ? `<span class="fnw">${ft(pre)}${el}${ft(post)}</span>` : el;
         })
         .join('');
       const full = ps.some((p) => typeof p !== 'string' && 'f' in p && ['l', 'full'].includes(f.kind.f[p.f].size ?? 'm'));
