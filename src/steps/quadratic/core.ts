@@ -25,6 +25,7 @@ export type P =
   | { k: 'num'; m: number; d: number; more: boolean; pos: boolean }
   | { k: 'ab'; p: Rat; q: Rat }
   | { k: 'one'; L: Side; R: Side; r: Rad }
+  | { k: 'sub'; L: Side; R: Side; V: Side }
   | { k: 'two'; L1: Side; R1: Side; big: boolean; L: Side; R: Side };
 
 export const A_NAMES = ['ア', 'イ', 'ウ'];
@@ -102,6 +103,8 @@ export function readP(v: Vals): P {
       withA(L, R);
       return { k: 'one', L, R, r: rRad(v.f[2], '1つの解') };
     }
+    case 'sub':
+      return { k: 'sub', L: side(v.f[0], '左辺', 'x'), R: side(v.f[1], '右辺', 'x'), V: side(v.f[2], '値を求める式', 'a') };
     default: {
       const L1 = side(v.f[0], '1つめの左辺', 'x'),
         R1 = side(v.f[1], '1つめの右辺', 'x'),
@@ -140,6 +143,8 @@ export function textP(p: P): string {
       return qeq(p.p, p.q) ? `解が ${n(p.p)} だけの二次方程式` : `解が ${n(p.p)} と ${n(p.q)} の二次方程式`;
     case 'one':
       return cut(`${eqTx(p.L, p.R)} の1つの解が ${plain(rMx(p.r)).replace(/\s/g, '')}`);
+    case 'sub':
+      return cut(`${eqTx(p.L, p.R)} の解 a と、${plain(p.V.s).replace(/\s/g, '')} の値`);
     default:
       return cut(`${eqTx(p.L1, p.R1)} と ${eqTx(p.L, p.R)}`);
   }
@@ -173,6 +178,8 @@ export function askP(p: P): Ask {
         : { text: `次の二次方程式の2つの解が、$${nMx(p.p)}$ と $${nMx(p.q)}$ のとき、$a$ と $b$ の値を求めよう`, lines: [eq('x^2+ax+b', '0')] };
     case 'one':
       return { text: `次の二次方程式の解の1つが $${rMx(p.r)}$ のとき、$a$ の値と、もう1つの解を求めよう`, lines: [eqL(p.L, p.R)] };
+    case 'sub':
+      return { text: `次の二次方程式の解の1つを $a$ とするとき、$${p.V.s}$ の値を求めよう`, lines: [eqL(p.L, p.R)] };
     default:
       return { text: `①の${p.big ? '大きい' : '小さい'}ほうの解が、②の解の1つになっている。$a$ の値と、②のもう1つの解を求めよう`, lines: [eq(p.L1.s, p.R1.s, '=', { tag: '①' }), eq(p.L.s, p.R.s, '=', { tag: '②' })] };
   }
@@ -193,6 +200,8 @@ export function startP(p: P): string {
       return '式をつくって、x の値を求める';
     case 'ab':
       return '2つの解から、a と b の値を求める';
+    case 'sub':
+      return 'a を求めないで、式の値を求める';
     default:
       return 'a の値と、もう1つの解を求める';
   }

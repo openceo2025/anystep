@@ -3,17 +3,19 @@
  * 見せ方：具体的な数で「組」「けた」「となりとの差」を図にして、変わる所だけを文字にする。 */
 import { UserError } from '../../core/step.ts';
 import { choose, steps, why, type Ng } from '../../kit/build.ts';
-import { termsOf } from '../../kit/algebra.ts';
+import { expand, itemsOf, type Group, type Term } from '../../kit/algebra.ts';
 import { calc, calc0, ctr, say, type Line } from '../../kit/line.ts';
 import type { Quiz, Why } from '../../kit/theme.ts';
 import { nodesStr, rInt, rOpt, rPoly, vals, type Vals } from '../../kit/vals.ts';
 import { chooseVal } from '../../kit/value.ts';
+import { sMx } from '../../math/num.ts';
+import { plain } from '../../math/m.ts';
 import { pvars, type Poly } from '../../math/poly.ts';
 import type { Pen, Scene } from '../../figure/scene.ts';
 import { constOf, divBy, letGcd, mod, multi, mxOf, noConst, par, pol, Shiki, type Job, type Part } from './core.ts';
 import { bars, blocks, sticks } from './figs.ts';
 import { kindOf, listMx, seqNg } from './s-sum.ts';
-import { tab, whyEven, whyInt, whyPlace, whyTwo } from './whys.ts';
+import { tab, whyEven, whyInt, whyPlace, whyTry, whyTwo } from './whys.ts';
 
 /* ---- 数を文字で表す ---- */
 
@@ -251,12 +253,17 @@ function lookJob(s: string, p: Poly): Job {
   const vsn = envs.map((e) => valAt(p, e as Record<string, number>));
   /* 負の数もならぶので、1つずつ別の式にする（「, −4」の − がひき算の間かくにならないように） */
   const vals4 = vsn.map((x) => `$${x}$`).join('、');
-  const ts = termsOf(s);
-  const messy = ts.length > p.length;
+  const its = itemsOf(s);
+  const gs = its.filter((t): t is Group => t.k === 'g');
+  if (!gs.length && s.includes('(')) throw new UserError('かっこの中のかっこは、先にはずしてから入れてください（例：2(m+n)+1）');
+  if (its.length + gs.reduce((a, g) => a + g.ts.length - 1, 0) > 8) throw new UserError('項が多すぎます。かっこの中も合わせて、8つまでにしてください');
+  /* 3(n+1) や 2(m+n)+1 は、もう「k×（整数）＋あまり」の形。はずさずに、そのまま読み取る */
+  const [g0, t1] = its;
+  const direct = gs.length === 1 && its.length <= 2 && g0.k === 'g' && !g0.over && !Object.keys(g0.m).length && g0.c.d === 1 && g0.c.n === k && k > 1 && (t1 ? t1.k === 't' && !Object.keys(t1.m).length && t1.c.n === rest : !rest);
   const none = k === 1;
-  const answer = none ? 'いつでもいえる倍数はない' : is;
+  const answer = none ? '決まった倍数にはならない' : is;
   return {
-    text: `${mxOf(p).replace(/-/g, '−')} はどんな数？`,
+    text: `${plain(s)} はどんな数？`,
     ask: { text: `${vt} が整数のとき、次の式は、いつでもどんな数になるか。`, lines: [ctr(s)] },
     start: '式の形から、どんな数かを読み取る',
     solve() {
@@ -264,13 +271,17 @@ function lookJob(s: string, p: Poly): Job {
         S = new Shiki(b);
       b.start(calc0(s), { label: '問題の式', goal: '式がどんな数を表すか、調べる', desc: `${vt} には、どんな整数も入る`, fig: rows(false) });
       let q = p;
-      if (messy) q = S.simplify([{ s: 1, ts }]);
+      if (!direct) {
+        const ts = gs.length ? expand(b, its, { line: calc }) : (its as Term[]);
+        if (ts.length > p.length) q = S.simplify([{ s: 1, ts }]);
+      }
       b.add(vsn.slice(0, 3).map((x, i) => calc0(`${vs.map((n) => `${n}=${(envs[i] as Record<string, number>)[n]}`).join(', ')}" のとき "${x}`)), {
         label: '数を入れてみる',
         goal: '値を調べて、きまりを予想する',
         desc: `値は ${vals4}`,
-        quiz: chooseVal(`$${vs.map((n) => `${n}=${(envs[1] as Record<string, number>)[n]}`).join(', ')}$ のとき、式の値は？`, `$${vsn[1]}$`, subNg(p, vs, envs[1] as Record<string, number>)),
+        quiz: chooseVal(`$${vs.map((n) => `${n}=${(envs[1] as Record<string, number>)[n]}`).join(', ')}$ のとき、式の値は？`, `$${vsn[1]}$`, subNg(p, vs, envs[1] as Record<string, number>, direct && g0.k === 'g' ? g0 : null)),
         fig: rows(true),
+        why: whyTry(q),
         fresh: true,
       });
       if (none) {
@@ -283,11 +294,15 @@ function lookJob(s: string, p: Poly): Job {
           why: why('なぜ、くくれないとだめなの？', '「□の倍数」といえるのは、全体を □×（整数）の形に書けるときだけ。', [{ lines: [calc0(mxOf(q))], note: 'どの項もわりきれる数が 1 しかないので、くくれない' }, { text: '文字に入れる数を変えると、値がいろいろな数になる。だから、いつでもいえることは見つからない。' }]),
           fresh: true,
         });
-        return b.done({ answer, check: `値は ${vals4}。どれもわりきれる 2 以上の数は、決まっていない。`, doneGoal: '読み取れた！' });
+        /* 倍数にはならなくても、式の意味は読める */
+        const [t0, u0] = noConst(q);
+        const c0 = constOf(q);
+        const mean = noConst(q).length === 1 && t0.c.n === 1 && c0 ? `\n「$${vs[0]}$ より $${Math.abs(c0)}$ ${c0 > 0 ? '大きい' : '小さい'}数」とは、いえる。` : !c0 && noConst(q).length === 2 && t0.c.n === 10 && u0.c.n === 1 ? `\n$${vs[0]}$、$${vs[1]}$ がけたの数字のときは、「十の位が $${vs[0]}$、一の位が $${vs[1]}$ の2けたの数」を表す。` : '';
+        return b.done({ answer, check: `値は ${vals4}。どれもわりきれる 2 以上の数は、決まっていない。${mean}`, doneGoal: '読み取れた！' });
       }
       let ins = mxOf(divBy(rest ? noConst(q) : q, k));
       const plainF = mxOf(q) === `${k}${vs[0]}+${rest}`;
-      if (!plainF) ins = S.factor(q, k, { rest });
+      if (!plainF && !direct) ins = S.factor(q, k, { rest });
       const full = plainF ? mxOf(q) : `${k}${/^[a-z]+$/.test(ins) ? ins : !/[+-]/.test(ins.slice(1)) ? `×${par(ins)}` : `(${ins})`}${rest ? `+${rest}` : ''}`;
       /* 6n+3 は「3の倍数」でもあり「6でわると3余る数」でもある。どちらの言い方もできるときは、たしかめで知らせる */
       const G = letGcd(q),
@@ -313,10 +328,22 @@ function lookJob(s: string, p: Poly): Job {
 }
 
 /** 数を入れるときの、よくあるまちがい（5n を 52 と読む・たしてしまう・順番・入れる数ちがい）。値が同じになるものは除く */
-function subNg(p: Poly, vs: string[], at: Record<string, number>): Ng[] {
+function subNg(p: Poly, vs: string[], at: Record<string, number>, g: Group | null): Ng[] {
   const ok = valAt(p, at);
   const L: [number, string][] = [];
-  if (vs.length === 1) {
+  /* 3(n+1) の形では、かっこの、はじめの項だけにかけるまちがいが、いちばん多い */
+  if (g && g.ts.length > 1) {
+    const inn = g.ts.map((t) => valAt([t], at));
+    const all = inn.reduce((a, x) => a + x, 0),
+      out = ok - g.c.n * all;
+    L.push([g.c.n * inn[0] + all - inn[0] + out, `$${g.c.n}$ は、かっこの中の**全体**にかかっているよ。先に、かっこの中を計算しよう`]);
+    if (out) L.push([g.c.n * (all + out), `うしろの $${sMx(out)}$ は、かっこの外にあるよ`], [g.c.n * all, `うしろの $${sMx(out)}$ を、わすれていないかな？`]);
+    L.push([g.c.n + all + out, `$${g.c.n}$ とかっこの間に省かれているのは、どの記号だったかな？`]);
+  }
+  if (g && g.ts.length > 1 && vs.length === 1) {
+    const n = at[vs[0]];
+    for (const m of [n + 1, n - 1]) L.push([valAt(p, { [vs[0]]: m }), `$${vs[0]}$ に入れる数は、$${n}$ だよ`]);
+  } else if (vs.length === 1) {
     const a = noConst(p)[0].c.n,
       c = constOf(p),
       v = vs[0],
@@ -324,7 +351,8 @@ function subNg(p: Poly, vs: string[], at: Record<string, number>): Ng[] {
     const t = mxOf([noConst(p)[0]]);
     if (a > 1) L.push([Number(`${a}${n}`) + c, `$${t}$ は、$${a}×${v}$ のこと。$${a}$ と $${n}$ をならべた数ではないよ`], [a + n + c, `$${t}$ は、$${a}×${v}$ のこと。たし算ではないよ`]);
     if (a < 0) L.push([-a * n + c, '係数の $-$ を、わすれていないかな？']);
-    if (c) L.push([(a + c) * n, 'かけ算を先にしてから、数の項をたそう']);
+    /* n−1 のように係数が 1 の式には、かけ算が見えないので、このまちがいは出さない */
+    if (c && Math.abs(a) > 1) L.push([(a + c) * n, 'かけ算を先にしてから、数の項をたそう']);
     L.push([a * (n + 1) + c, `$${v}$ に入れる数は、$${n}$ だよ`], [a * (n - 1) + c, `$${v}$ に入れる数は、$${n}$ だよ`]);
   } else {
     const [x, y] = vs;
@@ -430,13 +458,12 @@ export const REPS: Part[] = [
       group: '数を文字で表す',
       sub: '6n＋3 は、どんな数？',
       form: '文字が整数のとき、\n{0}\nは、いつでもどんな数？',
-      f: [{ name: '式', keys: ['m', 'n', 'a', 'b'], ops: '+-', size: 'full' }],
-      ex: [vals('look', ['6n+3']), vals('look', ['4n+2']), vals('look', ['2m+2n+1']), vals('look', ['n+n+1+n+2'])],
+      f: [{ name: '式', keys: ['m', 'n', 'a', 'b', 'paren'], ops: '+-', size: 'full' }],
+      ex: [vals('look', ['6n+3']), vals('look', ['3(n+1)']), vals('look', ['2(m+n)+1']), vals('look', ['n+n+1+n+2'])],
       note: '文字は2種類まで。係数は整数',
     },
     read(v) {
       const { s, p } = readForm(v, 0, '式', 2);
-      if (termsOf(s).length > 6) throw new UserError('項が多すぎます。6つまでにしてください');
       return lookJob(s, p);
     },
   },

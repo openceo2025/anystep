@@ -184,6 +184,19 @@ function lv3(t: Tools): Vals {
   });
 }
 
+/** 解の1つを a とする式の値。解は √ になる（解いて入れると大変なので、かたまりで見る） */
+function subval(t: Tools): Vals {
+  return until(() => {
+    const b = t.nz(-7, 7),
+      c = t.nz(-9, 9),
+      k = t.pick([1, 1, 2, 3, -1]),
+      m = t.nz(-9, 9);
+    const D = b * b - 4 * c;
+    if (D <= 0 || isSq(D)) return null;
+    return vals('sub', [quad(1, b, c), '0', `${coefMx(k, 'a^2')}${coefMx(k * b, 'a', false)}${m > 0 ? `+${m}` : nMx(m)}`]);
+  });
+}
+
 /* ---- レベル4：係数を求める・総合 ---- */
 function lv4(t: Tools): Vals {
   const r = t.rng();
@@ -202,7 +215,8 @@ function lv4(t: Tools): Vals {
       n = t.pick([2, 3, 5, 6, 7]);
     return vals('one', [`${quad(1, -2 * m, 0)}+a`, '0', `${nMx(m)}${t.chance(0.5) ? '+' : '-'}√${n}`]);
   }
-  if (r < 0.32) return t.chance(0.12) ? vals('ab', [p, p]) : vals('ab', [p, q]);
+  if (r < 0.28) return t.chance(0.12) ? vals('ab', [p, p]) : vals('ab', [p, q]);
+  if (r < 0.34) return subval(t);
   if (r < 0.46) {
     /* ほかの方程式の解から */
     const s = until(() => {

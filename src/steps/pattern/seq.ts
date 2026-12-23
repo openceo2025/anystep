@@ -56,7 +56,7 @@ export function findRule(xs: readonly Rat[]): Rule {
     if (qint(r) && r.n >= 2 && xs.slice(1).every((v, i) => qeq(v, qmul(xs[i], r)))) return { k: 'geo', c: xs[0], r: r.n };
   }
   if (xs.slice(2).every((v, i) => qeq(v, qadd(xs[i], xs[i + 1])))) throw new UserError('前の2つの数をたして、次の数になる列です。きまりはありますが、中学で習う n の式では表せません。ほかの列を入れてください');
-  throw new UserError('この列のきまりは、見つけられませんでした。同じだけ増える列・増え方が同じだけ増える列・同じ数をかける列・くり返す列なら解けます。打ちまちがいがないかも、確かめてください');
+  throw new UserError('この列のきまりは、見つけられませんでした。同じだけ増える列・増え方が同じだけ増える列・2倍・3倍となる列・くり返す列なら解けます。打ちまちがいがないかも、確かめてください');
 }
 export function valueAt(xs: readonly Rat[], r: Rule, n: number): Rat {
   if (r.k === 'lin') return qadd(qmul(r.a, Q(n)), r.b);
@@ -72,6 +72,9 @@ export function ruleMx(r: Rule): string {
   if (r.k === 'geo') return qeq(r.c, Q(r.r)) ? `${r.r}^n` : qeq(r.c, Q(1)) ? `${r.r}^{n-1}` : `${D(r.c)}×${r.r}^{n-1}`;
   return '';
 }
+
+/** くり返す列を、何個までならべて見せるか。1回分が長いと、6個ではくり返しが見えないので、短い数のときは 10個まで出す */
+export const wideOf = (xs: readonly Rat[]): number => Math.min(xs.length, xs.some((v) => D(v).length > 2) ? 6 : 10);
 
 /* ---- 図 ---- */
 
@@ -92,7 +95,7 @@ interface SeqFig {
   jump?: string;
 }
 export function seqFig(xs: readonly Rat[], o: SeqFig = {}): Scene {
-  const m = o.nth ? 3 : Math.min(xs.length, 6);
+  const m = o.nth ? 3 : Math.min(xs.length, o.cyc ? wideOf(xs) : 6);
   const X0 = 66,
     cw = o.nth ? 48 : (PW - X0 - 18) / m,
     nw = 78;
@@ -108,7 +111,7 @@ export function seqFig(xs: readonly Rat[], o: SeqFig = {}): Scene {
     els.push(box(`b${i}`, cx(i) - cw / 2 + 2, 26, cw - 4, 32, { fill: pen ? 0.18 : 0.06, w: 1.3, ...(pen ? { pen } : {}) }));
     els.push(txt(`v${i + 1}`, at(cx(i), 42), D(xs[i]), { size, bold: true, ...(pen ? { pen } : {}) }));
   }
-  els.push(txt('v9', at(o.nth ? cx(3) : PW - 8, 42), '"…"', { size: 15 }));
+  els.push(txt('vd', at(o.nth ? cx(3) : PW - 8, 42), '"…"', { size: 15 }));
   if (o.nth)
     els.push(
       txt('nN', at(cx(4), 12), o.nth.n, { size: 14, pen: 'b', bold: true }),
@@ -153,12 +156,12 @@ export function seqFig(xs: readonly Rat[], o: SeqFig = {}): Scene {
 
 /* ---- 解き方 ---- */
 
-export const listMx = (xs: readonly Rat[]): string => listOf(xs.slice(0, 6).map(D)) + ', "…"';
+export const listMx = (xs: readonly Rat[], len = 6): string => listOf(xs.slice(0, len).map(D)) + ', "…"';
 
 export function solveSeq(p: SeqP): KitSolution {
   const b = steps();
   const { xs, rule } = p;
-  b.start([ctr(listMx(xs))], {
+  b.start([ctr(listMx(xs, rule.k === 'rep' ? wideOf(xs) : 6))], {
     label: '問題の列',
     desc: 'となりどうしの数が、どう変わっていくかを見よう',
     goal: p.n !== undefined ? `きまりを見つけて、${p.n}番目の数を求める` : `きまりを見つけて、${D(p.T!).replace(/-/g, '−')} が何番目かを求める`,
@@ -341,6 +344,15 @@ function put(b: Builder, p: SeqP, f: string, nf?: NthFig, base = ''): Rat {
   return v;
 }
 
+/** 4、9、16 は (n+1)²、2、6、12 は n(n+1) とも書ける。本の答えがこの形のことが多いので、たしかめで知らせる */
+function otherForm(xs: readonly Rat[], r: Extract<Rule, { k: 'quad' }>): string {
+  if (r.tri || r.m !== 1 || !r.a.n || r.a.d !== 1 || r.b.d !== 1) return '';
+  const a = r.a.n;
+  const v = (k: number, f: (n: number) => string): string => [1, 2, 3].map((n) => `$${D(xs[n - 1])}=${f(n)}$`).join('、') + `、…と見て、$${k ? '(n' : 'n(n'}`;
+  if (a % 2 === 0 && r.b.n === (a / 2) ** 2 && a > 0) return `\n${v(1, (n) => `${n + a / 2}^2`)}+${a / 2})^2$ と書いてもよい。`;
+  if (!r.b.n && a > 0) return `\n${v(0, (n) => `${n}×${n + a}`)}+${a})$ と書いてもよい。`;
+  return '';
+}
 function quad(b: Builder, p: SeqP, r: Extract<Rule, { k: 'quad' }>): KitSolution {
   const { xs } = p;
   const f = ruleMx(r);
@@ -434,7 +446,7 @@ function quad(b: Builder, p: SeqP, r: Extract<Rule, { k: 'quad' }>): KitSolution
     const v = put(b, p, f, nf, `${r.tri ? (r.m * p.n * (p.n + 1)) / 2 : r.m * p.n * p.n}`);
     return b.done({
       answer: `$n$ 番目 $${f}$\n${thT(p.n)} $${D(v)}$`,
-      check: `できた式に $n=1$、$2$、$3$、$4$ を入れると、$${[1, 2, 3, 4].map((k) => D(valueAt(xs, r, k))).join('$、$')}$。もとの列と、ぜんぶ合う！`,
+      check: `できた式に $n=1$、$2$、$3$、$4$ を入れると、$${[1, 2, 3, 4].map((k) => D(valueAt(xs, r, k))).join('$、$')}$。もとの列と、ぜんぶ合う！${otherForm(xs, r)}`,
       doneGoal: 'n番目の式ができた！',
     });
   }
@@ -551,10 +563,11 @@ const whyGeo = (c: string, R: number): Why =>
     { lines: [eq(th(1), c), eq(th(2), `${c}×#b{${R}}`), eq(th(3), `${c}×#b{${R}}×#b{${R}}`), eq(th(4), `${c}×#b{${R}}×#b{${R}}×#b{${R}}`)], note: '#b{橙}の個数を数えよう。$0$ 個、$1$ 個、$2$ 個、$3$ 個' },
   ]);
 
-function repeat(b: Builder, p: SeqP, k: number): KitSolution {
+/** given：1回分の数が、問題に書いてあるとき（くり返しをさがす手はいらない） */
+export function repeat(b: Builder, p: SeqP, k: number, given = false): KitSolution {
   const { xs } = p;
   const one = xs.slice(0, k).map(D).join('$、$');
-  b.add([ctr(listMx(xs)), ctr(`${k}"個で、くり返す"`)], {
+  if (!given) b.add([ctr(listMx(xs, wideOf(xs))), ctr(`${k}"個で、くり返す"`)], {
     label: 'くり返しを見つける',
     goal: 'どこまでが、1回分のまとまりかを見る',
     desc: `$${one}$ の $${k}$ 個を、くり返している`,

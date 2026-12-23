@@ -95,6 +95,21 @@ export function whyInt(k: number, inner: string, rest: number, is: string): Why 
   );
 }
 
+/** なぜ、先に数を入れてみるの？ */
+export function whyTry(p: Poly): Why {
+  const vs = [...new Set(p.flatMap((t) => Object.keys(t.m)))];
+  const envs = [0, -1, 10].map((x, i) => Object.fromEntries(vs.map((v, j) => [v, j ? [5, 2, -3][i] : x])));
+  const at = (e: Record<string, number>): number => p.reduce((s, t) => s + t.c.n * Object.keys(t.m).reduce((a, k) => a * e[k], 1), 0);
+  return why(
+    'なぜ、先に数を入れてみるの？',
+    '小さい数を入れて値をならべると、どんな数になりそうか、見当がつく。',
+    [
+      { fig: tab([...vs.map((v) => [v, ...envs.map((e) => `${e[v]}`)]), [mxOf(p), ...envs.map((e) => `${at(e)}`)]], `0 や負の数、大きい数を入れたときの ${mxOf(p)} の値`, { head: 'col' }), note: '整数には、0 も、負の数も、大きい数もある。ここでも、きまりは合っているかな？' },
+      { text: '整数は、いくらでもある。だから、数を入れるだけでは「いつでも」とはいえない。見当をつけたら、つぎは**式の形**でたしかめるよ。' },
+    ],
+  );
+}
+
 /** なぜ、3n+3 を 6n にできないの？ */
 export function whyMix(p: Poly): Why | undefined {
   const c = constOf(p),
@@ -106,9 +121,16 @@ export function whyMix(p: Poly): Why | undefined {
       { text: '足りないのは、計算ではない。このあと「共通な数でくくる」と、どんな数かが見えてくるよ。' },
     ]);
   }
-  if (!c || !ls.length || c < 0) return undefined;
+  if (!ls.length) return undefined;
   const k = ls[0].c.n,
     v = mxOf([{ c: { n: 1, d: 1 }, m: ls[0].m }]);
+  if (!c || c < 0 || k < 2) {
+    const [a, b] = [mxOf([ls[0]]), Math.abs(c)];
+    return why('なぜ、同じ文字の項だけをまとめるの？', `$${v}$ の項は「$${v}$ が何個あるか」、数の項は「1 が何個あるか」。種類が同じものどうしなら、個数をたしたり、ひいたりできる。`, [
+      { lines: [ctr(`${v}+${v}=2${v}`), ctr(`3${v}-${v}=2${v}`)], note: `$${v}$ が何個あるかを数えている` },
+      { text: c ? `$${a}$ と、数の $${b}$ は種類がちがう。だから、$${mxOf(p)}$ で止める。` : `この式では、数の項は打ち消し合って 0 になり、$${a}$ だけが残った。` },
+    ]);
+  }
   return why(
     `なぜ、${`$${k}${v}+${c}$`} で止まるの？`,
     `$${k}${v}$ は「$${v}$ が $${k}$ 個」、$${c}$ は「1 が $${c}$ 個」。種類がちがうので、1つにはまとめられない。`,

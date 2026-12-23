@@ -264,6 +264,7 @@ test('explain：解けない入力は、画面に出せる文で断る', () => {
   throwsUser(theme, 'nos', ['3', '1'], ['int']);
   throwsUser(theme, 'look', ['5'], []);
   throwsUser(theme, 'look', ['n^2'], []);
+  throwsUser(theme, 'look', ['2(3(n+1)+1)'], [], 'かっこの中のかっこ');
   throwsUser(theme, 'pick', ['2n', '2m', '2n+1'], ['even']);
   throwsUser(theme, 'sum', [''], ['int', 'all', 'lo']);
 });
@@ -313,4 +314,11 @@ test('explain：「式をえらぶ」の説明は、あてはまる数が本当�
     if (m) assert.ok(a * Number(m[1]) + c === Number(m[2]) && mod(Number(m[2]), q) === 0, `${f} ${id}：${d}`);
     if (!m && hits.length && hits.length < 60) assert.fail(`${f} ${id}：${d}`);
   }
+});
+
+test('explain：式を読み取る…かっこのある式も、はずさずに読めるものは、そのまま読む', () => {
+  const run = (f: string): KitSolution => theme.solve(theme.read(vals('look', [f])));
+  const want: [string, string][] = [['3(n+1)', 'いつでも3の倍数'], ['2(m+n)+1', 'いつでも奇数'], ['(n-1)+n+(n+1)', 'いつでも3の倍数'], ['5(n+1)-2', 'いつでも、5 でわると 3 余る数'], ['4(2n+2)', 'いつでも8の倍数'], ['n-n+1+n-2', '決まった倍数にはならない']];
+  for (const [f, a] of want) assert.equal(run(f).answer, a, f);
+  assert.ok(!run('3(n+1)').S.some((s) => s.label === 'かっこをはずす'));
 });

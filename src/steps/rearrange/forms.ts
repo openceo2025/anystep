@@ -275,7 +275,7 @@ export const FORMS: Form[] = [
     told: 'テープを、のりしろを重ねてつなぐ',
     draw: tapeFig,
     eg: { a: 10, b: 2 },
-    count: { name: 'テープの枚数', min: 2, max: 6, def: 3 },
+    count: { name: 'テープの枚数', min: 2, max: 10, def: 3 },
     model: (n) => ({
       ask: `長さ $a'cm'$ のテープ $${n}$ 枚を、のりしろ $b'cm'$ でまっすぐにつなぐ。全体の長さは $ℓ'cm'$。`,
       q: '全体の長さ $ℓ$ を表す式は、どれ？',

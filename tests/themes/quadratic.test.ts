@@ -145,6 +145,15 @@ function check(p: P, sol: KitSolution, code: string): void {
       assert.equal(xs.length, new Set(all.filter((x) => !p.pos || x > 1e-9)).size, code);
       return;
     }
+    case 'sub': {
+      /* 方程式を本当に解いて、2つの解をどちらも式に入れてみる */
+      const g = (x: number): number => num(p.L.s, { x }) - num(p.R.s, { x });
+      const c0 = g(0),
+        a2 = (g(1) + g(-1)) / 2 - c0,
+        a1 = (g(1) - g(-1)) / 2;
+      for (const s of [1, -1]) assert.ok(near(num(p.V.s, { a: (-a1 + s * Math.sqrt(Math.max(0, a1 * a1 - 4 * a2 * c0))) / (2 * a2) }), num(mathIn(ans)[0])), code);
+      return;
+    }
     case 'ab': {
       const [a, b] = mathIn(ans).map((m) => num(m.slice(2)));
       const x = p.p.n / p.p.d,
@@ -272,6 +281,9 @@ test('分数の2乗には、かっこをつける（分子だけの2乗に見え
     ['chk', ['[1/2],-[1/2],2', '2x^2-5x+2', '0'], []],
     ['one', ['2x^2+ax-3', '0', '-[3/2]'], []],
     ['ab', ['[1/2]', '-[1/3]'], []],
+    ['sub', ['2x^2-6x-3', '0', 'a(a-3)'], []],
+    ['sub', ['x^2', '5', '3a^2-1'], []],
+    ['sub', ['x^2-3x-5', '0', '3a-a^2'], []],
     ['sq', ['5'], []],
     ['sq', ['-3'], []],
   ];
@@ -293,6 +305,10 @@ test('おかしな入力は、わけを言って断る', () => {
   throwsUser(theme, 'one', ['x^2+ax', '0', '0'], [], 'a が消えて');
   throwsUser(theme, 'one', ['x^2+ax+1', '0', '√2'], [], '√ が残って');
   throwsUser(theme, 'one', ['x^2+ax-a', '0', '1'], []);
+  throwsUser(theme, 'sub', ['x^2-5x+2', '0', 'a^2-3a'], [], '同じ割合');
+  throwsUser(theme, 'sub', ['x^2-5x+2', '0', 'a+1'], [], 'a² の項');
+  throwsUser(theme, 'sub', ['x^2+x+2', '0', 'a^2+a'], [], '解がありません');
+  throwsUser(theme, 'sub', ['(x+1)^2', '5', 'a^2+2a'], [], 'かっこをはずして');
   throwsUser(theme, 'two', ['x^2+1', '0', 'x^2+ax+1', '0'], ['big'], '2つになりません');
   throwsUser(theme, 'two', ['x^2', '2', 'x^2+ax+1', '0'], ['big'], '√');
 });

@@ -21,6 +21,12 @@ function mkPick(t: Tools): Vals {
 /** 式の読み取り */
 function mkLook(t: Tools, hard: boolean): Vals {
   const g = t.pick([2, 3, 4, 5, 6, 7]);
+  /* 説明の最後に出てくる、3(n+1) や 2(m+n)+1 の形も、読み取れるように */
+  if (t.chance(0.25)) {
+    const c = t.ri(1, 4),
+      r = t.chance(0.4) ? t.ri(1, g - 1) : 0;
+    return vals('look', [`${g}(${hard ? `m+n${t.chance(0.6) ? `+${c}` : ''}` : `n+${c}`})${r ? `+${r}` : ''}`]);
+  }
   if (hard && t.chance(0.5)) {
     const r = t.pick([0, 0, 1]);
     const a = t.pick([1, 1, 2, 3]),

@@ -4,6 +4,7 @@
  *   basic.ts   方程式を解く・平方の形の空らん・代入して解をえらぶ・二次方程式をえらぶ・数の問題
  *   derive.ts  解の公式を、数の式とならべて導く
  *   coef.ts    係数を求める（2つの解から・1つの解から・ほかの方程式の解から）
+ *   subval.ts  解の1つを a とする式の値
  *   make.ts    出題     points.ts  まとめ
  * 方程式を解く手と、その図・なぜ？ は、共通の部品 src/kit/quad.ts。 */
 import { UserError } from '../../core/step.ts';
@@ -17,8 +18,11 @@ import { askP, readP, startP, textP, type P } from './core.ts';
 import { solveDer } from './derive.ts';
 import { make } from './make.ts';
 import { points } from './points.ts';
+import { solveSub } from './subval.ts';
 
 const EQ: FnKey[] = ['x', 'sq', 'paren', 'frac'];
+/** a だけの式 */
+const VA: FnKey[] = ['a', 'sq', 'paren', 'frac'];
 const EQA: FnKey[] = ['x', 'a', 'sq', 'paren', 'frac'];
 
 function solveP(p: P): KitSolution {
@@ -39,6 +43,8 @@ function solveP(p: P): KitSolution {
       return solveAb(p);
     case 'one':
       return solveOne(p);
+    case 'sub':
+      return solveSub(p);
     default:
       return solveTwo(p);
   }
@@ -218,6 +224,20 @@ export const theme: Theme<P> = {
         },
       ],
       ex: [vals('two', ['x^2-5x+6', '0', 'x^2+ax-12', '0'], ['big']), vals('two', ['x^2+2x-8', '0', 'x^2-x+a', '0'], ['small']), vals('two', ['x^2', '9', 'x^2+ax+3', '0'], ['small'])],
+    },
+    {
+      k: 'sub',
+      name: '解を使った式の値',
+      group: '係数を求める',
+      sub: '解の1つを a とする',
+      form: '{0} ＝ {1}\nの解の1つを a とするとき、\n{2} の値',
+      f: [
+        { name: '左辺', keys: EQ, size: 'l' },
+        { name: '右辺', keys: EQ, size: 'm' },
+        { name: '値を求める式', keys: VA, size: 'l' },
+      ],
+      ex: [vals('sub', ['x^2-5x+2', '0', 'a^2-5a']), vals('sub', ['x^2-3x-1', '0', '2a^2-6a+5']), vals('sub', ['x^2+4x', '7', '10-a^2-4a']), vals('sub', ['2x^2-6x-3', '0', 'a(a-3)'])],
+      note: '$a^2$ と $a$ の係数が、方程式の $x^2$ と $x$ の係数と同じ割合の式',
     },
   ],
   make,

@@ -461,7 +461,7 @@ export const tapeFig: Draw = (p) => {
       B1 = A1 * f,
       xl = x0 + 286 - (n - 1) * B1,
       fin = from(p, p.t === 'b' && n === 2 ? 'neg' : 'div');
-    for (let i = 0; i < n; i++) els.push(box(`t${i}`, x0 + i * A1, 34, A1, 34, { pen: penV(p, 'a'), fill: 0.16, hot: p.t === 'a' && fin && i === 0 }), txt(i ? `ta${i}` : 'a-dt', at(x0 + (i + 0.5) * A1, 51), p.lab('a'), { pen: penV(p, 'a'), size: 15, bold: true }));
+    for (let i = 0; i < n; i++) els.push(box(`t${i}`, x0 + i * A1, 34, A1, 34, { pen: penV(p, 'a'), fill: 0.16, hot: p.t === 'a' && fin && i === 0 }), ...(i === 0 || (mWidth(mx(p.lab('a'))) + 0.3) * 15 < A1 ? [txt(i ? `ta${i}` : 'a-dt', at(x0 + (i + 0.5) * A1, 51), p.lab('a'), { pen: penV(p, 'a'), size: 15, bold: true })] : []));
     els.push(box('l', x0, 84, xl - x0, 34, { pen: 'c', fill: 0.22 }), txt('l-dt', at((x0 + xl) / 2, 101), p.lab('ℓ'), { pen: 'c', size: 16, bold: true }));
     for (let i = 1; i < n; i++) els.push(box(`o${i}`, xl + (i - 1) * B1, 84, B1, 34, { pen: penV(p, 'b'), fill: 0.45, hot: p.t === 'b' && (!fin || i === 1) }), ...(each(B1, i) ? [txt(`tb${i}`, at(xl + (i - 0.5) * B1, 132), p.lab('b'), { pen: penV(p, 'b'), size: 14, bold: true })] : []));
     const oth = n === 2 ? '#b{b}' : `${n - 1}#b{b}`;

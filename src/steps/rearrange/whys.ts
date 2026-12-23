@@ -167,7 +167,7 @@ export function whyMove(L: Side, R: Side, t: Tm, fromL: boolean, L2: Side, R2: S
     });
   }
   if (W < 21)
-    blocks.push({ lines: eq(`${sideMx(L)}#e{${back}}`, `${sideMx(R)}#e{${back}}`), note: `${t.c.n > 0 ? `両辺から $${me}$ をひく` : `両辺に $${back}$ をたす`}と、${fromL ? '左辺' : '右辺'}の $${me}$ が消える` });
+    blocks.push({ lines: eq(`${sideMx(L)}#e{${back}}`, `${sideMx(R)}#e{${back}}`), note: `${t.c.n > 0 ? `両辺から $${me}$ をひく` : `両辺に $${back.replace(/^\+/, '')}$ をたす`}と、${fromL ? '左辺' : '右辺'}の $${me}$ が消える` });
   else blocks.push({ lines: [eq(`${v}+5`, '12'), eq(`${v}+5#e{-5}`, '12#e{-5}'), eq(v, '12#e{-5}')], note: '小さい数の式で見ると、$+5$ が $-5$ になって右辺へうつったように見える' });
   blocks.push({ lines: eq(sideMx(L2), sideMx(R2)), note: `$${me}$ が ＝ をこえて $${back}$ になったように見える。これが**移項**` });
   const rn = R2.ts;

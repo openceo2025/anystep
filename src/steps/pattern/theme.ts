@@ -1,6 +1,6 @@
 /* 規則性（中1）。図・数の列・表のきまりを見つけて、n 番目を式にする。
  * 増え方を色で分けて「はじめの分＋増える分×回数」と見るのが、この単元の中心。 */
-import { type Rat } from '../../core/rational.ts';
+import { qeq, qsub, type Rat } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
 import type { Ask, Kind, KitSolution, Theme } from '../../kit/theme.ts';
 import { rInt, rList, rNum, rOpt, vals, type Vals } from '../../kit/vals.ts';
@@ -15,9 +15,10 @@ import { magicFig, solveMagic, type Magic } from './magic.ts';
 import { make } from './make.ts';
 import { points } from './points.ts';
 import { pyrFig, solvePyr, solveTbl, solveTblr, tblFig, type PyrAsk } from './table.ts';
+import { solveLoop } from './loop.ts';
 import { ringFig } from './ringfig.ts';
 import { RING, solveRing, solveYaku, yakuAny } from './ring.ts';
-import { findRule, listMx, seqFig, solveSeq, valueAt, type SeqP } from './seq.ts';
+import { findRule, listMx, seqFig, solveSeq, valueAt, wideOf, type SeqP } from './seq.ts';
 import { countOf, GEOS, shapeOf } from './shapes.ts';
 import { solveTape, tapeFig } from './tape.ts';
 
@@ -113,8 +114,10 @@ const readers: Record<string, (v: Vals) => P> = {
     };
   },
   seq(v) {
-    const xs = rList(v.f[0], '数の列', { minLen: 1, maxLen: 10, min: -9999, max: 9999 });
-    if (xs.length < 4) throw new UserError('きまりをたしかめるために、数を 4 つ以上、「,」で区切って入れてください');
+    const xs = rList(v.f[0], '数の列', { minLen: 1, maxLen: 16, min: -9999, max: 9999 });
+    /* 「1、4、7、…」のように、3つだけの列も本によくある。差が同じときだけは、3つでも受ける */
+    const even3 = xs.length === 3 && qeq(qsub(xs[1], xs[0]), qsub(xs[2], xs[1]));
+    if (xs.length < 4 && !even3) throw new UserError('きまりをたしかめるために、数を 4 つ以上、「,」で区切って入れてください。つづきの数を、もう少し足してみよう');
     if (xs.some((x) => 1000 % x.d !== 0)) throw new UserError('数の列は、整数か小数で入れてください');
     const rule = findRule(xs);
     const at = rOpt(v, 0, ['at', 'find']) === 'at';
@@ -133,9 +136,30 @@ const readers: Record<string, (v: Vals) => P> = {
     return {
       k: 'seq',
       text: [...l].length > 26 ? `数の列：${at ? `${p.n}番目の数` : `${V(p.T!)}は何番目`}` : `${l}, … ${at ? `${p.n}番目の数` : `${V(p.T!)}は何番目`}`,
-      ask: { text: `あるきまりで、数がならんでいる。\n${rule.k === 'rep' ? '' : '$n$ 番目の数を $n$ の式で表そう。'}${at ? `$${p.n}$ 番目の数は？` : `$${nMx(p.T!, true)}$ は、何番目に出てくる？`}`, lines: [ctr(listMx(xs))] },
+      ask: { text: `あるきまりで、数がならんでいる。\n${rule.k === 'rep' ? '' : '$n$ 番目の数を $n$ の式で表そう。'}${at ? `$${p.n}$ 番目の数は？` : `$${nMx(p.T!, true)}$ は、何番目に出てくる？`}`, lines: [ctr(listMx(xs, rule.k === 'rep' ? wideOf(xs) : 6))] },
       start: goal,
       solve: () => solveSeq(p),
+    };
+  },
+  loop(v) {
+    const one = rList(v.f[0], '1回分の数', { minLen: 1, maxLen: 8, min: -999, max: 999 });
+    if (one.length < 2) throw new UserError('くり返す1回分の数を、2 つ以上、「,」で区切って入れてください');
+    if (one.some((x) => 1000 % x.d !== 0)) throw new UserError('1回分の数は、整数か小数で入れてください');
+    if (one.every((x) => qeq(x, one[0]))) throw new UserError(`${V(one[0])} だけがならぶので、何番目でも ${V(one[0])} です。ちがう数がまじった、1回分を入れてください`);
+    const n = int(v, 1, '番号', 1, 10000),
+      sum = rOpt(v, 0, ['at', 'sum']) === 'sum';
+    /* 1,2,1,2 と打たれたら、1回分は 1,2 と見る。図で くり返しが見えるように、長くならべておく */
+    const kk = [...one.keys()].find((q) => q > 0 && one.length % q === 0 && one.every((x, i) => qeq(x, one[i % q]))) ?? one.length;
+    const xs = Array.from({ length: Math.max(kk * 2, 10) }, (_, i) => one[i % kk]);
+    if (sum && n < kk) throw new UserError(`1回分が ${kk} 個なので、番号は ${kk} 以上にしてください`);
+    const names = one.slice(0, kk).map((x) => `$${nMx(x, true)}$`).join('、');
+    const goal = sum ? `1番目から${n}番目までの和を求める` : `${n}番目の数を求める`;
+    return {
+      k: 'loop',
+      text: `${one.slice(0, kk).map(V).join(', ')} のくり返し：${sum ? `${n}番目までの和` : `${n}番目の数`}`,
+      ask: { text: `${names} の $${kk}$ 個の数を、この順に、くり返しならべる。\n${sum ? `$1$ 番目から $${n}$ 番目までの数の和は？` : `$${n}$ 番目の数は？`}`, lines: [ctr(listMx(xs, wideOf(xs)))] },
+      start: goal,
+      solve: () => solveLoop({ xs, rule: { k: 'rep', p: kk }, n }, kk, sum),
     };
   },
   cal(v) {
@@ -277,11 +301,23 @@ const kinds: Kind[] = [
     f: [{ name: '数の列', keys: [','], ops: '-.', size: 'full' }, num('番号か数', 'm', '-.')],
     o: [{ name: '求めるもの', items: [{ v: 'at', t: '番目の数は？' }, { v: 'find', t: 'が出るのは、何番目？' }] }],
     ex: [vals('seq', ['7,11,15,19', 20], ['at']), vals('seq', ['3,7,11,15', 99], ['find']), vals('seq', ['50,47,44,41', 10], ['at']), vals('seq', ['2,5,10,17,26', 12], ['at']), vals('seq', ['1,3,6,10,15', 20], ['at']), vals('seq', ['3,6,12,24', 8], ['at']), vals('seq', ['1,2,3,1,2,3,1', 50], ['at'])],
-    note: '数を 4 つ以上、「,」で区切って入れる',
+    note: '数を 4 つ以上、「,」で区切って入れる（同じだけ増える列なら 3 つでもよい）',
     preview: preview((v) => {
-      const xs = rList(v.f[0], '数の列', { minLen: 1, maxLen: 10, min: -9999, max: 9999 });
+      const xs = rList(v.f[0], '数の列', { minLen: 1, maxLen: 16, min: -9999, max: 9999 });
       if (xs.some((x) => 1000 % x.d !== 0)) throw new UserError('小数で');
       return seqFig(xs);
+    }),
+  },
+  {
+    k: 'loop', name: 'くり返し', group: '数の列・数あて', sub: '同じならびを、くり返す列',
+    form: '{0} を、\nこの順にくり返しならべる。\n{1} 番目{a}は？',
+    f: [{ name: '1回分の数', keys: [','], ops: '-.', size: 'full' }, num('番号', 'm')],
+    o: [{ name: '求めるもの', items: [{ v: 'at', t: 'の数' }, { v: 'sum', t: 'までの和' }] }],
+    ex: [vals('loop', ['3,1,4', 50], ['at']), vals('loop', ['1,4,2,8,5,7', 50], ['at']), vals('loop', ['3,1,4', 50], ['sum']), vals('loop', ['1,0,0', 40], ['sum'])],
+    note: '1回分の数を「,」で区切る。○●● の ○ の個数は、○を 1、●を 0 とした和で求められる',
+    preview: preview((v) => {
+      const one = rList(v.f[0], '1回分の数', { minLen: 2, maxLen: 8, min: -999, max: 999 });
+      return seqFig(Array.from({ length: 10 }, (_, i) => one[i % one.length]), { cyc: one.length });
     }),
   },
   {

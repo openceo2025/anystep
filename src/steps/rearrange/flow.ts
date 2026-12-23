@@ -67,12 +67,18 @@ export function checkText(L: Side, R: Side, v: string, ans: Side, eg?: Env): str
     B = pMxs(sidePoly(R, env)!);
   return `たとえば ${free.length ? `${names(env, free)} なら、$${v}=${pMxs(env[v])}$` : `$${v}=${pMxs(env[v])}$`}。もとの式に入れると、左辺は $${a}${a === A ? '' : `=${A}`}$、右辺は $${b}${b === B ? '' : `=${B}`}$ で、等しい！`;
 }
-/** 答えの書き方。項ごとに分けた形でもよいことを、いっしょに書く */
+/** 文字の項を先に書いた形（8+3x → 3x+8）。教科書の答えは、この順のことが多い。入れかえなくてよい式は null */
+function lettersFirst(s: Side): Side | null {
+  const [t0, ...rest] = s.ts;
+  if (!rest.length || t0.up.length || t0.dn.length || t0.c.n < 0 || rest[0].c.n < 0 || !rest[0].up.length) return null;
+  return { ...s, ts: [...rest, t0] };
+}
+/** 答えの書き方。項の順をかえた形・項ごとに分けた形でもよいことを、いっしょに書く（本の答えと形がちがって見えても、まよわないように） */
 export function answerOf(v: string, ans: Side): string {
   const a = `$${v}=${sideMx(ans)}$`;
-  if (!ans.dn || ans.ts.length < 2) return a;
-  const s = plainTs(splitS(ans));
-  return mWidth(mx(s)) > 13 ? a : `${a}（$${v}=${s}$ でもよい）`;
+  const swap = lettersFirst(ans);
+  const other = [swap ? sideMx(swap) : '', ans.dn && ans.ts.length > 1 ? plainTs(splitS(swap ?? ans)) : ''].filter((s) => s && mWidth(mx(s)) <= (swap ? 8 : 13));
+  return other.length ? `${a}（${other.map((s) => `$${v}=${s}$`).join('、')} でもよい）` : a;
 }
 
 /* ---- 数を入れて、値を求める ---- */

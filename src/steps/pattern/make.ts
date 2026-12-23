@@ -9,6 +9,15 @@ import { countOf, LIN, LIN_IDS, type LinGeo } from './shapes.ts';
 
 const NS = [8, 10, 12, 15, 18, 20, 25, 30];
 const fig = (t: Tools, gs: readonly Geo[], ns: readonly number[] = NS): Vals => vals('fig', [t.pick(ns)], [t.pick(gs)]);
+/** 同じならびをくり返す列。1回分は 3〜6個（1÷7 の小数のように、長いものも） */
+function loop(t: Tools, sum: boolean): Vals {
+  const one = until(() => {
+    const k = t.pick(sum ? [3, 4, 5] : [3, 4, 5, 6]);
+    const a = Array.from({ length: k }, () => t.ri(0, 9));
+    return new Set(a).size === k ? a : null;
+  });
+  return vals('loop', [one.join(','), t.pick([20, 25, 30, 34, 40, 47, 50, 62, 75, 100])], [sum ? 'sum' : 'at']);
+}
 /** 同じだけ増える（減る）列 */
 function linear(t: Tools, o: { down?: boolean; find?: boolean; big?: boolean }): Vals {
   const a = t.ri(o.big ? 3 : 2, o.big ? 9 : 7) * (o.down ? -1 : 1);
@@ -31,7 +40,8 @@ function lv2(t: Tools): Vals {
   if (r < 0.34) return fig(t, ['tri', 'gosq', 'gotri', 'two', 'ell', 'peri']);
   if (r < 0.54) return vals('ring', [t.pick([6, 7, 8, 10, 12, 15, 20])], [t.pick(['tri', 'sq', 'sq', 'pen', 'hex']), 'side']);
   if (r < 0.78) return vals('how', [t.pick([4, 5])], [t.pick(Object.keys(HOWS))]);
-  if (r < 0.92) return vals('tape', [...paper(t), t.pick([5, 6, 8, 10, 12, 20])], ['len']);
+  if (r < 0.88) return vals('tape', [...paper(t), t.pick([5, 6, 8, 10, 12, 20])], ['len']);
+  if (r < 0.94) return loop(t, false);
   return linear(t, { down: true });
 }
 function paper(t: Tools): [number, number] {
@@ -45,7 +55,8 @@ function lv3(t: Tools): Vals {
     const n = t.ri(10, 40);
     return vals('rev', [countOf(g, n) + (t.chance(0.22) ? t.ri(1, s.a - 1) : 0)], [g]);
   }
-  if (r < 0.52) return linear(t, { find: true, big: true });
+  if (r < 0.48) return linear(t, { find: true, big: true });
+  if (r < 0.54) return loop(t, true);
   if (r < 0.64) {
     const [L, s] = paper(t);
     const n = t.ri(6, 25);

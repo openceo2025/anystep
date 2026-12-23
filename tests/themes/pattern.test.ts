@@ -157,6 +157,14 @@ function check(v: Vals, ans: string, code = ''): void {
       eq((x + F(v, 0)) * F(v, 1) - F(v, 2), F(v, 3));
       break;
     }
+    case 'loop': {
+      /* 1つずつならべて、数える */
+      const one = list(v),
+        n = F(v, 1);
+      const all = Array.from({ length: n }, (_, i) => one[i % one.length]);
+      eq(Number(m.at(-1)), v.o[0] === 'sum' ? all.reduce((a, b) => a + b, 0) : all[n - 1]);
+      break;
+    }
     case 'seq': {
       const xs = list(v);
       /* 差の表を下からのばして、つづきを作る（式は使わない） */
@@ -277,7 +285,15 @@ test('pattern：かけていく列・くり返す列', () => {
 });
 
 test('pattern：解けない入力は、画面に出せる文で断る', () => {
-  throwsUser(theme, 'seq', ['1,2,3', '5'], ['at'], '4 つ以上');
+  throwsUser(theme, 'seq', ['1,2,4', '5'], ['at'], '4 つ以上');
+  assert.deepEqual(mathIn(solveOf(theme, 'seq', ['1,4,7', 20], ['at']).answer), ['n', '3n-2', '20', '58']);
+  assert.match(solveOf(theme, 'seq', ['4,9,16,25', 10], ['at']).check ?? '', /\(n\+1\)\^2/);
+  assert.match(solveOf(theme, 'seq', ['2,6,12,20', 10], ['at']).check ?? '', /n\(n\+1\)/);
+  assert.deepEqual(mathIn(solveOf(theme, 'loop', ['1,4,2,8,5,7', 50], ['sum']).answer), ['221']);
+  assert.deepEqual(mathIn(solveOf(theme, 'loop', ['1,2,1,2', 7], ['at']).answer), ['7', '1']);
+  throwsUser(theme, 'loop', ['3', '5'], ['at'], '2 つ以上');
+  throwsUser(theme, 'loop', ['3,3', '5'], ['at'], '何番目でも');
+  throwsUser(theme, 'loop', ['3,1,4', '2'], ['sum'], '3 以上');
   throwsUser(theme, 'seq', ['1,1,2,3,5,8', '10'], ['at'], '前の2つの数');
   throwsUser(theme, 'seq', ['1,5,2,9', '10'], ['at'], '見つけられません');
   throwsUser(theme, 'seq', ['5,5,5,5', '10'], ['at'], '同じ数');
