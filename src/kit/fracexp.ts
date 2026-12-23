@@ -505,7 +505,8 @@ export class CoefPic {
   private last: Scene;
 
   constructor(ts: readonly Term[], look: Look = lookOf(varsOfItems(ts))) {
-    this.ts = ts;
+    /* 使う側は、このあと項をまとめて、ならびを書きかえる。写しを持っておかないと、図の行の数まで変わってしまう */
+    this.ts = [...ts];
     this.l = monoMx(ts[0].m);
     this.pen = KPEN[look(ts[0].m)];
     this.dec = ts.some((t) => !!t.dec);
@@ -517,6 +518,10 @@ export class CoefPic {
   }
   private total(neg: boolean): number {
     return this.ts.filter((t) => t.c.n < 0 === neg).reduce((a, t) => a + Math.abs(qnum(t.c)), 0);
+  }
+  /** この図が、その項の図か。式のほかの所（分数の中など）の項に、同じ図を使い回さないため */
+  of(ts: readonly Term[]): boolean {
+    return ts.length === this.ts.length && ts.every((t) => this.ts.some((u) => u.id === t.id && qeq(u.c, t.c)));
   }
   /** 図にできるか（ますが細かすぎないか） */
   get ok(): boolean {
@@ -1074,7 +1079,7 @@ export function collectFrac(b: Builder, src: readonly Term[], o: CollectOpt & { 
   if (!hasDen(src)) return collect(b, src, o);
   const look = o.look ?? lookOf(varsOfItems(src)),
     ask = o.quiz !== false,
-    pic = o.pic ?? null,
+    pics = o.pic ?? null,
     ts = order(src);
   if (!sumLikeAny(ts)) return [...src];
   if (ts.some((t, i) => t.id !== src[i].id)) {
@@ -1091,6 +1096,7 @@ export function collectFrac(b: Builder, src: readonly Term[], o: CollectOpt & { 
   let cur: Term[] = ts;
   for (const g of kinds(ts)) {
     if (g.length < 2) continue;
+    const pic = pics?.of(g) ? pics : null;
     const l = monoMx(g[0].m),
       L = g.reduce((a, t) => lcm(a, t.c.d), 1),
       n = term1(sumOfC(g), g[0].m),

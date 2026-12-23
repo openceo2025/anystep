@@ -51,6 +51,7 @@ import { coefOf, monoDeg, pdeg, psub, pvars, toPoly, type Poly } from '../math/p
 import { simpRoot } from '../math/radical.ts';
 import { cards, LinEq, lookOf, plainMx, sumLike, term1, termMx, type Term } from './algebra.ts';
 import { Builder, choose, why, type AddOpt, type GroupOpt, type StepOpt } from './build.ts';
+import { chooseSet } from './value.ts';
 import { abFig, Factor, pairsOf, pairSteps } from './factors.ts';
 import { ctr, eq, lineMinWidth, type Line } from './line.ts';
 import { Multi, multOf, type MItem, type Prod } from './multi.ts';
@@ -426,7 +427,7 @@ export function whyAB0(fs: readonly ZeroPart[], v: string = 'x'): Why {
       { lines: [ctr('2×3=6'), ctr('(-1)×5=-5'), ctr('#e{0}×5=0')], note: '積が 0 になるのは、0 がまじっているときだけ' },
       { play: [zeroFig(fs, 0, v), zeroFig(fs, 1, v), zeroFig(fs, 2, v)], note: two ? `どちらか片方が 0 なら、もう片方が何でも、積は 0 になる` : 'かっこの中が 0 のときだけ、2乗しても 0' },
     ],
-    `右辺が 0 のときだけ使える。$(${fs[0].f})(…)=2$ から $${fs[0].f}=2$ とはできないよ。`,
+    `右辺が 0 のときだけ使える。$${/^[a-zA-Z]$/.test(fs[0].f) ? fs[0].f : `(${fs[0].f})`}(…)=2$ から $${fs[0].f}=2$ とはできないよ。`,
   );
 }
 /** 両辺を x でわってはいけないわけ。x²=kx の k */
@@ -590,7 +591,7 @@ function facts(p: Prod): { ts: Term[]; n: number }[] {
 /** 項と積のならび → 札つきの記法。項は色の札、積は、かっこの中の項に id だけをつける */
 function sideMxs(its: readonly MItem[], v: string, bare: boolean = false): string {
   const ts = its.filter((t) => !(isT(t) && t.c.n === 0));
-  if (!ts.length) return isT(its[0]) && !bare ? `&c@${its[0].id}{0}` : '0';
+  if (!ts.length) return its[0] && isT(its[0]) && !bare ? `&c@${its[0].id}{0}` : '0';
   const look = lookOf([v]);
   return ts
     .map((t, i) => {
@@ -818,7 +819,9 @@ export class Quad {
       const wrong: ([string, string] | false)[] = [];
       if (r.kind === 'two') {
         if (r.n === 1) {
-          wrong.push([[...r.nums.keys()].reverse().map((i) => `$${v}=${nMx(qneg(i ? qadd(r.p, r.c) : qadd(r.p, qneg(r.c))))}$`).join('、'), '符号を、たしかめよう。もとの式に入れてみるといいよ']);
+          /* x=±6 のときは、符号をかえても同じ解。かわりに、2乗したままの数を出す */
+          if (!r.p.n) wrong.push([`$${v}=±${nMx(qmul(r.c, r.c))}$`, '2乗すると、もとの数になるかな？ 入れてたしかめよう']);
+          else wrong.push([[...r.nums.keys()].reverse().map((i) => `$${v}=${nMx(qneg(i ? qadd(r.p, r.c) : qadd(r.p, qneg(r.c))))}$`).join('、'), '符号を、たしかめよう。もとの式に入れてみるといいよ']);
           wrong.push([`$${v}=${r.xs[1]}$`, '二次方程式の解は、ふつう2つあるよ。もう1つは？']);
         } else {
           if (r.p.n) wrong.push([`$${v}=${pmMx(qneg(r.p), r.c, r.n)}$`, '符号を、たしかめよう']);
@@ -1415,7 +1418,7 @@ export class Quad {
       desc: say,
       ...(this.q
         ? {
-            quiz: choose(two ? '2つの解は、どれ？' : '解は、どれ？', `$${v}=${xs.map((x) => nMx(x)).join('$、$' + v + '=')}$`, [
+            quiz: chooseSet(two ? '2つの解は、どれ？' : '解は、どれ？', `$${v}=${xs.map((x) => nMx(x)).join('$、$' + v + '=')}$`, [
               two && [`$${v}=${ss.map((s) => nMx(qdiv(qadd(s, m), alpha))).join('$、$' + v + '=')}$`, `$${nMx(m)}$ を移項したら、符号が変わるよ`],
               two && [`$${v}=${nMx(xs[0])}$ だけ`, '− のほうの式も、解いてみよう'],
               !two && [`$${v}=${nMx(qneg(xs[0]))}$`, 'かっこの中に入れて、0 になるかをたしかめよう'],
@@ -1521,7 +1524,7 @@ export class Quad {
         ? {
             quiz: [
               ...(two ? choose('かけて 0 になっている。どんなとき？', okA, [[`$${list[0].f}=0$ のときだけ`, 'もう1つのほうが 0 のときも、積は 0 になるよ'], [`$${list[0].f}=1$ または $${list[1].f}=1$`, '1 をかけても、0 にはならないよ']]) : []),
-              ...choose(two ? '解は、どれ？' : 'この方程式の解は？', okX, [
+              ...chooseSet(two ? '解は、どれ？' : 'この方程式の解は？', okX, [
                 xs.some((x) => x.n !== 0) && [xs.map((x) => `$${v}=${nMx(qneg(x))}$`).join('、'), `かっこの中に入れて、0 になるかをたしかめよう`],
                 two && w0.length < list.length && [`$${v}=${nMx(xs[1])}$ だけ`, `$${v}=0$ のときも、積は 0 になるよ`],
                 two && [`$${v}=${nMx(xs[0])}$ だけ`, '0 になるところは、もう1つあるよ'],
@@ -1700,7 +1703,7 @@ export class Quad {
         label: '2つの解に分ける',
         goal: '＋ のときと − のときを、べつべつに計算する',
         desc: xs.map((x) => `$${v}=${nMx(x)}$`).join('、'),
-        ...(this.q ? { quiz: choose('2つの解は、どれ？', xs.map((x) => `$${v}=${nMx(x)}$`).join('、'), [p !== 0 && [xs.map((x) => `$${v}=${nMx(qneg(x))}$`).join('、'), `分子は $${nMx(p)}+${k}$ と $${nMx(p)}-${k}$。符号に気をつけよう`], [`$${v}=${nMx(xs[0])}$ だけ`, '− のほうも、計算しよう'], d !== 1 && [[p + k, p - k].map((x) => `$${v}=${nMx(x)}$`).join('、'), `分母の $${d}$ で、わるのをわすれているよ`]]) } : {}),
+        ...(this.q ? { quiz: chooseSet('2つの解は、どれ？', xs.map((x) => `$${v}=${nMx(x)}$`).join('、'), [p !== 0 && [xs.map((x) => `$${v}=${nMx(qneg(x))}$`).join('、'), `分子は $${nMx(p)}+${k}$ と $${nMx(p)}-${k}$。符号に気をつけよう`], [`$${v}=${nMx(xs[0])}$ だけ`, '− のほうも、計算しよう'], d !== 1 && [[p + k, p - k].map((x) => `$${v}=${nMx(x)}$`).join('、'), `分母の $${d}$ で、わるのをわすれているよ`]]) } : {}),
       });
       this.b.step([eq(v, `[${lead}${p ? '+' : ''}${k}/${d}]`), eq(v, `[${lead}-${k}/${d}]`)], { label: '＋ と − に分ける', desc: '± は、2つの式を1つに書いたもの', ...pic('pq', `√{${D}}=${k}`) });
       this.b.step(xs.map((x) => eq(v, nMx(x))), { label: '計算して約分する', desc: `$[${nMx(p + k)}/${d}]=${nMx(xs[0])}$、$[${nMx(p - k)}/${d}]=${nMx(xs[1])}$`, ...this.pic(() => solFig(this.roots, { v, arrows: true })), why: why('どうして、まん中から同じだけ？', `$${nMx(Q(p, d))}$ を中心に、$${nMx(Q(k, d))}$ だけたした数と、ひいた数だから。`, [{ fig: solFig(this.roots, { v, arrows: true }) }]) });
@@ -1780,7 +1783,7 @@ export class Quad {
       label: 'A をもとにもどす',
       goal: `A の値から、${v} の値を求める`,
       desc: `$${X}$ を $${u}$ にもどして、${xs.map((x) => `$${v}=${nMx(x)}$`).join('、')}`,
-      ...(this.q ? { quiz: choose(`$${v}$ の値は、どれ？`, xs.map((x) => `$${v}=${nMx(x)}$`).join('、'), [[as.map((x) => `$${v}=${nMx(x)}$`).join('、'), `それは $${X}$ の値だよ。$${X}=${u}$ にもどそう`], [xs.map((x) => `$${v}=${nMx(qneg(x))}$`).join('、'), 'もとの式に入れて、たしかめよう']]) } : {}),
+      ...(this.q ? { quiz: chooseSet(`$${v}$ の値は、どれ？`, xs.map((x) => `$${v}=${nMx(x)}$`).join('、'), [[as.map((x) => `$${v}=${nMx(x)}$`).join('、'), `それは $${X}$ の値だよ。$${X}=${u}$ にもどそう`], [xs.map((x) => `$${v}=${nMx(qneg(x))}$`).join('、'), 'もとの式に入れて、たしかめよう']]) } : {}),
     });
     this.b.step(ctr(or(as.map((x) => `${X}=${nMx(x)}`))), { label: 'どちらかが 0', desc: 'かけて 0 なら、少なくとも片方は 0', ...this.pic(() => zeroFig(ps.map((p) => ({ f: w(p).replace(/[()]/g, ''), x: Q(-p) })), 2, 'A')) });
     this.b.step(as.map((x) => eq(u, nMx(x))), { label: 'A をもどす', desc: `$${X}$ のところを、$${u}$ にもどす`, why: why('A のままでは、だめなの？', `聞かれているのは $${v}$ の値。$${X}$ は、とちゅうで使った仮の名前。`, [{ lines: as.map((x) => eq(u, nMx(x))) }]) });

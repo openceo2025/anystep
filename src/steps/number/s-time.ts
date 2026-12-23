@@ -3,6 +3,7 @@ import { qdiv, qmul, qsub, qadd } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
 import { dotp, type El, type Scene } from '../../figure/scene.ts';
 import { steps, why } from '../../kit/build.ts';
+import { chooseSet } from '../../kit/value.ts';
 import { ctr } from '../../kit/line.ts';
 import { until } from '../../kit/rng.ts';
 import type { Why } from '../../kit/theme.ts';
@@ -393,7 +394,7 @@ export const cls: Sub<{ ns: Num[] }> = {
       goal: '整数の中から、正の整数を見つける',
       desc: `自然数は、$1$、$2$、$3$、… の**正の整数**${ns.some((n) => n.v === 0) ? '。$0$ は入らない' : ''}`,
       why: WHY_ZERO,
-      quiz: choose('自然数は、どれ？', say(nat), [ns.some((n) => n.v === 0) ? [say([...nat, '0']), '$0$ は、自然数に入れないよ'] : null, rest.length ? [say([...nat, ...rest.filter((x) => x !== '0')]), '負の整数は、自然数かな'] : null, [say(L((n) => n.v > 0)), '小数や分数は、自然数かな'], [say(int), '正の整数だけをえらぼう']]),
+      quiz: chooseSet('自然数は、どれ？', say(nat), [ns.some((n) => n.v === 0) ? [say([...nat, '0']), '$0$ は、自然数に入れないよ'] : null, rest.length ? [say([...nat, ...rest.filter((x) => x !== '0')]), '負の整数は、自然数かな'] : null, [say(L((n) => n.v > 0)), '小数や分数は、自然数かな'], [say(int), '正の整数だけをえらぼう']]),
       fig: fig(2),
     });
     b.add(row('整数', int), {

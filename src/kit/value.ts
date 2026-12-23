@@ -4,6 +4,7 @@
  *   sameValue('$2x=6$', '$x=3$')   → '~'   同じ意味の等式（両辺の差が、いつも何倍かのちがいだけ）
  *   sameValue('$2x$', '$x^2$')     → ''    ちがう（か、読めない）
  *   chooseVal(問い, 正解, まちがい)          choose と同じ。ただし、値が正解と等しい「まちがい」と、まちがいどうしで値が等しいものを除く
+ *   chooseSet(問い, 正解, まちがい)          chooseVal と同じ。ならんだ答えの順番だけがちがうもの（$x=2$、$x=3$ と $x=3$、$x=2$）も除く
  *
  * まちがいの式が、数のぐうぜんで正しい値になることがある（半径 2 の円では、円周の式 2π×2 と、面積の式 π×2² が等しい）。
  * それをえらんだ人に「ちがうよ」と言ってしまわないための部品。
@@ -147,13 +148,15 @@ function formOf(a: string): Form | null {
   const words = a.replace(/\$([^$]*)\$/g, (_, m: string) => {
     const t = strip(m);
     const w: string[] = [];
-    const body = t.replace(/«[^»]*»|°|㎝/g, (x) => {
-      w.push(x);
+    /* 単位の2乗（cm²）は、数の2乗ではなく、単位の一部 */
+    const body = t.replace(/(?:«[^»]*»|°|㎝)(?:\^\{?[23]\}?)?/g, (x) => {
+      w.push(x.replace(/[{}]/g, ''));
       return '';
     });
     const bits = body.split(REL);
     parts.push(bits.filter((_, i) => i % 2 === 0));
-    return `⟦${bits.filter((_, i) => i % 2).join('')}|${w.join('')}⟧`;
+    /* 「72°+18°」と「180°−90°」のように、同じ単位が何回出るかだけのちがいは、気にしない */
+    return `⟦${bits.filter((_, i) => i % 2).join('')}|${w.every((x) => x === w[0]) ? (w[0] ?? '') : w.join('')}⟧`;
   });
   return parts.length ? { words: words.replace(/\*\*/g, ''), parts } : null;
 }
@@ -171,13 +174,25 @@ const POINTS = [1, 2, 3].map(
 const close = (a: number, b: number): boolean => Math.abs(a - b) <= 1e-7 * Math.max(1, Math.abs(a), Math.abs(b));
 /** くらべられなかった数（道具で見る） */
 export const unread = { n: 0 };
-/** '=' 値がぜんぶ等しい、'~' 同じ意味の等式、'' ちがう・くらべられない */
-export function sameValue(a: string, b: string): '=' | '~' | '' {
+/** 答えがいくつかならぶだけの形（「$x=2$、$x=3$」「$140$ 円と $160$ 円」）か。そのときは、順番がちがっても同じ答え */
+const free = (words: string): boolean => {
+  const t = words.match(/⟦[^⟧]*⟧/g) ?? [],
+    rest = words.split(/⟦[^⟧]*⟧/).map((w) => w.replace(/[\s\u3000\u2009\u00a0]/g, ''));
+  return t.length > 1 && t.every((x) => x === t[0]) && !rest[0] && rest.slice(1, -1).every((w) => w.replace(/(と|、|または|,|と、)$/, '') === rest.at(-1));
+};
+/** ならんだ答えを、値の小さい順にならべかえる */
+const sorted = (v: number[][]): number[][] => [...v].sort((p, q) => p.reduce((r, n, i) => r || n - q[i], 0));
+
+function compare(a: string, b: string, anyOrder: boolean): '=' | '~' | '' {
   const x = formOf(a),
     y = formOf(b);
   if (!x || !y || x.words !== y.words || x.parts.length !== y.parts.length || x.parts.some((p, i) => p.length !== y.parts[i].length)) return '';
   try {
-    const val = (f: Form, e: Env): number[][] => f.parts.map((p) => p.map((q) => evalMx(q, e)));
+    const list = anyOrder && free(x.words);
+    const val = (f: Form, e: Env): number[][] => {
+      const v = f.parts.map((p) => p.map((q) => evalMx(q, e)));
+      return list ? sorted(v) : v;
+    };
     const X = POINTS.map((e) => val(x, e)),
       Y = POINTS.map((e) => val(y, e));
     if (X.every((p, k) => p.every((q, i) => q.every((v, j) => close(v, Y[k][i][j]))))) return '=';
@@ -196,5 +211,27 @@ export function sameValue(a: string, b: string): '=' | '~' | '' {
   }
 }
 
+/** 記法の数（色・単位つきでもよい）を、数にする。「$#a{3√{2}}\"cm\"$」→ 4.24…。文字をふくむ・読めないものは null */
+export function numOf(v: string): number | null {
+  const f = formOf(v.includes('$') ? v : `$${v}$`);
+  if (!f || f.parts.length !== 1 || f.parts[0].length !== 1) return null;
+  try {
+    return evalMx(f.parts[0][0], () => {
+      throw new Bad('文字がある');
+    });
+  } catch (e) {
+    if (e instanceof Bad) return null;
+    throw e;
+  }
+}
+
+/** '=' 値がぜんぶ等しい、'~' 同じ意味の等式、'' ちがう・くらべられない */
+export const sameValue = (a: string, b: string): '=' | '~' | '' => compare(a, b, false);
+/** ならんだ答えの、順番だけがちがうか（「$x=2$、$x=3$」と「$x=3$、$x=2$」） */
+export const sameSet = (a: string, b: string): boolean => compare(a, b, true) === '=';
+
 /** 選択肢を作る。値が正解と等しいまちがいと、同じ意味の等式になるまちがいを除く（choose と同じ使い方） */
 export const chooseVal = (q: string, ok: string, ng: readonly (Ng | null | undefined | false)[], good?: string): Quiz[] => choose(q, ok, ng, good, (a, b) => !!sameValue(a, b), (a, b) => sameValue(a, b) === '=');
+/** chooseVal と同じ。ただし、**順番がちがうだけの答え**（「$x=-3$、$x=3$」と「$x=3$、$x=-3$」）も、同じ答えとみなして除く。
+ *  解をぜんぶ答える問いに使う。順番に意味がある問い（「小さい順に」「AとBの量は」）には使わない */
+export const chooseSet = (q: string, ok: string, ng: readonly (Ng | null | undefined | false)[], good?: string): Quiz[] => choose(q, ok, ng, good, (a, b) => !!sameValue(a, b) || sameSet(a, b), sameSet);

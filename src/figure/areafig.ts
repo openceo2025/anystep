@@ -749,6 +749,21 @@ export class AreaFig {
   private words(p: readonly Part[]): string {
     return p.map((q, i) => (q.neg ? ' − ' : i ? ' + ' : '') + say(q.s)).join('');
   }
+  /** 上の辺にならぶ2つの文字（残りの長さ a と、ひく長さ b）が重なるときは、少し小さくして、左右へはなす */
+  private apart2(out: El[], a: string, b: string): El[] {
+    const A = out.find((e) => e.id === a),
+      B = out.find((e) => e.id === b);
+    if (A?.k !== 'txt' || B?.k !== 'txt') return out;
+    const x = (e: { p: P2 }): number => e.p[0],
+      gap = x(B) - x(A),
+      half = (s: string, z: number): number => (emWide(s) * z) / 2,
+      need = (z: number): number => half(A.v, z) + half(B.v, z) + 6;
+    if (gap >= need(15)) return out;
+    const size = clamp((15 * gap) / need(15), 12.5, 15),
+      over = Math.max(0, need(size) - gap),
+      right = clamp(PW - 4 - half(B.v, size) - x(B), 0, over / 2);
+    return out.map((e) => (e === A ? { ...A, size, dx: right - over } : e === B ? { ...B, size, dx: right } : e));
+  }
   private edges(kind: 'whole' | 'row' | 'part' | 'join' | 'cut' | 'swing' | 'swung', join: number = 0, sumLen?: string, open?: readonly PT[], base: boolean = false): El[] {
     const { R, C, ox, oy, top1, top2, left2, o } = this;
     const [w, h] = this.size;
@@ -767,7 +782,7 @@ export class AreaFig {
       out.push(topT('kw', ox + w / 2, o.whole?.[1] ?? this.wholeS(C)), leftT('rw', oy + h / 2, o.whole?.[0] ?? this.wholeS(R)));
       if (base && negC) out.push(topT('k1', ox + (C[1].a + C[1].b) / 2, C[1].s, cp(1)), ...topL('kx', ox, ox + C[0].len, C[0].s, cp(0)));
       if (base && negR) out.push(leftT('r1', oy + (R[1].a + R[1].b) / 2, R[1].s, rp(1)), ...leftL('rx', oy, oy + R[0].len, R[0].s, rp(0)));
-      return out;
+      return base && negC ? this.apart2(out, 'kw', 'k1') : out;
     }
     if (kind === 'cut' || kind === 'swing') {
       /* 切って動かす前の、2つの部分の長さ */
@@ -807,7 +822,7 @@ export class AreaFig {
     /* たて（左） */
     if (negR) out.push(leftT('r0', oy + R[1].a / 2, this.wholeS(R)), leftT('r1', oy + (R[1].a + R[1].b) / 2, R[1].s, rp(1)), ...leftL('rx', oy, oy + R[0].len, R[0].s, rp(0)));
     else R.forEach((p, i) => out.push(leftT(`r${i}`, oy + (p.a + p.b) / 2, p.s, rp(i))));
-    return out;
+    return negC && kind !== 'row' ? this.apart2(out, 'k0', 'k1') : out;
   }
   private altOf(v: AreaView, els: readonly El[]): string {
     const nc = this.C.length,

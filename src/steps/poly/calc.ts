@@ -263,7 +263,7 @@ export class Calc {
   private nestOf(g: G, blk: (t: Term) => Blk): Zone[] {
     const k = qabs(g.c),
       s = g.c.n < 0 ? '-' : '';
-    if (k.d !== 1 || g.how === 'tail' || g.in.some((n) => n.k === 'g' && !flat(n))) throw new NoFig();
+    if (k.d !== 1 || Math.abs(k.n) > 40 || g.how === 'tail' || g.in.some((n) => n.k === 'g' && !flat(n))) throw new NoFig();
     const wrap = { id: g.id, ...(k.n > 1 ? { head: `${s}${k.n}×` } : s ? { head: '-' } : {}) };
     const out: Zone[] = [];
     let run: Blk[] = [];
@@ -530,6 +530,8 @@ export class Calc {
         const k = a.n,
           d = a.d,
           rows = this.cut(g, d);
+        /* 40倍より大きいときは、タイルが多すぎる（100万倍では、作るだけで止まる） */
+        if (k > 40) throw new NoFig();
         for (let r = d; r < k; r++) rows.push(rows[0].map((b, i) => ({ ...b, id: `${ts[i].id}r${r}`, ts: st.copy(b.ts) })));
         this.pose.set(g.id, { id: g.id, rows, frame: true, ...(neg ? { head: '-' } : {}), feet: ts.map((t) => termMx({ ...t, c: qmul(t.c, a) })), dim: Array.from({ length: Math.max(0, d - k) }, (_, i) => k + i) });
         const used = rows.slice(0, k);

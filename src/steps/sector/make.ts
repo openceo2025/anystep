@@ -63,7 +63,7 @@ function lv2(t: Tools): Vals {
   }
   if (x < 0.92) {
     const w = t.pick(['apo', 'apb', 'oab']);
-    return mk('tang', [w === 'apo' ? t.ri(4, 14) * 5 : w === 'apb' ? t.ri(16, 32) * 5 : 2 * t.ri(20, 75)], [w]);
+    return mk('tang', [w === 'apo' ? t.ri(8, 13) * 5 : w === 'apb' ? t.ri(17, 26) * 5 : 2 * t.ri(20, 75)], [w]);
   }
   if (x < 0.97) return mk('draw', [], [t.pick(['cen', 'tan', 'tri'])]);
   return mk('word', [], ['twice']);

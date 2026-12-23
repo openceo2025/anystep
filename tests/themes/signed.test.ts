@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { lintVals } from '../../src/kit/lint.ts';
 import { nodesStr, vals } from '../../src/kit/vals.ts';
+import { plain, type M } from '../../src/math/m.ts';
 import { theme } from '../../src/steps/signed/theme.ts';
 import { checkTheme, mathIn, problems, solveOf, throwsUser } from '../theme-kit.ts';
 
@@ -67,4 +68,25 @@ test('signed：でたらめな入力で見つけた不具合が、もどって�
   throwsUser(theme, 'calc', ['(+3)'], [], '数が1つだけ');
   ok('calc', ['(+6)×(+5)']); // なぜ？が1つも無かった
   ok('calc', ['6÷3']);
+});
+
+/* かっこが2重の式で、止まっていた（かけ算の中の、かっこの中の −(−1) をひっくり返す動きが、行の中に見つからなかった） */
+test('signed：かっこが2重の式が解ける', () => {
+  for (const [s, a] of [
+    ['3-2×(4-(-1))', '-7'],
+    ['3-(4-(-1))×2', '-7'],
+    ['3-(4-(-1))^{2}', '-22'],
+    ['(4-(-1))^{2}-3', '22'],
+    ['5-(3-(-2)-(-4))÷3', '2'],
+    ['-(2-(-3))^{2}+1', '-24'],
+    ['1-(4-(3-5))', '-5'],
+    ['((-3)+[1/2])×2-(4-(-1))^{2}', '-30'],
+    ['(-3)×(-(-12))', '-36'],
+    ['-(-(-6))', '-6'],
+  ] as const) {
+    assert.deepEqual(mathIn(solveOf(theme, 'calc', [s]).answer), [a], s);
+    assert.deepEqual(lintVals(theme, vals('calc', [s])).problems, [], s);
+  }
+  /* 外がわは、教科書と同じ中かっこで書く */
+  assert.match(plain(solveOf(theme, 'calc', ['4×(3-(5-7))']).S[0].lines.map((l) => (l.kind === 'text' ? '' : l.R)).filter((m) => m !== '')[0] as M), /^4 × \{3 − \(5 − 7\)\}$/);
 });

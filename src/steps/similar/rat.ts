@@ -36,7 +36,7 @@ function twinOf(o: Rt): { twin: Twin; labs: SLab[]; angs: AMk[]; ask: string } {
     big = 'EF FD'.includes(o.k) ? qdiv(o.z, r) : o.z;
   /* 分かっている2辺の割合に合わせた三角形。細くなりすぎないようにする */
   const c = 10,
-    y = 10 * clamp(qnum(qdiv(big, o.ab)), 0.68, 1.45);
+    y = 10 * clamp(qnum(qdiv(big, o.ab)), 0.55, 1.85);
   const at = 'BC EF'.includes(o.k);
   const A: P2 = [0, 0];
   const p: P2[] = at ? [polar([0, 0], c, 66), [0, 0], [y, 0]] : [A, polar(A, c, 246), polar(A, y, 306)];
@@ -119,12 +119,16 @@ function readQ(v: Vals): Qd {
   if (D < 30 || D > 170) throw new UserError('この3つの角では、残りの角が小さすぎるか、大きすぎます。∠A＋∠B＋∠G が、190°から 330°になるようにしてください');
   return { ab: rLen(v, 0, 'AB'), ef: rLen(v, 1, 'EF'), k, z: rLen(v, 2, k), A, B, C, D };
 }
-/** 4つの角から、四角形をかく。AB を 10 とし、BC の長さは、4辺が短くなりすぎない所をさがす */
+/** 4つの角から、四角形をかく。AB を 10 とし、BC の長さは、4辺が短くなりすぎず、書いてある辺の長さの割合に近い所をさがす */
 function quad(o: Qd): P2[] {
   const A: P2 = [0, 0],
     B: P2 = [10, 0];
   let best: P2[] | null = null,
     score = -1;
+  /* 書いてある3つめの辺は、AB を 10 とすると、どれだけか（左の四角形の辺でも、右でも、割合は同じ） */
+  const left = ['BC', 'CD', 'DA'].indexOf(o.k),
+    side = left >= 0 ? left : ['FG', 'GH', 'HE'].indexOf(o.k),
+    want = 10 * qnum(qdiv(o.z, left >= 0 ? o.ab : o.ef));
   for (let L = 3; L <= 24; L += 0.5) {
     const C = polar(B, L, 180 - o.B);
     const D = meet(A, polar(A, 1, o.A), C, polar(C, 1, 180 - o.B + 180 - o.C));
@@ -134,10 +138,12 @@ function quad(o: Qd): P2[] {
     const e = [L, dist(C, D), dist(D, A)];
     const back = (Math.atan2(D[1] - C[1], D[0] - C[0]) * 180) / Math.PI;
     if (Math.abs(((back - (360 - o.B - o.C) + 540) % 360) - 180) > 1) continue;
-    const s = Math.min(10, ...e) / Math.max(10, ...e);
-    if (s > score) [best, score] = [[A, B, C, D], s];
+    const thin = Math.min(10, ...e) / Math.max(10, ...e);
+    if (thin < 0.18) continue;
+    const s = Math.min(thin, 0.42) - 0.5 * Math.abs(Math.log(e[side] / want));
+    if (!best || s > score) [best, score] = [[A, B, C, D], s];
   }
-  if (!best || score < 0.18) throw new UserError('この角では、四角形が細くなりすぎて、図をかけません。角を変えてください');
+  if (!best) throw new UserError('この角では、四角形が細くなりすぎて、図をかけません。角を変えてください');
   return best;
 }
 const QALT = '相似な2つの四角形 ABCD と EFGH。右の四角形は、向きがちがう';

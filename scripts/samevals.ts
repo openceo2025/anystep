@@ -5,13 +5,14 @@
  *   つけたし：-n 200（1レベルの問題数。省くと 60）、--all（1つの問いの文につき1つではなく、ぜんぶ出す）
  *
  * くらべ方は src/kit/value.ts。
- *   = 値が等しい（直す）   ~ 同じ意味の式（2x=6 と x=3 など。どちらも正しい行になりうるので、見て決める） */
+ *   = 値が等しい（直す）   ~ 同じ意味の式（2x=6 と x=3 など。どちらも正しい行になりうるので、見て決める）
+ *   ⇄ ならぶ順番だけがちがう（「小さい順に」「AとBの量は」のような、順番をきく問いなら、そのままでよい。解をぜんぶ答える問いなら chooseSet を使う） */
 import { existsSync } from 'node:fs';
 import { READY } from '../src/catalog.ts';
 import { encodeVals } from '../src/kit/codec.ts';
 import { makeTools, seeded } from '../src/kit/rng.ts';
 import type { Theme } from '../src/kit/theme.ts';
-import { sameValue, unread } from '../src/kit/value.ts';
+import { sameSet, sameValue, unread } from '../src/kit/value.ts';
 
 /* ---- 調べる ---- */
 const args = process.argv.slice(2);
@@ -35,7 +36,7 @@ for (const id of ids) {
           const cs = [q.ok, ...q.ng.map((x) => x.a)];
           for (let a = 0; a < cs.length; a++)
             for (let b = a + 1; b < cs.length; b++) {
-              const r = sameValue(cs[a], cs[b]);
+              const r = sameValue(cs[a], cs[b]) || (sameSet(cs[a], cs[b]) ? '⇄' : '');
               /* 「まちがい」どうしの「同じ意味の式」は、気にしない */
               if (!r || (r === '~' && a > 0)) continue;
               const key = `${r}${a ? 'ng' : 'ok'}${(q.q ?? '次の行').replace(/\$[^$]*\$/g, '$')}/${a ? '' : (q.ng[b - 1].why.replace(/\$[^$]*\$/g, '$'))}`;

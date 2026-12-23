@@ -13,14 +13,25 @@ export type Rad = readonly RT[];
 
 /** √n = k√m（m は、2乗の数でわれない） */
 export function simpRoot(n: number): { k: number; m: number } {
+  if (n === 0) return { k: 1, m: 0 };
   let k = 1,
-    m = n;
-  for (let p = 2; p * p <= m; p++)
-    while (m % (p * p) === 0) {
-      m /= p * p;
-      k *= p;
+    m = 1,
+    r = n;
+  /* p³ が残りより大きくなったら、残りの素因数は多くて2つ。だから、残りが「何かの2乗」かどうかだけを見ればよい。
+   * p² まで調べるより、ずっとはやい（13けたの数で、300万回が2万回になる） */
+  for (let p = 2; p * p * p <= r; p++) {
+    let e = 0;
+    while (r % p === 0) {
+      r /= p;
+      e++;
     }
-  return { k, m };
+    if (e) {
+      k *= p ** (e >> 1);
+      if (e & 1) m *= p;
+    }
+  }
+  const s = Math.round(Math.sqrt(r));
+  return s * s === r ? { k: k * s, m } : { k, m: m * r };
 }
 const normR = (ts: readonly RT[]): Rad => {
   const map = new Map<number, Rat>();

@@ -13,10 +13,10 @@ import { UserError } from '../core/step.ts';
 import { TALL, drop, jump, axis, lineFrame, lineRange } from '../figure/numline.ts';
 import { dotp, txt, type El, type Scene } from '../figure/scene.ts';
 import { expOf, qpow, unpar, type E } from '../math/ast.ts';
-import { plain } from '../math/m.ts';
+import { leafIds, plain } from '../math/m.ts';
 import { nMx, qnum, sMx } from '../math/num.ts';
 import { why, type Builder } from './build.ts';
-import { calc, calc0, ctr, type Line } from './line.ts';
+import { calc, calc0, ctr, partsOf, type Line } from './line.ts';
 import type { Quiz, Why } from './theme.ts';
 /* 手ちがいをした式の値が、数のぐうぜんで正しい値と等しくなることがある（−8＋11−9＋9 と −8＋11＋9−9 など）。それは選択肢に出さない */
 import { chooseVal as choose } from './value.ts';
@@ -97,6 +97,8 @@ export function cancelFrac(nums: readonly number[], dens: readonly number[]): { 
 const isNum = (e: Node): e is Num => e.k === 'n';
 /** 見せ方：小数で書けないときは分数に */
 const fmtOf = (v: Rat, f: Fmt): Fmt => (v.d === 1 ? 'i' : f === 'd' && qdecPlaces(v) > 0 ? 'd' : 'f');
+/** まだ約分できる形で書いてあるか。通分した分母のままでも、もう約分できないなら、同じ式をもう1行書かない */
+const rough = (n: Num): boolean => !!n.raw || (n.den !== undefined && n.den !== n.v.d);
 function absMx(n: Num): string {
   if (n.raw) return n.raw;
   const a = qabs(n.v);
@@ -261,6 +263,9 @@ function ctrM(s: string): import('../math/m.ts').M {
 
 /* ---- 計算 ---- */
 
+/** 式をかっこに入れる。中にもかっこがあるときは、外がわを中かっこにする（4×{3−(5−7)}。教科書と同じ） */
+const wrap = (inner: string): string => (inner.includes('(') ? `\\{${inner}\\}` : `(${inner})`);
+
 export class Arith {
   private readonly b: Builder;
   private readonly o: ArithOpt;
@@ -358,7 +363,7 @@ export class Arith {
         if (e.k === '+') {
           /* かっこの中が正の数1つになったら、かっこは書かない */
           const one = this.oneNum(e);
-          return one ? this.chip(one.id, t.s < 0, opr, absMx(one), c) : `${opr}(${this.sumMx(e, c)})`;
+          return one ? this.chip(one.id, t.s < 0, opr, absMx(one), c) : opr + wrap(this.sumMx(e, c));
         }
         const body = this.nodeMx(e, c);
         if (e.k === 'raw' || lone || !c) return opr + body;
@@ -385,7 +390,7 @@ export class Arith {
         return `${this.powBase(e.b, c)}^{${e.n}}`;
       case '+': {
         const one = this.oneNum(e);
-        return one ? (c ? `@${one.id}{${absMx(one)}}` : absMx(one)) : `(${this.sumMx(e, c)})`;
+        return one ? (c ? `@${one.id}{${absMx(one)}}` : absMx(one)) : wrap(this.sumMx(e, c));
       }
       case '*':
         return e.a.map((f) => (f.o === '*' ? '×' : f.o === '/' ? '÷' : '') + this.nodeMx(f.e, c)).join('');
@@ -399,7 +404,7 @@ export class Arith {
   private powBase(b: Num | Sum, c: boolean): string {
     if (b.k === '+') {
       const one = this.oneNum(b);
-      return one && one.v.d === 1 ? this.nodeMx(b, c) : `(${this.sumMx(b, c)})`;
+      return one && one.v.d === 1 ? this.nodeMx(b, c) : wrap(this.sumMx(b, c));
     }
     if (b.par || b.v.d !== 1) return `(${this.numIn(b, c)})`;
     return c ? `@${b.id}{${absMx(b)}}` : absMx(b);
@@ -426,7 +431,11 @@ export class Arith {
 
   /* ---- 1行出す ---- */
   private emit(o: { label: string; desc: string; why?: Why; merge?: Record<string, string[]>; flip?: string[]; fig?: Scene }): void {
-    this.b.step(this.line(false), { ...o, fig: o.fig ?? (this.range && this.root.a.every((t) => isNum(t.e)) ? this.fig() : undefined) });
+    const line = this.line(false);
+    /* かけ算や累乗の中の数は、項ぜんぶで1つの札になっている（3−2×(4−(−1)) の −(−1) など）。その数だけをひっくり返す動きは、つけられない */
+    const ids = o.flip && new Set(leafIds(partsOf(line))),
+      flip = o.flip?.filter((id) => ids?.has(id));
+    this.b.step(line, { ...o, flip, fig: o.fig ?? (this.range && this.root.a.every((t) => isNum(t.e)) ? this.fig() : undefined) });
   }
   private group(depth: number, label: string, goal: string, desc: string): void {
     if (depth === 0) this.b.group({ label, goal, desc });
@@ -1080,18 +1089,24 @@ export class Arith {
     const n = t.e,
       v = t.s < 0 ? qneg(n.v) : n.v;
     if (depth === 0) {
-      if (!n.par && !n.raw && !t.plus && !n.den) return;
-      this.group(0, n.raw || n.den ? '約分する' : 'かっこをはずす', '1つの数にする', n.raw || n.den ? 'これ以上約分できない形にする' : '符号とかっこを整理して、1つの数で書く');
+      const cut = rough(n);
+      if (!n.par && !cut && !t.plus) return;
+      this.group(0, cut ? '約分する' : 'かっこをはずす', '1つの数にする', cut ? 'これ以上約分できない形にする' : '符号とかっこを整理して、1つの数で書く');
       s.a = [{ s: v.n < 0 ? -1 : 1, e: { k: 'n', id: n.id, v: qabs(v), f: n.f }, id: this.id() }];
-      const cut = !!(n.raw || n.den);
       this.emit({ label: cut ? '約分する' : 'かっこをはずす', desc: `$${nMx(v, n.f === 'd')}$`, why: cut ? WHY_TSUBUN : WHY_FLAT });
       if (!cut) this.ask(0, choose('かっこをはずすと、どれ？', `$${nMx(v, n.f === 'd')}$`, [[`$${nMx(qneg(v), n.f === 'd')}$`, '− が2つ重なると、反対の反対で ＋ になるよ']]));
       return;
     }
-    if (n.den || n.raw) {
+    if (rough(n)) {
       delete n.den;
       delete n.raw;
       this.emit({ label: '約分する', desc: `$${nMx(v)}$ まで約分する` });
+    }
+    if (n.par && t.s < 0) {
+      /* かっこの中が −(−12) だけのとき。ここで1行出さないと、かっこの計算が、行の無いまとまりになる */
+      const old = `-(${n.v.n < 0 ? '' : '+'}${nMx(n.v, n.f === 'd')})`;
+      s.a = [{ s: v.n < 0 ? -1 : 1, e: { k: 'n', id: n.id, v: qabs(v), f: n.f }, id: this.id() }];
+      this.emit({ label: 'かっこをはずす', desc: `$${old}$ は $${nMx(v, n.f === 'd')}$${v.n > 0 ? '（反対の反対は、もとの向き）' : ''}`, why: WHY_FLAT });
     }
   }
 }

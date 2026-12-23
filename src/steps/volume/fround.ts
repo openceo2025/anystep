@@ -223,6 +223,8 @@ export class ConeFig {
   readonly R = RR;
   readonly H: number;
   readonly L: number;
+  /** 展開図の母線。見取図は細長くなりすぎないように止めるが、展開図は、おうぎ形の中心角が書いてある数と合うようにする */
+  readonly N: number;
   readonly lab: ConeLab;
   private readonly zs: number[];
   constructor(r: Rat, h: Rat | null, l: Rat | null, lab: ConeLab) {
@@ -231,6 +233,7 @@ export class ConeFig {
     const H = h ? (R * qnum(h)) / qnum(r) : R * Math.sqrt(Math.max(0.05, k! * k! - 1));
     this.H = clamp(H, R * 0.7, R * 2.5);
     this.L = Math.hypot(R, this.H);
+    this.N = clamp(Math.hypot(R, H), R * 1.09, R * 6);
     this.lab = lab;
     this.zs = h ? levels(qnum(h), this.H, 8) : levels(6, this.H);
   }
@@ -326,7 +329,7 @@ export class ConeFig {
 
   /* 展開図 */
   net(o: { hi?: 'base' | 'side' | 'edge' | 'all'; S?: string; A?: string; c?: string; ang?: string; cir?: string } = {}): Scene {
-    const { R, L, lab } = this,
+    const { R, N: L, lab } = this,
       hi = o.hi ?? 'all';
     const n = netCone('n', R, L, 1);
     const b = hi === 'base' || hi === 'all',
@@ -350,26 +353,26 @@ export class ConeFig {
   }
   open(from: Scene, to: Scene): Shot {
     const f0 = frameIn(from);
-    const at = (t: number): Scene => openAt((q) => netCone('n', this.R, this.L, q).els, t, f0, to, '円錐の側面がひらいて、おうぎ形になっていくところ');
+    const at = (t: number): Scene => openAt((q) => netCone('n', this.R, lerp(this.L, this.N, q), q).els, t, f0, to, '円錐の側面がひらいて、おうぎ形になっていくところ');
     return { fig: to, tween: movie([[0.16, cross(from, at(0))], [0.84, (u) => (u >= 1 ? to : at(ease(u)))]]), ms: 2600 };
   }
   opens(ts: readonly number[]): Scene[] {
-    return ts.map((t) => fit([netCone('n', this.R, this.L, t).els], '円錐の側面が、おうぎ形にひらいていく図', { maxH: 190 }));
+    return ts.map((t) => fit([netCone('n', this.R, lerp(this.L, this.N, t), t).els], '円錐の側面が、おうぎ形にひらいていく図', { maxH: 190 }));
   }
   rolls(us: readonly number[], c: string): Scene[] {
     const to = this.net({ hi: 'edge', c }),
-      m = netCone('n', this.R, this.L, 1).at.m;
+      m = netCone('n', this.R, this.N, 1).at.m;
     return us.map((u) => {
-      const els = to.els.map((e) => (e.id === 'nE' ? bendLine('nE', m, 2 * Math.PI * this.R, lerp(-1 / this.R, 1 / this.L, u)) : e)).filter((e) => u > 0.99 || e.id !== 'nc');
+      const els = to.els.map((e) => (e.id === 'nE' ? bendLine('nE', m, 2 * Math.PI * this.R, lerp(-1 / this.R, 1 / this.N, u)) : e)).filter((e) => u > 0.99 || e.id !== 'nc');
       return put(frameOf([els], { maxH: 200 }), els, '底面の円周が、おうぎ形の弧にぴったり重なる図');
     });
   }
   /** 底面の円周が、おうぎ形の弧にぴったり重なる動き */
   roll(from: Scene, c: string, o: { ang?: string } = {}): Shot {
     const to = this.net({ hi: 'edge', c, ...o });
-    const m = netCone('n', this.R, this.L, 1).at.m;
+    const m = netCone('n', this.R, this.N, 1).at.m;
     const at = (u: number): Scene => {
-      const els = to.els.map((e) => (e.id === 'nE' ? bendLine('nE', m, 2 * Math.PI * this.R, lerp(-1 / this.R, 1 / this.L, u)) : e.id === 'nc' ? { ...e, o: ramp(u, 0.8, 1) } : e));
+      const els = to.els.map((e) => (e.id === 'nE' ? bendLine('nE', m, 2 * Math.PI * this.R, lerp(-1 / this.R, 1 / this.N, u)) : e.id === 'nc' ? { ...e, o: ramp(u, 0.8, 1) } : e));
       return put(frameOf([els]), els, to.alt);
     };
     return { fig: to, tween: movie([[0.2, cross(from, at(0))], [0.8, (u) => at(ease(u))]]), ms: 2200 };

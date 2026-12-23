@@ -2,7 +2,7 @@
  *
  * ここで見るのは「どの単元でも守ること」だけ。答えが正しいかは、単元ごとのテストで、解き方とは別の方法で確かめる。 */
 import { THEMES } from '../catalog.ts';
-import { sceneProblems, type Scene } from '../figure/scene.ts';
+import { sceneProblems, tidy, type Scene } from '../figure/scene.ts';
 import { rich, richText } from '../math/m.ts';
 import { MAX_CODE, decodeVals, encodeVals } from './codec.ts';
 import { lineMinWidth, lineText, type Line } from './line.ts';
@@ -170,7 +170,8 @@ export function lintVals<P>(t: Theme<P>, v: Vals): { problems: string[]; p: P; s
   checkLines('問題の式', ask.lines ?? [], out);
   checkText('はじめの目的', t.start(p), out, { max: 40 });
   if (kind.preview) {
-    const s = kind.preview(v);
+    const raw = kind.preview(v),
+      s = raw && tidy(raw);
     if (s) checkScene('入力の図', s, out);
   }
   return { problems: out, p, sol, code };

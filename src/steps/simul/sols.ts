@@ -3,7 +3,8 @@
  *   tbl 2つの式の解の表から、共通の組をさがす
  *   chk 組が、連立方程式の解かどうかを確かめる
  *   sel ア・イ・ウの組から、解をえらぶ */
-import { Q, Q1, qadd, qeq, qmul, type Rat } from '../../core/rational.ts';
+import { Q, Q1, qabs, qadd, qeq, qmul, type Rat } from '../../core/rational.ts';
+import { sameValue } from '../../kit/value.ts';
 import { UserError } from '../../core/step.ts';
 import { Plane } from '../../figure/graph.ts';
 import { declutter, type Scene } from '../../figure/scene.ts';
@@ -580,7 +581,9 @@ function plugWrongs(e: SimEq, k: Record<string, Rat>, ok: string): ([string, str
   const v0 = t0 ? Object.keys(t0.m)[0] : '';
   const glue = t0 && k[v0].d === 1 && k[v0].n >= 0 ? ok.replace(`${Math.abs(t0.c.n)}×${k[v0].n}`, `${Math.abs(t0.c.n)}${k[v0].n}`) : ok;
   return [
-    sw !== ok && [`$${sw}$`, '$x$ に入れる数と、$y$ に入れる数が、逆になっていないかな'],
+    /* x+y のような式では、x と y を逆に入れても値が同じ。まちがいとは言えないので、出さない */
+    sw !== ok && !sameValue(`$${sw}$`, `$${ok}$`) && [`$${sw}$`, '$x$ に入れる数と、$y$ に入れる数が、逆になっていないかな'],
+    (k.x.n < 0 || k.y.n < 0) && [`$${plugMx(e.L, { x: qabs(k.x), y: qabs(k.y) })}$`, '負の数の − を、わすれていないかな'],
     glue !== ok && [`$${glue}$`, `$${plainMx([t0!])}$ は「$${nMx(t0!.c)}$ かける $${v0}$」。数をならべるだけでは、ちがうよ`],
     [`$${plainMx(e.L)}$`, '文字を、数に置きかえよう'],
   ];

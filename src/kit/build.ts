@@ -10,7 +10,7 @@
  *
  * 前の行と同じ部品には、自動で同じ id がつき（linkM）、画面ではその部品がすべって動く。
  * まとまって1つになった所（8−14 → −6 など）も、自動で見つけて「まとまる動き」にする。 */
-import type { Scene } from '../figure/scene.ts';
+import { tidy, tidyTween, type Scene } from '../figure/scene.ts';
 import type { Hint } from '../core/step.ts';
 import { leafIds, linkM, richText, type M } from '../math/m.ts';
 import { cloneLine, partsOf, type Line } from './line.ts';
@@ -46,6 +46,8 @@ export interface StartOpt extends StepOpt {
 }
 export type GroupOpt = Omit<KitGroup, 'quiz'> & { quiz?: Quiz | Quiz[] };
 export type AddOpt = GroupOpt & StepOpt;
+
+const tidyWhy = (w: Why): Why => ({ ...w, blocks: w.blocks.map((b) => ('fig' in b && b.fig ? { ...b, fig: tidy(b.fig) } : 'play' in b && b.play ? { ...b, play: b.play.map(tidy) } : b)) });
 
 export class Builder {
   private readonly S: KitState[] = [];
@@ -91,7 +93,14 @@ export class Builder {
     return this.G.some((g) => !!g.quiz?.length);
   }
   done(o: Omit<KitSolution, 'S' | 'G'>): KitSolution {
-    return { S: this.S, G: this.G, ...o };
+    /* めずらしい数で図の文字が重なったときは、ここで少しずらす（だいじょうぶな図は、そのまま） */
+    const S = this.S.map((x) => ({
+      ...x,
+      ...(x.fig ? { fig: tidy(x.fig) } : {}),
+      ...(x.fig && x.tween ? { tween: tidyTween(x.tween, x.fig) } : {}),
+      ...(x.why ? { why: tidyWhy(x.why) } : {}),
+    }));
+    return { S, G: this.G, ...o };
   }
   /** いまの図（図を少しだけ変えたいときに） */
   get figure(): Scene | undefined {
