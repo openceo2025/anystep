@@ -31,7 +31,11 @@ if (odd.length) {
   console.error(`知らない引数：${odd.join(' ')}\n使える引数：${KNOWN.join(' ')}（使い方は、このファイルの先頭）`);
   process.exit(1);
 }
-const id = args.find((a) => !a.startsWith('-') && !/^\d+$/.test(a)) ?? 'signed';
+const id = args.find((a) => !a.startsWith('-') && !/^\d+$/.test(a));
+if (!id) {
+  console.error('単元の名前を書いてください（例：node scripts/shot.ts signed --levels --out signed-a）。使い方は、このファイルの先頭');
+  process.exit(1);
+}
 const server = await serve();
 const BASE = server.base;
 const W = Number(flag('-w') ?? 375);

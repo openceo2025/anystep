@@ -239,7 +239,7 @@ export function createStage(host: HTMLElement, opt: { maxH?: () => number } = {}
       stop?.();
     },
     refit() {
-      if (H) size(H);
+      if (H && host.clientWidth) size(H);
     },
     drags(list) {
       handles.forEach((h) => h.el.remove());

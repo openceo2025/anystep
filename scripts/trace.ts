@@ -5,6 +5,7 @@
  *   node scripts/trace.ts signed 2 -s abc     種を決める（同じ問題が出る）
  *   node scripts/trace.ts signed -q calc_...  共有コードの問題
  *   node scripts/trace.ts signed -k calc '4-(-2)^2×3'         欄の中身（記法）で。選択は :a のように続ける
+ *   node scripts/trace.ts signed -k calc      その型の例を、ぜんぶ解いて見せる（欄と選択の書き方も出る）
  *   node scripts/trace.ts signed 2 --short    行の式だけ
  *   node scripts/trace.ts signed --lint 300   各レベル300問を調べて、約束を守れていない所を出す
  *   node scripts/trace.ts signed --points     まとめを読む */
@@ -121,14 +122,20 @@ if (args.includes('--points')) {
   show(v);
 } else if (flag('-k') !== null) {
   const i = args.indexOf('-k');
+  const kd = theme.kinds.find((k) => k.k === args[i + 1]);
+  if (!kd) throw new Error(`型「${args[i + 1]}」はありません。使える型：${theme.kinds.map((k) => `${k.k}（${k.name}）`).join('、')}`);
   const rest = args.slice(i + 2).filter((a) => !a.startsWith('--'));
-  show(
-    vals(
-      args[i + 1],
-      rest.filter((a) => !a.startsWith(':')),
-      rest.filter((a) => a.startsWith(':')).map((a) => a.slice(1)),
-    ),
-  );
+  const fs = rest.filter((a) => !a.startsWith(':')),
+    os = rest.filter((a) => a.startsWith(':')).map((a) => a.slice(1));
+  const how = `欄 ${kd.f.length}こ（${kd.f.map((f) => f.name).join('、')}）${kd.o?.length ? `、選択 ${kd.o.length}こ（${kd.o.map((o) => `${o.name}＝${o.items.map((x) => ':' + x.v).join(' ')}`).join('、')}）` : ''}`;
+  /* 欄も選択も書かなければ、その型の例を、ぜんぶ解いて見せる */
+  if (!rest.length && (kd.f.length || kd.o?.length)) {
+    console.log(`型「${kd.k}」${kd.name}：${kd.form}\n  ${how}`);
+    kd.ex.forEach(show);
+  } else {
+    if (fs.length !== kd.f.length || os.length !== (kd.o?.length ?? 0)) throw new Error(`書いたものの数が合いません。型「${kd.k}」は、${how}`);
+    show(vals(kd.k, fs, os));
+  }
 } else {
   const lv = Number(args.find((a) => /^[1-4]$/.test(a)) ?? 1);
   const n = Number(flag('-n') ?? 1),

@@ -38,6 +38,7 @@
 .mx,.im{display:inline-flex;align-items:center;white-space:nowrap}
 .mn,.mi,.mr,.mo,.mu,.me,.mt,.ms{display:inline-block}
 .mi{font-style:italic;padding-right:.02em}
+.ugap{display:inline-block;width:.16em}
 .mo{padding:0 .18em}
 .me{padding:0 .28em}
 .me,.ms{font-family:"Noto Serif","Zen Maru Gothic","Hiragino Sans",serif}
@@ -227,6 +228,11 @@
 .fmbody{display:flex;flex-direction:column;gap:10px;padding:4px 2px}
 .frow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 5px;font-size:16px;font-weight:700;line-height:1.5}
 .frow.wide{flex-wrap:nowrap}
+.fnw{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;max-width:100%}.fnw .fopt{min-width:0}
+/* えらぶだけの型：数字のキーと「左に移動・右に移動」をかくして、「この問題を解く」だけにする */
+#input.nokeys .kp .digit,#input.nokeys .kp .opk,#input.nokeys #kp-fn,#input.nokeys .mv{display:none}
+#input.nokeys .kp .go{grid-area:auto;grid-column:1/-1;min-height:56px;flex-direction:row}
+#input.nokeys .kp .go wbr{display:none}
 .ft .im{font-size:1.25em}
 .fld{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;border:1.5px dashed var(--ink-3);background:var(--surface-2);font-family:var(--math);font-weight:400;font-size:22px;padding:2px 8px;cursor:text;white-space:nowrap}
 .fld.on{border:2px solid var(--accent);background:var(--accent-soft)}

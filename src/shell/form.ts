@@ -69,19 +69,35 @@ function optHTML(f: One, i: number): string {
     return `<select class="fopt" data-o="${i}" aria-label="${d.name}">${d.items.map((x) => `<option value="${x.v}"${x.v === f.o[i] ? ' selected' : ''}>${x.t}</option>`).join('')}</select>`;
   return `<span class="fseg" data-o="${i}" role="group" aria-label="${d.name}">${d.items.map((x) => `<button data-v="${x.v}" aria-pressed="${x.v === f.o[i]}">${x.t}</button>`).join('')}</span>`;
 }
+/** 欄や選択のすぐあとの、はなしたくない文字（単位・助詞・句読点・とじかっこ） */
+const STICK = /^ ?(?:cm|mm|km|m|kg|g|mL|dL|L|°|％|%|円|人|個|本|枚|点|回|分|秒|倍|番目|角形)?(?:[はがをにのともでへや]|から|より)?[、。，．）」』？！]*/;
+/** 欄のすぐ前の、はなしたくない文字（ひらきかっこ） */
+const OPEN = /[（「『]+$/;
 /** 型をえらんだときに、欄の置き場所を作る（中身は render が入れる） */
 function layout(): void {
   const f = now();
+  /* えらぶだけの型（欄が無い）では、数字のキーは要らない */
+  $('input').classList.toggle('nokeys', !f.kind.f.length);
   $('fm-body').innerHTML = f.kind.form
     .split('\n')
     .map((line) => {
       const ps = pieces(line);
+      const ft = (t: string): string => (t ? `<span class="ft">${rich(t)}</span>` : '');
       const h = ps
-        .map((p) => {
-          if (typeof p === 'string') return `<span class="ft">${rich(p)}</span>`;
-          if ('o' in p) return optHTML(f, p.o);
-          const d = f.kind.f[p.f];
-          return `<span class="fld ${d.size ?? 'm'}" data-f="${p.f}" role="textbox" tabindex="0" aria-label="${d.name}"></span>`;
+        .map((p, i) => {
+          if (typeof p === 'string') return ft(p);
+          /* のびる欄（l・full）は、行いっぱいに広がるので、そのまま。ほかの欄は、前後の短い文字と1つにまとめる */
+          const grow = 'f' in p && ['l', 'full'].includes(f.kind.f[p.f].size ?? 'm');
+          const d = 'f' in p ? f.kind.f[p.f] : null;
+          const el = d ? `<span class="fld ${d.size ?? 'm'}" data-f="${(p as { f: number }).f}" role="textbox" tabindex="0" aria-label="${d.name}"></span>` : optHTML(f, (p as { o: number }).o);
+          const a = ps[i - 1],
+            z = ps[i + 1];
+          const pre = !grow && typeof a === 'string' && !/\$/.test(a) ? (OPEN.exec(a)?.[0] ?? '') : '',
+            post = !grow && typeof z === 'string' ? STICK.exec(z)![0] : '';
+          if (pre) ps[i - 1] = '';
+          if (post) ps[i + 1] = (z as string).slice(post.length);
+          const head = pre ? ft((a as string).slice(0, -pre.length)) : '';
+          return `${head}${pre || post ? `<span class="fnw">${ft(pre)}${el}${ft(post)}</span>` : el}`;
         })
         .join('');
       const full = ps.some((p) => typeof p !== 'string' && 'f' in p && ['l', 'full'].includes(f.kind.f[p.f].size ?? 'm'));
@@ -175,6 +191,8 @@ function preview(): void {
     fig = createStage(box, { maxH: () => Math.max(120, window.innerHeight * 0.3) });
     onRefit(() => fig?.refit());
   }
+  /* 型の一覧をひらいている間などに大きさが決まると、図の倍率がずれる。見えるようになったら、測りなおす */
+  fig.refit();
   if (first) fig.show(s);
   else void fig.to(s, { ms: 350 });
 }

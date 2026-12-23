@@ -136,7 +136,7 @@ export class Builder {
 }
 export const steps = (): Builder => new Builder();
 
-type Ng = [a: string, why: string];
+export type Ng = [a: string, why: string];
 /** やってみるの問いを作る。まちがいの候補から、正解と同じもの・かぶるもの・null を除いて、はじめの3つを使う。
  *  1つも残らなければ、問いは出さない（[]）。候補は「子どもがやりがちなもの」から順にならべる。
  *  same を渡すと、「見た目はちがうが値が同じ」ものも、正解と同じとみなして除ける。 */

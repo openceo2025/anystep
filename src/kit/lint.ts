@@ -31,7 +31,7 @@ function checkText(where: string, s: string | undefined, out: string[], o: { emp
   const bad = /undefined|NaN|Infinity|null|\[object|\{|\}|\$|\\/.exec(t);
   if (bad && !/[{}]/.test(bad[0])) out.push(`${where}：おかしな文字「${bad[0]}」→「${t}」`);
   if (/-/.test(t.replace(/STEP/g, ''))) out.push(`${where}：半角の - が画面に出る（マイナスは $…$ の中に書くか − を使う）→「${t}」`);
-  if (/\*\*/.test(t)) out.push(`${where}：太字の ** が閉じていない →「${t}」`);
+  if (/#[a-g]\{/.test(t)) out.push(`${where}：色ペンの記法が、そのまま画面に出る →「${t}」`);
   if (/<\/?[a-z]/i.test(t)) out.push(`${where}：HTML は書けない →「${t}」`);
   if (o.max && [...t].length > o.max) out.push(`${where}：長すぎる（${[...t].length}字、${o.max}字まで）→「${t}」`);
 }
@@ -50,6 +50,7 @@ function checkLines(where: string, ls: readonly Line[], out: string[]): void {
 function checkScene(where: string, s: Scene, out: string[]): void {
   for (const p of sceneProblems(s)) out.push(`${where}：${p}`);
   if (!s.alt) out.push(`${where}：図の alt（どんな図かの文）が無い`);
+  else if (/\$|\*\*|#[a-g]\{|undefined|NaN|\[object/.test(s.alt)) out.push(`${where}：alt に記法や、おかしな文字が残っている（ただの文字で書く）→「${s.alt}」`);
 }
 function checkWhy(where: string, w: Why, out: string[]): void {
   checkText(`${where} の なぜ？ の題`, w.title, out, { max: 34 });

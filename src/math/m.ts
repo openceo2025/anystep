@@ -135,7 +135,7 @@ const OPS = new Set(['+', MINUS, '×', '÷', '±', ':', '…']);
 const SHAPES = new Set(['△', '∠', '□', '▱', '○', '●', '★', '☆', '▲', '■', '∴', '∵', '⋯', '↑', '↓', '←', '⇒']);
 /** 書きまちがえやすい全角の記号は、式の記号に読みかえる */
 const ALIAS: Record<string, string> = { '-': MINUS, '－': MINUS, '＝': '=', '＋': '+', '*': '×', '＜': '<', '＞': '>', '：': ':', '∥': '//', '⫽': '//' };
-const isKana = (ch: string): boolean => /[぀-ヿ㐀-鿿々〆〇ー・、。「」『』（）！？％〜①-⑳㎝㎠㎤　]/.test(ch);
+const isKana = (ch: string): boolean => /[぀-ヿ㐀-鿿々〆〇ー・、。「」『』（）！？％〜～℃①-⑳㎝㎠㎤　]/.test(ch);
 
 /** mx の読みちがえは、書いた人（開発者）のまちがい。すぐ気づけるように例外にする。 */
 class MxError extends Error {}
@@ -241,7 +241,8 @@ function parse(src: string): M {
       return fail(`\\${nx} は使えない`);
     }
     if (raw === "'") return sym(quoted("'"), 'r');
-    if (raw === '"') return sym(quoted('"'), 't');
+    /* 前後の空きは、画面で消えないように、消えない空き（U+00A0）にする */
+    if (raw === '"') return sym(quoted('"').replace(/^ +| +$/g, (t) => '\u00a0'.repeat(t.length)), 't');
     if (raw === '[') {
       i++;
       const n = readRow('/');
@@ -334,7 +335,8 @@ function parse(src: string): M {
     }
     if (raw === '°' || raw === '%' || raw === '′' || raw === ',' || raw === '.') {
       i++;
-      return sym(raw, 'r');
+      /* 「48, 72, 84」のように、うしろに空きを書いたら、あけて出す（12,345 と見まちがえないように） */
+      return sym(raw === ',' && src[i] === ' ' ? ',\u2009' : raw, 'r');
     }
     if (SHAPES.has(raw)) {
       i++;
@@ -358,11 +360,14 @@ function parse(src: string): M {
 /** 部品が1つだけの行は、その部品そのものにする */
 const simplify = (r: MRow): M => (r.a.length === 1 && !r.pen && !r.id && !r.ring ? r.a[0] : r);
 
+/** 「直径＋半径」「代金−100」のように、漢字・カタカナの名前のうしろの + − は、「たす・ひく」。
+ *  「答えは −3」「（ −3」のように、助詞や区切りのうしろなら「符号」 */
+const NOUN = /[一-龠々〆ァ-ヶー）」]$/;
 /** 先頭や、記号のすぐあとの + − は「符号」にする（前後に間をあけない） */
 export function fixUnary(a: M[]): void {
   let prev: M | null = null;
   for (const m of a) {
-    const head = !prev || (prev.k === 's' && (prev.f === 'o' || prev.f === 'e' || prev.f === 't' || prev.f === 'u'));
+    const head = !prev || (prev.k === 's' && (prev.f === 'o' || prev.f === 'e' || prev.f === 'u' || (prev.f === 't' && !NOUN.test(prev.v))));
     if (m.k === 's' && m.f === 'o' && (m.v === '+' || m.v === MINUS || m.v === '±')) {
       if (head) m.f = 'u';
     } else if (m.k === 'r' && !head) {
@@ -466,11 +471,19 @@ export function mHTML(m: M, lead: boolean = true): string {
     }
   }
 }
+/** 文字のすぐあとに、英字の単位が来るか */
+const unitGap = (p: M | undefined, m: M): boolean => {
+  const b = (x: M | undefined): boolean => !!x && ((x.k === 's' && x.f === 'i') || (x.k === '^' && b(x.b)) || (x.k === 't' && b(x.a)) || (x.k === 'r' && b(x.a[x.a.length - 1])));
+  const u = (x: M): boolean => (x.k === 's' && x.f === 'r' && /^[a-zL]/.test(x.v)) || (x.k === '^' && u(x.b)) || (x.k === 'r' && !!x.a[0] && u(x.a[0]));
+  return b(p) && u(m);
+};
 /** 横にならべたもの。= や + のすぐあとの項は、先頭と同じあつかい（+ を書かない）にする */
 function rowHTML(a: M[], lead: boolean): string {
   let h = '',
     ld = lead;
   a.forEach((m, i) => {
+    /* 「a km」のように、文字のあとの単位は、少しあける（akm と読まれないように） */
+    if (unitGap(a[i - 1], m)) h += '<span class="ugap"></span>';
     h += mHTML(m, ld);
     ld = m.k === 's' && (m.f === 'e' || m.f === 'o' || m.f === 'u' || m.f === 't');
     /* 約分の線のとなりに書く小さい数が、次の文字に重ならないように、場所をあける */
@@ -498,7 +511,7 @@ export function mText(m: M, lead: boolean = true): string {
   switch (m.k) {
     case 's':
       if (m.f === 'o' || m.f === 'e') return m.v === ':' ? ' : ' : ` ${m.v} `;
-      return m.v;
+      return m.v.replace(/\u2009/g, '').replace(/\u00a0/g, ' ');
     case 'r': {
       let h = '',
         ld = lead;
@@ -509,8 +522,9 @@ export function mText(m: M, lead: boolean = true): string {
       return h;
     }
     case 'f': {
-      const w = (x: M): string => (needsPar(x) ? `(${mText(x).trim()})` : mText(x).trim());
-      return `${w(m.n)}/${w(m.d)}`;
+      const w = (x: M, all: boolean): string => (needsPar(x) || (all && x.k === 'r' && x.a.length > 1) ? `(${mText(x).trim()})` : mText(x).trim());
+      /* 3/(2b) と (3/2)b を、まちがえないように、分母がかけ算の形なら、かっこをつける */
+      return `${w(m.n, false)}/${w(m.d, true)}`;
     }
     case '^': {
       const e = mText(m.e).trim(),
@@ -557,7 +571,8 @@ const FULL = /[　-ヿ㐀-鿿＀-￯①-⑳]/;
 const strW = (s: string, f: SymFont): number => {
   let w = 0;
   for (const ch of s) {
-    if (f === 't' || f === 's' || FULL.test(ch)) w += FULL.test(ch) || f === 's' ? 0.92 : 0.56;
+    if (ch === '\u00a0' || ch === '\u2009') w += 0.24;
+    else if (f === 't' || f === 's' || FULL.test(ch)) w += FULL.test(ch) || f === 's' ? 0.92 : 0.56;
     else if (f === 'n') w += ch === '.' ? 0.28 : 0.56;
     else if (f === 'r') w += /[A-Z]/.test(ch) ? 0.68 : ch === '°' ? 0.4 : ch === 'm' ? 0.88 : 0.56;
     else w += ch === 'm' || ch === 'w' ? 0.85 : 0.54;
@@ -574,8 +589,8 @@ export function mWidth(m: M, lead: boolean = true): number {
     case 'r': {
       let w = 0,
         ld = lead;
-      for (const x of m.a) {
-        w += mWidth(x, ld);
+      for (const [i, x] of m.a.entries()) {
+        w += mWidth(x, ld) + (unitGap(m.a[i - 1], x) ? 0.16 : 0);
         ld = x.k === 's' && (x.f === 'e' || x.f === 'o' || x.f === 'u' || x.f === 't');
       }
       return w + (m.ring ? 0.2 : 0);
@@ -765,11 +780,13 @@ function mergesOf(A: readonly Leaf[], B: readonly Leaf[]): Record<string, string
 /* ---- 文章の中の式 ---- */
 
 /** 文章の記法 → HTML。
- *   $…$ の中は mx の式、**…** は太字、#a{…} は色ペン、改行は <br>。ほかはそのままの文字（HTML は書けない）。 */
+ *   $…$ の中は mx の式、**…** は太字、#a{…} は色ペン（どちらも、中に $…$ があってよい）、改行は <br>。
+ *   ほかはそのままの文字（HTML は書けない）。 */
 export function rich(text: string): string {
   let out = '';
   const parts = text.split('$');
   if (parts.length % 2 === 0) throw new MxError(`$ の数が合わない：${text}`);
+  marks(parts, text);
   let pre = '';
   parts.forEach((s, i) => {
     if (i % 2) {
@@ -779,7 +796,7 @@ export function rich(text: string): string {
       parts[i + 1] = parts[i + 1].slice(post.length);
       const m = mx(s),
         w = mWidth(m);
-      const cs = w > 11 ? chunks(m) : [m];
+      const cs = w > (/^\(.*\)\(.*\)$/.test(s) ? 8 : 11) ? chunks(m) : [m];
       const im = (c: M, k: number): string => `<span class="im${cs.length > 1 ? ' ic' : ''}">${mHTML(c, k === 0)}</span>`;
       const nw = (h: string): string => (pre || post ? `<span class="nw">${h}</span>` : h);
       if (cs.length > 1) {
@@ -806,25 +823,51 @@ function chunks(m: M): M[] {
   if (m.k !== 'r' || m.id || m.pen || m.ring) return [m];
   const out: M[][] = [[]];
   m.a.forEach((x, i) => {
-    const cut = i > 0 && ((x.k === 's' && (x.f === 'e' || (x.f === 'o' && (x.v === '+' || x.v === MINUS)))) || (x.k === 't' && m.a[i - 1].k !== 's'));
+    const cut = i > 0 && ((x.k === 's' && (x.f === 'e' || (x.f === 'o' && (x.v === '+' || x.v === MINUS)))) || (x.k === 't' && m.a[i - 1].k !== 's') || (x.k === '(' && m.a[i - 1].k === '(' && mWidth(row(out[out.length - 1])) > 4));
     /* 「y ＝ −6×4＋20」の「y」だけが、行の終わりに残らないように、短い左辺のあとでは切らない */
     if (cut && !(out.length === 1 && mWidth(row(out[0])) < 1.6)) out.push([]);
     out[out.length - 1].push(x);
   });
   return out.map((a) => row(a));
 }
+/** 太字 **…** と色ペン #a{…} を、1文字の印に変える（中に式 $…$ があってもよいように、文ぜんたいを通して見る）。
+ *  印は、ふつうの文には出てこない文字（私用領域）：太字の始まり・終わり、ペンの終わり、ペンの始まり（色ごと） */
+const BO = '\ue000',
+  BC = '\ue001',
+  PC = '\ue002',
+  PO = 0xe010;
+function marks(parts: string[], text: string): void {
+  let bold = false,
+    pens = 0;
+  for (let i = 0; i < parts.length; i += 2)
+    parts[i] = parts[i].replace(/\*\*|#[abcdegk]\{|\}/g, (t) => {
+      if (t === '**') {
+        bold = !bold;
+        return bold ? BO : BC;
+      }
+      if (t !== '}') {
+        pens++;
+        return String.fromCharCode(PO + PENS.indexOf(t[1] as Pen));
+      }
+      if (!pens) return t;
+      pens--;
+      return PC;
+    });
+  if (bold) throw new MxError(`太字の ** が閉じていない：${text}`);
+  if (pens) throw new MxError(`色ペンの } が無い：${text}`);
+}
 function richPlain(s: string): string {
-  let h = esc(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
-  h = h.replace(/#([abcdegk])\{([^{}]*)\}/g, '<span class="pen-$1">$2</span>');
+  let h = esc(s).replace(/[\ue000-\ue002\ue010-\ue016]/g, (c) => (c === BO ? '<b>' : c === BC ? '</b>' : c === PC ? '</span>' : `<span class="pen-${PENS[c.charCodeAt(0) - PO]}">`));
   /* 「A さん」「点 P は」「約 3.1」「3 cm」の間では、折り返さない */
   h = h.replace(/(^|[^A-Za-z0-9])([A-Z]) (?=[ぁ-ヿ一-龠])/g, '$1$2\u00a0').replace(/約 (?=[\d−])/g, '約\u00a0').replace(/(\d) (?=(?:cm|mm|km|m|kg|g|mL|dL|L|℃)(?![a-z]))/g, '$1\u00a0');
   return h.replace(/\n/g, '<br>');
 }
 /** 文章の記法 → ただの文字 */
 export function richText(text: string): string {
-  return text
-    .split('$')
-    .map((s, i) => (i % 2 ? plain(s) : s.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/#[abcdegk]\{([^{}]*)\}/g, '$1')))
+  const parts = text.split('$');
+  if (parts.length % 2) marks(parts, text);
+  return parts
+    .map((s, i) => (i % 2 ? plain(s) : s.replace(/[\ue000-\ue002\ue010-\ue016]/g, '')))
     .join('')
     .replace(/\n/g, ' ');
 }

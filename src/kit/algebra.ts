@@ -10,10 +10,10 @@
 import { Q, Q0, Q1, lcm, qabs, qadd, qdecPlaces, qdiv, qeq, qmul, qneg, type Rat } from '../core/rational.ts';
 import { UserError } from '../core/step.ts';
 import { parseE, type E } from '../math/ast.ts';
-import type { TermKind } from '../math/m.ts';
+import { mWidth, mx, type TermKind } from '../math/m.ts';
 import { coefMx, nMx, pMx } from '../math/num.ts';
 import { monoDeg, monoKey, monoMx, peq, toPoly, type Mono, type Poly } from '../math/poly.ts';
-import { choose, why, type Builder } from './build.ts';
+import { choose, why, type Builder, type Ng, type StepOpt } from './build.ts';
 import { calc, calc0, ctr, eq, type Line } from './line.ts';
 import type { Quiz, Why } from './theme.ts';
 import { nodesOf } from './vals.ts';
@@ -427,6 +427,23 @@ export interface SolveOpt {
   goal?: string;
   /** やってみるの問い（省くと出す） */
   quiz?: boolean;
+  /** 手のたびに、図を変えたいとき。done は、解けた手（x＝… になった行）か。null を返すと、前の図のまま */
+  fig?: (done: boolean) => Pick<StepOpt, 'fig' | 'tween' | 'ms'> | null | undefined;
+  /** 分母をはらわずに、分数のまま移項する（9/2＋b＝1 のように、求める文字の係数が 1 のとき、手が2つへる） */
+  keepFrac?: boolean;
+}
+/** 「この方程式の解は？」のまちがい。生徒が本当に出しそうな、整数のまちがいから先に出す（x＝1/7 のような数は、さいごの手段） */
+export function wrongRoots(v: string, x: Rat, list: readonly (false | null | readonly [value: Rat | null, why: string])[]): Ng[] {
+  const got: { q: Rat; why: string; i: number }[] = [];
+  list.forEach((c, i) => {
+    if (!c || !c[0] || qeq(c[0], x) || got.some((g) => qeq(g.q, c[0]!))) return;
+    got.push({ q: c[0], why: c[1], i });
+  });
+  const hard = (q: Rat): number => (q.d === 1 ? 0 : q.d <= Math.max(6, x.d) ? 1 : 2);
+  got.sort((a, b) => hard(a.q) - hard(b.q) || a.i - b.i);
+  /* けたの多い分数は、ほかに2つあれば出さない */
+  const easy = got.filter((g) => hard(g.q) < 2);
+  return (easy.length >= 2 ? easy : got).map((g): Ng => [`$${v}=${nMx(g.q)}$`, g.why]);
 }
 export interface EqOpt {
   /** 求める文字（省くと x） */
@@ -487,8 +504,7 @@ export class LinEq {
       ask = o.quiz !== false;
     const fold = !!o.fold;
     if (fold) {
-      const neg = nMx(qneg(x)),
-        ok = `$${v}=${nMx(x)}$`;
+      const ok = `$${v}=${nMx(x)}$`;
       const l = this.coef(this.L),
         r = this.coef(this.R);
       const a = qadd(l.a, qneg(r.a)),
@@ -502,18 +518,21 @@ export class LinEq {
         desc: `$${v}=${nMx(x)}$`,
         ...(ask
           ? {
-              quiz: choose('この方程式の解は、どれ？', ok, [
-                w2 && [`$${v}=${nMx(w2)}$`, '移項したら、符号が変わるよ'],
-                r.a.n !== 0 && w1 && [`$${v}=${nMx(w1)}$`, `$${v}$ の項を移項したときの符号を、たしかめよう`],
-                w3 && [`$${v}=${nMx(w3)}$`, `$${v}$ の係数で、両辺をわるよ`],
-                x.n !== 0 && [`$${v}=${neg}$`, '符号を、もう一度たしかめよう'],
-              ]),
+              quiz: choose('この方程式の解は、どれ？', ok, wrongRoots(v, x, [
+                [w2, '移項したら、符号が変わるよ'],
+                r.a.n !== 0 && [w1, `$${v}$ の項を移項したときの符号を、たしかめよう`],
+                !qeq(qabs(a), Q1) && [qadd(qadd(r.b, qneg(l.b)), qneg(a)), `$${coefMx(a, v)}$ は、$${nMx(a)}×${v}$ のこと。ひくのではなく、わるよ`],
+                x.n !== 0 && [qneg(x), '符号を、もう一度たしかめよう'],
+                !qeq(qabs(a), Q1) && [w3, `$${v}$ の係数で、両辺をわるよ`],
+              ])),
             }
           : {}),
       });
     }
     /** 1手足す：まとめるときは step、そうでなければ add */
-    const put = (label: string, goal: string, desc: string, s: Parameters<Builder['step']>[1], quiz?: Quiz[]): void => {
+    const put = (label: string, goal: string, desc: string, s0: Parameters<Builder['step']>[1], quiz?: Quiz[]): void => {
+      const solved = this.L.length === 1 && this.L[0].k === 't' && monoDeg(this.L[0].m) === 1 && qeq(this.L[0].c, Q1) && this.R.every((t) => t.k === 't' && monoDeg(t.m) === 0) && this.R.length <= 1;
+      const s = { ...s0, ...(o.fig?.(solved) ?? {}) };
       if (fold) b.step(this.line(), { label, desc, ...s });
       else b.add(this.line(), { label, goal, desc, ...s, ...(ask && quiz?.length ? { quiz } : {}) });
     };
@@ -526,7 +545,7 @@ export class LinEq {
       put('左右を入れかえる', `${v} のある辺を、左にする`, '等式は、左右を入れかえても成り立つ', { why: why('左右を入れかえてもいいの？', '$A=B$ ならば $B=A$。等しいものは、どちらから見ても等しい。', [{ lines: [p, snap()] }]) });
     }
     /* 小数・分数をなくす */
-    const M = this.needMult();
+    const M = o.keepFrac && ![...this.L, ...this.R].some((t) => t.k === 'g' || (t.m[v] && t.c.d !== 1)) ? 1 : this.needMult();
     if (M > 1) {
       const p = snap(),
         dec = [...this.L, ...this.R].some((t) => t.dec || (t.k === 'g' && t.ts.some((u) => u.dec)));
@@ -580,7 +599,14 @@ export class LinEq {
           why: why(
             '移項すると、なぜ符号が変わるの？',
             '両辺に**同じ数をたしても**、等式は成り立つ。',
-            [
+            /* 数が大きくて、1行に入らないときは、小さい数の式で見せる */
+            mWidth(mx(`${plainMx(L)}${coefMx(f0.c, monoMx(f0.m), false)}`)) + mWidth(mx(`${plainMx(R)}${coefMx(f0.c, monoMx(f0.m), false)}`)) > 21
+              ? [
+                  { lines: eq(`${v}+5`, '12'), note: '小さい数の式で見てみよう。左辺の $+5$ を消したい' },
+                  { lines: eq(`${v}+5#e{-5}`, '12#e{-5}'), note: '両辺から $5$ をひくと、左辺の $+5$ が消える' },
+                  { lines: eq(v, '12#e{-5}'), note: '$+5$ が ＝ をこえて、$-5$ になったように見える。これが**移項**' },
+                ]
+              : [
               { lines: p, note: `$${termMx(t0)}$ を、${cL.length ? '左辺' : '右辺'}から消したい` },
               { lines: cL.length ? eq(`${plainMx(L)}#e{${coefMx(f0.c, monoMx(f0.m), false, !!f0.dec)}}`, `${plainMx(R)}#e{${coefMx(f0.c, monoMx(f0.m), false, !!f0.dec)}}`) : eq(`${plainMx(L)}#e{${coefMx(f0.c, monoMx(f0.m), false)}}`, `${plainMx(R)}#e{${coefMx(f0.c, monoMx(f0.m), false)}}`), note: `両辺に $${coefMx(f0.c, monoMx(f0.m), false, !!f0.dec)}$ をたすと、${cL.length ? '左辺' : '右辺'}の $${termMx(t0)}$ が消える` },
               { text: `だから、$${termMx(t0)}$ が ＝ をこえて $${coefMx(f0.c, monoMx(f0.m), false, !!f0.dec)}$ になったように見える。これが**移項**。` },

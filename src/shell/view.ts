@@ -70,6 +70,16 @@ export function fitBox(box: HTMLElement): void {
     }
   };
   shrink(kit ? Math.max(MIN_FS, +box.dataset.fs * KEEP) : MIN_FS);
+  /* 短い辺のほうがあいているのに、字だけが小さくなった（元の7割より小さい）とき */
+  if (kit && !over() && parseFloat(box.style.fontSize) < fs0 * 0.72) {
+    const small = box.style.fontSize;
+    box.classList.add('uneven');
+    shrink(MIN_FS);
+    if (parseFloat(box.style.fontSize) < parseFloat(small) + 2) {
+      box.classList.remove('uneven');
+      box.style.fontSize = small;
+    }
+  }
   if (over()) {
     box.classList.add('uneven');
     shrink(MIN_FS);

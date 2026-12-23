@@ -573,8 +573,10 @@ export function sceneProblems(s: Scene, W: number = BASE_W): string[] {
   for (const e of s.els) {
     if (ids.has(e.id)) out.push(`図の部品の id が2回：${e.id}`);
     ids.add(e.id);
-    const nums = JSON.stringify(e, (_k, v: unknown) => (typeof v === 'number' && !Number.isFinite(v) ? '★NaN' : v));
-    if (nums.includes('★NaN') || nums.includes('null')) out.push(`図の部品に数でない座標：${e.id}`);
+    /* id や文字は見ない（自動でつけた id が、たまたま「…null」になることがある） */
+    const nums = JSON.stringify(e, (k, v: unknown) => (k === 'id' || k === 'v' ? '' : v === null || (typeof v === 'number' && !Number.isFinite(v)) ? '★NaN' : v));
+    if (nums.includes('★NaN')) out.push(`図の部品に数でない座標：${e.id}`);
+    if ((e.k === 'txt' || e.k === 'dim') && /undefined|NaN|Infinity|null|\$|\*\*/.test(String(e.v ?? ''))) out.push(`図の文字がおかしい：${e.id}「${e.v}」`);
   }
   const L = s.els.map((e) => labelOf(e, T)).filter((l): l is Label => !!l && l.o > 0.2);
   for (const l of L) {
