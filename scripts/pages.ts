@@ -15,7 +15,10 @@ import { kindIndex } from './kinds.ts';
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-function page(o: { title: string; about: string; css: string[]; body: string; script: string; cls?: string; head?: string }): string {
+/** 公開している場所。OGP の画像とページの場所は、https:// から始まる全部の形で書く決まりなので、ここに書く */
+export const SITE = 'https://step.mind-atlas.org';
+
+function page(o: { id: string; title: string; about: string; css: string[]; body: string; script: string; cls?: string; head?: string }): string {
   return `<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -29,9 +32,18 @@ function page(o: { title: string; about: string; css: string[]; body: string; sc
 <meta name="theme-color" content="#F2F6FB" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1626" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="${HOME_NAME}">
+<meta property="og:url" content="${SITE}/${o.id === 'home' ? '' : `${o.id}/`}">
 <meta property="og:title" content="${esc(o.title)}">
 <meta property="og:description" content="${esc(o.about)}">
+<!-- リンクを送ったときの画像とアイコンは、scripts/og.ts が作る -->
+<meta property="og:image" content="${SITE}/og/${o.id}.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 ${o.head ? `${o.head}\n` : ''}${o.css.map((c) => `<link rel="stylesheet" href="/src/styles/${c}.css">`).join('\n')}
 </head>
 <body${o.cls ? ` class="${o.cls}"` : ''}>
@@ -43,6 +55,7 @@ ${o.body}
 }
 export const stepPage = (t: ThemeInfo): string =>
   page({
+    id: t.id,
     title: t.step,
     about: t.about,
     css: ['app', 'kit'],
@@ -56,6 +69,7 @@ export const stepPage = (t: ThemeInfo): string =>
   });
 export const homePage = (): string =>
   page({
+    id: 'home',
     title: `${HOME_NAME}｜1手ずつ動くから、分かる`,
     about: HOME_ABOUT,
     css: ['app', 'kit', 'home'],
