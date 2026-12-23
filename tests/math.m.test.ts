@@ -77,6 +77,8 @@ test('id のつなぎ：書いた人の id はそのまま、同じ行で2回使
 
 test('文章の記法', () => {
   assert.equal(richText('$x^2$ を **計算** する\n#a{青}'), 'x² を 計算 する 青');
-  assert.ok(rich('**大事** <b>').includes('<b>大事</b> &lt;b&gt;'));
+  assert.ok(rich('**だいじ** <b>').includes('<b>だいじ</b> &lt;b&gt;'));
+  /* 漢字だけ・カタカナだけのことばの途中では、折り返さない */
+  assert.equal(rich('これは正方形だ'), 'これは<span class="nw">正方形</span>だ');
   assert.throws(() => rich('$x'));
 });

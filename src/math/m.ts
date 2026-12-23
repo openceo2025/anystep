@@ -816,6 +816,9 @@ function richPlain(s: string): string {
   h = h.replace(/#([abcdegk])\{([^{}]*)\}/g, '<span class="pen-$1">$2</span>');
   /* 「A さん」「点 P は」「約 3.1」「3 cm」の間と、「なぜ」の中では、折り返さない */
   h = h.replace(/(^|[^A-Za-z0-9])([A-Z]) (?=[ぁ-ヿ一-龠])/g, '$1$2\u00a0').replace(/約 (?=[\d−])/g, '約\u00a0').replace(/(\d) (?=(?:cm|mm|km|m|kg|g|mL|L)(?![a-z]))/g, '$1\u00a0').replace(/なぜ/g, '<span class="nw">なぜ</span>');
+  /* 「正方／形」のように、漢字だけ・カタカナだけのことばの途中では折り返さない。
+   * ブラウザの文節の折り返し（kit.css の auto-phrase）は、文の中に式があると、ことばの途中で切ることがある */
+  h = h.replace(/[一-龠々]{2,8}|[ァ-ヶー]{2,10}/g, '<span class="nw">$&</span>');
   return h.replace(/\n/g, '<br>');
 }
 /** 文章の記法 → ただの文字 */
