@@ -182,6 +182,23 @@ function sayGoal(t: string): void {
   if (document.body.classList.contains('kit')) el.innerHTML = wrapText(esc(t));
   else el.textContent = t;
 }
+/** 目的の欄の高さを、この問題でいちばん長い目的に合わせておく（図のある単元だけ）。
+ *  1行の目的と2行の目的で高さが変わると、手が進むたびに下の図が上下に動いて、図のどこが変わったのかが分かりにくい */
+function holdGoal(): void {
+  const goal = $('sv-goal'),
+    el = $('sv-goal-t'),
+    now = el.innerHTML;
+  goal.style.minHeight = '';
+  if (!hasFig) return;
+  let h = 0;
+  for (const t of new Set([startGoal(), ...APP.sol.G.map((g) => g.goal), def.goal.done(APP.sol)])) {
+    if (!t) continue;
+    sayGoal(t);
+    h = Math.max(h, goal.offsetHeight);
+  }
+  el.innerHTML = now;
+  goal.style.minHeight = `${h}px`;
+}
 function curRow(): HTMLElement | null {
   return $('steps').querySelector<HTMLElement>('.row.cur');
 }
@@ -669,6 +686,7 @@ export function openSolve(lv: number, p: unknown, sol: ShellSolution, how?: How)
   const pb = $('sv-prob');
   pb.classList.add('plain');
   def.drawProblem(pb, p);
+  holdGoal();
   /* はりついた図のぶんだけ、行が下に止まるようにする（図のうしろにかくれないように） */
   renderRows();
   figRoom();
@@ -701,6 +719,7 @@ export function initSolve<P, S extends ShellState, Sol extends ShellSolution<S>>
   onRefit(() => {
     stage.refit();
     fitAnswer();
+    if (APP.sol) holdGoal();
     figRoom();
   });
   $('sv-back').onclick = () => handlers.back(APP.lv);

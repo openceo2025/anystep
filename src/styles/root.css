@@ -3,7 +3,7 @@
  * √ の1文字だけを、まわりの文字と同じ太さの線にする。この教材のために線をひいて作ったもので、ほかのフォントの形は使っていない。 */
 @font-face{font-family:"Root Sign";font-weight:100 500;src:url("./root-500.woff") format("woff");unicode-range:U+221A}
 @font-face{font-family:"Root Sign";font-weight:600 900;src:url("./root-900.woff") format("woff");unicode-range:U+221A}
-/* 「°」も、Zen Maru Gothic では全角の幅で、「180°　から」のように、すきまがあいて見える。式の文字（Noto Serif）の ° を使う（ファイルは、式の文字と同じもの）。
+/* 「°」と「′」（A′ など）も、Zen Maru Gothic では全角の幅で、「180°　から」のように、すきまがあいて見える。式の文字（Noto Serif）のものを使う（ファイルは、式の文字と同じもの）。
  * 太さの範囲は、上の √ と同じに分ける（同じ太さの範囲のものだけが、1つのフォントとして組み合わされるため） */
-@font-face{font-family:"Root Sign";font-weight:100 500;src:url("@fontsource/noto-serif/files/noto-serif-latin-500-normal.woff2") format("woff2");unicode-range:U+00B0}
-@font-face{font-family:"Root Sign";font-weight:600 900;src:url("@fontsource/noto-serif/files/noto-serif-latin-500-normal.woff2") format("woff2");unicode-range:U+00B0}
+@font-face{font-family:"Root Sign";font-weight:100 500;src:url("@fontsource/noto-serif/files/noto-serif-latin-500-normal.woff2") format("woff2");unicode-range:U+00B0,U+2032}
+@font-face{font-family:"Root Sign";font-weight:600 900;src:url("@fontsource/noto-serif/files/noto-serif-latin-500-normal.woff2") format("woff2");unicode-range:U+00B0,U+2032}
