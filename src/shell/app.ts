@@ -14,6 +14,7 @@ import { formKey, initForm, openForm, setForm } from './form.ts';
 import { initInput, inputKey, openInput, type InputHandlers } from './input.ts';
 import { pageHTML, recLine } from './markup.ts';
 import { initPoints, openPoints } from './points.ts';
+import { initPrint, openPrint } from './print.ts';
 import { parseRoute, routeQuery, sameRoute, type How, type Route } from './route.ts';
 import { initSolve, leaveSolve, openSolve, solveKey } from './solve.ts';
 import { refitAll } from './view.ts';
@@ -60,6 +61,11 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
         }
         openPoints();
         document.title = `まとめ｜${NAME}`;
+        break;
+      case 'print':
+        /* 印刷したときの、ファイルの名前にもなる */
+        document.title = `プリント｜${NAME}`;
+        openPrint();
         break;
       case 'level':
         /* レベルだけが指定されたリンク：1問つくって、その問題の URL に置きかえる */
@@ -175,6 +181,8 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
       example: (v) => nav.push({ name: 'solve', code: def.exampleCode?.(v) ?? encodeVals(v), lv: 0 }),
     });
   }
+  $('go-print').onclick = () => nav.push({ name: 'print' });
+  initPrint(def, { back: () => nav.back(['home'], HOME) });
   initSolve(def, {
     back: () => nav.back(['home', 'input', 'points', 'solve'], HOME),
     mode: (as) => {

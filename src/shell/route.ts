@@ -8,6 +8,7 @@
  *   …&m=t             「やってみる」で開く（次の1手を自分でえらぶ）
  *   …&m=p             「紙で解く」で開く（ノートに解いて、答え合わせをする）。m が無ければ「見て学ぶ」
  *   ?s=points         まとめ（要点）
+ *   ?s=print          プリントをつくる
  *
  * 問題そのものが URL に入るので、リンクを送れば同じ問題・同じ途中式が開く。
  * lv は 1 〜 maxLv（ステップのレベルの数）。0 は「入力した問題」。 */
@@ -18,6 +19,7 @@ export type Route =
   | { name: 'home' }
   | { name: 'input' }
   | { name: 'points' }
+  | { name: 'print' }
   | { name: 'solve'; code: string; lv: number; how?: How }
   | { name: 'level'; lv: number; how?: How };
 export type RouteName = Route['name'];
@@ -34,6 +36,7 @@ export function parseRoute(search: string, maxLv: number): Route {
   if (lv) return { name: 'level', lv, ...mode };
   if (q.get('s') === 'input') return { name: 'input' };
   if (q.get('s') === 'points') return { name: 'points' };
+  if (q.get('s') === 'print') return { name: 'print' };
   return { name: 'home' };
 }
 
@@ -47,6 +50,8 @@ export function routeQuery(r: Route): string {
       return '?s=input';
     case 'points':
       return '?s=points';
+    case 'print':
+      return '?s=print';
     case 'level':
       return '?lv=' + r.lv + howQuery(r.how);
     case 'solve':

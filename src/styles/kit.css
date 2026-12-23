@@ -292,3 +292,51 @@
 .labp output{font-family:var(--math);font-size:18px;text-align:right}
 
 @media (max-width:370px){.modes small{display:none}.modes b{font-size:14.5px;white-space:nowrap}.modes button{grid-template-columns:1fr;justify-items:center;gap:3px}.qc .eqbox{font-size:19px}.ptext{font-size:15.5px}}
+
+/* ==== プリント ==== */
+.mini{align-self:center;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:99px;font-size:14px;font-weight:700;color:var(--ink-2)}
+.mini svg{width:18px;height:18px;color:var(--accent)}
+.prbar{display:flex;flex-direction:column;gap:14px}
+.prow{display:flex;flex-direction:column;gap:7px;font-size:14px}
+.prow .seg{display:grid;grid-template-columns:repeat(4,1fr)}
+.prlv{display:flex;flex-wrap:wrap;gap:7px}
+.prlv button{border-radius:99px;min-height:40px;padding:6px 14px;font-size:13.5px;font-weight:700;color:var(--ink-2);border:2px solid transparent;opacity:.75}
+.prlv button[aria-pressed="true"]{color:var(--ink);border-color:currentColor;opacity:1}
+.prbar .btn{display:flex;align-items:center;justify-content:center;gap:8px}
+.prbar .btn svg{width:20px;height:20px}
+.prnote{margin:0;font-size:13px;line-height:1.7;color:var(--ink-2);text-align:center}
+#pr-view{display:flex;flex-direction:column;gap:14px}
+.ppage{border-radius:10px;overflow:hidden;box-shadow:var(--shadow);background:#fff}
+/* 紙の中は、暗い画面でも、いつも白い紙に黒い字。色も、明るい画面の色にする */
+.psheet{width:758px;padding:20px;box-sizing:border-box;transform-origin:0 0;background:#fff;color:#111;
+  --ink:#111;--ink-2:#444;--ink-3:#777;--surface:#fff;--surface-2:#fff;--surface-3:#eee;--line:#bbb;
+  --pa:#1F6FE0;--pb:#C25A00;--pc:#1B7F4B;--pd:#7C46C9;--pe:#CC3A2B;--pg:#7383A0;--pk:#111}
+.phead{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;border-bottom:2px solid #111;padding-bottom:8px;height:44px;box-sizing:border-box}
+.phead b{font-size:21px;font-weight:900;margin-right:14px}
+.phead span{font-size:14px;font-weight:700}
+.pname{font-size:14px;display:flex;align-items:flex-end;gap:8px}
+.pname i{display:block;width:170px;border-bottom:1px solid #111}
+.purl{font-size:12.5px;color:#444}
+.plist,.palist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr}
+.plist li{display:flex;gap:9px;min-height:var(--ph);box-sizing:border-box;padding:13px 10px 8px 4px;border-bottom:1px dashed #bbb;break-inside:avoid}
+.plist li:nth-child(odd){border-right:1px dashed #bbb}
+.plist li:nth-child(even){padding-left:12px}
+.pn{flex:none;width:23px;height:23px;border:1.5px solid #111;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;line-height:1}
+.pb{flex:1;min-width:0}
+.psheet .ptext{font-size:14px;line-height:1.75;margin:0 0 4px}
+.psheet .eqbox{font-size:21px;justify-content:flex-start;text-align:left}
+.pfig{width:343px;zoom:.86;margin:4px auto 0}
+.palist li{display:grid;grid-template-columns:auto 1fr 76px;gap:9px;align-items:center;padding:9px 8px;border-bottom:1px dashed #bbb;break-inside:avoid}
+.pans{font-size:15.5px;font-weight:700;line-height:1.7}
+.qr{width:76px;height:76px}
+@media print{
+  @page{size:A4 portrait;margin:10mm}
+  html,body{background:#fff!important;height:auto}
+  body::before,body::after,.np,#print .hdr,#toast{display:none!important}
+  .app{max-width:none;padding:0;min-height:0}
+  #print,#pr-view{display:block}
+  .ppage{height:auto!important;overflow:visible;box-shadow:none;border-radius:0;break-after:page}
+  .ppage:last-child{break-after:auto}
+  .psheet{transform:none!important;width:auto;padding:0}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

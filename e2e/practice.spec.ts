@@ -140,6 +140,26 @@ test('まちがえた問題：取っておいて、もう一度解いて、で�
   await expect(page.locator('#go-miss')).toBeHidden();
 });
 
+test('プリント：レベルと数をえらぶと、問題と答え（QRコードつき）がならぶ', async ({ page }) => {
+  await page.goto('/equation/');
+  await page.click('#go-print');
+  await expect(page).toHaveURL(/\?s=print$/);
+  await expect(page.locator('.plist li')).toHaveCount(8);
+  await page.locator('[data-prn="4"]').click();
+  await expect(page.locator('.plist li')).toHaveCount(4);
+  await page.locator('[data-prlv="4"]').click();
+  await expect(page.locator('.phead').first()).toContainText('初級・鬼');
+  await expect(page.locator('.palist li')).toHaveCount(4);
+  await expect(page.locator('.palist svg.qr')).toHaveCount(4);
+  await expect(page.locator('.pans').first()).toContainText('x = ');
+  /* レベルは、1つは残る */
+  await page.locator('[data-prlv="1"]').click();
+  await page.locator('[data-prlv="4"]').click();
+  await expect(page.locator('[data-prlv="4"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.click('#pr-back');
+  await expect(page.locator('#home')).toBeVisible();
+});
+
 test('まとめ：動かせるてんびんと、例題', async ({ page }) => {
   await page.goto('/equation/');
   await page.click('#go-points');
