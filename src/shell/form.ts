@@ -149,7 +149,7 @@ const FN: Record<string, string> = {
   π: '<span class="g"><em>π</em></span>パイ',
   ',': '<span class="g">,</span>コンマ',
   ':': '<span class="g">:</span>比',
-  '=': '<span class="g">=</span>イコール',
+  '=': '<span class="g">=</span>等号',
 };
 function keypad(): void {
   const f = now(),
@@ -163,9 +163,11 @@ function keypad(): void {
   const box = $('kp-fn');
   box.innerHTML =
     keys.map((k) => `<button class="fk${k === 'frac' ? ' frk' : ''}" data-k="${k}">${FN[k] ?? `<span class="g"><em>${k}</em></span>文字 ${k}`}</button>`).join('') +
+    /* 欄が多い型では、「右へ」で次の欄へ進む。キーのすぐ上にあれば、指を動かさずに打ちつづけられる */
+    '<button class="fk" data-mv="-1" id="mv-left" aria-label="左に移動"><i data-ic="left"></i>左へ</button><button class="fk" data-mv="1" id="mv-right" aria-label="右に移動"><i data-ic="right"></i>右へ</button>' +
     '<button class="fk" data-k="del" id="k-del"><i data-ic="backspace"></i>削除</button>';
-  const n = keys.length + 1;
-  box.style.gridTemplateColumns = `repeat(${n > 16 ? Math.ceil(n / 3) : n > 6 ? Math.ceil(n / 2) : n},1fr)`;
+  const n = keys.length + 3;
+  box.style.gridTemplateColumns = `repeat(${n > 16 ? Math.ceil(n / 3) : n > 7 ? Math.ceil(n / 2) : n},1fr)`;
   paintIcons(box);
   document.querySelectorAll<HTMLButtonElement>('#kp button[data-k]').forEach((b) => {
     if (ALL_OPS.includes(b.dataset.k!)) b.disabled = !ops.includes(b.dataset.k!);
@@ -385,13 +387,13 @@ export function initForm(d: FormDef, h: InputHandlers): void {
   $('in-back').onclick = () => handlers.back();
   const pk = document.getElementById('fm-pick');
   if (pk) pk.onclick = () => pick(pk.getAttribute('aria-expanded') !== 'true');
-  const move = (dir: number) => (): void => {
-    edMove(now().ed, dir);
-    render();
-  };
-  $('mv-left').onclick = move(-1);
-  $('mv-right').onclick = move(1);
   $('kp').addEventListener('click', (e) => {
+    const mv = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-mv]');
+    if (mv) {
+      edMove(now().ed, Number(mv.dataset.mv));
+      render();
+      return;
+    }
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-k]');
     if (b && !b.disabled) keyPress(b.dataset.k!);
   });

@@ -99,7 +99,6 @@ function formInput(d: FormDef): string {
     <div class="fmbody" id="fm-body"></div>
     <div class="emsg" id="emsg"></div>
     <div class="fmfig" id="fm-fig" hidden></div>
-${MOVE}
   </div>`;
 }
 
