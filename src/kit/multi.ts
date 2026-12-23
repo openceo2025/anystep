@@ -59,8 +59,9 @@ import { expOf, parseE, type E } from '../math/ast.ts';
 import { mWidth, mx, plain, type TermKind } from '../math/m.ts';
 import { nMx, pMx } from '../math/num.ts';
 import { monoDeg, monoKey, monoMx, norm, toPoly, type Mono, type PT } from '../math/poly.ts';
-import { card, coefSum, isNumT, plainMx, quizSum, sameExpr, sumLike, term1, termMx, tid, whyLike, type Term } from './algebra.ts';
+import { card, coefSum, isNumT, plainMx, quizSum, sumLike, term1, termMx, tid, whyLike, type Term } from './algebra.ts';
 import { choose, why, type Builder, type StepOpt } from './build.ts';
+import { sameValue } from './value.ts';
 import { calc, calc0, ctr, lineMinWidth, type Line } from './line.ts';
 import type { Quiz, Why, WhyBlock } from './theme.ts';
 import { nodesOf } from './vals.ts';
@@ -610,15 +611,8 @@ function missNg(F: readonly Term[], G: readonly Term[], k: Term = T(1), keep: bo
     return [`$${sumMx(back ? ts.reverse() : ts)}$`, x.why];
   });
 }
-/** 選択肢の式どうしが、見た目はちがっても等しいか（choose の5つめに渡す）。色ペン・中かっこ・A も読める */
-export function sameMul(a: string, b: string): boolean {
-  const f = (s: string): string => {
-    let t = s.replace(/\\\{/g, '(').replace(/\\\}/g, ')').replace(/\\([A-Z])/g, (_m, c: string) => c.toLowerCase());
-    for (let i = 0; i < 5; i++) t = t.replace(/[#!][abcdegk]?\{([^{}]*(?:\^\{[^{}]*\}[^{}]*)*)\}/g, '$1');
-    return t;
-  };
-  return sameExpr(f(a), f(b));
-}
+/** 選択肢の式どうしが、見た目はちがっても等しいか（choose の5つめに渡す）。色ペン・中かっこ・A も読める（A と文字の a は、べつの文字） */
+export const sameMul = (a: string, b: string): boolean => sameValue(a, b) === '=';
 
 /* ==== 図 ==== */
 

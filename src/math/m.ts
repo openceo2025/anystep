@@ -157,6 +157,9 @@ export function cloneM<T extends M>(m: T): T {
   return JSON.parse(JSON.stringify(m)) as T;
 }
 
+/** かっこの無い分数か（色ペンや id で包んであるものも） */
+const bareFrac = (x: M): boolean => x.k === 'f' || (x.k === 'r' && x.a.length === 1 && bareFrac(x.a[0]));
+
 function parse(src: string): M {
   let i = 0;
   const fail = (why: string): never => {
@@ -175,6 +178,8 @@ function parse(src: string): M {
       while (i < src.length && (src[i] === '^' || src[i] === '_')) {
         const k = src[i] as '^' | '_';
         i++;
+        /* 分数の2乗は、かっこが無いと、分子だけを2乗したように見える。書きわすれても、かっこをつける */
+        if (k === '^' && bareFrac(m)) m = { k: '(', a: m, o: '(', c: ')' };
         m = { k, b: m, e: readArg() };
       }
       a.push(m);
