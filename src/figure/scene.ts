@@ -427,12 +427,25 @@ export interface Label {
   w: number;
   h: number;
 }
+/** 図の文字の、形と大きさ（em）。同じ文字を何度もはかる（置き場所をためすとき）ので、おぼえておく。スマホで解くのが、はやくなる */
+const looks = new Map<string, { html: string; text: string; w: number; h: number }>();
+function lookOf(v: string): { html: string; text: string; w: number; h: number } {
+  let r = looks.get(v);
+  if (!r) {
+    const m = mx(v);
+    r = { html: mHTML(m), text: plain(m), w: mWidth(m), h: mHeight(m) };
+    if (looks.size > 3000) looks.clear();
+    looks.set(v, r);
+  }
+  return r;
+}
+
 export function labelOf(e: El, T: Tr): Label | null {
   if (e.k !== 'txt' && e.k !== 'dim') return null;
   if (!e.v) return null;
   const size = e.size ?? 15;
-  const m = mx(e.v);
-  const base = { id: e.id, size, html: mHTML(m), text: plain(m), pen: e.pen ?? 'k', o: e.o ?? 1, w: mWidth(m) * size, h: mHeight(m) * size * 1.2 } as const;
+  const m = lookOf(e.v);
+  const base = { id: e.id, size, html: m.html, text: m.text, pen: e.pen ?? 'k', o: e.o ?? 1, w: m.w * size, h: m.h * size * 1.2 } as const;
   if (e.k === 'dim') {
     const g = dimGeo(e, T);
     return { ...base, x: g.lx, y: g.ly, anchor: 'c', box: true, bold: false };
