@@ -4,6 +4,8 @@
 ここには、サーバーのどこに何を置いたか、出し方、もどし方、計測の記録の見かたを書きます。
 公開（出すこと）は、ユーザーの OK のあとで行います（[CLAUDE.md](../CLAUDE.md)）。
 
+> **2026-12-23〜24 に作った全50単元とホーム（`/`）は、まだ出していません。** 出すときは、いつもの手順（2.）のほかに「8. 全単元をはじめて出すとき」を先に読んでください。
+
 ## 1. いまの形
 
 - サイト：`https://step.mind-atlas.org/equation/`（`/` は `/equation/` へ送る）
@@ -94,3 +96,20 @@ ssh -i $K $H 'F=/etc/nginx/sites-available/step-anystep; cp -a $F /tmp/step-anys
 - **listen にオプション（http2 など）を足さない。** 同じポートのほかのサイトにも効いてしまう。
 - **server ごとに access_log を書く。** http の段（`conf.d`）に mind-atlas の解析用の記録があり、書かないと、そこへ IP アドレスつきで流れこむ。
 - **Git Bash から、パスに見える値（`/m` など）を環境変数で Windows のプログラム（node など）に渡さない。** `M:/` に書きかえられる。計測の送り先を `.env.deploy` に書いてあるのはこのため（2026-12-08、`deploy.sh` の確かめで見つかった）。
+
+## 8. 全単元をはじめて出すとき（まだしていない）
+
+ユーザーの OK のあと、この順で。
+
+0. **型を足したり直したりしていたら、`node scripts/freeze.ts` を動かしてコミットする。** 出したあとは、共有リンクのコードを変えられない（`tests/data/frozen-kinds.json` が、いまの形を覚えている）。
+1. **`/` の転送のことを知っておく。** これまでの版は、`/` の `index.html` が `/equation/` へ送るだけのページだった（nginx ではなく、ページの中身）。新しい版では、`/` がテーマを選ぶページになる。前に配ったリンクは、どちらも残る：
+   - `/equation/?q=…`（方程式の共有リンク）は、いままでどおり開く。
+   - `/?q=…`・`/?lv=…`・`/?s=…` は、新しいホームが `/equation/` へ送る（`scripts/pages.ts` が `<head>` に入れる1行）。
+2. **nginx の設定で足すもの**（`deploy/nginx/step-anystep.conf`。直したら 5. の手順で写す）：
+   - `manifest.webmanifest` の種類：nginx 1.24 の mime.types に無いので、`application/octet-stream` になる。`location = /manifest.webmanifest { default_type application/manifest+json; … }` を足す。**location の中で add_header を書くと、上の段の5つが受けつがれなくなる**ので、書かない。
+   - `gzip_types` に `application/manifest+json` を足す（小さいので、なくても困らない）。
+   - `/og/*.png`・`/icon-*.png` は、毎回確かめる設定（`no-cache`）のままでよい。画像を作りなおしたとき、すぐ変わる。
+3. `bash deploy/deploy.sh`。送る量は `dist/` 全部で約22MB。`npm run check` と `npm run e2e` を通すので、15分ほど かかる。
+4. 目で見る：`/`、3つの学年、単元をいくつか（式・関数・図形・データから1つずつ）、入力、プリント。スマホの実機でも。
+5. リンクの画像：`og:image` は `https://step.mind-atlas.org/og/<id>.png` を指している（`scripts/pages.ts` の `SITE`）。ドメインを変えるときは、ここも変える。LINE などは前の画像を覚えているので、変わるまで時間がかかる。
+6. 検索に出すとき（公開）は、`scripts/pages.ts` の `noindex` と、nginx の `X-Robots-Tag` の両方を外す（[PLAN.md](PLAN.md) の 8.）。
