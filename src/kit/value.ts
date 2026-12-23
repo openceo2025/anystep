@@ -211,6 +211,20 @@ function compare(a: string, b: string, anyOrder: boolean): '=' | '~' | '' {
   }
 }
 
+/** 記法の数（色・単位つきでもよい）を、数にする。「$#a{3√{2}}\"cm\"$」→ 4.24…。文字をふくむ・読めないものは null */
+export function numOf(v: string): number | null {
+  const f = formOf(v.includes('$') ? v : `$${v}$`);
+  if (!f || f.parts.length !== 1 || f.parts[0].length !== 1) return null;
+  try {
+    return evalMx(f.parts[0][0], () => {
+      throw new Bad('文字がある');
+    });
+  } catch (e) {
+    if (e instanceof Bad) return null;
+    throw e;
+  }
+}
+
 /** '=' 値がぜんぶ等しい、'~' 同じ意味の等式、'' ちがう・くらべられない */
 export const sameValue = (a: string, b: string): '=' | '~' | '' => compare(a, b, false);
 /** ならんだ答えの、順番だけがちがうか（「$x=2$、$x=3$」と「$x=3$、$x=2$」） */
