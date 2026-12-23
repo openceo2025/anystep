@@ -3,8 +3,8 @@
 import { UserError } from '../../core/step.ts';
 import { choose, steps, why } from '../../kit/build.ts';
 import { eq, say } from '../../kit/line.ts';
-import { Dia, ISO, ProofFig, ProofWriter, altOf, checkText, factKey, factMx, prepare, writeShort, type Given, type Mark, type Proof } from '../../kit/proof.ts';
-import type { KitSolution, Kind, Why } from '../../kit/theme.ts';
+import { Dia, ISO, ProofFig, ProofWriter, altOf, checkText, compTalk, factKey, factMx, prepare, writeShort, type Given, type Mark, type Proof } from '../../kit/proof.ts';
+import type { KitSolution, Kind } from '../../kit/theme.ts';
 import { vals, type Vals } from '../../kit/vals.ts';
 import { plain } from '../../math/m.ts';
 import type { Sub } from './base.ts';
@@ -21,37 +21,6 @@ export interface Setup {
   /** この仮定だけでは言えないときは null */
   proof: Proof | null;
 }
-/** 証明の文を、読みやすく直す。
- *  ・「一直線の 180° からひく」の行で、底角の名前を、前の行（∠ABC＝∠ACB）と同じ書き方にそろえる
- *  ・「90° − 同じ角」の行に、なぜ 90° からひけるのか（一直線・内角の和）を書きたす */
-function polish(p: Proof): Proof {
-  const flip = (k: string): string => [...k].reverse().join('');
-  return {
-    ...p,
-    moves: p.moves.map((m) => {
-      if (m.r === 'outer') {
-        const seen = p.moves.filter((x) => x.r === 'iso').flatMap((x) => [x.f.a, x.f.b!]);
-        return { ...m, more: m.more.map((x) => seen.reduce((s, k) => s.replace(`∠${flip(k)}`, `∠${k}`), x)) };
-      }
-      return m.r === 'comp' ? { ...m, because: `一直線の角と、三角形の内角の和は $180°$。${m.because}` } : m;
-    }),
-  };
-}
-/** 「90° − 同じ角」の2行が、それぞれ何の和から出てくるか。同じ頂点の角どうしなら一直線、そうでなければ三角形の内角の和 */
-function compWhy(m: Proof['moves'][number]): { desc: string; why: Why } {
-  const rows = m.more.map((x) => {
-    const [, k, s] = /∠(\w+)=90°-∠(\w+)/.exec(x)!;
-    return { k, s, line: k[1] === s[1] };
-  });
-  const said = rows.map((r) => (r.line ? `$∠${r.k}$ と $∠${r.s}$ は、直角をはさんで一直線にならぶ` : `$∠${r.k}$ と $∠${r.s}$ は、直角三角形の2つの鋭角`));
-  return {
-    desc: `${said.join('。')}。だから、たすとどちらも $90°$`,
-    why: why('なぜ、90° からひいた残りになるの？', '$180°$ から直角の $90°$ をとると、残りの2つの角の和は、いつも $90°$ になる。', [
-      ...rows.map((r) => ({ lines: [eq(`∠${r.k}+90°+∠${r.s}`, '180°'), eq(`∠${r.k}`, `90°-∠${r.s}`)], note: r.line ? '一直線の角は $180°$' : '三角形の内角の和は $180°$' })),
-      { text: `どちらも、$90°$ から **同じ角**（$∠${rows[0].s}$）をひいている。だから、$∠${rows[0].k}=∠${rows[1].k}$。` },
-    ], '「$90°$ だから等しい」だけでは足りない。**何度から、どの角をひいたのか** を、2行に分けて書こう。'),
-  };
-}
 const asGiven = (h: Hyp): Given => ({ t: h.g, f: h.f, ...(h.why ? { why: h.why } : {}) });
 export function setup(f: FigDef, shapeV: string, hs: readonly string[], g: string): Setup {
   const shape = f.shapes.find((s) => s.v === shapeV),
@@ -64,7 +33,7 @@ export function setup(f: FigDef, shapeV: string, hs: readonly string[], g: strin
   if (givens.some((x) => x.f.some((y) => factKey(d0, y) === factKey(d0, goal.f)))) throw new UserError(`結論の「${goal.t}」が、仮定にも入っています。結論は、仮定とはちがうものをえらんでください`);
   const q = prepare(shape.src, givens, goal.f, f.packs);
   if (!q) throw new UserError('この仮定では、図をかけません。仮定を1つ変えてください');
-  return { f, shape, hyps, goal, givens, d: q.d, proof: q.proof && polish(q.proof) };
+  return { f, shape, hyps, goal, givens, d: q.d, proof: q.proof };
 }
 export const plainText = (t: string): string => t.replace(/\$([^$]*)\$/g, (_, m: string) => plain(m));
 const altBase = (s: Setup): string => plainText(s.shape.intro);
@@ -134,14 +103,6 @@ export function pfSub(f: FigDef): Sub<Setup> {
 /** 「〜ならば…」の1文 */
 const sentence = (s: Setup): string => `${s.givens.map((g) => g.t).join('、')} **ならば** ${goalText(s)}`;
 
-/** 「△ADE は二等辺三角形である」を、とちゅうで折り返せる文に直す（式のままだと、せまい画面で、右がカードの外へ出る） */
-const TRI = /\$(△[A-Z]{3})"は([^"]+)"\$/g;
-function loose<T>(x: T): T {
-  if (typeof x === 'string') return x.replace(/結論の (\$△[A-Z]{3}"は[^"]+"\$) は、/g, '結論の「$1」は、').replace(TRI, '$$$1$$ は$2') as T;
-  if (Array.isArray(x)) return x.map(loose) as T;
-  if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, loose(v)])) as T;
-  return x;
-}
 function proved(s: Setup, p: Proof): KitSolution {
   const b = steps(),
     F = new ProofFig(s.d, { extra: s.f.extra?.(s.d) });
@@ -163,7 +124,7 @@ function proved(s: Setup, p: Proof): KitSolution {
         ['どちらも 45° だから、と言う', '45° なのは、直角二等辺三角形の底角。この2つの角は、直線の傾きで変わるよ'],
         ['見た目で、等しいと言う', '図の見た目は、証明の理由にはならないよ'],
       ]),
-      why: compWhy(comp).why,
+      why: compTalk(comp).why,
     });
   } else {
     /* 合同を使わない証明：等しい角を2つ見つければ、二等辺三角形と言える */
@@ -194,18 +155,11 @@ function proved(s: Setup, p: Proof): KitSolution {
   W.whole();
   const byAngle = p.moves.some((m) => m.r === 'iso') && !p.moves.some((m) => m.k === 'cong');
   const idle = p.unused.filter((i) => i >= s.givens.length - s.hyps.length).map((i) => s.givens[i].t);
-  const sol = b.done({
+  return b.done({
     answer: s.goal.f.k === 'is' ? `${goalText(s)}だと証明できた` : `${goalText(s)} が証明できた`,
     check: checkText(p) + (byAngle ? '$△EBC≡△DCB$（直角三角形の斜辺と1つの鋭角）を示して、対応する角から言ってもよい。' : '') + (s.f.after ?? '') + (idle.length ? `なお、${idle.join('、')} は、使わなくても証明できた。` : ''),
     doneGoal: '仮定から結論まで、つながった！',
   });
-  if (comp) {
-    const c = compWhy(comp);
-    for (const x of [...sol.S, ...sol.G]) if (x.label === '残りの角をくらべる') Object.assign(x, 'lines' in x ? c : { desc: c.desc });
-  }
-  for (const x of [...sol.S, ...sol.G]) if (x.desc) x.desc = loose(x.desc);
-  for (const g of sol.G) if (g.quiz) g.quiz = loose(g.quiz);
-  return { ...sol, check: loose(sol.check) };
 }
 function short(s: Setup): KitSolution {
   const { d, givens } = s,

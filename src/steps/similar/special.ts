@@ -4,7 +4,7 @@ import { rot, type P2 } from '../../figure/geom.ts';
 import { dim, poly, seg, txt, type El, type Scene } from '../../figure/scene.ts';
 import { choose, steps, type Builder } from '../../kit/build.ts';
 import { ctr, eq, left, say } from '../../kit/line.ts';
-import { ProofFig, ProofWriter, checkText, names, prepare, prodF, ratioF, simT, type Fact } from '../../kit/proof.ts';
+import { ProofFig, ProofWriter, checkText, prepare, prodF, ratioF, simT } from '../../kit/proof.ts';
 import { rNum, rOpt, vals, type Vals } from '../../kit/vals.ts';
 import { DEFS, PACKS, def, type FigDef } from './defs.ts';
 import { Twin, sheet, type Look } from './fig.ts';
@@ -29,15 +29,6 @@ const readPf = (v: Vals): { f: FigDef; g: 'sim' | 'ratio' | 'prod' } => {
   return { f, g };
 };
 const pfMemo = new Map<string, { q: NonNullable<ReturnType<typeof prepare>>; F: ProofFig }>();
-/** 証明の中で見つかった比の式の、辺の名前をそろえる（EA:BA → AE:AB）。辺としては同じなので、証明の中身は変わらない */
-function tidy(x: Fact): void {
-  if (x.k !== 'ratio') return;
-  const r = (s: string): string => names(s).reverse().join('');
-  const back = (s: string | undefined): boolean => !!s && names(s)[0] > names(s)[1];
-  const w = x as { a: string; b?: string; c?: string; d?: string };
-  if (back(w.a) && back(w.b)) [w.a, w.b] = [r(w.a), r(w.b!)];
-  if (back(w.c) && back(w.d)) [w.c, w.d] = [r(w.c!), r(w.d!)];
-}
 /** 証明をさがす（同じ図と結論なら、とっておいたものを使う） */
 export function proofOf(f: FigDef, g: 'sim' | 'ratio' | 'prod'): { q: NonNullable<ReturnType<typeof prepare>>; F: ProofFig } {
   const key = `${f.v}.${g}`,
@@ -45,11 +36,6 @@ export function proofOf(f: FigDef, g: 'sim' | 'ratio' | 'prod'): { q: NonNullabl
   if (old) return old;
   const q = prepare(f.src(), f.given, g === 'sim' ? simT(...f.pair) : g === 'ratio' ? ratioF(...f.ratio) : prodF(...f.prod!), PACKS);
   if (!q?.proof) throw new Error(`証明が見つからない：${key}`);
-  if (g === 'prod')
-    for (const m of q.proof.moves) {
-      [m.f, ...m.from].forEach(tidy);
-      if (m.f.k === 'ratio') m.math = `${m.f.a}:${m.f.b}=${m.f.c}:${m.f.d}`;
-    }
   const out = { q, F: new ProofFig(q.d, { extra: f.extra?.(q.d) ?? [] }) };
   pfMemo.set(key, out);
   return out;

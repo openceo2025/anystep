@@ -11,7 +11,7 @@
  *     tris: ['ABE', 'ACD'],                     // 見くらべる三角形。答案に書きたい頂点の順で、対応する順にそろえて
  *   };
  *   const q = prepare(src, (d) => [given(d, eqS('AB', 'AC')), given(d, eqS('AE', 'AD'))], eqS('BE', 'CD'));
- *   if (!q) throw new UserError('この仮定では、図をかけません。…');      // 仮定どうしが合わない・図がつぶれる
+ *   if (!q) throw new UserError('この仮定では、図をかけません。…');      // わけは whyNot(src, 仮定) で調べられる（仮定どうしが合わない・つぶれる・辺が短すぎる …）
  *
  *   const b = steps(),
  *     alt = '線分 AB の上に点 D、線分 AC の上に点 E がある図',           // 読み上げの文。印のことは、自動で足される
@@ -38,6 +38,7 @@
  *   congT('AOC', 'BOD')  △AOC≡△BOD        simT('ADE', 'ABC')  △ADE∽△ABC           …… 三角形は、対応する頂点の順に
  *   ratioF('AD', 'AB', 'AE', 'AC')  AD:AB＝AE:AC   …… 1つめと2つめ・3つめと4つめに、対応する辺を書く（相似から出てくる形）
  *   prodF('AB', 'AB', 'BD', 'BC')   AB²＝BD×BC    lenS('AB', 12, 'cm')  AB＝12cm   …… 長さは、図の座標の1を1とみる
+ *   lenS('DE', 'x+2')  DE＝x+2       …… 数のかわりに文字を書くと、図の辺にそのまま出る（図の印に使う。図の形や、辺の比には使わない）
  *   isA('ABCD', '平行四辺形')  isA('ABC', '二等辺三角形')   …… 正三角形・直角三角形・長方形・ひし形・正方形も
  *
  *   仮定は { t: 問題文での言い方, f: そこから分かる事実ぜんぶ, why?: 答案に書く根拠, show?: 図に印をつける事実 }。given(d, 事実) は、式のままの仮定。
@@ -73,6 +74,8 @@
  *     F.apart / F.pull      2つの三角形を取り出して、向きをそろえてならべた図 / そこまでの動き（back を true にすると、もどる動き）
  *     F.joined / F.join     ならべた2つが、まん中で重なった図 / 動き（相似なら、大きさも変わって重なる）
  *     F.release             重なった三角形が、もとの場所へもどる動き        F.morph(sway の結果, d => look)   形が変わる動き
+ *   印の「？」と長さの数は、点の名前・点・ほかの印をよけた所に、自動で置く。同じ角の □ は1つだけにして、あとの印の色で塗る。
+ *   動きの途中で名前どうしがぶつかると、片方を自動でうすくする（自分で書いた動きの1枚には、hush(scene) を使う）。
  *   Look の part は「この線と点だけをかく」（補助線をひく前の図・作図のとちゅう）、extra は作図の弧や目もり（scene.ts の部品。図の座標で）。
  *   marksOf(proof, i) は「i 番目の行までに分かったこと」の印。decide は、合同条件で三角形が1つに決まるようすの4枚（ssa なら2つできる）。
  *
@@ -86,6 +89,7 @@
  *     desc・quiz・why   (m, i) => …   その行の説明・問い・「なぜ？」を差しかえる。null を返した行は、もとのまま
  *     skipGiven・skipOpen・skipWhole   仮定と結論・「△…と△…において」・清書のまとまりを書かない
  *   根拠の書き方だけを変えたいときは、Given の why。1まとまりずつ自分で書くときは、moveLines（行）・marksOf（図の印）・condDesc・whyCond を使う。
+ *   事実を画面の文に入れるときは factText(d, f)。「△ABC は二等辺三角形である」は、名前だけを式にした、途中で折り返せる文になる。式だけがほしいときは factMx。
  *
  * ---- 8. あとから足す ----
  *   きまりは「分かっている事実（know）を見て、新しく言えることを say で出す関数」。言葉は、べつに defineRule で書く。
@@ -122,6 +126,7 @@
  *     {*}  使った事実の番号（「①、②より」）        {0} {1}  その事実（「①より」。番号の無い仮定なら「$AB//CD$ より」）
  *     {&}  番号か式をならべる（「$BE⊥AC$、②より」）   {#0} {#1}  「より」をつけずに、番号か式だけ        {=}  同じ大きさの角（仮定の文で言いきる）
  *     mute は「使ったけれど、1行として書き出さない事実」、w は手間（省くと 1。小さいほど先に使われる）、more は途中の式、show は結論の書き方。
+ *     途中の式1つずつに、ちがう根拠を書くときは moreBy（SUM のたばが見本）。角の名前は、前の行に出た書き方に、自動でそろう。
  *   条件を足す（直角三角形の合同条件・相似条件のように「…から、△≡△」と書くもの）
  *     きまりでは say(congT(a, b), { r: 'cong', cond: '名前', t: `{*}、${COND['名前']}から、`, from: 使った事実 })（相似は simT と r: 'sim'）、
  *     言葉は defineCond('名前', { text, of: 'cong' か 'sim', desc, ng, why })。13 章の RIGHT と SIM が見本。
@@ -140,18 +145,19 @@
  *     言えるだけのこともある。だから writeShort は、くずれる形が無いとき「この条件だけでは、証明できない」と、ひかえめに言う。
  *   ・三角形は、図（pts）で本当に合同（相似）に見える組だけを調べる。仮定に合わせる前の図を Prover に渡すと、何も見つからない。
  *   ・比の式は、対応する辺どうし（AD:AB＝AE:AC）の形だけ。となり合う辺の比（AD:AE＝AB:AC）は、使う単元で書きかえる。
- *   ・相似条件の「仮定が足りないとき」は、言葉が合同のまま（writeShort・shortReason・whyShort は、合同専用）。
+ *   ・writeShort の言葉は、わたした packs に合わせて変わる（RIGHT なら直角三角形の合同条件、SIM なら相似条件、PARA なら平行四辺形になる条件も）。
+ *     きまりのたばを足すときは、Pack の tell に、見落としやすい材料の名前（「底角」など）を書いておく。
  *   ・writeShort で見くらべる三角形は、結論の辺や角が入っている組。平行・垂直が結論のときなど、ちがう組にしたければ pair で決める。
- *   ・印がこみ合う図では、弧や □ が点の名前にふれることがある。dir（名前の向き）と show（印を減らす）で直す。
+ *   ・印がこみ合う図では、弧や □ が点の名前にふれることがある（よけるのは「？」と長さの数だけ）。dir（名前の向き）と show（印を減らす）で直す。
  *   ・点が動いて、つながりが変わる図（点が、辺から延長の上に出るなど）は、Diagram をべつに書く（たし算がひき算に変わるなど、答案も変わる）。
  *
  * ---- テストに入れるとよいこと ----
  *   どの仮定の組でも、prover.odd が空・checkProof が空・answerOf が思ったとおりの文・lintSolution が空（tests/themes/congruent.test.ts に例）。 */
 import { add, angleAt, bounds, centroid, circumcenter, cross, dirOf, dist, dot, lerpP, mul, polar, signedArea, sub, unit, type P2 } from '../figure/geom.ts';
-import { ang, angTxt, circ, dim, dotp, poly, seg, sideTxt, txt, vtxFree, type El, type Pen, type Scene } from '../figure/scene.ts';
-import { plain } from '../math/m.ts';
+import { ang, angTxt, circ, dim, dotp, labelOf, labelRect, poly, sceneHeight, seg, transform, txt, vtxFree, type El, type Pen, type Scene, type TxtEl } from '../figure/scene.ts';
+import { mWidth, mx, plain } from '../math/m.ts';
 import { choose, type Builder } from './build.ts';
-import { left, say, type Line } from './line.ts';
+import { eq, left, say, type Line } from './line.ts';
 import { seeded } from './rng.ts';
 import type { Quiz, Why } from './theme.ts';
 
@@ -384,6 +390,8 @@ export interface Fact {
   v?: number;
   /** 図形の種類など */
   n?: string;
+  /** 長さを文字で書くときの、書き方（mx。'x' や 'x+2'） */
+  t?: string;
 }
 /** 辺＝辺 */
 export const eqS = (a: string, b: string): Fact => ({ k: 'seg', a, b });
@@ -403,8 +411,9 @@ export const simT = (a: string, b: string): Fact => ({ k: 'sim', a, b });
 export const ratioF = (a: string, b: string, c: string, d: string): Fact => ({ k: 'ratio', a, b, c, d });
 /** かけ算の形 a×b＝c×d（AB²＝BD×BC なら prodF('AB', 'AB', 'BD', 'BC')） */
 export const prodF = (a: string, b: string, c: string, d: string): Fact => ({ k: 'prod', a, b, c, d });
-/** 辺の長さ。図の座標の1を、1cm（書かなければ、ただの1）とみる */
-export const lenS = (a: string, v: number, unit: string = ''): Fact => ({ k: 'len', a, v, ...(unit ? { n: unit } : {}) });
+/** 辺の長さ。図の座標の1を、1cm（書かなければ、ただの1）とみる。
+ *  v に 'x'・'x+2' のような文字（mx の記法）を書くと、図の辺に、その文字が出る。まだ分からない長さなので、図の形を決めるのにも、辺の比を出すのにも使わない */
+export const lenS = (a: string, v: number | string, unit: string = ''): Fact => ({ k: 'len', a, ...(typeof v === 'number' ? { v } : { t: v }), ...(unit ? { n: unit } : {}) });
 /** 図形の種類：isA('ABCD', '平行四辺形')、isA('ABC', '二等辺三角形')。頂点は、まわる順に */
 export const isA = (a: string, n: string): Fact => ({ k: 'is', a, n });
 
@@ -414,6 +423,9 @@ export interface FactDef {
   key(d: Dia, f: Fact): string;
   /** 式（mx の記法） */
   mx(d: Dia, f: Fact): string;
+  /** 文（rich）で書くとき（省くと、式のまま）。w は、式の部分を $…$ でかこむ（色もつく）。
+   *  「△ABC は二等辺三角形である」のように長いものを1つの式にすると、せまい画面で折り返せずに、はみ出すため */
+  text?(d: Dia, f: Fact, w: (m: string) => string): string;
   /** 数値でのずれ（ぜんぶ 0 なら成り立つ）。長さは図の大きさでわり、角は度を 60 でわるくらいの大きさにそろえる */
   err(d: Dia, f: Fact): number[];
   /** 図につける印（省くと、印はつかない）。部品の id は、渡された id で始める */
@@ -466,7 +478,7 @@ const DEF: Record<string, FactDef> = {
   },
   prod: {
     key: (d, f) => prodKey(d, f.a, f.b!, f.c!, f.d!),
-    mx: (_, f) => [[f.a, f.b!], [f.c!, f.d!]].map(([x, y]) => (x === y ? `${x}^2` : `${x}×${y}`)).join('='),
+    mx: (d, f) => [[f.a, f.b!], [f.c!, f.d!]].map(([x, y]) => (d.segKey(x) === d.segKey(y) ? `${x}^2` : `${x}×${y}`)).join('='),
     err: (d, f) => [Math.log(d.len(f.a) * d.len(f.b!)) - Math.log(d.len(f.c!) * d.len(f.d!))],
   },
   /* 長さの分かっている2辺の比：a:b＝c:d（数）＝n（いちばん簡単な比） */
@@ -476,13 +488,15 @@ const DEF: Record<string, FactDef> = {
     err: (d, f) => [Math.log(d.len(f.a) / d.len(f.b!)) - Math.log(f.v!)],
   },
   len: {
-    key: (d, f) => `${d.segKey(f.a)}=${f.v}`,
-    mx: (_, f) => `${f.a}=${f.v}${f.n ? `'${f.n}'` : ''}`,
-    err: (d, f) => [(d.len(f.a) - f.v!) / d.size],
+    key: (d, f) => `${d.segKey(f.a)}=${f.t ?? f.v}`,
+    mx: (_, f) => `${f.a}=${f.t && f.n && /[+\-−]/.test(f.t) ? `(${f.t})` : (f.t ?? f.v)}${f.n ? `'${f.n}'` : ''}`,
+    /* 文字で書いた長さは、どんな長さでもよい（ずれは無い） */
+    err: (d, f) => (f.v === undefined ? [] : [(d.len(f.a) - f.v) / d.size]),
   },
   is: {
     key: (_, f) => `${names(f.a).sort().join('')} ${f.n}`,
     mx: (_, f) => `${names(f.a).length === 3 ? `△${f.a}` : `"四角形"${f.a}`}"は${f.n}である"`,
+    text: (_, f, w) => `${names(f.a).length === 3 ? w(`△${f.a}`) : `四角形 ${w(f.a)}`} は${f.n}である`,
     err: (d, f) => (SHAPE[f.n!] ?? fail(`図形の種類「${f.n}」が無い（defineShape で足す）`))(d.poly(f.a), d.size),
   },
 };
@@ -535,8 +549,22 @@ const tidyS = (d: Dia, f: Fact): Fact => {
   return d.segName(f.a) === a + b ? f : { ...f, a: b + a, b: names(f.b!).reverse().join('') };
 };
 const tidyA = (d: Dia, f: Fact): Fact => (d.angSort(f.a) === f.a ? f : { ...f, a: d.angSort(f.a), b: names(f.b!).reverse().join('') });
-/** 対応する辺・角の書き方をととのえる（対応の順は、くずさない） */
-export const tidy = (d: Dia, f: Fact): Fact => (f.k === 'seg' || f.k === 'rate' ? tidyS(d, f) : f.k === 'ang' ? tidyA(d, f) : f);
+/** 比の式：EA:BA のように、どちらも読みにくい向きなら、そろって逆にする（AE:AB）。
+ *  片方だけを逆にすると、どの頂点とどの頂点が対応するのかが読みとれなくなるので、片方だけのときは、そのまま */
+const tidyR = (d: Dia, f: Fact): Fact => {
+  const back = (s: string): string => names(s).reverse().join('');
+  const two = (x: string, y: string): [string, string] => (d.segName(x) !== x && d.segName(y) !== y ? [back(x), back(y)] : [x, y]);
+  const [a, b] = two(f.a, f.b!),
+    [c, e] = two(f.c!, f.d!);
+  return { ...f, a, b, c, d: e };
+};
+/** 対応する辺・角の書き方をととのえる（対応の順は、くずさない）。かけ算の式は、対応の順が無いので、1本ずつ読みやすい向きにする */
+export const tidy = (d: Dia, f: Fact): Fact => {
+  if (f.k === 'seg' || f.k === 'rate') return tidyS(d, f);
+  if (f.k === 'ang') return tidyA(d, f);
+  if (f.k === 'ratio') return tidyR(d, f);
+  return f.k === 'prod' ? { ...f, a: d.segName(f.a), b: d.segName(f.b!), c: d.segName(f.c!), d: d.segName(f.d!) } : f;
+};
 /** 対応する3組の辺・3組の角（書く順をそろえて） */
 export const sidesOf = (a: string, b: string): Fact[] => {
   const x = names(a),
@@ -551,6 +579,14 @@ export const anglesOf = (a: string, b: string): Fact[] => {
 export const factKey = (d: Dia, f: Fact): string => `${f.k} ${def(f).key(d, f)}`;
 /** 事実を式（mx）にする */
 export const factMx = (d: Dia, f: Fact): string => def(f).mx(d, f);
+/** 事実を、画面の文（rich）にする。ふつうは、式を $…$ でかこむだけ。「△ABC は二等辺三角形である」は、名前だけを式にした文になる
+ *  （途中で折り返せるように）。pen を書くと、式に色がつく */
+export const factText = (d: Dia, f: Fact, pen?: Pen): string => {
+  const w = (m: string): string => (pen ? `$#${pen}{${m}}$` : `$${m}$`);
+  return def(f).text?.(d, f, w) ?? w(factMx(d, f));
+};
+/** 文の中に入れるときの形。式は、後ろに空きをつける。文で書く事実は、どこまでが1つか分かるように「」でかこむ */
+const inText = (d: Dia, f: Fact): string => (def(f).text ? `「${factText(d, f)}」` : `${factText(d, f)} `);
 /** 数値でのずれのうち、いちばん大きいもの */
 export const factErr = (d: Dia, f: Fact): number => Math.max(...def(f).err(d, f).map(Math.abs));
 /** その図で、数値として成り立つか */
@@ -573,7 +609,7 @@ export interface Given {
   show?: readonly Fact[];
 }
 /** 事実をそのまま仮定にする（問題文の言い方も、式のまま） */
-export const given = (d: Dia, f: Fact, t?: string, why?: string): Given => ({ t: t ?? `$${factMx(d, f)}$`, f: [f], ...(why ? { why } : {}) });
+export const given = (d: Dia, f: Fact, t?: string, why?: string): Given => ({ t: t ?? factText(d, f), f: [f], ...(why ? { why } : {}) });
 
 /* ================================================================
  * 4. きまり（Rule）
@@ -595,6 +631,8 @@ export interface By {
   cond?: string;
   /** 根拠の文と結論のあいだに書く、途中の式（mx）。左辺は {a}・{b} と書くと、結論の左がわ・右がわと同じ書き方になる（'{a}=60°+∠DCE'） */
   more?: readonly string[];
+  /** 途中の式1つずつの根拠（rich。more と同じ数）。書くと「t・1つめの根拠 → 1つめの式 → 2つめの根拠 → 2つめの式」とならぶ。どの式も同じ根拠なら、t に1回だけ書く */
+  moreBy?: readonly string[];
   /** 結論の書き方を変えたいとき（mx）。{f} は、いまの三角形の頂点の名前で書いた式になる。例：'{f}=90°' → ∠AEB=∠ADC=90° */
   show?: string;
 }
@@ -611,6 +649,8 @@ export type Rule = (c: Ctx) => void;
 /** きまりのたば。単元ごとに要るものを足す */
 export interface Pack {
   rules: readonly Rule[];
+  /** 仮定が足りないときの文（writeShort）に出す言葉。easy：仮定に書いてなくても使える、見落としやすい材料。cond：ふえる合同条件の、短い言い方 */
+  tell?: { easy?: readonly string[]; cond?: readonly string[] };
 }
 
 /** 合同条件の言葉 */
@@ -965,6 +1005,8 @@ export interface Move {
   because: string;
   /** 途中の式（mx） */
   more: readonly string[];
+  /** 途中の式1つずつの前に書く根拠（rich。'' なら書かない）。1つめの根拠は、because に入れてある */
+  moreBy?: readonly string[];
   /** 式（mx） */
   math: string;
   /** 式の番号（0 なら番号なし） */
@@ -1097,13 +1139,31 @@ export class Prover {
       const n = this.node(f);
       return n.g !== undefined && f.k !== 'seg' && f.k !== 'ang' && f.k !== 'cong' && f.k !== 'ratio';
     };
-    const ref = (f: Fact): string => (no.has(key(f)) ? `${circled(no.get(key(f))!)}より` : `$${factMx(d, f)}$ より`);
+    const ref = (f: Fact): string => (no.has(key(f)) ? `${circled(no.get(key(f))!)}より` : def(f).text ? factText(d, f).replace(/である$/, 'だから') : `$${factMx(d, f)}$ より`);
     const mark = (f: Fact): void => {
       const n = this.node(f);
       if (n.g !== undefined) used.add(n.g);
     };
     /** 前の行で書いた、同じ角の名前（無ければ、そのまま） */
     const said = (x: string): string => moves.flatMap((m) => (m.k === 'fact' && m.f.k === 'ang' ? [m.f.a, m.f.b!] : [])).find((y) => d.angKey(y) === d.angKey(x)) ?? x;
+    /** 前の行に書いた、同じ角の書き方（∠B か、∠ABC か、∠CBA か）。まだ出ていなければ null */
+    const wrote = (x: string): string | null => {
+      for (const m of moves) {
+        if (m.k !== 'fact' || m.f.k !== 'ang') continue;
+        const w = m.math.split('='),
+          i = [m.f.a, m.f.b!].findIndex((y) => d.angKey(y) === d.angKey(x));
+        if (i >= 0) return w[i];
+      }
+      return null;
+    };
+    /** 文や式の中の角の名前を、先に出た書き方にそろえる（∠ABC と書いた角を、次の行で ∠CBA や ∠B と書かない） */
+    const level = (t: string): string =>
+      t.replace(/∠((?:[A-Z]′*)+)/g, (all: string, y: string) => {
+        const n = names(y),
+          r = n.length === 1 ? d.rays(n[0]) : [];
+        const x = n.length === 3 ? y : r.length === 2 ? r[0] + n[0] + r[1] : '';
+        return (x && wrote(x)) || all;
+      });
     /** 1つの行にしないで、文の中に式で書いてしまえる「〜＝v°」（仮定そのものか、仮定の垂直から、すぐに言えるもの） */
     const fold = (x: Fact): boolean => {
       const y = this.node(x);
@@ -1123,6 +1183,7 @@ export class Prover {
       let f = f0;
       if (how !== 'goal' && !isCommon(d, f0)) {
         if (n.g !== undefined && (f.k === 'seg' || f.k === 'ang')) f = (how === 'free' && !now) || def(f).key(d, { ...f, a: n.f.a, b: n.f.a }) === def(f).key(d, { ...f, a: f.a, b: f.a }) ? n.f : { ...n.f, a: n.f.b!, b: n.f.a };
+        else if (n.g !== undefined && (f.k === 'ratio' || f.k === 'prod')) f = n.f;
         else f = how === 'free' && f0.k === 'seg' && !LATE.has(n.by.r) ? { ...f0, a: d.segName(f0.a), b: d.segName(f0.b!) } : tidy(d, f0);
       } else if (how !== 'goal') f = tidy(d, f0);
       mark(f);
@@ -1151,6 +1212,7 @@ export class Prover {
         for (const x of row) if (!inline(x) && !(n.by.t.includes('{=}') && fold(x))) emit(x, false);
         /* 三角形を取り出す前は、前の行で書いた名前を使う（∠FBD と書いた角を、つぎの行で ∠DBF と書かない） */
         if (how === 'free' && !now && f.k === 'ang' && n.g === undefined) f = { ...f, a: said(f.a), b: said(f.b!) };
+        if (how !== 'goal' && f.k === 'deg' && n.g === undefined) f = { ...f, a: said(f.a) };
         /* 前の行に書いた辺・角は、そこでの名前で言う（∠ABC と書いたものを、∠ABE とよばない） */
         from = from.map((x) => {
           const y = moves.find((q) => q.k === 'fact' && key(q.f) === key(x))?.f;
@@ -1161,19 +1223,23 @@ export class Prover {
       }
       from.forEach(mark);
       const use = from.map((x) => no.get(key(x)) ?? 0).filter((x) => x > 0);
-      /* どちらも仮定で分かっている同じ大きさの角（∠B＝∠D＝90° など）は、仮定の文で書く */
-      const because = n.by.t.includes('{=}') ? sameSize(from) : fill(n.by.t, from, use);
+      /* どちらも仮定で分かっている同じ大きさの角（∠B＝∠D＝90° など）は、仮定の文で書く。仮定の文の中の名前は、問題文のままにする */
+      const own = n.g !== undefined || n.by.t.includes('{=}');
+      const words = n.by.t.includes('{=}') ? sameSize(from) : fill(n.by.t, from, use);
       if (n.by.t.includes('{=}')) from.forEach(trace);
       /* 途中の式の左辺を、結論と同じ書き方・同じ順にそろえる */
-      const nm = (x: string): string => (f.k === 'ang' ? `∠${x}` : x);
       const side = (x: string): string => (f.k === 'ang' ? d.angKey(x) : d.segKey(x));
       const same = !n.by.more || side(n.f.a) === side(f.a);
-      /* 途中の式に出てくる角は、前の行と同じ書き方で書く（∠ABC と書いた角を、次の行で ∠CBA と書かない） */
-      const more = (n.by.more ?? []).map((x) => (f.k === 'ang' ? x.replace(/∠([A-Z]'?[A-Z]'?[A-Z]'?)/g, (_, y: string) => `∠${said(y)}`) : x).replace('{a}', nm(same ? f.a : f.b!)).replace('{b}', nm(same ? f.b! : f.a)));
-      if (!same) more.reverse();
+      const turn = (a: readonly string[] = []): string[] => (same ? [...a] : [...a].reverse());
+      const [L, R] = f.k === 'ang' ? angPair(d, f.a, f.b!).split('=') : [f.a, f.b ?? ''];
+      const more = turn(n.by.more).map((x) => (f.k === 'ang' ? level(x) : x).replace('{a}', same ? L : R).replace('{b}', same ? R : L));
+      const by = turn(n.by.moreBy).map(level);
+      const because = (own ? words : level(words)) + (by[0] ?? '');
       const num = last ? 0 : ++cnt;
       if (num) no.set(key(f), num);
-      moves.push({ k: 'fact', because, more, math: n.by.show && !last ? n.by.show.replace('{f}', factMx(d, f)) : factMx(d, f), no: num, f, r: n.by.r, use, from, g: n.g ?? -1, ...(now ? { pair: now } : {}) });
+      /* 「∠AMB＝∠AMC＝90°」のように、きまりのほうで書き方を決めてある行も、角の名前は、前の行にそろえる（{f} の行は、もう、そろっている） */
+      const show = n.by.show?.includes('{f}') ? n.by.show.replace('{f}', factMx(d, f)) : n.by.show && level(n.by.show);
+      moves.push({ k: 'fact', because, more, ...(by.length > 1 ? { moreBy: ['', ...by.slice(1)] } : {}), math: show && !last ? show : factMx(d, f), no: num, f, r: n.by.r, use, from, g: n.g ?? -1, ...(now ? { pair: now } : {}) });
     };
     /** 同じ大きさの角（{=}）の根拠。どれも仮定の文で言えるなら、その文で。番号のついた行や、べつべつの仮定がまざるときは、番号や式をならべる */
     const sameSize = (from: readonly Fact[]): string => {
@@ -1193,13 +1259,20 @@ export class Prover {
       const uniq = [...new Set(list)].sort((x, y) => Number(x.startsWith('$')) - Number(y.startsWith('$')));
       return `${uniq.join('、').replace(/\$$/, '$ ')}より、`;
     };
-    const fill = (t: string, from: readonly Fact[], use: readonly number[] = []): string =>
-      t
+    const fill = (t0: string, from: readonly Fact[], use: readonly number[] = []): string => {
+      const num = (x: Fact | undefined): number => (x && no.get(key(x))) ?? 0;
+      const word = (x: Fact): string => (def(x).text ? inText(d, x) : `$${factMx(d, x)}$`);
+      /* たす順は、どちらが先でも同じ。番号の小さいほうから書く（「②に①をたす」としない） */
+      const t = num(from[1]) && num(from[0]) > num(from[1]) ? t0.replace('{#0} に {#1} を', '{#1} に {#0} を') : t0;
+      /* ならべる番号も、小さい順に（式は、その場所のまま） */
+      const up = from.map(num).filter((x) => x > 0).sort((x, y) => x - y);
+      return t
         .replace(/\{\*\}/g, `${nums(use)}より`)
-        .replace(/\{&\}/g, `${from.map((x) => (no.get(key(x)) ? circled(no.get(key(x))!) : `$${factMx(d, x)}$`)).join('、').replace(/\$$/, '$ ')}より`)
-        .replace(/ ?\{#(\d)\} ?/g, (_, i: string) => (no.get(key(from[Number(i)])) ? circled(no.get(key(from[Number(i)]))!) : ` $${factMx(d, from[Number(i)])}$ `))
+        .replace(/\{&\}/g, () => `${from.map((x) => (num(x) ? circled(up.shift()!) : word(x))).join('、').replace(/\$$/, '$ ')}より`)
+        .replace(/ ?\{#(\d)\} ?/g, (_, i: string) => (num(from[Number(i)]) ? circled(num(from[Number(i)])) : ` ${word(from[Number(i)])} `))
         .trimStart()
         .replace(/\{(\d)\}/g, (_, i: string) => ref(from[Number(i)]));
+    };
     const triangles = (f: Fact, n: Node): void => {
       const parts = align(d, f, n);
       /* 前の段の合同から出てくるものは、「△… と △… において」より先に書いておく */
@@ -1353,21 +1426,39 @@ function solveLin(A0: readonly (readonly number[])[], b0: readonly number[]): nu
   }
   return x;
 }
-/** 図として、おかしくないか：一直線の点の順・三角形の向きが、見本と同じで、つぶれていない */
-export function fine(d: Dia, o: { min?: number; side?: number } = {}): boolean {
+/** 図をかけないわけ（whyNot の結果） */
+export interface NoFig {
+  /** clash：仮定どうしが合わない ／ flat：点が重なる・一直線につぶれる ／ short：辺が短すぎる ／ turn：点の順や、線の交わり方が、見本の図と変わる */
+  k: 'clash' | 'flat' | 'short' | 'turn';
+  /** どこがおかしいか（点・辺・三角形・角の名前。clash では、それを1つはずすと図をかけるようになる仮定の t） */
+  at: readonly string[];
+  /** わけ（1文。rich） */
+  t: string;
+}
+/** 図として、おかしい所（一直線の点の順・三角形の向きが、見本とちがう。つぶれている、など）。無ければ null */
+function flaw(d: Dia, opt: { min?: number; side?: number } = {}): NoFig | null {
   const base = d.src.pts,
-    { min = 14, side = 0.09 } = o;
+    { min = 14, side = 0.09 } = opt;
+  const far = (a: string, b: string): number => dist(d.P[a], d.P[b]) / d.size;
+  const meet = (a: string, b: string): NoFig => ({ k: 'flat', at: [a, b], t: `点 $${a}$ と点 $${b}$ が重なる` });
   for (const L of d.lines)
     for (let i = 0; i + 2 < L.length; i++) {
-      const [a, b, c] = [L[i], L[i + 1], L[i + 2]].map((p) => d.P[p]);
-      if (dot(sub(b, a), sub(c, b)) <= 0) return false;
+      const [a, b, c] = [L[i], L[i + 1], L[i + 2]];
+      if (dot(sub(d.P[b], d.P[a]), sub(d.P[c], d.P[b])) > 0) continue;
+      const hit = [[a, b], [b, c], [a, c]].find(([x, y]) => far(x, y) < 0.01);
+      return hit ? meet(hit[0], hit[1]) : { k: 'turn', at: [L.join('')], t: `一直線の上の点が、$${L.join('')}$ の順にならばない` };
     }
-  for (const [a, b] of d.edges) if (dist(d.P[a], d.P[b]) < side * d.size) return false;
-  for (let i = 0; i < d.pts.length; i++) for (let j = i + 1; j < d.pts.length; j++) if (dist(d.P[d.pts[i]], d.P[d.pts[j]]) < side * 0.8 * d.size) return false;
+  for (const [a, b] of d.edges) if (far(a, b) < side) return far(a, b) < 0.01 ? meet(a, b) : { k: 'short', at: [d.segName(a + b)], t: `辺 $${d.segName(a + b)}$ が短すぎる` };
+  for (let i = 0; i < d.pts.length; i++)
+    for (let j = i + 1; j < d.pts.length; j++) {
+      const [a, b] = [d.pts[i], d.pts[j]];
+      if (far(a, b) < side * 0.8) return far(a, b) < 0.01 ? meet(a, b) : { k: 'flat', at: [a, b], t: `点 $${a}$ と点 $${b}$ が近すぎて、重なって見える` };
+    }
   for (const t of d.tris) {
     const p = d.poly(t);
-    if (signedArea(p) * signedArea(names(t).map((x) => base[x])) <= 0) return false;
-    for (const i of [0, 1, 2]) if (angleAt(p[(i + 1) % 3], p[i], p[(i + 2) % 3]) < min) return false;
+    if (signedArea(p) * signedArea(names(t).map((x) => base[x])) <= 0)
+      return Math.abs(signedArea(p)) < 1e-3 * d.size ** 2 ? { k: 'flat', at: [t], t: `$△${t}$ が、一直線につぶれる` } : { k: 'turn', at: [t], t: `$△${t}$ が、見本の図と裏返しになる` };
+    if ([0, 1, 2].some((i) => angleAt(p[(i + 1) % 3], p[i], p[(i + 2) % 3]) < min)) return { k: 'flat', at: [t], t: `$△${t}$ が、細くなりすぎる` };
   }
   /* 一直線でない所が、一直線に見えたり、2本の線が重なって見えたりしないか */
   for (const o of d.pts) {
@@ -1376,12 +1467,18 @@ export function fine(d: Dia, o: { min?: number; side?: number } = {}): boolean {
       for (let j = i + 1; j < r.length; j++) {
         const L = d.lineOf(r[i], r[j]);
         if (L && L.includes(o)) continue;
-        const w = angleAt(d.P[r[i]], d.P[o], d.P[r[j]]);
-        if (w < min * 0.6 || w > 171) return false;
+        const w = angleAt(d.P[r[i]], d.P[o], d.P[r[j]]),
+          s = r[i] + o + r[j];
+        if (w < min * 0.6) return { k: 'flat', at: [s], t: `$∠${s}$ がせますぎて、2本の線が重なって見える` };
+        if (w > 171) return { k: 'flat', at: [s], t: `$∠${s}$ が、一直線に見える` };
       }
   }
   /* 線が、見本と同じ所で交わっているか（引いてある線どうしの、まじわり方） */
-  return crossings(d.at(base)) === crossings(d);
+  return crossings(d.at(base)) === crossings(d) ? null : { k: 'turn', at: [], t: '線の交わり方が、見本の図と変わる' };
+}
+/** 図として、おかしくないか：一直線の点の順・三角形の向きが、見本と同じで、つぶれていない */
+export function fine(d: Dia, o: { min?: number; side?: number } = {}): boolean {
+  return !flaw(d, o);
 }
 /** 引いてある線どうしが交わるかどうかを、文字列にする（図のつながり方がくずれていないかを見くらべる） */
 function crossings(d: Dia): string {
@@ -1528,6 +1625,18 @@ export function prepare(src: Diagram, giv: readonly Given[] | ((d: Dia) => reado
   const d2 = proof ? d1 : settle(d1, [...facts, goal]);
   return { d: d2 && fine(d2) ? d2 : d1, givens, goal, proof, packs };
 }
+/** prepare が null を返すわけ（問題を作っているときに調べる。画面に出す文は、使う単元で書く）。図をかけるときは null。
+ *  引数は prepare と同じならびで、図をかけるかどうかには、結論は関係ないので省ける */
+export function whyNot(src: Diagram, giv: readonly Given[] | ((d: Dia) => readonly Given[]), _goal?: Fact, _packs?: readonly Pack[]): NoFig | null {
+  const d0 = new Dia(src);
+  const givens = typeof giv === 'function' ? giv(d0) : giv;
+  const fit = (g: readonly Given[]): Dia | null => settle(d0, g.flatMap((x) => x.f));
+  const d1 = fit(givens);
+  if (d1) return flaw(d1);
+  /* どの仮定が合わないのかは、1つずつはずしてみて、図をかけるようになるかで分かる */
+  const at = givens.filter((_, i) => fit(givens.filter((_g, j) => j !== i))).map((g) => g.t);
+  return { k: 'clash', at, t: `仮定どうしが合わない${at.length > 1 ? `（${at.join('、')} のうち、どれか1つをはずすと合う）` : at.length ? `（${at[0]} をはずすと合う）` : ''}` };
+}
 /** たりないものをさがす：候補のうち、1つ足すと結論が言えるようになるもの（候補の番号） */
 export function missing(d: Dia, givens: readonly Given[], goal: Fact, cand: readonly Given[], packs?: readonly Pack[]): number[] {
   const out: number[] = [];
@@ -1616,6 +1725,166 @@ export interface Look {
 const W = 343;
 const PAD = 25;
 const RAD = Math.PI / 180;
+const clamp01 = (t: number): number => Math.min(1, Math.max(0, t));
+
+/* ---- 文字の置き場所：「？」と長さの数は、図の部品がぜんぶそろってから、点の名前・点・ほかの印をよけた所をえらぶ ---- */
+
+/** 画面の上の四角（px） */
+interface Box {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+/** 1つの文字の、置いてよい所の候補。c は文字（場所だけがちがう）、w はその場所の「いやさ」（0 がいちばんよい）。
+ *  on は、その文字がのる辺（この線にかぶるのは、かまわない）、skip は、その文字がのる点線の弧の id */
+interface Slot {
+  c: readonly TxtEl[];
+  w: readonly number[];
+  on?: readonly [P2, P2];
+  skip?: string;
+}
+const SLOT = new WeakMap<El, Slot>();
+const slot = (s: Slot): El => {
+  const e: El = { ...s.c[0] };
+  SLOT.set(e, s);
+  return e;
+};
+/** 何番目の候補をえらんだか（id ごと） */
+type Picked = ReadonlyMap<string, number>;
+/** 候補から、出す文字を決める */
+type Spots = (id: string, s: Slot) => TxtEl;
+const still = (a: Picked): Spots => (id, s) => s.c[a.get(id) ?? 0];
+/** 形が変わる動きでは、はじめの置き場所から終わりの置き場所へ、少しずつうつす（1枚ごとにえらぶと、場所がとぶ） */
+const glide = (a: Picked, b: Picked, t: number): Spots => (id, s) => {
+  const p = s.c[a.get(id) ?? b.get(id) ?? 0],
+    q = s.c[b.get(id) ?? a.get(id) ?? 0];
+  const mix = (x: number = 0, y: number = 0): number => x + (y - x) * t;
+  return { ...p, p: lerpP(p.p, q.p, t), dx: mix(p.dx, q.dx), dy: mix(p.dy, q.dy) };
+};
+/** 辺の上の置き場所（はしからの割合）と、そのいやさ。まん中がいちばんよい */
+const SPREAD = [[0.5, 0], [0.42, 1.5], [0.58, 1.5], [0.34, 3], [0.66, 3], [0.27, 5], [0.73, 5], [0.2, 7], [0.8, 7]] as const;
+
+const fat = (r: Box, x: number, y: number): Box => ({ x0: r.x0 - x, x1: r.x1 + x, y0: r.y0 - y, y1: r.y1 + y });
+const around = (p: P2, r: number): Box => ({ x0: p[0] - r, x1: p[0] + r, y0: p[1] - r, y1: p[1] + r });
+/** 2つの四角のすき間（px）。重なっていれば、マイナス */
+const room = (a: Box, b: Box): number => {
+  const x = Math.max(a.x0, b.x0) - Math.min(a.x1, b.x1),
+    y = Math.max(a.y0, b.y0) - Math.min(a.y1, b.y1);
+  return x > 0 && y > 0 ? Math.hypot(x, y) : Math.max(x, y);
+};
+/** 線分 pq のうち、四角の中にある長さ */
+function inBox(p: P2, q: P2, r: Box): number {
+  let [t0, t1] = [0, 1];
+  for (const [i, lo, hi] of [[0, r.x0, r.x1], [1, r.y0, r.y1]] as const) {
+    const v = q[i] - p[i];
+    if (Math.abs(v) < 1e-9) {
+      if (p[i] < lo || p[i] > hi) return 0;
+      continue;
+    }
+    const [a, b] = [(lo - p[i]) / v, (hi - p[i]) / v];
+    t0 = Math.max(t0, Math.min(a, b));
+    t1 = Math.min(t1, Math.max(a, b));
+  }
+  return t1 > t0 ? (t1 - t0) * dist(p, q) : 0;
+}
+/** どの候補がいちばんよいかを、文字ごとにえらぶ。点の名前や点そのものをかくすのがいちばん悪く、つぎが印、そのつぎが、ほかの線 */
+function spotsOf(s: Scene): Picked {
+  const H = sceneHeight(s, W),
+    T = transform(s, W, H),
+    px = (p: P2): P2 => [T.x(p), T.y(p)];
+  const tags: Box[] = [],
+    pts: Box[] = [],
+    signs: Box[] = [],
+    nums: Box[] = [],
+    lines: { id: string; a: P2; b: P2 }[] = [];
+  const chain = (id: string, p: readonly P2[]): void => p.slice(1).forEach((b, i) => lines.push({ id, a: p[i], b }));
+  for (const e of s.els) {
+    if ((e.o ?? 1) < 0.1 || SLOT.has(e)) continue;
+    const l = labelOf(e, T);
+    if (l) tags.push(fat(labelRect(l), l.box ? 3 : 0, -2));
+    if (e.k === 'dot' || (e.k === 'txt' && /^[ab]?v[A-Z\d]/.test(e.id))) pts.push(around(px(e.p), 3));
+    if (e.k === 'seg' && (e.tick || e.par)) signs.push(around(px(lerpP(e.a, e.b, 0.5)), 6));
+    else if (e.k === 'ang') {
+      const c = px(e.c),
+        r = e.r ?? 18;
+      const at = (a: number, k: number): P2 => [c[0] + k * Math.cos(a * RAD), c[1] - k * Math.sin(a * RAD)];
+      chain(e.id, e.right ? [at(e.a0, r), at((e.a0 + e.a1) / 2, r * Math.SQRT2), at(e.a1, r)] : Array.from({ length: 6 }, (_, i) => at(e.a0 + ((e.a1 - e.a0) * i) / 5, r)));
+    } else if (e.k === 'dim') {
+      const [a, b] = [px(e.a), px(e.b)],
+        n = dist(a, b) || 1;
+      chain(e.id, Array.from({ length: 9 }, (_, i): P2 => {
+        const t = i / 8,
+          h = (4 * (e.off ?? 16) * t * (1 - t)) / n;
+        return [a[0] + (b[0] - a[0]) * t + (b[1] - a[1]) * h, a[1] + (b[1] - a[1]) * t - (b[0] - a[0]) * h];
+      }));
+    } else if (e.k !== 'poly' || e.line !== false) for (const [a, b] of strokes(e)) lines.push({ id: e.id, a: px(a), b: px(b) });
+  }
+  const got = new Map<string, number>(),
+    mate = new Map<string, number>();
+  for (const e of s.els) {
+    const S = SLOT.get(e);
+    if (!S) continue;
+    /* のっている辺と、同じ直線の上の線は、かぶってもよい */
+    const on = S.on && ([px(S.on[0]), px(S.on[1])] as const);
+    const off = (p: P2): number => (on ? Math.abs(cross(unit(sub(on[1], on[0])), sub(p, on[0]))) : 99);
+    const near = lines.filter((l) => l.id !== S.skip && (off(l.a) > 1.5 || off(l.b) > 1.5));
+    const toll = (r: Box): number => {
+      let c = 0,
+        cut = 0;
+      for (const b of tags) {
+        const g = room(r, b);
+        c += g < 0 ? 60 - 6 * g : g < 3 ? 3 * (3 - g) : 0;
+      }
+      for (const b of pts) {
+        const g = room(r, b);
+        c += g < 0 ? 40 - 3 * g : g < 2 ? 2 - g : 0;
+      }
+      for (const b of signs) if (room(r, b) < 0) c += 25;
+      /* 長さの数が2つ近くにならぶと、5 と 8 が「58」に見えるので、間をあける */
+      if (S.c[0].v !== '？') for (const b of nums) c += 0.6 * Math.max(0, 14 - Math.max(0, room(r, b)));
+      for (const l of near) {
+        const n = inBox(l.a, l.b, r);
+        if (n > 0.5) cut = Math.max(cut, 9 + 0.5 * n);
+      }
+      const out = Math.max(1 - r.x0, 1 - r.y0, r.x1 - W + 1, r.y1 - H + 1);
+      return c + cut + (out > 0 ? 80 + 5 * out : 0);
+    };
+    /* 2つで1組の「？」は、できるだけ同じ割合の所に置く（左右でそろって見えるように） */
+    const pal = e.id.replace(/[12]q$/, '');
+    let best = 0,
+      low = Infinity,
+      at: Box | null = null;
+    S.c.forEach((c, i) => {
+      const r = fat(labelRect(labelOf(c, T)!), 3, 0),
+        v = S.w[i] + toll(r) + ((mate.get(pal) ?? i) === i ? 0 : 1.2);
+      if (v < low - 1e-9) [best, low, at] = [i, v, r];
+    });
+    got.set(e.id, best);
+    mate.set(pal, best);
+    if (at) tags.push(fat(at, 0, -2));
+    if (at && S.c[0].v !== '？') nums.push(at);
+  }
+  return got;
+}
+/** 動きの途中の1枚で、文字どうしがぶつかったら、片方をうすくする（どちらも読めないより、片方だけでも読めるほうがよい。はなれれば、また出てくる）。
+ *  残すのは、もとの図の文字（id が g で始まる）→ 数や「？」→ 1つめの三角形の名前（av）→ 2つめの三角形の名前（bv）の順 */
+export function hush(s: Scene): Scene {
+  const T = transform(s, W, sceneHeight(s, W));
+  const rank = (id: string): number => (/^bv\d/.test(id) ? 0 : /^av\d/.test(id) ? 1 : id.startsWith('g') ? 3 : 2);
+  const L = s.els
+    .flatMap((e, i) => {
+      const l = labelOf(e, T);
+      return l && l.o > 0 ? [{ i, n: rank(e.id), r: labelRect(l), o: l.o }] : [];
+    })
+    .sort((a, b) => b.n - a.n || a.i - b.i);
+  L.forEach((x, k) => {
+    /* はなれているほど、また、相手がうすいほど、はっきり出す */
+    x.o *= L.slice(0, k).reduce((m, y) => Math.min(m, Math.max(clamp01(room(x.r, y.r) / 4), clamp01(1 - y.o / 0.2))), 1);
+  });
+  const o = new Map(L.map((x) => [x.i, x.o]));
+  return { ...s, els: s.els.map((e, i) => (o.has(i) && o.get(i)! < (e.o ?? 1) ? { ...e, o: o.get(i)! } : e)) };
+}
 
 export class ProofFig {
   readonly d: Dia;
@@ -1714,7 +1983,7 @@ export class ProofFig {
     const out: El[] = [];
     const bare = !(m.equal ?? m.role !== 'goal');
     if (m.hot || bare) out.push(seg(`${id}h`, A, B, { pen, w: 5, ...(m.hot ? { hot: true } : {}), enter: 'fade', ...o }));
-    if (m.ask) out.push(txt(`${id}q`, lerpP(A, B, 0.5), '？', { pen, size: 12.5, box: true, ...o }));
+    if (m.ask) out.push(this.askOn(`${id}q`, d, A, B, { pen, ...o }));
     if (bare) return out;
     const e = Math.min(0.3, (3 + 2.3 * n) / L);
     if (!long) {
@@ -1753,8 +2022,66 @@ export class ProofFig {
     if (right) return [ang(id, d.P[a], d.P[o], d.P[b], { pen, right: true, r: 11, w: m.hot ? 3 : 2, ...(m.hot ? { hot: true } : {}), enter: 'fade', ...op })];
     /* せまい角ほど、頂点から遠くに書く */
     const r = Math.min(34, Math.max(17, 8.5 / Math.sin((Math.min(w, 170) / 2) * RAD))) + 4 * (n - 1) + 6 * up;
-    const q = m.ask ? [angTxt(`${id}q`, d.P[a], d.P[o], d.P[b], '？', { pen, size: 12.5, d: r + 11, ...op })] : [];
+    const q = m.ask ? [this.askIn(`${id}q`, d.P[a], d.P[o], d.P[b], r, { pen, ...op })] : [];
     return [...q, ang(id, d.P[a], d.P[o], d.P[b], { pen, n, r, w: m.hot ? 2.6 : 2, fill: m.hot ? 0.32 : 0.12, ...(m.hot ? { hot: true } : {}), ...op })];
+  }
+  /** 図のまん中（どちらが外がわかを知るため）。取り出した三角形では、その三角形のまん中 */
+  private core(d: Dia): P2 {
+    return d instanceof PlainDia ? d.mid : centroid(Object.values(d.P));
+  }
+  /** 辺につける「？」。まん中が、点の名前や交点とぶつかるときのために、辺の上の別の所と、少し外（だめなら内）も候補にする。短い辺では、辺がかくれてしまうので、はじめから外がよい */
+  private askOn(id: string, d: Dia, A: P2, B: P2, o: { pen: Pen; o?: number }): El {
+    const n = unit([A[1] - B[1], B[0] - A[0]]),
+      out = dot(n, sub(lerpP(A, B, 0.5), this.core(d))) < 0 ? mul(n, -1) : n;
+    const c: TxtEl[] = [],
+      w: number[] = [];
+    for (const [s, w0] of [[0, Math.max(0, (48 - dist(A, B) * this.k) * 0.6)], [14, 8], [-14, 11]])
+      for (const [t, w1] of SPREAD) {
+        c.push(txt(id, lerpP(A, B, t), '？', { dx: s * out[0], dy: -s * out[1], size: 12.5, box: true, ...o }));
+        w.push(w0 + w1);
+      }
+    return slot({ c, w, on: [A, B] });
+  }
+  /** 角につける「？」。弧のすぐ外がふつう。ほかの線や名前とぶつかるときのために、頂点から遠い所と、広い角なら少し横も候補にする */
+  private askIn(id: string, a: P2, o: P2, b: P2, r: number, op: { pen: Pen; o?: number }): El {
+    const u = angTxt(id, a, o, b, '？', { d: 1 }),
+      wide = angleAt(a, o, b),
+      /* 角からはなれすぎると、どの角の「？」か分からなくなるので、短いほうの辺の7割まで */
+      end = 0.7 * Math.min(dist(a, o), dist(b, o)) * this.k;
+    const c: TxtEl[] = [],
+      w: number[] = [];
+    for (const [turn, w0] of wide > 44 ? [[0, 0], [0.22, 2.5], [-0.22, 2.5]] : [[0, 0]])
+      for (const [far, w1] of [[11, 0], [17, 1.5], [24, 3], [32, 5], [40, 7], [48, 9]]) {
+        if (far > 11 && r + far > end) break;
+        const v = rotV([u.dx ?? 0, -(u.dy ?? 0)], turn * wide);
+        c.push(txt(id, o, '？', { dx: (r + far) * v[0], dy: -(r + far) * v[1], size: 12.5, ...op }));
+        w.push(w0 + w1);
+      }
+    return slot({ c, w });
+  }
+  /** 辺の長さの数（や文字）。辺のまん中の、外がわがふつう。from は、数を置かないがわの点 */
+  private numOn(id: string, a: P2, b: P2, v: string, from: P2, o: { pen: Pen; o?: number }): El {
+    const n = unit([a[1] - b[1], b[0] - a[0]]),
+      out = dot(n, sub(lerpP(a, b, 0.5), from)) < 0 ? mul(n, -1) : n;
+    /* x+2 のように横に長い文字は、たての辺にかぶらないように、もう少しはなす */
+    const d = Math.max(12, 5 + (Math.abs(out[0]) * mWidth(mx(v)) * 13) / 2 + Math.abs(out[1]) * 6.5);
+    const c: TxtEl[] = [],
+      w: number[] = [];
+    for (const [s, w0] of [[1, 0], [-1, 6]])
+      for (const [t, w1] of SPREAD) {
+        c.push(txt(id, lerpP(a, b, t), v, { dx: s * d * out[0], dy: -s * d * out[1], size: 13, box: true, ...o }));
+        w.push(w0 + w1);
+      }
+    return slot({ c, w, on: [a, b] });
+  }
+  /** とちゅうに点がある辺の長さの数。外がわにふくらんだ点線の弧の上に置く（どこからどこまでの長さかが分かるように）。まん中の点の名前とぶつかるときは、弧の上でずらす */
+  private numArc(id: string, a: P2, b: P2, v: string, from: P2, o: { pen: Pen; o?: number }): El[] {
+    const left0 = cross(sub(b, a), sub(from, a)) < 0,
+      n = unit([a[1] - b[1], b[0] - a[0]]),
+      out = left0 ? n : mul(n, -1);
+    const off = Math.max(23, 6 + (Math.abs(out[0]) * mWidth(mx(v)) * 13) / 2 + Math.abs(out[1]) * 6.5);
+    const c = SPREAD.map(([t]) => txt(`${id}t`, lerpP(a, b, t), v, { dx: 4 * off * t * (1 - t) * out[0], dy: -4 * off * t * (1 - t) * out[1], size: 13, box: true, ...o }));
+    return [dim(`${id}d`, a, b, '', { off: left0 ? off : -off, ...o }), slot({ c, w: SPREAD.map(([, w]) => w), skip: `${id}d` })];
   }
   /** 長さの数と、比でくらべる辺の印。where は、その辺がある場所（はしの2点と、数を置かないがわの点。とちゅうに点があれば long） */
   private sizeEls(m: Mark, pre: string, where: (s: string) => readonly { a: P2; b: P2; from: P2; long?: boolean }[]): El[] {
@@ -1768,15 +2095,13 @@ export class ProofFig {
         const id = `${pre}${f.k}${this.d.segKey(s)}${j}`;
         const line = f.k !== 'len' || m.hot ? [seg(`${id}h`, a, b, { pen, w: 5, enter: 'fade', ...hot, ...op })] : [];
         if (f.k !== 'len') return line;
-        const v = String(f.v);
-        if (!long) return [...line, sideTxt(`${id}t`, a, b, v, from, { pen, size: 13, d: 12, box: true, ...op })];
-        const left0 = cross(sub(b, a), sub(from, a)) < 0;
-        return [...line, dim(`${id}t`, a, b, v, { off: left0 ? 23 : -23, pen, ...op })];
+        const v = f.t ?? String(f.v);
+        return [...line, ...(long ? this.numArc(id, a, b, v, from, { pen, ...op }) : [this.numOn(`${id}t`, a, b, v, from, { pen, ...op })])];
       }),
     );
   }
-  /** 1つの事実の印。左の形と右の形がちがう（取り出してならべる）ときは、どちらの図にかくかを side で決める */
-  private markEls(m: Mark, d1: Dia, d2: Dia, pre: string, turn: Map<string, number>): El[] {
+  /** 1つの事実の印。左の形と右の形がちがう（取り出してならべる）ときは、どちらの図にかくかを side で決める。all は、同じ図の印ぜんぶ */
+  private markEls(m: Mark, d1: Dia, d2: Dia, pre: string, turn: Map<string, number>, all: readonly Mark[] = []): El[] {
     const f = m.f,
       pen = ROLE_PEN[m.role],
       id = `${pre}${factKey(this.d, f).replace(/\s+/g, '')}`;
@@ -1792,17 +2117,17 @@ export class ProofFig {
         return [...this.tick(`${id}1`, d1, f.a, n, pen, m), ...(d1 === d2 && isCommon(this.d, f) ? [] : this.tick(`${id}2`, d2, f.b!, n, pen, m))];
       }
       case 'ang': {
-        const right = Math.abs(d1.deg(f.a) - 90) < 1e-4 && m.role !== 'goal' && this.squares.has(this.d.angKey(f.a));
+        const right = this.isSquare(d1, m, f.a);
         const n = right || !(m.equal ?? m.role !== 'goal') ? 1 : this.count('a', this.d.angKey(f.a), this.d.angKey(f.b!));
-        return [...this.arc(`${id}1`, d1, f.a, n, pen, m, right, up(f.a)), ...(d1 === d2 && isCommon(this.d, f) ? [] : this.arc(`${id}2`, d2, f.b!, n, pen, m, right, d1 === d2 ? up(f.b!) : 0))];
+        const name = (s: string, i: number): string => (right ? this.sqId(pre, s, d1 === d2 ? '' : String(i)) : `${id}${i}`);
+        return [...this.arc(name(f.a, 1), d1, f.a, n, pen, m, right, up(f.a)), ...(d1 === d2 && isCommon(this.d, f) ? [] : this.arc(name(f.b!, 2), d2, f.b!, n, pen, m, right, d1 === d2 ? up(f.b!) : 0))];
       }
       case 'deg': {
         const right = f.v === 90;
-        if (right) this.squares.add(this.d.angKey(f.a));
         const [a, o, b] = names(f.a),
           i = up(f.a);
         return [
-          ...this.arc(`${id}1`, d1, f.a, 1, pen, m, right, i),
+          ...this.arc(right ? this.sqId(pre, f.a) : `${id}1`, d1, f.a, 1, pen, m, right, i),
           ...(right ? [] : [angTxt(`${id}t`, d1.P[a], d1.P[o], d1.P[b], `${f.v}°`, { pen, size: 12.5, d: 34 + 17 * i, box: true, ...(m.o !== undefined ? { o: m.o } : {}) })]),
         ];
       }
@@ -1826,13 +2151,12 @@ export class ProofFig {
           const L = onLine(d1, s);
           return L[L.indexOf(o) + 1] ?? L[L.indexOf(o) - 1];
         };
-        /* 垂直に交わる所のまわりの角は、どれも直角。あとで、どの角の話になっても □ で書けるようにしておく */
-        const both = (s: string): string[] => {
-          const L = onLine(d1, s);
-          return [L[L.indexOf(o) - 1], L[L.indexOf(o) + 1]].filter(Boolean);
-        };
-        for (const x of both(f.a)) for (const y of both(f.b!)) this.squares.add(this.d.angKey(x + o + y));
-        return this.arc(`${id}1`, d1, nb(f.a) + o + nb(f.b!), 1, pen, m, true, 0);
+        /* 同じ所の直角を、ほかの印（∠AMP＝∠BMP＝90° など）も書いているとき：あとの印が書くなら、ここでは書かない。先の印が書いてあるなら、その □ を、この印の色に塗りかえる */
+        const keys = this.corners(d1, f),
+          here = all.indexOf(m);
+        const same = all.flatMap((x, j) => (x.f.k === 'deg' || x.f.k === 'ang' ? [x.f.a, x.f.b ?? x.f.a].filter((s) => keys.includes(this.d.angKey(s)) && this.isSquare(d1, x, s)).map((s) => ({ s, j })) : []));
+        if (same.some((x) => x.j > here)) return [];
+        return [...new Set(same.length ? same.map((x) => x.s) : [nb(f.a) + o + nb(f.b!)])].flatMap((s) => this.arc(this.sqId(pre, s), d1, s, 1, pen, m, true, 0));
       }
       case 'len':
       case 'rate':
@@ -1853,9 +2177,45 @@ export class ProofFig {
   }
   /** 直角の印（□）で書く角 */
   private readonly squares = new Set<string>();
+  /** その事実から、直角だと分かる角（垂直なら、交わる所のまわりの角ぜんぶ） */
+  private corners(d: Dia, f: Fact): string[] {
+    if (f.k === 'deg') return f.v === 90 ? [this.d.angKey(f.a)] : [];
+    const o = f.k === 'perp' ? onLine(d, f.a).find((x) => onLine(d, f.b!).includes(x)) : undefined;
+    if (!o) return [];
+    const both = (s: string): string[] => {
+      const L = onLine(d, s);
+      return [L[L.indexOf(o) - 1], L[L.indexOf(o) + 1]].filter(Boolean);
+    };
+    return both(f.a).flatMap((x) => both(f.b!).map((y) => this.d.angKey(x + o + y)));
+  }
+  /** その角を、直角の印（□）で書くか */
+  private isSquare(d: Dia, m: Mark, s: string): boolean {
+    return m.f.k === 'deg' ? m.f.v === 90 : m.f.k === 'ang' && m.role !== 'goal' && Math.abs(d.deg(s) - 90) < 1e-4 && this.squares.has(this.d.angKey(s));
+  }
+  /** □ の id は、角で決める。同じ角の印が2つあっても、id が同じなので1つだけ残り、あとの色になる */
+  private sqId(pre: string, s: string, i: string = ''): string {
+    return `${pre}R${i}${this.d.angKey(s)}`;
+  }
 
   /** もとの図 */
   scene(l: Look): Scene {
+    return this.fit(l.alt, this.sheet(l));
+  }
+  /** 部品をならべて、1枚の図にする。「？」や長さの数の置き場所は、ここで決める（at があれば、それを使う） */
+  private fit(alt: string, els: readonly El[], at?: Spots): Scene {
+    const s = this.frame(alt, dedupe(els));
+    if (!s.els.some((e) => SLOT.has(e))) return s;
+    const got = at ?? still(spotsOf(s));
+    return {
+      ...s,
+      els: s.els.map((e) => {
+        const c = SLOT.get(e);
+        return c ? got(e.id, c) : e;
+      }),
+    };
+  }
+  /** もとの図の部品（「？」や長さの数の置き場所は、まだ決めていない） */
+  private sheet(l: Look): El[] {
     const d = l.d ?? this.d,
       at = l.at ?? this.names(d);
     const els: El[] = [...(l.back ?? this.back), ...rings(d)];
@@ -1865,20 +2225,27 @@ export class ProofFig {
     if (tri) tri.forEach((t, i) => els.push(poly(`f${i}`, d.poly(t), { pen: i ? 'b' : 'a', fill: 0.17, line: false, enter: 'fade' })));
     for (const [a, b] of d.edges) if (!l.part || l.part.segs.some((s) => onSide(d, s, a, b))) els.push(seg(`s${pair(a, b)}`, d.P[a], d.P[b], { enter: 'none', w: 2, ...(dimmed && !inTri(a, b) ? { o: 0.32 } : {}) }));
     if (tri) tri.forEach((t, i) => els.push(poly(`t${i}`, d.poly(t), { pen: i ? 'b' : 'a', w: 2.8, enter: 'draw' })));
-    const turn = new Map<string, number>();
-    for (const m of l.marks ?? []) els.push(...this.markEls(m, d, d, 'm', turn));
+    const turn = new Map<string, number>(),
+      marks = l.marks ?? [];
+    /* 直角の角は、先にぜんぶ覚えておく（印のならび順によらず、また、あとの図で角だけの話になっても、□ で書けるように） */
+    for (const m of marks) for (const k of this.corners(d, m.f)) this.squares.add(k);
+    for (const m of marks) els.push(...this.markEls(m, d, d, 'm', turn, marks));
     for (const p of d.pts) if (!l.part || l.part.pts.includes(p)) els.push(txt(`v${p}`, d.P[p], p, { dx: at[p][0], dy: at[p][1], size: 15, enter: 'none' }));
     els.push(...(l.extra ?? this.extra));
-    return this.frame(l.alt, dedupe(els));
+    return els;
   }
   /** 形が変わる動き（sway の結果を渡す）。t = 0〜1 */
   morph(D: readonly Dia[], look: (d: Dia) => Look): (t: number) => Scene {
     const a = this.names(D[0]),
       b = this.names(D[D.length - 1]);
+    let ends: readonly [Picked, Picked] | null = null;
+    const pick = (d: Dia, at: Look['at']): Picked => spotsOf(this.frame('', dedupe(this.sheet({ ...look(d), d, at }))));
     return (t) => {
+      ends ??= [pick(D[0], a), pick(D[D.length - 1], b)];
       const d = along(D, t);
       const at = Object.fromEntries(d.pts.map((p) => [p, [a[p][0] + (b[p][0] - a[p][0]) * t, a[p][1] + (b[p][1] - a[p][1]) * t] as const]));
-      return this.scene({ ...look(d), d, at });
+      const l = { ...look(d), d, at };
+      return this.fit(l.alt, this.sheet(l), glide(ends[0], ends[1], t));
     };
   }
 
@@ -1935,6 +2302,7 @@ export class ProofFig {
     const d1 = this.d.at({ ...this.d.P, ...Object.fromEntries(na.map((x, i) => [x, A[i]])) }),
       d2 = this.d.at({ ...this.d.P, ...Object.fromEntries(nb.map((x, i) => [x, B[i]])) });
     const turn = new Map<string, number>();
+    for (const m of l.marks ?? []) for (const k of this.corners(this.d, m.f)) this.squares.add(k);
     const S = [...sidesOf(a, b), ...anglesOf(a, b)];
     /* 名前が s の辺がある場所（共通な辺なら、どちらの三角形にもある） */
     const where = (s: string): { a: P2; b: P2; from: P2 }[] =>
@@ -1947,7 +2315,7 @@ export class ProofFig {
       /* 三角形の辺・角になっているものだけ。名前も、その三角形の頂点で書きなおす */
       const f = S.find((x) => x.k === m.f.k && factKey(this.d, x) === factKey(this.d, m.f)) ?? S.find((x) => isCommon(this.d, x) && isCommon(this.d, m.f) && x.k === m.f.k && (x.k === 'seg' ? this.d.segKey(x.a) === this.d.segKey(m.f.a) : this.d.angKey(x.a) === this.d.angKey(m.f.a)));
       if (!f) continue;
-      els.push(...this.markEls({ ...m, f, ...(o < 1 ? { o } : {}) }, new PlainDia(d1), new PlainDia(d2), 'w', turn));
+      els.push(...this.markEls({ ...m, f, ...(o < 1 ? { o } : {}) }, new PlainDia(d1, centroid(A)), new PlainDia(d2, centroid(B)), 'w', turn));
     }
     if (join) els.push(...tags(A, na, 'a', 'k'));
     else els.push(...tags(A, na, 'a', 'a'), ...tags(B, nb, 'b', 'b'));
@@ -1956,7 +2324,12 @@ export class ProofFig {
   /** 2つの三角形だけを、向きをそろえてならべた図。l.marks のうち、三角形の辺・角になっているものに印をつける */
   apart(a: string, b: string, l: Look): Scene {
     const { A, B } = this.places(a, b);
-    return this.frame(l.alt, dedupe(this.twin(a, b, A, B, l)));
+    return this.fit(l.alt, this.twin(a, b, A, B, l));
+  }
+  /** ならべた図での、「？」や長さの数の置き場所。取り出す動き・重なる動きの途中でも、ずっと同じ割合の所に置く */
+  private spots(a: string, b: string, l: Look): Spots {
+    const { A, B } = this.places(a, b);
+    return still(spotsOf(this.frame('', dedupe(this.twin(a, b, A, B, l)))));
   }
   /** もとの図から取り出して、ならべる動き。back なら、逆の動き（もとの図にもどす） */
   pull(a: string, b: string, l: Look, back: boolean = false): (t: number) => Scene {
@@ -1964,11 +2337,16 @@ export class ProofFig {
       ma = carryTo(this.d.poly(a), A),
       mb = carryTo(this.d.poly(b), B);
     const base = this.scene({ ...l, tri: [a, b] });
+    let at: Spots | null = null;
     return (t0) => {
+      at ??= this.spots(a, b, l);
       const t = back ? 1 - t0 : t0,
         u = ease3(Math.min(1, t / 0.9));
-      const ghost = base.els.filter((e) => !['f0', 'f1', 't0', 't1'].includes(e.id)).map((e) => ({ ...e, id: `g${e.id}`, hot: false, o: (e.o ?? 1) * Math.max(0, 1 - t * 1.6) }));
-      return this.frame(l.alt, dedupe([...ghost.filter((e) => e.o > 0.01), ...this.twin(a, b, ma(u), mb(u), l)]));
+      /* もとの図の名前や数は、先に消す。取り出した三角形の名前は、それと入れかわりに出す（同じ名前が2つ重なって見えないように） */
+      const ghost = base.els.filter((e) => !['f0', 'f1', 't0', 't1'].includes(e.id)).map((e) => ({ ...e, id: `g${e.id}`, hot: false, o: (e.o ?? 1) * Math.max(0, 1 - t * (e.k === 'txt' || e.k === 'dim' ? 4 : 1.6)) }));
+      const s = this.fit(l.alt, [...ghost.filter((e) => e.o > 0.01), ...this.twin(a, b, ma(u), mb(u), l)], at),
+        come = clamp01((t - 0.06) / 0.2);
+      return hush({ ...s, els: s.els.map((e) => (e.k === 'txt' && !e.id.startsWith('g') ? { ...e, o: (e.o ?? 1) * come } : e)) });
     };
   }
   /** 重ねた三角形が、もとの図の場所へもどる動き */
@@ -2005,9 +2383,11 @@ export class ProofFig {
     const { A, B, one } = this.places(a, b),
       m1 = carryTo(A, one),
       m2 = carryTo(B, one);
+    let at: Spots | null = null;
     return (t) => {
+      at ??= this.spots(a, b, l);
       const u = ease3(Math.min(1, t / 0.85));
-      return t > 0.93 ? this.joined(a, b, l) : this.frame(l.alt, dedupe(this.twin(a, b, m1(u), m2(u), l)));
+      return t > 0.93 ? this.joined(a, b, l) : hush(this.fit(l.alt, this.twin(a, b, m1(u), m2(u), l), at));
     };
   }
 }
@@ -2036,8 +2416,11 @@ function corners(e: El): P2[] {
 }
 /** 三角形を1つだけ取り出したときは、その辺のとちゅうに点が無いものとして印をつける */
 class PlainDia extends Dia {
-  constructor(d: Dia) {
+  /** その三角形のまん中（どちらが外がわかを知るため） */
+  readonly mid: P2;
+  constructor(d: Dia, mid: P2) {
     super({ pts: d.P, segs: [] });
+    this.mid = mid;
   }
 }
 const ease3 = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -2084,7 +2467,10 @@ export function moveLines(p: Proof, m: Move): Line[] {
   const tag = m.no ? { tag: circled(m.no) } : {};
   if (m.k === 'open') return [left(`#a{△${m.f.a}}と#b{△${m.f.b}}において、`)];
   if (m.k === 'cong') return [...splitWhy(m.because).map(say), left(m.f.k === 'cong' ? triMx(m.f) : m.f.k === 'sim' ? triMx(m.f, '∽') : m.math, tag)];
-  return [...(m.because ? [say(m.because)] : []), ...m.more.map((x) => left(x)), ...(m.more.length ? [say('よって、')] : []), left(colored(ROLE_PEN[roleOf(p, m)], m.math), tag)];
+  const pen = ROLE_PEN[roleOf(p, m)];
+  /* 「△ABC は二等辺三角形である」は、式の行ではなく、文の行にする（式の行は折り返せないので、せまい画面でカードの外へ出てしまう） */
+  const end = def(m.f).text ? say(`${factText(p.d, m.f, pen)}${m.no ? ` …${circled(m.no)}` : ''}`) : left(colored(pen, m.math), tag);
+  return [...(m.because ? [say(m.because)] : []), ...m.more.flatMap((x, i) => [...(m.moreBy?.[i] ? [say(m.moreBy[i])] : []), left(x)]), ...(m.more.length ? [say('よって、')] : []), end];
 }
 /** 「①、②、③より、」と「3組の辺が…から、」を、べつの行に分ける（長い1行にしない） */
 const splitWhy = (t: string): string[] => {
@@ -2117,10 +2503,11 @@ export function answerOf(p: Proof): string[] {
       before = '';
       continue;
     }
+    const math = def(m.f).text ? factText(p.d, m.f) : `$${m.math}$`;
     if (m.more.length) {
-      out.push(...(m.because ? [m.because] : []), ...m.more.map((x) => `${SP}${SP}$${x}$`), `よって、$${m.math}$${no}`);
-    } else if (!m.because || m.because === before) out.push(`${SP}${SP}$${m.math}$${no}`);
-    else out.push(m.because, `${SP}${SP}$${m.math}$${no}`);
+      out.push(...(m.because ? [m.because] : []), ...m.more.flatMap((x, i) => [...(m.moreBy?.[i] ? [m.moreBy[i]] : []), `${SP}${SP}$${x}$`]), `よって、${math}${no}`);
+    } else if (!m.because || m.because === before) out.push(`${SP}${SP}${math}${no}`);
+    else out.push(m.because, `${SP}${SP}${math}${no}`);
     before = m.because;
   }
   return out;
@@ -2158,19 +2545,19 @@ export function planOf(p: Proof): Back[] {
     const raw: Fact | undefined = [...m.from].filter((x) => !isCommon(p.d, x)).sort((x, y) => p.moves.indexOf(by(y)!) - p.moves.indexOf(by(x)!))[0];
     if (!raw) break;
     const need = by(raw)?.f ?? raw;
-    const w = `$${factMx(p.d, m.f)}$`,
-      n = `$${factMx(p.d, need)}$`;
+    const w = inText(p.d, m.f),
+      n = inText(p.d, need);
     const t: Record<string, string> = {
-      cps: `${w} を言うには、$${m.f.a}$ と $${m.f.b}$ が対応する辺になる、2つの三角形の合同を示せばよい`,
-      cpa: `${w} を言うには、この2つの角をふくむ、2つの三角形の合同を示せばよい`,
-      csa: `${w} を言うには、この2つの角をふくむ、2つの三角形の相似を示せばよい`,
-      cpr: `${w} を言うには、$${m.f.a}$ と $${m.f.b}$、$${m.f.c}$ と $${m.f.d}$ が対応する辺になる、2つの三角形の相似を示せばよい`,
-      byalt: `${w} を言うには、錯角 ${n} を示せばよい`,
-      bycor: `${w} を言うには、同位角 ${n} を示せばよい`,
-      toperp: `${w} を言うには、${n} を示せばよい`,
-      half: `となり合う2つの角の和は $180°$。だから、${n} が言えれば、どちらも $90°$`,
+      cps: `${w}を言うには、$${m.f.a}$ と $${m.f.b}$ が対応する辺になる、2つの三角形の合同を示せばよい`,
+      cpa: `${w}を言うには、この2つの角をふくむ、2つの三角形の合同を示せばよい`,
+      csa: `${w}を言うには、この2つの角をふくむ、2つの三角形の相似を示せばよい`,
+      cpr: `${w}を言うには、$${m.f.a}$ と $${m.f.b}$、$${m.f.c}$ と $${m.f.d}$ が対応する辺になる、2つの三角形の相似を示せばよい`,
+      byalt: `${w}を言うには、錯角 ${n}を示せばよい`,
+      bycor: `${w}を言うには、同位角 ${n}を示せばよい`,
+      toperp: `${w}を言うには、${n}を示せばよい`,
+      half: `となり合う2つの角の和は $180°$。だから、${n}が言えれば、どちらも $90°$`,
     };
-    out.push({ want: m.f, need, r: m.r, t: TEXT[m.r]?.plan?.(w, n) ?? t[m.r] ?? `${w} を言うには、${n} を示せばよい` });
+    out.push({ want: m.f, need, r: m.r, t: TEXT[m.r]?.plan?.(w.trimEnd(), n.trimEnd()) ?? t[m.r] ?? `${w}を言うには、${n}を示せばよい` });
     m = by(raw);
   }
   return out;
@@ -2220,7 +2607,7 @@ export interface RuleText {
   ng?: readonly string[];
   /** この根拠を、まちがってえらんだときの一言 */
   reply?: string;
-  /** 結論からさかのぼるときの文（want を言うには、need が言えればよい） */
+  /** 結論からさかのぼるときの文（want を言うには、need が言えればよい）。want・need は「$AB=CD$」か「「$△ABC$ は二等辺三角形である」」の形 */
   plan?: (want: string, need: string) => string;
 }
 const TEXT: Record<string, RuleText> = {};
@@ -2261,7 +2648,7 @@ function reply(p: Proof, m: Move, x: string): string {
     seg = m.f.k === 'seg';
   switch (x) {
     case 'given':
-      return `問題文に、$${factMx(p.d, m.f)}$ と書いてあったかな？`;
+      return `問題文に、${inText(p.d, m.f)}と書いてあったかな？`;
     case 'look':
       return '図の見た目は、根拠にならないよ。図は、正確とはかぎらないんだ';
     case 'goal':
@@ -2311,7 +2698,7 @@ export function askReason(p: Proof, m: Move, q?: string): Quiz[] {
   };
   const ng = TEXT[m.r]?.ng ?? C[m.r] ?? (seg ? ['given', 'cps', 'look'] : ['given', 'vert', 'look']);
   return choose(
-    q ?? `$${factMx(p.d, m.f)}$ と言えるのは、なぜ？`,
+    q ?? `${inText(p.d, m.f)}と言えるのは、なぜ？`,
     ok,
     ng.map((x) => [WORD[x], reply(p, m, x)] as [string, string]),
   );
@@ -2377,7 +2764,7 @@ export function askMissing(p: Proof, m: Move): Quiz[] {
     .map((f): [string, string] => {
       /* 結論は、問題文と同じ書き方で出す（∠BCA を ∠ACB と書くと、結論だと気づけない） */
       if (factKey(d, f) === goal) return [`$${factMx(d, p.goal)}$`, 'それは結論。まだ言えていないので、材料には使えないよ'];
-      return [`$${factMx(d, tidy(d, f))}$`, sim ? (m.f.k === 'ang' ? 'その2つの辺は、長さがちがうよ。等しい角をさがそう' : 'その2つは、等しくないよ。対応する辺の比をくらべよう') : 'それが等しいとは、まだ言えていないよ。理由を言えるものをさがそう'];
+      return [`$${factMx(d, tidy(d, f))}$`, sim ? (m.f.k === 'ang' ? `その2つの辺は、長さがちがうよ。${c.cond === 'aa' ? '等しい角' : '等しい角や、同じ比になる辺'}をさがそう` : 'その2つは、等しくないよ。対応する辺の比をくらべよう') : 'それが等しいとは、まだ言えていないよ。理由を言えるものをさがそう'];
     });
   const rest = c.from.filter((f) => (p.moves.find((x) => factKey(d, x.f) === factKey(d, f) && x.k === 'fact')?.no ?? 99) > (p.moves[i - 1]?.no ?? 0)).length;
   return choose(rest > 1 ? 'ほかに、等しいと言えるのは、どれ？' : `あと1つ、何を使えば${kindOf(c.f)}が言える？`, `$${factMx(d, m.f)}$`, ng);
@@ -2621,7 +3008,11 @@ export class ProofWriter {
     return { alt: altOf(this.p.d, this.o.alt, marks), marks, ...(tri ? { tri } : {}) };
   }
   private m$(f: Fact): string {
-    return `$${factMx(this.p.d, f)}$`;
+    return factText(this.p.d, f);
+  }
+  /** 事実を1行に（「△ABC は二等辺三角形である」は、折り返せる文の行に） */
+  private row(f: Fact, pen: Pen): Line {
+    return def(f).text ? say(factText(this.p.d, f, pen)) : left(`#${pen}{${factMx(this.p.d, f)}}`);
   }
 
   /** 仮定と結論を分ける */
@@ -2629,12 +3020,12 @@ export class ProofWriter {
     const { b, p, F } = this;
     const G = p.givens.map((g) => g.t),
       goal = this.m$(p.goal),
-      said = p.goal.k === 'is' ? `「${goal}」` : goal,
+      said = inText(p.d, p.goal),
       cong = p.moves.find((m) => m.k === 'cong');
     const gl = (this.o.givenText ?? G.join('、')).replace(/\$([^$]*)\$/g, '$#c{$1}$');
     const M = marksOf(p);
     const L1 = say(`**仮定**（わかっていること）\n${gl}`),
-      L2 = say(`**結論**（これから示すこと）\n$#e{${factMx(p.d, p.goal)}}$`);
+      L2 = say(`**結論**（これから示すこと）\n${factText(p.d, p.goal, 'e')}`);
     b.group({
       label: '仮定と結論を分ける',
       goal: '使ってよいことと、示すことを分ける',
@@ -2655,7 +3046,7 @@ export class ProofWriter {
     b.step([L1, L2], {
       label: '結論を図で見る',
       /* 「？」がつくのは、辺と角だけ（平行・垂直は、赤い線で示す） */
-      desc: `示したいのは ${said}。まだ言えていないので、${p.goal.k === 'seg' || p.goal.k === 'ang' ? '「？」のまま' : '**赤** で目立たせておく'}`,
+      desc: `示したいのは ${said.trimEnd()}。まだ言えていないので、${p.goal.k === 'seg' || p.goal.k === 'ang' ? '「？」のまま' : '**赤** で目立たせておく'}`,
       fig: F.scene(this.look([...M, { f: p.goal, role: 'goal', hot: true, ask: true }])),
       why: {
         title: 'なぜ、結論を使ってはいけないの？',
@@ -2664,7 +3055,7 @@ export class ProofWriter {
           { fig: F.scene(this.look([...M, { f: p.goal, role: 'goal', ask: true }])), note: '緑（仮定）から出発して、赤（結論）にたどり着く道をつくる' },
           { text: cong && p.goal.k !== 'is' ? `たとえば「${goal} だから、${kindOf(cong.f)}」「${kindOf(cong.f)}だから、${goal}」と書くと、同じ所をぐるぐる回って、何も説明していない。` : '示したいことを、先に「そうだ」と決めてしまうと、何を書いても、説明したことにならない。' },
         ],
-        warn: `証明のとちゅうに、${said} を理由として書いていないか、最後に見なおそう。`,
+        warn: `証明のとちゅうに、${said}を理由として書いていないか、最後に見なおそう。`,
       },
     });
   }
@@ -2688,7 +3079,7 @@ export class ProofWriter {
     });
     /* 平行・垂直など、合同の前にもう1つ言いかえがいるとき */
     back.slice(0, -1).forEach((x) =>
-      b.step([left(`#e{${factMx(p.d, x.want)}}`), say('を言うには？'), left(`#e{${factMx(p.d, x.need)}}`), say('が言えればよい')], {
+      b.step([this.row(x.want, 'e'), say(def(x.want).text ? 'と言うには？' : 'を言うには？'), this.row(x.need, 'e'), say(def(x.need).text ? 'と言えればよい' : 'が言えればよい')], {
         label: '結論を言いかえる',
         desc: x.t,
         fig: F.scene(this.look([...M, { f: x.need, role: 'goal', hot: true, ask: true }])),
@@ -2696,7 +3087,7 @@ export class ProofWriter {
     );
     const whole = g.k === 'cong' || g.k === 'sim';
     const what = g.k === 'seg' || g.k === 'ratio' ? `$${g.a}$ と $${g.b}$ は` : g.k === 'ang' ? `${this.m$(g).replace('=', '$ と $')} は` : '';
-    const line = [...(whole ? [] : [left(`#e{${factMx(p.d, g)}}`), say('をふくむ三角形は？')]), left(`#a{△${pr[0]}}と#b{△${pr[1]}}`)];
+    const line = [...(whole ? [] : [this.row(g, 'e'), say('をふくむ三角形は？')]), left(`#a{△${pr[0]}}と#b{△${pr[1]}}`)];
     b.step(line, {
       label: '三角形をえらぶ',
       desc: what ? `${what}、青とだいだいの三角形の${g.k === 'ang' ? '角' : '辺'}。この2つが${kind}なら、${this.m$(g)} と言える` : 'この2つの三角形について、等しい辺や角を集める',
@@ -2816,11 +3207,10 @@ export class ProofWriter {
     const last = i === p.moves.length - 1;
     const after = p.moves.slice(0, i).some((x) => x.k === 'cong') && LATE.has(m.r);
     const cong = p.moves.find((x) => x.k === 'cong');
-    const f = this.m$(m.f);
     const l = this.look(last ? marks.map((x) => (x.role === 'goal' ? { ...x, equal: true } : { ...x, o: 0.35 })) : marks, last || after ? undefined : pr);
     const fig = this.out === 'joined' && pr ? F.scene({ ...l, tri: pr }) : F.scene(l);
     const back = this.home(pr, l);
-    const quiz = this.o.quiz?.(m, i) ?? (last || after || ['byalt', 'bycor', 'half', 'toperp'].includes(m.r) ? askReason(p, m, `${f} と言えるのは、なぜ？`) : [...askMissing(p, m), ...askReason(p, m)]);
+    const quiz = this.o.quiz?.(m, i) ?? (last || after || ['byalt', 'bycor', 'half', 'toperp'].includes(m.r) ? askReason(p, m) : [...askMissing(p, m), ...askReason(p, m)]);
     b.add(moveLines(p, m), {
       label: last ? '結論を言う' : (LABEL[m.r] ?? '次のことを言う'),
       goal: last ? '示したかった結論をみちびく' : after ? `${kindOf(m.from[0])}から、次に使うことを言う` : p.moves.slice(i).every((x) => x.k !== 'cong') ? '分かったことを、結論につなげる' : `${kindOf(cong!.f)}を言うのに、たりないものを見つける`,
@@ -2879,7 +3269,7 @@ export class ProofWriter {
       case 'cpa':
         return `ぴったり重なるのだから、対応する角 $${d.angName(m.f.a)}$ と $${d.angName(m.f.b!)}$ も等しい${end}`;
       default:
-        return `これで、${f} が言えた`;
+        return `これで、${inText(d, m.f)}が言えた`;
     }
   }
 
@@ -3067,7 +3457,7 @@ export class ProofWriter {
           warn: '「直角に見えるから」では、理由にならない。$180°$ を使って言う。',
         };
       default:
-        return { title: 'なぜ、そう言えるの？', rule: `前に分かったことから、${f} が言える。`, blocks: [{ fig: now }] };
+        return { title: 'なぜ、そう言えるの？', rule: `前に分かったことから、${inText(d, m.f)}が言える。`, blocks: [{ fig: now }] };
     }
   }
 }
@@ -3139,19 +3529,27 @@ export function whyOrder(F: ProofFig, pr: readonly [string, string], l: Look, si
  * 12. 仮定が足りないとき（「これだけでは証明できない」を見せる）
  * ================================================================ */
 
+/** その行の出どころの、短い言い方。仮定でも、根拠の文（「正三角形の辺や角は等しいから」など）があれば、そちらを出す（式そのものは、問題文に書いてないので） */
+const whereOf = (p: Proof, m: Move): string => {
+  const why = m.g >= 0 ? (p.givens[m.g].why ?? '').replace(/、$/, '') : '';
+  return why && !why.startsWith('仮定') ? why : (howManyDeg(m) ?? TEXT[m.r]?.src ?? WHERE[m.r] ?? 'とちゅうで示した');
+};
 /** たしかめの文：使った3つの材料と、その出どころを見なおす */
 export function checkText(p: Proof): string {
   const c = [...p.moves].reverse().find((m) => m.k === 'cong');
-  if (!c) return `使った理由は、${[...new Set(p.moves.map((m) => m.because.replace(/、$/, '')))].map((x) => `「${x}」`).join('')}。見た目やはかった値は、使っていない。`;
+  if (!c) {
+    const why = p.moves.flatMap((m) => [m.because, ...(m.moreBy ?? [])]).filter(Boolean);
+    return `使った理由は、${[...new Set(why.map((x) => x.replace(/、$/, '')))].map((x) => `「${x}」`).join('')}。見た目やはかった値は、使っていない。`;
+  }
   // ならべる順は、答案の①②③と同じにする（見くらべながら確かめられるように）
   const at = (f: Fact): number => p.moves.findIndex((x) => x.k === 'fact' && factKey(p.d, x.f) === factKey(p.d, f));
   const src = [...c.from]
     .sort((a, b) => at(a) - at(b))
     .map((f) => {
       const m = p.moves[at(f)];
-      return m ? `$${factMx(p.d, m.f)}$（${howManyDeg(m) ?? TEXT[m.r]?.src ?? WHERE[m.r] ?? 'とちゅうで示した'}）` : `$${factMx(p.d, f)}$`;
+      return m ? `$${factMx(p.d, m.f)}$（${whereOf(p, m)}）` : `$${factMx(p.d, f)}$`;
     });
-  return `使った${src.length}つは、${src.join('、')}。どれも理由があり、結論の $${factMx(p.d, p.goal)}$ は、とちゅうで使っていない。`;
+  return `使った${src.length}つは、${src.join('、')}。どれも理由があり、結論の${def(p.goal).text ? '' : ' '}${inText(p.d, p.goal)}は、とちゅうで使っていない。`;
 }
 const WHERE: Record<string, string> = { given: '仮定', comS: '共通な辺', comA: '共通な角', vert: '対頂角', alt: '錯角', cor: '同位角', perp: '垂直', deg: '仮定', rest: '残りの角', add: '同じものをたした', subtract: '同じものをひいた' };
 
@@ -3170,6 +3568,16 @@ export interface ShortOpt {
 /** 結論の辺・角をふくむ三角形の組。どれにもふくまれないとき（平行・垂直など）は、いちばん合同に近い組 */
 function pairFor(d: Dia, goal: Fact, P: Prover): readonly [string, string] | null {
   const T = d.tris;
+  /* 相似・比の式・かけ算の式が結論なら、その式の辺がならんでいる、相似な三角形の組 */
+  if (goal.k === 'sim') return [goal.a, goal.b!];
+  if (goal.k === 'ratio' || goal.k === 'prod') {
+    const key = def(goal).key(d, goal);
+    const hit = simPairs(d).find(([a, b]) => ratiosOf(a, b).some((f) => def(f).key(d, f) === key));
+    if (hit) {
+      const c = orientSelf(d, simT(hit[0], hit[1]));
+      return [c.a, c.b!];
+    }
+  }
   const parts = (a: string, b: string): Fact[] => [...sidesOf(a, b), ...anglesOf(a, b)];
   const inBoth = (a: string, b: string): boolean => parts(a, b).some((f) => f.k === goal.k && factKey(d, f) === factKey(d, goal));
   /* 図の三角形は、対応する順に書いてあることが多いので、まず、そのままの順で見る */
@@ -3188,40 +3596,192 @@ function pairFor(d: Dia, goal: Fact, P: Prover): readonly [string, string] | nul
   );
   return best;
 }
-/** 材料が辺 nS・ぜんぶで n のとき、合同条件に当てはまらないわけ（1文） */
-export function shortReason(nS: number, n: number): string {
+/** わたされたきまりで、使えるようになる言葉（見落としやすい材料・ふえる合同条件） */
+const easyOf = (packs: readonly Pack[]): string[] => [...new Set(packs.flatMap((p) => p.tell?.easy ?? []))];
+const condsOf = (packs: readonly Pack[]): string[] => packs.flatMap((p) => p.tell?.cond ?? []);
+/** 材料が辺 nS・ぜんぶで n のとき、合同条件に当てはまらないわけ（1文）。packs をわたすと、習ったきまりに合わせる（省くと、3つの合同条件だけ） */
+export function shortReason(nS: number, n: number, packs: readonly Pack[] = [BASE]): string {
   if (n < 3) return `等しいと言えるのは ${n}つだけ。\n合同条件には、**3つ** 要る`;
   if (nS === 0) return '等しいと言えるのは、角ばかり。\n**辺が1つも無い** と、大きさが決まらない';
-  if (nS === 2) return '辺が2つと、角が1つ。\nでも、角が2つの辺の **間に無い**';
+  if (nS === 2) return `辺が2つと、角が1つ。\nでも、角が2つの辺の **間に無い**${condsOf(packs).length ? 'し、**直角** とも言えない' : ''}`;
   return 'この3つの組み合わせは、\n合同条件の **どれにも当てはまらない**';
 }
 /** 合同条件に当てはまらないわけの「なぜ？」。材料は、辺 nS・角 nA */
-export function whyShort(nS: number, nA: number): Why {
+export function whyShort(nS: number, nA: number, packs: readonly Pack[] = [BASE]): Why {
   const more = nS + nA < 3;
+  const right = condsOf(packs).length ? '角が **直角** のときだけは、間に無くても1つに決まる。それが、直角三角形の「斜辺と他の1辺」。' : '';
   return {
     title: more ? 'なぜ、2つでは足りないの？' : nS === 0 ? 'なぜ、3つの角ではだめなの？' : 'なぜ、間の角でないとだめなの？',
     rule: more ? '2つしか決まっていないと、残りの辺や角は、まだ **自由に変えられる**。だから、ちがう形ができてしまう。' : nS === 0 ? '角がぜんぶ同じでも、**大きさのちがう** 三角形ができるから。' : '間に無い角だと、同じ3つをもつ、**形のちがう三角形が2つ** できることがあるから。',
-    blocks: [{ text: more ? '合同条件は、「それだけ決まれば、もう形が変えられない」という3つの組み合わせ。だから、3つそろうまで待つ。' : nS === 0 ? 'コピー機で大きくした三角形は、角は同じだけれど、ぴったり重ならない。' : '「2組の辺とその **間の** 角」と、角の場所まで言うのは、このため。' }],
+    blocks: [{ text: more ? '合同条件は、「それだけ決まれば、もう形が変えられない」という3つの組み合わせ。だから、3つそろうまで待つ。' : nS === 0 ? 'コピー機で大きくした三角形は、角は同じだけれど、ぴったり重ならない。' : `「2組の辺とその **間の** 角」と、角の場所まで言うのは、このため。${right}` }],
     warn: '「あと少しで言えそう」でも、合同条件に当てはまらなければ、合同とは言えない。',
   };
 }
-/** 仮定が足りないときの途中式：仮定と結論 → 材料を数える → 合同条件を調べる → 図を動かしてみる → 足りないものを見つける。
- *  q は prepare の結果（proof が null のもの）。答えとたしかめの文を返すので、b.done に渡す。言葉は、合同のもの */
+/** 「材料を数える」「条件を調べる」の2つの手に出すもの。合同・相似・平行四辺形で、数えるものも、言葉も変わる */
+interface Stock {
+  /** 条件の名前（「合同条件」など） */
+  cond: string;
+  /** 言えること（図に印をつけ、1行ずつ書く） */
+  known: readonly Fact[];
+  /** 数える手：はじめの行・目的・説明・問い・「なぜ？」 */
+  head: Line;
+  goal: string;
+  desc: string;
+  quiz: Quiz[];
+  why: { title: string; rule: string; note: string; warn: string };
+  /** 条件を調べる手：当てはまらないわけ・条件の一覧・問い・「なぜ？」 */
+  reason: string;
+  list: string;
+  ask: Quiz[];
+  whyCond: Why;
+}
+const LOOKS: readonly [string, string] = ['見た目が同じだから、言える', '図は、1つの例をかいただけ。見た目は理由にならないよ'];
+const pairHead = (pr: readonly [string, string], tail: string): Line => left(`#a{△${pr[0]}}と#b{△${pr[1]}}で、${tail}`);
+/** 合同で考えるとき */
+function stockCong(d: Dia, P: Prover, pr: readonly [string, string], packs: readonly Pack[]): Stock {
+  const known = [...sidesOf(pr[0], pr[1]), ...anglesOf(pr[0], pr[1])].filter((f) => P.can(f)).map((f) => tidy(d, f));
+  const n = known.length,
+    nS = known.filter((f) => f.k === 'seg').length,
+    nA = n - nS;
+  const easy = easyOf(packs),
+    more = condsOf(packs);
+  return {
+    cond: '合同条件',
+    known,
+    head: pairHead(pr, '等しいと言えるのは'),
+    goal: '等しいと言えるものを、ぜんぶ集める',
+    desc: `${['対頂角や共通な辺', ...easy].join('・')}もふくめて、理由を言えるものは **${n}つ**（辺 ${nS}、角 ${nA}）`,
+    quiz: choose(`辺や角で、等しいと言えるのは、いくつ？`, `$${n}$つ`, [
+      [`$${n + 1}$つ`, '見た目で等しそうなものを、数えていないかな？ 理由を言えるものだけを数えよう'],
+      n > 1 ? [`$${n - 1}$つ`, `${['対頂角', '共通な辺', '共通な角', '錯角', ...easy].join('・')}を、見落としていないかな？`] : [`$${n + 2}$つ`, '理由を言えるものだけを数えよう'],
+      ['$6$つ', '6つとも等しいと言えるのは、合同だと分かったあとだよ'],
+    ]),
+    why: {
+      title: 'なぜ、3つ集めるの？',
+      rule: '三角形は、**3つのこと**（合同条件）がそろうと、1つに決まる。2つまでだと、ちがう形がいくつもできる。',
+      note: `いまの材料は、辺 ${nS}つ、角 ${nA}つ`,
+      warn: `${['対頂角', '共通な辺', '共通な角', ...easy].join('・')}は、仮定に書いてなくても使える。見落としやすいので、かならず確かめよう。`,
+    },
+    reason: shortReason(nS, n, packs),
+    list: more.length ? `合同条件は「3組の辺」「2組の辺とその間の角」「1組の辺とその両端の角」。直角三角形なら${more.map((x) => `「${x}」`).join('')}も使える` : '3つの合同条件は「3組の辺」「2組の辺とその間の角」「1組の辺とその両端の角」だけ',
+    ask: choose('この材料で、合同と言える？', 'まだ言えない', [
+      ['3組の辺がそれぞれ等しいから、言える', `等しいと言える辺は、${nS}組だけだよ`],
+      more.length > 0 && nS > 0 && [`直角三角形の${more[more.length - 1]}がそれぞれ等しいから、言える`, 'それを使えるのは、**直角** と **斜辺** が、どちらも等しいと言えるときだけ。図の印を見よう'],
+      ['2組の辺とその間の角がそれぞれ等しいから、言える', '2つの辺にはさまれた角が、等しいと言えるかな？ 図の印を見よう'],
+      LOOKS as [string, string],
+    ]),
+    whyCond: whyShort(nS, nA, packs),
+  };
+}
+/** 相似で考えるとき */
+function stockSim(d: Dia, P: Prover, pr: readonly [string, string]): Stock {
+  const S = sidesOf(pr[0], pr[1]),
+    A = anglesOf(pr[0], pr[1]).filter((f) => P.can(f)).map((f) => tidy(d, f));
+  const all = P.everything().filter((f) => f.k === 'rate');
+  /* 比は、いつも「1つめの三角形：2つめの三角形」の順に書く */
+  const rates = S.flatMap((s) => all.filter((f) => factKey(d, f) === factKey(d, { ...s, k: 'rate' })).map((f) => (d.segKey(f.a) === d.segKey(s.a) ? f : turnRate(f))));
+  const eqR = rates.length > 1 ? [] : ratiosOf(pr[0], pr[1]).filter((f) => P.can(f)).map((f) => tidy(d, f));
+  const [nA, nR] = [A.length, rates.length + 2 * eqR.length];
+  const why = (title: string, rule: string): Why => ({
+    title,
+    rule,
+    blocks: [{ text: '相似条件は、「それだけ決まれば、もう形が変えられない」という組み合わせ。そろうまでは、相似とは書けない。' }],
+    warn: '「あと少しで言えそう」でも、相似条件に当てはまらなければ、相似とは言えない。',
+  });
+  return {
+    cond: '相似条件',
+    known: [...rates, ...eqR, ...A],
+    head: pairHead(pr, '言えるのは'),
+    goal: '等しい角と、辺の比を、ぜんぶ集める',
+    desc: `共通な角や対頂角・平行線の角もふくめて、等しいと言える角は **${nA}組**、比の分かる辺は **${nR}組**`,
+    quiz: choose('等しいと言える角は、何組？', `$${nA}$組`, [
+      [`$${nA + 1}$組`, '見た目で等しそうな角を、数えていないかな？ 理由を言えるものだけを数えよう'],
+      nA > 0 ? [`$${nA - 1}$組`, '共通な角・対頂角・錯角・同位角を、見落としていないかな？'] : ['$2$組', '2組の角が等しいと言えたら、もう相似と言えるよ'],
+      ['$3$組', '3組とも等しいと言えるのは、相似だと分かったあとだよ'],
+    ]),
+    why: {
+      title: 'なぜ、角や辺の比を集めるの？',
+      rule: '三角形の **形** は、2組の角や、2組の辺の比とその間の角が決まると、1つに決まるから。',
+      note: `いまの材料は、等しい角 ${nA}組、辺の比 ${nR}組`,
+      warn: '共通な角・対頂角・平行線の角は、仮定に書いてなくても使える。見落としやすいので、かならず確かめよう。',
+    },
+    reason:
+      !nA && !nR
+        ? '使える材料が、1つも無い。\n相似条件には、**等しい角** か **辺の比** が要る'
+        : !nA
+          ? '分かっているのは、辺の比だけ。\nその辺の **間の角** か、**3組めの辺の比** も要る'
+          : !nR
+            ? `等しいと言える角は、${nA}組だけ。\n**もう1組の角** か、その角をはさむ **辺の比** が要る`
+            : nR === 1
+              ? '等しい角が1組と、辺の比が1組だけ。\n**もう1組の角** か、**もう1組の辺の比** が要る'
+              : '等しい角も、辺の比もある。\nでも、その角が、比の等しい辺の **間に無い**',
+    list: '3つの相似条件は「2組の角」「2組の辺の比とその間の角」「3組の辺の比」だけ',
+    ask: choose('この材料で、相似と言える？', 'まだ言えない', [
+      ['2組の角がそれぞれ等しいから、言える', `等しいと言える角は、${nA}組だけだよ`],
+      ['2組の辺の比とその間の角がそれぞれ等しいから、言える', nR < 2 ? '辺の比が、2組そろっているかな？ 図の印を見よう' : 'その角は、比の等しい2つの辺に、はさまれているかな？'],
+      ['見た目が同じ形だから、言える', LOOKS[1]],
+    ]),
+    whyCond: !nA ? why('なぜ、辺の比だけでは足りないの？', '2組の辺の比が同じでも、間の角を開いたり閉じたりすると、**形のちがう** 三角形ができるから。') : nR > 1 ? why('なぜ、間の角でないとだめなの？', '間に無い角だと、同じ比と角をもつ、**形のちがう三角形が2つ** できることがあるから。') : why('なぜ、これだけでは足りないの？', '角が1組同じだけだと、残りの2つの角は、まだ **自由に変えられる**。だから、ちがう形ができてしまう。'),
+  };
+}
+/** 「平行四辺形である」が結論のとき */
+function stockPara(d: Dia, P: Prover, goal: Fact): Stock {
+  const q = names(goal.a),
+    [A, B, C, D] = q,
+    O = crossPt(d, q);
+  const known = [parL(A + B, D + C), parL(A + D, B + C), eqS(A + B, D + C), eqS(A + D, B + C), eqA(D + A + B, B + C + D), eqA(A + B + C, C + D + A), ...(O ? [eqS(A + O, C + O), eqS(B + O, D + O)] : [])].filter((f) => P.can(f));
+  const n = known.length;
+  return {
+    cond: '平行四辺形になる条件',
+    known,
+    head: say(`四角形 $${goal.a}$ で、言えるのは`),
+    goal: '辺や角について、言えることを集める',
+    desc: `向かい合う辺や角${O ? '、対角線' : ''}について、理由を言えるものは **${n}つ**`,
+    quiz: choose(`向かい合う辺や角${O ? '、対角線' : ''}で、言えることはいくつ？`, `$${n}$つ`, [
+      [`$${n + 1}$つ`, '見た目でそう見えるものを、数えていないかな？ 理由を言えるものだけを数えよう'],
+      n > 1 ? [`$${n - 1}$つ`, '平行の印と、長さの印を、べつべつに数えよう'] : [`$${n + 2}$つ`, '理由を言えるものだけを数えよう'],
+      ['ぜんぶ', 'ぜんぶ言えるのは、平行四辺形だと分かったあとだよ'],
+    ]),
+    why: {
+      title: 'なぜ、2つのことが要るの？',
+      rule: '1つだけだと、**台形** のような、平行四辺形でない四角形もできてしまうから。',
+      note: `いま言えることは、${n}つ`,
+      warn: '「平行四辺形の向かい合う辺は等しい」などの性質は、まだ使えない。平行四辺形だと、言えていないから。',
+    },
+    reason: n < 2 ? `言えるのは ${n}つだけ。\n平行四辺形になる条件には、**2つ** 要る` : `言えるのは ${n}つ。\nでも、5つの条件の **どれにも当てはまらない**`,
+    list: '条件は「2組の辺が平行」「2組の辺が等しい」「2組の角が等しい」「対角線が中点で交わる」「1組の辺が平行で等しい」の5つ',
+    ask: choose('この材料で、平行四辺形と言える？', 'まだ言えない', [
+      ['1組の辺が平行だから、言える', '1組が平行なだけなら、**台形** かもしれないよ'],
+      ['平行な辺の組と、等しい辺の組があるから、言える', 'それは、**同じ組** の話かな？ べつの組だと、台形のことがあるよ'],
+      ['見た目が平行四辺形だから、言える', LOOKS[1]],
+    ]),
+    whyCond: {
+      title: 'なぜ、どの組なのかまで見るの？',
+      rule: '1組が平行で、**べつの組** が等しいだけだと、左右がつり合った台形のことがあるから。',
+      blocks: [{ text: '**同じ1組** の辺が、平行で、しかも長さも等しいなら、平行四辺形と言える。' }],
+      warn: '「あと少しで言えそう」でも、5つの条件のどれかに当てはまらなければ、平行四辺形とは言えない。',
+    },
+  };
+}
+/** 仮定が足りないときの途中式：仮定と結論 → 材料を数える → 条件を調べる → 図を動かしてみる → 足りないものを見つける。
+ *  q は prepare の結果（proof が null のもの）。答えとたしかめの文を返すので、b.done に渡す。
+ *  言葉は、q.packs（習ったきまり）と結論に合わせる：ふつうは合同条件（RIGHT があれば、直角三角形のものも）、相似の話なら相似条件、「平行四辺形である」なら5つの条件 */
 export function writeShort(b: Builder, q: Ready, o: ShortOpt): { answer: string; check: string } {
-  const { d, givens, goal } = q;
-  const gm = `$${factMx(d, goal)}$`;
+  const { d, givens, goal, packs } = q;
+  const gm = inText(d, goal),
+    text = !!def(goal).text;
   const facts = givens.flatMap((g) => g.f);
   const D = sway(d, facts, goal);
   const F = new ProofFig(d, { extra: o.extra, ...(D ? { also: [D[D.length - 1], D[Math.floor(D.length / 2)]] } : {}) });
   const M = givens.flatMap((g) => (g.show ?? g.f).map((x): Mark => ({ f: x, role: 'given' })));
   const look = (marks: readonly Mark[], tri?: readonly [string, string], tail?: string): Look => ({ alt: altOf(d, o.alt, marks, tail), marks, ...(tri ? { tri } : {}) });
   b.start([say(o.sentence)], { label: '問題を読む', goal: '何を証明するのかを、つかむ', desc: '「〜ならば…」の形の文。本当に言えるか、材料を集めてみよう', fig: F.scene(look([])) });
-  b.add([say(`**仮定**（わかっていること）\n${givens.map((g) => g.t).join('、').replace(/\$([^$]*)\$/g, '$#c{$1}$')}`), say(`**結論**（示したいこと）\n$#e{${factMx(d, goal)}}$`)], {
+  b.add([say(`**仮定**（わかっていること）\n${givens.map((g) => g.t).join('、').replace(/\$([^$]*)\$/g, '$#c{$1}$')}`), say(`**結論**（示したいこと）\n${factText(d, goal, 'e')}`)], {
     label: '仮定と結論を分ける',
     goal: '使ってよいことと、示すことを分ける',
-    desc: `仮定は緑の印、結論は赤で書く。図では、${gm} に見える`,
+    desc: `仮定は緑の印、結論は赤で書く。図では、${gm}に見える`,
     fig: F.scene(look([...M.map((m) => ({ ...m, hot: true })), { f: goal, role: 'goal', ask: true }])),
-    quiz: choose('結論（これから示すこと）は、どれ？', gm, [...givens.filter((g) => /^\$[^$]*\$$/.test(g.t)).map((g): [string, string] => [g.t, 'それは「わかっていること」。証明の材料として使えるよ']), ['図から見えること、ぜんぶ', '図の見た目は、仮定にも結論にもならないよ']]),
+    quiz: choose('結論（これから示すこと）は、どれ？', factText(d, goal), [...givens.filter((g) => /^\$[^$]*\$$/.test(g.t)).map((g): [string, string] => [g.t, 'それは「わかっていること」。証明の材料として使えるよ']), ['図から見えること、ぜんぶ', '図の見た目は、仮定にも結論にもならないよ']]),
     why: {
       title: 'なぜ「図で等しそう」では、だめなの？',
       rule: '図は、**1つの例** をかいただけ。仮定を守ったまま形を変えると、等しくなくなることがある。',
@@ -3229,56 +3789,35 @@ export function writeShort(b: Builder, q: Ready, o: ShortOpt): { answer: string;
       warn: 'はかって同じだったとしても、「いつでも等しい」とは言えない。',
     },
   });
-  /* 結論をふくむ2つの三角形で、等しいと言えるものを数える */
-  const P = new Prover(d, givens, { packs: q.packs });
-  const pr = o.pair ?? pairFor(d, goal, P);
-  const all = pr ? [...sidesOf(pr[0], pr[1]), ...anglesOf(pr[0], pr[1])] : [];
-  const known = all.filter((f) => P.can(f)).map((f) => tidy(d, f));
+  /* 結論をふくむ2つの三角形（平行四辺形が結論なら、その四角形）で、言えることを数える */
+  const P = new Prover(d, givens, { packs });
+  const quad = !o.pair && goal.k === 'is' && goal.n === '平行四辺形' && packs.includes(PARA);
+  const pr = quad ? null : (o.pair ?? pairFor(d, goal, P));
+  const sim = !!pr && packs.includes(SIM) && (['sim', 'ratio', 'prod'].includes(goal.k) || !holds(d, congT(pr[0], pr[1]), 1e-3));
+  const st = quad ? stockPara(d, P, goal) : !pr ? null : sim ? stockSim(d, P, pr) : stockCong(d, P, pr, packs);
   const goalKey = factKey(d, goal);
   const isGiven = (f: Fact): boolean => M.some((m) => factKey(d, m.f) === factKey(d, f));
-  if (pr) {
-    const kn = known.map((f): Mark => ({ f, role: isGiven(f) ? 'given' : 'found' }));
-    const nS = known.filter((f) => f.k === 'seg').length,
-      nA = known.length - nS;
-    b.add(
-      [left(`#a{△${pr[0]}}と#b{△${pr[1]}}で、等しいと言えるのは`), ...(known.length ? known.map((f) => left(`#${isGiven(f) ? 'c' : 'd'}{${factMx(d, f)}}${isCommon(d, f) ? '　"（共通）"' : ''}`)) : [say('1つも無い')])],
-      {
-        label: '材料を数える',
-        goal: '等しいと言えるものを、ぜんぶ集める',
-        desc: `対頂角や共通な辺もふくめて、理由を言えるものは **${known.length}つ**（辺 ${nS}、角 ${nA}）`,
-        fig: F.scene(look([...kn.map((m) => ({ ...m, hot: true }))], pr)),
-        quiz: choose(`辺や角で、等しいと言えるのは、いくつ？`, `$${known.length}$つ`, [
-          [`$${known.length + 1}$つ`, '見た目で等しそうなものを、数えていないかな？ 理由を言えるものだけを数えよう'],
-          known.length > 1 ? [`$${known.length - 1}$つ`, '対頂角・共通な辺・共通な角・錯角を、見落としていないかな？'] : [`$${known.length + 2}$つ`, '理由を言えるものだけを数えよう'],
-          ['$6$つ', '6つとも等しいと言えるのは、合同だと分かったあとだよ'],
-        ]),
-        why: {
-          title: 'なぜ、3つ集めるの？',
-          rule: '三角形は、**3つのこと**（合同条件）がそろうと、1つに決まる。2つまでだと、ちがう形がいくつもできる。',
-          blocks: [{ fig: F.scene(look(kn, pr)), note: `いまの材料は、辺 ${nS}つ、角 ${nA}つ` }],
-          warn: '対頂角・共通な辺・共通な角は、仮定に書いてなくても使える。見落としやすいので、かならず確かめよう。',
-        },
-      },
-    );
-    b.add([say(shortReason(nS, known.length))], {
-      label: '合同条件を調べる',
-      goal: '合同条件に当てはまるか調べる',
-      desc: '3つの合同条件は「3組の辺」「2組の辺とその間の角」「1組の辺とその両端の角」だけ',
-      quiz: choose('この材料で、合同と言える？', 'まだ言えない', [
-        ['3組の辺がそれぞれ等しいから、言える', `等しいと言える辺は、${nS}組だけだよ`],
-        ['2組の辺とその間の角がそれぞれ等しいから、言える', '2つの辺にはさまれた角が、等しいと言えるかな？ 図の印を見よう'],
-        ['見た目が同じだから、言える', '図は、1つの例をかいただけ。見た目は理由にならないよ'],
-      ]),
-      why: whyShort(nS, nA),
+  if (st) {
+    const kn = st.known.map((f): Mark => ({ f, role: isGiven(f) ? 'given' : 'found' })),
+      tri = pr ?? undefined;
+    b.add([st.head, ...(st.known.length ? st.known.map((f) => left(`#${isGiven(f) ? 'c' : 'd'}{${factMx(d, f)}}${isCommon(d, f) ? '　"（共通）"' : ''}`)) : [say('1つも無い')])], {
+      label: '材料を数える',
+      goal: st.goal,
+      desc: st.desc,
+      fig: F.scene(look(kn.map((m) => ({ ...m, hot: true })), tri)),
+      quiz: st.quiz,
+      why: { title: st.why.title, rule: st.why.rule, blocks: [{ fig: F.scene(look(kn, tri)), note: st.why.note }], warn: st.why.warn },
     });
+    b.add([say(st.reason)], { label: `${st.cond}を調べる`, goal: `${st.cond}に当てはまるか調べる`, desc: st.list, quiz: st.ask, why: st.whyCond });
   }
   if (D) {
     const last = D[D.length - 1];
     const mv = F.morph(D, () => look([...M, { f: goal, role: 'goal' }], undefined, '仮定を守ったまま、形を変えたところ'));
-    b.add([say(`仮定を守ったまま、図を動かすと…`), left(factMx(d, goal).includes('=') ? `#e{${factMx(d, goal).replace('=', '≠')}}` : `#e{${plain(factMx(d, goal))} "ではない"}`)], {
+    const broken = text ? say(factText(d, goal, 'e').replace(/である$/, 'ではない')) : left(factMx(d, goal).includes('=') ? `#e{${factMx(d, goal).replace('=', '≠')}}` : `#e{${plain(factMx(d, goal))} "ではない"}`);
+    b.add([say(`仮定を守ったまま、図を動かすと…`), broken], {
       label: '図を動かしてみる',
       goal: '仮定を守ったまま、形を変えられるか見る',
-      desc: `緑の印（仮定）は守ったままなのに、${gm} ではなくなる。だから、この仮定だけでは言えない`,
+      desc: `緑の印（仮定）は守ったままなのに、${gm}${text ? 'とは言えなくなる' : 'ではなくなる'}。だから、この仮定だけでは言えない`,
       fig: F.scene({ ...look([...M, { f: goal, role: 'goal', hot: true }], undefined, '仮定を守ったまま、形を変えたところ'), d: last }),
       tween: mv,
       ms: 2600,
@@ -3292,24 +3831,31 @@ export function writeShort(b: Builder, q: Ready, o: ShortOpt): { answer: string;
   }
   /* 何を足せばよいか */
   const cand = o.cand.filter((h) => !h.f.some((f) => factKey(d, f) === goalKey));
-  const add1 = missing(d, givens, goal, cand, q.packs).map((i) => cand[i]);
+  const add1 = missing(d, givens, goal, cand, packs).map((i) => cand[i]);
   const show = add1.slice(0, 4).map((h) => h.t);
+  /** それを足した証明で、本当に使う条件の名前（二等辺三角形の定理だけで言えるときなどは、条件を使わない） */
+  const fits = (h: Given): string => {
+    const G = [...givens, h],
+      e = settle(d, G.flatMap((g) => g.f));
+    const c = [...((e && new Prover(e, G, { packs }).prove(goal)?.moves) || [])].reverse().find((m) => m.k === 'cong');
+    return c ? `${kindOf(c.f)}条件に当てはまる` : '結論まで、つながる';
+  };
   b.add(add1.length ? [say(`あと1つ、次の${show.length > 2 ? 'どれか' : show.length > 1 ? 'どちらか' : 'こと'}があれば、証明できる`), ...show.map((t) => say(`・${t}`))] : [say('この図の仮定を1つ足すだけでは、まだ足りない')], {
     label: '足りないものを見つける',
     goal: '何があれば証明できるか考える',
-    desc: add1.length ? `たとえば ${show[0]} が加わると、合同条件に当てはまる` : '仮定を2つ以上変えて、もう一度考えてみよう',
+    desc: add1.length ? `たとえば ${show[0]} が加わると、${fits(add1[0])}` : '仮定を2つ以上変えて、もう一度考えてみよう',
     fig: F.scene(look([...M, ...(add1.length ? add1[0].f.map((f): Mark => ({ f, role: 'found', hot: true })) : [])], pr ?? undefined)),
     quiz: add1.length
       ? choose('あと1つ、何があれば証明できる？', show[0], [
-          [gm, 'それは結論。示したいことを、材料に使うことはできないよ'],
-          ...cand.filter((h) => !add1.includes(h)).map((h): [string, string] => [h.t, 'それを加えても、合同条件に当てはまらないよ。図に印をつけて、たしかめよう']),
+          [factText(d, goal), 'それは結論。示したいことを、材料に使うことはできないよ'],
+          ...cand.filter((h) => !add1.includes(h)).map((h): [string, string] => [h.t, `それを加えても、${st ? `${st.cond}に当てはまらない` : '結論まで、とどかない'}よ。図に印をつけて、たしかめよう`]),
           ['図が正確なこと', '図が正確でも、理由にはならないよ'],
         ])
       : undefined,
   });
   return {
     /* くずれる形が見つからないものは、「言えない」と決めつけない（あとの単元のきまりで言えることがある） */
-    answer: D ? `この仮定だけでは、${gm} は証明できない` : `3つの合同条件だけでは、${gm} は証明できない`,
+    answer: `${D ? 'この仮定だけでは' : packs.every((p) => p === BASE) ? '3つの合同条件だけでは' : 'この材料だけでは'}、${gm}は証明できない`,
     check:
       (D ? '' : '図で成り立って見えても、理由を言えなければ、証明にはならない。') +
       (add1.length ? `${show.join('、')} の${show.length > 2 ? 'どれか1つ' : show.length === 2 ? 'どちらか1つ' : 'こと'}が仮定に加われば、証明できる。仮定をえらびなおして、もう一度やってみよう。` : '仮定をえらびなおして、もう一度やってみよう。'),
@@ -3339,7 +3885,7 @@ const rightTri: Rule = ({ d, know, say: tell }) => {
   }
 };
 /** 直角三角形の合同条件 */
-export const RIGHT: Pack = { rules: [rightTri] };
+export const RIGHT: Pack = { rules: [rightTri], tell: { cond: ['斜辺と1つの鋭角', '斜辺と他の1辺'] } };
 /** 直角の頂点が 0 番になるように、三角形を回した見本（decide に渡す） */
 function rightAt(d: Dia, m: Move): { t: Named3; i: number } {
   const n = names(m.f.a),
@@ -3351,13 +3897,17 @@ function rightAt(d: Dia, m: Move): { t: Named3; i: number } {
   const ns = n[(i + 1) % 3] === near ? n : [n[2], n[1], n[0]];
   return { t: { p: ns.map((x) => d.P[x]), n: ns }, i: ns.indexOf(right) };
 }
+/** 直角・斜辺・もう1つが、何番の式か。番号の小さい順にならべる（答案を上から見ながら、確かめられるように） */
+const rightParts = (p: Proof, m: Move, last: string): string =>
+  m.from
+    .map((f, i): [number, string] => [noOf(p, f), ['は直角', 'は **斜辺**（直角の向かいの辺）', `は${last}`][i]])
+    .sort((x, y) => x[0] - y[0])
+    .map(([n, t]) => `${circled(n)} ${t}`)
+    .join('、');
 defineCond('rha', {
   text: '直角三角形の斜辺と1つの鋭角がそれぞれ等しい',
   of: 'cong',
-  desc: (p, m) => {
-    const [r, s, a] = m.from.map((f) => circled(noOf(p, f)));
-    return `${r} は直角、${s} は **斜辺**（直角の向かいの辺）、${a} は鋭角。だから、この条件が使える`;
-  },
+  desc: (p, m) => `${rightParts(p, m, '鋭角')}。だから、この条件が使える`,
   ng: [
     ['直角三角形の斜辺と他の1辺がそれぞれ等しい', '直角と斜辺のほかに等しいのは、辺かな、角かな？'],
     ['1組の辺とその両端の角がそれぞれ等しい', '直角は、斜辺の両はしの角ではないよ。斜辺の向かいにある角だね'],
@@ -3376,10 +3926,7 @@ defineCond('rha', {
 defineCond('rhs', {
   text: '直角三角形の斜辺と他の1辺がそれぞれ等しい',
   of: 'cong',
-  desc: (p, m) => {
-    const [r, s, a] = m.from.map((f) => circled(noOf(p, f)));
-    return `${r} は直角、${s} は **斜辺**（直角の向かいの辺）、${a} は他の1辺。だから、この条件が使える`;
-  },
+  desc: (p, m) => `${rightParts(p, m, '他の1辺')}。だから、この条件が使える`,
   ng: [
     ['直角三角形の斜辺と1つの鋭角がそれぞれ等しい', '直角と斜辺のほかに等しいのは、辺かな、角かな？'],
     ['2組の辺とその間の角がそれぞれ等しい', '直角は、この2つの辺の間にあるかな？ 斜辺は、直角の向かいの辺だよ'],
@@ -3423,7 +3970,7 @@ const isosceles: Rule = ({ d, know, say: tell }) => {
   }
 };
 /** 二等辺三角形の性質（底角・頂角の二等分線）と、二等辺三角形になる条件 */
-export const ISO: Pack = { rules: [isosceles] };
+export const ISO: Pack = { rules: [isosceles], tell: { easy: ['底角'] } };
 defineRule('iso', {
   word: '二等辺三角形の底角は等しい',
   src: '底角', label: '底角を使う',
@@ -3456,7 +4003,7 @@ defineRule('isiso', {
   desc: () => '2つの辺が等しい三角形が、二等辺三角形',
   ng: ['iso', 'cps', 'look'],
   reply: '二等辺三角形とは、どんな三角形のことだったかな？',
-  plan: (want, need) => `${want} と言うには、2つの辺が等しいこと（${need}）を示せばよい`,
+  plan: (want, need) => `${want}と言うには、2つの辺が等しいこと（${need}）を示せばよい`,
   why: (_w, _m, now) => ({ title: 'なぜ、辺が等しいと言えばよいの？', rule: '**2つの辺が等しい三角形** を、二等辺三角形という。これは、言葉の約束（定義）。', blocks: [{ fig: now }], warn: '見た目が二等辺三角形でも、2つの辺（か角）が等しいと言うまでは、二等辺三角形とは書けない。' }),
 });
 defineRule('apex', {
@@ -3477,7 +4024,11 @@ interface Rest {
   /** 式での書き方（90° や 180°-60°） */
   ex: string;
   g: Fact;
+  /** 2つの和が決まるわけ：一直線の角（line）・三角形の内角の和（tri）・大きさの分かっている角が、2つに分かれている（part） */
+  why: 'line' | 'tri' | 'part';
 }
+const LINE180 = '一直線の角は $180°$',
+  TRI180 = '三角形の内角の和は $180°$';
 const sameRest: Rule = ({ d, know, all, say: tell }) => {
   const D = all('deg'),
     R: Rest[] = [];
@@ -3490,7 +4041,7 @@ const sameRest: Rule = ({ d, know, all, say: tell }) => {
       at = (k: number): string => n[(k + 2) % 3] + n[k % 3] + n[(k + 1) % 3];
     for (const i of [0, 1, 2]) {
       const g = val(at(i));
-      if (g) R.push({ x: at(i + 1), y: at(i + 2), sum: 180 - g.v!, ex: ex(g.v!), g });
+      if (g) R.push({ x: at(i + 1), y: at(i + 2), sum: 180 - g.v!, ex: ex(g.v!), g, why: 'tri' });
     }
   }
   /* 一直線の角が3つに分かれていて、まん中の大きさが分かっている → 両わきの2つの和が決まる */
@@ -3504,13 +4055,13 @@ const sameRest: Rule = ({ d, know, all, say: tell }) => {
         for (const q of r) {
           if (p === q || side(p) !== side(q) || far(p) >= far(q)) continue;
           const g = val(p + o + q);
-          if (g) R.push({ x: x + o + p, y: q + o + y, sum: 180 - g.v!, ex: ex(g.v!), g });
+          if (g) R.push({ x: x + o + p, y: q + o + y, sum: 180 - g.v!, ex: ex(g.v!), g, why: 'line' });
         }
     }
   /* 大きさの分かっている角が、2つに分かれている */
   for (const s of shapeOf(d).ang) {
     const g = val(s.all);
-    if (g) R.push({ x: s.p, y: s.q, sum: g.v!, ex: `${g.v}°`, g });
+    if (g) R.push({ x: s.p, y: s.q, sum: g.v!, ex: `${g.v}°`, g, why: 'part' });
   }
   for (let i = 0; i < R.length; i++)
     for (let j = i + 1; j < R.length; j++) {
@@ -3522,35 +4073,66 @@ const sameRest: Rule = ({ d, know, all, say: tell }) => {
           if (!know(same) || know(f)) continue;
           const [p, q] = [R[i].g, R[j].g];
           const deg = d.angKey(p.a) === d.angKey(q.a) ? [p] : [p, q];
-          const w = deg.length === 1 || p.v !== q.v ? deg.map((g) => `$${factMx(d, g)}$`).join('、') : `$${d.angName(p.a)}=${d.angName(q.a)}=${p.v}°$`;
+          /* なぜ、たすと決まった大きさになるのか（一直線か、内角の和か）を書く。2つの式でわけがちがうときは、式1つずつに書く */
+          const why = (x: string, w: Rest['why']): string => `$${x}$ ${w === 'part' ? '' : `で、${w === 'line' ? LINE180 : TRI180} `}だから、`;
+          const one = R[i].why === R[j].why,
+            head = isCommon(d, same) ? '' : '{0}、';
           tell(f, {
             r: 'comp',
-            t: isCommon(d, same) ? `${w} だから、` : `{#0} と、${w} から、`,
+            t: one ? head + why(deg.length === 1 ? factMx(d, p) : `${angPair(d, p.a, q.a)}=${p.v}°`, R[i].why) : head,
             from: isCommon(d, same) ? [] : [same],
             mute: deg,
             w: 2,
             more: [`{a}=${R[i].ex}-${nm(c1)}`, `{b}=${R[j].ex}-${nm(c2)}`],
+            ...(one ? {} : { moreBy: [why(factMx(d, p), R[i].why), why(factMx(d, q), R[j].why)] }),
           });
         }
     }
 };
 /** 180° や 90° などの決まった大きさから、同じ角をひいた残りは等しい（直角のある図・折り返した図・正三角形の中の相似で使う） */
-export const SUM: Pack = { rules: [sameRest] };
+export const SUM: Pack = { rules: [sameRest], tell: { easy: ['残りの角'] } };
+/** 「90° − 同じ角」の2行（きまり comp）の、説明と「なぜ？」。それぞれの行の2つの角の和が、何から決まるのかを言う。
+ *  同じ頂点の角どうしなら一直線、ちがう頂点なら三角形の内角の和、1つの角が分かれているなら、もとの角 */
+export function compTalk(m: Move): { desc: string; why: Why } {
+  const rows = m.more.map((x, i) => {
+    const [, k, ex, s] = /^(∠[^=]+)=(.+)-(∠.+)$/.exec(x) ?? fail(`「決まった大きさ − 角」の形でない：${x}`);
+    const by = m.moreBy?.[i] || m.because;
+    const why: Rest['why'] = by.includes(LINE180) ? 'line' : by.includes(TRI180) ? 'tri' : 'part';
+    return { k, s, ex, why, v: Number(/(\d+(?:\.\d+)?)°$/.exec(ex)![1]) };
+  });
+  const [x, y] = rows,
+    big = x.why === 'part' ? y : x,
+    sum = big.why === 'part' ? big.v : 180 - big.v;
+  const word = ({ k, s, why, v }: (typeof rows)[number]): string =>
+    why === 'part' ? `$${k}$ と $${s}$ は、$${v}°$ の角を2つに分けたもの` : why === 'line' ? `$${k}$ と $${s}$ は、${v === 90 ? '直角' : `$${v}°$ の角`}をはさんで一直線にならぶ` : v === 90 ? `$${k}$ と $${s}$ は、直角三角形の2つの鋭角` : `$${k}$ と $${s}$ は、$${v}°$ の角がある三角形の、残りの2つの角`;
+  const has = (w: Rest['why']): boolean => rows.some((r) => r.why === w);
+  const from = has('line') && has('tri') ? '一直線の角と、三角形の内角の和は、どちらも $180°$。' : has('line') ? `${LINE180}。` : `${TRI180}。`;
+  return {
+    desc: `${rows.map(word).join('。')}。だから、たすとどちらも $${sum}°$`,
+    why: {
+      title: `なぜ、${sum}° からひいた残りになるの？`,
+      rule: big.why === 'part' ? `$${sum}°$ の角を2つに分けると、2つの角の和は、いつも $${sum}°$ になる。` : `${from}${big.v === 90 ? '直角の ' : ''}$${big.v}°$ をとると、残りの2つの角の和は、いつも $${sum}°$ になる。`,
+      blocks: [
+        ...rows.map((r) => ({
+          lines: [r.why === 'part' ? eq(`${r.k}+${r.s}`, `${r.v}°`) : eq(`${r.k}+${r.v}°+${r.s}`, '180°'), eq(r.k, `${r.ex}-${r.s}`)],
+          note: r.why === 'part' ? `$${r.v}°$ の角が、2つに分かれている` : r.why === 'line' ? LINE180 : TRI180,
+        })),
+        { text: `どちらも、$${sum}°$ から ${x.s === y.s ? `**同じ角**（$${x.s}$）` : `**等しい角**（$${x.s}$ と $${y.s}$）`}をひいている。だから、$${x.k}=${y.k}$。` },
+      ],
+      warn: `「$${big.v}°$ だから等しい」だけでは足りない。**何度から、どの角をひいたのか** を、2行に分けて書こう。`,
+    },
+  };
+}
 defineRule('comp', {
   word: '決まった大きさから、同じ角をひいた',
   src: '残りの角', label: '残りの角をくらべる',
-  desc: () => '2つの角を、それぞれ「決まった大きさ − 同じ角」の形で書く。ひくものが同じだから、残りも等しい',
+  desc: (_p, m) => compTalk(m).desc,
   ng: ['given', 'vert', 'look'],
   reply: '「90° − 同じ角」の形で書ける2つの角があるかな？',
-  why: (_w, m, now) => ({
-    title: 'なぜ、残りの角も等しいの？',
-    rule: '**同じ大きさ** から **同じ角** をひくから。残りも、同じ大きさになる。',
-    blocks: [
-      { fig: now, note: '1つの角が2つに分かれていたり、直角三角形の残りの2つの角だったり。どちらの2つも、合わせると同じ大きさになる' },
-      { lines: m.more.map((x) => left(x)), note: '右がわが同じだから、2つの角は等しい' },
-    ],
-    warn: 'いきなり「等しい」と書かずに、何度から、どの角をひいたのかを式で書く。',
-  }),
+  why: (_w, m, now) => {
+    const { why } = compTalk(m);
+    return { ...why, blocks: [{ fig: now }, ...why.blocks] };
+  },
 });
 
 /* ---- 平行四辺形 ---- */
@@ -3591,7 +4173,7 @@ const toPara: Rule = ({ d, know, say: tell }) => {
   }
 };
 /** 平行四辺形の性質と、平行四辺形になるための5つの条件 */
-export const PARA: Pack = { rules: [fromPara, toPara] };
+export const PARA: Pack = { rules: [fromPara, toPara], tell: { easy: ['平行四辺形の性質'] } };
 {
   const use = (r: string, word: string, label: string, ng: string[], reply1: string, rule: string, warn: string): void =>
     defineRule(r, {
@@ -3614,7 +4196,7 @@ export const PARA: Pack = { rules: [fromPara, toPara] };
       desc: () => `平行四辺形になるための条件「${word}」に当てはまる`,
       ng: ['tops', 'top1', 'topm', 'topa', 'topp'].filter((x) => x !== r).slice(0, 2).concat('look'),
       reply: 'それを言うための材料は、そろっているかな？ 番号のついた式を見なおそう',
-      plan: (want, need) => `${want} と言うには、5つの条件のどれかがあればよい。ここでは、${need} を示す`,
+      plan: (want, need) => `${want}と言うには、5つの条件のどれかがあればよい。ここでは、${need} を示す`,
       why: (_w, _m, now) => ({
         title: '平行四辺形になるための条件は？',
         rule: '5つのうち、**どれか1つ** に当てはまれば、平行四辺形と言える。',
@@ -3656,7 +4238,8 @@ export function simplest(a: number, b: number): string {
   return `${x / k}:${y / k}`;
 }
 const similar: Rule = ({ d, know, all, say: tell }) => {
-  const size = new Map(all('len').map((g) => [d.segKey(g.a), g] as const));
+  /* x や x+2 と書いた長さは、まだ分からないので、比をつくるのには使わない */
+  const size = new Map(all('len').filter((g) => g.v !== undefined).map((g) => [d.segKey(g.a), g] as const));
   const rate = (s: Fact): Fact | undefined => all('rate').find((g) => factKey(d, g) === factKey(d, { ...s, k: 'rate' }));
   for (const [a, b] of simPairs(d)) {
     const S = sidesOf(a, b),
@@ -3680,11 +4263,15 @@ const similar: Rule = ({ d, know, all, say: tell }) => {
     if (R[0] && R[1] && R[2]) put('rrr', [R[0], R[1], R[2]]);
   }
 };
+/** 相似な2つの三角形の、対応する辺の比の式（3つ） */
+function ratiosOf(a: string, b: string): Fact[] {
+  const S = sidesOf(a, b);
+  return [[0, 1], [1, 2], [2, 0]].map(([i, j]) => ratioF(S[i].a, S[i].b!, S[j].a, S[j].b!));
+}
 /** 相似な図形の、対応する辺の比・対応する角 */
 const similarParts: Rule = ({ all, say: tell }) => {
   for (const g of all('sim')) {
-    const S = sidesOf(g.a, g.b!);
-    for (const [i, j] of [[0, 1], [1, 2], [2, 0]]) tell(ratioF(S[i].a, S[i].b!, S[j].a, S[j].b!), { r: 'cpr', t: '相似な図形の対応する辺の比は等しいから、', from: [g] });
+    for (const f of ratiosOf(g.a, g.b!)) tell(f, { r: 'cpr', t: '相似な図形の対応する辺の比は等しいから、', from: [g] });
     for (const f of anglesOf(g.a, g.b!)) tell(f, { r: 'csa', t: '相似な図形の対応する角は等しいから、', from: [g] });
   }
 };
@@ -3795,7 +4382,7 @@ const onCircle: Rule = ({ d, say: tell }) => {
   }
 };
 /** 円の半径・同じ弧に対する円周角・半円の弧に対する円周角（Diagram の circles に、円の上の点を書いておく） */
-export const CIRCLE: Pack = { rules: [onCircle] };
+export const CIRCLE: Pack = { rules: [onCircle], tell: { easy: ['半径', '円周角'] } };
 defineRule('rad', { word: '円の半径だから', src: '半径', label: '半径を使う', desc: () => '同じ円の半径は、どれも同じ長さ', ng: ['given', 'comS', 'look'], reply: '円の中心から、円の上の点までの線かな？', why: (_w, _m, now) => ({ title: 'なぜ、半径は等しいの？', rule: '円は、中心から **同じきょり** にある点の集まり。だから、半径はどれも同じ長さ。', blocks: [{ fig: now }], warn: '中心を通っていても、円の上の点まで行っていない線は、半径ではない。' }) });
 defineRule('insc', { word: '同じ弧に対する円周角は等しい', src: '円周角', label: '円周角を使う', desc: (_p, m) => `どちらも $⌒{${[names(m.f.a)[0], names(m.f.a)[2]].join('')}}$ に対する円周角。頂点が円の上のどこにあっても、大きさは同じ`, ng: ['vert', 'given', 'look'], reply: '2つの角が、同じ弧を見こんでいるかな？', why: (_w, _m, now) => ({ title: 'なぜ、円周角は等しいの？', rule: '円周角は、同じ弧に対する **中心角の半分**。中心角は1つだから、円周角もみんな同じ。', blocks: [{ fig: now }], warn: '**同じ弧** に対する角だけ。どの弧に対する円周角なのかを、かならず書く。' }) });
 defineRule('dia', { word: '半円の弧に対する円周角は $90°$', src: '直径', label: '直径を使う', desc: () => '直径の両はしと、円の上の点を結ぶと、いつも直角になる', ng: ['insc', 'given', 'look'], reply: 'その角の向かいにある線は、直径かな？', why: (_w, _m, now) => ({ title: 'なぜ、直角になるの？', rule: '円周角は中心角の半分。直径なら中心角は $180°$ だから、**その半分** の $90°$。', blocks: [{ fig: now }], warn: '直径（中心を通る弦）のときだけ。中心を通っているかを、たしかめよう。' }) });
