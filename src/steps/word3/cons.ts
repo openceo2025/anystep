@@ -36,9 +36,8 @@ interface FigIn {
   /** 解を入れてみたとき */
   ok?: boolean;
 }
-/** カードと正方形の色。x とおく数（3つのときは、まん中）を、いつも青にする */
-const PEN2: Pen[] = ['a', 'c'],
-  PEN3: Pen[] = ['c', 'a', 'd'];
+/** カードと正方形の色。x とおく数を、いつも青にする（3つのときは、まん中。条件が low のときだけ、いちばん小さい数を x とおく） */
+const pens = (p: Cons): Pen[] => (p.n === 2 ? ['a', 'c'] : p.cond === 'low' ? ['a', 'c', 'd'] : ['c', 'a', 'd']);
 /** 正方形をならべた図。2乗 ＝ 正方形の面積 */
 function squares(y: number, p: Cons, parts: string[] | null, hot: boolean): Block {
   const S = p.n === 2 ? [82, 94] : [60, 69, 78],
@@ -49,7 +48,7 @@ function squares(y: number, p: Cons, parts: string[] | null, hot: boolean): Bloc
   let x = (327 - all) / 2;
   const els: El[] = [];
   S.forEach((s, i) => {
-    els.push(boxAt(`q${i}`, x, y + max - s, s, s, { pen: (p.n === 2 ? PEN2 : PEN3)[i], fill: hot ? 0.26 : 0.14, enter: 'none', ...(hot ? { hot: true } : {}) }));
+    els.push(boxAt(`q${i}`, x, y + max - s, s, s, { pen: pens(p)[i], fill: hot ? 0.26 : 0.14, enter: 'none', ...(hot ? { hot: true } : {}) }));
     els.push(lab(`qt${i}`, x + s / 2, y + max - s / 2, parts ? parts[i] : '？', { size: p.n === 2 ? 16 : 13.5, ...(parts ? {} : { pen: 'g' }) }));
     x += s;
     if (i < p.n - 1) els.push(lab(`qo${i}`, x + gap / 2, y + max - 32, p.cond === 'py' && i === 1 ? '=' : '+', { size: 18, bold: true }));
@@ -83,7 +82,7 @@ function fig({ p, cards, parts, hot = false, ok }: FigIn): Scene {
       () => {
         const c = chain(
           'c',
-          cards.map((v, i) => ({ v, pen: ok === false ? 'e' : v === null ? 'g' : (cards.length === 2 ? PEN2 : PEN3)[i], hot: ok !== undefined })),
+          cards.map((v, i) => ({ v, pen: ok === false ? 'e' : v === null ? 'g' : pens(p)[i], hot: ok !== undefined })),
           Array.from({ length: p.n - 1 }, () => `+${d}`),
           { y: 2, w: 74, h: 36, gap: 46 },
         );

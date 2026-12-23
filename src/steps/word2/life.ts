@@ -491,7 +491,7 @@ export const share: Word<ShareP> = {
     const fig = (k: number, v: Kn = {}): Scene => {
       const need = (m: number): string => (v.x && isNat(v.x) ? `${nd(qmul(Q(m), v.x))} ${u}` : `${nx(m, 'x')} ${u}`);
       return sheet(`1人に ${a}${u}ずつ配ると${over(b, u).replace(/ /g, '')}、${c}${u}ずつ配ると${over(d, u).replace(/ /g, '')}図${k ? `。人数は ${v.x ? td(v.x) : 'x'} 人、${W}は ${v.y ? td(v.y) : 'y'} ${u}` : ''}`, [
-        (yy) => deal('d', [{ each: a, over: b, title: `1人に ${a}${u}ずつ` }, { each: c, over: d, title: `1人に ${c}${u}ずつ` }], { y: yy, unit: u, need: [k >= 2 ? need(a) : k ? `x "人分"` : '？"人分"', k >= 3 ? need(c) : k ? `x "人分"` : '？"人分"'], total: v.y && isNat(v.y) ? `${W} ${nd(v.y)}` : k ? `${W} "" y` : `${W} ？`, ...(v.x && v.y && isNat(v.x) ? { people: v.x.n } : {}), ...(k === 2 || k === 3 ? { hot: 'over' as const } : v.both ? { hot: 'total' as const } : {}) }),
+        (yy) => deal('d', [{ each: a, over: b, title: `1人に ${a}${u}ずつ` }, { each: c, over: d, title: `1人に ${c}${u}ずつ` }], { y: yy, unit: u, need: [k >= 2 ? need(a) : k ? `x "人分"` : '？"人分"', k >= 3 ? need(c) : k ? `x "人分"` : '？"人分"'], total: v.y && isNat(v.y) ? `${W} ${nd(v.y)}` : k ? `${W} "" #c{y}` : `${W} ？`, ...(v.x && v.y && isNat(v.x) ? { people: v.x.n } : {}), ...(k === 2 || k === 3 ? { hot: 'over' as const } : v.both ? { hot: 'total' as const } : {}) }),
       ]);
     };
     f.draw({ fig: fig(0), desc: '2通りの配り方を、上下にならべてかく。人数も、全部の数も、上下で同じ' });
