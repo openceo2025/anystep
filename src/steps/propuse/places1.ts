@@ -117,6 +117,61 @@ const rate = mod(rateK, (v) => {
   };
 });
 
+/* ---- 1つ分がいつも同じもの（燃料・紙の厚さ・印刷・ペンキ） ----
+ * どれも教科書やワークの定番。重さでも、ねだんでもないので、別の型にまとめる。 */
+
+interface Each {
+  v: string;
+  t: string;
+  X: Qty;
+  Y: Qty;
+  one: string;
+  /** はじめの1組の文 */
+  say: (x: string, y: string) => string;
+  /** 聞く文。qx は x が分かるとき、qy は y が分かるとき */
+  qx: (x: string) => string;
+  qy: (y: string) => string;
+  why: string;
+  warn: string;
+}
+const EACH: Each[] = [
+  { v: 'car', t: '車（ガソリン L → 道のり km）', X: qty('ガソリンの量', 'L'), Y: qty('道のり', 'km'), one: '1 L で走れる道のり', say: (x, y) => `ある自動車は、${x} のガソリンで ${y} 走った。`, qx: (x) => `同じように走るとすると、${x} のガソリンでは何 km 走れるだろう。`, qy: (y) => `同じように走るとすると、${y} 走るには、ガソリンが何 L 必要だろう。`, why: '1 L で走れる道のりを、**いつも同じ**と考えるから。ガソリンが2倍なら、道のりも2倍。', warn: '坂道やじゅうたいでは、1 L で走れる道のりが変わる。だから「比例とみなす」と言う。' },
+  { v: 'thick', t: '紙の厚さ（枚 → mm）', X: qty('枚数', '枚', true), Y: qty('厚さ', 'mm'), one: '紙1枚の厚さ', say: (x, y) => `同じ紙を ${x} 重ねて厚さをはかると、${y} だった。`, qx: (x) => `この紙を ${x} 重ねると、厚さは何 mm になるだろう。`, qy: (y) => `この紙を重ねた厚さが ${y} のとき、紙は何枚あるだろう。`, why: '**どの紙も、同じ厚さ**だから。枚数が2倍なら、厚さも2倍。', warn: '紙の間にすきまがあると、比例とはみなせない。しっかり重ねてはかろう。' },
+  { v: 'print', t: '印刷（分 → 枚）', X: qty('時間', '分'), Y: qty('枚数', '枚', true), one: '1分間に印刷できる枚数', say: (x, y) => `ある印刷機は、${x}間に ${y} 印刷できる。`, qx: (x) => `この印刷機は、${x}間に何枚印刷できるだろう。`, qy: (y) => `この印刷機で ${y} 印刷するには、何分かかるだろう。`, why: '**同じ速さで印刷する**と考えるから。時間が2倍なら、枚数も2倍。', warn: 'とちゅうで止まったり、速さが変わったりすると、比例とはみなせない。' },
+  { v: 'paint', t: 'ペンキ（L → m²）', X: qty('ペンキの量', 'L'), Y: qty('面積', 'm²'), one: '1 L でぬれる面積', say: (x, y) => `あるペンキは、${x} で ${y} のかべをぬれる。`, qx: (x) => `同じようにぬると、${x} では何 $'m'^2$ ぬれるだろう。`, qy: (y) => `同じようにぬると、${y} をぬるには、ペンキが何 L 必要だろう。`, why: '**同じ厚さでぬる**と考えるから。ペンキが2倍なら、面積も2倍。', warn: '厚くぬったり、うすくぬったりすると、比例とはみなせない。' },
+];
+const eachK: Kind = {
+  k: 'each',
+  name: '1つ分がいつも同じ',
+  group: '比例を使う',
+  sub: 'ガソリン・紙の厚さ・印刷・ペンキ',
+  form: '{a}\n{0} で {1} のとき、\n{b} {2} だと、もう一方は？',
+  f: [num1('はじめの量'), num1('そのときの量'), num1('知りたい所の数')],
+  o: [
+    { name: '場面', items: EACH.map(({ v, t }) => ({ v, t })) },
+    { name: '分かる量', items: [{ v: 'x', t: '前の量が' }, { v: 'y', t: 'あとの量が' }] },
+  ],
+  ex: [vals('each', [12, 180, 30], ['car', 'x']), vals('each', [100, 9, 360], ['thick', 'y']), vals('each', [3, 135, 8], ['print', 'x']), vals('each', [2, 15, 60], ['paint', 'y'])],
+};
+const each = mod(eachK, (v) => {
+  const e = EACH.find((x) => x.v === rOpt(v, 0, EACH.map((q) => q.v)))!,
+    byX = rOpt(v, 1, ['x', 'y'] as const) === 'x',
+    { X, Y } = e;
+  const x0 = rPos(v, 0, eachK, { int: X.int }),
+    y0 = rPos(v, 1, eachK, { int: Y.int }),
+    q = rPos(v, 2, eachK, { int: byX ? X.int : Y.int });
+  const $ = (z: Rat, u: Qty): string => `$${V(z, u)}$`,
+    twice = (z: Rat): string => N(qmul(z, Q(2)));
+  return {
+    X, Y, x0, y0, v: q, ask: byX ? 'y' : 'x', pic: two(X.n, Y.n), per: e.one, form: 'same',
+    story: e.say($(x0, X), $(y0, Y)),
+    q: byX ? e.qx($(q, X)) : e.qy($(q, Y)),
+    title: `${T(V(x0, X))}で ${T(V(y0, Y))}、${byX ? `${T(V(q, X))}の${Y.n}` : `${T(V(q, Y))}の${X.n}`}`,
+    goal: byX ? `$${V(q, X)}$ のときの${Y.n}を求める` : `$${V(q, Y)}$ のときの${X.n}を求める`,
+    why: { title: `なぜ、${Y.n}は${X.n}に比例するの？`, rule: e.why, note: `$${V(x0, X)}$ で $${V(y0, Y)}$。もう $${V(x0, X)}$ ふえると、合わせて $${twice(x0)}$${X.t}で $${twice(y0)}$${Y.t}`, warn: e.warn },
+  };
+});
+
 /* ---- 棒と影 ---- */
 
 const M: Qty = qty('高さ', 'm'),
@@ -377,4 +432,4 @@ const areaM = mod(areaK, (v) => {
   };
 });
 
-export const PROPS: Mod<Prop>[] = [weight, rate, shadowM, cookM, springM, burn, depth, wait, quakeM, areaM];
+export const PROPS: Mod<Prop>[] = [weight, rate, each, shadowM, cookM, springM, burn, depth, wait, quakeM, areaM];

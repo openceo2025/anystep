@@ -97,7 +97,7 @@ const right = (s: string): Fn => {
 };
 
 /** 場面の y を、式を使わずに、1回ずつ足したり引いたりして出す */
-const DOWN: Record<string, boolean> = { inc: true, tin: false, tout: true, spr: false, tmp: true, dst: true, gas: true, fee: false };
+const DOWN: Record<string, boolean> = { inc: true, tin: false, tout: true, spr: false, tmp: true, dst: true, wlk: true, gas: true, fee: false };
 function sim(place: string, b: number, r: number, times: number): number {
   let y = b;
   for (let i = 0; i < times; i++) y += DOWN[place] ? -r : r;
@@ -140,6 +140,16 @@ const CHECK: Record<string, Check> = {
     const f = fn(s);
     /* どこから始めても、同じだけ増える */
     for (const x of [-3, 0, 4]) assert.ok(near(num(M1(a, 1)), f(x + num(d)) - f(x)), a);
+  },
+  val: ([s, v], [by], a) => {
+    const f = fn(s),
+      m = M1(a);
+    assert.ok(m.startsWith(by === 'x' ? 'y=' : 'x='), a);
+    assert.ok(by === 'x' ? near(num(m.slice(2)), f(num(v))) : near(f(num(m.slice(2))), num(v)), a);
+  },
+  xinc: ([s, d], _, a) => {
+    const f = fn(s);
+    for (const x of [-3, 0, 4]) assert.ok(near(f(x + num(M1(a, 1))) - f(x), num(d)), a);
   },
   rt: ([xs, ys], _, a) => {
     const x = listOf(xs),

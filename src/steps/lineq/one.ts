@@ -3,7 +3,7 @@
  *   ip  … 切片と1点
  *   par … 平行な直線と1点
  *   inc … 増え方（x が□増えると y が□増える）と、1組の x、y */
-import { Q0, Q1, qdiv, qeq, qmul, qneg, type Rat } from '../../core/rational.ts';
+import { Q0, Q1, qabs, qdiv, qeq, qmul, qneg, type Rat } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
 import { choose, steps, why, type Builder } from '../../kit/build.ts';
 import { ctr, eq, say } from '../../kit/line.ts';
@@ -280,6 +280,8 @@ interface Inc {
   dy: Rat;
   p: Pt;
 }
+/** 教科書の問題文と同じように、「−6 増加」ではなく「6 減少」と書く */
+const moved = (q: Rat): string => `$${nMx(qabs(q))}$ ${q.n < 0 ? '減少' : '増加'}`;
 export const incMod: Mod<Inc> = {
   kind: {
     k: 'inc',
@@ -305,8 +307,8 @@ export const incMod: Mod<Inc> = {
     okLn(slopeAt(qdiv(dy, dx), p));
     return { k: 'inc', dx, dy, p };
   },
-  text: (q) => `xが${txtN(q.dx)}増えるとyが${txtN(q.dy)}増え、点${tPt(q.p)} を通る`,
-  ask: (q) => ({ text: `$y$ は $x$ の一次関数で、$x$ が $${nMx(q.dx)}$ 増加すると $y$ は $${nMx(q.dy)}$ 増加し、$x=${nMx(q.p[0])}$ のとき $y=${nMx(q.p[1])}$ である。この一次関数の式を求めよう。` }),
+  text: (q) => `xが${txtN(qabs(q.dx))}${q.dx.n < 0 ? '減る' : '増える'}とyが${txtN(qabs(q.dy))}${q.dy.n < 0 ? '減り' : '増え'}、点${tPt(q.p)} を通る`,
+  ask: (q) => ({ text: `$y$ は $x$ の一次関数で、$x$ が ${moved(q.dx)}すると $y$ は ${moved(q.dy)}し、$x=${nMx(q.p[0])}$ のとき $y=${nMx(q.p[1])}$ である。この一次関数の式を求めよう。` }),
   start: () => '一次関数の式 y＝ax＋b を求める',
   solve({ dx, dy, p }) {
     const a = qdiv(dy, dx),
@@ -320,7 +322,7 @@ export const incMod: Mod<Inc> = {
     b.start([ctr(`x"が "#b{${nMx(dx)}}" 増える → "y"が "#c{${nMx(dy)}}" 増える"`), ctr(`x=#b{${nMx(p[0])}}" のとき "y=#c{${nMx(p[1])}}`)], {
       label: '分かっていること',
       goal: '一次関数の式 y＝ax＋b を求める',
-      desc: `増え方と、$x$、$y$ の1組が分かっている。グラフでは、点 $${pMxy(p)}$ を通ることになる`,
+      desc: `${dy.n < 0 ? `「$${nMx(qabs(dy))}$ 減る」は「$${nMx(dy)}$ 増える」と同じ` : '増え方と、$x$、$y$ の1組が分かっている'}。グラフでは、点 $${pMxy(p)}$ を通ることになる`,
       fig: C.scene(C.dot('P', { hot: true }), `座標平面と、点 ${alt(pMxy(p))}`),
     });
     const easy = dx.d === 1 && dy.d === 1 && a.n === dy.n && a.d === dx.n;

@@ -8,6 +8,7 @@
  *   one.ts    sp 傾きと1点　ip 切片と1点　par 平行　inc 増え方と1組の値
  *   pair.ts   two 2点　vt x と y の組が2つ　read グラフから読む
  *   eqg.ts    eqg 方程式のグラフ　axis 軸との交点　axp 軸の上で交わる直線　pass 点を通るときの a
+ *   onp.ts    onp 点（a，7）が直線の上にあるときの a
  *   meet.ts   cross 2直線の交点　figx 図の2直線の交点
  *   apply.ts  three 1点で交わる　col 一直線上の3点　notri 三角形ができない　lat.ts lat 整数の組
  *   make.ts   4つのレベルの出題　points.ts まとめ　glue.ts 句読点が行の先頭に落ちないようにする */
@@ -19,12 +20,13 @@ import { glueAsk, gluePoint, glueSolution } from './glue.ts';
 import { latMod } from './lat.ts';
 import { make } from './make.ts';
 import { crossMod, figxMod } from './meet.ts';
+import { onpMod } from './onp.ts';
 import { incMod, ipMod, parMod, spMod } from './one.ts';
 import { readMod, twoMod, vtMod } from './pair.ts';
 import { points } from './points.ts';
 
 /** 入力の画面にならぶ順。同じ見出し（group）のものは、つづけて書く */
-const MODS: Mod[] = [spMod, ipMod, parMod, twoMod, vtMod, readMod, incMod, eqgMod, axisMod, crossMod, figxMod, passMod, axpMod, threeMod, notriMod, colMod, latMod];
+const MODS: Mod[] = [spMod, ipMod, parMod, twoMod, vtMod, readMod, incMod, eqgMod, axisMod, crossMod, figxMod, onpMod, passMod, axpMod, threeMod, notriMod, colMod, latMod];
 
 /** 読みとった問題。どの型も、k に型の名前が入っている */
 export interface P {

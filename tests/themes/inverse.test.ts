@@ -65,6 +65,7 @@ const domIn = (s: string): { lo: number; hi: number; li: boolean; hi2: boolean }
 const CTX: Record<string, { f: (n: number, x: number) => number; inv: boolean }> = {
   rect: { f: (n, x) => n / x, inv: true },
   dist: { f: (n, x) => n / x, inv: true },
+  walk: { f: (n, x) => n / x, inv: true },
   tank: { f: (n, x) => n / x, inv: true },
   share: { f: (n, x) => n / x, inv: true },
   tape: { f: (n, x) => n / x, inv: true },

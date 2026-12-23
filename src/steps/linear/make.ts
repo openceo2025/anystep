@@ -61,11 +61,12 @@ const PLACE: Record<string, (t: Tools) => [b: string, r: string]> = {
   spr: (t) => [String(t.pick([8, 10, 12, 15, 20])), t.pick(['0.2', '0.5', '0.5', '0.4'])],
   tmp: (t) => [String(t.ri(12, 32)), '6'],
   dst: (t) => t.pick([['60', '12'], ['60', '15'], ['80', '20'], ['120', '40'], ['150', '50'], ['180', '60'], ['200', '40'], ['12', '4'], ['20', '5'], ['16', '4'], ['240', '60'], ['100', '25']] as [string, string][]),
+  wlk: (t) => t.pick([['600', '60'], ['800', '80'], ['900', '60'], ['1200', '60'], ['1200', '80'], ['1500', '75'], ['1800', '60'], ['2400', '200']] as [string, string][]),
   gas: (t) => [String(t.pick([30, 35, 40, 45, 50, 60])), String(t.pick([4, 5, 6, 8]))],
   fee: (t) => [String(t.pick([100, 200, 300, 400, 500])), String(t.pick([50, 80, 100, 120, 150, 200]))],
 };
 const ctx: Gen = (t) => {
-  const v = t.pick(['inc', 'inc', 'tin', 'tout', 'spr', 'tmp', 'dst', 'gas', 'fee', 'fee']);
+  const v = t.pick(['inc', 'inc', 'tin', 'tout', 'spr', 'tmp', 'dst', 'wlk', 'gas', 'fee', 'fee']);
   return vals('ctx', PLACE[v](t), [v]);
 };
 const shape: Gen = (t) => {
@@ -85,6 +86,22 @@ const inc: Gen = (t) => {
   const dx = f ? l.a.d * t.ri(1, 3) : t.chance(0.12) ? -t.ri(2, 4) : t.ri(2, 6);
   /* 「1 増えたときの y」や「x の値」と、同じ数にならないようにする */
   return dx === 1 || Math.abs(qnum(qmul(l.a, Q(dx)))) > 40 ? null : vals('inc', [linMx(l), dx]);
+};
+/** 値を求める。x からと y からを、半分ずつ */
+const val: Gen = (t) => {
+  const f = t.chance(0.2),
+    l = f ? { a: slopeF(t, 4), b: Q(t.nz(-5, 5)), dec: false } : lin(slope(t, 5), t.nz(-8, 8)),
+    x = f ? l.a.d * t.nz(-2, 2) : t.nz(-5, 6),
+    y = yAt(l, x);
+  if (Math.abs(qnum(y)) > 20) return null;
+  return t.chance(0.5) ? vals('val', [linMx(l), x], ['x']) : vals('val', [linMx(l), y], ['y']);
+};
+const xinc: Gen = (t) => {
+  const f = t.chance(0.25),
+    l = f ? { a: slopeF(t, 4), b: Q(t.nz(-5, 5)), dec: false } : lin(slope(t, 5), t.nz(-8, 8)),
+    dx = f ? l.a.d * t.ri(1, 3) : t.ri(2, 6),
+    dy = qmul(l.a, Q(dx));
+  return Math.abs(l.a.n) === l.a.d || Math.abs(qnum(dy)) > 30 ? null : vals('xinc', [linMx(l), dy]);
 };
 /** 表（x が 1 ずつ）。5回に1回は、一次関数でない表 */
 const rtEven: Gen = (t) => {
@@ -225,7 +242,7 @@ const rback: Gen = (t) => {
 };
 /** 場面の変域。終わりの x が、整数になるようにする */
 const ctxr: Gen = (t) => {
-  const v = t.pick(['inc', 'inc', 'tin', 'tout', 'dst', 'gas', 'fee']),
+  const v = t.pick(['inc', 'inc', 'tin', 'tout', 'dst', 'wlk', 'gas', 'fee']),
     [b, r] = PLACE[v](t);
   const B = Number(b),
     R = Number(r);
@@ -337,7 +354,7 @@ const signHard: Gen = (t) => {
 /* ---- レベルの組み合わせ ---- */
 
 const LEVELS: Gen[] = [
-  mix([[22, isl], [22, ctx], [12, shape], [20, rate], [14, inc], [10, rtEven], [9, pick(true)]]),
+  mix([[19, isl], [12, val], [20, ctx], [11, shape], [18, rate], [11, inc], [7, xinc], [9, rtEven], [8, pick(true)]]),
   mix([[17, trio], [28, graph], [16, look], [18, cmp], [13, onpt], [9, sign]]),
   mix([[18, rng(false, 'e')], [25, rng(true, 'e')], [9, rng(false, 'l')], [9, rng(true, 'l')], [4, rng(false, 'e', true)], [6, rng(true, 'e', true)], [11, rback], [16, ctxr], [11, half]]),
   mix([[15, graphF], [8, graphB], [7, trioF], [17, tbl], [8, rtUneven], [11, pick(false)], [13, rateInv], [16, rrng], [14, ax], [10, signHard]]),

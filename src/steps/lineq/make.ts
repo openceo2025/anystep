@@ -233,6 +233,22 @@ const pass: Maker = (t) =>
     if (f === 0 && k < 0) return null;
     return vals('pass', [s, x, y]);
   });
+/** 点 (a, 7) が直線の上にあるときの a。x が分からない・y が分からない・式が Ax＋By＝C の3通り */
+const onp: Maker = (t) =>
+  until(() => {
+    const x = t.nz(-4, 5),
+      m = t.nz(-4, 4),
+      k = t.nz(-7, 7);
+    if (t.chance(0.3)) {
+      const B = t.ri(2, 4),
+        A = t.ri(1, 4),
+        y = t.nz(-4, 4),
+        c = A * x + B * y;
+      return A === B || x === y ? null : vals('onp', [`${coefMx(A, 'x')}${coefMx(B, 'y', false)}=${nMx(c)}`, ...(t.chance(0.5) ? ['a', y] : [x, 'a'])]);
+    }
+    const y = m * x + k;
+    return Math.abs(y) > 12 || y === x ? null : vals('onp', [`y=${coefMx(m, 'x')}${sMx(k)}`, ...(t.chance(0.6) ? ['a', y] : [x, 'a'])]);
+  });
 const readFlat: Maker = (t) => {
   const k = t.nz(-5, 5),
     [u, v] = [t.ri(-4, -1), t.ri(1, 4)];
@@ -396,6 +412,7 @@ const LEVELS: readonly Maker[] = [
     [5, cross2('s', 's', 'calc')],
     [12, cross2('s', 's', 'graph', 4)],
     [8, pass],
+    [9, onp],
     [4, crossPar],
     [4, readFlat],
     [4, parStd],

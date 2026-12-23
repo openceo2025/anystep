@@ -41,6 +41,7 @@ function truth(v: Vals): number[] | null {
     case 'weight':
       return [o[1] === 'g' ? c / (b / a) : c * (b / a)];
     case 'rate':
+    case 'each':
     case 'cook':
       return [o[1] === 'x' ? (b / a) * c : c / (b / a)];
     case 'shadow':
@@ -103,7 +104,7 @@ function truth(v: Vals): number[] | null {
   }
 }
 /** 答えの文から、単位の cm² の 2 などを取りのぞく */
-const clean = (s: string): string => s.replace(/（約[^）]*）/g, '').replace(/'cm'\^2|cm²/g, '').replace(/\*\*/g, '');
+const clean = (s: string): string => s.replace(/（約[^）]*）/g, '').replace(/'c?m'\^2|c?m²/g, '').replace(/\*\*/g, '');
 
 test('propuse：どのレベルの答えも、別の方法で出した答えと同じ', () => {
   const seen = new Set<string>();

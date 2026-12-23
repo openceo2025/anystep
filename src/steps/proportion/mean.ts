@@ -1,8 +1,9 @@
 /* 関数の意味と、比例の式の見分け方。
  *   fun … 身のまわりの2つの量をえらんで、「y は x の関数か」を考える
  *   isp … 式を見て、比例かどうかと、比例定数を答える
+ *   ieq … 2x＝3y・y/x＝5・xy＝12 のような等式を「y＝」の形になおしてから、isp と同じように見分ける
  * fun の図は「x のカードから、y のカードへ矢印が何本出るか」。1本なら関数、2本以上なら関数ではない。 */
-import { Q, Q1, qdecPlaces, qeq, qneg, type Rat } from '../../core/rational.ts';
+import { lcm, Q, Q1, qdecPlaces, qeq, qneg, type Rat } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
 import { at, boxAt, paper } from '../../figure/chart.ts';
 import { hop, type Hop } from '../../figure/funcfig.ts';
@@ -12,7 +13,7 @@ import { ctr, eq, say, type Line } from '../../kit/line.ts';
 import { nodesStr, rExpr, rOpt, vals } from '../../kit/vals.ts';
 import type { E } from '../../math/ast.ts';
 import { mWidth, mx } from '../../math/m.ts';
-import { nMx, pMx, qnum, sMx } from '../../math/num.ts';
+import { coefMx, nMx, pMx, qnum, sMx } from '../../math/num.ts';
 import { coefOf, pdeg, toPoly, type Poly } from '../../math/poly.ts';
 import { alt, checkSize, flat, formQuiz, nOf, proMx, proPen, Towers, whyConst, whyDouble, type Mod, type Pro } from './core.ts';
 
@@ -212,7 +213,8 @@ const FACE: Record<Exclude<Shape, 'prop'>, (p: Isp) => { no: string; ng: string 
   sq: () => ({ no: '$x$ が2回かけられている（$x^2$ がある）', ng: '$x$ の右上に、指数がついているよ' }),
   num: () => ({ no: '式の中に $x$ が無い', ng: '$x$ が2倍になったとき、$y$ は変わるかな' }),
 };
-function solveIsp(p: Isp): ReturnType<Mod<Isp>['solve']> {
+/** pre は「y＝」の形になおす前の行（ieq の型）。なおしたあとは、isp と同じ手で見分ける */
+function solveIsp(p: Isp, pre?: Ieq): ReturnType<Mod<Isp>['solve']> {
   const b = steps(),
     { l, shape } = p;
   const dec = p.s.includes('.');
@@ -229,13 +231,15 @@ function solveIsp(p: Isp): ReturnType<Mod<Isp>['solve']> {
     const q = ratio(i);
     return !q ? '？' : q.d > 4 || Math.abs(q.n) > 20 ? `"${i + 1}倍でない"` : `×${pMx(q)}`;
   };
-  b.start(eq('y', p.s), {
+  const fig0 = T.scene({ y: 'none', alt: '表の x に数を入れた。y はまだ空らん' });
+  b.start(pre ? eq(pre.L, pre.R) : eq('y', p.s), {
     label: '問題の式',
     goal: '比例の式 $y=ax$ の形かどうかを見分ける',
-    desc: '$x$ がいくつのときも $y=ax$ の形なら、$y$ は $x$ に比例する',
-    fig: T.scene({ y: 'none', alt: '表の x に数を入れた。y はまだ空らん' }),
+    desc: pre?.rows.length ? 'このままでは分かりにくいので、「$y=$」の形になおして見分ける' : '$x$ がいくつのときも $y=ax$ の形なら、$y$ は $x$ に比例する',
+    fig: fig0,
   });
-  const std = l && proMx(l) === p.s;
+  pre?.rows.forEach((r) => b.add(eq(r.l, r.r), { label: r.label, goal: '「$y=$」の形にする', desc: r.desc, fresh: true, why: r.why, quiz: r.quiz }));
+  const std = l && (proMx(l) === p.s || !!pre?.rows.length);
   if (l && !std)
     b.add(eq('y', proPen(l)), {
       label: '「数×x」の形になおす',
@@ -263,7 +267,8 @@ function solveIsp(p: Isp): ReturnType<Mod<Isp>['solve']> {
     desc: l ? '$x$ が2倍、3倍になると、$y$ も2倍、3倍になっている' : '$x$ が2倍、3倍になっても、$y$ は2倍、3倍になっていない',
     quiz: choose('$x$ が2倍、3倍になると、$y$ はどうなる？', l ? '$y$ も2倍、3倍になる' : '$y$ は2倍、3倍にならない', [
       [l ? '$y$ は2倍、3倍にならない' : '$y$ も2倍、3倍になる', '$x$ に数を入れて、$y$ を計算してみよう'],
-      l ? ['$y$ は2ずつ増える', '「何倍か」で見てみよう'] : null,
+      /* 表の y が本当に 2ずつ増えるときは、まちがいと言えないので、3ずつにする */
+      l ? [`$y$ は${Math.abs(qnum(ys[1]) - qnum(ys[0]) - 2) < 1e-9 ? 3 : 2}ずつ増える`, '「何倍か」で見てみよう'] : null,
     ]),
   });
   b.step(say(`$x=${nMx(xs[0])}$、$${nMx(xs[1])}$、$${nMx(xs[2])}$ のとき、$y=${N(ys[0])}$、$${N(ys[1])}$、$${N(ys[2])}$`), { label: '表をうめる', desc: `$x$ に $${nMx(xs[0])}$、$${nMx(xs[1])}$、$${nMx(xs[2])}$ を入れて、$y$ を計算する`, fig: T.scene({ y: 'all', alt: `y は ${ys.map((y) => alt(N(y))).join('、')}` }), fresh: true });
@@ -346,4 +351,193 @@ export const ispMod: Mod<Isp> = {
   ask: (p) => ({ text: '次の式で、$y$ は $x$ に比例するといえるかな。比例するときは、比例定数も答えよう。', lines: [ctr(`y=${p.s}`)] }),
   start: () => '比例かどうかと、比例定数を答える',
   solve: solveIsp,
+};
+
+/* ================ ieq：等式を「y＝」の形になおして、比例かどうか ================ */
+
+interface Row {
+  l: string;
+  r: string;
+  label: string;
+  desc: string;
+  why?: ReturnType<typeof why>;
+  quiz?: ReturnType<typeof choose>;
+}
+interface Ieq {
+  k: 'ieq';
+  L: string;
+  R: string;
+  rows: Row[];
+  /** 「y＝」の形にしたあとの式 */
+  p: Isp;
+}
+/** ax＋by＋c を、書く順（x・y・数）にならべる */
+const lin = (x: Rat, y: Rat, c: Rat): string => {
+  let s = '';
+  for (const [q, v] of [[x, 'x'], [y, 'y'], [c, '']] as const) if (q.n) s += v ? coefMx(q, v, !s) : s ? sMx(q) : nMx(q);
+  return s || '0';
+};
+const mulQ = (a: Rat, b: Rat): Rat => Q(a.n * b.n, a.d * b.d);
+/** 分母に文字がある辺（y/x、12/x など）を、分子と分母に分ける。無ければ分母は 1 */
+function split(e: E): { n: Poly; d: Poly | null } {
+  if (e.k === '(') return split(e.e);
+  if (e.k === '+' && e.a.length === 1 && e.a[0].s > 0) return split(e.a[0].e);
+  const two = (a: E, b: E): { n: Poly; d: Poly | null } | null => (/"k":"v"/.test(JSON.stringify(b)) ? { n: toPoly(a), d: toPoly(b) } : null);
+  return (e.k === '/' && two(e.n, e.d)) || (e.k === '*' && e.a.length === 2 && e.a[1].o === '/' && two(e.a[0].e, e.a[1].e)) || { n: toPoly(e), d: null };
+}
+/** 1次式の x・y・数と、xy の係数。ほかの項があれば null */
+function parts(P: Poly): { x: Rat; y: Rat; c: Rat; xy: Rat } | null {
+  const o = { x: Q(0), y: Q(0), c: Q(0), xy: Q(0) };
+  for (const t of P) {
+    const [i, j] = [t.m.x ?? 0, t.m.y ?? 0];
+    if (i > 1 || j > 1) return null;
+    o[i ? (j ? 'xy' : 'x') : j ? 'y' : 'c'] = t.c;
+  }
+  return o;
+}
+const NOFORM = 'この形の式は、調べられません。2x＝3y や y/x＝5、xy＝12 のような式にしてください';
+function readIeq(ln: E, rn: E, L: string, R: string): Ieq {
+  let a: ReturnType<typeof parts>, b: ReturnType<typeof parts>, den: string;
+  try {
+    const [l, r] = [split(ln), split(rn)];
+    if (l.d && r.d) throw 0;
+    /* 分母に文字があるときは、その文字を両辺にかけた形にして考える */
+    const D = l.d ?? r.d,
+      other = parts(l.d ? r.n : l.n),
+      top = parts(l.d ? l.n : r.n);
+    den = '';
+    if (D) {
+      const d = parts(D);
+      if (!d || !other || !top || d.c.n || d.xy.n || (d.x.n && d.y.n) || top.xy.n) throw 0;
+      const v = d.x.n ? 'x' : 'y',
+        c = d.x.n ? d.x : d.y;
+      den = coefMx(c, v);
+      if (!other[v].n && !other.xy.n && !other[v === 'x' ? 'y' : 'x'].n) {
+        const o = { x: Q(0), y: Q(0), c: Q(0), xy: Q(0), [v]: mulQ(other.c, c) };
+        [a, b] = l.d ? [top, o] : [o, top];
+      } else if (!other[v].n && !other.xy.n && !other.c.n) {
+        const o = { x: Q(0), y: Q(0), c: Q(0), xy: mulQ(other[v === 'x' ? 'y' : 'x'], c) };
+        [a, b] = l.d ? [top, o] : [o, top];
+      } else throw 0;
+    } else [a, b] = [other && parts(l.n), parts(r.n)];
+    if (!a || !b) throw 0;
+  } catch {
+    throw new UserError(NOFORM);
+  }
+  const sub = (p: Rat, q: Rat): Rat => Q(p.n * q.d - q.n * p.d, p.d * q.d);
+  const d = { x: sub(a.x, b.x), y: sub(a.y, b.y), c: sub(a.c, b.c), xy: sub(a.xy, b.xy) };
+  Object.values(d).forEach((q) => checkSize('式の数', q, 1000, 10));
+  if (!d.y.n && !d.xy.n) throw new UserError('式の中に y がありません。x と y の両方が入った式にしてください');
+  if (!d.x.n && !d.xy.n) throw new UserError('式の中に x がありません。x と y の両方が入った式にしてください');
+  if (d.xy.n && (d.x.n || d.y.n || !d.c.n)) throw new UserError(NOFORM);
+  const rows: Row[] = [];
+  /* はじめから y＝12/x なら、何もなおさない */
+  if (L === 'y' && den === 'x' && d.xy.n) {
+    const k = Q(-d.c.n * d.xy.d, d.c.d * d.xy.n);
+    return { k: 'ieq', L, R, rows, p: { k: 'isp', s: R, shape: 'inv', f: (x) => Q(k.n * x.d, k.d * x.n), b: Q(0) } };
+  }
+  const show = (t: { x: Rat; y: Rat; c: Rat; xy: Rat }): string => (t.xy.n ? coefMx(t.xy, 'xy') : lin(t.x, t.y, t.c));
+  let l0 = L,
+    r0 = R;
+  const push = (r: Row): void => {
+    if (r.l === l0 && r.r === r0) return;
+    rows.push(r);
+    [l0, r0] = [r.l, r.r];
+  };
+  if (den) push({ l: show(a), r: show(b), label: `両辺に ${den.replace('-', '−')} をかける`, desc: `分母の $${den}$ をなくすために、両辺に $${den}$ をかける`, why: why('なぜ、かけると分母がなくなるの？', '同じ数でわってから、同じ数をかけると、もとにもどる。両辺に同じ数をかけても、等しいまま。', [{ lines: [eq('[6/2]×2', '6')], note: '$2$ でわって $2$ をかけると、もとの $6$' }, { lines: [eq(L, R), eq(show(a), show(b))] }]) });
+  if (d.xy.n) {
+    /* xy＝k：x でわると、反比例の式になる */
+    const k = Q(-d.c.n * d.xy.d, d.c.d * d.xy.n);
+    checkSize('式の数', k, 1000, 1);
+    if (k.d !== 1) throw new UserError('「y＝」の形にすると、分子が分数になります。数を見直してください');
+    if (a.c.n && !a.xy.n && b.xy.n) push({ l: show(b), r: show(a), label: '左右を入れかえる', desc: '$y$ のある辺を左に書く' });
+    if (l0 !== 'xy') push({ l: 'xy', r: nMx(k), label: 'xy だけにする', desc: '$xy$ の前の数で、両辺をわる' });
+    const form = `${k.n < 0 ? '-' : ''}[${Math.abs(k.n)}/x]`;
+    push({
+      l: 'y',
+      r: form,
+      label: '両辺を x でわる',
+      desc: `$xy$ は $x×y$ のこと。両辺を $x$ でわると、$y$ だけが左に残る`,
+      quiz: choose('「$y=$」の形になおすと、どれ？', `$y=${form}$`, [
+        [`$y=${coefMx(k, 'x')}$`, '$y$ には $x$ がかかっているよ。両辺を $x$ で**わろう**'],
+        [`$y=${nMx(k)}-x$`, '$xy$ は、たし算ではなく、かけ算だよ'],
+      ]),
+    });
+    return { k: 'ieq', L, R, rows, p: { k: 'isp', s: form, shape: 'inv', f: (x) => Q(k.n * x.d, k.d * x.n), b: Q(0) } };
+  }
+  const m1 = (q: Rat): Rat => mulQ(q, Q(-1));
+  const sx = Q(-d.x.n * d.y.d, d.x.d * d.y.n),
+    sc = Q(-d.c.n * d.y.d, d.c.d * d.y.n);
+  [sx, sc].forEach((q) => checkSize('「y＝」の形にしたときの数', q, 1000, 60));
+  /* もう「y＝」の形なら、そのまま見分ける（打ったままの順で見せる） */
+  const ready = L === 'y' && !b.y.n;
+  const goal = lin(sx, Q(0), sc);
+  if (!ready) {
+    /* y の前が分数のときは、先に分母をはらう */
+    const big = [a, b].flatMap((t) => [t.x, t.y, t.c]).reduce((n, q) => lcm(n, q.d), 1);
+    if (big > 1 && d.y.d > 1) {
+      const M = Q(big),
+        up = (t: NonNullable<typeof a>): NonNullable<typeof a> => ({ x: mulQ(t.x, M), y: mulQ(t.y, M), c: mulQ(t.c, M), xy: Q(0) });
+      [a, b] = [up(a), up(b)];
+      d.x = mulQ(d.x, M);
+      d.y = mulQ(d.y, M);
+      d.c = mulQ(d.c, M);
+      push({ l: show(a), r: show(b), label: `両辺に ${big} をかける`, desc: `分母をなくすために、両辺に $${big}$ をかける` });
+    }
+    const pure = (t: NonNullable<typeof a>): boolean => !!t.y.n && !t.x.n && !t.c.n;
+    if (pure(b) && !a.y.n) push({ l: show(b), r: show(a), label: '左右を入れかえる', desc: '$y$ のある辺を左に書く。左右を入れかえても、等しいまま' });
+    else if (!(pure(a) && !b.y.n)) {
+      const rx = m1(d.x),
+        rc = m1(d.c);
+      push({
+        l: lin(Q(0), d.y, Q(0)),
+        r: lin(rx, Q(0), rc),
+        label: 'y の項だけを左にする',
+        desc: '$y$ の項は左辺へ、ほかの項は右辺へ**移項**する。符号が変わる',
+        why: why('なぜ、符号が変わるの？', '両辺から同じものをひいたり、両辺に同じものをたしたりしているから。', [{ lines: [eq('y-3x', '0'), eq('y-3x+3x', '0+3x'), eq('y', '3x')], note: '両辺に $3x$ をたすと、左の $-3x$ が消えて、右に $+3x$ が出る' }]),
+      });
+    }
+    const yq = pure(a) || l0 === lin(Q(0), d.y, Q(0)) ? (l0 === show(b) && pure(b) ? b.y : l0 === show(a) && pure(a) ? a.y : d.y) : pure(b) ? b.y : d.y;
+    if (!qeq(yq, Q1)) push({ l: 'y', r: goal, label: qeq(yq, Q(-1)) ? '両辺の符号を変える' : `両辺を ${nMx(yq).replace('-', '−')} でわる`, desc: qeq(yq, Q(-1)) ? '両辺に $-1$ をかけて、$y$ の前の − をなくす' : `$y$ の前の数 $${nMx(yq)}$ で、両辺をわる`, why: why('なぜ、「y＝」の形にするの？', `「$y=$」の形にすると、$y=ax$ と見くらべられる。両辺を $${nMx(yq)}$ でわれば、左は $y$ だけになる。`, [{ lines: [eq(l0, r0), eq('y', goal)], note: '同じ数で両辺をわっても、等しいまま' }]) });
+    /* 問いは、「y＝」の形になった、最後の行につける */
+    const last = rows[rows.length - 1];
+    if (last)
+      last.quiz = choose('「$y=$」の形になおすと、どれ？', `$y=${goal}$`, [
+        !sc.n && Math.abs(sx.n) !== sx.d && [`$y=${coefMx(Q(sx.d, sx.n), 'x')}$`, 'わる数と、わられる数が逆になっていないかな'],
+        [`$y=${lin(m1(sx), Q(0), sc)}$`, '$x$ の項の符号を、たしかめよう'],
+        sc.n ? [`$y=${lin(sx, Q(0), m1(sc))}$`, '数の項の符号を、たしかめよう'] : null,
+        !sc.n && [`$y=${qeq(sx, Q1) ? '[1/x]' : `x${sMx(sx)}`}$`, 'たし算ではなく、かけ算の形だよ'],
+      ]);
+  }
+  const s = ready ? R : goal;
+  const f = (x: Rat): Rat => {
+    const t = mulQ(sx, x);
+    return Q(t.n * sc.d + sc.n * t.d, t.d * sc.d);
+  };
+  return { k: 'ieq', L, R, rows, p: sc.n ? { k: 'isp', s, shape: 'plus', f, b: sc } : { k: 'isp', s, shape: 'prop', f, b: sc, l: { a: sx, dec: ready && s.includes('.') && qdecPlaces(sx) >= 0 } } };
+}
+export const ieqMod: Mod<Ieq> = {
+  kind: {
+    k: 'ieq',
+    name: '等式を見て比例か',
+    group: '関数と比例の式',
+    sub: '2x＝3y・y/x＝5・xy＝12 など',
+    form: '{0} $=$ {1}\ny は x に比例する？',
+    f: [
+      { name: '左の式', keys: ['x', 'y', 'frac', 'paren'], size: 'm' },
+      { name: '右の式', keys: ['x', 'y', 'frac', 'paren'], size: 'm' },
+    ],
+    ex: [vals('ieq', ['[y/x]', '5']), vals('ieq', ['2x', '3y']), vals('ieq', ['xy', '12']), vals('ieq', ['4x-y', '0']), vals('ieq', ['x+y', '10'])],
+    note: '「$y=$」の形でない式は、ここに入れよう',
+  },
+  read(v) {
+    const [l, r] = [0, 1].map((i) => rExpr(v.f[i], ['左の式', '右の式'][i], { vars: 'xy' })),
+      [L, R] = [0, 1].map((i) => nodesStr(v.f[i]));
+    if (mWidth(mx(`${L}=${R}`)) > 11) throw new UserError('式が長すぎます。もう少し短い式にしてください');
+    return readIeq(l, r, L, R);
+  },
+  text: (p) => `${flat(p.L)}＝${flat(p.R)} は、比例？`,
+  ask: (p) => ({ text: '次の式で、$y$ は $x$ に比例するといえるかな。比例するときは、比例定数も答えよう。', lines: [ctr(`${p.L}=${p.R}`)] }),
+  start: () => '比例かどうかと、比例定数を答える',
+  solve: (p) => solveIsp(p.p, p),
 };

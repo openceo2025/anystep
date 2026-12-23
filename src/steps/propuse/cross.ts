@@ -309,7 +309,7 @@ export const crossaM: Mod<CrossA> = {
       ]),
     });
     b.step(eq(`#c{${F(y)}}`, pro ? `[a/#b{${F(x)}}]` : `a×#b{${pMx(x)}}`), { label: '座標を代入する', desc: `$${un}$ に、$x=${F(x)}$、$y=${F(y)}$ を入れる`, fresh: true });
-    b.step(eq('#d{a}', pro ? `#b{${F(x)}}×#c{${pMx(y)}}` : `#c{${F(y)}}÷#b{${pMx(x)}}`), { label: 'aについて解く', desc: pro ? `両辺に $${F(x)}$ をかける` : `両辺を $${F(x)}$ でわる` });
+    b.step(eq('#d{a}', pro ? `#b{${F(x)}}×#c{${pMx(y)}}` : `#c{${F(y)}}÷#b{${pMx(x)}}`), { label: pro ? '両辺に同じ数をかける' : '両辺を、同じ数でわる', desc: pro ? `両辺に $${F(x)}$ をかける` : `両辺を $${F(x)}$ でわる` });
     b.step(eq('#d{a}', `#d{${F(other)}}`), { label: '計算する', desc: `比例定数は $${F(other)}$`, why: why(pro ? 'なぜ、かけるの？' : 'なぜ、わるの？', pro ? '反比例では、グラフのどの点でも **$x×y$ が比例定数**になる。' : '比例では、グラフのどの点でも **$y÷x$ が比例定数**になる。', [{ lines: ctr(pro ? `xy=a` : `[y/x]=a`), note: `点A だけでなく、どの点でも $${F(other)}$ になる` }]) });
     b.add(eq('y', pro ? `#d{${hy(other)}}` : `#a{${pr(other)}}`), { label: '式を書く', goal: '求めた $a$ を、式に入れる', desc: `$a=${F(other)}$ なので、$${res}$`, fresh: true, fig: C.scene(C.pt('A', A, `"A"${pm(A)}`), `${T(res)} のグラフ`, { names: { l: pro ? form : res, h: pro ? res : form } }) });
     return b.done({ answer: `$a=${F(other)}$、$${res}$`, check: pro ? `$x=${F(x)}$ を入れると $${F(other)}÷${pMx(x)}=${F(y)}$。点A の $y$ 座標と同じ！` : `$x=${F(x)}$ を入れると $${F(other)}×${pMx(x)}=${F(y)}$。点A の $y$ 座標と同じ！`, doneGoal: 'もう一方の式が分かった！' });

@@ -105,6 +105,16 @@ function checkAnswer(v: Vals, sol: KitSolution): void {
       if (prop) ok(near(num(m[m.length - 1])!, g(1)), '比例定数');
       break;
     }
+    case 'ieq': {
+      /* 答えの式どおりの y を、もとの等式に入れて、左右がそろうか。比例しないなら、どんな a でも合わない */
+      const js = (s: string): string => s.replace(/\[([^/\]]*)\/([^\]]*)\]/g, '(($1)/($2))').replace(/(\d|\))(?=[xy(])/g, '$1*').replace(/xy/g, 'x*y');
+      const g = (s: string): ((x: number, y: number) => number) => new Function('x', 'y', `return ${js(s)}`) as (x: number, y: number) => number;
+      const [L, R] = v.f.map((q) => g(nodesStr(q)));
+      const holds = (k: number): boolean => [1, 2, -3].every((x) => near(L(x, k * x), R(x, k * x)));
+      if (/比例する/.test(a)) ok(holds(num(m[m.length - 1])!), '比例定数');
+      else for (let k = -60; k <= 60; k++) ok(k === 0 || !holds(k / 6), '比例しない');
+      break;
+    }
     case 'tj': {
       const [xs, ys] = v.f.map((q) => nodesStr(q).split(',').map((s) => num(s)!));
       const i = xs.findIndex((x) => x !== 0),
@@ -298,6 +308,9 @@ test('比例：特別な場合', () => {
   assert.deepEqual(mathIn(solveOf(theme, 'val', ['[2/3]', 4], ['x']).answer), ['y=[8/3]']);
   /* 1.0x や 2x+0 のような式も、比例と見分ける */
   assert.match(solveOf(theme, 'isp', ['3x+0']).answer, /比例する/);
+  /* 「y＝」の形でない等式も、比例と見分ける */
+  for (const [l, r, k] of [['[y/x]', '5', '5'], ['[x/y]', '3', '[1/3]'], ['2x', '3y', '[2/3]'], ['4x-y', '0', '4'], ['[x/2]', '[y/3]', '[3/2]'], ['y', '-x', '-1']]) assert.equal(mathIn(solveOf(theme, 'ieq', [l, r]).answer).pop(), k);
+  for (const [l, r] of [['xy', '12'], ['x+y', '10'], ['y-2', 'x'], ['y', '[12/x]']]) assert.match(solveOf(theme, 'ieq', [l, r]).answer, /比例しない/);
 });
 
 test('比例：見直しで見つけたまちがいが、もどっていない', () => {

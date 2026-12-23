@@ -39,6 +39,15 @@ const rate: Maker = (t) =>
     if (!int(x0 * p) || !int(x1 * p) || x1 % x0 === 0) return null;
     return t.chance(0.6) ? vals('rate', [x0, Math.round(x0 * p), x1], [k, 'x']) : vals('rate', [x0, Math.round(x0 * p), Math.round(x1 * p)], [k, 'y']);
   });
+const each: Maker = (t) =>
+  until(() => {
+    const [k, xs, ps] = t.pick([['car', [5, 6, 8, 10, 12, 15, 20, 25, 30, 40], [12, 14, 15, 16, 18, 20]], ['thick', [50, 100, 200, 300, 400, 500, 800], [0.08, 0.09, 0.1, 0.12]], ['print', [2, 3, 4, 5, 8, 10, 12, 15], [30, 40, 45, 50, 60]], ['paint', [2, 3, 4, 5, 6, 8, 10], [6, 7, 7.5, 8]]] as const);
+    const [x0, x1] = t.sample<number>(xs, 2),
+      p = t.pick<number>(ps),
+      r = (x: number): number => Math.round(x * p * 100) / 100;
+    if (!int(r(x0)) || !int(r(x1)) || x1 < x0 || x1 % x0 === 0) return null;
+    return t.chance(0.5) ? vals('each', [x0, r(x0), x1], [k, 'x']) : vals('each', [x0, r(x0), r(x1)], [k, 'y']);
+  });
 const shadow: Maker = (t) =>
   until(() => {
     const h = t.pick([1, 1.2, 1.5, 2]),
@@ -324,7 +333,7 @@ const chain: Maker = (t) =>
   });
 
 const LEVELS: Maker[] = [
-  mix([[3, weight], [2, rate], [2, shadow], [2, cook], [2, spring], [1.6, burn], [1.6, depth], [1.5, wait], [1.5, quake], [1.5, sheet]]),
+  mix([[3, weight], [2, rate], [2.4, each], [2, shadow], [2, cook], [2, spring], [1.6, burn], [1.6, depth], [1.5, wait], [1.5, quake], [1.5, sheet]]),
   mix([[3, gear], [1.2, tankX], [1.2, tankY], [2, speed], [2, work], [2, bal], [1.6, watt], [1.5, sight], [2, abc]]),
   mix([[3, walk], [2, gap], [3, arrive], [2.5, read], [1.6, wave], [1.4, alert]]),
   mix([[1.6, cross], [1.6, crossa], [1.4, crossp], [1.5, foot], [2.2, tri], [1.4, two], [1.4, lat], [2, dotM(false)], [1.4, dotM(true)], [1.5, shift], [1.3, chain]]),

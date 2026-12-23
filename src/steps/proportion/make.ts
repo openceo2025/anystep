@@ -55,6 +55,17 @@ const isp: Gen = mix([
   [8, (t) => vals('isp', [t.pick(['x^2', '2x^2', '3x^2'])])],
   [4, () => vals('isp', ['-x'])],
 ]);
+/** 「y＝」の形でない等式。比例しない式も、同じくらい出す */
+const ieq: Gen = mix([
+  [26, (t) => vals('ieq', ['[y/x]', t.pick([2, 3, 4, 5, 6, 8, -2, -3])])],
+  [24, (t) => {
+    const [p, q] = t.pick([[2, 3], [3, 2], [4, 3], [1, 4], [5, 2], [3, 5], [2, 1], [6, 2]]),
+      c = (n: number, v: string): string => (n === 1 ? v : `${n}${v}`);
+    return t.chance(0.5) ? vals('ieq', [c(p, 'x'), c(q, 'y')]) : vals('ieq', [`${c(p, 'x')}${t.chance(0.5) ? '-' : '+'}${c(q, 'y')}`, 0]);
+  }],
+  [24, (t) => vals('ieq', ['xy', t.pick([6, 8, 12, 18, 24, -6, -12])])],
+  [16, (t) => vals('ieq', ['x+y', t.ri(5, 12)])],
+]);
 const tj: Gen = mix([
   /* 比例する表 */
   [44, (t) => {
@@ -236,7 +247,7 @@ const pairH: Gen = (t) => {
 };
 
 const LEVELS: Gen[] = [
-  mix([[19, fun], [26, ctx], [16, isp], [15, tj], [7, times], [8, ineq], [12, val]]),
+  mix([[19, fun], [24, ctx], [14, isp], [7, ieq], [14, tj], [7, times], [8, ineq], [12, val]]),
   mix([[27, pt], [10, mv], [26, graph], [10, onp], [11, plus], [12, match], [6, valF]]),
   mix([[44, pair], [28, readG], [22, tbl], [6, onp]]),
   mix([[34, rng], [11, rback], [16, ctxr], [12, rr], [14, tri], [11, pairH]]),

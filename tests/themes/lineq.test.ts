@@ -137,6 +137,10 @@ function right(v: Vals, answer: string): boolean {
     }
     case 'pass':
       return on(abc(f[0], valsA(answer)[0]), [n(1), n(2)]);
+    case 'onp': {
+      const a = valsA(answer)[0];
+      return on(abc(f[0]), [val(f[1], { a }), val(f[2], { a })]);
+    }
     case 'three': {
       const a = valsA(answer)[0],
         [p, q, r] = f.map((s) => abc(s, a)),

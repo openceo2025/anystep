@@ -606,7 +606,7 @@ export const passMod: Mod<Pass> = {
       { name: '点の y 座標', ...NUM },
     ],
     ex: [vals('pass', ['2x+ay=8', 1, 3]), vals('pass', ['ax-2y=4', 2, '-5']), vals('pass', ['y=ax+3', '-2', 7])],
-    note: '分からない数は、$a$ と書く',
+    note: '分からない数は、$a$ と書く。$y=2x+b$ の $b$ も、$a$ にして入れる',
   },
   read(v) {
     const q = rWithA(v.f[0], '方程式'),

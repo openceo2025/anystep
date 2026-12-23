@@ -258,6 +258,7 @@ export const rbackMod = rngForm('rback');
 
 const RPLACE: { v: string; t: string; say: (n: string, a: string, b: string) => string }[] = [
   { v: 'dist', t: '□ km を、時速 x km で進む', say: (n, a, b) => `$${n}$ km の道のりを、時速 $x$ km で進むときにかかる時間を $y$ 時間とする。速さを時速 $${a}$ km から $${b}$ km までの間で変えるとき、かかる時間はどの範囲になるかな。` },
+  { v: 'walk', t: '□ m を、分速 x m で進む', say: (n, a, b) => `$${n}$ m の道のりを、分速 $x$ m で進むときにかかる時間を $y$ 分とする。速さを分速 $${a}$ m から $${b}$ m までの間で変えるとき、かかる時間はどの範囲になるかな。` },
   { v: 'tank', t: '□ L の水そうに、毎分 x L 入れる', say: (n, a, b) => `$${n}$ L 入る空の水そうに、毎分 $x$ L ずつ水を入れると、$y$ 分でいっぱいになる。1分間に入れる量を $${a}$ L から $${b}$ L までの間で変えるとき、かかる時間はどの範囲になるかな。` },
   { v: 'rect', t: '面積 □ cm² の長方形のよこが x cm', say: (n, a, b) => `面積が $${n}'cm'^2$ の長方形の、よこの長さを $x$ cm、たての長さを $y$ cm とする。よこの長さを $${a}$ cm から $${b}$ cm までの間で変えるとき、たての長さはどの範囲になるかな。` },
 ];
@@ -274,7 +275,7 @@ export const ctxrMod: Mod<Rng> = {
       { name: 'x の終わり', ops: '.', size: 's' },
     ],
     o: [{ name: '場面', items: RPLACE.map(({ v, t }) => ({ v, t })) }],
-    ex: [vals('ctxr', [24, 4, 6], ['dist']), vals('ctxr', [60, 3, 12], ['tank']), vals('ctxr', [36, 4, 9], ['rect'])],
+    ex: [vals('ctxr', [24, 4, 6], ['dist']), vals('ctxr', [1200, 60, 80], ['walk']), vals('ctxr', [60, 3, 12], ['tank']), vals('ctxr', [36, 4, 9], ['rect'])],
     note: '場面をえらんで、数を打つ',
   },
   read(v) {

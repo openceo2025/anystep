@@ -128,7 +128,7 @@ export function solveProp(p: Prop): KitSolution {
   });
   b.step(eq('#c{y}', '#d{a}#b{x}'), { label: '比例の式', desc: '比例の式は $y=ax$。あとは $a$ が分かればよい', fresh: true });
   b.step(eq(`#c{${N(y0)}}`, `#d{a}×#b{${N(x0)}}`), { label: '1組の数を入れる', desc: `$x$ に $${N(x0)}$、$y$ に $${N(y0)}$ を入れる` });
-  if (!(x0.n === 1 && x0.d === 1)) b.step(eq('#d{a}', `#c{${N(y0)}}÷#b{${N(x0)}}`), { label: 'aについて解く', desc: `両辺を $${N(x0)}$ でわる` });
+  if (!(x0.n === 1 && x0.d === 1)) b.step(eq('#d{a}', `#c{${N(y0)}}÷#b{${N(x0)}}`), { label: '両辺を、同じ数でわる', desc: `両辺を $${N(x0)}$ でわる` });
   b.step(eq('#d{a}', `#d{${N(a)}}`), { label: '計算する', desc: `$${N(a)}$ は、${p.per}`, why: whyA(p, a) });
 
   /* 式 */

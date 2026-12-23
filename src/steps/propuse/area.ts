@@ -63,7 +63,7 @@ const footM: Mod<Foot> = {
     const n = rK(v, 0, footK),
       back = rOpt(v, 0, ['a', 's'] as const) === 's',
       rect = rOpt(v, 1, ['rect', 'tri'] as const) === 'rect';
-    if (n.n < 0) throw new UserError(`${back ? '面積' : '比例定数'}は、0 より大きい数にしてください`);
+    if (n.n < 0) throw new UserError(`${back ? '面積' : '比例定数'}は、0 より大きい数にしてください${back ? '' : `。面積は、${T(F(Q(-n.n, n.d)))} を入れたときと同じです`}`);
     const a = back ? (rect ? n : qmul(n, Q(2))) : n;
     return { k: 'foot', rect, back, n, a, S: rect ? a : qdiv(a, Q(2)) };
   },
