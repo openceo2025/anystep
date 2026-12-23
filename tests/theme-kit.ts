@@ -1,17 +1,19 @@
 /* 単元のテストで共通に使う道具。tests/themes/<id>.test.ts から呼ぶ。
  *
- *   checkTheme(theme)                 共通の約束（lint）を、入力の型・まとめ・各レベルの問題で調べる
+ *   checkTheme(theme)                 共通の約束（lint）を、入力の型・まとめ・各レベルの問題で調べる。
+ *                                     前に配った共有リンクが、同じ問題に開くかも調べる
  *   problems(theme, lv, n)            そのレベルの問題を n 問（いつも同じ問題）
  *   answersOf(sol)                    答えの文から、式（$…$）を取り出す
  * 答えが正しいかは、単元ごとのテストで「解き方とは別の方法」で確かめること（ここでは見ない）。 */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { UserError } from '../src/core/step.ts';
-import { encodeVals } from '../src/kit/codec.ts';
+import { decodeVals, encodeVals } from '../src/kit/codec.ts';
 import { lintTheme, lintVals } from '../src/kit/lint.ts';
 import { makeTools, seeded } from '../src/kit/rng.ts';
 import type { KitSolution, Theme } from '../src/kit/theme.ts';
 import { vals, type Vals } from '../src/kit/vals.ts';
+import { FROZEN, gist } from './frozen-gist.ts';
 
 /** 1レベルで調べる問題の数。FULL=1 をつけると、ぐっとふやす */
 export const N = process.env.FULL ? 600 : 60;
@@ -35,6 +37,14 @@ export const mathIn = (s: string): string[] => [...s.matchAll(/\$([^$]*)\$/g)].m
 export function checkTheme<P>(theme: Theme<P>): void {
   test(`${theme.id}：入力の型・例・まとめが、共通の約束を守っている`, () => {
     assert.deepEqual(lintTheme(theme), []);
+  });
+  /* 不合格になったら、表（tests/data/frozen-kinds.json）ではなく、単元のほうを直す（欄は、うしろに足す。前の形も読めるようにする） */
+  test(`${theme.id}：前に配った共有リンクは、いまも同じ問題に開く`, () => {
+    for (const [code, was] of Object.entries(FROZEN[theme.id] ?? {})) {
+      const v = decodeVals(code);
+      assert.ok(v, `読めなくなった ${code}`);
+      assert.equal(gist(theme, v), was, `${code} が、別の問題に開く`);
+    }
   });
   for (const lv of [1, 2, 3, 4]) {
     test(`${theme.id}：レベル${lv} の問題が、共通の約束を守っている`, () => {
