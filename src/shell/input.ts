@@ -1,7 +1,7 @@
 /* 「問題を入力」の画面。キーパッドとエディタはどのステップでも同じで、式の確かめ方・例・上の行のキーはステップ定義から。 */
 import { $, showScreen, store } from '../core/dom.ts';
 import { createEditor, edBack, edFill, edInsert, edMove, edRenderSides, sanitizeNodes, type Side } from '../core/editor.ts';
-import { track } from '../core/metrics.ts';
+import { maskMsg, track } from '../core/metrics.ts';
 import { UserError, type InputDef } from '../core/step.ts';
 
 export interface InputHandlers {
@@ -79,7 +79,7 @@ function goSolve(): void {
   } catch (e) {
     if (e instanceof UserError) {
       setMsg(e.message);
-      track('input_error', { msg: e.message });
+      track('input_error', { msg: maskMsg(e.message) });
     } else {
       setMsg('この式はまだあつかえません。式を確認してください');
       console.error(e);

@@ -99,6 +99,16 @@ export function initMetrics(stepName: string): void {
   if (day) track('day', day);
 }
 
+/** エラーの文から、打った数や式を取りのぞく。「x＝5 のとき…」のように、文の中に入力した値が入ることがあるため
+ *  （入力された式は送らない、という約束を守る）。どの種類のエラーが多いかは、のこりの日本語で分かる */
+export const maskMsg = (s: string): string =>
+  s
+    .replace(/\$[^$]*\$/g, '#')
+    .replace(/[0-9０-９A-Za-zπ√²³⁰-⁹₀-₉αβ][0-9０-９A-Za-zπ√²³⁰-⁹₀-₉αβ.,:/^{}[\]()=＝+＋−\-×÷°′]*/g, '#')
+    .replace(/[+＋−\-×÷=＝]+#|#[+＋−\-×÷=＝]+/g, '#')
+    .replace(/#(?:\s*#)+/g, '#')
+    .slice(0, 80);
+
 /** 出来事を1つ記録する。失敗しても、アプリの動きには影響させない。 */
 export function track(e: string, p: Props = {}): void {
   try {

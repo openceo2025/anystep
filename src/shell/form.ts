@@ -7,7 +7,7 @@
 import { $, showScreen, store } from '../core/dom.ts';
 import { createEditor, edBack, edFill, edInsert, edMove, edRender, sanitizeNodes, type Editor } from '../core/editor.ts';
 import { paintIcons } from '../core/icons.ts';
-import { track } from '../core/metrics.ts';
+import { maskMsg, track } from '../core/metrics.ts';
 import { UserError, type EdNode, type FormDef } from '../core/step.ts';
 import type { Kind } from '../kit/theme.ts';
 import type { Vals } from '../kit/vals.ts';
@@ -294,7 +294,7 @@ function goSolve(): void {
   } catch (e) {
     if (e instanceof UserError) {
       setMsg(e.message);
-      track('input_error', { msg: e.message });
+      track('input_error', { msg: maskMsg(e.message) });
     } else {
       setMsg('この問題はまだあつかえません。入れた数や式を確認してください');
       console.error(e);

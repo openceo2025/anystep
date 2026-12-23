@@ -1,7 +1,7 @@
 /* 匿名の計測（metrics.ts）の日付の計算を、日付を差しかえて確かめる。 */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { advanceDay, daysBucket, weekOf, type DeviceDays } from '../src/core/metrics.ts';
+import { advanceDay, daysBucket, maskMsg, weekOf, type DeviceDays } from '../src/core/metrics.ts';
 
 test('計測：その日をふくむ週の月曜日と、使った日数の区分', () => {
   assert.equal(weekOf('2026-12-07'), '2026-12-07'); // 月曜日はその日
@@ -70,4 +70,17 @@ test('計測：こわれた値やおかしな値があっても、使える形�
   const s = advanceDay({ first: '2026-12-01', days: '0', last: '2026-12-09', week: 'bad' }, '2026-12-09');
   assert.equal(s.day, null);
   assert.deepStrictEqual(s.next, { first: '2026-12-01', days: 1, last: '2026-12-09', week: '2026-12-07' });
+});
+
+test('計測：エラーの文は、打った数や式を取りのぞいてから送る', () => {
+  const cases: [string, string][] = [
+    ['「個数」に、数を入れてください', '「個数」に、数を入れてください'],
+    ['「個数」は、1〜500 にしてください（いま 1200）', '「個数」は、#〜# にしてください（いま #）'],
+    ['$2x+3y=12$ は、一次関数の式ではないよ', '# は、一次関数の式ではないよ'],
+    ['a＝−3 のとき、分母が 0 になってしまうよ', '# のとき、分母が # になってしまうよ'],
+    ['x の係数が 0 です', '# の係数が # です'],
+  ];
+  for (const [a, b] of cases) assert.equal(maskMsg(a), b, a);
+  /* どんな式を入れても、数字と文字は残らない */
+  for (const s of ['$[3/4]x^2-√{12}$ は…', '−12.5×(3−7)÷2 は…', '３x＋５ が…', 'y=2x+1とy=-x', 'AB=5cm、∠B=60°']) assert.doesNotMatch(maskMsg(s), /[0-9０-９a-zA-Z]/, s);
 });
