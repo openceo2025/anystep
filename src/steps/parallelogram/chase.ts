@@ -308,9 +308,11 @@ export class Chase {
 
 /** 二等辺三角形を、まん中の線で折る図 */
 function foldFrames(apex: number, nm: readonly [string, string, string], v: string): Scene[] {
-  const t = Math.min(96, Math.max(40, apex)),
-    H = 112,
-    w = H * Math.tan((t * Math.PI) / 360);
+  /* 書いてある角と同じ形にする。とても細いときと、平たいときだけ、見やすい形にとどめる */
+  const t = Math.min(126, Math.max(26, apex)),
+    k0 = Math.tan((t * Math.PI) / 360),
+    H = Math.min(112, 134 / k0),
+    w = H * k0;
   const D: P2 = [171, 30],
     A: P2 = [171, 30 + H],
     B: P2 = [171 - w, 30],

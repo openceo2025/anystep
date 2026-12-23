@@ -52,9 +52,10 @@ const axisOf = (g: Geo, T: string): [P2, P2] => {
 /** 二等辺三角形を、まん中の線で折る図（3枚）。左の半分が、右の半分にぴったり重なる */
 export function foldFrames(apex: number, nm: readonly [string, string, string], base: string, pen: Pen = 'a'): Scene[] {
   /* 頂角が大きすぎる・小さすぎると見にくいので、見やすい形にとどめる */
-  const t = Math.min(84, Math.max(40, apex)),
-    H = 118,
-    w = H * Math.tan((t * Math.PI) / 360),
+  const t = Math.min(126, Math.max(26, apex)),
+    k0 = Math.tan((t * Math.PI) / 360),
+    H = Math.min(118, 134 / k0),
+    w = H * k0,
     c = FIG_W / 2,
     y0 = 28;
   const A: P2 = [c, y0 + H],
