@@ -621,7 +621,12 @@ const valOf = (its: readonly Item[], known: Readonly<Record<string, Rat>>): Rat 
 
 /* ---- 連立方程式 ---- */
 
-const readSide = (s: SideSrc): Item[] => (typeof s === 'string' ? itemsOf(s) : [...s]);
+/** 0x のような、0 の項は書かない（残しておくと、「両辺を 0 でわる」という、してはいけない手が出てしまう） */
+const no0 = (its: readonly Item[]): Item[] => {
+  const a = its.filter((t) => t.k !== 't' || t.c.n !== 0);
+  return a.length || !its.length ? a : itemsOf('0');
+};
+const readSide = (s: SideSrc): Item[] => no0(typeof s === 'string' ? itemsOf(s) : s);
 interface SubPlan {
   /** 代入する（もとになる）式 */
   i: 0 | 1;
@@ -655,7 +660,7 @@ export class Simul {
       if (typeof s !== 'string') return { L: readSide(s[0]), R: readSide(s[1]), tag: this.tags[i] };
       const p = s.split(/[=＝]/);
       if (p.length !== 2 || !p[0].trim() || !p[1].trim()) throw new UserError(`${this.tags[i]}は「左辺＝右辺」の形にしてください`);
-      return { L: itemsOf(p[0]), R: itemsOf(p[1]), tag: this.tags[i] };
+      return { L: readSide(p[0]), R: readSide(p[1]), tag: this.tags[i] };
     };
     this.eqs = [read(e1, 0), read(e2, 1)];
     const std = this.eqs.map((e): [Rat, Rat, Rat] => {

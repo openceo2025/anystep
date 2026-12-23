@@ -159,6 +159,12 @@ const WHY_GATHER: Why = why(
     { text: '項を動かすときは、**符号もいっしょに**動かす。$-8$ は $-8$ のまま動くよ。' },
   ],
 );
+/** 0 の項を消してよいわけ（v は、残る数） */
+function whyDrop0(v: Rat, dec: boolean): Why {
+  const x = qnum(v);
+  const f = (total: boolean): Scene => arrowsFig([{ id: 'b', v: x, t: sMx(v, dec) }], { ...lineRange([0, x]), rows: 1, deep: !dec && v.d !== 1, ...(total ? { total: nMx(v, dec) } : {}) });
+  return why('0 の項は、なぜ消していいの？', '0 をたしても、0 をひいても、数直線の上では**1歩も動かない**。', [{ play: [f(false), f(true)], note: `0 から $${sMx(v, dec)}$ だけ進んだ所が、答えになる` }]);
+}
 function whySum(a: Rat, b: Rat, dec: boolean): Why {
   const same = a.n >= 0 === b.n >= 0;
   const x = qnum(a),
@@ -197,6 +203,24 @@ const WHY_RECIP: Why = why(
     { lines: ctr('(-3)×(-[1/3])=1'), note: '逆数：かけると 1 になる数。符号は同じまま' },
   ],
   '逆数にするのは、**わる数（÷ のあとの数）だけ**。符号は変えない。',
+);
+const WHY_ZERO: Why = why(
+  '0 をかけると、なぜ 0 になるの？',
+  '0 に何をかけても、何に 0 をかけても、答えは **0**。',
+  [
+    {
+      lines: ctr({
+        k: 'g',
+        align: 'rcl',
+        rows: [
+          ['(-3)×2', '=', '-6'],
+          ['(-3)×1', '=', '-3'],
+          ['(-3)×0', '=', '#a{0}'],
+        ].map((r) => r.map((s) => ctrM(s))),
+      }),
+      note: 'かける数が 1 へるごとに、3 ずつふえて、ちょうど 0 になる。わり算 $0÷3$ も、0 個を 3人で分けるので、1人分は 0',
+    },
+  ],
 );
 const WHY_SIGN: Why = why(
   'かけ算・わり算の符号は、どう決まるの？',
@@ -736,7 +760,8 @@ export class Arith {
     }
     /* 絶対値の計算 */
     const sName = sg < 0 ? '-' : '';
-    if (only) this.group(depth, '数の部分を計算', '数の部分（絶対値）を計算する', `$${absS}$ を計算する`);
+    if (only && zero) this.group(depth, `${direct ? 'わり算' : 'かけ算'}を計算`, '0 が入ったかけ算・わり算を計算する', '0 が入っているので、答えは 0');
+    else if (only) this.group(depth, '数の部分を計算', '数の部分（絶対値）を計算する', `$${absS}$ を計算する`);
     const frac = !dec && abs.some((f) => f.v.d !== 1 || f.o === '/') && !(direct && v.d === 1);
     if (frac && !zero) {
       const nums: number[] = [],
@@ -757,9 +782,10 @@ export class Arith {
     const n = this.put(s, i, signed, fmt);
     const eq = `${F.map((f) => (f.o === '*' ? '×' : f.o === '/' ? '÷' : '') + (f.e.par || f.e.v.n < 0 ? `(${nMx(f.e.v, f.e.f === 'd')})` : nMx(f.e.v, f.e.f === 'd'))).join('')}=${nMx(signed, fmt === 'd')}`;
     this.emit({
-      label: only ? '数の部分を計算' : `${direct ? 'わり算' : 'かけ算'}を計算`,
-      desc: only ? `$${absS}=${nMx(v, fmt === 'd')}$` : neg ? `$${eq}$（負の数が ${neg}個 → 符号は ${mark}）` : `$${eq}$`,
-      ...(only ? {} : { why: neg ? WHY_SIGN : WHY_ORDER }),
+      label: only && !zero ? '数の部分を計算' : `${direct ? 'わり算' : 'かけ算'}を計算`,
+      /* 0 には符号が無いので、「負の数が何個」の話はしない */
+      desc: zero ? `$${eq}$。${direct ? '0 は、何でわっても 0' : '0 に何をかけても 0'}` : only ? `$${absS}=${nMx(v, fmt === 'd')}$` : neg ? `$${eq}$（負の数が ${neg}個 → 符号は ${mark}）` : `$${eq}$`,
+      ...(zero ? { why: WHY_ZERO } : only ? {} : { why: neg ? WHY_SIGN : WHY_ORDER }),
       merge: only ? undefined : { [n.id]: [t.id] },
     });
     const wrong: { id: string; v: Rat; why: string }[] = [];
@@ -778,7 +804,12 @@ export class Arith {
         const w = qadd(v, Q1);
         wrong.push({ id: n.id, v: sg < 0 ? qneg(w) : w, why: 'わり算の答えを、かけ算でたしかめてみよう' });
       }
-      if (v.d !== 1) wrong.push({ id: n.id, v: sg < 0 ? qneg(qdiv(Q1, v)) : qdiv(Q1, v), why: '分子と分母が、逆になっているよ' });
+      if (v.d !== 1 && fmt !== 'd') wrong.push({ id: n.id, v: sg < 0 ? qneg(qdiv(Q1, v)) : qdiv(Q1, v), why: '分子と分母が、逆になっているよ' });
+      /* 小数のかけ算・わり算でいちばん多いのは、小数点の場所のまちがい */
+      if (fmt === 'd' && F.some((f) => f.e.v.d !== 1)) {
+        const w = qmul(v, Q(10));
+        wrong.push({ id: n.id, v: sg < 0 ? qneg(w) : w, why: '数字のならびは合っているよ。小数点の場所を、もう一度たしかめよう' });
+      }
     }
     if (only) this.ask(depth, choose('計算すると、どれ？', `$${this.bare()}$`, wrong.map((w): [string, string] => [`$${nMx(w.v, fmt === 'd')}$`, w.why])));
     return wrong;
@@ -873,6 +904,32 @@ export class Arith {
       }
     }
 
+    /* 0 の項は、たしてもひいても変わらないので、先に消す（0−5 は、0 より 5 小さい数） */
+    if (s.a.some((t) => N(t).v.n === 0) && !s.a.some((t) => N(t).par)) {
+      const rest = s.a.filter((t) => N(t).v.n !== 0);
+      const under = N(s.a[0]).v.n === 0 && rest.length === 1 && rest[0].s < 0;
+      const label = '0 の項を消す',
+        desc = under ? `0 より $${absMx(N(rest[0]))}$ 小さい数だから、$-${absMx(N(rest[0]))}$` : '0 をたしても、0 をひいても、数は変わらない';
+      this.group(depth, label, '0 の項を片づける', desc);
+      s.a = rest.length ? rest : [{ ...s.a[0], s: 1 }];
+      if (s.a[0].plus) delete s.a[0].plus;
+      this.emit({ label, desc, ...(rest.length === 1 ? { why: whyDrop0(val(rest[0]), N(rest[0]).f === 'd') } : {}) });
+      if (depth === 0 && rest.length === 1) {
+        const n = N(rest[0]),
+          sg = rest[0].s < 0;
+        this.ask(
+          0,
+          choose('計算すると、どれ？', `$${this.bare()}$`, [
+            [`$${sg ? '' : '-'}${absMx(n)}$`, under ? '0 より小さい数だよ。符号を、もう一度見てみよう' : '0 をたしても、ひいても、もとの数のまま。符号も変わらないよ'],
+            ['$0$', '0 を**かける**のとは、ちがうよ。たし算・ひき算だよ'],
+          ]),
+        );
+      }
+      if (s.a.length < 2) {
+        this.lonely(s, depth);
+        return;
+      }
+    }
     /* 通分 */
     const fr = s.a.filter((t) => N(t).v.d !== 1 && N(t).f === 'f');
     const L = fr.reduce((l, t) => lcm(l, N(t).v.d), 1);
