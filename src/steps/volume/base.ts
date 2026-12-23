@@ -5,7 +5,9 @@
 import { UserError } from '../../core/step.ts';
 import { sceneProblems, type Scene } from '../../figure/scene.ts';
 import { Q, qadd, qdiv, qeq, qmul, qneg, qsub, type Rat } from '../../core/rational.ts';
-import { choose, steps, type Builder } from '../../kit/build.ts';
+import { steps, type Builder } from '../../kit/build.ts';
+/* 半径 2 や 3 では、円周と面積、表面積と体積の式の値が、ぐうぜん等しくなる。正しい値になる「まちがい」は出さない */
+import { chooseVal as choose } from '../../kit/value.ts';
 import { calc, calc0, ctr, eq, lineMinWidth, say, type Line } from '../../kit/line.ts';
 import { MAX_EM, MAX_ROWS } from '../../kit/lint.ts';
 import type { KitSolution, Quiz } from '../../kit/theme.ts';
