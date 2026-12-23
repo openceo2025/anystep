@@ -586,7 +586,13 @@ export class LinEq {
       const half2 = xR.length && cL.length ? eqTxt([...L.filter(isX), ...xR], [...R.filter((t) => !isX(t) && t.c.n !== 0), ...cL.map(fl)]) : null;
       this.L = nl;
       this.R = nr;
-      const say = [...cL.map((t) => `$${termMx(t)}$ を右辺へ`), ...xR.map((t) => `$${termMx(t)}$ を左辺へ`)].join('、');
+      /* 同じ数が2つあるときは、「18 を2つとも右辺へ」とまとめて言う */
+      const names = (ts: readonly string[], to: string): string[] =>
+        [...new Set(ts)].map((x) => {
+          const n = ts.filter((y) => y === x).length;
+          return `$${x}$ を${n === 2 ? '2つとも' : n > 2 ? 'ぜんぶ' : ''}${to}`;
+        });
+      const say = [...names(cL.map((t) => termMx(t)), '右辺へ'), ...names(xR.map((t) => termMx(t)), '左辺へ')].join('、');
       const t0 = cL[0] ?? xR[0],
         f0 = fl(t0);
       put(

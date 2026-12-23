@@ -64,6 +64,7 @@ function checkWhy(where: string, w: Why, out: string[]): void {
       checkText(`${n} の説明`, b.note, out, { empty: true });
       if ('lines' in b) checkLines(n, Array.isArray(b.lines) ? b.lines : [b.lines], out);
       else if ('fig' in b) checkScene(n, b.fig, out);
+      else if (!('play' in b) || !Array.isArray(b.play)) out.push(`${n}：使えない部品（${Object.keys(b).join('・')}）。text・lines・fig・play のどれかで書く`);
       else {
         if (b.play.length < 2) out.push(`${n}：play は2枚より多く`);
         b.play.forEach((s, j) => checkScene(`${n} の ${j + 1}枚目`, s, out));
