@@ -228,6 +228,7 @@ export const theme: Theme<P> = {
 | `node scripts/trace.ts <id> -k 型 '欄1' '欄2' :選択` | 打った問題を解いてみる |
 | `node scripts/trace.ts <id> --lint 300` | 各レベル300問を調べて、約束を守れていない所を出す。**「問題なし」になるまで直す** |
 | `node scripts/trace.ts <id> --points` | まとめを読む |
+| `node scripts/trace.ts <id> --kinds` | 入力の型の一覧（欄の順・えらぶものの値・例）を、1つ1行で |
 | `node scripts/shot.ts <id> --levels -s a --out <id>-a` | **4つのレベルの1問ずつを、1手ずつ写真にする**（`test-results/shots/<id>-a-lv1.png` 〜 `-lv4.png`。Read で見る）。`-s b` にすると、ちがう問題になる |
 | `node scripts/shot.ts <id> 2 -s a --out <id>-lv2` | レベル2の1問だけを、1手ずつ写真にする |
 | `node scripts/shot.ts <id> -q コード --out <id>-q` | 決めた問題を、1手ずつ写真にする（コードは trace が出す） |
