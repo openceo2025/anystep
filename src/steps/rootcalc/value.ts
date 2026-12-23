@@ -14,7 +14,7 @@ import { mWidth, mx, plain } from '../../math/m.ts';
 import { coefOf, pMxs, pdeg, toPoly, type Poly } from '../../math/poly.ts';
 import { rMx, radd, rnum, rsub, type Rad } from '../../math/radical.ts';
 import { barsFig, sideFig, type BarRow, type Piece } from './figs.ts';
-import { near, sure, type Part } from './part.ts';
+import { near, sqMx, sure, type Part } from './part.ts';
 
 /* ==== 数を入れる ==== */
 
@@ -375,6 +375,8 @@ const cf = (p: Poly, x: number, y: number): number | null => {
   const t = p.find((u) => (u.m.x ?? 0) === x && (u.m.y ?? 0) === y);
   return t ? (t.c.d === 1 ? t.c.n : null) : 0;
 };
+/** a×(数)²。数が1つなら 2×4²、√があれば 2(2√3)² */
+const put2 = (a: number, s: string): string => `${a > 1 ? (sqMx(s).startsWith('(') ? a : `${a}×`) : ''}${sqMx(s)}`;
 function planOf(p: Poly): Plan | null {
   const c = { A: cf(p, 2, 0), B: cf(p, 1, 1), C: cf(p, 0, 2), D: cf(p, 2, 1), F: cf(p, 1, 2) };
   if (Object.values(c).some((v) => v === null)) return null;
@@ -390,11 +392,11 @@ function planOf(p: Poly): Plan | null {
   if (C === -A && !B) return { s: `${k(A)}(x+y)(x-y)`, use: ['S', 'D'], put: (g) => `${A > 1 ? `${A}×` : ''}${g.S}×${g.D}`, rule: '$a^2-b^2=(a+b)(a-b)$ が使える形', factor: true };
   if (C === A && Math.abs(B) === 2 * A) {
     const plus = B > 0;
-    return { s: `${k(A)}(x${plus ? '+' : '-'}y)^2`, use: [plus ? 'S' : 'D'], put: (g) => `${k(A)}(${plus ? g.S : g.D})^2`, rule: `$a^2${plus ? '+' : '-'}2ab+b^2=(a${plus ? '+' : '-'}b)^2$ が使える形`, factor: true };
+    return { s: `${k(A)}(x${plus ? '+' : '-'}y)^2`, use: [plus ? 'S' : 'D'], put: (g) => put2(A, plus ? g.S : g.D), rule: `$a^2${plus ? '+' : '-'}2ab+b^2=(a${plus ? '+' : '-'}b)^2$ が使える形`, factor: true };
   }
   if (C === A && A === 1 && B < 2) {
     const m = B - 2;
-    return { s: `(x+y)^2-${m === -1 ? '' : -m}xy`, use: ['S', 'P'], put: (g) => `(${g.S})^2-${m === -1 ? '' : `${-m}×`}${g.P}`, rule: `$(x+y)^2=x^2+2xy+y^2$ だから、$${m === -1 ? '' : -m}xy$ をひけばよい`, factor: false };
+    return { s: `(x+y)^2-${m === -1 ? '' : -m}xy`, use: ['S', 'P'], put: (g) => `${sqMx(g.S)}-${m === -1 ? '' : `${-m}×`}${g.P}`, rule: `$(x+y)^2=x^2+2xy+y^2$ だから、$${m === -1 ? '' : -m}xy$ をひけばよい`, factor: false };
   }
   if (C === 0 && Math.abs(B) === A) {
     const plus = B > 0;

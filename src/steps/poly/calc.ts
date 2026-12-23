@@ -9,7 +9,7 @@ import { UserError } from '../../core/step.ts';
 import { expandOne, gather, lookOf, plainMx, sameExpr, sumLike, term1, termMx, tid, type Group, type Item, type Term } from '../../kit/algebra.ts';
 import { choose, why, type Builder, type StepOpt } from '../../kit/build.ts';
 import { coefPic, collectFrac, fracPic, fracSum, pickEnv, whyCut, type CoefPic, type FracPic } from '../../kit/fracexp.ts';
-import { calc, calc0, lineMinWidth, type Line } from '../../kit/line.ts';
+import { calc, calc0, ctr, lineMinWidth, type Line } from '../../kit/line.ts';
 import { MAX_EM } from '../../kit/lint.ts';
 import type { KitSolution, Quiz, Why } from '../../kit/theme.ts';
 import { eMx, evalQ, varsOf, type E } from '../../math/ast.ts';
@@ -136,6 +136,14 @@ function ndMx(n: Nd, i: number, look: Look | null): string {
   if (n.raw !== undefined) return s + n.raw;
   const inner = ndsMx(n.in, look),
     id = (x: string): string => (look ? `@${n.id}{${x}}` : x);
+  /* かっこの中が1つの項や 0 になったら、もうかっこはいらない。8(0) ではなく 8×0 と書く */
+  const lone = n.in.length === 1 && n.in[0].k === 't' && n.how !== 'over' ? n.in[0] : null;
+  if (lone && !(n.how === 'plain' && lone.c.n < 0)) {
+    const body = lone.c.n < 0 ? `(${inner})` : inner;
+    if (n.how === 'plain' || (n.how === 'head' && qeq(a, Q1))) return s + body;
+    if (n.how === 'head') return `${s}${id(nMx(a, !!n.dec))}×${body}`;
+    return `${i ? '+' : ''}${body}${n.how === 'tail' ? `×${id(pMx(n.c, !!n.dec))}` : `÷${id(pMx(qdiv(Q1, n.c), !!n.dec))}`}`;
+  }
   switch (n.how) {
     case 'plain':
       return `${s}(${inner})`;
@@ -317,7 +325,18 @@ export class Calc {
 
   /* ---- はじめから最後まで ---- */
 
+  /** A に入った式が x だけのときなど、はじめから (x) ではなく x と書いているもの。もう項なので、かっこをはずす手は作らない */
+  private bare(): void {
+    this.root = this.root.map((n) => {
+      if (n.k !== 'g' || n.raw !== undefined || n.how !== 'plain' || !qeq(qabs(n.c), Q1) || n.in.length !== 1) return n;
+      const t = n.in[0];
+      if (t.k !== 't' || t.raw !== undefined || t.c.n < 0) return n;
+      if (n.c.n < 0 && this.st) this.st.put(t.id, Stage.turn(this.st.tiles(t)));
+      return n.c.n < 0 ? { ...t, c: qneg(t.c) } : t;
+    });
+  }
   run(): Result {
+    this.bare();
     this.tidy();
     this.inner();
     this.division();
@@ -387,11 +406,13 @@ export class Calc {
 
   /** かっこの中のかっこ・かっこの中の同類項を、先にかたづける */
   private inner(): void {
-    const dig = (g: G): void => {
+    const dig = (g: G, home: Nd[]): void => {
       for (;;) {
         const c = g.in.find((n): n is G => n.k === 'g');
         if (!c) break;
-        dig(c);
+        dig(c, g.in);
+        /* 中が1つの項になって、かっこが消えたとき */
+        if (!g.in.includes(c)) continue;
         if (c.c.d !== 1 && !whole(c)) throw err('かっこの中に分数の式がある形は、まだあつかえません。式を分けて入れてください');
         this.open(c, g.in, true);
       }
@@ -403,10 +424,18 @@ export class Calc {
         this.group('かっこの中をまとめる', '外のかっこをはずす前に、中を簡単にする', `$${plainMx(a)}=${plainMx(s.ts)}$`, quizSum(g2, s.ts));
         if (this.st) for (const t of s.ts) if (s.merge[t.id]) this.mergeTiles(t, s.merge[t.id].map((id) => a.find((x) => x.id === id)!));
         g.in = s.ts;
+        /* −(5x−2x) は、中をまとめたら −3x。符号をつければ終わりなので、かっこをはずす手は作らない */
+        const lone = s.ts.length === 1 && g.how !== 'over' && qeq(qabs(g.c), Q1) && (g.c.n > 0 || s.ts[0].c.n >= 0);
+        if (lone) {
+          const t = s.ts[0],
+            neg = g.c.n < 0;
+          if (neg && this.st) this.st.put(t.id, Stage.turn(this.st.tiles(t)));
+          home.splice(home.indexOf(g), 1, ...(t.c.n === 0 && home.length > 1 ? [] : [neg ? { ...t, c: qneg(t.c) } : t]));
+        }
         this.step({ label: 'かっこの中をまとめる', desc: `$${plainMx(a)}=${plainMx(s.ts)}$`, merge: s.merge, why: whyCoef(big, a) });
       }
     };
-    for (const n of this.root) if (n.k === 'g') dig(n);
+    for (const n of [...this.root]) if (n.k === 'g') dig(n, this.root);
   }
 
   /** （式）÷数、[式/数] を計算する */
@@ -517,6 +546,7 @@ export class Calc {
       lead0 = at === 0 && !neg,
       o = plainMx(out),
       st = this.st;
+    if (ts.length === 1 && (!deep || ts[0].c.n === 0)) return this.single(g, ts[0], out[0], home);
     const src = ndsMx([g], null);
     const goal = deep ? '内側のかっこから、順にはずす' : unit ? (neg ? 'かっこの前の − を、中の全部の項にきかせる' : lead0 ? 'はじめのかっこを、そのままはずす' : '前が ＋ のかっこを、そのままはずす') : 'かっこの前の数を、中の全部の項にかける';
     const w: Why = deep ? whyInner() : unit ? (neg ? whyMinus(gr) : whyPlus(gr, lead0)) : whyDist({ ...gr, over: false });
@@ -555,6 +585,42 @@ export class Calc {
       merge: {},
       ...(unit || deep ? { why: w } : {}),
     });
+  }
+
+  /** かっこの中が、まとめたら1つの項（または 0）になったとき。「どの項にもかける」とは言わずに、ただのかけ算にする */
+  private single(g: G, t: Term, out: Term, home: Nd[]): void {
+    const src = ndsMx([g], null),
+      zero = t.c.n === 0,
+      o = zero ? '0' : termMx(out),
+      unit = qeq(qabs(g.c), Q1),
+      c = (m: string): string => `$${m}$`;
+    if (this.st) {
+      const k = qabs(g.c),
+        now = zero ? [] : this.st.tiles(t),
+        n = (now.length * k.n) / k.d;
+      /* 分数倍で分けられないとき・タイルが多すぎるときは、図をやめる */
+      if (!Number.isInteger(n) || n > 60) throw new NoFig();
+      const all = now.length ? Array.from({ length: Math.ceil(n / now.length) }, (_, i) => (i ? this.st!.copy(now) : now)).flat().slice(0, n) : [];
+      this.st.put(out.id, g.c.n < 0 ? Stage.turn(all) : all);
+    }
+    const label = unit ? 'かっこをはずす' : 'かけ算をする',
+      desc = zero ? `$0$ は、何倍しても $0$ のまま。だから、ここは $0$ になる` : `${c(`${src}=${o}`)}。計算するのは係数だけ`;
+    this.group(
+      label,
+      zero ? '0 になる部分を、かたづける' : unit ? 'かっこの前の − を、中の項にきかせる' : '係数どうしをかけて、1つの項にする',
+      desc,
+      choose(`${c(src)} を計算すると、どれ？`, c(o), [
+        zero && !unit && [c(nMx(g.c, !!g.dec)), '$0$ が何こあっても、$0$ のままだよ'],
+        zero && unit && [c('1'), 'かっこの中は、うち消し合って $0$ になったよ'],
+        !zero && [c(termMx({ ...out, c: qneg(out.c) })), '符号を、たしかめよう'],
+        !zero && !unit && [c(termMx(t)), 'かっこの前の数を、わすれずにかけよう'],
+      ], undefined, sameExpr),
+    );
+    /* 0 は、ほかの項があれば書かない */
+    if (zero && home.length > 1) home.splice(home.indexOf(g), 1);
+    else home.splice(home.indexOf(g), 1, out);
+    const whyZero = why('なぜ、$0$ になるの？', '$0$ は「1つも無い」こと。**何倍しても、何でわっても**、1つも無いまま。', [{ lines: ctr('3×0=0+0+0=0') }, { text: 'かっこの中が $0$ になったら、かっこの前の数が何でも、その部分は $0$ だよ。' }]);
+    this.step({ label, desc, merge: {}, ...(zero ? { why: whyZero } : {}) });
   }
 
   /** まとめたあとのタイル：うち消し合った残り */

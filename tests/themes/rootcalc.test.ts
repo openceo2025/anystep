@@ -201,6 +201,20 @@ function verify(v: Vals, sol: KitSolution, code: string): void {
       assert.ok(checkRows(sol, { x }, code, num(f[1], { x })) > 1);
       break;
     }
+    case 'apv': {
+      /* 値を入れる前の行は、ほんとうの大きさ。入れたあとの行は、√n を打った小数におきかえて計算した大きさ */
+      const n = num(f[0]),
+        a = num(f[1]),
+        c = num(f[2]) / Math.sqrt(n),
+        got = num(A[0]),
+        i = sol.S.findIndex((s) => s.label === '√の値を入れる');
+      assert.ok(i > 0, `?q=${code}：値を入れる手が無い`);
+      checkRows({ ...sol, S: sol.S.slice(0, i) }, {}, code, num(f[2]));
+      if (Math.abs(c * n - Math.round(c * n)) < 1e-9) assert.ok(same(got, c * a, 5.1e-4), `?q=${code}：答え ${sol.answer} が ${c * a} と合わない`);
+      assert.ok(Math.abs(got - num(f[2])) < 0.06 * (1 + Math.abs(c)), `?q=${code}：答え ${sol.answer} が、ほんとうの値 ${num(f[2])} から遠い`);
+      if (!sol.answer.startsWith('約')) checkRows({ ...sol, S: sol.S.slice(i) }, {}, code, got);
+      return;
+    }
     case 'val2': {
       const e = { x: num(f[0]), y: num(f[1]) };
       ok(num(A[0]), num(f[2], e));
@@ -307,6 +321,20 @@ test('rootcalc：やってみるの「まちがい」に、正解と等しい式
         }
       }
   assert.ok(n > 1000, `くらべた数が少ない：${n}`);
+});
+test('rootcalc：√の値を使う問題（√3＝1.732 のときの √12 など）', () => {
+  for (const [n, a, e, want] of [
+    ['3', '1.732', '√{12}', '$3.464$'],
+    ['3', '1.732', '[6/√3]', '$3.464$'],
+    ['2', '1.414', '[1/√2]', '$0.707$'],
+    ['3', '1.732', '√{0.03}', '$0.1732$'],
+    ['3', '1.732', '(√3+1)^2', '$7.464$'],
+    ['3', '1.732', '[1/√3]', '約 $0.577$'],
+    ['3', '1.732', '-√{27}', '$-5.196$'],
+  ])
+    assert.equal(solveOf(theme, 'apv', [n, a, e]).answer, want, e);
+  throwsUser(theme, 'apv', ['3', '1.732', '√{18}'], [], '√2 が残ります');
+  throwsUser(theme, 'apv', ['3', '2', '√{12}'], [], '約 1.732');
 });
 test('rootcalc：出題のくばり方', () => {
   for (const { v } of problems(theme, 1, 200)) assert.notEqual(v.k, 'quake', '地震の問題は、レベル1には長すぎる');

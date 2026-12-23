@@ -95,6 +95,10 @@ function want(v: Vals, e: Env): number | null {
       const [A, C] = [val(S(v, 0), e), val(S(v, 1), e)];
       return v.o[0] === 'add' ? C - A : A - C;
     }
+    case 'miss': {
+      const [A, W] = [val(S(v, 0), e), val(S(v, 1), e)];
+      return v.o[0] === 'sub' ? W - 2 * A : W + 2 * A;
+    }
     case 'val2':
       return val(S(v, 2), { x: n(0), y: n(1) });
     case 'valab':
@@ -123,7 +127,9 @@ for (const lv of [1, 2, 3, 4])
             const m = exprOf(l);
             if (!m || JSON.stringify(m).includes('"A"') || JSON.stringify(m).includes('"B"')) continue;
             rows++;
-            assert.ok(near(value(m, plug), w), `?q=${code}：${s.label}`);
+            /* miss の前半は「ある式」を求める計算。そこまでの行は、ある式の値と合えばよい */
+            const w1 = v.k === 'miss' ? w + (v.o[0] === 'sub' ? 1 : -1) * val(S(v, 0), e) : w;
+            assert.ok(near(value(m, plug), w) || near(value(m, plug), w1), `?q=${code}：${s.label}`);
           }
       }
     }
@@ -179,6 +185,12 @@ test('poly：いろいろな形の式が解ける', () => {
     ['ab', ['2x-y', 'x+3y', '2', '3'], 'x-11y', ['sub']],
     ['ab', ['2x-y', 'x+3y', '', ''], '3x+2y', ['add']],
     ['hole', ['4a+b', 'a-3b'], '3a+4b', ['sub']],
+    ['miss', ['2a-4b', '5a+b'], 'a+9b', ['sub']],
+    ['miss', ['3x-2y', 'x+5y'], '7x+y', ['add']],
+    ['miss', ['x', '2x+3y'], '3y', ['sub']],
+    ['calc', ['8(a-a)'], '0'],
+    ['calc', ['3x-2(4y-y)'], '3x-6y'],
+    ['calc', ['-(5x-2x)'], '-3x'],
     ['val2', ['3', '-2', '2(x+3y)-3(x-y)'], '-21'],
     ['val2', ['3', '4', '[2x-y/3]-[x+3y/2]'], '-[41/6]'],
     ['val2', ['3', '-2', 'x+2y-x-2y'], '0'],

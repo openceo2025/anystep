@@ -33,7 +33,7 @@ const srcOf = (e: E): string => {
 };
 const DONE = 'これ以上まとめられない形になった！';
 /** 答えの文。分数の形なら、項ごとに分けた書き方もそえる */
-const ansText = (m: string, split: string): string => (split && split !== m ? `$${m}$\n（$${split}$ でもよい）` : `$${m}$`);
+export const ansText = (m: string, split: string): string => (split && split !== m ? `$${m}$\n（$${split}$ でもよい）` : `$${m}$`);
 
 /* ---- 多項式の計算 ---- */
 
@@ -99,7 +99,7 @@ export function nameMx(p: PAB): string {
   const c = (k: Rat, l: string, lead: boolean): string => `${k.n < 0 ? '-' : lead ? '' : '+'}${qeq(qabs(k), Q(1)) ? '' : nMx(qabs(k))}${l}`;
   return c(p.m, x, true) + c(p.n, y, false);
 }
-const termsIn = (e: E, name: string): T[] => {
+export const termsIn = (e: E, name: string): T[] => {
   const a = nodes(e);
   if (!a.every((n): n is T => n.k === 't' && n.raw === undefined)) throw err(`${/式$/.test(name) ? name : `${name} の式`}は、2x−3y のように、かっこの無い形で入れてください`);
   if (a.some((t) => t.c.n === 0)) throw err(`${/式$/.test(name) ? name : `${name} の式`}に、0 の項があります。0 ではない、2x−3y のような式を入れてください`);

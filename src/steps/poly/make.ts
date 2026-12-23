@@ -109,6 +109,18 @@ function reads(t: Tools): Vals {
     return V('deg', [ex(f)], [ask]);
   });
 }
+/** まちがえた計算から（ひくところを、たした）。もとの式が 0 や1つの項にならない数で作る */
+function miss(t: Tools): Vals {
+  const [x, y] = pair(t);
+  return until(() => {
+    const [a, b, m, n] = [t.nz(-4, 5), t.nz(-5, 5), t.nz(-5, 6), t.nz(-6, 6)],
+      sub = t.pick([true, true, false]),
+      k = sub ? 1 : -1;
+    /* 出た式と正しい答えも、2つの項が残るようにする */
+    if ([m + k * a, n + k * b, m - k * a, n - k * b].some((v) => v === 0)) return null;
+    return V('miss', [ex([[a, x], [b, y]]), ex([[m + k * a, x], [n + k * b, y]])], [sub ? 'sub' : 'add']);
+  });
+}
 function hole(t: Tools): Vals {
   const [x, y] = pair(t);
   return until(() => {
@@ -424,6 +436,7 @@ const MIX: readonly (readonly (readonly [number, Gen])[])[] = [
     [3, (t) => fracSumOf(t, true)],
     [2, monoHard],
     [1, (t) => ab(t, true)],
+    [2, miss],
   ],
 ];
 /** タイルやカードの図が入る問題だけを出す（入力したときは、図が無くても解ける）。fits は theme.ts がわたす */

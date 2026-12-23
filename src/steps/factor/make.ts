@@ -276,7 +276,7 @@ const open: Make = (t) =>
       const a = t.nz(-7, 7),
         b = p + q - a,
         c = p * q - a * b;
-      if (!b || !c || Math.abs(b) > 8 || Math.abs(c) > 30 || a === p || a === q) return null;
+      if (!b || !c || a === b || Math.abs(b) > 8 || Math.abs(c) > 30 || a === p || a === q) return null; // a＝b だと (x−1)(x−1)−25 のような、ふつうは2乗で書く式になる
       return fac(`(x${sMx(Q(a))})(x${sMx(Q(b))})${sMx(Q(c))}`);
     }
     const a = t.nz(-5, 5),

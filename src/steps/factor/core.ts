@@ -73,6 +73,8 @@ function readExpr(a: Nodes, name: string): { its: MItem[]; s: string } {
   if (s.includes('.')) throw err('小数は、分数になおして入れてください（0.25 なら 1/4）');
   if (s.includes('=')) throw err('= は使わずに、式だけを入れてください');
   const its = multOf(rExpr(a, name, { vars: VARS }));
+  /* 65²−35² は、因数分解を使う数の計算。ここでは解けないので、どこで解けるかを言う */
+  if (!/[a-z]/.test(s)) throw err('65²−35² のような数の計算は、「式の利用STEP」の「計算のくふう」で解けます。ここには、文字のある式を入れてください');
   if (mWidth(mx(s)) > 18) throw err('式が長すぎます。もう少し短い式にしてください');
   if (its.length > 6) throw err('項の数が多すぎます。6つまでにしてください');
   const big = (q: Rat): boolean => Math.abs(q.n) > 9999 || q.d > 144;
@@ -171,19 +173,19 @@ export function askP(p: P): Ask {
   const L = (s: string): Line[] => [ctr(s)];
   switch (p.k) {
     case 'fac':
-      return { text: '次の式を因数分解しよう', lines: L(p.s) };
+      return { text: '次の式を因数分解しよう。', lines: L(p.s) };
     case 'pq':
-      return { text: `かけて $${nMx(p.c)}$、たして $${nMx(p.b)}$ になる2つの整数を見つけよう` };
+      return { text: `かけて $${nMx(p.c)}$、たして $${nMx(p.b)}$ になる2つの整数を見つけよう。` };
     case 'tile':
       return { text: `1辺が $x$ の正方形が1まい、たて $x$・よこ $1$ の長方形が $${p.b}$ まい、1辺が $1$ の正方形が $${p.c}$ まいある。\nぜんぶを、すきまなくならべて長方形を作ると、たてとよこの長さは？` };
     case 'hole':
-      return { text: '□ と △ にあてはまる数を求めよう', lines: L(`${holeL(p)}=${holeR(p)}`) };
+      return { text: '□ と △ にあてはまる数を求めよう。', lines: L(`${holeL(p)}=${holeR(p)}`) };
     case 'hsq':
-      return { text: '次の式が $(○+△)^2$ や $(○-△)^2$ の形に因数分解できるように、□ にあてはまる数を求めよう', lines: L(hsqMx(p)) };
+      return { text: '次の式が $(○+△)^2$ や $(○-△)^2$ の形に因数分解できるように、□ にあてはまる数を求めよう。', lines: L(hsqMx(p)) };
     case 'cnt':
-      return { text: '次の式が因数分解できるような、整数 □ をすべて求めよう', lines: L(`x^2+□x${sMx(Q(p.c))}`) };
+      return { text: '次の式が因数分解できるような、整数 □ をすべて求めよう。', lines: L(`x^2+□x${sMx(Q(p.c))}`) };
     case 'chk':
-      return { text: `因数分解したら、次のようになった。合っているかな？ まちがっていたら直そう`, lines: [ctr(p.s), ctr(`"→"　${p.t}`)] };
+      return { text: `因数分解したら、次のようになった。合っているかな？ まちがっていたら直そう。`, lines: [ctr(p.s), ctr(`"→"　${p.t}`)] };
   }
 }
 export function startP(p: P): string {

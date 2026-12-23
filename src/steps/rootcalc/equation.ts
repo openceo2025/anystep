@@ -58,7 +58,7 @@ const varTm = (v: Rad, u: string, id: string = nid()): Tm => {
 
 /** 係数を読む（文字をちょうど1つふくむ式） */
 function coef(e: E, name: string): { N: string; n: Rad; D: string; d: Rad } {
-  const many = (): UserError => new UserError(`${name}に、文字を2回かけた項があります。√3x＝6 のように、1つの項の文字は1つにしてください`);
+  const many = (): UserError => new UserError(`${name}に、文字を2回かけた項があります。x²＝8 のような方程式は、「二次方程式STEP」で解けます。ここでは √3x＝6 のように、1つの項の文字を1つにしてください`);
   switch (e.k) {
     case 'v':
       return { N: '', n: rq(1), D: '', d: rq(1) };

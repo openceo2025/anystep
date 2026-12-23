@@ -142,6 +142,8 @@ export function readP(v: Vals): P {
         s = nodesStr(v.f[0]),
         its = multOf(rExpr(v.f[0], '式', { vars: VARS }));
       if (!hasPar(its) && s.includes('(')) throw err('(3x)² のように、かっこの中の項が1つだけの式は、ここでは解けません。(x+3)² のような式を入れてください');
+      /* 103² や 98×102 は、公式を使う数の計算。ここでは解けないので、どこで解けるかを言う */
+      if (!/[a-z]/.test(s)) throw err('103² や 98×102 のような数の計算は、「式の利用STEP」の「計算のくふう」で解けます。ここには、文字のある式を入れてください');
       if (!hasPar(its)) throw err('かっこのある式を入れてください（例：(x+3)(x+5)）');
       guard(its, s);
       return { k: 'ex', its, s, dist: how === 'each' };

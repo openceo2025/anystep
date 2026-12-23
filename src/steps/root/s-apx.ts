@@ -233,7 +233,7 @@ export const tbl: Part<TblP> = {
     const r = qdiv(c.q, p.a.q),
       k = pow100(r);
     if (k === 0) throw new UserError('求める√が、もとの√と同じ数です。ちがう数にしてください');
-    if (k === null && !pow10odd(r)) throw new UserError(`√${plain(c.s)} は、小数点を動かすだけでは求められません。${plain(p.a.s)} を 100倍・10000倍・100分の1 にした数を入れてください`);
+    if (k === null && !pow10odd(r)) throw new UserError(`√${plain(c.s)} は、小数点を動かすだけでは求められません。${plain(p.a.s)} を 100倍・10000倍・100分の1 にした数を入れてください（√12＝2√3 のように形を変える問題は、「√の計算STEP」の「√の値を使う」で解けます）`);
     return { ...p, c, k };
   },
   text: (p) => `√${plain(p.a.s)}＝${p.v} のときの √${plain(p.c.s)} の値`,

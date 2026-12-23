@@ -5,6 +5,7 @@ import { why } from '../../kit/build.ts';
 import { calc as go, calc0 } from '../../kit/line.ts';
 import type { KitSolution, Theme } from '../../kit/theme.ts';
 import { calc, into, rat, simp } from './calc.ts';
+import { apv } from './approx.ts';
 import { rect, side, sum, times } from './area.ts';
 import { cut, paper, quake } from './life.ts';
 import { eqn, sim } from './equation.ts';
@@ -13,7 +14,7 @@ import { points } from './points.ts';
 import { val, val2 } from './value.ts';
 
 /** 入力の画面にならぶ順番 */
-const PARTS: AnyPart[] = [calc, simp, into, rat, val, val2, eqn, sim, side, sum, times, rect, cut, paper, quake];
+const PARTS: AnyPart[] = [calc, simp, into, rat, apv, val, val2, eqn, sim, side, sum, times, rect, cut, paper, quake];
 const BY = new Map(PARTS.map((x) => [x.kind.k, x]));
 
 /** √の無い数を入れたとき（x＝15 など）は、√の説明がつかないので、「なぜ？」が少なくなる。
@@ -56,8 +57,9 @@ const LEVEL: Record<number, [AnyPart, number][]> = {
   ],
   /* 有理化・乗除／分母に√を残さない */
   2: [
-    [rat, 33],
-    [calc, 33],
+    [rat, 30],
+    [calc, 30],
+    [apv, 9],
     [cut, 7],
     [paper, 6],
     [sum, 6],
@@ -67,7 +69,8 @@ const LEVEL: Record<number, [AnyPart, number][]> = {
   ],
   /* 加法・減法／√が同じ項をまとめる */
   3: [
-    [calc, 76],
+    [calc, 72],
+    [apv, 7],
     [rect, 11],
     [eqn, 13],
   ],

@@ -8,6 +8,7 @@ import type { Why } from '../../kit/theme.ts';
 import { nodesStr, rExpr, rInt, rOpt, vals } from '../../kit/vals.ts';
 import type { E } from '../../math/ast.ts';
 import { plain, richText } from '../../math/m.ts';
+import { toRad } from '../../math/radical.ts';
 import { nMx, qnum } from '../../math/num.ts';
 import { rootsFig, type Side } from './figs.ts';
 import { decS, factorMx, flo, isqrt, numOf, qsq, qsqrt, readN, sqOf, sqPen, type N, type Part } from './part.ts';
@@ -104,25 +105,43 @@ function pairFig(a: N, R: Rt, st: 'q' | 'r' | 'both'): ReturnType<typeof rootsFi
 /** 上の式が、正方形の幅に入るか */
 const mWidthOk = (s: string): boolean => plain(s).length <= 5 && !s.includes('[');
 
-export const sq: Part<N> = {
+/** 平方根を求める数。pre は、√16 や (−3)² と打ったときの、もとの形（先に 4 や 9 になおしてから考える） */
+interface Sq extends N {
+  pre?: string;
+}
+/** 「√16＝4 だから、」。ふつうの数なら何も書かない */
+const first = (a: Sq): string => (a.pre ? `$${a.pre}=${a.s}$ だから、` : '');
+/** 数を読む。√16 や (−3)² の平方根は、テストのひっかけでよく出る */
+function readSq(v: Parameters<typeof readN>[0]): Sq {
+  const s = nodesStr(v);
+  if (!/[√^]/.test(s)) return readN(v, '数', { min: -10000, max: 1000000 });
+  const r = toRad(rExpr(v, '数', { root: true }));
+  if (r.length > 1 || (r.length && r[0].n !== 1)) throw new UserError('√の入った数は、√16 のように、√がはずれるものを入れてください');
+  const q = r.length ? r[0].c : Q(0);
+  if (Math.abs(q.n) > 1000000 || q.d > 10000) throw new UserError('数が大きすぎます。もう少し小さい数にしてください');
+  return { ...numOf(q, s.includes('.')), pre: s };
+}
+
+export const sq: Part<Sq> = {
   kind: {
     k: 'sq',
     name: '平方根を求める',
     group: '平方根の意味',
     sub: '49・7・0.09・4/25 など',
     form: '{0} の平方根は？',
-    f: [{ name: '数', keys: ['frac'], ops: '.-', size: 'm' }],
-    ex: [vals('sq', [49]), vals('sq', [7]), vals('sq', ['0.09']), vals('sq', ['[4/25]']), vals('sq', [0]), vals('sq', [-9])],
-    note: '整数・小数・分数が入る。負の数を入れると、どうなるかな',
+    f: [{ name: '数', keys: ['frac', 'root', 'sq', 'paren'], ops: '.-', size: 'm' }],
+    ex: [vals('sq', [49]), vals('sq', [7]), vals('sq', ['0.09']), vals('sq', ['[4/25]']), vals('sq', ['√{16}']), vals('sq', ['(-3)^2']), vals('sq', [0]), vals('sq', [-9])],
+    note: '整数・小数・分数のほか、√16 や (−3)² も入る。負の数を入れると、どうなるかな',
     preview: (v) => {
-      const a = readN(v.f[0], '数', {});
+      const a = readSq(v.f[0]);
       return a.q.n > 0 ? pairFig(a, rootOf(a), 'q') : null;
     },
   },
   make(t: Tools) {
     const r = t.rng();
     if (r < 0.4) return vals('sq', [t.pick(EASY)]);
-    if (r < 0.62) return vals('sq', [t.pick(NOSQ)]);
+    if (r < 0.56) return vals('sq', [t.pick(NOSQ)]);
+    if (r < 0.62) return vals('sq', [t.chance(0.5) ? `√{${t.pick([16, 81, 25, 49])}}` : `(-${t.pick([2, 3, 5, 6, 7])})^2`]);
     if (r < 0.78) {
       const k = t.ri(1, 12);
       return vals('sq', [nMx(Q(k * k, 100), true)]);
@@ -134,10 +153,10 @@ export const sq: Part<N> = {
     }
     return vals('sq', [r < 0.96 ? 0 : -t.pick([4, 9, 16, 25])]);
   },
-  read: (v) => readN(v.f[0], '数', { min: -10000, max: 1000000 }),
-  text: (a) => `${plain(a.s)} の平方根`,
-  ask: (a) => ({ text: `次の数の平方根を求める。`, lines: [ctr(a.s)] }),
-  start: (a) => `2乗すると $${a.s}$ になる数をさがす`,
+  read: (v) => readSq(v.f[0]),
+  text: (a) => `${plain(a.pre ?? a.s)} の平方根`,
+  ask: (a) => ({ text: `次の数の平方根を求める。`, lines: [ctr(a.pre ?? a.s)] }),
+  start: (a) => (a.pre ? `先に $${a.pre}$ を計算してから、その平方根をさがす` : `2乗すると $${a.s}$ になる数をさがす`),
   solve(a) {
     const b = steps();
     const S = a.s;
@@ -145,7 +164,7 @@ export const sq: Part<N> = {
     if (a.q.n === 0) {
       const f0 = rootsFig({ s: 1, r: { side: '1', area: '1', dim: true }, l: { side: '-1', area: '1', dim: true }, alt: '1 と −1 の上に、面積 1 の正方形' });
       const f1 = rootsFig({ s: 0, alt: '数直線の 0 に、点が1つ' });
-      b.start(say('2乗すると $0$ になる数は？'), { label: '問題', desc: '「$0$ の平方根」は、2乗すると $0$ になる数のこと', goal: '2乗すると $0$ になる数をさがす', fig: f0 });
+      b.start(say(`${first(a)}2乗すると $0$ になる数は？`), { label: '問題', desc: '「$0$ の平方根」は、2乗すると $0$ になる数のこと', goal: '2乗すると $0$ になる数をさがす', fig: f0 });
       b.add(ctr('0^2=0'), {
         label: '2乗して0になる数',
         goal: '2乗すると $0$ になる数をさがす',
@@ -160,12 +179,13 @@ export const sq: Part<N> = {
       return b.done({ answer: '$0$', check: '$0×0=0$ だから、正しい。0 の平方根は、0 の1つだけ。', doneGoal: '0 の平方根は、0 だけ！' });
     }
     const R = rootOf(a);
-    b.start(say(`2乗すると $${S}$ になる数は？`), { label: '問題', desc: `「$${S}$ の平方根」は、**2乗すると** $${S}$ **になる数**のこと。面積 $${S}$ の正方形の1辺と考える`, goal: `2乗すると $${S}$ になる数をさがす`, fig: pairFig(a, R, 'q') });
+    b.start(say(`${first(a)}2乗すると $${S}$ になる数は？`), { label: '問題', desc: `${a.pre ? `$${a.pre}$ を先に計算すると $${S}$。` : ''}「$${S}$ の平方根」は、**2乗すると** $${S}$ **になる数**のこと。面積 $${S}$ の正方形の1辺と考える`, goal: `2乗すると $${S}$ になる数をさがす`, fig: pairFig(a, R, 'q') });
 
     const half = nMx(Q(a.q.n, a.q.d * 2), a.dec);
     if (R.r) {
       const g = { label: '正のほうを見つける', goal: `2乗すると $${S}$ になる、正の数をさがす`, desc: `$${sqOf(R.s)}=${S}$ だから、1辺は $${R.s}$` };
       const qz = choose(`2乗すると $${S}$ になる正の数は？`, `$${R.s}$`, [
+        a.pre ? [`$${S}$`, `$${S}$ は、$${a.pre}$ を計算した数。その平方根をさがすよ`] : null,
         a.q.d === 1 && a.q.n > 4 ? [`$${half}$`, `2倍ではなく、2乗だよ。$${half}×${half}$ を計算してみよう`] : null,
         a.dec && a.q.d > 1 ? [`$${nMx(Q(R.r.n, R.r.d * 10), true)}$`, '小数点の場所を見直そう。2乗すると、小数点より下のけたの数は2倍になるよ'] : null,
         a.dec && a.q.d > 1 ? [`$${nMx(Q(R.r.n * 10, R.r.d), true)}$`, `2乗すると、$${S}$ より大きくなるよ`] : null,
@@ -256,14 +276,14 @@ const gcd1 = (a: number, b: number): boolean => {
   while (b) [a, b] = [b, a % b];
   return a === 1;
 };
-function solveNeg(a: N): ReturnType<Part<N>['solve']> {
+function solveNeg(a: Sq): ReturnType<Part<N>['solve']> {
   const b = steps();
   const S = a.s,
     P = numOf(qneg(a.q), a.dec),
     R = rootOf(P);
   const r: Side = { side: R.s, area: P.s, cap: mWidthOk(R.s) ? `${mul2(R.s)}=${P.s}` : '' },
     l: Side = { side: R.m, area: P.s, cap: mWidthOk(R.m) ? `${mul2(R.m)}=${P.s}` : '', hot: true };
-  b.start(say(`2乗すると $${S}$ になる数は？`), { label: '問題', desc: `「$${S}$ の平方根」は、2乗すると $${S}$ になる数のこと。正の数、0、負の数の順に、ためしてみよう`, goal: `2乗すると $${S}$ になる数をさがす`, fig: rootsFig({ s: R.v, nb: !R.r, r: { ...r, cap: '', dim: true }, l: null, alt: '数直線の上の正方形' }) });
+  b.start(say(`${first(a)}2乗すると $${S}$ になる数は？`), { label: '問題', desc: `「$${S}$ の平方根」は、2乗すると $${S}$ になる数のこと。正の数、0、負の数の順に、ためしてみよう`, goal: `2乗すると $${S}$ になる数をさがす`, fig: rootsFig({ s: R.v, nb: !R.r, r: { ...r, cap: '', dim: true }, l: null, alt: '数直線の上の正方形' }) });
   b.add(ctr(`${sqOf(R.s)}=${P.s}`), { label: '正の数を2乗する', goal: '正の数で、2乗して負になるものがあるか調べる', desc: '正 × 正 = 正。正の数を2乗すると、正の数になる', fig: rootsFig({ s: R.v, nb: !R.r, r: { ...r, hot: true }, alt: `右の正方形の面積は ${plain(P.s)}` }) });
   b.add(ctr(`(${R.m})^2=${P.s}`), {
     label: '負の数を2乗する',

@@ -3,6 +3,7 @@
  *   calc.ts   多項式の計算の手        tiles.ts  形のちがうタイルの図
  *   solve.ts  計算する型の解き方      cards.ts  数と文字のカードの図
  *   val.ts    式の値・比の条件        read.ts   項・係数・次数・同類項
+ *   miss.ts   まちがえた計算から、正しい答えを出す
  *   whys.ts   「なぜ？」              make.ts   出題      points.ts  まとめ
  *   単項式の乗除の手は、共通の部品 src/kit/monocalc.ts */
 import { Q, qneg } from '../../core/rational.ts';
@@ -16,11 +17,12 @@ import { nMx } from '../../math/num.ts';
 import { nodes } from './calc.ts';
 import { make } from './make.ts';
 import { points } from './points.ts';
+import { checkMiss, missText, solveMiss, type PMiss } from './miss.ts';
 import { ASKS, askText, readDeg, solveDeg, type PDeg } from './read.ts';
 import { checkAB, checkHole, holeMx, nameMx, readExpr, readMono, solveAB, solveCalc, solveHole, solveMono, type PAB, type PHole } from './solve.ts';
 import { condMx, fitRows, readEqual, readRatio, readVal, solveRatio, solveVal, type PRatio, type PVal } from './val.ts';
 
-export type P = { k: 'calc'; e: E; s: string } | { k: 'mono'; e: E; s: string } | { k: 'ab'; p: PAB; sa: string; sb: string } | { k: 'hole'; p: PHole } | { k: 'deg'; p: PDeg } | { k: 'val'; p: PVal } | { k: 'ratio'; p: PRatio };
+export type P = { k: 'calc'; e: E; s: string } | { k: 'mono'; e: E; s: string } | { k: 'ab'; p: PAB; sa: string; sb: string } | { k: 'hole'; p: PHole } | { k: 'miss'; p: PMiss; sa: string; sw: string } | { k: 'deg'; p: PDeg } | { k: 'val'; p: PVal } | { k: 'ratio'; p: PRatio };
 
 const ALL: readonly FnKey[] = ['frac', 'paren', 'sq', 'pow', 'x', 'y', 'a', 'b'];
 const POLY: readonly FnKey[] = ['frac', 'paren', 'sq', 'x', 'y', 'a', 'b'];
@@ -126,6 +128,28 @@ export const theme: Theme<P> = {
       ],
       ex: [vals('hole', ['2x-3y', '5x+y'], ['add']), vals('hole', ['4a+b', 'a-3b'], ['sub']), vals('hole', ['x^2-2x', '3x^2+x'], ['add'])],
       note: 'どんな式を入れると、＝ の右の式になるかを考える',
+    },
+    {
+      k: 'miss',
+      name: 'まちがえた計算から',
+      group: '計算する',
+      sub: 'ひくところを、たしてしまった',
+      form: 'ある式と {0} の計算で、\n{a}。\n答えは {1} になった。\n正しい答えを求める',
+      f: [
+        { name: '計算する式', keys: [...POLY], size: 'l' },
+        { name: '出た式', keys: [...POLY], size: 'l' },
+      ],
+      o: [
+        {
+          name: 'まちがい',
+          items: [
+            { v: 'sub', t: 'ひくところをたした' },
+            { v: 'add', t: 'たすところをひいた' },
+          ],
+        },
+      ],
+      ex: [vals('miss', ['2a-4b', '5a+b'], ['sub']), vals('miss', ['3x-2y', 'x+5y'], ['add']), vals('miss', ['x^2-2x', '4x^2+x-3'], ['sub'])],
+      note: '「出た式」は、まちがえた計算の答え',
     },
     {
       k: 'val2',
@@ -239,6 +263,11 @@ export const theme: Theme<P> = {
         checkHole(p);
         return { k: 'hole', p };
       }
+      case 'miss': {
+        const p: PMiss = { A: readExpr(v, 0, '計算する式', 11), W: readExpr(v, 1, '出た式', 11), op: rOpt(v, 0, ['sub', 'add']) };
+        checkMiss(p);
+        return { k: 'miss', p, sa: nodesStr(v.f[0]), sw: nodesStr(v.f[1]) };
+      }
       case 'val2':
         return { k: 'val', p: readVal(v, ['x', 'y']) };
       case 'valab':
@@ -269,6 +298,8 @@ export const theme: Theme<P> = {
         return cut(`A＝${plain(p.sa)}、B＝${plain(p.sb)}、${plain(nameMx(p.p))}`, 46);
       case 'hole':
         return cut(plain(holeMx(p.p)), 46);
+      case 'miss':
+        return cut(p.p.op === 'sub' ? `${plain(p.sa)} をひくのに、たして ${plain(p.sw)} になった` : `${plain(p.sa)} をたすのに、ひいて ${plain(p.sw)} になった`, 46);
       case 'val':
         return cut(`${plain(p.p.src)} の値（${usedVars(p.p).map((v) => `${v}＝${plain(nMx(p.p.env[v]))}`).join('、')}）`, 46);
       case 'ratio':
@@ -286,6 +317,8 @@ export const theme: Theme<P> = {
         return { text: `$A=${p.sa}$、\n$B=${p.sb}$ のとき、$${nameMx(p.p)}$ を${p.p.col ? 'たてに書いて' : ''}計算しよう。` };
       case 'hole':
         return { text: '（　）に入る式を求めよう。', lines: [ctr(holeMx(p.p))] };
+      case 'miss':
+        return { text: missText(p.sa, p.sw, p.p.op) };
       case 'val':
         return { text: `${usedVars(p.p).map((v) => `$${v}=${nMx(p.p.env[v])}$`).join('、')} のとき、次の式の値を求めよう。`, lines: [ctr(p.p.src)] };
       case 'ratio':
@@ -295,7 +328,7 @@ export const theme: Theme<P> = {
     }
   },
   start: (p) =>
-    p.k === 'calc' ? 'いちばん簡単な式にする' : p.k === 'mono' ? '1つの式にまとめる' : p.k === 'ab' ? 'A、B の式を入れて計算する' : p.k === 'hole' ? '（　）に入る式を求める' : p.k === 'deg' ? askText(p.p) : '式の値を求める',
+    p.k === 'calc' ? 'いちばん簡単な式にする' : p.k === 'mono' ? '1つの式にまとめる' : p.k === 'ab' ? 'A、B の式を入れて計算する' : p.k === 'hole' ? '（　）に入る式を求める' : p.k === 'miss' ? 'まちがえる前の式にもどして、正しく計算する' : p.k === 'deg' ? askText(p.p) : '式の値を求める',
   solve(p) {
     switch (p.k) {
       case 'calc':
@@ -306,6 +339,8 @@ export const theme: Theme<P> = {
         return solveAB(p.p);
       case 'hole':
         return solveHole(p.p);
+      case 'miss':
+        return solveMiss(p.p);
       case 'val':
         return fitRows(solveVal(p.p));
       case 'ratio':

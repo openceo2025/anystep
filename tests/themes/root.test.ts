@@ -284,6 +284,12 @@ test('root：√が整数になる n を、いろいろな数で総当たり', (
 test('root：とくべつな場合', () => {
   assert.match(ans('sq', [0]), /^0/);
   assert.match(ans('sq', [-9]), /無い/);
+  /* 先に計算してから考える、ひっかけの問題 */
+  assert.equal(ans('sq', ['√{16}']), ans('sq', [4]));
+  assert.equal(ans('sq', ['(-3)^2']), ans('sq', [9]));
+  assert.equal(ans('sq', ['√{25}']), ans('sq', [5]));
+  assert.match(ans('sq', ['-√{16}']), /無い/);
+  throwsUser(theme, 'sq', ['√{7}'], [], '√がはずれる');
   assert.equal(ans('sim', ['√{(-3)^2}']), '3');
   assert.equal(ans('sim', ['(-√7)^2']), '7');
   assert.equal(ans('sim', ['-√{81}']), '−9');
