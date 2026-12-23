@@ -1003,9 +1003,9 @@ export const MAKING: readonly string[] = [
   'pattern', 'ratio', 
   'inverse', 'propuse', 'move', 'construct', 'space', 
   'explain', 'rearrange', 'word2', 'lineuse',
-  'coordarea', 'polygon', 'isosceles', 'parallelogram', 'boxplot',
+  'coordarea', 'polygon', 'parallelogram', 'boxplot',
   'calcuse', 'quadratic', 'word3', 'parabola',
-  'parabline', 'similar', 'ratioline', 'simarea', 'circle', 'pythagoras', 'pythause', 'sample',
+  'parabline', 'ratioline', 'simarea', 'circle', 'pythagoras', 'pythause', 'sample',
 ];
 /** 公開できる単元（ホームに出す・前後のリンクに出す） */
 export const READY: ThemeInfo[] = THEMES.filter((t) => !MAKING.includes(t.id));
