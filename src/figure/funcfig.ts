@@ -142,7 +142,7 @@ export class Board {
       if (e.k !== 'txt') return [e];
       const long = mWidth(mx(e.v)) > 1.6,
         id = e.id.slice(this.pre.length);
-      if (id === 'axxn') return [long ? { ...e, dx: 8, dy: 27 } : { ...e, dx: 3, dy: -11, anchor: 'r' }];
+      if (id === 'axxn') return [long ? { ...e, dx: 8, dy: 27 } : { ...e, dx: 4, dy: -14, anchor: 'r' }];
       if (id === 'axyn' && !long) return [{ ...e, dx: -8, dy: 3, anchor: 'r' }];
       /* 原点のすぐ下の数字は、O とかさなるので書かない */
       const m = /^axy(-[0-9.]+)$/.exec(id);

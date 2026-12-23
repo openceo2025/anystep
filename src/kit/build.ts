@@ -139,20 +139,23 @@ export const steps = (): Builder => new Builder();
 export type Ng = [a: string, why: string];
 /** やってみるの問いを作る。まちがいの候補から、正解と同じもの・かぶるもの・null を除いて、はじめの3つを使う。
  *  1つも残らなければ、問いは出さない（[]）。候補は「子どもがやりがちなもの」から順にならべる。
- *  same を渡すと、「見た目はちがうが値が同じ」ものも、正解と同じとみなして除ける。 */
-export function choose(q: string, ok: string, ng: readonly (Ng | null | undefined | false)[], good?: string, same: (a: string, b: string) => boolean = () => false): Quiz[] {
+ *  same を渡すと、「見た目はちがうが値が同じ」ものも、正解と同じとみなして除ける。
+ *  dup を渡すと、まちがいどうしで値が同じものも、あとのほうを除く。 */
+export function choose(q: string, ok: string, ng: readonly (Ng | null | undefined | false)[], good?: string, same: (a: string, b: string) => boolean = () => false, dup: (a: string, b: string) => boolean = () => false): Quiz[] {
   const seen = new Set([richText(ok)]);
   const out: Quiz['ng'] = [];
   for (const c of ng) {
     if (!c || out.length >= 3) continue;
     const t = richText(c[0]);
-    if (seen.has(t) || same(c[0], ok)) continue;
+    if (seen.has(t) || same(c[0], ok) || out.some((n) => dup(c[0], n.a))) continue;
     seen.add(t);
     out.push({ a: c[0], why: c[1] });
   }
   return out.length ? [{ q, ok, ng: out, ...(good ? { good } : {}) }] : [];
 }
 
+/** ものを数えることば：9 までは「3つ」、10 からと、整数でない数は「12個」。「つ分」のように、うしろにことばを続けてよい */
+export const tsu = (n: number | string): string => (/^[1-9]$/.test(String(n)) ? `${n}つ` : `${n}個`);
 /** 「なぜ？」を短く書く */
 export const why = (title: string, rule: string, blocks: Why['blocks'] = [], warn?: string): Why => ({ title, rule, blocks, ...(warn ? { warn } : {}) });
 /** やってみるの問いを短く書く。ng は [まちがいの選択肢, 一言] のならび */

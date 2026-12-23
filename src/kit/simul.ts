@@ -72,7 +72,7 @@ import { grid, mWidth, mx, row, sym, type M, type TermKind } from '../math/m.ts'
 import { coefMx, nMx, nTxt, pMx, qnum } from '../math/num.ts';
 import { monoDeg, monoKey, monoMx, type Mono } from '../math/poly.ts';
 import { LinEq, card, cards, expandAll, itemsOf, lookOf, plainMx, quizExpand, sumLike, term1, termMx, tid, whyExpand, type Group, type Item, type Term } from './algebra.ts';
-import { Builder, choose, why, type GroupOpt, type StepOpt } from './build.ts';
+import { Builder, choose, why, type GroupOpt, type StepOpt, tsu } from './build.ts';
 import { calc, calc0, ctr, eq, type Line } from './line.ts';
 import type { Quiz, Why } from './theme.ts';
 
@@ -519,7 +519,7 @@ function whyParen(c: Rat, u: string, w: string, body: readonly Term[], look: (m:
     sg = c.n < 0 ? '-' : '';
   const good = plainMx(body.map((t) => ({ ...t, c: qmul(t.c, c) })));
   const blocks: Why['blocks'] = [];
-  if (c.d === 1 && k > 1) blocks.push({ play: swapFigs(u, w, body, n, look), note: `$${u}$ が${n}つあれば、$${s}$ も${n}つ。中の項も、それぞれ${n}つ${n < k ? `（$${k}$ つでも同じ）` : ''}` });
+  if (c.d === 1 && k > 1) blocks.push({ play: swapFigs(u, w, body, n, look), note: `$${u}$ が${n}つあれば、$${s}$ も${n}つ。中の項も、それぞれ${n}つ${n < k ? `（${tsu(k)}でも同じ）` : ''}` });
   blocks.push({ lines: [calc0(`${a1 ? sg : nMx(c)}(${s})`), calc(good)], note: qeq(c, Q1) ? 'この問題では、（ ）の前に数も $-$ も無い。だから、このままはずせる' : 'かっこがあると、すべての項にかかる' });
   /* 前に何も無いと、この問題の式だけでは（ ）のはたらきが見えない。「2つ分だったら」で見せる */
   if (qeq(c, Q1)) blocks.push({ lines: [calc0(`2(${s})`), calc(plainMx(body.map((t) => ({ ...t, c: qmul(t.c, Q(2)) }))))], note: `もし $2${u}$ に入れるなら、2 は後ろの項にもかかる。かっこがあると、かけわすれない` });
@@ -543,7 +543,7 @@ function whySolo(c: Rat, u: string, w: string, whole: string, t: Term, look: (m:
     `$${whole}$ の $${u}$ を置きかえると、なぜ × が出てくるの？`,
     `$${whole}$ は $${nMx(c)}×${u}$ のこと。$×$ は、はぶいて書いてあるだけ。**入れるときは、もどして書く**。`,
     [
-      ...(c.d === 1 && k > 1 ? [{ play: swapFigs(u, w, [t], n, look), note: `$${u}$ が${n}つあれば、$${s}$ も${n}つ${n < k ? `（$${k}$ つでも同じ）` : ''}` }] : []),
+      ...(c.d === 1 && k > 1 ? [{ play: swapFigs(u, w, [t], n, look), note: `$${u}$ が${n}つあれば、$${s}$ も${n}つ${n < k ? `（${tsu(k)}でも同じ）` : ''}` }] : []),
       { lines: [calc0(`${nMx(c)}×${u}`), calc(`${nMx(c)}×${p}`), calc(termMx({ ...t, c: qmul(t.c, c) }))] },
     ],
     t.c.n < 0 ? `$${s}$ は負の項。**（ ）をつけて**入れよう。` : `$×$ をわすれて、数字をそのままならべないように。`,

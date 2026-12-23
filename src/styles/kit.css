@@ -119,6 +119,8 @@
 .im.ic{padding:0}
 .nw{white-space:nowrap}
 .desc .im,.rule .im,.check .im{color:var(--ink)}
+/* 色ペンの中の式は、ペンの色のまま */
+.desc [class^="pen-"] .im,.rule [class^="pen-"] .im,.check [class^="pen-"] .im{color:inherit}
 .rule .im{font-weight:500}
 
 /* ==== 図 ==== */
@@ -306,6 +308,9 @@
 .labhint svg{flex:none;width:18px;height:18px;color:var(--accent);margin-top:2px}
 .labp{display:grid;grid-template-columns:minmax(2.4em,auto) 40px 1fr 40px minmax(2.6em,auto);align-items:center;gap:7px}
 .labp .ln{font-size:14.5px;font-weight:700}
+.labp.two{grid-template-columns:40px 1fr 40px;row-gap:2px}
+.labp.two .ln{grid-column:1/3;padding-left:4px}.labp.two output{grid-area:1/3;justify-self:end;padding-right:4px}
+@media (max-width:359px){.labp.two-s{grid-template-columns:40px 1fr 40px;row-gap:2px}.labp.two-s .ln{grid-column:1/3;padding-left:4px}.labp.two-s output{grid-area:1/3;justify-self:end;padding-right:4px}}
 .labp button{width:40px;height:40px;border-radius:50%;background:var(--surface-3);font-size:21px;font-weight:700;line-height:1;color:var(--ink)}
 .labp input{-webkit-appearance:none;appearance:none;width:100%;height:36px;margin:0;background:transparent;cursor:pointer}
 .labp input::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(to right,var(--accent) var(--f,50%),var(--surface-3) var(--f,50%))}
@@ -313,7 +318,7 @@
 .labp input::-moz-range-track{height:8px;border-radius:99px;background:var(--surface-3)}
 .labp input::-moz-range-progress{height:8px;border-radius:99px;background:var(--accent)}
 .labp input::-moz-range-thumb{width:19px;height:19px;border-radius:50%;background:var(--surface);border:4px solid var(--accent)}
-.labp output{font-family:var(--math);font-size:18px;text-align:right}
+.labp output{font-family:var(--math);font-size:18px;text-align:right;white-space:nowrap}
 
 @media (max-width:370px){.modes small{display:none}.modes b{font-size:14.5px;white-space:nowrap}.modes button{grid-template-columns:1fr;justify-items:center;gap:3px}.qc .eqbox{font-size:19px}.ptext{font-size:15.5px}}
 

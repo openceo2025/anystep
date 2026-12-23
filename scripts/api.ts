@@ -39,6 +39,8 @@ const body = (name: string): string => {
   return readFileSync(f, 'utf8')
     .replace(/^import [^;]*;\n/gm, '')
     .replace(/^export \{\};\n/gm, '')
+    /* 部品の中だけで使う名前。形の説明に出てくるので残すが、import できないことを書いておく */
+    .replace(/^declare /gm, '/* 内部（import できない） */ ')
     .replace(/^export declare /gm, '')
     .replace(/^export (?=(interface|type|const|function|class) )/gm, '')
     .replace(/^    (private|protected) [^\n]*\n/gm, '');
