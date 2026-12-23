@@ -1,6 +1,7 @@
 /* キットで書いた単元（Theme）を、シェルが動かせる形（StepDef）に変えて起動する。
  * 単元のファイルは startTheme(theme) を呼ぶだけでよい。 */
 import { LEVEL_LOOK, themeOf } from '../catalog.ts';
+import { maskMsg } from '../core/metrics.ts';
 import type { FigureView, LevelDef, QuizView, StepDef, WhyPart } from '../core/step.ts';
 import { MAX_CODE, decodeVals, encodeVals } from '../kit/codec.ts';
 import { lineHTML, lineText, type Line } from '../kit/line.ts';
@@ -121,7 +122,8 @@ export function kitStep<P>(t: Theme<P>): StepDef<KitProblem<P>, KitState, KitSol
     },
     why: (_p, sol, si) => whyPart(sol.S[si].why!),
     hasWhy: (sol, si) => !!sol.S[si].why,
-    whyKind: (s) => s.label,
+    /* 計測に送る種類の名前。「両辺を4でわる」のように、問題の数が入ることがあるので、取りのぞく */
+    whyKind: (s) => maskMsg(s.label),
     figure(sol, si): FigureView | null {
       const s = sol.S[si];
       return s.fig ? { scene: s.fig, tween: s.tween, ms: s.ms } : null;
