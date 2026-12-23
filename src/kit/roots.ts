@@ -1555,7 +1555,10 @@ export class RootCalc {
         const P = len(pos),
           N = len(neg);
         const bun = this.items.find((t) => t.bundle && t.bundle[0] === g[0]);
-        const head = bun ? this.body(bun, BARE) : g.length > 1 ? surdMx(1, n) : (g[0].s < 0 ? '-' : '') + this.body(g[0], BARE);
+        /* 集めただけで、まだ計算していない組は、式のまま「2-9」と書く（「1」や「√3」だけだと、大きさをまちがえて書いたように見える）。
+         * 長くて入らないときは、√ の種類だけを書く */
+        const sum = g.map((t, i) => (t.s < 0 ? '-' : i ? '+' : '') + this.body(t, BARE)).join('');
+        const head = bun ? this.body(bun, BARE) : g.length < 2 || mWidth(mx(sum)) * 11 <= 84 ? sum : n > 1 ? surdMx(1, n) : '';
         let x = 0;
         pos.forEach((t, i) => {
           const b = bar(t, x, row, i ? '' : head);

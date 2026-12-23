@@ -36,7 +36,6 @@ const LEVEL: Record<number, [AnyPart, number][]> = {
     [side, 9],
     [sum, 6],
     [times, 7],
-    [quake, 5],
   ],
   /* 有理化・乗除／分母に√を残さない */
   2: [
@@ -47,6 +46,7 @@ const LEVEL: Record<number, [AnyPart, number][]> = {
     [sum, 6],
     [times, 7],
     [eqn, 8],
+    [quake, 5],
   ],
   /* 加法・減法／√が同じ項をまとめる */
   3: [

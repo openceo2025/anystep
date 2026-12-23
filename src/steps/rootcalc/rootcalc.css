@@ -26,3 +26,11 @@
 
 /* √3x の x が √ の横線のすぐ右につくと、√(3x) と見まちがえる。少しはなす */
 .mrt+.mi{margin-left:.11em}
+
+/* 文の中の「√」の字：画面の文字（Zen Maru Gothic）の √ は、線がとても細くて、「√の中」「√5 でわる」が読みとりにくい。
+ * この単元では √ の1文字だけを、まわりの文字と同じ太さの線にする。root-500.woff・root-900.woff は、√ だけの入った
+ * 小さなフォント（この教材のために線をひいて作ったもの。ほかのフォントの形は使っていない）。
+ * 共通の src/styles/fonts.ts のほうに入ったら、ここと2つのファイルは消してよい。 */
+@font-face{font-family:"Root Sign";font-weight:100 500;src:url("./root-500.woff") format("woff");unicode-range:U+221A}
+@font-face{font-family:"Root Sign";font-weight:600 900;src:url("./root-900.woff") format("woff");unicode-range:U+221A}
+:root{--ui:"Root Sign","Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",system-ui,sans-serif}

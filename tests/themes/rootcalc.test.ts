@@ -265,7 +265,7 @@ function verify(v: Vals, sol: KitSolution, code: string): void {
 test('rootcalc：どのレベルの答えも、別の計算と合い、√の中が最小で、分母に√が無い', () => {
   const kinds = new Set<string>();
   for (const lv of [1, 2, 3, 4])
-    for (const { v, sol, code } of problems(theme, lv)) {
+    for (const { v, sol, code } of problems(theme, lv, 200)) {
       verify(v, sol, code);
       kinds.add(v.k);
     }
@@ -277,6 +277,54 @@ test('rootcalc：どのレベルの答えも、別の計算と合い、√の中
 });
 test('rootcalc：入力の例と、まとめの例題の答えも、別の計算と合う', () => {
   for (const v of [...theme.kinds.flatMap((k) => k.ex), ...theme.points.flatMap((p) => (p.ex ? [p.ex] : []))]) verify(v, theme.solve(theme.read(v)), `${v.k} ${v.f.map(nodesStr).join(' ')}`);
+});
+
+test('rootcalc：やってみるの「まちがい」に、正解と等しい式が入っていない', () => {
+  let n = 0;
+  /* 「×」の付いた式だけの選択肢を、小数で計算してくらべる。ことばや文字の入ったものは、くらべられない */
+  const at = (a: string): number | null => {
+    const m = /^\$([^$]*)\$$/.exec(a);
+    try {
+      return m ? num(m[1]) : null;
+    } catch (e) {
+      if (e instanceof Words) return null;
+      throw e;
+    }
+  };
+  for (const lv of [1, 2, 3, 4])
+    for (const { sol, code } of problems(theme, lv, 100))
+      for (const q of sol.G.flatMap((g) => g.quiz ?? [])) {
+        /* 素因数分解のとちゅう（100×2）は、大きさは同じで、分け方が足りないまちがい */
+        if (q.q?.includes('素因数分解')) continue;
+        const ok = at(q.ok);
+        if (ok === null) continue;
+        for (const x of q.ng) {
+          const v = at(x.a);
+          if (v === null) continue;
+          n++;
+          assert.ok(!same(ok, v, 1e-9), `?q=${code}：${q.q} の ${x.a} は、正解の ${q.ok} と等しい`);
+        }
+      }
+  assert.ok(n > 1000, `くらべた数が少ない：${n}`);
+});
+test('rootcalc：出題のくばり方', () => {
+  for (const { v } of problems(theme, 1, 200)) assert.notEqual(v.k, 'quake', '地震の問題は、レベル1には長すぎる');
+  for (const lv of [1, 2])
+    for (const { v, code } of problems(theme, lv, 200)) {
+      const f = v.f.map(nodesStr);
+      /* 「1辺 3 cm を 3 倍」は、どちらの 3 か分からなくなる */
+      if (v.k === 'times' && v.o[0] !== 'p') assert.notEqual(f[0], f[1], code);
+      /* √6×√6÷√2 は、√の中をまとめる練習にならない */
+      if (v.k === 'calc') assert.doesNotMatch(f[0], /(√\{\d+\})×\1/, code);
+    }
+});
+test('rootcalc：集めただけの帯には、まだ計算していない式を書く（「1」や「√3」だけにしない）', () => {
+  const sol = solveOf(theme, 'calc', ['2-√3-9-2√3']);
+  const labels = (i: number): string[] => (sol.S[i].fig?.els ?? []).filter((e) => e.id.startsWith('l')).map((e) => String((e as { v?: unknown }).v));
+  const at = sol.S.findIndex((x) => x.label === '√が同じ項を集める');
+  assert.ok(at > 0);
+  assert.deepEqual(labels(at).filter((t) => t === '1' || t === '√{3}'), []);
+  assert.ok(labels(at).includes('2-9'), labels(at).join(' '));
 });
 
 /* ==== この単元で受けもつ、教科書の問題 ==== */
