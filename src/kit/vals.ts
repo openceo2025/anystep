@@ -168,10 +168,10 @@ export const rRad = (a: readonly EdNode[], name: string, o: { pos?: boolean } = 
 /** 「左辺 = 右辺」の形の欄を、= で2つに分ける */
 export function rSides(a: readonly EdNode[], name: string): [EdNode[], EdNode[]] {
   const p = splitBy(a, '=');
-  if (p.length === 1) throw err(`${name}に「=」がありません`);
+  if (p.length === 1) throw err(`${name}に「=」がありません。「左辺＝右辺」の形で入れてください`);
   if (p.length > 2) throw err(`${name}の「=」は1つだけにしてください`);
-  if (!p[0].length) throw err(`${name}の左辺が空です`);
-  if (!p[1].length) throw err(`${name}の右辺が空です`);
+  if (!p[0].length) throw err(`${name}の左辺が空です。＝ の左にも、数や文字を入れてください`);
+  if (!p[1].length) throw err(`${name}の右辺が空です。＝ の右にも、数や文字を入れてください`);
   return [p[0], p[1]];
 }
 /** 比 a:b の欄を読む */

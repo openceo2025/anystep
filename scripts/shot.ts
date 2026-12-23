@@ -10,7 +10,7 @@
  *   node scripts/shot.ts signed --why -q calcE…    なぜ？を、1つずつ
  *   node scripts/shot.ts / --page                  好きなページを1枚（パスを書く）
  *   node scripts/shot.ts signed --levels           4つのレベルの1問ずつを、1手ずつ全部（4枚の写真を、1回で）
- *   つけたし：--dark 暗い画面、-w 320 幅、--out 名前 保存する名前
+ *   つけたし：--dark 暗い画面、-w 320 幅、--out 名前 保存する名前、--hi 2倍の細かさ（小さい字やふちを確かめるとき。写真は大きくなる）
  *
  * 写真は test-results/shots/ に入る（コミットされない）。最後に保存した場所を出す。 */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -24,6 +24,13 @@ import { serve } from './serve.ts';
 const args = process.argv.slice(2);
 const has = (n: string): boolean => args.includes(n);
 const flag = (n: string): string | null => (has(n) ? (args[args.indexOf(n) + 1] ?? '') : null);
+/* 知らない引数のまま動くと、ほかの写真を上書きしてしまう */
+const KNOWN = ['-s', '-q', '-w', '--out', '--input', '--points', '--quiz', '--why', '--page', '--levels', '--dark', '--hi', '--lv'];
+const odd = args.filter((a) => a.startsWith('-') && !KNOWN.includes(a) && !/^-?\d/.test(a));
+if (odd.length) {
+  console.error(`知らない引数：${odd.join(' ')}\n使える引数：${KNOWN.join(' ')}（使い方は、このファイルの先頭）`);
+  process.exit(1);
+}
 const id = args.find((a) => !a.startsWith('-') && !/^\d+$/.test(a)) ?? 'signed';
 const server = await serve();
 const BASE = server.base;
@@ -38,7 +45,7 @@ interface Shot {
 const errs: string[] = [];
 
 async function open(b: Browser, path: string, h: number = 740): Promise<Page> {
-  const ctx = await b.newContext({ viewport: { width: W, height: h }, deviceScaleFactor: 1, reducedMotion: 'reduce', colorScheme: has('--dark') ? 'dark' : 'light', locale: 'ja-JP' });
+  const ctx = await b.newContext({ viewport: { width: W, height: h }, deviceScaleFactor: has('--hi') ? 2 : 1, reducedMotion: 'reduce', colorScheme: has('--dark') ? 'dark' : 'light', locale: 'ja-JP' });
   const page = await ctx.newPage();
   /* うまく動かないときに、長く待たないように */
   page.setDefaultTimeout(8000);
@@ -73,7 +80,7 @@ async function sheet(b: Browser, name: string, all: Shot[], cols: number, cell: 
     return Array.from({ length: n }, (_, i) => ({ ...s, cap: `${s.cap}（${i + 1}/${n}）`, y: Math.max(0, i * COL - 20), h: Math.min(COL + 20, h - Math.max(0, i * COL - 20)) }));
   });
   cols = Math.max(cols, Math.min(shots.length, 4));
-  const ctx = await b.newContext({ viewport: { width: cols * (cell + 14) + 14, height: 600 }, deviceScaleFactor: 1 });
+  const ctx = await b.newContext({ viewport: { width: cols * (cell + 14) + 14, height: 600 }, deviceScaleFactor: has('--hi') ? 2 : 1 });
   const page = await ctx.newPage();
   await page.setContent(
     `<body style="margin:0;background:#889;font:13px sans-serif"><div style="display:flex;flex-wrap:wrap;gap:14px;padding:14px;align-items:flex-start">${shots

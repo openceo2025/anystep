@@ -63,7 +63,7 @@ function tokens(arr: readonly EdNode[], o: ReadOpt): Tok[] {
         throw err(!o.vars ? 'ここには、文字の入らない数の式を入れてください' : o.vars.length > 6 ? `「${n.v}」は、ここでは使えない文字です` : `ここで使える文字は ${[...o.vars].join('、')} だけです`);
       out.push({ ty: 'v', v: n.v });
     } else if ('+-*/()'.includes(n.v)) out.push({ ty: n.v as '+' });
-    else throw err(`「${n.v}」は、ここでは使えません${n.v === '=' ? '。＝ の無い式を入れてください' : ''}`);
+    else throw err(`「${n.v}」は、ここでは使えません${n.v === '=' ? '。= の無い式を入れてください' : ''}`);
     i++;
   }
   return out;

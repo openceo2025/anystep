@@ -257,7 +257,7 @@ function read(e: E, sign: 1 | -1): MItem[] {
     if (t.o === '/') {
       const d = sumOf(t.e);
       if (!d || d.length !== 1) throw err('わる式は、項が1つのものにしてください（例：2x や −3ab）');
-      if (d[0].c.n === 0) throw err('0 でわることはできません');
+      if (d[0].c.n === 0) throw err('0 でわることはできません。わる数を、0 でない数にしてください');
       by = by ? mul(by, d[0]) : d[0];
       continue;
     }

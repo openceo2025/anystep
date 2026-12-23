@@ -330,7 +330,7 @@ function rterm(e: E, s: 1 | -1): { c: Rat; x: number; y: number } {
         return q.a.reduce(
           (r, t) => {
             const g = go(t.e);
-            if (t.o === '/' && g.c.n === 0) throw new UserError('0 でわることはできません');
+            if (t.o === '/' && g.c.n === 0) throw new UserError('0 でわることはできません。わる数を、0 でない数にしてください');
             return t.o === '/' ? { c: qdiv(r.c, g.c), x: r.x - g.x, y: r.y - g.y } : { c: qmul(r.c, g.c), x: r.x + g.x, y: r.y + g.y };
           },
           { c: Q1, x: 0, y: 0 },

@@ -583,7 +583,7 @@ export class LinEq {
             [
               { lines: p, note: `$${termMx(t0)}$ を、${cL.length ? '左辺' : '右辺'}から消したい` },
               { lines: cL.length ? eq(`${plainMx(L)}#e{${coefMx(f0.c, monoMx(f0.m), false, !!f0.dec)}}`, `${plainMx(R)}#e{${coefMx(f0.c, monoMx(f0.m), false, !!f0.dec)}}`) : eq(`${plainMx(L)}#e{${coefMx(f0.c, monoMx(f0.m), false)}}`, `${plainMx(R)}#e{${coefMx(f0.c, monoMx(f0.m), false)}}`), note: `両辺に $${coefMx(f0.c, monoMx(f0.m), false, !!f0.dec)}$ をたすと、${cL.length ? '左辺' : '右辺'}の $${termMx(t0)}$ が消える` },
-              { text: `だから、$${termMx(t0)}$ が ＝ をこえて $${coefMx(f0.c, monoMx(f0.m), false, !!f0.dec)}$ になったように見える。これが **移項**。` },
+              { text: `だから、$${termMx(t0)}$ が ＝ をこえて $${coefMx(f0.c, monoMx(f0.m), false, !!f0.dec)}$ になったように見える。これが**移項**。` },
             ],
           ),
         },

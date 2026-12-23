@@ -191,7 +191,7 @@ export function polyNd(n: Nd): Poly {
     }
     const q = polyOf(f.a);
     if (f.o === '/') {
-      if (!q.length) throw err('0 でわることはできません');
+      if (!q.length) throw err('0 でわることはできません。わる数を、0 でない数にしてください');
       p = p.map((t) => ({ c: qdiv(t.c, q[0].c), m: t.m }));
     } else p = pmul(p, f.k === 'f' ? q.map((t) => ({ c: qdiv(t.c, Q(f.d)), m: t.m })) : q);
   }
@@ -210,7 +210,7 @@ export function checkSum(s: Sum): void {
       const d = f.k === 'n' ? monoDeg(f.m) : Math.max(0, ...polyOf(f.a).map((t) => monoDeg(t.m)));
       if (f.o === '/') {
         if (d) throw err('÷ のうしろに文字がある式は、中2で習います。わる数は、文字の無い数にしてください');
-        if (f.k === 'n' ? f.c.n === 0 : !polyOf(f.a).length) throw err('0 でわることはできません');
+        if (f.k === 'n' ? f.c.n === 0 : !polyOf(f.a).length) throw err('0 でわることはできません。わる数を、0 でない数にしてください');
       }
       deg += d;
     }

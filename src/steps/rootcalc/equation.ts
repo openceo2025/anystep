@@ -70,7 +70,7 @@ function coef(e: E, name: string): { N: string; n: Rad; D: string; d: Rad } {
       if (e.n.k === '+') throw new UserError(`${name}は、分数の分子の項を1つにしてください`);
       const a = coef(e.n, name),
         d = rmul(a.d, toRad(e.d));
-      if (!d.length) throw new UserError('0 でわることはできません');
+      if (!d.length) throw new UserError('0 でわることはできません。わる数を、0 でない数にしてください');
       return { N: a.N, n: a.n, D: a.D ? rMx(d) : eMx(e.d), d };
     }
     case '*': {
@@ -85,7 +85,7 @@ function coef(e: E, name: string): { N: string; n: Rad; D: string; d: Rad } {
         if (t === xs[0]) continue;
         if (t.e.k === '/' || (t.e.k === 'n' && t.e.f === 'f')) {
           const [a, b] = t.e.k === '/' ? [toRad(t.e.n), toRad(t.e.d)] : [rq(t.e.v.n), rq(t.e.v.d)];
-          if (!b.length) throw new UserError('0 でわることはできません');
+          if (!b.length) throw new UserError('0 でわることはできません。わる数を、0 でない数にしてください');
           n = rmul(n, a);
           d = rmul(d, b);
           typed += '×';
