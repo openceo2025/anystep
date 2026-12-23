@@ -48,7 +48,7 @@ function finer(p: string): string[] {
   cs.forEach((c, i) => {
     cur += c;
     const n = cs[i + 1];
-    const stay = c === ' ' && /[A-Za-z0-9′°²³]/.test(cs[i - 1] ?? '') && STAY.test(cs.slice(i + 1, i + 4).join(''));
+    const stay = c === ' ' && /[A-Za-z0-9′°²³何]/.test(cs[i - 1] ?? '') && STAY.test(cs.slice(i + 1, i + 4).join(''));
     if (n && ((c === ' ' && !stay) || (/[ぁ-ん]/.test(c) && KANJI.test(n) && cur.trim().length > 1))) {
       out.push(cur);
       cur = '';

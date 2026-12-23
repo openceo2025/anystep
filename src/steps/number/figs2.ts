@@ -156,7 +156,7 @@ export class ChainFig {
       if (s) {
         /* 下がった所は、矢印とぶつからないように、内がわ（下）に書く */
         const down = i > o.from && ds[i - 1] < 0;
-        els.push(txt(`h${i}`, at(x - (down && this.style === 'bar' ? 3 : 0), y + (down ? 13 : this.style === 'path' ? -16 : -12)), s, { size: fit(s, 14, slot - 2), bold: true, pen: picked(i) ? 'c' : 'k' }));
+        els.push(txt(`h${i}`, at(x - (down && this.style === 'bar' ? 3 : 0), y + (down ? 13 : this.style === 'path' ? -16 : -12)), s, { size: fit(s, 14, slot - 2), bold: true, pen: picked(i) ? 'c' : 'k', halo: true }));
       }
     });
     return paper(els, B + 50, alt);

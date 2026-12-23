@@ -135,9 +135,9 @@
 .figl.an-c{transform:translate(-50%,-50%)}.figl.an-l{transform:translate(0,-50%)}.figl.an-r{transform:translate(-100%,-50%)}
 .figl.bx{background:var(--surface);border-radius:5px;padding:0 3px}
 .figl.bd{font-weight:700}
-/* 座標の目もりの数字と O：直線が重なっても読めるように、まわりを地の色でふちどる */
-.figl[data-id^="ax"]{--hal:var(--surface);text-shadow:0 0 2px var(--hal),0 0 2px var(--hal),0 0 3px var(--hal),0 0 3px var(--hal),0 0 4px var(--hal)}
-.wl .figl[data-id^="ax"],.fmfig .figl[data-id^="ax"]{--hal:var(--surface-2)}
+/* 座標の目もりの数字と O、halo をつけた文字：線が重なっても読めるように、まわりを地の色でふちどる */
+.figl[data-id^="ax"],.figl.hl{--hal:var(--surface);text-shadow:0 0 2px var(--hal),0 0 2px var(--hal),0 0 3px var(--hal),0 0 3px var(--hal),0 0 4px var(--hal)}
+.wl .figl[data-id^="ax"],.fmfig .figl[data-id^="ax"],.wl .figl.hl,.fmfig .figl.hl{--hal:var(--surface-2)}
 .fg{transition:color .35s ease}
 .fp-a{color:var(--pa)}.fp-b{color:var(--pb)}.fp-c{color:var(--pc)}.fp-d{color:var(--pd)}.fp-e{color:var(--pe)}.fp-g{color:var(--pg)}.fp-k{color:var(--pk)}
 .fhol{fill:var(--surface)}

@@ -101,6 +101,8 @@ export interface TxtEl extends Base {
   anchor?: 'c' | 'l' | 'r';
   box?: boolean;
   bold?: boolean;
+  /** 文字のまわりを、地の色でふちどる。どうしても線の上に来てしまう文字を、読めるようにする（box とちがって、線はほとんど消えない） */
+  halo?: boolean;
 }
 /** 寸法（長さを示す、ふくらんだ点線と文字）。off はふくらみ（px）。a から b を見て左がわが正 */
 export interface DimEl extends Base {
@@ -423,6 +425,7 @@ export interface Label {
   anchor: 'c' | 'l' | 'r';
   box: boolean;
   bold: boolean;
+  halo?: boolean;
   /** 見積もった大きさ（px） */
   w: number;
   h: number;
@@ -450,7 +453,7 @@ export function labelOf(e: El, T: Tr): Label | null {
     const g = dimGeo(e, T);
     return { ...base, x: g.lx, y: g.ly, anchor: 'c', box: true, bold: false };
   }
-  return { ...base, x: T.x(e.p) + (e.dx ?? 0), y: T.y(e.p) + (e.dy ?? 0), anchor: e.anchor ?? 'c', box: !!e.box, bold: !!e.bold };
+  return { ...base, x: T.x(e.p) + (e.dx ?? 0), y: T.y(e.p) + (e.dy ?? 0), anchor: e.anchor ?? 'c', box: !!e.box, bold: !!e.bold, ...(e.halo ? { halo: true } : {}) };
 }
 /** 文字がしめる四角（px）。重なりや、はみ出しの確かめに使う */
 export function labelRect(l: Label): { x0: number; y0: number; x1: number; y1: number } {
@@ -458,7 +461,7 @@ export function labelRect(l: Label): { x0: number; y0: number; x1: number; y1: n
   return { x0, y0: l.y - l.h / 2, x1: x0 + l.w, y1: l.y + l.h / 2 };
 }
 export const labelHTML = (l: Label): string =>
-  `<div class="figl pen-${l.pen}${l.box ? ' bx' : ''}${l.bold ? ' bd' : ''} an-${l.anchor}" data-id="${l.id}" style="left:${f1(l.x)}px;top:${f1(l.y)}px;font-size:${l.size}px${l.o < 1 ? `;opacity:${f1(l.o)}` : ''}">${l.html}</div>`;
+  `<div class="figl pen-${l.pen}${l.box ? ' bx' : ''}${l.bold ? ' bd' : ''}${l.halo ? ' hl' : ''} an-${l.anchor}" data-id="${l.id}" style="left:${f1(l.x)}px;top:${f1(l.y)}px;font-size:${l.size}px${l.o < 1 ? `;opacity:${f1(l.o)}` : ''}">${l.html}</div>`;
 /** 部品の見た目の class。光らせる形に色がぬってあれば hotf（わくだけ光る） */
 export const groupClass = (e: El): string => `fg fp-${e.pen ?? 'k'}${!e.hot ? '' : 'fill' in e && e.fill && !('line' in e && e.line === false) ? ' hotf' : ' hot'}`;
 export const groupAttrs = (e: El): string =>

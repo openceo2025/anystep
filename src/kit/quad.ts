@@ -248,6 +248,8 @@ export function squaresFig(k: Rat, U: string = 'x', show: boolean = false): Scen
   for (let i = -Math.floor(M / step); i <= Math.floor(M / step + 1e-9); i++) {
     const x = Math.round(i * step * 1e6) / 1e6;
     const hit = show && K >= 0 && Math.abs(Math.abs(x) - r) < 1e-9;
+    /* 答えの矢印のすぐとなりの目もりは、数が矢印にかくれるので、書かない */
+    if (show && K > 0 && !onTick && Math.abs(Math.abs(x) - r) < 2 * M * 0.045) continue;
     els.push(seg(`sq-l${i}`, [x, 0.22], [x, 0.78], { ends: '>', w: hit ? 2.6 : 1.1, pen: hit ? 'b' : 'g', o: hit ? 1 : 0.6, enter: 'none' }));
     els.push(txt(`sq-n${i}`, [x, 1.06], nMx(Q(Math.round(x * x * 10000), 10000), true), { size: hit ? 17 : 13, bold: hit, pen: hit ? 'b' : 'g', enter: 'none' }));
   }

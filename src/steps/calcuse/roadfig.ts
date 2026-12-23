@@ -192,7 +192,7 @@ export function roadFig(road: Road, a: number, st: RoadSt, L: RoadLab, alt: stri
         x1 = sx + ell * k,
         h = (A * k) / 2;
       els.push(txt('lt', at((x0 + x1) / 2, sy - h - 13), L.len ?? 'ℓ', { size: 16, bold: true, pen: 'e' }), txt('la', at(x0 - 7, sy), L.a ?? 'a', { size: 15, bold: true, pen: 'c', anchor: 'r' }));
-      els.push(txt('nm', V(0, g.t === 'fan' ? -g.r * 0.55 : 0), '"切って、ならべる"', { size: 12.5, pen: 'g' }));
+      els.push(txt('nm', V(0, g.t === 'fan' ? -g.r * 0.55 : 0), '"切って、ならべる"', { size: 12.5, pen: 'g', box: true }));
       return;
     }
     const yb = bottom + 14;

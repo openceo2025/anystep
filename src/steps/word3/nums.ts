@@ -43,7 +43,7 @@ const missFig = ({ m, k, dir }: Miss, st: number, r?: Rt, ok?: boolean): Scene =
           ],
           { y: y + 8, h: 26, gap: 8, nameW: 58 },
         );
-        return ok === undefined ? b : { els: [...b.els, stamp(286, 30, ok)], h: b.h };
+        return ok === undefined ? b : { els: [...b.els, stamp(240, 7, ok)], h: b.h };
       },
     ],
     { min: 186 },

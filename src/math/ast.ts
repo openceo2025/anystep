@@ -54,7 +54,7 @@ function tokens(arr: readonly EdNode[], o: ReadOpt): Tok[] {
         i++;
       }
       if ((s.match(/\./g) || []).length > 1 || s.startsWith('.') || s.endsWith('.')) throw err('小数点の位置を確認してください');
-      if (s.replace('.', '').length > max) throw err('数が大きすぎます。もう少し小さい数にしてください');
+      if (s.replace('.', '').length > max) throw err(`数が大きすぎます。${max}けたまでの数にしてください`);
       if (/^0\d/.test(s)) throw err('0 で始まる数になっています。数を確認してください');
       out.push({ ty: 'n', s });
       continue;
