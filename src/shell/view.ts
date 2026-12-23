@@ -22,6 +22,8 @@ export function fitBox(box: HTMLElement): void {
   const over = (): boolean => {
     const b = box.getBoundingClientRect();
     return eqs.some((eq) =>
+      /* 式の番号（①など）は、辺の外がわにある。両辺が枠いっぱいだと、番号だけが外へおし出されるので、いっしょに見る */
+      (eq.querySelector(':scope>.ltag')?.getBoundingClientRect().right ?? 0) > b.right + 1 ||
       [...eq.querySelectorAll(':scope>.side')].some((sd) => {
         const k = sd.children;
         if (!k.length) return false;
