@@ -54,7 +54,21 @@ function finer(p: string): string[] {
   if (cur) out.push(cur);
   return out;
 }
+/** ひらがながつづく文節を、よく出ることばの頭で切る。ブラウザの辞書は、ひらがなだけのところをよくまちがえるので（「か／かって」など）、先にこちらで切る */
+const HEAD =
+  /(?<=[をにでがはもとへてばりく、]|ずつ)(?=かか[っるりら]|かけ|なお|つけ|つな|つく|くら|なら[べばな]|まと|わけ|わる|わり|わっ|わろ|わら|たす|たし|たせ|たそ|ひく|ひい|ひけ|ひこ|はず|そろ|いくつ|いち|どち|どの|どう|どれ|どこ|なる|なっ|なら|する|して|しな|した|しよ|すれ|でき|ある|あっ|あわ|えら|ぶつ|しば|やろ|よさ|さが|もど|もと|とら|とる|とっ|ふえ|へる|のこ|はい|はな|はさ|おき|おく|きめ|みる|いる|いえ|いう|いっ|ちが|まち|かぞ|かん|くり|くっ|くく|ぜん|ぴっ|すべ|ほか|べつ|しま[うっい]|のば|ずれ|ちょ|そう|その|この|あと|ふく)/g;
+const heads = (p: string): string[] => {
+  const out: string[] = [];
+  for (const c of p.split(HEAD)) {
+    /* 前が短すぎるとき（「に」だけなど）は、つなげておく */
+    if (out.length && out[out.length - 1].trim().length < 3) out[out.length - 1] += c;
+    else out.push(c);
+  }
+  return out;
+};
 let dict: Intl.Segmenter | null | undefined;
+/** 前のことばから、はなさない書き出し（「くらべ／られる」「まちがえ／やすい」とならないように） */
+const TAIL = /^(られ|れる|やす[いくか]|にく[いく]|なお[すしせ]|かえ[るてし]|はじめ[るて]|わすれ|どうし|けれど|だから|なので|ながら|そう|おし|かって|した|しな|して|か$)/;
 /** それでも長いものは、ブラウザがもっている辞書で、ことばに分ける。短い助詞や「。」は、前のことばにつける */
 function byDict(p: string): string[] {
   if (dict === undefined) dict = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('ja', { granularity: 'word' }) : null;
@@ -62,7 +76,7 @@ function byDict(p: string): string[] {
   const out: string[] = [];
   for (const { segment: w } of dict.segment(p)) {
     const last = out[out.length - 1];
-    if (last && (/^[ぁ-ん]{1,2}$|^[、。，．」』）！？…\s]/.test(w) || /[「『（(]$/.test(last) || last.length + w.length < 5)) out[out.length - 1] += w;
+    if (last && (/^[ぁ-ん]{1,2}$|^[、。，．」』）！？…\s]/.test(w) || /(^|[「『（(]).?$/.test(last) || TAIL.test(w) || last.length + w.length < 5)) out[out.length - 1] += w;
     else out.push(w);
   }
   return out;
@@ -76,6 +90,7 @@ const unmark = (s: string): string => s.replace(/[\ue000-\ue003]/g, (c) => REFS[
 export function wrapText(h: string): string {
   const cut = phrases(mark(h))
     .flatMap((p) => (size(p) <= LONG ? [p] : finer(p)))
+    .flatMap((p) => (size(p) <= LONG ? [p] : heads(p)))
     .flatMap((p) => (size(p) <= LONG ? [p] : byDict(p)));
   return cut
     .map((c) => {
