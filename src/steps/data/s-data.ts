@@ -1,11 +1,11 @@
 /* 解き方その1：1つ1つのデータから考える問題（度数分布表とグラフ・階級の幅・代表値・わからない値）。 */
-import { Q, qadd, qdiv, qeq, qmul, qsub, type Rat } from '../../core/rational.ts';
+import { Q, qadd, qdecPlaces, qdiv, qeq, qmul, qsub, type Rat } from '../../core/rational.ts';
 import { steps, why } from '../../kit/build.ts';
 import { calc, calc0, ctr, eq } from '../../kit/line.ts';
 import type { KitSolution, Quiz, Why } from '../../kit/theme.ts';
 import { seg, txt, type El, type Scene } from '../../figure/scene.ts';
 import { nMx, qnum, qround } from '../../math/num.ts';
-import { at, balanceFig, boxesFig, canStack, cardIds, cardsFig, cutLines, dots, dropFig, histFig, levelFig, marksFig, oneByOne, oneRow, paper, PW, sortedFig, sortMove, topOf, towersFig, type Look } from './figs.ts';
+import { at, balanceFig, boxesFig, canStack, cardIds, cardsFig, cutLines, dots, dropFig, histFig, levelFig, marksFig, oneByOne, oneRow, paper, PW, settle, sortedFig, sortMove, topOf, towersFig, type Look } from './figs.ts';
 import { areaTris, barsFig, edgeFig } from './figs2.ts';
 import { classOf, cls, clsT, counts, CTX, dataOf, dv, edgeAt, fm, hiQ, K, loQ, meanOf, medOf, members, mkTab, modeOf, nth, outlier, par, peaks, topCls, total, uq, uTail, type Data, type Lack, type Raw, type Tab, type Tbl, type Wid } from './model.ts';
 import { choose, cutWhy, listLines, listT, near, nearM, sumLines, sumT } from './talk.ts';
@@ -185,7 +185,7 @@ export function solveTbl(p: Tbl): KitSolution {
     desc: '横の軸に階級、たての軸に度数をとる。表の横の列を立てて、柱のように積み上げる',
     fig: stand,
     /* 階級ごとに、表の横の列が1つずつ立ち上がる。左の階級から立てると、まだ残っている下の列と重なるので、右から立てる */
-    ...(b.figure ? { tween: oneByOne(b.figure, stand, T.f.map((_, i) => members(D, T, i).flatMap(cardIds)).filter((g) => g.length).reverse(), Math.max(0.3, Math.min(0.6, 1.8 / k))) } : {}),
+    ...(b.figure ? { tween: settle(b.figure, oneByOne(b.figure, stand, T.f.map((_, i) => members(D, T, i).flatMap(cardIds)).filter((g) => g.length).reverse(), Math.max(0.3, Math.min(0.6, 1.8 / k))), 0.2, 0.12) } : {}),
     ms: Math.min(4200, 1000 + k * 420),
     why: whyHist(D, T),
     quiz: choose('横の軸と、たての軸には、何をとる？', '横に階級、たてに度数', [
@@ -897,10 +897,23 @@ export function solveLack(p: Lack): KitSolution {
     why: why('なぜ、合計からひけばいいの？', '全部の合計は「分かっている分」と「$x$」を合わせたものだから。', [{ lines: [ctr(`${s(ks)}+x=${s(sum)}`)], note: `分かっている $${n - 1}$ 個の合計と $x$ で、全部の合計になる` }, { fig: F({ mean: true }), note: '点線の $#b{x}$ の所が、残りの分' }]),
   });
   b.step(eq('x', `#b{${s(x)}}`), { label: '計算する', desc: `$x$ は ${uq(c, s(x))}`, fig: F({ mean: true, show: true }), ms: 1400 });
-  const odd = (x.n < 0 && known.every((q) => q.n >= 0)) || (x.d !== 1 && known.every((q) => q.d === 1) && ['pt', 'sit', 'book'].includes(c.v));
+  /* 平均値が四捨五入した数だと、x がはんぱな数になる。もとのデータと同じけたの、いちばん近い数で、平均値が合うかを見る */
+  const xr = qround(x, Math.max(...known.map(qdecPlaces))),
+    sr = qadd(ks, xr),
+    soft = !qeq(x, xr) && qeq(qround(qdiv(sr, Q(n)), qdecPlaces(p.m)), p.m);
+  if (soft)
+    b.add(ctr(`${s(x)}→#b{${s(xr)}}`), {
+      label: '近い数になおす',
+      goal: 'もとのデータに合う数をえらぶ',
+      desc: `平均値の $${m}$ が四捨五入した数だと、ぴったりにならない。いちばん近い $${s(xr)}$ とみる`,
+      fresh: true,
+      fig: levelFig({ ...full, v: p.v.map((q) => q ?? xr) }, { x: at0, mean: true, show: true }),
+      why: why('なぜ、ぴったりにならないの？', '平均値は、わり切れないときに **四捨五入した値** を書くから、もどすときに少しずれる。', [{ lines: ctr(`${s(sr)}÷${n}≒${m}`), note: `$x=${s(xr)}$ とすると、合計は $${s(sr)}$。わって四捨五入すると、問題の平均値になる` }]),
+    });
+  const odd = !soft && ((x.n < 0 && known.every((q) => q.n >= 0)) || (x.d !== 1 && known.every((q) => q.d === 1) && ['pt', 'sit', 'book'].includes(c.v)));
   return b.done({
-    answer: `$x=${s(x)}$${c.u ? `（${uq(c, s(x))}）` : ''}`,
-    check: odd ? `計算は合っているけれど、${c.what}が ${uq(c, s(x))}になるのは、おかしい。問題の数を、もう一度見なおしてみよう。` : `平均値を求めなおすと、$(${sumT(p.v.map((q) => (q ? s(q) : s(x))))})÷${n}=${m}$。問題の平均値と同じになった！`,
+    answer: `$x=${s(soft ? xr : x)}$${c.u ? `（${uq(c, s(soft ? xr : x))}）` : ''}`,
+    check: soft ? `$x=${s(xr)}$ とすると、合計は $${s(sr)}$。$${s(sr)}÷${n}$ を四捨五入すると $${m}$ で、問題の平均値と合う！` : odd ? `計算は合っているけれど、${c.what}が ${uq(c, s(x))}になるのは、おかしい。問題の数を、もう一度見なおしてみよう。` : `平均値を求めなおすと、$(${sumT(p.v.map((q) => (q ? s(q) : s(x))))})÷${n}=${m}$。問題の平均値と同じになった！`,
     doneGoal: 'わからなかった値が求められた！',
   });
 }

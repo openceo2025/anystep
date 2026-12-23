@@ -557,7 +557,39 @@ test('data：図の代替の文と、まとめの実験の数', () => {
   }
 });
 
+test('data：四捨五入した平均値からでも、もとのデータに合う数を答える', () => {
+  assert.match(ans('lack', ['1,2,x', '3.33'], ['pt']), /^\$x=7\$/);
+  assert.match(ans('lack', ['7.1,x,7.4', '7.27'], ['run']), /^\$x=7\.3\$/);
+  /* 四捨五入では説明できない数は、そのまま答えて、おかしいと知らせる */
+  assert.match(ans('lack', ['7,8,x', '7.25'], ['pt']), /^\$x=6\.75\$/);
+  assert.match(solveOf(theme, 'lack', ['7,8,x', '7.25'], ['pt']).check ?? '', /おかしい/);
+});
+
+test('data：問いの答えの階級が、すぐ前の手の説明に、もう書いてあることが無い', () => {
+  for (const v of [vals('pos', ['2,5,8,4,1', 10, 5, 12], ['ball', 's', 'n']), vals('pos', ['3,6,9,5,2', 15, 5, 40], ['grip', 's', 'p']), vals('freq', ['4,7,8,6,3,2', 0, 5], ['min', 'med'])]) {
+    const q = theme.solve(theme.read(v)).G.at(-1)!.quiz![0];
+    assert.match(q.q ?? '', /なぜいえる/);
+    assert.ok(!/以上/.test(q.ok), q.ok);
+  }
+});
+
+test('data：階級の数と度数の合計が同じ表では、「階級の数でわる」を、まちがいに出さない', () => {
+  for (const q of ['mean', 'rel'])
+    for (const g of solveOf(theme, 'freq', ['1,1,1', 0, 5], ['min', q]).G)
+      for (const z of g.quiz ?? []) for (const n of z.ng) assert.ok(!n.a.includes('階級の数'), n.a);
+});
+
+test('data：動いている途中で、前の図の目もりと、新しい目もりが重ならない', () => {
+  const yn = (s: Scene, t: number): string[] => s.els.filter((e) => /^yn/.test(e.id) && (e.o ?? 1) > 0.15 && t > 0).map((e) => (e.k === 'txt' ? `${e.v}|${Math.round(e.p[1])}` : ''));
+  const S = solveOf(theme, 'two', ['6,10,12,8,4', '1,3,6,7,3', 15, 5], ['grip', 'nen']).S.find((s) => s.label === '相対度数の折れ線')!;
+  for (let t = 0.05; t < 1; t += 0.05) {
+    const y = yn(S.tween!(t), t).map((x) => Number(x.split('|')[1])).sort((a, b) => a - b);
+    for (let i = 1; i < y.length; i++) assert.ok(y[i] - y[i - 1] > 10, `t=${t.toFixed(2)}：目もりの数字が近すぎる（${y}）`);
+  }
+});
+
 test('data：解けない入力は、どうすればよいかが分かる文で断る', () => {
+  throwsUser(theme, 'tbl', ['7,7,7,7,7', '0', '5'], ['num', 't'], 'ぜんぶ同じ値');
   /* 表をつくる */
   throwsUser(theme, 'tbl', ['8,12,15,20,23', '10', '5'], ['ball', 't'], 'はじめの階級に入りません');
   throwsUser(theme, 'tbl', ['1,50,99,120,300', '0', '5'], ['num', 't'], '幅を大きくして');

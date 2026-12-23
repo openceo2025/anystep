@@ -273,8 +273,8 @@ export function axes(o: { lo: number; hi: number; max: number; h: number; ticks:
   const els: El[] = [];
   for (let i = 0; i * st <= o.max + 1e-9; i++) {
     const v = Math.round(i * st * 1e6) / 1e6;
-    if (i) els.push(seg(`gy${i}`, at(L, y(v)), at(PW - HR, y(v)), { pen: 'g', w: 0.8, o: 0.4, enter: 'none' }));
-    els.push(txt(`yn${i}`, at(L - 5, y(v)), o.fmtY ? o.fmtY(v) : nMx(v, true), { size: 11.5, pen: 'g', anchor: 'r', enter: 'none' }));
+    if (i) els.push(seg(`gy${i}`, at(L, y(v)), at(PW - HR, y(v)), { pen: 'g', w: 0.8, o: 0.4, enter: 'fade' }));
+    els.push(txt(`yn${i}`, at(L - 5, y(v)), o.fmtY ? o.fmtY(v) : nMx(v, true), { size: 11.5, pen: 'g', anchor: 'r', enter: 'fade' }));
   }
   /* 書かない目もり（s が空）も番号はとばさない。同じ境目の数字が、いつも同じ部品になるように */
   o.ticks.forEach((t, i) => t.s && els.push(txt(`xn${i}`, at(x(t.v), y(0) + 12 + low), t.s, { size: t.hot ? 13 : 11.5, pen: t.hot ? 'e' : 'g', bold: !!t.hot, enter: 'none' })));
@@ -617,6 +617,44 @@ export function oneByOne(a: Scene, b: Scene, groups: readonly (readonly string[]
     }
     /* 舞台の高さは u にまっすぐ比例して変わる（stage.ts）。図の範囲も同じに変えないと、たてにつぶれて見える */
     return { ...b, view: { x0: b.view.x0, x1: b.view.x1, y0: mix(a.view.y0, b.view.y0, u), y1: mix(a.view.y1, b.view.y1, u) }, h: mix(a.h ?? 0, b.h ?? 0, u), els };
+  };
+}
+/** 2枚の図の間の形（部品の id ごとに動かす）を、1枚の図として返す */
+export function frameScene(a: Scene, b: Scene, t: number): Scene {
+  if (t >= 1) return b;
+  const seen = new Set<string>();
+  const f = frameAt(a, b, t);
+  return {
+    ...b,
+    h: (a.h ?? 0) + ((b.h ?? 0) - (a.h ?? 0)) * t,
+    view: { x0: b.view.x0, x1: b.view.x1, y0: a.view.y0 + (b.view.y0 - a.view.y0) * t, y1: a.view.y1 + (b.view.y1 - a.view.y1) * t },
+    els: f.els.map(({ e, draw }) => {
+      /* 消えていく部品と出てくる部品が同じ id のことがあるので、2つめの名前を変える */
+      const id = seen.has(e.id) ? `${e.id}~` : e.id;
+      seen.add(id);
+      /* 図には「どこまで描いたか」を書けないので、かわりに、こさで少しずつ出す */
+      return { ...e, id, ...(draw < 1 ? { o: (e.o ?? 1) * draw } : {}) };
+    }),
+  };
+}
+/** 新しくふえる目もり（軸・数字・よこ線）を、前の図の目もりが無くなってから出す。
+ *  いっしょに出すと、前の「10」と新しい「0.3」が同じ所に重なって、読めないため。from・len は、全体の時間を 1 とした、出はじめと長さ */
+export function settle(a: Scene, f: (u: number) => Scene, from: number = 0.5, len: number = 0.2): (u: number) => Scene {
+  const A = new Set(a.els.map((e) => e.id));
+  return (u) => {
+    const k = c01((unease(u) - from) / len),
+      s = f(u);
+    if (u >= 1) return s;
+    return {
+      ...s,
+      els: s.els.flatMap((e): El[] => {
+        if (A.has(e.id)) return [e];
+        /* 紙がまだのびきっていなくて、外にはみ出す文字は、書くのを待つ */
+        if (e.k === 'txt' && (e.size ?? 15) * 0.7 - e.p[1] > 6 - s.view.y0) return [];
+        if (!/^(gy\d+|yn\d+|xn\d+|ax|ay|xname|yname|s-(k|n|g)\d+|s-ax|s-name)$/.test(e.id)) return [e];
+        return k > 0 ? [{ ...e, o: (e.o ?? 1) * k }] : [];
+      }),
+    };
   };
 }
 /** カードを、小さいものから1枚ずつぬき出して、左からならべる動き。

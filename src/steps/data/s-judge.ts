@@ -5,9 +5,9 @@ import { calc, calc0, ctr, eq, type Line } from '../../kit/line.ts';
 import { seeded, makeTools } from '../../kit/rng.ts';
 import type { KitSolution, Quiz, Why } from '../../kit/theme.ts';
 import { at } from '../../figure/chart.ts';
-import { frameAt, seg, type Pen, type Scene } from '../../figure/scene.ts';
+import { seg, type Pen, type Scene } from '../../figure/scene.ts';
 import { nMx, qnum } from '../../math/num.ts';
-import { balanceFig, cardsFig, dots, histFig, paper, vline, type HistG } from './figs.ts';
+import { balanceFig, cardsFig, dots, frameScene, histFig, paper, settle, vline, type HistG } from './figs.ts';
 import { barsFig, halfFig, pairFig, pairTable, tableFig } from './figs2.ts';
 import { autoTab, catFig, scoreFig, seriesFig, twoDots, typeFig, wide } from './figs3.ts';
 import { classOf, cls, clsAt, cntOf, counts, CTX, dataOf, dv, edge, fm, iru, K, meanOf, medOf, nth, relEq, relFmt, relS, tabMean, tabOf, topCls, total, uq, type Axis, type Cmp, type Data, type Graph, type Say, type Tab, type Two } from './model.ts';
@@ -91,7 +91,7 @@ export function solveTwo(p: Two): KitSolution {
     quiz: choose(`${nb} の相対度数を求めるとき、何でわる？`, `${nb} の合計の $${B.N}$`, [
       !same && [`${na} の合計の $${A.N}$`, `${nb} の中での割合だから、${nb} の合計を使うよ`],
       [`2つを合わせた $${A.N + B.N}$`, 'それぞれの中での割合を求めよう'],
-      [`階級の数の $${k}$`, '割合は、全体の数をもとにするよ'],
+      k !== B.N && [`階級の数の $${k}$`, '割合は、全体の数をもとにするよ'],
     ]),
   });
   b.step(ex(A, ia, Ra, 'a'), { label: `${nm[0]}の相対度数`, desc: `どの階級の度数も $${A.N}$ でわる。「$${cls(A, ia)}$」は $${relS(A.f[ia], A.N, Ra)}$`, fig: pairTable(A, B, nm, { a: true, hot: { [ia]: 'a' } }), fresh: true });
@@ -120,7 +120,7 @@ export function solveTwo(p: Two): KitSolution {
     goal: '土台をそろえた折れ線で、形と位置を見る',
     desc: equal ? '2つの折れ線が、ぴったり重なる。割合は、どの階級も同じ' : alike ? '2つの折れ線が、ほとんど重なる。少しのずれはあるけれど、形も位置も、だいたい同じ' : sh !== 0 ? `高さがそろって、くらべやすくなった。${nb} のほうが、全体に **${dir}** にある` : `高さがそろって、くらべやすくなった。${wide(A) === wide(B) ? '山の高さ' : '広がり方'}がちがう`,
     fig: f1,
-    tween: (t) => frameScene(f0, f1, t),
+    tween: settle(f0, (t) => frameScene(f0, f1, t)),
     ms: 2200,
     quiz: posQ,
     why: (equal && same) || alike
@@ -236,23 +236,6 @@ const meanGap = (A: Tab, B: Tab): string => {
   if (d < qnum(A.w) / 2) return r.n ? `${uq(A.c, nMx(r, true))}しかちがわない。` : '差は、ほとんど無い。';
   return '平均値には差がある。でも、折れ線が交わっているので、平均値だけで決めないようにしよう。';
 };
-/** 2枚の図の間の形（部品の id ごとに動かす）を、1枚の図として返す */
-export function frameScene(a: Scene, b: Scene, t: number): Scene {
-  if (t >= 1) return b;
-  const seen = new Set<string>();
-  const f = frameAt(a, b, t);
-  return {
-    ...b,
-    h: (a.h ?? 0) + ((b.h ?? 0) - (a.h ?? 0)) * t,
-    view: { x0: b.view.x0, x1: b.view.x1, y0: a.view.y0 + (b.view.y0 - a.view.y0) * t, y1: a.view.y1 + (b.view.y1 - a.view.y1) * t },
-    els: f.els.map(({ e }) => {
-      /* 消えていく部品と出てくる部品が同じ id のことがあるので、2つめの名前を変える */
-      const id = seen.has(e.id) ? `${e.id}~` : e.id;
-      seen.add(id);
-      return id === e.id ? e : { ...e, id };
-    }),
-  };
-}
 
 /* ================ 「平均値が○だから…」は正しい？ ================ */
 
@@ -581,6 +564,7 @@ export function solveAxis(p: Axis): KitSolution {
     goal: '切りとられた下の部分を、もどしてみる',
     desc: `目もりを $0$ から始めると、棒の長さが、そのまま値を表す。${alike ? '見た目は、あまり変わらない' : '差は小さく見える'}`,
     fig: F1,
+    tween: settle(F0(true), (t) => frameScene(F0(true), F1, t)),
     ms: 2200,
     why: why('なぜ、0 からではないグラフがあるの？', '小さなちがいを **見やすくする** ため。まちがいではないけれど、差が大きく見えることに気をつけて読む。', [{ play: [F0(false), F1, F0(false), F1], ms: 1500, note: alike ? 'はじまりの数が小さいときは、印象はあまり変わらない' : '同じデータなのに、目もりのはじまりを変えるだけで、印象がこんなに変わる' }], '棒グラフは、ふつう $0$ から始める。とちゅうを省くときは、波線を入れて知らせる。'),
     quiz: choose('目もりを 0 から始めると、棒の差はどう見える？', alike ? 'ほとんど変わらない' : '小さく見える', [
@@ -697,11 +681,14 @@ function graphQuant(p: Graph): KitSolution {
   /* 同じ値が重なる数に合わせて、図の高さを決める（重ならないのに高いと、上が空っぽに見える） */
   const y = Math.min(120, Math.max(...counts(D).map((k) => k.ids.length)) * 12 + 36),
     d = dots(D, { y, name: `（${c.u}）` });
+  const cards = b.figure,
+    dotted = paper(d.els, y + 34, tx(`ドットプロット。${a} から ${z} まで`));
   b.add([], {
     label: '数直線にならべる',
     goal: '1つ1つの値を、大きさの順に見る',
     desc: '値の所に点を打ち、同じ値は上に積む。この図を **ドットプロット** という',
-    fig: paper(d.els, y + 34, tx(`ドットプロット。${a} から ${z} まで`)),
+    fig: dotted,
+    ...(cards ? { tween: settle(cards, (t) => frameScene(cards, dotted, t)) } : {}),
     ms: 1700,
     quiz: choose('値の散らばりのようすを見るのに、合うグラフは？', 'ドットプロットやヒストグラム', [
       ['帯グラフ', '帯グラフは、全体の中での割合を見るときに使うよ'],
@@ -711,13 +698,15 @@ function graphQuant(p: Graph): KitSolution {
     why: why('ドットプロットは、どんなときに使うの？', 'データの数が **少なめ** のとき。1つ1つの値が、そのまま見える。', [{ fig: paper(d.els, y + 34, 'ドットプロット'), note: 'データが多くなると、点が多すぎて見にくい。そのときは、階級に分けたヒストグラムを使う' }]),
   });
   if (!flat) {
-    const T = tabOf(D, lo, w);
+    const T = tabOf(D, lo, w),
+      h = histFig(T, { D, solid: true, nums: true });
     b.add([], {
       label: 'ヒストグラムにする',
       goal: '階級に分けて、全体の形を見る',
       desc: `${uq(c, fm(T.lo, T.dp))}から ${uq(c, fm(T.w, T.dp))}ごとに区切って積むと、どのあたりに多いかが、ひと目で分かる`,
-      fig: histFig(T, { D, solid: true, nums: true }),
-      ms: 1700,
+      fig: h,
+      tween: settle(dotted, (t) => frameScene(dotted, h, t), 0.35),
+      ms: 1900,
       why: why('ドットプロットと、どちらがいいの？', 'データが多いとき・全体の形を見たいときは、**ヒストグラム**。1つ1つの値を残したいときは、ドットプロット。', [{ play: [paper(d.els, y + 34, 'ドットプロット'), histFig(T, { D, num: true })], ms: 1600, note: '同じ点を、階級ごとに積みなおしただけ' }]),
     });
   }
