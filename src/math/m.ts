@@ -810,7 +810,15 @@ export function rich(text: string): string {
       const nw = (h: string): string => (pre || post ? `<span class="nw">${h}</span>` : h);
       if (cs.length > 1) {
         const last = cs.length - 1;
-        out += cs.map((c, k) => (k === 0 && pre ? `<span class="nw">${pre}${im(c, k)}</span>` : k === last && post ? `<span class="nw">${im(c, k)}${esc(post)}</span>` : im(c, k))).join('');
+        const hs = cs.map((c, k) => (k === 0 && pre ? `<span class="nw">${pre}${im(c, k)}</span>` : k === last && post ? `<span class="nw">${im(c, k)}${esc(post)}</span>` : im(c, k)));
+        /* 「＝」から次の「＝」までを、ひとかたまりにする（.w は、行に入らなければ、かたまりごと次の行へ行く）。
+         * 「∠BCD＝180°／−(39°＋33°)」のような、式の途中の行の変わり目をへらすため。かたまりが1行より長いときだけ、中で折り返す */
+        const gs: string[] = [];
+        cs.forEach((c, k) => {
+          if (!gs.length || headEq(c)) gs.push('');
+          gs[gs.length - 1] += hs[k];
+        });
+        out += gs.length > 1 ? gs.map((g) => `<span class="w">${g}</span>`).join('') : hs.join('');
       } else if (w * 17 + (pre.length + post.length) * 16 > 236) {
         /* 幅 320 の画面では1行に入らないかもしれないので、「、」「。」だけを、式からはなさない */
         const z = /^[、。，．）」』！？…]*/.exec(post)![0];
@@ -850,6 +858,11 @@ function chunks(m: M): M[] {
   });
   return out.map((a) => row(a));
 }
+/** 「＝」で始まるかたまりか */
+const headEq = (c: M): boolean => {
+  const h = c.k === 'r' ? c.a[0] : c;
+  return h?.k === 's' && h.f === 'e';
+};
 /** 太字 **…** と色ペン #a{…} を、1文字の印に変える（中に式 $…$ があってもよいように、文ぜんたいを通して見る）。
  *  印は、ふつうの文には出てこない文字（私用領域）：太字の始まり・終わり、ペンの終わり、ペンの始まり（色ごと） */
 const BO = '\ue000',

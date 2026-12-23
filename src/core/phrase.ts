@@ -48,7 +48,7 @@ function finer(p: string): string[] {
   cs.forEach((c, i) => {
     cur += c;
     const n = cs[i + 1];
-    const stay = c === ' ' && /[A-Za-z0-9′°²³何]/.test(cs[i - 1] ?? '') && STAY.test(cs.slice(i + 1, i + 4).join(''));
+    const stay = c === ' ' && /[A-Za-z0-9ℓ′°²³何]/.test(cs[i - 1] ?? '') && STAY.test(cs.slice(i + 1, i + 4).join(''));
     if (n && ((c === ' ' && !stay) || (/[ぁ-ん]/.test(c) && KANJI.test(n) && cur.trim().length > 1))) {
       out.push(cur);
       cur = '';
@@ -103,9 +103,21 @@ const REFS = ['&lt;', '&gt;', '&amp;', '&quot;'];
 const mark = (s: string): string => s.replace(/&(?:lt|gt|amp|quot);/g, (e) => String.fromCharCode(0xe000 + REFS.indexOf(e)));
 const unmark = (s: string): string => s.replace(/[\ue000-\ue003]/g, (c) => REFS[c.charCodeAt(0) - 0xe000]);
 
+/** ただの文字で書いた式（「a² − 3a」「x = 3」。目的の文など）。前後の記号の空きもふくめて、ひとつづきで取る */
+const PLAIN = /[A-Za-z0-9²³√π().,/′°−](?:[A-Za-z0-9²³√π().,/′° −+×÷=±]*[A-Za-z0-9²³√π()′°])?/g;
+/** 短い式は、とちゅうで行を変えない（空きを、折り返さない空きに変える）。長い式は「=」の前だけで変える */
+const keepMath = (s: string): string =>
+  s.replace(PLAIN, (m) =>
+    m
+      .split(/ (?==)/)
+      .reduce<string[]>((o, p) => (o.length && size(`${o[o.length - 1]} ${p}`) <= LONG ? [...o.slice(0, -1), `${o[o.length - 1]} ${p}`] : [...o, p]), [])
+      /* 長い式でも、かっこの中では切らない */
+      .map((p) => (size(p) <= LONG ? p.replace(/ /g, '\u00a0') : p.replace(/\([^()]*\)/g, (q) => q.replace(/ /g, '\u00a0'))))
+      .join(' '),
+  );
 /** 文（タグの無い HTML）を、文節の切れ目だけで折り返すようにする（.nw は kit.css） */
 export function wrapText(h: string): string {
-  const cut = phrases(mark(h))
+  const cut = phrases(mark(keepMath(h)))
     .flatMap((p) => (size(p) <= LONG ? [p] : finer(p)))
     .flatMap((p) => (size(p) <= LONG ? [p] : heads(p)))
     .flatMap((p) => (size(p) <= LONG ? [p] : byDict(p)));

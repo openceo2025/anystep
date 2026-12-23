@@ -1246,13 +1246,13 @@ export class Factor {
     if (!peq(facPoly(this.fac), this.value)) throw new Error(`因数分解がまちがっている：${src} → ${this.result}`);
     return this.fac;
   }
-  /** 同じ種類の項（2x+3x など）が残っていたら、先にまとめる */
+  /** 同類項（2x+3x など）が残っていたら、先にまとめる */
   private runLike(): void {
     const ts = this.fs[0].ts;
     if (this.value.length === ts.length) return;
     const to = tidy(ts),
       m = look(to);
-    this.group({ label: '同じ種類の項をまとめる', goal: '項の数をへらして、見やすくする', desc: '因数分解の前に、文字の部分が同じ項を、1つにまとめる' });
+    this.group({ label: '同類項をまとめる', goal: '項の数をへらして、見やすくする', desc: '因数分解の前に、文字の部分が同じ項を、1つにまとめる' });
     this.fs = [{ ts: to, n: 1 }];
     this.step(this.cur(0, this.cardsMx(to)), {
       desc: '係数どうしを計算して、次数の高い順にならべる',
