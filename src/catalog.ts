@@ -1003,8 +1003,7 @@ export const MAKING: readonly string[] = [
   
   'move', 'construct', 'space', 
   'word2',   'boxplot',
-  'calcuse',   'parabline', 'ratioline', 'simarea', 'circle', 'pythause', 'sample',
-];
+  'calcuse',   'parabline', 'ratioline', 'simarea', 'circle', 'pythause', ];
 /** 公開できる単元（ホームに出す・前後のリンクに出す） */
 export const READY: ThemeInfo[] = THEMES.filter((t) => !MAKING.includes(t.id));
 
