@@ -1,0 +1,28 @@
+/* 平方根STEP だけで使う見た目。
+ *
+ * 1) 循環小数の点：くり返す数字の上の点。文字のほうの「結合文字」は、フォントによってずれるので、CSS で点をかく。
+ *    part.ts の dotD が、点のつく数字だけを色 k のペンで包んでいる（色はふつうの文字と同じ）。 */
+.mx .pen-k,.im .pen-k,.figl .pen-k{position:relative;color:inherit}
+.mx .pen-k::before,.im .pen-k::before{content:"";position:absolute;left:50%;top:-.07em;width:.17em;height:.17em;margin-left:-.085em;border-radius:50%;background:currentColor}
+.eq:has(.pen-k),.askline:has(.pen-k){padding-top:.12em}
+
+/* 2) ここから下は、√ の見た目の補い。√の計算STEP（rootcalc.css）と同じもの。
+ *    共通の kit.css と fonts.ts に入ったら、ここと root-*.woff は消してよい。
+ *    文の中の √ が少し浮くのを、線にそろえる。√ の中の指数が、横線に重ならないようにする。分母の √ と分数の線をはなす。 */
+.ra{align-self:baseline}
+.ra:has(.mex){padding-top:.32em}
+.fr .fd:has(.mrt),.fr.nb .fd:has(.mrt){padding-top:.17em}
+.fr .fd:has(.mex),.fr.nb .fd:has(.mex){padding-top:.24em}
+.mrt+.mi{margin-left:.11em}
+.desc .im.im .pen-a.pen-a{color:var(--pa)}
+.desc .im.im .pen-b.pen-b{color:var(--pb)}
+.desc .im.im .pen-e.pen-e{color:var(--pe)}
+/* 文の中の「√」の字：画面の文字の √ は線が細すぎて読みにくいので、√ だけを、まわりと同じ太さの字にする */
+@font-face{font-family:"Root Sign";font-weight:100 500;src:url("./root-500.woff") format("woff");unicode-range:U+221A}
+@font-face{font-family:"Root Sign";font-weight:600 900;src:url("./root-900.woff") format("woff");unicode-range:U+221A}
+:root{--ui:"Root Sign","Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",system-ui,sans-serif}
+
+/* 3) まとめの見出し。共通の CSS は flex なので、見出しの中に「用語」のリンクがあると、ことばごとに列に分かれて、
+ *    すき間が空いたり、せまい画面で段がくずれたりする。番号だけを左に置いて、見出しはふつうの文としてならべる。 */
+.ptcard h3{display:block;position:relative;padding-left:34px;min-height:24px}
+.ptcard h3 .wn{position:absolute;left:0;top:.1em}

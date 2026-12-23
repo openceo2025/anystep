@@ -1000,11 +1000,11 @@ export const THEMES: ThemeInfo[] = [
 
 /** まだ作っている途中の単元。ホームには出さない（できたら、ここから消す。最後は空になる） */
 export const MAKING: readonly string[] = [
-  'number', 'prime', 'letters', 'pattern', 'ratio', 
-  'inverse', 'propuse', 'move', 'construct', 'sector', 'space', 'volume', 
+  'pattern', 'ratio', 
+  'inverse', 'propuse', 'move', 'construct', 'space', 
   'poly', 'explain', 'rearrange', 'word2', 'lineq', 'lineuse',
   'coordarea', 'polygon', 'isosceles', 'parallelogram', 'prob', 'boxplot',
-  'factor', 'calcuse', 'root', 'quadratic', 'word3', 'parabola',
+  'calcuse', 'quadratic', 'word3', 'parabola',
   'parabline', 'similar', 'ratioline', 'simarea', 'circle', 'pythagoras', 'pythause', 'sample',
 ];
 /** 公開できる単元（ホームに出す・前後のリンクに出す） */
