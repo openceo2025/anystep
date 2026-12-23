@@ -163,13 +163,11 @@ const cone: Part1 = {
             { play: [0, 0.5, 1].map((t) => coneNetScene(t, N(R) / N(L))), note: 'おうぎ形が側面、円が底面', ms: 900 },
           ]),
         });
-        return fits(b.done({ answer: cm2(sumPi(A.s)), check: `表面積は $π×$半径$×$（母線＋半径）と、まとめて計算してもよい。$π×${R.s}×(${L.s}+${R.s})=${sumPi(A.s)}$ で、同じ！`, doneGoal: '表面積が求まった！' }));
+        return fits(b.done({ answer: cm2(piS(A.s)), check: `表面積は $π×$半径$×$（母線＋半径）と、まとめて計算してもよい。$π×${R.s}×(${L.s}+${R.s})=${piS(A.s)}$ で、同じ！`, doneGoal: '表面積が求まった！' }));
       },
     };
   },
 };
-/** 項が2つある数（9+9√2）に π をつけるときは、かっこに入れる */
-const sumPi = (s: string): string => (/\d[+-]|\}[+-]/.test(s) ? `(${s})π` : piS(s));
 
 /* ---- おうぎ形から組み立てる ---- */
 

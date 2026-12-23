@@ -3,6 +3,7 @@
  *   辺の位置関係 … 座標から、平行・交わるを調べ直す　　面・辺・頂点の数 … オイラーの式 */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { seeded } from '../../src/kit/rng.ts';
 import { nodesStr } from '../../src/kit/vals.ts';
 import { BODY } from '../../src/steps/space/bodies.ts';
 import { BADS, toRows } from '../../src/steps/space/lv4.ts';
@@ -264,6 +265,11 @@ test('space：辺をえらぶ問いの、まちがいの選択肢は、辺のな
       for (let i = 0; i < f.length; i++)
         for (const d of ['par', 'perp', 'skew']) {
           const [p, q] = [f[i], f[(i + 1) % f.length]].map((x) => b.names.charAt(x!).toLowerCase());
+          /* 形で角度が変わる立体では、「垂直な辺」は断る */
+          if (d === 'perp' && (k === 'tetra' || (k === 'pyr' && [p, q].includes('o')))) {
+            throwsUser(theme, 'edge', [], [k, p!, q!, d], /決められません/);
+            continue;
+          }
           for (const g of solveOf(theme, 'edge', [], [k, p!, q!, d]).G)
             for (const z of g.quiz ?? []) {
               if (/ある？/.test(z.q ?? '') && z.ok === '1本もない') continue;
@@ -273,6 +279,48 @@ test('space：辺をえらぶ問いの、まちがいの選択肢は、辺のな
             }
         }
   assert.ok(n > 200);
+});
+
+/* 全部の立体の、全部の辺の組。立体の高さや底面の形をいろいろに変えても、いつも同じことが言えるときだけ、
+ * 「垂直」「垂直ではない」と答えているか（前は、正四角錐の OA と OC で、説明が作れずに止まっていた） */
+test('space：2つの辺の関係を、形をいろいろに変えて調べ直しても同じ', () => {
+  const dot = (a: readonly number[], b: readonly number[]): number => a.reduce((s, x, i) => s + x * b[i], 0);
+  const cro = (a: readonly number[], b: readonly number[]): number[] => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const sub = (a: readonly number[], b: readonly number[]): number[] => a.map((x, i) => x - b[i]);
+  const zero = (x: number): boolean => Math.abs(x) < 1e-7;
+  const seen: Record<string, number> = {};
+  for (const [k, b] of Object.entries(BODY)) {
+    /* 高さを変える。三角錐は、4つの頂点を自由に動かす */
+    const r = seeded(k);
+    const shapes = k === 'tetra' ? Array.from({ length: 60 }, () => b.s.v.map(() => [r(), r(), r()])) : [0.3, 0.7, 1, 1.6, 3].map((z) => b.s.v.map(([x, y, h]) => [x, y, h * z]));
+    const es = new Map<string, [number, number]>();
+    for (const f of b.s.f) f.forEach((a, i) => es.set([a, f[(i + 1) % f.length]].sort((x, y) => x - y).join(), [a, f[(i + 1) % f.length]]));
+    const list = [...es.values()];
+    for (const e of list)
+      for (const g of list) {
+        if (e === g) continue;
+        const c = e.find((x) => g.includes(x));
+        const vec = (V: number[][], q: [number, number]): number[] => (c === undefined ? sub(V[q[1]], V[q[0]]) : sub(V[q[0] === c ? q[1] : q[0]], V[c]));
+        const V = b.s.v.map((x) => [...x]);
+        const [u, w] = [vec(V, e), vec(V, g)];
+        const ds = shapes.map((S) => dot(vec(S, e), vec(S, g)));
+        const want = cro(u, w).every(zero)
+          ? '平行'
+          : c !== undefined
+            ? ds.every(zero)
+              ? '垂直に交わる'
+              : ds.every((x) => x > 1e-7) || ds.every((x) => x < -1e-7)
+                ? '交わる（垂直ではない）'
+                : '交わる'
+            : zero(dot(cro(u, w), sub(V[g[0]], V[e[0]])))
+              ? '交わる（のばすと交わる）'
+              : 'ねじれの位置';
+        const nm = [...e, ...g].map((i) => b.names.charAt(i).toLowerCase());
+        assert.equal(plain(solveOf(theme, 'pair', [], [k, ...nm]).answer), want, `${k} ${nm.join('')}`);
+        seen[want] = (seen[want] ?? 0) + 1;
+      }
+  }
+  assert.equal(Object.keys(seen).length, 6, JSON.stringify(seen));
 });
 
 test('space：対角線とねじれの位置にある辺を、座標から調べ直しても同じ', () => {

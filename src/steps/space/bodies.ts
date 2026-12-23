@@ -31,7 +31,7 @@ export const BODY: Record<BodyK, Body> = {
   box: { k: 'box', name: '直方体', note: '直方体', s: prism(midRect(4.4, 3), 2.7), names: BOXN, cam: { yaw: 26, pitch: 20 } },
   tri: { k: 'tri', name: '正三角柱', note: '正三角柱（底面が正三角形の三角柱）', s: prism(regular(3, 2.2), 3), names: 'EFDBCA', cam: { yaw: 20, pitch: 20 } },
   rtri: { k: 'rtri', name: '三角柱', note: '$∠ABC=90°$ の三角柱', s: prism([[-2, -1.3], [2, -1.3], [-2, 1.7]], 2.8), names: 'EFDBCA', cam: { yaw: 24, pitch: 22 } },
-  trap: { k: 'trap', name: '台形の四角柱', note: '底面が $AD//BC$ の台形になっている四角柱', s: prism([[-2.3, -1.2], [2.3, -1.2], [1.2, 1.2], [-1.2, 1.2]], 2.6), names: BOXN, cam: { yaw: 7, pitch: 24 } },
+  trap: { k: 'trap', name: '台形の四角柱', note: '底面が $AD//BC$、$AB=DC$ の台形になっている四角柱', s: prism([[-2.3, -1.2], [2.3, -1.2], [1.2, 1.2], [-1.2, 1.2]], 2.6), names: BOXN, cam: { yaw: 7, pitch: 24 } },
   pent: { k: 'pent', name: '正五角柱', note: '正五角柱', s: prism(regular(5, 2.1), 2.7), names: 'HIJFGCDEAB', cam: { yaw: 10, pitch: 24 } },
   hex: { k: 'hex', name: '正六角柱', note: '正六角柱', s: prism(regular(6, 2.2), 2.7), names: 'IJKLGHCDEFAB', cam: { yaw: 12, pitch: 24 } },
   pyr: { k: 'pyr', name: '正四角錐', note: '正四角錐（底面が正方形）', s: pyramid(midRect(3.6, 3.6), [0, 0, 3.4]), names: 'BCDAO', cam: { yaw: 24, pitch: 18 } },
@@ -104,6 +104,14 @@ export function rel(s: Solid, e: Edge, g: Edge): LL {
   if (norm3(cross3(u, w)) < EPS * k) return 'par';
   if (e.some((x) => g.includes(x))) return Math.abs(dot3(u, w)) < EPS * k ? 'perp' : 'meet';
   return Math.abs(dot3(cross3(u, w), d)) < EPS * k * 10 ? 'ext' : 'skew';
+}
+/** 頂点で交わる2つの辺の角の大きさが、立体の名前だけで決まるか。
+ *  三角錐は、底面も高さも自由。正四角錐の、向かいあう側面の辺（OA と OC）は、高さしだいで 90° にもなる。
+ *  だから、図の中では 90° に見えなくても、「垂直ではない」とは言えない */
+export const angleKnown = (b: Body, e: Edge, g: Edge): boolean => b.k !== 'tetra' && b.s.f.some((f) => [...e, ...g].every((i) => f.includes(i)));
+/** 垂直な辺や面をさがす問題で、形が決まっていない立体は断る */
+export function needAngle(b: Body, loose: boolean): void {
+  if (b.k === 'tetra' || (b.k === 'pyr' && loose)) throw new UserError(`${b.name}は、高さなどで角の大きさが変わるので、垂直かどうかを決められません。ほかの立体にするか、垂直のほかをえらんでください`);
 }
 /** のばすと交わる点 */
 export function meetAt(s: Solid, e: Edge, g: Edge): P3 {

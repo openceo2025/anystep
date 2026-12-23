@@ -186,7 +186,7 @@ export const angx: Sub<RelP> = {
     return relOk({ k, m, n: Q(1), A: qsub(Q(180), B), B });
   },
   ...relBase,
-  make: (t) => (t.chance(0.7) ? vals('angx', [t.ri(5, 40) * 2], ['p']) : vals('angx', [t.pick([2, 3, 4, 5, 1.5])], ['x'])),
+  make: (t) => (t.chance(0.7) ? vals('angx', [t.ri(5, 40) * 2], ['p']) : vals('angx', [t.pick(['2', '3', '4', '5', '1.5'])], ['x'])),
 };
 
 /* ================= 平行四辺形の中の点 ================= */

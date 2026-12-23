@@ -389,6 +389,8 @@
 .kit #input .kp .fk{min-height:58px;min-width:0}
 /* 「例を入れる」は、見出しの右に。欄の下に置くと、長い型では、下のキーにかくれて気づかない */
 .h2row{position:relative}
+/* とてもせまい画面では、見出しがボタンにくっつくので、左によせる */
+@media (max-width:340px){.h2row .h2{text-align:left}}
 .exf{position:absolute;right:0;top:50%;transform:translateY(-50%);min-height:36px;padding:0 13px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700}
 .kit .emsg:empty{display:none}
 /* せの低い画面では、キーを少し小さくして、欄と図の見える所をのこす */

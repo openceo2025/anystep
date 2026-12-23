@@ -1,7 +1,7 @@
 /* 単元のテストで共通に使う道具。tests/themes/<id>.test.ts から呼ぶ。
  *
  *   checkTheme(theme)                 共通の約束（lint）を、入力の型・まとめ・各レベルの問題で調べる。
- *                                     前に配った共有リンクが、同じ問題に開くかも調べる
+ *                                     「＝」でつながる行の値が変わっていないか、前に配った共有リンクが同じ問題に開くかも調べる
  *   problems(theme, lv, n)            そのレベルの問題を n 問（いつも同じ問題）
  *   answersOf(sol)                    答えの文から、式（$…$）を取り出す
  * 答えが正しいかは、単元ごとのテストで「解き方とは別の方法」で確かめること（ここでは見ない）。 */
@@ -13,6 +13,7 @@ import { lintTheme, lintVals } from '../src/kit/lint.ts';
 import { makeTools, seeded } from '../src/kit/rng.ts';
 import type { KitSolution, Theme } from '../src/kit/theme.ts';
 import { vals, type Vals } from '../src/kit/vals.ts';
+import { brokenEqs, brokenRows } from '../scripts/rows.ts';
 import { FROZEN, gist } from './frozen-gist.ts';
 
 /** 1レベルで調べる問題の数。FULL=1 をつけると、ぐっとふやす */
@@ -54,7 +55,11 @@ export function checkTheme<P>(theme: Theme<P>): void {
         const v = theme.make(lv, makeTools(seeded(`test/${theme.id}/${lv}/${i}`)));
         const r = lintVals(theme, v);
         codes.add(r.code);
-        for (const x of r.problems) {
+        /* 「＝」でつながる行は、どれも同じ値のはず。方程式の行は、答えを入れると成り立つはず。書いてある式を、そのまま読んで確かめる */
+        const name = `${theme.id}.${v.k}`,
+          rows = brokenRows(r.sol, name).bad.map((b) => `${b.where}：＝でつながっていない →「${b.say}」`),
+          eqs = brokenEqs(r.sol, name).bad.map((b) => `${b.where}：${b.say}`);
+        for (const x of [...r.problems, ...rows, ...eqs]) {
           const k = x.replace(/[0-9.]+/g, '#');
           if (!bad.has(k)) bad.set(k, `${x}  ?q=${r.code}`);
         }

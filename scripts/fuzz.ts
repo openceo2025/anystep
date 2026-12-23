@@ -7,7 +7,7 @@
  * 入れるものは、型の例と、レベルの問題をもとにして、数を取りかえたり、式を少しこわしたりして作る（その欄で打てる字だけを使う）。
  * 見つけるもの：
  *   落ちた    UserError いがいの例外（画面では「うまく解けませんでした」になってしまう）
- *   くずれた  解けたが、共通の約束（lint）を守れていない（はみ出し・文字の重なり・おかしな文字）
+ *   くずれた  解けたが、共通の約束（lint）を守れていない（はみ出し・文字の重なり・おかしな文字）か、＝でつながる行の値が変わっている
  *   おそい    1問に 0.8 秒より長くかかる（打つたびに図を作るので、スマホでは固まって見える） */
 import { UserError } from '../src/core/step.ts';
 import { encodeVals } from '../src/kit/codec.ts';
@@ -15,6 +15,7 @@ import { lintVals } from '../src/kit/lint.ts';
 import { makeTools, seeded } from '../src/kit/rng.ts';
 import type { FieldDef, Kind, Theme } from '../src/kit/theme.ts';
 import { nodesOf, nodesStr, type Vals } from '../src/kit/vals.ts';
+import { brokenEqs, brokenRows } from './rows.ts';
 
 const args = process.argv.slice(2);
 const flag = (n: string, d: string): string => (args.includes(n) ? (args[args.indexOf(n) + 1] ?? d) : d);
@@ -132,8 +133,10 @@ for (const k of theme.kinds) {
     all++;
     const t0 = performance.now();
     try {
-      const { problems } = lintVals(theme, v);
+      const { problems, sol } = lintVals(theme, v);
       ok++;
+      for (const b of brokenRows(sol, `${id}.${k.k}`).bad) problems.push(`${b.where}：＝でつながっていない →「${b.say}」`);
+      for (const b of brokenEqs(sol, `${id}.${k.k}`).bad) problems.push(`${b.where}：${b.say}`);
       for (const p of problems) if (!/^型「|共有コードが長すぎる/.test(p)) add(broken, `${k.k}/${p.replace(/「[^」]*」/g, '「」').replace(/[0-9.]+/g, '#')}`, p, `${show(v)}   ?q=${encodeVals(v)}`);
     } catch (e) {
       if (e instanceof UserError) add(said, `${k.k}/${e.message.replace(/[0-9.−-]+/g, '#')}`, e.message, show(v));

@@ -27,8 +27,10 @@ function chordJob(t: 'ab' | 'oh', r: Len, x: Len): Job {
   if (N(x) >= lim - 1e-9) throw new UserError(ab ? '中心からの距離は、半径より短くしてください。長いと、弦ができません' : '弦の長さは、直径（半径の2倍）より短くしてください');
   const d = ab ? N(x) / N(r) : Math.sqrt(1 - (N(x) / 2 / N(r)) ** 2);
   const D = clamp(d, 0.24, 0.92),
-    s = Math.sqrt(1 - D * D);
-  const g: Geo = { P: { O: [0, 0], A: [-s, -D], B: [s, -D], H: [0, -D] }, segs: ['AB'], circs: [{ c: 'O', r: 1 }], h: 224, box: { y0: 22, y1: 28 }, names: 'OAB' };
+    s = Math.sqrt(1 - D * D),
+    /* 弦の下に分数を書くときは、その高さの分だけ、下をあける */
+    up = Math.max(tall(r.s), tall(x.s));
+  const g: Geo = { P: { O: [0, 0], A: [-s, -D], B: [s, -D], H: [0, -D] }, segs: ['AB'], circs: [{ c: 'O', r: 1 }], h: 224 + up, box: { y0: 22 + up, y1: 28 }, names: 'OAB' };
   const base = (): Fig => new Fig(g, { more: ab ? ['OH'] : [], names: ab ? 'OABH' : 'OAB', labs: ab ? { OH: x.s } : { AB: x.s }, angs: ab ? [{ a: 'OHA', right: true }] : [], extra: (f): El[] => [circ('dotO', f([0, 0]), 2.6, { fill: 1, w: 1 })], alt: `半径 ${T(r)}cm の円 O と弦 AB。${ab ? `中心から弦までの距離は ${T(x)}cm` : `弦の長さは ${T(x)}cm`}` });
   return {
     text: ab ? `半径${T(r)}cmの円で、中心から${T(x)}cmの弦の長さ` : `半径${T(r)}cmの円の、長さ${T(x)}cmの弦と中心の距離`,
@@ -87,7 +89,7 @@ function chordR(c: Len, x: Len): Job {
     r = hypOf(h, x);
   const D = clamp(N(x) / N(r), 0.24, 0.92),
     s = Math.sqrt(1 - D * D);
-  const g: Geo = { P: { O: [0, 0], A: [-s, -D], B: [s, -D], H: [0, -D] }, segs: ['AB', 'OH'], circs: [{ c: 'O', r: 1 }], h: 224, box: { y0: 22, y1: 28 }, names: 'OABH' };
+  const g: Geo = { P: { O: [0, 0], A: [-s, -D], B: [s, -D], H: [0, -D] }, segs: ['AB', 'OH'], circs: [{ c: 'O', r: 1 }], h: 224 + tall(c.s), box: { y0: 22 + tall(c.s), y1: 28 }, names: 'OABH' };
   const base = (): Fig => new Fig(g, { labs: { OH: x.s, AB: { v: c.s, dim: chordDim(D) } }, angs: [{ a: 'OHA', right: true }], extra: (f): El[] => [circ('dotO', f([0, 0]), 2.6, { fill: 1, w: 1 })], alt: `円 O と、長さ ${T(c)}cm の弦 AB。中心から弦までの距離は ${T(x)}cm` });
   return {
     text: `長さ${T(c)}cmの弦が、中心から${T(x)}cmの所にある円の半径`,

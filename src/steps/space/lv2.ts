@@ -2,6 +2,7 @@
  *   plane 平面が1つに決まる条件　　pair 2つの辺の位置関係　　edge 平行・垂直・ねじれの辺を全部
  *   diag 対角線とねじれの位置にある辺　　lface 辺と面　　face 面と、面・辺　　dist 点と平面の距離　　truth 「〜ならば〜」は正しいか */
 import { UserError } from '../../core/step.ts';
+import { ang } from '../../figure/scene.ts';
 import { far3, prism, rect } from '../../figure/solid.ts';
 import { RAD } from '../../figure/geom.ts';
 import { choose, quiz, steps, tsu, why, type Ng as Pair } from '../../kit/build.ts';
@@ -11,7 +12,7 @@ import { chooseVal } from '../../kit/value.ts';
 import { rOpt, vals, type Vals } from '../../kit/vals.ts';
 import type { Tools } from '../../kit/rng.ts';
 import { C, M, clamp, cm, lenField, letters, listJ, listM, n$, num, opt, rLen, rLet, type Sub } from './base.ts';
-import { BODY, allEdges, allFaces, bodyOf, eName, edgeOf, fName, faceOf, meetAt, rel, relF, relFF, type Body, type Edge } from './bodies.ts';
+import { BODY, allEdges, allFaces, angleKnown, bodyOf, eName, edgeOf, fName, faceOf, meetAt, needAngle, rel, relF, relFF, type Body, type Edge } from './bodies.ts';
 import { bodyEls, bodyFig, bodyFit, cen3, dotp, fitPts, poly, put, seg, sway, txt, view3, type Cam, type El, type Fit, type Hi, type P2, type P3, type Pen, type Scene, type Shot } from './figs.ts';
 import type { Rat } from '../../core/rational.ts';
 
@@ -103,6 +104,7 @@ const pair: Sub<P2E> = {
     const { b, e, g } = p,
       [x, y] = [eName(b, e), eName(b, g)],
       r = rel(b.s, e, g),
+      open = r === 'meet' && !angleKnown(b, e, g),
       fit = pairFit(p),
       st = steps();
     const base: Hi = { e: { [x]: 'a', [y]: 'e' } },
@@ -123,13 +125,13 @@ const pair: Sub<P2E> = {
       why: r === 'ext' ? whyExt(b, e, g) : why('辺の名前だけで、交わるか分かる？', '名前に**同じ文字**があれば、その頂点で交わる。無いときは、のばして考える。', [{ text: `${M(x)} と ${M(y)} では、${cross ? `$${b.names[shared!]}$ が同じ。だから、点 $${b.names[shared!]}$ で交わる` : '同じ文字がない。だから、のばすとどうなるかを図で見る'}` }, { fig: fig({ v: Object.fromEntries([...x, ...y].map((c) => [c, x.includes(c) && y.includes(c) ? 'b' : x.includes(c) ? 'a' : 'e'])) as Record<string, Pen> }, '2つの辺の、はしの頂点に印をつけた図') }]),
     });
     if (cross && r !== 'ext') {
-      st.add(say(r === 'perp' ? '交わる角は $90°$ → **垂直**' : '交わる角は $90°$ では**ない**'), {
+      st.add(say(open ? '交わる角の大きさは**決まらない**' : r === 'perp' ? '交わる角は $90°$ → **垂直**' : '交わる角は $90°$ では**ない**'), {
         label: '角度を調べる',
         goal: '交わる角が 90° かを、面の形で調べる',
-        desc: r === 'perp' ? `${X} と ${Y} がのっている面は${b.k === 'cube' ? '正方形' : g[1] - g[0] === b.s.v.length / 2 || e[1] - e[0] === b.s.v.length / 2 || b.k === 'box' ? '長方形' : b.k === 'rtri' ? '直角三角形' : '正方形'}。その角だから $90°$` : `${X} と ${Y} がのっている面の角は、$90°$ ではない`,
+        desc: open ? `${b.name}というだけでは、${X} と ${Y} の間の角の大きさは分からない。見取図の見た目で決めてはいけない` : r === 'perp' ? `${X} と ${Y} がのっている面は${b.k === 'cube' ? '正方形' : g[1] - g[0] === b.s.v.length / 2 || e[1] - e[0] === b.s.v.length / 2 || b.k === 'box' ? '長方形' : b.k === 'rtri' ? '直角三角形' : '正方形'}。その角だから $90°$` : `${X} と ${Y} がのっている面の角は、$90°$ ではない`,
         fig: fig({ v: { [b.names[shared!]]: 'b' }, ...(r === 'perp' ? { ra: raOf(b, e, g) } : {}) }, '交わる角を調べた図'),
-        quiz: quiz('2つの辺の交わる角は、$90°$？', r === 'perp' ? '$90°$ になる' : '$90°$ ではない', [[r === 'perp' ? '$90°$ ではない' : '$90°$ になる', '見取図の見た目ではなく、面の形で考えよう。その面は、長方形？ 三角形？']]),
-        why: whyPerp2(b, e, g, r === 'perp'),
+        quiz: open ? quiz('2つの辺の交わる角は、$90°$？', 'これだけでは決まらない', [['$90°$ になる', '直角になると分かる手がかりは、問題の中にあるかな？'], ['$90°$ ではない', '見た目だけで決めていないかな？ 高さや辺の長さは、書かれていないよ']]) : quiz('2つの辺の交わる角は、$90°$？', r === 'perp' ? '$90°$ になる' : '$90°$ ではない', [[r === 'perp' ? '$90°$ ではない' : '$90°$ になる', '見取図の見た目ではなく、面の形で考えよう。その面は、長方形？ 三角形？']]),
+        why: open ? whyOpen(b, e, g) : whyPerp2(b, e, g, r === 'perp'),
       });
     } else if (!cross) {
       const pl = r === 'par' ? [b.s.v[e[0]], b.s.v[e[1]], b.s.v[g[1]], b.s.v[g[0]]] : null;
@@ -149,15 +151,15 @@ const pair: Sub<P2E> = {
         why: r === 'par' ? whyPar(b, e, g) : whySkew,
       });
     }
-    const ans = LLNAME[r];
+    const ans = open ? '交わる' : LLNAME[r];
     const says: Record<string, string> = { 平行: '平行な2つの辺は、同じ向き。向きをくらべよう', 垂直に交わる: '交わる点と、そこの角度を見よう', ねじれの位置: 'ねじれの位置は、交わらず、平行でもないとき', '交わる（垂直ではない）': '交わる点と、そこの角度を見よう', '交わる（のばすと交わる）': '交わる点が、本当にあるかな？' };
     const sk = r === 'skew' ? sway(b, fit, { ...base, hot: [x, y] }, `ねじれの位置にある、辺 ${x} と辺 ${y}`, 40, 3400) : null;
     st.add(say(`${X} と ${Y} は**${ans}**`), {
       label: '関係を答える',
       goal: '調べたことから、位置関係を決める',
-      desc: r === 'skew' ? '平行でもなく、交わりもしない。立体を回して見ると、よく分かる' : r === 'par' ? '同じ平面の上にあって、交わらない。だから平行' : r === 'ext' ? '見た目がはなれていても、のばすと交わる。ねじれの位置ではない' : '交わる点と角度から、関係が決まった',
+      desc: r === 'skew' ? '平行でもなく、交わりもしない。立体を回して見ると、よく分かる' : r === 'par' ? '同じ平面の上にあって、交わらない。だから平行' : r === 'ext' ? '見た目がはなれていても、のばすと交わる。ねじれの位置ではない' : open ? '1つの点で交わることは、はっきりしている。角の大きさは決まらないので、「交わる」と答える' : '交わる点と角度から、関係が決まった',
       ...(sk ?? { fig: fig(r === 'perp' ? { ra: raOf(b, e, g) } : r === 'ext' ? { ext: [[e, g, 'e']] } : {}) }),
-      quiz: choose('2つの辺の位置関係は？', ans, (r === 'ext' ? ['ねじれの位置', '平行'] : ['ねじれの位置', '平行', '垂直に交わる', '交わる（垂直ではない）']).map((a) => [a, says[a]] as Pair)),
+      quiz: choose('2つの辺の位置関係は？', ans, (r === 'ext' || open ? ['ねじれの位置', '平行'] : ['ねじれの位置', '平行', '垂直に交わる', '交わる（垂直ではない）']).map((a) => [a, says[a]] as Pair)),
       why: r === 'skew' ? why('2直線の関係は、全部で何通り？', '**交わる・平行・ねじれの位置**の3通り。交わるか、同じ平面の上にあるか、の2つを調べれば決まる。', [{ lines: [ctr('"交わる" → "同じ平面の上"'), ctr('"平行" → "同じ平面の上"'), ctr('"ねじれの位置" → "同じ平面の上にない"')] }]) : whySkew,
     });
     return st.done({ answer: `**${ans}**`, check: r === 'skew' ? `向きがちがうので平行ではない。同じ頂点もなく、のばしても出あわない` : r === 'par' ? `${M(x)} と ${M(y)} は、同じ向きにまっすぐのびている` : r === 'ext' ? '2つの辺は、同じ底面の上にある。平行でない2直線なので、のばすと必ず交わる' : `2つの辺の名前に、どちらも $${b.names[shared!]}$ が入っている`, doneGoal: '2つの辺の関係が分かった' });
@@ -172,10 +174,36 @@ const pair: Sub<P2E> = {
     return vals('pair', [], [b.k, ...eName(b, e).toLowerCase(), ...eName(b, g).toLowerCase()]);
   },
 };
+/** 立体の名前だけでは角の大きさが決まらないことを、2つの辺をふくむ三角形だけを取り出して見せる */
+const whyOpen = (b: Body, e: Edge, g: Edge): Why => {
+  const c = e.find((i) => g.includes(i))!,
+    end = (q: Edge): string => b.names[q[0] === c ? q[1] : q[0]],
+    [p, q, o] = [end(e), end(g), b.names[c]];
+  /* 下の辺の長さは同じで、上の角だけが 60°・90°・115° の三角形 */
+  const one = (d: number): Scene => {
+    const top: P2 = [0, 1 / Math.tan((d / 2) * RAD)],
+      [l, r]: P2[] = [[-1, 0], [1, 0]];
+    return put(
+      fitPts([[-1.25, -0.25], [1.25, 1.95]], 180, [14, 14, 14, 14]),
+      [
+        poly('t', [top, l, r], { pen: 'b', fill: 0.12, line: false }),
+        seg('b', l, r, { pen: 'g', dash: true }),
+        seg('l', top, l, { pen: 'a', w: 3.4 }),
+        seg('r', top, r, { pen: 'e', w: 3.4 }),
+        ang('an', l, top, r, { pen: 'k', right: d === 90 }),
+        txt('nl', l, p, { dx: -13, dy: 10 }),
+        txt('nr', r, q, { dx: 13, dy: 10 }),
+        txt('no', top, o, { dy: -14 }),
+      ],
+      `点 ${o} の角が ${d}° の三角形 ${[o, p, q].join('')}`,
+    );
+  };
+  return why('どうして、角の大きさが決まらないの？', `**${b.name}**というだけでは、高さや辺の長さは決まっていない。形がちがえば、角の大きさもちがう。`, [{ play: [60, 90, 115].map(one), note: `点 $${[o, p, q].join('$・$')}$ を結ぶ三角形を取り出した図。どの形も考えられる` }], '見取図の中の角は、見る向きでも変わって見える。直角の印や長さが無いときは、見た目で「垂直」や「垂直ではない」と決めない。');
+};
 const whyPerp2 = (b: Body, e: Edge, g: Edge, perp: boolean): Why =>
   perp
     ? whyPerp(b, e, g)
-    : why('90° でないことは、どう分かるの？', `2つの辺は、${b.k === 'pyr' || b.k === 'tetra' ? '三角錐・四角錐の**側面の三角形**や底面' : 'この立体の**底面**'}にのっている。その面の角が $90°$ ではない。`, [{ fig: bodyFig(b, bodyFit(b), { e: { [eName(b, e)]: 'a', [eName(b, g)]: 'e' }, f: { [fName(b, b.s.f.findIndex((f) => [...e, ...g].every((i) => f.includes(i))))]: 'b' } }, '2つの辺がのっている面に色をつけた図'), note: '色のついた面の形を見よう。長方形なら直角、三角形や六角形なら直角とはかぎらない' }]);
+    : why('90° でないことは、どう分かるの？', `2つの辺は、${b.k === 'pyr' ? '四角錐の**側面の二等辺三角形**' : 'この立体の**底面**'}にのっている。その面の角が $90°$ ではない。`, [{ fig: bodyFig(b, bodyFit(b), { e: { [eName(b, e)]: 'a', [eName(b, g)]: 'e' }, f: { [fName(b, b.s.f.findIndex((f) => [...e, ...g].every((i) => f.includes(i))))]: 'b' } }, '2つの辺がのっている面に色をつけた図'), note: '色のついた面の形を見よう。長方形なら直角、三角形や六角形なら直角とはかぎらない' }]);
 const pairFit = (p: P2E): Fit => bodyFit(p.b, rel(p.b.s, p.e, p.g) === 'ext' ? [meetAt(p.b.s, p.e, p.g)] : []);
 
 /* ======== edge：平行・垂直・ねじれの辺を全部 ======== */
@@ -226,7 +254,11 @@ const edge: Sub<E1> = {
   },
   read(v) {
     const b = bodyOf(v.o[0]);
-    return { b, e: edgeOf(b, rLet(v, 1), rLet(v, 2)), d: rOpt(v, 3, ['par', 'perp', 'skew']) };
+    const e = edgeOf(b, rLet(v, 1), rLet(v, 2)),
+      d = rOpt(v, 3, ['par', 'perp', 'skew']);
+    /* 正四角錐の頂点 O から出る辺は、向かいの辺と垂直になることもある */
+    if (d === 'perp') needAngle(b, eName(b, e).includes('O'));
+    return { b, e, d };
   },
   blank,
   fig: (p) => bodyFig(p.b, eFit(p.b, p.e), { e: { [eName(p.b, p.e)]: 'a' } }, `${p.b.name}の見取図。辺 ${eName(p.b, p.e)} に色がついている`),
@@ -474,7 +506,10 @@ const lface: Sub<L1> = {
   },
   read(v) {
     const b = bodyOf(v.o[0]);
-    return { b, e: edgeOf(b, rLet(v, 1), rLet(v, 2)), d: rOpt(v, 3, ['par', 'perp', 'in']) };
+    const e = edgeOf(b, rLet(v, 1), rLet(v, 2)),
+      d = rOpt(v, 3, ['par', 'perp', 'in']);
+    if (d === 'perp') needAngle(b, false);
+    return { b, e, d };
   },
   blank,
   fig: (p) => bodyFig(p.b, bodyFit(p.b), { e: { [eName(p.b, p.e)]: 'a' } }, `${p.b.name}の見取図。辺 ${eName(p.b, p.e)} に色がついている`),
@@ -578,7 +613,11 @@ const face: Sub<F1> = {
   },
   read(v) {
     const b = bodyOf(v.o[0]);
-    return { b, f: faceOf(b, [rLet(v, 1), rLet(v, 2), rLet(v, 3)]), d: rOpt(v, 4, ['fpar', 'fperp', 'epar', 'eperp']) };
+    const f = faceOf(b, [rLet(v, 1), rLet(v, 2), rLet(v, 3)]),
+      d = rOpt(v, 4, ['fpar', 'fperp', 'epar', 'eperp']);
+    /* 正四角錐の、向かいあう側面どうしは、高さしだいで垂直になることもある */
+    if (d === 'fperp' || d === 'eperp') needAngle(b, d === 'fperp' && fName(b, f).includes('O'));
+    return { b, f, d };
   },
   blank,
   fig: (p) => bodyFig(p.b, bodyFit(p.b), { f: { [f$(p.b, p.f)]: 'a' } }, `${p.b.name}の見取図。面 ${f$(p.b, p.f)} に色がついている`),

@@ -171,7 +171,7 @@ const innerPlain: Inner = (g) => plainTs(g.ts);
 function bodyMx(t: Tm, inner: Inner = innerPlain): string {
   const n = Math.abs(t.c.n),
     d = t.c.d;
-  if (t.dec) return lineUp(nMx({ n, d }, true), t.up, inner, false);
+  if (t.dec) return t.dn.length ? `[${lineUp(nMx({ n, d }, true), t.up, inner, true)}/${lineUp('1', t.dn, inner, true)}]` : lineUp(nMx({ n, d }, true), t.up, inner, false);
   if (!t.dn.length && d === 1) return lineUp(`${n}`, t.up, inner, false);
   if (!t.dn.length && (!t.over || !t.up.length)) return `[${n}/${d}]${t.up.length ? lineUp('1', t.up, inner, false) : ''}`;
   return `[${lineUp(`${n}`, t.up, inner, true)}/${lineUp(`${d}`, t.dn, inner, true)}]`;
@@ -379,7 +379,7 @@ function plugFs(n: string, fs: readonly Fac[], env: PEnv, bare: boolean): string
   const ps: string[] = n === '1' && fs.length ? [] : [n];
   for (const f of fs) {
     if (f.k === 'v') {
-      if (f.v === 'π') ps.push('π');
+      if (f.v === 'π') ps.push(f.n > 1 ? `π^${f.n}` : 'π');
       else ps.push(inn(env[f.v]) + (f.n > 1 ? `^${f.n}` : ''));
     } else {
       const x = plugTs(f.ts, env);
@@ -393,7 +393,7 @@ export function plugTm(t: Tm, env: PEnv, lead: boolean): string {
   const s = t.c.n < 0 ? '-' : lead ? '' : '+',
     n = Math.abs(t.c.n),
     d = t.c.d;
-  if (t.dec) return s + plugFs(nMx({ n, d }, true), t.up, env, false);
+  if (t.dec) return s + (t.dn.length ? `[${plugFs(nMx({ n, d }, true), t.up, env, true)}/${plugFs('1', t.dn, env, true)}]` : plugFs(nMx({ n, d }, true), t.up, env, false));
   if (!t.dn.length && d === 1) {
     /* 負の数を1つだけ入れるときは、+(-3) や −(−3) と書く */
     return s + (lead && n === 1 && t.up.length === 1 && t.up[0].k === 'v' && t.up[0].v !== 'π' && t.up[0].n === 1 && s === '' ? pMxs(env[t.up[0].v]) : plugFs(`${n}`, t.up, env, false));

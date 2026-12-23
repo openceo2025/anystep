@@ -16,7 +16,7 @@ import { nMx } from '../../math/num.ts';
 import { rmul } from '../../math/radical.ts';
 import { Fig, M, N, T, ap, calcG, cm, fin, num, piMx, rLen, ratOf, ratio, tri, type Job, type Part1 } from './base.ts';
 import { LF } from './basic.ts';
-import type { Geo, Look } from './fig.ts';
+import { tall, type Geo, type Look } from './fig.ts';
 
 const G = '組み合わせ';
 const times = (a: Len, b: Len): Len => lenOf(rmul(a.v, b.v));
@@ -260,7 +260,7 @@ function tetraJob(s: Len): Job {
   const solid = (): Fig => new Fig(g, { labs: { AB: s.s }, alt: `1辺が ${T(s)}cm の正四面体 ABCD` });
   /* 底面を真上から見た図 */
   const BP: Record<string, P2> = { B: [0, 0], C: [1, 0], D: [0.5, Math.sqrt(3) / 2], N: [0.5, 0], H: [0.5, Math.sqrt(3) / 6] };
-  const flat = (): Fig => new Fig({ P: BP, segs: ['BC', 'CD', 'DB'], names: 'BCD', h: 236, box: { y0: 44, y1: 26 } }, { labs: { BC: { v: s.s, dim: 30 }, DB: s.s, CD: s.s }, alt: '底面の正三角形 BCD を、真上から見た図' });
+  const flat = (): Fig => new Fig({ P: BP, segs: ['BC', 'CD', 'DB'], names: 'BCD', h: 236 + tall(s.s), box: { y0: 44 + tall(s.s), y1: 26 } }, { labs: { BC: { v: s.s, dim: 30 }, DB: s.s, CD: s.s }, alt: '底面の正三角形 BCD を、真上から見た図' });
   const hf = fin(`${s.s}÷2`);
   return {
     text: `1辺${T(s)}cmの正四面体の高さと体積`,

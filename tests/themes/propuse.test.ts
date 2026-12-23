@@ -47,7 +47,8 @@ function truth(v: Vals): number[] | null {
     case 'shadow':
       return [o[0] === 'sh' ? (a / b) * c : c * (b / a)];
     case 'spring':
-      if ((o[0] === 'x' ? d : d / (b / a)) > c) return null;
+      /* ちょうど、はかれる重さのはしのときは、計算の丸めでわずかに大きくなるので、余裕をもたせる */
+      if ((o[0] === 'x' ? d : d / (b / a)) > c + 1e-9) return null;
       return [o[0] === 'x' ? (b / a) * d : d / (b / a)];
     case 'wait':
       return [(b / a) * c];

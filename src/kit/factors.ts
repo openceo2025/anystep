@@ -1637,6 +1637,8 @@ export class Factor {
 
   /* ==== かっこのある式 ==== */
 
+  /** かっこのない項を、同じかっこでくくったもの（2x+4 → 2(x+2)）。planItems が見つけたときに入れる */
+  private tailP: Prod | null = null;
   /** ほかのかっことくらべて、同じ形（符号ちがいもふくむ）にそろえてから、進め方を決める */
   private planItems(src: readonly MItem[]):
     | { k: 'common'; its: MItem[]; B: Term[]; flipped: Term[] | null; tail: Term[] | null }
@@ -1676,6 +1678,7 @@ export class Factor {
         const rest = its.filter((it) => !(it.k === 't' && set.includes(it)));
         const p = prod(s.c, s.m, B),
           where = rest.findIndex((it) => it.k === 't');
+        this.tailP = p;
         its = where < 0 ? [...rest, p] : [...rest.slice(0, where), p, ...rest.slice(where)];
         break;
       }
@@ -1759,10 +1762,10 @@ export class Factor {
       });
       const fg = pl.k === 'common' ? stripFig(this.stripB(pl.its, pl.B), 0) : letFig(pl.its, pl.letters, 0);
       this.step(this.cur(i, itemsMx(pl.its)), {
-        desc: pl.tail ? `$${sumMx(pl.tail)}=${itemMx(pl.its.find((it) => it.k === 'p' && !src.includes(it))!, true)}$` : `$(${sumMx(pl.flipped!)})=-(${sumMx(plusFirst(negs(pl.flipped!)))})$ だから、かっこの前の符号が変わる`,
+        desc: pl.tail ? `$${sumMx(pl.tail)}=${itemMx(this.tailP!, true)}$` : `$(${sumMx(pl.flipped!)})=-(${sumMx(plusFirst(negs(pl.flipped!)))})$ だから、かっこの前の符号が変わる`,
         fig: fg,
         why: pl.tail
-          ? why('なぜ、くくると同じになるの？', '残りの項の中に、同じ式がかくれているから。', [{ lines: [calc0(sumMx(pl.tail)), calc(itemMx(pl.its.find((it) => it.k === 'p' && !src.includes(it))!, true))] }], '− でくくるときは、かっこの中の符号を、全部変えよう。')
+          ? why('なぜ、くくると同じになるの？', '残りの項の中に、同じ式がかくれているから。', [{ lines: [calc0(sumMx(pl.tail)), calc(itemMx(this.tailP!, true))] }], '− でくくるときは、かっこの中の符号を、全部変えよう。')
           : why('符号が逆のかっこは、どうする？', 'かっこの中の符号が全部逆なら、**−1 倍**の関係。', [{ lines: [calc0(sumMx(pl.flipped!)), calc(`-(${sumMx(plusFirst(negs(pl.flipped!)))})`)], note: 'たとえば $3-5=-2$、$5-3=2$。順番を逆にすると、符号だけが変わる' }], 'かっこの前の符号も、いっしょに変わるよ。'),
       });
     }

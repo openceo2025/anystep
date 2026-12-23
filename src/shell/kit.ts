@@ -6,6 +6,7 @@ import type { FigureView, LevelDef, QuizView, StepDef, WhyPart } from '../core/s
 import { MAX_CODE, decodeVals, encodeVals } from '../kit/codec.ts';
 import { lineHTML, lineText, type Line } from '../kit/line.ts';
 import { makeTools, seeded } from '../kit/rng.ts';
+import { solvable } from '../kit/solvable.ts';
 import type { KitSolution, KitState, Quiz, Theme, Why } from '../kit/theme.ts';
 import type { Vals } from '../kit/vals.ts';
 import { mHTML, mx, rich, richText } from '../math/m.ts';
@@ -95,7 +96,7 @@ export function kitStep<P>(t: Theme<P>): StepDef<KitProblem<P>, KitState, KitSol
     levels,
     inputTag: { name: '入力した問題', color: '--lv5' },
     homeFoot: '問題は毎回ランダムに出ます',
-    newCode: (lv) => encodeVals(t.make(lv, makeTools())),
+    newCode: (lv) => encodeVals(solvable(t, lv)),
     open(code) {
       const v = decodeVals(code);
       if (!v) throw new Error('読めないコード');

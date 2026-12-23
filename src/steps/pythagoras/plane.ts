@@ -18,7 +18,9 @@ import { draw, tall, type Geo } from './fig.ts';
 const G = '平面図形';
 const halfOf = (l: Len): Len => {
   const v = rmul(l.v, rq(Q(1, 2)));
-  return l.s.includes('.') ? lenOf(v, nMx(v[0].c, true)) : lenOf(v);
+  if (!l.s.includes('.') || v.length !== 1) return lenOf(v);
+  const [{ c, n }] = v;
+  return lenOf(v, n === 1 ? nMx(c, true) : `${c.n === c.d ? '' : nMx(c, true)}√{${n}}`);
 };
 
 /* ---- rect：長方形の対角線 ---- */

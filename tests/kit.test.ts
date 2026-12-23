@@ -13,7 +13,9 @@ import { choose, steps } from '../src/kit/build.ts';
 import { decodeVals, encodeVals } from '../src/kit/codec.ts';
 import { calc, calc0, ctr, eq, lineText } from '../src/kit/line.ts';
 import { makeTools, seeded, until } from '../src/kit/rng.ts';
-import { nodesOf, nodesStr, rExpr, rInt, rList, rNum, rPoly, rRatio, rSides, vals } from '../src/kit/vals.ts';
+import { solvable } from '../src/kit/solvable.ts';
+import type { KitSolution } from '../src/kit/theme.ts';
+import { nodesOf, nodesStr, rExpr, rInt, rList, rNum, rPoly, rRatio, rSides, vals, type Vals } from '../src/kit/vals.ts';
 import { evalE, evalQ, parseE } from '../src/math/ast.ts';
 import { mx, plain } from '../src/math/m.ts';
 import { coefMx, comma, fixed, nMx, nTxt, numQ, pMx, qround, sMx } from '../src/math/num.ts';
@@ -298,4 +300,22 @@ test('図の動き：同じ場所の文字が入れかわるとき、新しい�
   /* はなれた所の文字は、待たずに出はじめる */
   assert.ok(o(0.4, 'far') > 0);
   assert.equal(o(1, 'new'), 1);
+});
+
+test('出題：解説が作れない問題は、別の問題にかえる。どうしても作れないときは、知らせる', () => {
+  const log = console.error;
+  const said: unknown[][] = [];
+  console.error = (...a: unknown[]) => void said.push(a);
+  try {
+    let n = 0;
+    /* はじめの2問だけ、解説が作れない単元 */
+    const t = { id: 'x', make: () => vals('a', [String(++n)]), read: (v: Vals) => nodesStr(v.f[0]), solve: (p: string) => { if (Number(p) < 3) throw new TypeError('まちがい'); return {} as KitSolution; } };
+    assert.equal(nodesStr(solvable(t, 1).f[0]), '3');
+    assert.equal(said.length, 2);
+    n = -100;
+    assert.throws(() => solvable(t, 1, 4), TypeError);
+    assert.equal(n, -96);
+  } finally {
+    console.error = log;
+  }
 });

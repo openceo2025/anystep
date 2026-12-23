@@ -173,7 +173,7 @@ export const rlinMod: Mod<RlP> = {
     name: 'yの変域が等しい',
     group: '変域',
     sub: '一次関数と y＝ax² の変域が同じ',
-    form: '$y=$ {0} と {a} で、\n$x$ の変域が {1} ≦ $x$ ≦ {2} のとき、\n$y$ の変域が等しい',
+    form: '$y=$ {0} と\n{a} で、\n$x$ の変域が {1} ≦ $x$ ≦ {2}\nのとき、$y$ の変域が等しい',
     f: [{ name: '分かっている式', keys: ['x', 'sq', 'frac'], ops: '+-.', size: 'l' }, { name: 'x の変域の左の数', ...NUM }, { name: 'x の変域の右の数', ...NUM }],
     o: [{ name: '求める式', items: [{ v: 'a', t: 'y＝ax²' }, { v: 'p', t: '傾きが正の一次関数' }, { v: 'm', t: '傾きが負の一次関数' }] }],
     ex: [vals('rlin', ['2x+4', -2, 1], ['a']), vals('rlin', ['3x^2', -1, 2], ['p']), vals('rlin', ['-x-2', -2, 4], ['a']), vals('rlin', ['[1/2]x^2', -2, 4], ['m'])],

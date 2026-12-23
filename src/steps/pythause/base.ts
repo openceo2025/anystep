@@ -333,11 +333,13 @@ export interface CalcOpt {
   /** shown の次の行の、名前と説明 */
   next?: readonly [string, string];
 }
-/** 数に π をつける。分数なら分子に（9π/2） */
+/** 数に π をつける。分数なら分子に（9π/2）。項が2つ以上ある数（9+9√2）は、かっこに入れてから（最後の項だけに π がつくと、ちがう数になる） */
 export const piS = (s: string): string => {
   if (s === '1') return 'π';
-  const m = /^\[(.+)\/(\d+)\]$/.exec(s);
-  return m ? `[${m[1] === '1' ? '' : m[1]}π/${m[2]}]` : `${s}π`;
+  const sum = /[\d}\]][+-]/,
+    m = /^\[([^[\]]+)\/(\d+)\]$/.exec(s);
+  if (m) return `[${m[1] === '1' ? '' : sum.test(m[1]) ? `(${m[1]})` : m[1]}π/${m[2]}]`;
+  return sum.test(s) ? `(${s})π` : `${s}π`;
 };
 /** 数だけのかけ算の、計算のしかたを1文で。分数があれば、わり切れる組を先に約分する */
 function howTo(src: string, ans: string): string {

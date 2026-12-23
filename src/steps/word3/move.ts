@@ -624,7 +624,7 @@ export const line: Word<Ln> = {
       ans = good.map(co).join('、'),
       g = good[0];
     s.answer(ans, {
-      desc: good.length === 2 ? 'どちらの点も、問題に合う' : `$y$ 座標は $${plus(m.n === m.d ? g.mx : `${nd(m)}×${g.mx}`, n)}=${g.lin(m, n)}$`,
+      desc: good.length === 2 ? 'どちらの点も、問題に合う' : `$y$ 座標は $${plus(m.n === m.d ? g.mx : `${nd(m)}×${/[+-]/.test(g.mx) ? `(${g.mx})` : g.mx}`, n)}=${g.lin(m, n)}$`,
       quiz: askAns(ans, [
         good.length === 2 ? [co(good[0]), 'もう1つの点も、問題に合ったよ'] : [`$P(${g.lin(m, n)}, ${g.mx})$`, '座標は、($x$ 座標, $y$ 座標) の順に書くよ'],
         good.length === 2 ? [co(good[1]), 'もう1つの点も、問題に合ったよ'] : [`$a=${g.mx}$`, 'きかれているのは、座標だよ。$y$ 座標も出そう'],
