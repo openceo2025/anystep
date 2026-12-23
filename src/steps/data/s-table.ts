@@ -6,7 +6,7 @@ import { calc, calc0, ctr, eq, type Line } from '../../kit/line.ts';
 import type { KitSolution, Quiz, Why } from '../../kit/theme.ts';
 import { seg, txt, type Pen, type Scene } from '../../figure/scene.ts';
 import { fixed, nMx, qnum, qround } from '../../math/num.ts';
-import { apart, at, em, histFig, pivot, vline, type HistG, type HistO } from './figs.ts';
+import { apart, at, em, frameScene, histFig, pivot, settle, vline, type HistG, type HistO } from './figs.ts';
 import { cumFig, middleFig, midFig, partsFig, tableFig, wholeFig, type ColKey, type TabO } from './figs2.ts';
 import { classOf, cls, clsAt, clsP, cntOf, edge, edgeAt, fm, iru, K, midQ, midS, mkTab, relEq, relFmt, relS, tabMean, topCls, um, uq, type Freq, type Miss, type Pos, type Read, type Rel, type Tab } from './model.ts';
 import { whyEdge } from './s-data.ts';
@@ -366,13 +366,15 @@ function freqMean(T: Tab): KitSolution {
     goal: '合計を、全体の数でわって、ならす',
     desc: `$${ss}÷${T.N}${N.eq}${N.s}$`,
     quiz: choose(`合計の $${ss}$ を、何でわる？`, `度数の合計の $${T.N}$`, [
-      [`階級の数の $${k}$`, `値をたしたのは $${T.N}$ ${c.n}分。階級の数ではないよ`],
+      k !== T.N && [`階級の数の $${k}$`, `値をたしたのは $${T.N}$ ${c.n}分。階級の数ではないよ`],
       [`階級の幅の $${fm(T.w, T.dp)}$`, '幅は、平均を求めるわり算には使わないよ'],
       [`いちばん大きい度数の $${Math.max(...T.f)}$`, `全体は、何${c.n}かな？`],
     ]),
   });
-  b.step(calc0(`[${ss}/#a{${T.N}}]`), { label: 'わり算の式にする', desc: '平均値 ＝（階級値×度数の合計）÷（度数の合計）', fresh: true, why: why('なぜ、階級の数でわらないの？', `平均は「**1${c.n}あたり**」の値。だから、**全体の${cntOf(c.n)}** でわる。`, [{ fig: tab(T, { cols: ['mid', 'f', 'mf'], foot: { f: S(T.N), mf: ss } }), note: `合計の $${ss}$ は、$${T.N}$ ${c.n}分の値をたしたもの` }], `$${ss}÷${k}$ とすると、とても大きな数になって、表の範囲をこえてしまう。`) });
-  b.step(N.exact ? calc(`#e{${N.s}}`) : calc0(`≒#e{${N.s}}`), { label: 'わり算を計算する', desc: N.exact ? `平均値は ${uq(c, N.s)}。ヒストグラムが、つりあう所になる` : cutWhy(mean, dp), fig: pivotFig(T, qnum(mean), `平均値${N.s}`), ms: 1700 });
+  b.step(calc0(`[${ss}/#a{${T.N}}]`), { label: 'わり算の式にする', desc: '平均値 ＝（階級値×度数の合計）÷（度数の合計）', fresh: true, why: why('なぜ、階級の数でわらないの？', `平均は「**1${c.n}あたり**」の値。だから、**全体の${cntOf(c.n)}** でわる。`, [{ fig: tab(T, { cols: ['mid', 'f', 'mf'], foot: { f: S(T.N), mf: ss } }), note: `合計の $${ss}$ は、$${T.N}$ ${c.n}分の値をたしたもの` }], k === T.N ? undefined : qnum(mean) * (T.N / k) > qnum(T.lo) + qnum(T.w) * k ? `$${ss}÷${k}$ とすると、とても大きな数になって、表の範囲をこえてしまう。` : `階級の数の $${k}$ でわっても、1${c.n}あたりの値にはならない。`) });
+  const last = pivotFig(T, qnum(mean), `平均値${N.s}`),
+    b0 = b.figure ?? last;
+  b.step(N.exact ? calc(`#e{${N.s}}`) : calc0(`≒#e{${N.s}}`), { label: 'わり算を計算する', desc: N.exact ? `平均値は ${uq(c, N.s)}。ヒストグラムが、つりあう所になる` : cutWhy(mean, dp), fig: last, ...(b.figure ? { tween: settle(b0, (u) => frameScene(b0, last, u), 0.3, 0.2) } : {}), ms: 1900 });
   /* べつの方法で確かめる：平均値より小さいほうのずれと、大きいほうのずれが、つりあうか（図のてんびんと同じこと） */
   const less = T.f.reduce((s, f, i) => (qnum(midQ(T, i)) < qnum(mean) ? qadd(s, qmul(qsub(mean, midQ(T, i)), Q(f))) : s), Q(0)),
     G = near(less, 2);
@@ -435,8 +437,7 @@ function freqMed(T: Tab): KitSolution {
       odd ? [`$${h + 1}$ 番目と $${h + 2}$ 番目`, '全体の数は奇数だから、真ん中は1つに決まるよ'] : [`$${h + 1}$ 番目だけ`, `前に $${h}$ ${c.n}、うしろに $${h - 1}$ ${c.n}。同じ数になっていないよ`],
     ]),
   });
-  const midC = Math.floor(k / 2),
-    tp = topCls(T)[0];
+  const midC = Math.floor(k / 2);
   b.group({
     label: '小さい階級からたす',
     goal: `${ks.join('番目と ')}番目が、どの階級に出てくるか`,
@@ -460,10 +461,11 @@ function freqMed(T: Tab): KitSolution {
           [`どちらも「$${cls(T, cl[0])}$」`, `そこまでの合計は $${T.cum[cl[0]]}$ ${c.n}。$${h + 1}$ 番目は、入っているかな？`],
           [`どちらも「$${cls(T, i)}$」`, `その階級は、$${before + 1}$ 番目から始まるよ`],
         ])
-      : choose('真ん中は、どの階級にある？', `$${cls(T, i)}$`, [
-          i > 0 && [`$${cls(T, i - 1)}$`, `そこまでの合計は $${before}$ ${c.n}。まだ $${ks[0]}$ 番目に、とどいていないよ`],
-          i < k - 1 && [`$${cls(T, i + 1)}$`, `$${ks[ks.length - 1]}$ 番目は、その前の階級までに、もう出てきているよ`],
-          tp !== i && [`$${cls(T, tp)}$`, 'そこは、度数がいちばん大きい階級だよ'],
+      : /* 答えの階級は、前の手でもう見えている。だから、えらんだ「わけ」をきく */
+        choose(`真ん中が「$${cls(T, i)}$」にあると、なぜいえる？`, `たした合計が、ここではじめて $${ks[ks.length - 1]}$ にとどくから`, [
+          [`たした合計が、$${ks[ks.length - 1]}$ にいちばん近いから`, NEAR(c.who)],
+          ['度数がいちばん大きい階級だから', 'それは、最頻値のさがし方だよ'],
+          ['表の真ん中にある階級だから', '階級の真ん中と、データの真ん中は、ちがうことが多いよ'],
         ]),
   });
   /* 大きいほうから数えて、同じ階級に出てくるかを見る */
@@ -490,7 +492,7 @@ function freqRel(T: Tab): KitSolution {
     desc: `度数をぜんぶたすと $${T.N}$ ${c.n}。この数で、それぞれの度数をわる`,
     fig: tab(T, { cols: ['f'], hot: { [k]: 'a' } }),
     quiz: choose('相対度数を求めるとき、何でわる？', `度数の合計の $${T.N}$`, [
-      [`階級の数の $${k}$`, `全体は何${c.n}かな？ 割合は、全体の数をもとにするよ`],
+      k !== T.N && [`階級の数の $${k}$`, `全体は何${c.n}かな？ 割合は、全体の数をもとにするよ`],
       [`いちばん大きい度数の $${Math.max(...T.f)}$`, '全体を $1$ とみるので、わるのは全体の数だよ'],
     ]),
   });
@@ -662,6 +664,9 @@ function freqCrel(T: Tab): KitSolution {
   });
 }
 
+/** 「合計がいちばん近い階級」をえらんだときの一言。じっさいによくあるまちがい */
+const NEAR = (who: string): string => `近いかどうかではないよ。その${who}を、もう数え終わったかどうかを見よう`;
+
 /* ================ 何番目・何％の位置 ================ */
 
 export function solvePos(p: Pos): KitSolution {
@@ -728,11 +733,12 @@ export function solvePos(p: Pos): KitSolution {
       desc: before ? `前の階級までは $${before}$ 番目。だから $${n}$ 番目は「$${cls(T, i)}$」に${iru(c.n)}` : `$1$ 番目から $${acc[hit]}$ 番目までが、「$${cls(T, i)}$」`,
       fig: fig(hit + 1, null, hit),
       fresh: true,
-      why: why('なぜ「はじめてこえた階級」なの？', `前の階級までの合計が $${before}$ だから、その階級には $${before + 1}$ 番目から $${acc[hit]}$ 番目までが入る。`, [{ fig: fig(hit + 1, null, hit) }]),
-      quiz: choose(`$${n}$ 番目は、どの階級？`, `$${cls(T, i)}$`, [
-        hit > 0 && [`$${cls(T, ord[hit - 1])}$`, `そこまでで $${before}$ ${c.n}。$${n}$ 番目は、まだ出てきていないよ`],
-        hit < k - 1 && [`$${cls(T, ord[hit + 1])}$`, `$${n}$ 番目は、もう前の階級で出てきたよ`],
-        T.f.length > qnum(p.n) && p.n.d === 1 && [`$${cls(T, ord[p.n.n - 1])}$`, '階級の番号ではなく、データの番号で数えるよ'],
+      why: why('なぜ「はじめて」の階級なの？', `${before ? `前の階級までの合計が $${before}$ だから、` : `いちばん${top}の階級だけで $${acc[hit]}$ ${c.n}になるから、`}その階級には $${before + 1}$ 番目から $${acc[hit]}$ 番目までが入る。`, [{ fig: fig(hit + 1, null, hit) }]),
+      /* 答えの階級は、前の手でもう見えている。だから、えらんだ「わけ」をきく */
+      quiz: choose(`$${n}$ 番目が「$${cls(T, i)}$」だと、なぜいえる？`, `たした合計が、ここではじめて $${n}$ にとどくから`, [
+        [`たした合計が、$${n}$ にいちばん近いから`, NEAR(c.who)],
+        ['度数がいちばん大きい階級だから', '数える順番は、度数の大きさではなく、値の大きさで決めるよ'],
+        ['表の真ん中にある階級だから', '階級の場所ではなく、そこまでに何番目まで数えたかを見よう'],
       ]),
     });
     return b.done({
@@ -746,7 +752,7 @@ export function solvePos(p: Pos): KitSolution {
     label: '合計でわって割合にする',
     goal: 'ここまでが、全体の何％かを求める',
     desc: `$${T.N}$ でわると、${top}から順に ${list(rs)}`,
-    quiz: choose(`$${n}$ ％の位置をさがすには、何とくらべる？`, low ? '累積相対度数' : 'たした数を、合計でわった割合', [
+    quiz: choose(`$${n}$ ％の位置は、何とくらべてさがす？`, low ? '累積相対度数' : 'たした数を、合計でわった割合', [
       ['その階級だけの相対度数', '「ここまでで何％か」が知りたいよ。その階級だけでは、分からないね'],
       [`$${n}$ 番目`, `$${n}$ ％は割合。全体は $${T.N}$ ${c.n}だよ`],
     ]),
@@ -773,10 +779,10 @@ export function solvePos(p: Pos): KitSolution {
     desc: byCount ? `$${T.N}×${goalR}=${tg}$ なので、「$${cls(T, i)}$」の階級` : `$${prev}$ と $${rs[hit]}$ の間なので、「$${cls(T, i)}$」の階級`,
     fig: fig(k, hit + 1, hit),
     fresh: true,
-    quiz: choose(`$${n}$ ％の位置は、どの階級？`, `$${cls(T, i)}$`, [
-      hit > 0 && [`$${cls(T, ord[hit - 1])}$`, byCount ? `そこまでで $${acc[hit - 1]}$ ${c.n}。$${tg}$ ${c.n}分には、まだとどいていないよ` : `そこまでで $${rs[hit - 1]}$。$${goalR}$ には、まだとどいていないよ`],
-      hit < k - 1 && [`$${cls(T, ord[hit + 1])}$`, `$${goalR}$ には、もう前の階級でとどいているよ`],
-      topCls(T)[0] !== i && [`$${cls(T, topCls(T)[0])}$`, 'そこは、度数がいちばん大きい階級だよ'],
+    quiz: choose(`$${n}$ ％の位置が「$${cls(T, i)}$」だと、なぜいえる？`, byCount ? `たした合計が、ここではじめて $${tg}$ ${c.n}分にとどくから` : `ここまでの割合が、はじめて $${goalR}$ にとどくから`, [
+      [byCount ? `たした合計が、$${tg}$ ${c.n}分にいちばん近いから` : `ここまでの割合が、$${goalR}$ にいちばん近いから`, NEAR(c.who)],
+      ['度数がいちばん大きい階級だから', '数える順番は、度数の大きさではなく、値の大きさで決めるよ'],
+      ['表の真ん中にある階級だから', '階級の場所ではなく、そこまでが何％かを見よう'],
     ]),
   });
   return b.done({

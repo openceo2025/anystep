@@ -232,6 +232,7 @@ export function tabOf(D: Data, lo: Rat, w: Rat): Tab {
   const r = qdiv(qsub(max, lo), w),
     k = Math.floor(r.n / r.d) + 1;
   if (k > 10) throw err(`階級が ${k}個になります。幅を大きくして、10個までにしてください`);
+  if (qeq(min, max)) throw err('データが、ぜんぶ同じ値です。ちがう値もまぜて入れてください');
   if (k < 2) throw err('全部が1つの階級に入ってしまいます。階級の幅を小さくしてください');
   const f = Array.from({ length: k }, () => 0);
   for (const q of D.v) {

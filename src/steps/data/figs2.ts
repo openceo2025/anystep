@@ -294,7 +294,7 @@ export function barsFig(vs: readonly number[], lo: number, o: { hi?: number; lab
     st = o.step ?? [1, 2, 5, 10].map((k) => k * p).find((k) => k >= raw - 1e-9)!;
   for (let i = 0; lo + i * st <= hi + 1e-9; i++) {
     const v = Math.round((lo + i * st) * 1e6) / 1e6;
-    els.push(seg(`gy${i}`, at(L, y(v)), at(PW - 6, y(v)), { pen: 'g', w: 0.8, o: 0.45, enter: 'none' }), txt(`yn${i}`, at(L - 5, y(v)), nMx(v, true), { size: 11.5, pen: i === 0 ? 'e' : 'g', bold: i === 0, anchor: 'r', enter: 'none' }));
+    els.push(seg(`gy${i}`, at(L, y(v)), at(PW - 6, y(v)), { pen: 'g', w: 0.8, o: 0.45, enter: 'fade' }), txt(`yn${i}`, at(L - 5, y(v)), nMx(v, true), { size: 11.5, pen: i === 0 ? 'e' : 'g', bold: i === 0, anchor: 'r', enter: 'fade' }));
   }
   const n = vs.length,
     cw = (PW - L - 16) / n,
