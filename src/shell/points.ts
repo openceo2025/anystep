@@ -39,7 +39,7 @@ function build(): void {
   list.innerHTML = points
     .map(
       (p, i) =>
-        `<article class="ptcard" data-i="${i}"><h3><span class="wn">${i + 1}</span>${rich(p.title)}</h3><div class="pttext">${rich(p.text)}</div>${p.lines ? `<div class="eqbox ptlines">${p.lines.map((l, n) => lineHTML(l, n)).join('')}</div>` : ''}${p.fig || p.play || p.lab ? '<div class="ptfig"></div>' : ''}${p.play ? `<button class="again">${IC.play}もう一度見る</button>` : ''}${p.lab ? '<div class="lab"></div>' : ''}${p.warn ? `<div class="warnbox">${rich(p.warn)}</div>` : ''}${p.ex ? `<button class="exbtn">${IC.play}例題を動きで見る</button>` : ''}</article>`,
+        `<article class="ptcard" data-i="${i}"><h3><span class="wn">${i + 1}</span><span>${rich(p.title)}</span></h3><div class="pttext">${rich(p.text)}</div>${p.lines ? `<div class="eqbox ptlines">${p.lines.map((l, n) => lineHTML(l, n)).join('')}</div>` : ''}${p.fig || p.play || p.lab ? '<div class="ptfig"></div>' : ''}${p.play ? `<button class="again">${IC.play}もう一度見る</button>` : ''}${p.lab ? '<div class="lab"></div>' : ''}${p.warn ? `<div class="warnbox">${rich(p.warn)}</div>` : ''}${p.ex ? `<button class="exbtn">${IC.play}例題を動きで見る</button>` : ''}</article>`,
     )
     .join('');
   list.querySelectorAll<HTMLElement>('.eqbox').forEach(fitBox);

@@ -8,6 +8,7 @@ import { initMetrics, track } from '../core/metrics.ts';
 import { clearRec, loadMiss, loadRec, stars, today, type LevelRec } from '../core/rec.ts';
 import { DEMOS } from './demo.ts';
 import { startDemo } from './player.ts';
+import { makeKindFind, type KindHit } from './kinds.ts';
 import { due, missed, recent } from './review.ts';
 import { makeFind } from './search.ts';
 import { monthsOf } from './when.ts';
@@ -92,6 +93,28 @@ function paintAgain(t: ThemeInfo, r: ReturnType<typeof loadRec>): void {
 const find = makeFind();
 const q = $<HTMLInputElement>('q');
 const MAX_HITS = 12;
+/** 型も見つかったときに、型より先に出す単元の数 */
+const FIRST = 4;
+const MAX_KINDS = 10;
+/** 問題の型をさがすもの。型の一覧は、さがしはじめたときに読む（はじめから読むと、ホームが重くなる） */
+let findKind: ((q: string) => KindHit[]) | null = null;
+let reading = false;
+function readKinds(): void {
+  if (reading) return;
+  reading = true;
+  import('virtual:kinds').then(
+    ({ KINDS }) => {
+      findKind = makeKindFind(KINDS);
+      if (q.value.trim()) search();
+    },
+    /* 読めなくても、単元はさがせる。次にさわったときに、もう一度読む */
+    () => {
+      reading = false;
+    },
+  );
+}
+const kindRow = ({ t, k, name, sub }: KindHit): string =>
+  `<a class="hit kd" href="./${t.id}/?s=input${k ? `&k=${k}` : ''}" style="${cardOf.get(t.id)?.getAttribute('style') ?? ''}"><i class="kdi" data-ic="pencil"></i><span class="agt"><small>${t.name}</small><b>${phraseHTML(name)}</b><span>${phraseHTML(sub)}</span></span><i data-ic="right"></i></a>`;
 function search(): void {
   const s = q.value;
   $('q-x').hidden = !s;
@@ -108,9 +131,15 @@ function search(): void {
   const hs = find(s);
   const row = ({ t, word }: (typeof hs)[number]): string =>
     `<a class="hit" href="${hrefOf(t.id)}" style="${cardOf.get(t.id)?.getAttribute('style') ?? ''}"><span class="agart">${artOf(t.id)}</span><span class="agt"><small>中${t.grade}・${t.unit}</small><b>${t.name}</b><span>${word ? `<em>${word}</em>` : phraseHTML(t.desc)}</span></span><i data-ic="${asking ? 'pencil' : 'right'}"></i></a>`;
-  $('hits').innerHTML = hs.length
-    ? hs.slice(0, MAX_HITS).map(row).join('')
-    : `<p class="nohit">「<b></b>」は見つかりませんでした。<br>短い言葉や、ひらがなでもさがせます。</p>`;
+  const ks = (findKind?.(s) ?? []).filter((x) => cardOf.has(x.t.id)).slice(0, MAX_KINDS);
+  /* 型も見つかったら、単元 → 問題の型 → 残りの単元 の順に出す。「自分の問題を解く」のときは、型から */
+  const kinds = ks.length ? `<h3 class="hh">自分の問題を入れて解く<small>問題の型</small></h3>${ks.map(kindRow).join('')}` : '';
+  const units = hs.slice(0, MAX_HITS).map(row);
+  const n = !kinds ? units.length : asking ? 0 : FIRST;
+  const rest = units.slice(n).join('');
+  $('hits').innerHTML =
+    units.slice(0, n).join('') + kinds + (kinds && rest ? `<h3 class="hh">${n ? 'ほかの単元' : '単元からえらぶ'}</h3>` : '') + rest ||
+    `<p class="nohit">「<b></b>」は見つかりませんでした。<br>短い言葉や、ひらがなでもさがせます。</p>`;
   const b = $('hits').querySelector('.nohit b');
   if (b) b.textContent = s.trim();
   paintIcons($('hits'));
@@ -122,6 +151,8 @@ function setAsking(on: boolean): void {
   $('ask').setAttribute('aria-pressed', String(on));
   $('asking').hidden = !on;
   document.body.classList.toggle('askmode', on);
+  q.placeholder = on ? '問題に出てくる言葉（食塩水、円錐…）' : '単元や用語でさがす（移項、円周角…）';
+  if (on) readKinds();
   for (const [id, c] of cardOf) c.href = hrefOf(id);
   if (q.value.trim()) search();
 }
@@ -170,6 +201,7 @@ function start(): void {
       if (window.scrollY > top) window.scrollTo(0, top);
     }),
   );
+  q.addEventListener('focus', readKinds);
   q.addEventListener('input', search);
   $('q-x').onclick = () => {
     q.value = '';
@@ -184,7 +216,8 @@ function start(): void {
   });
   $('ask').onclick = () => {
     setAsking(!asking);
-    if (asking) $('gbar').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    /* さがす欄と、単元の一覧の、両方が見える所まで動かす */
+    if (asking) $('find').scrollIntoView({ block: 'start', behavior: 'smooth' });
   };
   $('ask-x').onclick = () => setAsking(false);
   $('wipe').onclick = () => {

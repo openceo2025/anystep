@@ -9,6 +9,7 @@ test('URL：画面 → URL → 画面 で元にもどる', () => {
   const routes: Route[] = [
     { name: 'home' },
     { name: 'input' },
+    { name: 'input', k: 'water' },
     { name: 'level', lv: 1 },
     { name: 'level', lv: 4 },
     { name: 'solve', code: '4x-9E11', lv: 0 },
@@ -39,6 +40,8 @@ test('URL：おかしな値はホームか「入力した問題」になる', ()
   assert.deepStrictEqual(parseRoute('?q=4x-9E11&lv=9'), { name: 'solve', code: '4x-9E11', lv: 0 });
   assert.deepStrictEqual(parseRoute('?s=other'), { name: 'home' });
   assert.deepStrictEqual(parseRoute('?s=input'), { name: 'input' });
+  assert.deepStrictEqual(parseRoute('?s=input&k=%3Cb%3E'), { name: 'input' });
+  assert.deepStrictEqual(parseRoute('?k=water'), { name: 'home' });
   assert.deepStrictEqual(parseRoute('?lv=2&m=x'), { name: 'level', lv: 2 });
   assert.ok(!sameRoute(null, { name: 'home' }));
   assert.ok(!sameRoute({ name: 'solve', code: 'a', lv: 1 }, { name: 'solve', code: 'a', lv: 1, how: 'paper' }));

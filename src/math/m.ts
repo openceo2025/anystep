@@ -18,6 +18,7 @@
  *   ~{6}{2}           約分の線（6 を消して 2 と書く）   ⌒{AB}     弧
  *   &x{-3x}           項の札（x 青・c 黄・y 緑・z 赤・b わくだけ）。はじめの + − は項の符号になる
  */
+import { wrapHTML } from '../core/phrase.ts';
 
 export type Pen = 'a' | 'b' | 'c' | 'd' | 'e' | 'g' | 'k';
 export const PENS: readonly Pen[] = ['a', 'b', 'c', 'd', 'e', 'g', 'k'];
@@ -797,16 +798,17 @@ export function rich(text: string): string {
       out += richPlain(o ? s.slice(0, -o[0].length) : s);
     }
   });
-  return out;
+  return wrapHTML(out);
 }
-const GLUE = /^ ?(?:(?:cm|mm|km|m|kg|g|mL|dL|L)(?![a-z])|[°％%]|円|人|個|本|枚|冊|回|倍|点|分|秒|時間|歳|通り|番目|段|台|組|度|割|から|より|なら|だけ|ずつ|まで|[はがをにのともでへや])?[、。，．）」』！？…]*/;
+const GLUE = /^ ?(?:(?:cm|mm|km|m|kg|g|mL|dL|L)(?![a-z])[²³]?|[°％%℃]|円|人|個|本|枚|冊|回|倍|点|分|秒|時間|歳|通り|番目|段|台|組|度|割|から|より|なら|だけ|ずつ|まで|[はがをにのともでへや])?[、。，．）」』！？…]*/;
 /** 文章の中の長い式を、折り返せるように、＝や＋−の前で切る */
 function chunks(m: M): M[] {
   if (m.k !== 'r' || m.id || m.pen || m.ring) return [m];
   const out: M[][] = [[]];
   m.a.forEach((x, i) => {
     const cut = i > 0 && ((x.k === 's' && (x.f === 'e' || (x.f === 'o' && (x.v === '+' || x.v === MINUS)))) || (x.k === 't' && m.a[i - 1].k !== 's'));
-    if (cut) out.push([]);
+    /* 「y ＝ −6×4＋20」の「y」だけが、行の終わりに残らないように、短い左辺のあとでは切らない */
+    if (cut && !(out.length === 1 && mWidth(row(out[0])) < 1.6)) out.push([]);
     out[out.length - 1].push(x);
   });
   return out.map((a) => row(a));
@@ -814,11 +816,8 @@ function chunks(m: M): M[] {
 function richPlain(s: string): string {
   let h = esc(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
   h = h.replace(/#([abcdegk])\{([^{}]*)\}/g, '<span class="pen-$1">$2</span>');
-  /* 「A さん」「点 P は」「約 3.1」「3 cm」の間と、「なぜ」の中では、折り返さない */
-  h = h.replace(/(^|[^A-Za-z0-9])([A-Z]) (?=[ぁ-ヿ一-龠])/g, '$1$2\u00a0').replace(/約 (?=[\d−])/g, '約\u00a0').replace(/(\d) (?=(?:cm|mm|km|m|kg|g|mL|L)(?![a-z]))/g, '$1\u00a0').replace(/なぜ/g, '<span class="nw">なぜ</span>');
-  /* 「正方／形」のように、漢字だけ・カタカナだけのことばの途中では折り返さない。
-   * ブラウザの文節の折り返し（kit.css の auto-phrase）は、文の中に式があると、ことばの途中で切ることがある */
-  h = h.replace(/[一-龠々]{2,8}|[ァ-ヶー]{2,10}/g, '<span class="nw">$&</span>');
+  /* 「A さん」「点 P は」「約 3.1」「3 cm」の間では、折り返さない */
+  h = h.replace(/(^|[^A-Za-z0-9])([A-Z]) (?=[ぁ-ヿ一-龠])/g, '$1$2\u00a0').replace(/約 (?=[\d−])/g, '約\u00a0').replace(/(\d) (?=(?:cm|mm|km|m|kg|g|mL|dL|L|℃)(?![a-z]))/g, '$1\u00a0');
   return h.replace(/\n/g, '<br>');
 }
 /** 文章の記法 → ただの文字 */

@@ -2,7 +2,9 @@
  *
  * ブラウザは、日本語をどの字の間でも折り返すので、「方／程式」のように言葉の途中で切れることがある。
  * CSS の word-break:auto-phrase は iPhone（Safari）では使えないので、切ってよい所を自分で決める。
- * 見出しやカードの一言のような、短い文に使う（長い文章は、ふつうの折り返しのほうが読みやすい）。 */
+ *   phraseHTML … 見出しやカードの一言のような、短い文
+ *   wrapHTML   … 説明の文（src/math/m.ts の rich）。長い文節は、もっとこまかく切って、せまい欄でもはみ出さないようにする
+ * 測ってみると、何もしないと、iPhone では行の変わり目の3分の1が、ことばの途中だった。文節で切ると、30分の1くらいになる。 */
 
 const KANJI = /[一-龥々〆ァ-ヶA-Za-z0-9０-９√「『（(]/;
 /** 文節に分ける。「を」と読点のあとはいつでも、ほかの助詞のあとは、次が漢字・カタカナ・数・かっこのときに切る */
@@ -29,3 +31,85 @@ export const phraseHTML = (s: string): string =>
   phrases(s)
     .map((p) => `<span class="w">${esc(p)}</span>`)
     .join('');
+
+/* ---- 説明の文 ---- */
+
+/** 切らずに置く長さ（全角の字で数えて）。いちばんせまい所（幅 320 の画面の、えらぶ欄）でも、はみ出さない長さ */
+const LONG = 9;
+const size = (s: string): number => [...s].reduce((n, c) => n + (c < '\u0250' ? 0.6 : 1), 0);
+
+/** 長い文節を、空きのあとと、ひらがなから漢字・カタカナ・数に変わる所で、もう1段こまかく切る（「お金」の「お」のあとでは切らない） */
+function finer(p: string): string[] {
+  const out: string[] = [];
+  let cur = '';
+  const cs = [...p];
+  cs.forEach((c, i) => {
+    cur += c;
+    const n = cs[i + 1];
+    if (n && (c === ' ' || (/[ぁ-ん]/.test(c) && KANJI.test(n) && cur.trim().length > 1))) {
+      out.push(cur);
+      cur = '';
+    }
+  });
+  if (cur) out.push(cur);
+  return out;
+}
+let dict: Intl.Segmenter | null | undefined;
+/** それでも長いものは、ブラウザがもっている辞書で、ことばに分ける。短い助詞や「。」は、前のことばにつける */
+function byDict(p: string): string[] {
+  if (dict === undefined) dict = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('ja', { granularity: 'word' }) : null;
+  if (!dict) return [p];
+  const out: string[] = [];
+  for (const { segment: w } of dict.segment(p)) {
+    const last = out[out.length - 1];
+    if (last && (/^[ぁ-ん]{1,2}$|^[、。，．」』）！？…\s]/.test(w) || /[「『（(]$/.test(last) || last.length + w.length < 5)) out[out.length - 1] += w;
+    else out.push(w);
+  }
+  return out;
+}
+/* 文字参照（&lt; など）の途中で切らないように、切る間だけ、1字の印に変えておく */
+const REFS = ['&lt;', '&gt;', '&amp;', '&quot;'];
+const mark = (s: string): string => s.replace(/&(?:lt|gt|amp|quot);/g, (e) => String.fromCharCode(0xe000 + REFS.indexOf(e)));
+const unmark = (s: string): string => s.replace(/[\ue000-\ue003]/g, (c) => REFS[c.charCodeAt(0) - 0xe000]);
+
+/** 文（タグの無い HTML）を、文節の切れ目だけで折り返すようにする（.nw は kit.css） */
+export function wrapText(h: string): string {
+  const cut = phrases(mark(h))
+    .flatMap((p) => (size(p) <= LONG ? [p] : finer(p)))
+    .flatMap((p) => (size(p) <= LONG ? [p] : byDict(p)));
+  return cut
+    .map((c) => {
+      /* 空きは、外に出す（中に入れると、空きの所でも折り返せなくなり、次の文節とつながって、はみ出す） */
+      const w = c.trim();
+      const s = unmark(w);
+      return w.length > 1 && size(w) <= LONG + 1 ? c.replace(w, () => `<span class="nw">${s}</span>`) : unmark(c);
+    })
+    .join('');
+}
+/** 説明の文の HTML の、式と、もう折り返さないと決めてある所（.im .nw）いがいを、文節の切れ目だけで折り返すようにする */
+export function wrapHTML(html: string): string {
+  const stack: boolean[] = [];
+  let shut = 0,
+    after = false;
+  return html.replace(/<[^>]+>|[^<]+/g, (t) => {
+    if (t[0] !== '<') {
+      const glue = after && /^[ぁ-んー]/.test(t) && phrases(t)[0].length <= 5;
+      after = false;
+      /* 「**表**を」の「を」だけが、行の頭に来ないように（U+2060 は、見えない「ここで切らない」の印） */
+      return shut ? t : (glue ? '\u2060' : '') + wrapText(t);
+    }
+    if (t.startsWith('</')) {
+      /* 式のあとの「は」などは、もう式といっしょになっている（m.ts の GLUE）。ここで見るのは、太字と色ペンのあとだけ */
+      after = !stack.pop();
+      if (!after) shut--;
+    } else {
+      after = false;
+      if (!/^<(br|wbr|img)\b/.test(t)) {
+        const on = /class="(im|nw)\b/.test(t);
+        stack.push(on);
+        if (on) shut++;
+      }
+    }
+    return t;
+  });
+}

@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { THEMES, type ThemeInfo } from '../src/catalog.ts';
 import { HOME_ABOUT, HOME_NAME, homeHTML } from '../src/home/markup.ts';
+import { kindIndex } from './kinds.ts';
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
@@ -76,6 +77,9 @@ export function allPages(): Map<string, string> {
 /** 入口の名前 → ページのファイル名（ビルドの設定に渡す） */
 export const pageInputs = (): Record<string, string> => Object.fromEntries([...allPages().keys()].map((f) => [f === 'index.html' ? 'index' : f.split('/')[0], f]));
 
+/** ホームが、さがしはじめたときに読む、問題の型の一覧（scripts/kinds.ts） */
+const KINDS = 'virtual:kinds';
+
 export function pages(): Plugin {
   let all = allPages();
   let root = process.cwd();
@@ -91,10 +95,12 @@ export function pages(): Plugin {
     },
     /* ビルド：ファイルが無くても、あるものとしてあつかう */
     resolveId(id) {
+      if (id === KINDS) return '\0' + KINDS;
       const f = nameOf(id);
       return f ? resolve(root, f).split('\\').join('/') : null;
     },
-    load(id) {
+    async load(id) {
+      if (id === '\0' + KINDS) return `export const KINDS = JSON.parse(${JSON.stringify(JSON.stringify(await kindIndex()))});`;
       const f = nameOf(id);
       return f ? all.get(f)! : null;
     },

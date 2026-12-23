@@ -77,8 +77,12 @@ test('id のつなぎ：書いた人の id はそのまま、同じ行で2回使
 
 test('文章の記法', () => {
   assert.equal(richText('$x^2$ を **計算** する\n#a{青}'), 'x² を 計算 する 青');
-  assert.ok(rich('**だいじ** <b>').includes('<b>だいじ</b> &lt;b&gt;'));
-  /* 漢字だけ・カタカナだけのことばの途中では、折り返さない */
-  assert.equal(rich('これは正方形だ'), 'これは<span class="nw">正方形</span>だ');
+  assert.equal(richText(rich('**だいじ** <b>')), '<b><span class="nw">だいじ</span></b> <span class="nw">&lt;b&gt;</span>');
+  /* 文節の途中では、折り返さない。文の字は変えない */
+  const cut = (s: string): string[] => rich(s).replace(/<\/?b>/g, '').split(/<span class="nw">|<\/span>/).filter(Boolean);
+  assert.deepEqual(cut('もし全部えんぴつなら、900円'), ['もし', '全部えんぴつなら、', '900円']);
+  assert.deepEqual(cut('弟は 65 m 先にいる'), ['弟は', ' ', '65\u00a0m', ' ', '先にいる']);
+  assert.deepEqual(cut('**表**をつくる'), ['表\u2060を', 'つくる']);
+  assert.deepEqual(cut('a<b のとき'), ['a&lt;b のとき']);
   assert.throws(() => rich('$x'));
 });

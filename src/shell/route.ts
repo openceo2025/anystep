@@ -2,6 +2,7 @@
  *
  *   （なし）          ホーム（レベルをえらぶ）
  *   ?s=input          問題を入力
+ *   ?s=input&k=型      その型の欄をひらいて、上の形に置きかえる（ホームの「問題の型」から来たとき）
  *   ?q=コード          その問題を解く（入力した問題）
  *   ?q=コード&lv=2     その問題を解く（レベル2として出題された問題）
  *   ?lv=2             レベル2の問題を1問つくって、上の形に置きかえる
@@ -17,7 +18,7 @@
 export type How = 'try' | 'paper';
 export type Route =
   | { name: 'home' }
-  | { name: 'input' }
+  | { name: 'input'; k?: string }
   | { name: 'points' }
   | { name: 'print' }
   | { name: 'solve'; code: string; lv: number; how?: How }
@@ -34,7 +35,8 @@ export function parseRoute(search: string, maxLv: number): Route {
   const mode: { how?: How } = m === 't' ? { how: 'try' } : m === 'p' ? { how: 'paper' } : {};
   if (code) return { name: 'solve', code, lv, ...mode };
   if (lv) return { name: 'level', lv, ...mode };
-  if (q.get('s') === 'input') return { name: 'input' };
+  const k = q.get('k') ?? '';
+  if (q.get('s') === 'input') return { name: 'input', ...(/^[a-z][a-z0-9]{0,19}$/i.test(k) ? { k } : {}) };
   if (q.get('s') === 'points') return { name: 'points' };
   if (q.get('s') === 'print') return { name: 'print' };
   return { name: 'home' };
@@ -47,7 +49,7 @@ export function routeQuery(r: Route): string {
     case 'home':
       return '';
     case 'input':
-      return '?s=input';
+      return '?s=input' + (r.k ? '&k=' + r.k : '');
     case 'points':
       return '?s=points';
     case 'print':
@@ -63,5 +65,6 @@ export function sameRoute(a: Route | null, b: Route): boolean {
   if (!a || a.name !== b.name) return false;
   if (a.name === 'solve' && b.name === 'solve') return a.code === b.code && a.lv === b.lv && a.how === b.how;
   if (a.name === 'level' && b.name === 'level') return a.lv === b.lv && a.how === b.how;
+  if (a.name === 'input' && b.name === 'input') return a.k === b.k;
   return true;
 }

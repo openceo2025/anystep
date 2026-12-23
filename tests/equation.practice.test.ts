@@ -8,7 +8,7 @@ import { qeq } from '../src/core/rational.ts';
 import type { Scene } from '../src/figure/scene.ts';
 import { richText } from '../src/math/m.ts';
 import { decodeNodes, encodeNodes } from '../src/steps/equation/codec.ts';
-import { generate, type Level } from '../src/steps/equation/generate.ts';
+import { makeGenerator, type Level } from '../src/steps/equation/generate.ts';
 import { solveLin, type Equation } from '../src/steps/equation/model.ts';
 import { parseEquation } from '../src/steps/equation/parse.ts';
 import { points } from '../src/steps/equation/points.ts';
@@ -22,16 +22,10 @@ const parse = (code: string): Equation => {
   const n = decodeNodes(code)!;
   return parseEquation(n.L, n.R);
 };
-/** そのレベルの問題を、種つきで作る */
-function made(lv: Level, seed: number): Equation {
-  const keep = Math.random;
-  Math.random = makeRng(seed);
-  try {
-    return generate(lv).eq;
-  } finally {
-    Math.random = keep;
-  }
-}
+/** そのレベルの問題を、種つきで作る（いつも同じ問題で確かめる） */
+const made = (lv: Level, seed: number): Equation => makeGenerator(makeRng(seed)).generate(lv).eq;
+/** めったに出題されない形（答えが 0 など） */
+const RARE = ['3xE0', '-2xE0', '4xP5E5', '6x-2E3x-2'];
 const found = new Set<Bug>();
 function check(eq: Equation): void {
   const sol = solveSteps(eq),
@@ -63,6 +57,7 @@ function check(eq: Equation): void {
 
 test('やってみる：どのレベルの、どの手でも、まちがいの選択肢は本当にまちがい', () => {
   for (const lv of [1, 2, 3, 4] as Level[]) for (let i = 0; i < N; i++) check(made(lv, lv * 1e6 + i));
+  for (const c of RARE) check(parse(c));
   const never = BUGS.filter((b) => !found.has(b));
   assert.deepEqual(never, [], '作ったのに、一度も出てこないまちがい');
 });

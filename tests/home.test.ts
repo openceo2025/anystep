@@ -7,11 +7,13 @@ import { KEEP_MISS, addMiss, dropMiss, parseMiss, type MissRec, type Rec } from 
 import { sceneProblems } from '../src/figure/scene.ts';
 import { ART } from '../src/home/art.ts';
 import { DEMO_H, DEMOS } from '../src/home/demo.ts';
+import { kana, makeKindFind } from '../src/home/kinds.ts';
 import { homeHTML } from '../src/home/markup.ts';
 import { due, missed, recent } from '../src/home/review.ts';
 import { makeFind, norm } from '../src/home/search.ts';
 import { monthsOf } from '../src/home/when.ts';
 import { YOMI } from '../src/home/yomi.ts';
+import { kindIndex } from '../scripts/kinds.ts';
 import { mx, rich } from '../src/math/m.ts';
 
 const KANJI = /[一-龥]/;
@@ -60,6 +62,26 @@ test('単元をさがす：名前・用語・読みがな・書き方のちが�
   /* 記号を打っても止まらない */
   for (const q of ['(', '[', '\\', '*', '.', '<b>', '√', '^']) find(q);
   assert.equal(norm('サンカクケイ'), norm('さんかくけい'));
+});
+
+test('問題の型をさがす：問題に出てくる言葉から、数を入れる画面へ行ける', async () => {
+  const index = await kindIndex();
+  /* 公開できる単元は、どれも型が1つ以上ある。型の名前は URL に入る形（src/shell/route.ts） */
+  assert.deepEqual(Object.keys(index).sort(), READY.map((t) => t.id).sort());
+  for (const [id, ks] of Object.entries(index)) for (const [k, name] of ks) assert.ok(/^([a-z][a-z0-9]{0,19})?$/i.test(k) && name, `${id} の ${k}`);
+  /* 軽いこと（さがしはじめたときに読む。1単元あたり 5KB まで） */
+  assert.ok(JSON.stringify(index).length < READY.length * 5000);
+
+  const find = makeKindFind(index);
+  const top = (q: string): string => ((h) => (h ? `${h.t.id}/${h.k}` : ''))(find(q)[0]);
+  assert.equal(top('有理化'), 'rootcalc/rat');
+  assert.equal(top('ゆうりか'), 'rootcalc/rat');
+  assert.equal(top('丸太'), 'rootcalc/cut');
+  assert.equal(top('正方形 1辺'), 'rootcalc/side');
+  assert.deepEqual(find(''), []);
+  assert.deepEqual(find('ぞうさん'), []);
+  for (const q of ['(', '[', '\\', '*', '.', '<b>', '√', '^']) find(q);
+  assert.equal(kana('二等辺三角形の角'), 'にとうへんさんかくけいのかく');
 });
 
 test('習う時期の文字から、月を読む', () => {

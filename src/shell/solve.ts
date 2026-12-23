@@ -10,8 +10,10 @@ import { TM, calm, hurry, playRange, wait } from '../core/anim.ts';
 import { $, RM, showScreen, sleep, store } from '../core/dom.ts';
 import { IC, paintIcons } from '../core/icons.ts';
 import { track } from '../core/metrics.ts';
+import { wrapText } from '../core/phrase.ts';
 import { record } from '../core/rec.ts';
 import type { QuizView, ShellSolution, ShellState, StepDef } from '../core/step.ts';
+import { esc } from '../math/m.ts';
 import type { How } from './route.ts';
 import { createStage, type Stage } from './stage.ts';
 import { fitBox, onRefit } from './view.ts';
@@ -172,6 +174,12 @@ function renderRows(animFrom?: number): void {
   updateUI();
 }
 const startGoal = (): string => (typeof def.goal.start === 'function' ? def.goal.start(APP.p) : def.goal.start);
+/** 目的の文を出す。キットの単元では、文節の途中で行が変わらないようにする（方程式STEP の見た目は、もとのまま） */
+function sayGoal(t: string): void {
+  const el = $('sv-goal-t');
+  if (document.body.classList.contains('kit')) el.innerHTML = wrapText(esc(t));
+  else el.textContent = t;
+}
 function curRow(): HTMLElement | null {
   return $('steps').querySelector<HTMLElement>('.row.cur');
 }
@@ -185,12 +193,12 @@ function updateUI(): void {
   const doneGoal = done ? def.goal.done(APP.sol) : null;
   if (doneGoal != null) {
     goal.classList.add('done');
-    $('sv-goal-t').textContent = doneGoal;
+    sayGoal(doneGoal);
   } else {
     goal.classList.remove('done');
     /* やってみるでは、これからえらぶ手の目的を出す（何をすればよいかの手がかりになる） */
     const at = APP.tryIt && !end && APP.k > 0 && !APP.busy ? APP.lines[APP.k] : ln;
-    $('sv-goal-t').textContent = (at && APP.sol.G[at.g].goal) || startGoal();
+    sayGoal((at && APP.sol.G[at.g].goal) || startGoal());
   }
   $<HTMLButtonElement>('c-first').disabled = APP.k < 1 || APP.busy;
   $<HTMLButtonElement>('c-prev').disabled = APP.k < 1 || APP.busy;

@@ -33,6 +33,8 @@ let handlers: InputHandlers;
 let forms: One[] = [];
 let at = 0;
 let fig: Stage | null = null;
+/** もう型をえらんだか（ホームから、型を決めて来たとき。一覧をひらかずに、すぐ欄を出す） */
+let picked = false;
 /** 上の行のキーが、いま何の並びになっているか（同じなら作り直さない） */
 let keysNow = '';
 
@@ -281,10 +283,17 @@ function goSolve(): void {
 export function openForm(): void {
   showScreen('input');
   /* 型が多い単元で、まだ何も打っていないときは、型をえらぶ所から */
-  pick(forms.every((f) => f.ed.F.every((x) => !x.length)));
+  pick(!picked && forms.every((f) => f.ed.F.every((x) => !x.length)));
   keysNow = '';
   layout();
   setMsg();
+}
+/** 型を決めてから開く（次の openForm で、その型の欄が出る） */
+export function setKind(k: string): void {
+  const i = forms.findIndex((f) => f.kind.k === k);
+  if (i < 0) return;
+  at = i;
+  picked = true;
 }
 /** 解いていた問題を、入力の画面に入れておく（「数を変えてもう一度」のため） */
 export function setForm(v: Vals): void {

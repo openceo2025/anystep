@@ -55,7 +55,7 @@ export const homeHTML = (): string => `<div class="hm">
 <section id="again" hidden></section>
 
 <div class="tools">
-  <div class="find" role="search">
+  <div class="find" id="find" role="search">
     ${ic('search')}
     <input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="単元や用語でさがす（移項、円周角…）" aria-label="単元や用語でさがす" aria-controls="hits">
     <button id="q-x" aria-label="消す" hidden>${ic('cross')}</button>
@@ -72,7 +72,7 @@ export const homeHTML = (): string => `<div class="hm">
 
 <div class="gbar" id="gbar">
   <div class="gtabs" role="group" aria-label="学年">${GRADES.map((g) => `<button data-grade="${g}" aria-pressed="${g === 1}">中${g}</button>`).join('')}<span class="gthumb"></span></div>
-  <p class="asking" id="asking" hidden><span>どの単元の問題？ <b>カードをえらんでね</b></span><button id="ask-x">やめる</button></p>
+  <p class="asking" id="asking" hidden><span>どの単元の問題？ <b>カードをえらんでね</b><small>問題に出てくる言葉でも、さがせるよ</small></span><button id="ask-x">やめる</button></p>
 </div>
 <main id="list">
 ${GRADES.map(grade).join('\n')}

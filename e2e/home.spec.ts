@@ -60,6 +60,26 @@ test('自分の問題を解く：単元をえらぶと、その単元の入力�
   await expect(page.locator('#input')).toBeVisible();
 });
 
+test('問題の型をさがす：問題に出てくる言葉から、その型の欄が、すぐに開く', async ({ page }) => {
+  await page.goto('/');
+  await page.click('#ask');
+  await page.fill('#q', 'ゆうりか');
+  const row = page.locator('.hit.kd').first();
+  await expect(row).toContainText('分母の有理化');
+  await row.click();
+  await expect(page).toHaveURL(/\/rootcalc\/\?s=input$/);
+  await expect(page.locator('#fm-now')).toHaveText('分母の有理化');
+  /* 型の一覧は、とじている */
+  await expect(page.locator('#fm-kinds')).toBeHidden();
+  await expect(page.locator('#fm-body .fld').first()).toBeVisible();
+  /* 解いて、もどっても、えらんだ型のまま */
+  await page.click('#ex-fill');
+  await page.click('#k-go');
+  await expect(page.locator('#solve')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#fm-now')).toHaveText('分母の有理化');
+});
+
 test('すべての単元へ：もどってきた単元のカードが見える', async ({ page }) => {
   await page.goto('/signed/');
   await page.click('.allbtn');

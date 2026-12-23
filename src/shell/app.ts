@@ -10,7 +10,7 @@ import { shareLink } from '../core/share.ts';
 import { addMiss, dropMiss, loadMiss, loadRec, saveMiss, setLast, today, type Miss } from '../core/rec.ts';
 import { isForm, type ShellSolution, type ShellState, type StepDef } from '../core/step.ts';
 import { decodeVals, encodeVals } from '../kit/codec.ts';
-import { formKey, initForm, openForm, setForm } from './form.ts';
+import { formKey, initForm, openForm, setForm, setKind } from './form.ts';
 import { initInput, inputKey, openInput, type InputHandlers } from './input.ts';
 import { pageHTML, recLine } from './markup.ts';
 import { initPoints, openPoints } from './points.ts';
@@ -50,6 +50,12 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
         document.title = NAME;
         break;
       case 'input':
+        if (r.k) {
+          /* 型を決めて来たとき。型は入力の画面で変えられるので、URL には残さない */
+          if (form) setKind(r.k);
+          nav.replace({ name: 'input' });
+          return;
+        }
         if (form) openForm();
         else openInput();
         document.title = `問題を入力｜${NAME}`;
