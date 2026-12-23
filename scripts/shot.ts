@@ -228,7 +228,11 @@ try {
     const list = await Promise.all([
       full(b, `/${id}/`, 'ホーム'),
       ...[1, 2, 3, 4].map(async (lv) => full(b, `/${id}/?q=${await code(lv, seed)}&lv=${lv}`, `レベル${lv}（最後まで）`, toEnd)),
-      full(b, `/${id}/?s=input`, '入力', async (p) => p.click('#ex-fill')),
+      full(b, `/${id}/?s=input`, '入力', async (p) => {
+        /* 型が多い単元は、はじめに一覧がひらいている。1つえらんでから、例を入れる */
+        if (!(await p.locator('#ex-fill').isVisible())) await p.locator('#fm-kinds button').first().click();
+        await p.click('#ex-fill');
+      }),
     ]);
     made.push(await sheet(b, `${name}-all`, list, 6, 300));
   }

@@ -24,6 +24,7 @@ const walk = (name: string, x: unknown): void => {
   else if (x && typeof x === 'object') for (const [k, y] of Object.entries(x)) walk(name === 'default' ? k : `${name}.${k}`, y);
 };
 for (const [k, v] of Object.entries(mod)) walk(k, v);
+if (!list.length) throw new Error('このファイルは、図（Scene）を1つも書き出していません。export const 図の名前 = … の形で書き出してください（関数は、呼んだ結果を書き出す）');
 
 const cols = Number(flag('-c') ?? 4);
 const server = await serve();
