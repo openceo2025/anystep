@@ -1,5 +1,5 @@
 /* 平方根の意味：平方根を求める（sq）・√や2乗の値（sim）・正しい文か（jud）。 */
-import { Q, qmul, qneg, type Rat } from '../../core/rational.ts';
+import { Q, qeq, qmul, qneg, type Rat } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
 import { choose, steps, why } from '../../kit/build.ts';
 import { calc, calc0, ctr, say } from '../../kit/line.ts';
@@ -455,7 +455,8 @@ function solveSim(p: SimP): ReturnType<Part<SimP>['solve']> {
       quiz: choose(`$${p.s}$ の値は？`, `$${m}${R.s}$`, [
         [`$±${R.s}$`, '√ の記号は、平方根のうち、1つだけを表すよ'],
         [`$${out < 0 ? '' : '-'}${R.s}$`, out < 0 ? '√ の前の − を、わすれていないかな' : '√ が表すのは、正のほう？ 負のほう？'],
-        [`$${m}√{${R.s}}$`, `√ を2回とることになるよ。$${R.s}$ を2乗すると？`],
+        /* 1 と 0 は、√ をもう1回とっても同じ値なので出さない */
+        !qeq(qsq(R.r), R.r) && [`$${m}√{${R.s}}$`, `√ を2回とることになるよ。$${R.s}$ を2乗すると？`],
       ]),
     });
     return b.done({ answer: `$${m}${R.s}$`, check: `$${R.s}$ を2乗すると $${sqOf(R.s)}=${a.s}$。${out < 0 ? '前に $-$ がついているから、負のほうの平方根。' : '√ は正のほうだから、答えは1つ。'}`, doneGoal: '√が、はずれた！' });

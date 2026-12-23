@@ -15,9 +15,11 @@ import { dotp, txt, type El, type Scene } from '../figure/scene.ts';
 import { expOf, qpow, unpar, type E } from '../math/ast.ts';
 import { plain } from '../math/m.ts';
 import { nMx, qnum, sMx } from '../math/num.ts';
-import { choose, why, type Builder } from './build.ts';
+import { why, type Builder } from './build.ts';
 import { calc, calc0, ctr, type Line } from './line.ts';
 import type { Quiz, Why } from './theme.ts';
+/* 手ちがいをした式の値が、数のぐうぜんで正しい値と等しくなることがある（−8＋11−9＋9 と −8＋11＋9−9 など）。それは選択肢に出さない */
+import { chooseVal as choose } from './value.ts';
 
 type Fmt = 'i' | 'd' | 'f';
 interface Num {

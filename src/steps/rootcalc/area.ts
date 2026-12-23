@@ -14,6 +14,7 @@ import { nMx } from '../../math/num.ts';
 import { rMx, rmul, rnum, simpRoot, type Rad } from '../../math/radical.ts';
 import { pourFig, rectFig, sideFig, timesFig, type Blob } from './figs.ts';
 import { NICE, isSum, near, readLen, sqMx, sure, wrapMx, type Len, type Part } from './part.ts';
+import { chooseVal } from '../../kit/value.ts';
 
 /** √の中が k²×m の形かを見る。いまの式 now が「2乗の数を見つけた」後なら、分け方を返す */
 const cutOf = (now: string): { k: number; m: number } | null => {
@@ -214,7 +215,7 @@ export const sum: Part<Sum> = {
       desc: `求める${name}を $x$ cm とする${p.c ? '。円の面積は、π×（半径の2乗）' : ''}`,
       fig: fig(0, 'x'),
       fresh: true,
-      quiz: choose('面積の関係を表す式は、どれ？', `$${eqn}$`, [
+      quiz: chooseVal('面積の関係を表す式は、どれ？', `$${eqn}$`, [
         [`$x=${p.a.s}+${p.b.s}$`, `それは、${name}をたした式。たすのは面積だよ`],
         [`$x^2=(${p.a.s}+${p.b.s})^2$`, `たしてから2乗すると、${name}をたした大きな${shape}になってしまうよ`],
         [`$x^2=${p.a.s}+${p.b.s}$`, `右がわは、${name}のままだよ。面積になおそう`],
@@ -337,7 +338,7 @@ export const times: Part<Times> = {
         kind === 's' ? '1辺が $x$ の正方形の面積は、$x×x=x^2$。**同じ面積を2とおりに表して**、＝ で結ぶ。' : '半径が $x$ の円の面積は、$π×x×x=πx^2$。**同じ面積を2とおりに表して**、＝ で結ぶ。',
         [{ lines: [ctr(`"新しい面積"=${kind === 's' ? 'x^2' : 'πx^2'}`), ctr(`"もとの面積"×${p.n}=${kind === 's' ? '' : 'π×'}${hs}×${p.n}`)], note: 'この2つが、同じ面積' }],
       ),
-      quiz: choose('面積の関係を表す式は、どれ？', `$${eqn}$`, [
+      quiz: chooseVal('面積の関係を表す式は、どれ？', `$${eqn}$`, [
         [`$x=${h}×${p.n}$`, `それは、長さを ${p.n}倍にした式。面積が何倍になるか、図で見てみよう`],
         [kind === 's' ? `$x^2=(${h}×${p.n})^2$` : `$πx^2=π×(${h}×${p.n})^2$`, `長さを ${p.n}倍にすると、面積は ${p.n * p.n}倍になってしまうよ`],
         [kind === 's' ? `$x^2=${h}×${p.n}$` : `$πx^2=π×${h}×${p.n}$`, 'もとの面積は、長さを2回かけたものだよ'],

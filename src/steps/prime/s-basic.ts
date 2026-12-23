@@ -36,7 +36,8 @@ export function facNg(n: number, f: Fac): Ng[] {
   }
   const g = f.map((x, j) => (j === f.length - 1 ? ([x[0], x[1] + 1] as const) : x));
   out.push([`$${facMx(g)}$`, `かけてもどすと $${val(g)}$。もとの数にならないよ`]);
-  if (f.length === 1) out.push([`$${p}×${e}$`, `指数は、かけた個数。$${p}×${e}$ では $${p * e}$ になってしまうよ`]);
+  /* 2² と 2×2 は同じ数なので、まちがいとして出さない */
+  if (f.length === 1 && p * e !== p ** e) out.push([`$${p}×${e}$`, `指数は、かけた個数。$${p}×${e}$ では $${p * e}$ になってしまうよ`]);
   return out;
 }
 /** 途中の式。落ちた素数は色つき、のこりは黒。長くなりすぎるときは、落ちた素数を指数でまとめる */
@@ -307,7 +308,7 @@ export function solvePow(ps: readonly number[]): KitSolution {
     why: whyPow(p, e),
     quiz: choose('累乗の形で書くと、どれ？', `$${facMx(f)}$`, [
       e > 1 && e !== p ? [`$${f.map((x) => (x[0] === p ? `${p}×${e}` : powMx(x[0], x[1]))).join('×')}$`, `$${p}×${e}$ は、$${p}$ を $${e}$ 個**たした**数だよ`] : null,
-      e > 1 && e !== p ? [`$${f.map((x) => (x[0] === p ? `${e}^${p}` : powMx(x[0], x[1]))).join('×')}$`, '下に大きく書くのが、かける数。右上に小さく書くのが、個数だよ'] : null,
+      e > 1 && e ** p !== p ** e ? [`$${f.map((x) => (x[0] === p ? `${e}^${p}` : powMx(x[0], x[1]))).join('×')}$`, '下に大きく書くのが、かける数。右上に小さく書くのが、個数だよ'] : null,
       ...facNg(product(ps), f).slice(1),
       [`$${f.map((x) => powMx(x[0], x[1])).join('+')}$`, 'かけ算の式だから、× でつなごう'],
       [`$(${f.map((x) => x[0]).join('×')})^${N < 10 ? N : `{${N}}`}$`, `$${f.map((x) => x[0]).join('$ や $')}$ が、それぞれ何個あるかを数えよう`],

@@ -19,6 +19,7 @@ import { KEYS_AB, TAGS, eqField, numField, pt, small, type Sub } from './base.ts
 import { flowFig, type FlowOpt } from './maps.ts';
 import { braceLine, srcOf, titleOf } from './sys.ts';
 import { TileFig, tilesFor, type TileView } from './tiles.ts';
+import { chooseVal } from '../../kit/value.ts';
 
 /* ---- a・b のある式 ---- */
 
@@ -204,7 +205,7 @@ export const coef: Sub<CoefP> = {
     const bad = { x: k.y, y: k.x };
     const good = [`$${plain(out[0])}$`, `$${plain(out[1])}$`];
     const ask = (i: 0 | 1): ReturnType<typeof choose> =>
-      choose(`${e[i].tag}に ${pairMx(k)} を入れると？`, good[i], [
+      chooseVal(`${e[i].tag}に ${pairMx(k)} を入れると？`, good[i], [
         [`$${plainMx(keep(reduce(e[i].L, bad)))}=${plainMx(keep(reduce(e[i].R, bad)))}$`, '$x$ と $y$ に入れる数が、逆になっていないかな'],
         [`$${wrongAb(e[i], k)}$`, '数が分かっているのは、$x$ と $y$ のほうだよ。$a$ と $b$ は、まだ分からない'],
         [`$${plainMx(keep(reduce(e[i].L, k)).map((t, n) => (n ? { ...t, c: qneg(t.c) } : t)))}=${plainMx(keep(reduce(e[i].R, k)))}$`, '後ろの項の符号を、もう一度見てみよう'],
@@ -368,7 +369,7 @@ function flowHead(b: Builder, f: FlowP, fig: ReturnType<typeof flowOf>, o: { let
     label: `${q.length > 1 ? '残りの式' : TAGS[q[0]]}に代入する`,
     goal: `${o.letters.replace(/\$/g, '')} だけの式にする`,
     desc: `${q.map((i, j) => `${TAGS[i]}は $${plain(out[j])}$`).join('、')} になる`,
-    quiz: choose(`${TAGS[q[0]]}に ${pairMx(k)} を入れると？`, `$${plain(out[0])}$`, [
+    quiz: chooseVal(`${TAGS[q[0]]}に ${pairMx(k)} を入れると？`, `$${plain(out[0])}$`, [
       [`$${plainMx(keep(reduce(es[q[0]].L, bad)))}=${plainMx(keep(reduce(es[q[0]].R, bad)))}$`, '$x$ と $y$ に入れる数が、逆になっていないかな'],
       [`$${wrongAb(es[q[0]], k)}$`, '数が分かったのは、$x$ と $y$ のほうだよ'],
       [`$${plainMx(keep(reduce(es[q[0]].L, k)).map((t, n) => (n ? { ...t, c: qneg(t.c) } : t)))}=${plainMx(keep(reduce(es[q[0]].R, k)))}$`, '後ろの項の符号を、もう一度見てみよう'],
