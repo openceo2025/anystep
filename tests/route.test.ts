@@ -14,6 +14,11 @@ test('URL：画面 → URL → 画面 で元にもどる', () => {
     { name: 'solve', code: '4x-9E11', lv: 0 },
     { name: 'solve', code: 'F2xP3V4ZEx-F1V2Z', lv: 3 },
     { name: 'solve', code: '-0.5x.5E1', lv: 2 },
+    { name: 'points' },
+    { name: 'level', lv: 2, how: 'try' },
+    { name: 'level', lv: 2, how: 'paper' },
+    { name: 'solve', code: '4x-9E11', lv: 1, how: 'try' },
+    { name: 'solve', code: '4x-9E11', lv: 0, how: 'paper' },
   ];
   for (const r of routes) {
     const back = parseRoute(routeQuery(r));
@@ -34,6 +39,8 @@ test('URL：おかしな値はホームか「入力した問題」になる', ()
   assert.deepStrictEqual(parseRoute('?q=4x-9E11&lv=9'), { name: 'solve', code: '4x-9E11', lv: 0 });
   assert.deepStrictEqual(parseRoute('?s=other'), { name: 'home' });
   assert.deepStrictEqual(parseRoute('?s=input'), { name: 'input' });
+  assert.deepStrictEqual(parseRoute('?lv=2&m=x'), { name: 'level', lv: 2 });
   assert.ok(!sameRoute(null, { name: 'home' }));
+  assert.ok(!sameRoute({ name: 'solve', code: 'a', lv: 1 }, { name: 'solve', code: 'a', lv: 1, how: 'paper' }));
   assert.ok(!sameRoute({ name: 'solve', code: 'a', lv: 1 }, { name: 'solve', code: 'a', lv: 2 }));
 });

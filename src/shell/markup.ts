@@ -117,8 +117,9 @@ export function pageHTML(d: ShellPage): string {
 ${
   canTry
     ? `  <div class="modes" role="group" aria-label="学び方">
-    <button id="mode-see" aria-pressed="true"><i data-ic="play"></i><span><b>見て学ぶ</b><small>1手ずつ動きで見る</small></span></button>
-    <button id="mode-try" aria-pressed="false"><i data-ic="hand"></i><span><b>やってみる</b><small>次の1手を自分でえらぶ</small></span></button>
+    <button id="mode-see" aria-pressed="true"><i data-ic="play"></i><b>見て学ぶ</b><small>1手ずつ動く</small></button>
+    <button id="mode-try" aria-pressed="false"><i data-ic="hand"></i><b>やってみる</b><small>次の手をえらぶ</small></button>
+    <button id="mode-paper" aria-pressed="false"><i data-ic="note"></i><b>紙で解く</b><small>答え合わせをする</small></button>
   </div>\n`
     : ''
 }  <nav class="menu">
@@ -179,6 +180,11 @@ ${header(d.name, 'sv-back', '<button class="circ" id="sv-new" aria-label="別の
     <button id="t-play" aria-label="いまの手順のアニメーションをもう一度再生"><i data-ic="play"></i>再生</button>
     <button id="t-hint"><i data-ic="bulb"></i>ヒント</button>
     <button id="t-see"><i data-ic="next"></i>見るにかえる</button>
+  </div>
+  <div class="ctrl" id="ctrl-paper" hidden>
+    <button id="p-first"><i data-ic="first"></i>最初へ</button>
+    <button id="p-peek"><i data-ic="bulb"></i>1手だけ見る</button>
+    <button id="p-ans" class="pri"><i data-ic="check"></i>答え合わせ</button>
   </div>
 </section>
 ${

@@ -1,15 +1,18 @@
 /* 解く画面：途中式を1行ずつ出して、動きで見せる。どのステップでも同じわくで、式の中身はステップ定義からもらう。
  *
- * 学び方は2つ。
+ * 学び方は3つ。
  *   見て学ぶ   「1つすすむ」で1手ずつ進む。
  *   やってみる  次の1手を、選択肢から自分でえらぶ。正しくえらぶと、見て学ぶと同じ動きで次の行へ進む。
- *             まちがえたら、正解は見せずに一言を出して、もう一度えらんでもらう（PHASE1.md 6.2）。 */
+ *             まちがえたら、正解は見せずに一言を出して、もう一度えらんでもらう（PHASE1.md 6.2）。
+ *   紙で解く   問題だけを出す。ノートに自分で解いてから、途中式と答えを見て、合っていたかを自分でえらぶ。
+ *             テストと同じように、何も見ずに解けるかをためすため。つまったら、1手ずつ見られる。 */
 import { TM, calm, hurry, playRange, wait } from '../core/anim.ts';
 import { $, RM, showScreen, sleep, store } from '../core/dom.ts';
 import { IC, paintIcons } from '../core/icons.ts';
 import { track } from '../core/metrics.ts';
 import { record } from '../core/rec.ts';
 import type { QuizView, ShellSolution, ShellState, StepDef } from '../core/step.ts';
+import type { How } from './route.ts';
 import { createStage, type Stage } from './stage.ts';
 import { fitBox, onRefit } from './view.ts';
 import { closeWhy, openWhy } from './why.ts';
@@ -21,8 +24,8 @@ export interface SolveHandlers {
   next(lv: number): void;
   /** 「この問題を共有」 */
   share(): void;
-  /** 同じ問題を、もう1つの学び方で開く */
-  mode(tryIt: boolean): void;
+  /** 同じ問題を、ほかの学び方で開く（省くと、見て学ぶ） */
+  mode(how?: How): void;
   /** 「なぜ？」シートを開いた／人がとじた */
   whyOpened(): void;
   whyDismissed(): void;
@@ -63,6 +66,10 @@ const APP = {
   doneShown: false,
   /** やってみる か */
   tryIt: false,
+  /** 紙で解く か。peek：とちゅうを見たか、self：答え合わせで、自分でえらんだ結果 */
+  paper: false,
+  peek: false,
+  self: null as 'ok' | 'ng' | null,
   /** やってみる：問いの数、1回目で正しくえらべた数、まちがえたときの一言（同じものは1回だけ） */
   asked: 0,
   first: 0,
@@ -137,7 +144,11 @@ function renderRows(animFrom?: number): void {
   list.classList.toggle('plainmode', APP.plain);
   if (n === 0) {
     /* やってみるでは、1行目がすぐに自動で出る */
-    list.innerHTML = APP.tryIt ? '' : `<li class="hint">「1つすすむ」をおすと、${hasFig ? '図と式' : '式'}が1つずつ動いていくよ</li>`;
+    list.innerHTML = APP.tryIt
+      ? ''
+      : APP.paper
+        ? '<li class="hint">ノートに、途中式も書いて解いてみよう。<br>できたら「答え合わせ」をおしてね</li>'
+        : `<li class="hint">「1つすすむ」をおすと、${hasFig ? '図と式' : '式'}が1つずつ動いていくよ</li>`;
     setFig(0);
     updateUI();
     return;
@@ -188,6 +199,9 @@ function updateUI(): void {
   nx.classList.toggle('nudge', APP.k === 0 && !APP.busy);
   $<HTMLButtonElement>('t-play').disabled = APP.k < 1 || APP.busy;
   $<HTMLButtonElement>('t-hint').disabled = !quizNow;
+  $<HTMLButtonElement>('p-first').disabled = APP.k < 1 || APP.busy;
+  /* 紙で解く：答えを出したあとは、答えのカードのボタンだけにする */
+  $('ctrl-paper').hidden = !APP.paper || done;
   $('md-n').setAttribute('aria-pressed', String(!APP.fine));
   $('md-f').setAttribute('aria-pressed', String(APP.fine));
   renderDone(done);
@@ -195,7 +209,7 @@ function updateUI(): void {
 function renderDone(end: boolean): void {
   const el = $('done');
   /* 中身が同じなら作り直さない（アニメーションの終わりに、押そうとしていたボタンが入れかわらないように） */
-  const key = end ? `${APP.run}|${APP.plain}` : '';
+  const key = end ? `${APP.run}|${APP.plain}|${APP.self}` : '';
   if (el.dataset.key === key) return;
   el.dataset.key = key;
   if (!end) {
@@ -205,7 +219,8 @@ function renderDone(end: boolean): void {
   const { top, check } = def.done(APP.p, APP.sol);
   const card = (body: string): string => `<div class="done-card"><div class="done-top"><span class="ck">${IC.check}</span><b>${top}</b></div>${body}</div>`;
   const share = `<button class="btn shr" id="d-share">${IC.share}この問題を共有</button>`;
-  if (APP.tryIt) {
+  if (APP.paper) renderPaper(el, card, check, share);
+  else if (APP.tryIt) {
     const all = APP.asked,
       ok = APP.first;
     const head = !all ? '' : ok === all ? 'ぜんぶ1回目で正解！' : `1回目で正解：${ok} / ${all}`;
@@ -225,11 +240,72 @@ function renderDone(end: boolean): void {
       renderRows();
     };
   }
-  const m = document.getElementById('d-mode');
-  if (m) m.onclick = () => handlers.mode(!APP.tryIt);
-  $('d-next').onclick = () => handlers.next(APP.lv);
-  $('d-share').onclick = () => handlers.share();
+  const on = (id: string, f: () => void): void => {
+    const b = document.getElementById(id);
+    if (b) b.onclick = f;
+  };
+  /* やってみるの「見るで確かめる」、見て学ぶの「自分でやってみる」、紙で解くの「やってみるで練習」 */
+  on('d-mode', () => handlers.mode(APP.tryIt ? undefined : 'try'));
+  on('d-see', () => handlers.mode());
+  on('d-next', () => handlers.next(APP.lv));
+  on('d-share', () => handlers.share());
   el.querySelectorAll<HTMLElement>('.eqbox').forEach(fitBox);
+}
+
+/* ---- 紙で解く：答え合わせ ---- */
+
+function renderPaper(el: HTMLElement, card: (body: string) => string, check: string, share: string): void {
+  const next = (pri: boolean): string => `<button class="btn${pri ? ' pri' : ''}" id="d-next">${APP.lv ? 'もう1問' : '別の問題を入力'}</button>`;
+  const see = (pri: boolean): string => `<button class="btn${pri ? ' pri' : ''}" id="d-see">1手ずつ動きで見る</button>`;
+  if (!APP.self) {
+    el.innerHTML = card(`${check}<div class="selfq"><b>自分の答えは、どうだった？</b><div><button id="d-ok" class="ok">${IC.check}合っていた</button><button id="d-ng" class="ng">${IC.cross}ちがった</button></div></div>`);
+    $('d-ok').onclick = () => gradeSelf('ok');
+    $('d-ng').onclick = () => gradeSelf('ng');
+    return;
+  }
+  const good = APP.self === 'ok';
+  const msg = !good ? 'どこでちがったかな？ 途中式を、上から1行ずつくらべてみよう' : APP.peek ? '合っていたね。次は、とちゅうを見ずに解けるかな？' : 'よくできました！';
+  el.innerHTML = card(
+    `<div class="score${good && !APP.peek ? ' full' : ''}">${msg}</div>${check}<div class="btns">${good ? next(true) : see(true)}${good ? see(false) : '<button class="btn" id="d-mode">やってみるで練習</button>'}${good ? '<button class="btn" id="d-replay">もう一度解く</button>' : next(false)}${share}</div>`,
+  );
+  const r = document.getElementById('d-replay');
+  if (r) r.onclick = () => openSolve(APP.lv, APP.p, APP.sol, 'paper');
+}
+/** 合っていたかどうかを、自分でえらぶ。とちゅうを見ずに合っていたら、クリア */
+function gradeSelf(self: 'ok' | 'ng'): void {
+  APP.self = self;
+  record(def.id, APP.lv, 'try');
+  if (self === 'ok' && !APP.peek) record(def.id, APP.lv, 'clear');
+  track('paper_done', { lv: APP.lv, ok: self === 'ok', peek: APP.peek });
+  updateUI();
+}
+/** つまったときに、次の1手だけを見る */
+function peek(): void {
+  if (APP.busy) {
+    skipMove();
+    return;
+  }
+  if (APP.k >= APP.lines.length) return;
+  APP.peek = true;
+  /* 1行目は問題の式なので、とばして、はじめの1手から見せる */
+  if (APP.k === 0 && APP.lines.length > 1) {
+    APP.k = 1;
+    renderRows();
+  }
+  void advance();
+}
+/** 途中式と答えを、ぜんぶ出す */
+async function showAnswer(): Promise<void> {
+  const run = APP.run;
+  if (APP.busy) skipMove();
+  while (APP.busy) {
+    await sleep(20);
+    if (run !== APP.run) return;
+  }
+  APP.k = APP.lines.length;
+  APP.doneShown = true;
+  renderRows();
+  $('done').scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
 }
 
 /* ---- やってみる：次の1手をえらぶ ---- */
@@ -332,7 +408,7 @@ async function runTry(): Promise<void> {
   }
 }
 function restartTry(): void {
-  openSolve(APP.lv, APP.p, APP.sol, true);
+  openSolve(APP.lv, APP.p, APP.sol, 'try');
 }
 
 /* はじめの式に、項ごとの色を順につける */
@@ -394,7 +470,7 @@ async function advance(): Promise<boolean> {
       track('try_done', { lv: APP.lv, miss: miss === 0 ? '0' : miss === 1 ? '1' : miss <= 3 ? '2-3' : '4+' });
       record(def.id, APP.lv, 'try');
       if (APP.asked && !miss) record(def.id, APP.lv, 'clear');
-    } else {
+    } else if (!APP.paper) {
       track('done', { lv: APP.lv, lines: APP.lines.length, fine: APP.fine });
       record(def.id, APP.lv, 'see');
     }
@@ -514,10 +590,13 @@ function why(i: number): void {
   track('why', { kind: list.map((si) => def.whyKind(APP.sol.S[si])).join('+') });
 }
 
-/** その問題を開く（1行目を出す前の状態から）。tryIt なら「やってみる」 */
-export function openSolve(lv: number, p: unknown, sol: ShellSolution, tryIt: boolean = false): void {
+/** その問題を開く（1行目を出す前の状態から）。how は学び方（省くと、見て学ぶ） */
+export function openSolve(lv: number, p: unknown, sol: ShellSolution, how?: How): void {
   APP.run++;
-  APP.tryIt = tryIt && !!def.quiz;
+  APP.tryIt = how === 'try' && !!def.quiz;
+  APP.paper = how === 'paper';
+  APP.peek = false;
+  APP.self = null;
   APP.asked = 0;
   APP.first = 0;
   APP.misses = [];
@@ -529,19 +608,19 @@ export function openSolve(lv: number, p: unknown, sol: ShellSolution, tryIt: boo
   APP.busy = false;
   APP.doneSent = false;
   APP.doneShown = false;
-  /* やってみるは、いつも「ふつう」のまとまりで進む */
-  APP.fine = !APP.tryIt && store.get('hs-fine') !== '0';
+  /* やってみるは、いつも「ふつう」のまとまりで進む。紙で解くも、ノートに書く途中式と同じくらいのこまかさで見せる */
+  APP.fine = !APP.tryIt && !APP.paper && store.get('hs-fine') !== '0';
   computeLines();
   APP.k = 0;
   hasFig = !!figOf(0);
   hideQuiz();
-  $('ctrl-see').hidden = APP.tryIt;
+  $('ctrl-see').hidden = APP.tryIt || APP.paper;
   $('ctrl-try').hidden = !APP.tryIt;
-  $('sv-seg').hidden = APP.tryIt;
+  $('sv-seg').hidden = APP.tryIt || APP.paper;
   $('sv-fig').hidden = !hasFig;
   const tag = $('sv-lv'),
     c = LV[lv];
-  tag.textContent = APP.tryIt ? `やってみる・${c.name}` : c.name;
+  tag.textContent = APP.tryIt ? `やってみる・${c.name}` : APP.paper ? `紙で解く・${c.name}` : c.name;
   tag.style.background = `var(${c.c}-soft)`;
   tag.style.color = `var(${c.c})`;
   $('sv-new').style.visibility = lv ? 'visible' : 'hidden';
@@ -597,7 +676,10 @@ export function initSolve<P, S extends ShellState, Sol extends ShellSolution<S>>
   $('t-again').onclick = restartTry;
   $('t-play').onclick = replayCurrent;
   $('t-hint').onclick = showHint;
-  $('t-see').onclick = () => handlers.mode(false);
+  $('t-see').onclick = () => handlers.mode();
+  $('p-first').onclick = toFirst;
+  $('p-peek').onclick = peek;
+  $('p-ans').onclick = () => void showAnswer();
   $('md-n').onclick = () => setFine(false);
   $('md-f').onclick = () => setFine(true);
   $('steps').addEventListener('click', (e) => {
@@ -633,7 +715,8 @@ export function solveKey(e: KeyboardEvent): void {
   }
   if (e.key === 'ArrowRight') {
     e.preventDefault();
-    goNext();
+    if (APP.paper) peek();
+    else goNext();
   } else if (e.key === 'ArrowLeft') {
     e.preventDefault();
     stepBack();

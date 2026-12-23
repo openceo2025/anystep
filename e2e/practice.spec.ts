@@ -81,6 +81,43 @@ test('やってみる：ぜんぶ1回目で正解すると、ホームに星が�
   await expect(page.locator('#mode-try')).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('紙で解く：問題だけを出し、答え合わせは自分でえらぶ。とちゅうを見たらクリアにしない', async ({ page }) => {
+  await page.goto('/equation/');
+  await page.click('#mode-paper');
+  await expect(page.locator('#mode-paper')).toHaveAttribute('aria-pressed', 'true');
+  await page.click('#go-lv1');
+  await expect(page).toHaveURL(/&lv=1&m=p$/);
+  await page.goto(Q.replace('m=t', 'm=p'));
+  await expect(page.locator('#steps .row')).toHaveCount(0);
+  await expect(page.locator('#steps')).toContainText('ノートに、途中式も書いて解いてみよう');
+
+  /* 1手だけ見てから、答え合わせ。合っていても、クリアにはしない */
+  await page.click('#p-peek');
+  await expect(page.locator('#steps .row')).toHaveCount(2);
+  await page.click('#p-ans');
+  await expect(page.locator('#done')).toContainText('答え x = 4');
+  await expect(page.locator('#ctrl-paper')).toBeHidden();
+  await page.click('#d-ok');
+  await expect(page.locator('#done .score')).toContainText('とちゅうを見ずに解けるかな');
+
+  /* もう一度、何も見ずに解いて、合っていた → クリア */
+  await page.click('#d-replay');
+  await expect(page.locator('#steps .row')).toHaveCount(0);
+  await page.click('#p-ans');
+  await page.click('#d-ok');
+  await expect(page.locator('#done .score')).toContainText('よくできました');
+
+  /* ちがったときは、動きで見る・やってみるへ進める */
+  await page.click('#d-replay');
+  await page.click('#p-ans');
+  await page.click('#d-ng');
+  await expect(page.locator('#done .score')).toContainText('どこでちがったかな');
+  await page.click('#d-mode');
+  await expect(page).toHaveURL(/&m=t$/);
+  await page.click('#sv-back');
+  await expect(page.locator('#go-lv1 .t3')).toContainText('クリア 1問');
+});
+
 test('まとめ：動かせるてんびんと、例題', async ({ page }) => {
   await page.goto('/equation/');
   await page.click('#go-points');

@@ -7,6 +7,8 @@ const PORT = 8125;
 
 export default defineConfig({
   testDir: 'e2e',
+  /* Playwright は、はじめにこのフォルダを空にする。scripts/shot.ts などの写真（test-results/shots/）を消さないように分ける */
+  outputDir: 'test-results/e2e',
   /* はみ出しのテストは1本で50問を開くので、長めにする */
   timeout: 180_000,
   expect: { timeout: 10_000 },
