@@ -57,7 +57,7 @@ export const homeHTML = (): string => `<div class="hm">
 <div class="tools">
   <div class="find" id="find" role="search">
     ${ic('search')}
-    <input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="単元や用語でさがす（移項、円周角…）" aria-label="単元や用語でさがす" aria-controls="hits">
+    <input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="単元や用語でさがす（移項など）" aria-label="単元や用語でさがす" aria-controls="hits">
     <button id="q-x" aria-label="消す" hidden>${ic('cross')}</button>
   </div>
   <button class="ask" id="ask" aria-pressed="false">${ic('pencil')}<span><b>自分の問題を解く</b><small>宿題やテストの問題を入れる</small></span></button>

@@ -151,7 +151,7 @@ function setAsking(on: boolean): void {
   $('ask').setAttribute('aria-pressed', String(on));
   $('asking').hidden = !on;
   document.body.classList.toggle('askmode', on);
-  q.placeholder = on ? '問題に出てくる言葉（食塩水、円錐…）' : '単元や用語でさがす（移項、円周角…）';
+  q.placeholder = on ? '問題に出てくる言葉（食塩水、円錐…）' : '単元や用語でさがす（移項など）';
   if (on) readKinds();
   for (const [id, c] of cardOf) c.href = hrefOf(id);
   if (q.value.trim()) search();

@@ -17,8 +17,8 @@ const chip = (x: number, y: number, w: number, s: string, c: 'cx' | 'cc' | 'cy' 
 const axes = (ox: number, oy: number): string => L(`M12 ${oy}H110M106 ${oy - 3}l4 3l-4 3`, 'g') + L(`M${ox} 70V6M${ox - 3} 10l3 -4l3 4`, 'g');
 const pts = (n: number, cx: number, cy: number, r: number, a: number = -90): [number, number][] => Array.from({ length: n }, (_, i) => [cx + r * Math.cos(((a + (360 / n) * i) * Math.PI) / 180), cy + r * Math.sin(((a + (360 / n) * i) * Math.PI) / 180)]);
 const pathOf = (p: [number, number][]): string => `M${p.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join('L')}Z`;
-/** 放物線 y = k(x−ox)²、下が oy */
-const parab = (ox: number, oy: number, w: number, k: number): string => Array.from({ length: 21 }, (_, i) => -w + (i * w) / 10).map((x, i) => `${i ? 'L' : 'M'}${(ox + x).toFixed(1)} ${(oy - k * x * x).toFixed(1)}`).join('');
+/** 放物線 y = k(x−ox)²、下が oy。w は右、left は左にのばす長さ（左上に「10月」の文字が入るので、左を短くできる） */
+const parab = (ox: number, oy: number, w: number, k: number, left: number = w): string => Array.from({ length: 21 }, (_, i) => -left + (i * (w + left)) / 20).map((x, i) => `${i ? 'L' : 'M'}${(ox + x).toFixed(1)} ${(oy - k * x * x).toFixed(1)}`).join('');
 const hyper = (ox: number, oy: number, k: number, s: 1 | -1): string => Array.from({ length: 25 }, (_, i) => 5.6 * 1.092 ** i).map((x, i) => `${i ? 'L' : 'M'}${(ox + s * x).toFixed(1)} ${(oy - (s * k) / x).toFixed(1)}`).join('');
 
 /** √の記号（(x, y) は中の数の左下、w は横線の長さ） */
@@ -51,7 +51,7 @@ export const ART: Record<string, string> = {
   equation: L('M60 20V62M44 66H76') + L('M22 26L98 26', 'm') + L('M22 26L12 46H32ZM98 26L88 46H108Z', 'g') + chip(8, 40, 28, '<tspan class="i">x</tspan>+3') + chip(86, 40, 24, '7', 'cc') + D(60, 20),
   ratio: box(12, 14, 40, 16, 'f') + box(52, 14, 24, 16, 'fx') + L('M12 14h64v16h-64ZM52 14v16') + box(12, 46, 60, 16, 'f') + box(72, 46, 36, 16, 'fx') + L('M12 46h96v16h-96ZM72 46v16') + T(32, 27, '5', 's') + T(64, 27, '3', 's') + T(42, 59, '10', 's') + T(90, 59, '6', 's'),
   word1: L('M12 52H108') + L('M12 46v12M108 46v12') + L('M22 34C34 22 46 22 56 34M51 33l5 1l1 -5', 'x') + L('M98 34C90 26 80 26 70 34M75 33l-5 1l-1 -5') + D(20, 44, 'dx', 5) + D(100, 44, 'd', 5) + L('M62 46v12', 'g') + T(62, 70, '?', 's'),
-  proportion: axes(34, 56) + L('M20 66L100 12') + [48, 62, 76, 90].map((x) => D(x, 66 - ((x - 20) * 54) / 80, 'dx', 3)).join('') + D(34.8, 56, 'd', 2.6),
+  proportion: axes(56, 56) + L('M44 66L108 14') + [67, 78, 89, 100].map((x) => D(x, 66 - ((x - 44) * 52) / 64, 'dx', 3)).join('') + D(56, 56, 'd', 2.6),
   inverse: axes(60, 38) + L(hyper(60, 38, 190, 1)) + L(hyper(60, 38, 190, -1)) + D(74, 24.4, 'dx', 3.2) + L('M60 24.4H74V38', 'x'),
   propuse: gear(41, 38, 20.5, 12, 0, 'm') + gear(84.5, 38, 12.8, 8, 22.5, 'x'),
   move: F('M20 60L44 60L26 26Z') + L('M20 60L44 60L26 26Z') + F('M78 62L98 48L66 28Z', 'fx') + L('M78 62L98 48L66 28Z', 'x') + L('M36 18C52 8 70 10 80 20M75 19l5.4 1.6l.6 -5.6', 'g'),
@@ -72,9 +72,9 @@ export const ART: Record<string, string> = {
   rearrange: F('M8 58H74L42 12Z') + L('M8 58H74L42 12Z') + L('M42 12V58', 'x') + L('M42 51h7v7', 'g') + T(41, 72, '<tspan class="i">a</tspan>', 's') + T(51, 44, '<tspan class="i">h</tspan>', 'xt') + T(98, 40, '<tspan class="i">h</tspan> = ?', 'xt'),
   simul: L('M20 14C12 14 18 36 11 38C18 40 12 62 20 62', 'm') + chip(26, 14, 32, '3<tspan class="i">x</tspan>') + chip(62, 14, 40, '+2<tspan class="i">y</tspan>', 'cy') + chip(26, 42, 32, '5<tspan class="i">x</tspan>') + chip(62, 42, 40, '−2<tspan class="i">y</tspan>', 'cy') + L('M64 60L100 16', 'x'),
   word2: [0, 1, 2].map((i) => D(24 + i * 16, 26, 'dx', 6.5)).join('') + [0, 1].map((i) => D(24 + i * 16, 52, 'd', 6.5)).join('') + L('M78 14C84 14 80 36 86 39C80 42 84 64 78 64', 'g') + T(102, 44, '580円', 'xs'),
-  linear: axes(38, 58) + L('M16 55.2L104 6.8') + L('M38 43.1H70V25.5', 'x') + D(38, 43.1, 'dx') + D(70, 25.5, 'dx'),
+  linear: axes(50, 58) + L('M28 55.2L112 9') + L('M50 43.1H82V25.5', 'x') + D(50, 43.1, 'dx') + D(82, 25.5, 'dx'),
   lineq: axes(34, 60) + L('M16 56L106 18') + D(40, 46, 'dx', 4.2) + D(88, 25.6, 'dx', 4.2) + L('M40 46V60M88 25.6V60', 'g'),
-  lineuse: axes(18, 62) + L('M18 62L48 30H70L104 10') + L('M48 30H70', 'x') + D(48, 30, 'dx', 3) + D(70, 30, 'dx', 3),
+  lineuse: axes(38, 62) + L('M38 62L62 32H82L108 13') + L('M62 32H82', 'x') + D(62, 32, 'dx', 3) + D(82, 32, 'dx', 3),
   coordarea: axes(48, 52) + F('M30 60L48 16L98 44Z', 'fx') + L('M30 60L48 16L98 44Z') + D(30, 60, 'd', 3) + D(48, 16, 'd', 3) + D(98, 44, 'd', 3),
   angle: L('M12 24H108M12 54H108') + L('M36 68L84 8') + F('M71 24L87 24A16 16 0 0 0 81 11.5Z', 'fx') + L('M87 24A16 16 0 0 0 81 11.5', 'x') + F('M47 54L63 54A16 16 0 0 0 57 41.5Z', 'fx') + L('M63 54A16 16 0 0 0 57 41.5', 'x'),
   polygon: F(pathOf(pts(6, 60, 39, 31, 0))) + L(pathOf(pts(6, 60, 39, 31, 0))) + (() => {
@@ -94,8 +94,8 @@ export const ART: Record<string, string> = {
   rootcalc: rt(19, 46, 21) + T(29.5, 45.5, '12', 'l') + L('M50 40H63M59 36l4.5 4l-4.5 4', 'g') + T(78, 45.5, '2', 'l xt') + rt(95, 46, 12) + T(101, 45.5, '3', 'l') + L('M30 54C36 67 70 68 77 55M71.5 57l5.5 -2l1.6 5.6', 'x'),
   quadratic: L('M18 38H42', 'm') + L('M42 38C56 38 56 18 72 18M42 38C56 38 56 58 72 58', 'x') + T(28, 28, '<tspan class="i">x</tspan>²', '') + D(42, 38, 'd') + T(93, 23, '<tspan class="i">x</tspan>=2', '') + T(94, 63, '<tspan class="i">x</tspan>=−3', ''),
   word3: box(20, 12, 80, 54, 'f') + F('M62 12h12v54h-12ZM20 34h80v10h-80Z', 'road') + L('M20 12h80v54h-80Z') + L('M62 12v22h-42M74 12v22h26M62 66v-22h-42M74 66v-22h26', 'x'),
-  parabola: axes(60, 62) + L(parab(60, 62, 34, 0.043)) + D(82, 41.2, 'dx') + D(38, 41.2, 'dx') + L('M38 41.2H82', 'g'),
-  parabline: axes(56, 60) + F('M56 60L34 39.2L90 10.3Z', 'fx') + L(parab(56, 60, 36, 0.043)) + L('M20 46.4L100 5.2', 'x') + D(34, 39.2, 'dx', 3) + D(90, 10.3, 'dx', 3),
+  parabola: axes(60, 62) + L(parab(60, 62, 31, 0.043)) + D(82, 41.2, 'dx') + D(38, 41.2, 'dx') + L('M38 41.2H82', 'g'),
+  parabline: axes(56, 60) + F('M56 60L34 39.2L90 10.3Z', 'fx') + L(parab(56, 60, 36, 0.043, 27)) + L('M20 46.4L100 5.2', 'x') + D(34, 39.2, 'dx', 3) + D(90, 10.3, 'dx', 3),
   similar: F('M12 62H42L22 40Z', 'fx') + L('M12 62H42L22 40Z', 'x') + F('M50 62H110L70 18Z') + L('M50 62H110L70 18Z') + L('M38.5 29.5C40 35 45 34 46.5 31C48 28 53 27 54.5 32.5', 'k'),
   ratioline: F('M58 10L20 64H102Z') + L('M58 10L20 64H102Z') + L('M37.9 38.6H80.3', 'x') + L('M57 35.6l5 3l-5 3M57 61l5 3l-5 3', 'x') + D(37.9, 38.6, 'dx', 3) + D(80.3, 38.6, 'dx', 3),
   simarea: F('M60 10L24 66H96Z') + F('M60 10L48 28.7H72Z', 'fx') + L('M60 10L24 66H96Z') + L('M48 28.7H72M36 47.3H84M48 28.7L72 66M72 28.7L48 66M36 47.3L48 66M84 47.3L72 66', 'g') + L('M60 10L48 28.7H72Z', 'x'),
