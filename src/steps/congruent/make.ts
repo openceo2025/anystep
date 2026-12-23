@@ -159,6 +159,32 @@ const pair: Mk = (t) => {
   return vals('pair', [bc, B, C, ef, G[k[0]], G[k[1]]], [k[0], k[1], turn(t)]);
 };
 
+/** 辺が2つ・3つ分かっている2つの三角形。名前の順（AB の相手が DE とはかぎらない）と、角の場所をまぜる */
+const pairs: Mk = (t) => {
+  const r = t.rng();
+  const L = until(() => {
+    const a = t.sample([4, 5, 6, 7, 8, 9, 10], 3),
+      m = Math.max(...a);
+    return 2 * m <= a[0] + a[1] + a[2] - 2 && a;
+  });
+  if (r < 0.34) {
+    /* 3組の辺：ときどき、1つだけ長さをずらす */
+    const M = t.shuffle(L);
+    if (r > 0.26) M[t.ri(0, 2)] += t.pick([-1, 1]);
+    return vals('pairs', [...L, ...M], ['ca', 'fd', turn(t)]);
+  }
+  const [x, y] = L,
+    w = deg5(t, 35, 100);
+  const [p, q] = t.chance(0.6) ? [y, x] : [x, y];
+  if (r < 0.72) return vals('pairs', [x, y, w, p, q, w], ['bb', 'ee', turn(t)]);
+  if (r < 0.8) return vals('pairs', [x, y, w, p, q, w + t.pick([-10, 10])], ['bb', 'ee', turn(t)]);
+  /* 数は同じでも、角が間にない（かけないときは、作りなおす） */
+  if (r < 0.92) return vals('pairs', [x, y, w, p, q, w], ['bb', t.pick(['dd', 'ff']), turn(t)]);
+  const [big, small] = [Math.max(x, y), Math.min(x, y)],
+    u = t.pick([30, 35, 40, 45, 50]);
+  return vals('pairs', [big, small, u, big, small, u], ['aa', 'dd', turn(t)]);
+};
+
 /* ---- レベル3・4：証明 ---- */
 
 /** 図ごとの、出題する組み合わせ（仮定>結論）。仮定がぜんぶ使われて、三角形の合同で証明できるもの */
@@ -222,7 +248,8 @@ export function makeVals(lv: number, t: Tools, part: (k: string) => Part): Vals 
       [30, cond],
       [14, more],
       [18, one],
-      [16, pair],
+      [10, pair],
+      [16, pairs],
       [22, form('find')],
     ],
     3: [

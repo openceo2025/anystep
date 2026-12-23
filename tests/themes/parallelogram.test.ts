@@ -67,6 +67,22 @@ const area = (...p: readonly P2[]): number => Math.abs(p.reduce((s, a, i) => s +
 type Ms = (f: number[], o: string[]) => number;
 const angOf = (g: Pg, k: string): number => ({ a: angleAt(g.B, g.A, g.D), b: angleAt(g.A, g.B, g.C), c: angleAt(g.B, g.C, g.D), d: angleAt(g.C, g.D, g.A), e: angleAt(g.D, g.C, lerpP(g.B, g.C, 2)) })[k]!;
 const MEASURE: Record<string, Ms> = {
+  /* となり合う角の関係に合う平行四辺形を、∠B を動かしてさがす */
+  angr([m, n]) {
+    const b = root((x) => angOf(pg(x, 3, 5), 'a') * n - angOf(pg(x, 3, 5), 'b') * m, 0.01, 179.9);
+    return angOf(pg(b, 3, 5), 'a');
+  },
+  angx([m], [k]) {
+    const b = root((x) => angOf(pg(x, 3, 5), 'a') - (k === 'x' ? m * angOf(pg(x, 3, 5), 'b') : m + angOf(pg(x, 3, 5), 'b')), 0.01, 179.9);
+    return angOf(pg(b, 3, 5), 'a');
+  },
+  /* 面積 s の平行四辺形の中で、分かっている三角形が a になる点 P をさがし、向かいの三角形をはかる */
+  ins([s, a], [k]) {
+    const g = pg(70, 4, s / (4 * Math.sin((70 * Math.PI) / 180)));
+    const P = (t: number): P2 => (k === 'ab' ? lerpP(lerpP(g.A, g.D, t), lerpP(g.B, g.C, t), 0.37) : lerpP(lerpP(g.A, g.B, t), lerpP(g.D, g.C, t), 0.37));
+    const t = root((x) => (k === 'ab' ? area(P(x), g.A, g.B) : area(P(x), g.A, g.D)) - a, 0.0001, 0.9999);
+    return k === 'ab' ? area(P(t), g.C, g.D) : area(P(t), g.B, g.C);
+  },
   ang([v], [g, w]) {
     const b = root((x) => angOf(pg(x, 3, 5), g) - v, 0.01, 179.9);
     return angOf(pg(b, 3, 5), w);
@@ -180,6 +196,10 @@ for (const lv of [1, 2, 3, 4])
   });
 test('parallelogram：いろいろな数でも、はかった値と合う', () => {
   const each: [string, (string | number)[][], string[][]][] = [
+    ['angr', [[3, 2], [2, 3], [5, 4], [1, 2], [11, 7], [30, 20]], [[]]],
+    ['angx', [[40], [28], [5], ['12.5'], [120]], [['p']]],
+    ['angx', [[2], [3], ['1.5'], [5]], [['x']]],
+    ['ins', [[48, 9], [60, 12], [35, 8], ['20.5', '6.2'], [30, 14]], [['ab'], ['ad']]],
     ['ang', [[30], [64], ['72.5'], [90], [135]], ['a', 'b', 'c', 'd'].flatMap((g) => ['a', 'b', 'c', 'd', 'e'].filter((w) => w !== g).map((w) => [g, w]))],
     ['adg', [[70, 65], [110, 40], ['62.5', 80]], [['acd'], ['acb'], ['cad']]],
     ['aox', [[40, 35], [52, 28], [80, 60]], [['acb'], ['aob'], ['boc']]],
@@ -440,6 +460,11 @@ test('parallelogram：性質や条件の証明に、証明したいことその�
 
 /* ---- 入力の断り方 ---- */
 test('parallelogram：図がかけない数は、分かる文で断る', () => {
+  throwsUser(theme, 'angr', ['1', '9'], [], '25°');
+  throwsUser(theme, 'angr', ['0', '2'], [], '0 より大きい');
+  throwsUser(theme, 'angx', ['180'], ['p'], '180°');
+  throwsUser(theme, 'angx', ['1'], ['x'], '1 より大きく');
+  throwsUser(theme, 'ins', ['48', '24'], ['ab'], '半分より小さく');
   throwsUser(theme, 'ang', ['200'], ['a', 'c'], '180°');
   throwsUser(theme, 'ang', ['70'], ['a', 'a'], '同じ');
   throwsUser(theme, 'adg', ['120', '60'], ['acb'], '165°');

@@ -786,7 +786,7 @@ function pairJob(v: Vals): Job {
 }
 const rel = (a: Rat, b: Rat): string => (qeq(a, b) ? '=' : '≠');
 /** 図形 b を、a の辺 1-2 の場所へ、大きさを変えずに置いたところ（頂点 1 をそろえる） */
-function similarAt(a: readonly P2[], b: readonly P2[]): P2[] {
+export function similarAt(a: readonly P2[], b: readonly P2[]): P2[] {
   const d0 = dirOf(a[1], a[2]),
     up = side(a) > 0 ? 1 : -1;
   const e0 = dirOf(b[1], b[2]),

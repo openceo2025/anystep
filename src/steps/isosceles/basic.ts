@@ -659,7 +659,7 @@ export const ratio: Sub<RatP> = {
     if (how === 'p' && num(q) >= (big === 'b' ? 90 : 180)) throw new UserError(`差が大きすぎて、三角形になりません。${big === 'b' ? 90 : 180}° より小さい数にしてください`);
     /* 「〜のほうが大きい」なのに 1倍や 0.5倍だと、文と数が合わない */
     if (how === 'x' && num(q) === 1) throw new UserError('1倍だと、頂角と底角が同じ大きさになります（正三角形）。1 より大きい数にしてください');
-    if (how === 'x' && num(q) < 1) throw new UserError(`${big === 'b' ? '底角' : '頂角'}のほうが大きいので、「〜倍」の数は 1 より大きくしてください`);
+    if (how === 'x' && num(q) < 1) throw new UserError(`${big === 'b' ? '底角' : '頂角'}のほうが大きいので、「〜倍」の数は 1 より大きくしてください。「半分」のときは、大きいほうを入れかえて、2倍と打ちます`);
     const x = ratOf(big, how, q);
     if (100 % x.d) throw new UserError('この数だと、角の大きさがわり切れません。ほかの数にしてください（2倍、3倍、30° などなら解けます）');
     if (num(x) < 2) throw new UserError('角が小さすぎて、図がつぶれてしまいます。もう少し小さい数にしてください');

@@ -433,7 +433,7 @@ const readSca = (v: Vals): { n: Rat; x: Rat; map: boolean } => {
   const map = rOpt(v, 0, ['map', 'real'] as const) === 'map';
   const n = rNum(v.f[0], '縮尺の分母', { int: true, min: 2, max: 1000000 });
   const x = rLen(v, 1, map ? '縮図の長さ' : '実際の長さ', { max: 100000 });
-  if (100 % toMap(map ? Q(1) : x, n).d && !map) throw new UserError('縮図の長さが、きりのよい数になりません。長さか縮尺を変えてください');
+  if (100 % toMap(map ? Q(1) : x, n).d && !map) throw new UserError('縮図の長さが、きりのよい数になりません。実際の長さは m で打ちます（2km なら 2000）。それでも出るときは、長さか縮尺を変えてください');
   return { n, x, map };
 };
 const sca: Part = {

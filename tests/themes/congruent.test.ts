@@ -630,6 +630,60 @@ test('数字で見分ける：残りの角と辺の長さを計算して、重�
   assert.ok(yes > 15 && no > 8, `${yes} / ${no}`);
 });
 
+test('数字で見分ける（辺が2つ・3つ）：できる三角形をぜんぶ計算して、答えとくらべる', () => {
+  const R = Math.PI / 180;
+  /** できる三角形の3辺（AB・BC・CA の順）。角が間にないときは、半直線の上をさがす */
+  const all = (x: number, y: number, k: string, z: number): number[][] => {
+    if (k === 'ca' || k === 'fd') return [[x, y, z]];
+    if (k === 'bb' || k === 'ee') return [[x, y, Math.hypot(x * Math.cos(z * R) - y, x * Math.sin(z * R))]];
+    const [n, o] = k === 'aa' || k === 'dd' ? [x, y] : [y, x],
+      out: number[][] = [];
+    const f = (t: number): number => Math.hypot(t * Math.cos(z * R) - n, t * Math.sin(z * R)) - o;
+    const step = (2 * (n + o)) / 4000;
+    for (let i = 0; i < 4000; i++) {
+      let p = i * step + 1e-7,
+        q = p + step;
+      if (f(p) * f(q) > 0) continue;
+      for (let j = 0; j < 60; j++) {
+        const c = (p + q) / 2;
+        if (f(p) * f(c) <= 0) q = c;
+        else p = c;
+      }
+      out.push([x, y, p]);
+    }
+    return out;
+  };
+  const near = (a: number, b: number): boolean => Math.abs(a - b) < 1e-6;
+  /** △DEF の辺 pq の長さ */
+  const S = (t: number[], p: string, q: string): number => t[['DE', 'EF', 'FD'].findIndex((s) => s.includes(p) && s.includes(q))];
+  const fits = (a: number[], b: number[], m: string): boolean => near(a[0], S(b, m[0], m[1])) && near(a[1], S(b, m[1], m[2])) && near(a[2], S(b, m[2], m[0]));
+  const some = (a: number[], b: number[]): boolean => ['DEF', 'DFE', 'EDF', 'EFD', 'FDE', 'FED'].some((m) => fits(a, b, m));
+  const seen: Record<string, number> = {};
+  for (const { v } of problems(theme, 2, 600, 'pairs')) {
+    if (v.k !== 'pairs') continue;
+    const n = v.f.map((x) => Number(nodesStr(x))),
+      ans = solveOf(theme, 'pairs', v.f.map(nodesStr), v.o).answer;
+    const A = all(n[0], n[1], v.o[0], n[2]),
+      B = all(n[3], n[4], v.o[1], n[5]);
+    const got = /≡△([DEF]{3})/.exec(ans);
+    const id = `${v.o.join()} ${n.join()}：${ans}`;
+    assert.ok(A.length && B.length, id);
+    if (got) assert.ok(A.every((a) => B.every((b) => fits(a, b, got[1]))), id);
+    else {
+      assert.ok(A.some((a) => B.some((b) => !some(a, b))), id);
+      if (ans === '合同ではない') assert.ok(A.every((a) => B.every((b) => !some(a, b))), id);
+    }
+    const kind = got ? (ans.includes('3組') ? 'sss' : 'sas') : ans;
+    seen[kind] = (seen[kind] ?? 0) + 1;
+  }
+  for (const k of ['sss', 'sas', '合同ではない']) assert.ok(seen[k] > 5, `${k} ${seen[k]}`);
+  assert.equal(solveOf(theme, 'pairs', ['7', '5', '40', '7', '5', '40'], ['aa', 'dd', 'same']).answer, '合同とはいえない');
+  throwsUser(theme, 'pairs', ['5', '7', '60', '5', '7', '8'], ['bb', 'fd', 'turn'], 'そろえて');
+  throwsUser(theme, 'pairs', ['5', '7', '13', '5', '7', '8'], ['ca', 'fd', 'turn'], '三角形になりません');
+  throwsUser(theme, 'pairs', ['9', '4', '60', '9', '4', '60'], ['aa', 'dd', 'turn'], 'かけません');
+  throwsUser(theme, 'pairs', ['5', '7', '60', '5', '7', '60'], ['aa', 'dd', 'turn'], 'たまたま');
+});
+
 test('けた数の多い小数・直角・細長い図でも、字がはみ出したり、題が長くなりすぎたりしない', () => {
   const V: [string, string[], string[]][] = [
     ['corr', ['2.35', '3.14', '4'], ['efd', 'de', 'turn']],
@@ -639,6 +693,9 @@ test('けた数の多い小数・直角・細長い図でも、字がはみ出�
     ['quad', ['5', '90', '90', '6', '90'], ['hh', 'flip']],
     ['pair', ['12.75', '60.5', '70.5', '12.75', '60.5', '70.5'], ['ee', 'ff', 'turn']],
     ['far', ['19', '28'], ['pond']],
+    ['pairs', ['12.75', '10.5', '60.5', '10.5', '12.75', '60.5'], ['bb', 'ee', 'turn']],
+    ['pairs', ['6', '6', '6', '6', '6', '6'], ['ca', 'fd', 'turn']],
+    ['pairs', ['6', '6', '40', '6', '6', '40'], ['bb', 'ee', 'flip']],
   ];
   for (const [k, f, o] of V) assert.deepEqual(lintVals(theme, vals(k, f, o)).problems, [], `${k}.${o.join('.')} ${f.join()}`);
   /* 答えを数えるところの字が、問題文に、はじめから書いていない */
