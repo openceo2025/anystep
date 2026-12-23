@@ -444,7 +444,7 @@ const whyEither = (v: string, w: string, x: Rat, y: Rat, e: readonly [SimEq, Sim
     `2つの式は、どちらも成り立つ式。だから、**どちらに入れても**、$${w}$ は同じ値になる。`,
     [
       { lines: e.map((q) => eq(plugMx(q.L, { [v]: x }), plugMx(q.R, { [v]: x }), '=', { tag: q.tag })), note: `どちらも、解くと $${w}=${nMx(y)}$ になる` },
-      { text: solved ? `${solved}は、もう $${w}=$ の形。数を入れて計算するだけで、$${w}$ の値が出るよ。` : `係数が小さい式や、$${w}$ の係数が $1$ の式をえらぶと、計算がらくになるよ。` },
+      { text: solved ? `${solved}は、もう $${w}=$… の形。数を入れて計算するだけで、$${w}$ の値が出るよ。` : `係数が小さい式や、$${w}$ の係数が $1$ の式をえらぶと、計算がらくになるよ。` },
     ],
     scaled ? '何倍かしたあとの式ではなく、**もとの式**に入れると、数が小さくてすむ。' : undefined,
   );
@@ -520,7 +520,9 @@ function whyParen(c: Rat, u: string, w: string, body: readonly Term[], look: (m:
   const good = plainMx(body.map((t) => ({ ...t, c: qmul(t.c, c) })));
   const blocks: Why['blocks'] = [];
   if (c.d === 1 && k > 1) blocks.push({ play: swapFigs(u, w, body, n, look), note: `$${u}$ が${n}つあれば、$${s}$ も${n}つ。中の項も、それぞれ${n}つ${n < k ? `（$${k}$ つでも同じ）` : ''}` });
-  blocks.push({ lines: [calc0(`${a1 ? sg : nMx(c)}(${s})`), calc(good)], note: 'かっこがあると、すべての項にかかる' });
+  blocks.push({ lines: [calc0(`${a1 ? sg : nMx(c)}(${s})`), calc(good)], note: qeq(c, Q1) ? 'この問題では、（ ）の前に数も $-$ も無い。だから、このままはずせる' : 'かっこがあると、すべての項にかかる' });
+  /* 前に何も無いと、この問題の式だけでは（ ）のはたらきが見えない。「2つ分だったら」で見せる */
+  if (qeq(c, Q1)) blocks.push({ lines: [calc0(`2(${s})`), calc(plainMx(body.map((t) => ({ ...t, c: qmul(t.c, Q(2)) }))))], note: `もし $2${u}$ に入れるなら、2 は後ろの項にもかかる。かっこがあると、かけわすれない` });
   if (!qeq(c, Q1)) blocks.push({ lines: [calc0(`${a1 ? sg : `${nMx(c)}×`}${s}`), calc(plainMx([{ ...body[0], c: qmul(body[0].c, c) }, ...body.slice(1)]))], note: 'かっこが無いと、はじめの項にしかかからない。答えが変わってしまう' });
   return why('代入するとき、なぜ（ ）がいるの？', `$${u}$ の場所に入るのは、$${s}$ という**ひとまとまり**。前の数や符号は、その**全体**にかかる。`, blocks, '式を代入するときは、いつも（ ）をつけて入れよう。');
 }
@@ -869,15 +871,18 @@ class Run {
       const loose = its.find((t): t is Group => t.k === 'g' && !!t.over && t.c.n < 0 && t.ts.length > 1);
       const bare = (t: Item): Item[] => (t === loose ? loose.ts.map((u, j) => ({ ...u, c: qmul(u.c, j ? qabs(qmul(loose.c, Q(M))) : qmul(loose.c, Q(M))) })) : [up(t)]);
       const desc = `${tag}の両辺の、すべての項に $${M}$ をかける`;
+      /* 片方が 0 の式は、もう片方をかけ忘れても、もとと同じ意味の正しい式になる。まちがいの選択肢には入れない */
+      const zero = (ts: readonly Item[]): boolean => ts.every((t) => t.c.n === 0);
       this.open({
         label: `${tag}の両辺を${M}倍する`,
         goal: dec ? '小数をなくして、整数だけの式にする' : '分母をはらって、整数だけの式にする',
         desc,
         quiz: choose(`${tag}の両辺に $${M}$ をかけると、どれ？`, `$${eqMx(n.L, n.R)}$`, [
           loose && [`$${eqMx(e.L.flatMap(bare), e.R.flatMap(bare))}$`, '分子の式は、ひとまとまり。かっこをつけて考えよう'],
-          [`$${eqMx(n.L, e.R)}$`, `右辺にも $${M}$ をかけよう`],
+          !zero(e.L) && [`$${eqMx(n.L, e.R)}$`, `右辺にも $${M}$ をかけよう`],
           [`$${eqMx(e.L.map(keepInt), e.R.map(keepInt))}$`, `整数の項にも、$${M}$ をかけるよ`],
-          [`$${eqMx(e.L, n.R)}$`, `左辺の項にも、$${M}$ をかけよう`],
+          !zero(e.R) && [`$${eqMx(e.L, n.R)}$`, `左辺の項にも、$${M}$ をかけよう`],
+          e.L.length > 1 && [`$${eqMx([n.L[0], ...e.L.slice(1)], n.R)}$`, `後ろの項にも、$${M}$ をかけよう`],
         ]),
       });
       this.focus(i, e, { label: `${tag}の両辺を${M}倍する`, desc });
@@ -890,7 +895,7 @@ class Run {
       const main = gs.find((g) => g.c.n < 0) ?? gs.find((g) => !qeq(g.c, Q1)) ?? gs[0];
       const n: SimEq = { L: expandAll(f.L), R: expandAll(f.R), tag };
       const desc = descOpen(gs);
-      this.open({ label: `${tag}のかっこをはずす`, goal: '分配法則で、かっこをはずす', desc, quiz: quizExpand(f.L.includes(main) ? f.L : f.R, main) });
+      this.open({ label: `${tag}のかっこをはずす`, goal: '分配法則で、かっこをはずす', desc, quiz: quizExpand(f.L.includes(main) ? f.L : f.R, main).map((q) => (groupsOf(f.L).length && groupsOf(f.R).length ? { ...q, q: `${f.L.includes(main) ? '左辺' : '右辺'}のかっこをはずすと、どれ？` } : q)) });
       this.focus(i, f, { label: `${tag}のかっこをはずす`, desc });
       this.E[i] = n;
       this.put(this.S.lineOf(n), { label: `${tag}のかっこをはずす`, desc, merge: {}, why: whyExpand(main) }, { at: 'open', on: i });
@@ -1009,15 +1014,15 @@ class Run {
       none = !S.root;
     const T = (i: 0 | 1, v: string): Term => (this.E[i].L as Term[]).find((t) => monoKey(t.m) === `${v}1`)!;
     const C = (i: 0 | 1): Term => this.E[i].R[0] as Term;
-    /* どの文字を消すか：倍にする式が少なくてすむ文字 → そろえた数が小さい文字 → たせば消える文字 → 2つめの文字 */
+    /* どの文字を消すか：8倍以上がいらない文字（①を15倍、より、①を2倍・②を3倍）→ 倍にする式が少なくてすむ文字 → そろえた数が小さい文字 → たせば消える文字 → 2つめの文字 */
     const plan = vars.map((w, n) => {
       const p = Math.abs(T(0, w).c.n),
         q = Math.abs(T(1, w).c.n),
         L = lcm(p, q);
       const k: [number, number] = [L / p, L / q];
-      return { w, v: vars[n ? 0 : 1], L, k, sc: (k[0] > 1 ? 1 : 0) + (k[1] > 1 ? 1 : 0), same: T(0, w).c.n > 0 === T(1, w).c.n > 0, n };
+      return { w, v: vars[n ? 0 : 1], L, k, big: Math.max(...k) > 7, sc: (k[0] > 1 ? 1 : 0) + (k[1] > 1 ? 1 : 0), same: T(0, w).c.n > 0 === T(1, w).c.n > 0, n };
     });
-    const best = plan.find((p) => p.w === this.o.kill) ?? [...plan].sort((a, b) => a.sc - b.sc || a.L - b.L || Number(a.same) - Number(b.same) || b.n - a.n)[0];
+    const best = plan.find((p) => p.w === this.o.kill) ?? [...plan].sort((a, b) => Number(a.big) - Number(b.big) || a.sc - b.sc || a.L - b.L || Number(a.same) - Number(b.same) || b.n - a.n)[0];
     const { w, v, k, L, same } = best;
     const op: '+' | '-' = same ? '-' : '+';
     const base: [SimEq, SimEq] = [this.E[0], this.E[1]];

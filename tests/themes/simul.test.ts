@@ -28,17 +28,22 @@ checkTheme(theme);
 type Env = Record<string, number>;
 /** 式（記法でも、画面に出る文字でもよい）に値を入れて、JavaScript で計算する */
 function js(src: string, env: Env = {}): number {
-  let t = src.replace(/[−－]/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/[\s\\"]/g, '');
-  /* 分数 [a/b] は、中に分数が無いものから順に (a)/(b) に直す */
-  for (let k = 0; k < 6 && t.includes('['); k++) t = t.replace(/\[([^[\]]*)\/([^[\]/]*)\]/g, '(($1)/($2))');
-  t = t.replace(/(\d|\)|[a-zXY])(?=[a-zXY(])/g, '$1*').replace(/\)(?=\d)/g, ')*');
-  t = t.replace(/[a-zXY]/g, (v) => {
-    assert.ok(v in env, `値の無い文字 ${v}：${src}`);
-    return `(${env[v]})`;
-  });
-  assert.match(t, /^[-+*/().\d]+$/, `計算できない式：${src}`);
-  return Number(new Function(`return (${t.replace(/--/g, '- -')});`)());
+  let c = made.get(src);
+  if (!c) {
+    let t = src.replace(/[−－]/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/[\s\\"]/g, '');
+    /* 分数 [a/b] は、中に分数が無いものから順に (a)/(b) に直す */
+    for (let k = 0; k < 6 && t.includes('['); k++) t = t.replace(/\[([^[\]]*)\/([^[\]/]*)\]/g, '(($1)/($2))');
+    t = t.replace(/(\d|\)|[a-zXY])(?=[a-zXY(])/g, '$1*').replace(/\)(?=\d)/g, ')*');
+    assert.match(t, /^[-+*/().\da-zXY]+$/, `計算できない式：${src}`);
+    const vs = [...new Set(t.match(/[a-zXY]/g) ?? [])];
+    c = { vs, f: new Function(...vs, `return (${t.replace(/--/g, '- -')});`) as (...x: number[]) => number };
+    made.set(src, c);
+  }
+  for (const v of c.vs) assert.ok(v in env, `値の無い文字 ${v}：${src}`);
+  return c.f(...c.vs.map((v) => env[v]));
 }
+/** 同じ式は、1回だけ組み立てる（時間がかかるので） */
+const made = new Map<string, { vs: string[]; f: (...x: number[]) => number }>();
 const near = (a: number, b: number): boolean => Math.abs(a - b) < 1e-7 * (1 + Math.abs(a) + Math.abs(b));
 /** 「左辺＝右辺」に値を入れて、成り立つか */
 const holds = (eq: string, env: Env): boolean => {
@@ -177,14 +182,46 @@ function valuesOf(v: Vals, sol: KitSolution): Env | null {
   return env;
 }
 
+/** やってみるの「まちがい」に、正しい式が入っていないこと */
+function quizCheck(sol: KitSolution, env: Env, code: string): void {
+  for (const g of sol.G)
+    for (const q of g.quiz ?? [])
+      for (const n of q.ng) {
+        const m = mathIn(loose(n.a));
+        /* 式が1つだけの選択肢。文字が1つなら、解を入れて成り立つものは、まちがいとはいえない。
+         * 文字が2つなら、解が 0 をふくむとき、ぐうぜん成り立つことがある（x−y＝1 と x＋y＝−1）。正解の何倍かになっているかで見る */
+        if (m.length !== 1 || loose(n.a) !== `$${m[0]}$` || m[0].split('=').length !== 2) continue;
+        /** 文字が2つの式なら、x と y の式に読みかえる（a と b、X と Y も同じに調べる） */
+        const two = (e: string): string | null => {
+          const vs = [...new Set(e.match(/[abxyXY]/g) ?? [])].sort();
+          return vs.length === 2 ? e.replaceAll(vs[0], 'x').replaceAll(vs[1], 'y').replaceAll('\\', '') : null;
+        };
+        const names = (e: string): string => [...new Set(e.match(/[abxyXY]/g) ?? [])].sort().join('');
+        const ok = mathIn(loose(q.ok))[0],
+          [t, u] = [two(m[0]), two(ok)];
+        if (t) {
+          /* 使っている文字がちがえば、別のもの */
+          if (!u || names(ok) !== names(m[0])) continue;
+          const [p, c] = [coefs(t), coefs(u)];
+          const same = near(p[0] * c[1], p[1] * c[0]) && near(p[0] * c[2], p[2] * c[0]) && near(p[1] * c[2], p[2] * c[1]);
+          assert.ok(!same, `?q=${code} 「${q.q ?? g.label}」の ${n.a} は、正解と同じ意味`);
+          continue;
+        }
+        /* 「x＝3、y＝−2 を入れると？」は、逆に入れた式が、a の値によってぐうぜん成り立つことがある。手順のまちがいなので、のぞく */
+        if (/入れると/.test(q.q ?? '')) continue;
+        assert.ok(!holds(m[0], env), `?q=${code} 「${q.q ?? g.label}」の ${n.a} は、正しい式`);
+      }
+}
+
 test('simul：どのレベルの答えも、途中のどの行も、もとの式と合う', () => {
   const kinds = new Set<string>();
   for (const lv of [1, 2, 3, 4])
-    for (const { v, sol, code } of problems(theme, lv)) {
+    for (const { v, sol, code } of problems(theme, lv, 200)) {
       kinds.add(v.k);
       assert.equal(wrong(v, sol), null, `?q=${code} 答え ${sol.answer}`);
       const env = valuesOf(v, sol);
       if (env) assert.deepEqual(falseLines(sol, env), [], `?q=${code}`);
+      if (env) quizCheck(sol, env, code);
     }
   /* 出題に、入力できる型がぜんぶ出てくること */
   assert.deepEqual([...kinds].sort(), theme.kinds.map((k) => k.k).sort());
@@ -293,6 +330,30 @@ test('simul：解けない入力は、画面に出せる文で断る', () => {
   throwsUser(theme, 'one', ['2x=6'], ['nat']);
   throwsUser(theme, 'chk', ['x+y=5', 'x-y=1', 'x', '2']);
   throwsUser(theme, 'sel', ['x+y=5', 'x-y=1', '3', '3,2', '1,4']);
+});
+
+test('simul：かける数が大きくなりすぎる文字は、消す文字にえらばない', () => {
+  const sol = solveOf(theme, 'sys', ['3x-(y-5)=24', '[x/5]+[3y/2]=-5'], ['add']);
+  assert.ok(sol.S.some((st) => /①の両辺を2倍する/.test(st.label)), sol.S.map((st) => st.label).join());
+  assert.ok(!sol.S.some((st) => /15倍/.test(st.label)));
+});
+
+test('simul：x＝2、y＝3 のように、はじめから値が分かっていても、図がこわれない', () => {
+  for (const [k, g] of [
+    ['sys', ['x=2', 'y=3']],
+    ['sys', ['y=3', 'x=2']],
+    ['abc', ['x', 'y', '3']],
+  ] as const)
+    assert.deepEqual(lintSolution(solveOf(theme, k, [...g], k === 'sys' ? ['auto'] : [])), [], g.join(' ; '));
+});
+
+test('simul：レベル1に、式ぜんぶを同じ数でわれる問題を出さない', () => {
+  const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+  for (let i = 0; i < 400; i++) {
+    const v = theme.make(1, makeTools(seeded(`prim/${i}`)));
+    if (v.k !== 'sys') continue;
+    for (const e of fields(v)) assert.equal(coefs(e).map((c) => Math.abs(Math.round(c))).reduce(gcd), 1, e);
+  }
 });
 
 /* ---- 共通の手（src/kit/simul.ts） ---- */

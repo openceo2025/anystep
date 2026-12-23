@@ -2,7 +2,7 @@
  *   abc   A＝B＝C の形（2つの組に分ける）
  *   ratio 比例式と、もう1つの式（外がわどうし・内がわどうしをかけて、等式に直す）
  *   recip 分母に文字がある式（1/x＝X、1/y＝Y とおく） */
-import { Q0, Q1, qadd, qdiv, qeq, qmul, qneg, type Rat } from '../../core/rational.ts';
+import { Q0, Q1, qabs, qadd, qdiv, qeq, qmul, qneg, type Rat } from '../../core/rational.ts';
 import { UserError, type EdNode } from '../../core/step.ts';
 import { cards, expandAll, itemsOf, plainMx, term1, tid, varsOfItems, type Item, type Term } from '../../kit/algebra.ts';
 import { choose, steps, why } from '../../kit/build.ts';
@@ -271,7 +271,7 @@ const ratioTxt = (r: Four<Item[]>): string => {
 function whyRatio(v: Four<string>, pure: [number, number] | null, good: string): ReturnType<typeof why> {
   const W = pure ? `$x$ には $${v[3]}$、$y$ には $${v[2]}$ をかける。**外と外、内と内**だよ。` : 'となりどうしをかけないように。**外と外、内と内**だよ。';
   const T = '外と外、内と内をかけて、なぜいいの？',
-    R = '$a:b=c:d$ のとき、いつも **$ad=bc$** になる。$[a/b]=[c/d]$ の分母をはらった形と同じ。'.replace('**$ad=bc$**', '$ad=bc$');
+    R = '$a:b=c:d$ のとき、いつも $ad=bc$ になる。$[a/b]=[c/d]$ の分母をはらった形と同じ。';
   if (pure) {
     const [m, n] = pure;
     return why(T, R, [
@@ -501,8 +501,17 @@ export const recip: Sub<RecipP> = {
       ] as WhyBlock[]),
     });
     const put = (q: REq): string => {
+      /* はじめに、もとの分数に入れた形を見せてから、値を書く */
+      const raw = q.L.map((t, i) => {
+        const sg = t.c.n < 0 ? '-' : i ? '+' : '',
+          k = qabs(t.c);
+        if (!t.v) return sg + nMx(k);
+        const z = t.v === 'x' ? x : y,
+          zt = z.n < 0 ? `(${nMx(z)})` : nMx(z);
+        return sg + (z.d === 1 && k.d === 1 ? `[${nMx(k)}/${zt}]` : `${nMx(k)}÷${zt}`);
+      }).join('');
       const s = (ts: readonly RTerm[]): string => ts.map((t, i) => ((c: Rat) => (i === 0 ? nMx(c) : c.n < 0 ? nMx(c) : `+${nMx(c)}`))(t.v ? qdiv(t.c, t.v === 'x' ? x : y) : t.c)).join('');
-      return `${q.tag}に入れると、$${s(q.L)}=${s(q.R)}$`;
+      return `${q.tag}に入れると、$${raw}=${s(q.L)}=${s(q.R)}$`;
     };
     return b.done({ answer: `$x=${nMx(x)}$、$y=${nMx(y)}$`, check: `${put(e[0])}。${put(e[1])}。どちらも成り立つ。`, doneGoal: 'もとの式を成り立たせる組が分かった' });
   },
