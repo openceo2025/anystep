@@ -62,7 +62,7 @@ import { monoDeg, monoKey, monoMx, norm, toPoly, type Mono, type PT } from '../m
 import { card, coefSum, isNumT, plainMx, quizSum, sumLike, term1, termMx, tid, whyLike, type Term } from './algebra.ts';
 import { choose, why, type Builder, type StepOpt } from './build.ts';
 import { sameValue } from './value.ts';
-import { calc, calc0, ctr, lineMinWidth, type Line } from './line.ts';
+import { calc, calc0, ctr, lineMinWidth, lineText, type Line } from './line.ts';
 import type { Quiz, Why, WhyBlock } from './theme.ts';
 import { nodesOf } from './vals.ts';
 
@@ -1293,19 +1293,23 @@ export class Multi {
       all = parts.join('');
     const from: Rec = { a1: ['va'], a2: ['va'], b1: ['vb'], b2: ['vb'], x1: ['vx'], m0: plainX ? [] : ['vx'] };
     const X = bare(j.X) && !isNumT(j.X);
-    this.put([calc0(prodMx(j)), ...this.lines(parts)], {
+    const r = resultOf(j),
+      ts = r.map((x) => x.t);
+    /* (x+y)(x−y) のように、公式に入れただけで x²−y² になるときは、「計算する」で同じ行をもう一度出さない */
+    const same = plain(applied(j).join('')) === plain(sumMx(ts));
+    if (same) this.its.splice(i, 1, ...ts);
+    const end = pic?.like(ts);
+    this.put([calc0(prodMx(j)), ...this.lines(same ? this.parts() : parts)], {
       label: '公式にあてはめる',
       goal: '公式の右辺に、数や式を入れる',
       desc: descApply(j),
-      merge: Object.fromEntries(Object.entries(from).flatMap(([k, v]) => (pick && v.length && all.includes(`@${id}${k}{`) ? [[id + k, v.map((n) => id + n)]] : []))),
-      ...pic?.used(j),
+      merge: same ? {} : Object.fromEntries(Object.entries(from).flatMap(([k, v]) => (pick && v.length && all.includes(`@${id}${k}{`) ? [[id + k, v.map((n) => id + n)]] : []))),
+      ...(same && end ? { fig: end.fig } : pic?.used(j)),
       why: j.form === 'ab' ? whyAB(j) : j.form === 'sq' ? whySq(j) : whyPM(j),
       quiz: quizApply(j),
     });
-    const r = resultOf(j),
-      ts = r.map((x) => x.t);
+    if (same) return;
     this.its.splice(i, 1, ...ts);
-    const end = pic?.like(ts);
     this.put(this.lines(this.parts()), {
       label: '計算する',
       goal: '1つずつ計算して、項だけの式にする',
@@ -1408,17 +1412,24 @@ export class Multi {
       desc: descForm(j),
       quiz: [...quizForm(j), ...choose('この積を展開すると、どれ？', `$${sumMx(ts)}$`, missNg(j.F, j.G), undefined, sameMul)],
     });
-    const l1 = this.lines(this.parts(i, { at, s }));
-    if (l1.every((l) => lineMinWidth(l) <= WIDE + 0.6))
-      this.step(l1, {
-        label: '公式にあてはめる',
-        desc: descApply(j),
-        why: j.form === 'ab' ? whyAB(j) : j.form === 'sq' ? whySq(j) : whyPM(j),
-        merge: {},
-        ...pic?.used(j),
-      });
+    const l1 = this.lines(this.parts(i, { at, s })),
+      whyF = j.form === 'ab' ? whyAB(j) : j.form === 'sq' ? whySq(j) : whyPM(j);
+    const used = pic?.used(j);
     this.settle(i, it, at, ts);
-    this.step(this.lines(this.parts()), {
+    const l2 = this.lines(this.parts());
+    /* 公式に入れただけで計算が終わるとき（(x+y)(x−y) など）は、同じ行を2回出さない */
+    if (l1.map(lineText).join() === l2.map(lineText).join()) {
+      this.step(l2, {
+        label: '公式にあてはめる',
+        desc: `${descApply(j)}${keep ? `。前に $${isMinus(it) ? '-' : tx(T(it.c, it.m, it.dec))}$ があるので、**かっこに入れたまま**書く` : ''}`,
+        merge: {},
+        ...this.figAfter(it, pic ? { fig: pic.like(ts).fig } : {}),
+        why: whyF,
+      });
+      return;
+    }
+    if (l1.every((l) => lineMinWidth(l) <= WIDE + 0.6)) this.step(l1, { label: '公式にあてはめる', desc: descApply(j), why: whyF, merge: {}, ...used });
+    this.step(l2, {
       label: '計算する',
       desc: `$${prodMx(j)}=${sumMx(ts)}$${keep ? `。前に $${isMinus(it) ? '-' : tx(T(it.c, it.m, it.dec))}$ があるので、**かっこに入れたまま**書く` : ''}`,
       merge: Object.fromEntries(r.map((x) => [x.t.id, [id + x.part]])),

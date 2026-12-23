@@ -159,7 +159,7 @@ function pat(f: FK, o: { fill?: Record<number, Pen>; on?: El[] } = {}): Scene {
       ...Object.entries(o.fill ?? {}).map(([i, pen]) => poly(`f${i}`, F.tiles[+i], { pen, fill: 0.34, line: false, enter: 'fade' })),
       ...lines.map(([a, b], i) => seg(`e${i}`, a, b, { w: 1.7 })),
       ...(o.on ?? []),
-      ...F.tiles.map((t, i) => txt(`k${i}`, centroid(t), KANA[i], { size: f === 'asa' ? 12 : 15, bold: !!o.fill?.[i], pen: o.fill?.[i] ?? 'k' })),
+      ...F.tiles.map((t, i) => txt(`k${i}`, centroid(t), KANA[i], { size: f === 'asa' ? 12 : 15, bold: !!o.fill?.[i], pen: o.fill?.[i] ?? 'k', ...(o.fill?.[i] ? {} : { halo: true }) })),
       ...sh.labs(Object.keys(F.pt).filter((n) => n !== 'O'), { o: 0.75 }),
       /* 点 O は、線の集まる所にある。文字のうしろを白くぬいて、読めるようにする */
       { ...sh.lab('O', { pen: 'b' }), box: true } as El,

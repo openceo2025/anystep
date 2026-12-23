@@ -61,7 +61,7 @@ export function jump(id: string, a: number, b: number, y: number, label: string,
   /* 分数はたてに長いので、矢印に重ならないように、もっと上に書く */
   const dy = label.includes('[') ? -19 : -10;
   if (a === b) return [dotp(`${id}-a`, at(a), { pen, r: 4 }), txt(`${id}-t`, at(a), label, { pen, dy: dy - 1, size: 13.5 })];
-  return [seg(`${id}-a`, at(a), at(b), { pen, w: 3, ends: '>' }), txt(`${id}-t`, at((a + b) / 2), label, { pen, dy, size: 13.5, bold: true })];
+  return [seg(`${id}-a`, at(a), at(b), { pen, w: 3, ends: '>' }), txt(`${id}-t`, at((a + b) / 2), label, { pen, dy, size: 13.5, bold: true, halo: true })];
 }
 /** 段と段をつなぐ、たての点線 */
 export const drop = (id: string, x: number, y0: number, y1: number): El => seg(id, [x, y0], [x, y1], { dash: true, w: 1.2, pen: 'g', enter: 'fade' });

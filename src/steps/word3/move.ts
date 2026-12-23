@@ -500,7 +500,7 @@ export function lineFig(p: Ln, st: number, x0: number, r?: Rt, ok: boolean = tru
     }
     if (QQ[0] - O[0] > 40) els.push(lab('S', what === 'rect' ? (O[0] + QQ[0]) / 2 : O[0] + (QQ[0] - O[0]) * 0.66, what === 'rect' ? (PP[1] + Yb) / 2 : Yb - (Yb - PP[1]) * 0.3, nd(S), { size: 15, pen: 'b', bold: true, enter: 'none' }));
   } else {
-    els.push(dotp('P', pt([PP[0], Math.min(PP[1], Yb + 20)]), { pen: 'e', r: 5.5 }), seg('pg', pt([PP[0], Math.min(PP[1], Yb + 20)]), pt(QQ), { pen: 'e', dash: true }), lab('nP', PP[0], Math.min(PP[1], Yb + 20) - 16, 'P', { size: 15, pen: 'e', bold: true }));
+    els.push(dotp('P', pt([PP[0], Math.min(PP[1], Yb + 20)]), { pen: 'e', r: 5.5 }), seg('pg', pt([PP[0], Math.min(PP[1], Yb + 20)]), pt(QQ), { pen: 'e', dash: true }), lab('nP', PP[0] + (down ? 13 : -13), Math.min(PP[1], Yb + 20) - 8, 'P', { size: 15, pen: 'e', bold: true }));
     els.push(lab('xt', PP[0], PP[1] > Yb - 4 ? Yb - 34 : Yb + 13, shown(r!.mx, r!.v), { size: 14, pen: 'e', bold: true }));
   }
   if (r) els.push(stamp(290, 22, ok));

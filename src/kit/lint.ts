@@ -8,6 +8,7 @@ import { MAX_CODE, decodeVals, encodeVals } from './codec.ts';
 import { lineMinWidth, lineText, type Line } from './line.ts';
 import type { KitSolution, Quiz, Theme, Why } from './theme.ts';
 import type { Vals } from './vals.ts';
+import { numOf } from './value.ts';
 
 /** 1行の幅の上限（em）。幅 320px のスマホで、いちばん小さい文字（11px）でも入る長さ */
 export const MAX_EM = 23.5;
@@ -37,6 +38,39 @@ function checkText(where: string, s: string | undefined, out: string[], o: { emp
   if (tsu) out.push(`${where}：10以上の数に「つ」がついている（「個」にする）→「${t}」`);
   if (o.max && [...t].length > o.max) out.push(`${where}：長すぎる（${[...t].length}字、${o.max}字まで）→「${t}」`);
 }
+/** かっこの外の = で分ける */
+function sidesOf(s: string): string[] {
+  const out = [''];
+  let depth = 0;
+  for (const c of s) {
+    if ('([{'.includes(c)) depth++;
+    else if (')]}'.includes(c)) depth--;
+    if (c === '=' && !depth) out.push('');
+    else out[out.length - 1] += c;
+  }
+  return out;
+}
+/** 文に出てくる「数だけの等式」が、左右で等しいか。
+ *  計算の説明で「2−7＝5」のように符号がぬけていても、式の行は正しいので、答えのテストでは見つからない。
+ *  わざと合わない形は見ない：単位をかえる式（1m＝100cm）、あまりのあるわり算（9÷4＝2 あまり 1）、
+ *  成り立たないことを言う式（0＝−4）。√ と π は、およその値で書くことがあるので、ゆるく見る */
+function checkEqual(where: string, s: string | undefined, out: string[]): void {
+  /* 長い式は、折り返せるように「$…$$−…$」と切って書くことがある。1つの式にもどしてから見る */
+  for (const m of (s ?? '').replace(/\$\s*\$(?=\s*[-+×÷])/g, '').matchAll(/\$([^$]+)\$/g)) {
+    const t = m[1];
+    if (!t.includes('=') || /["'≒≠<>≦≧]/.test(t)) continue;
+    const v = sidesOf(t).map((x) => ({ x, n: x.trim() ? numOf(x) : null }));
+    for (let i = 1; i < v.length; i++) {
+      const a = v[i - 1],
+        b = v[i];
+      if (a.n === null || b.n === null) continue;
+      if (!/[-+×÷/√^(]/.test(a.x.replace(/^\s*-/, '')) && !/[-+×÷/√^(]/.test(b.x.replace(/^\s*-/, ''))) continue;
+      if (a.x.includes('÷') && b.n === Math.floor(a.n)) continue;
+      const near = /[√π]/.test(t) ? 1e-3 : 1e-6;
+      if (Math.abs(a.n - b.n) > near * Math.max(1, Math.abs(a.n), Math.abs(b.n))) out.push(`${where}：式の左と右の値がちがう →「${richText(`$${t}$`)}」`);
+    }
+  }
+}
 function checkLines(where: string, ls: readonly Line[], out: string[]): void {
   ls.forEach((l, i) => {
     if (l.kind === 'text') {
@@ -58,9 +92,11 @@ function checkWhy(where: string, w: Why, out: string[]): void {
   checkText(`${where} の なぜ？ の題`, w.title, out, { max: 34 });
   checkText(`${where} の なぜ？ のきまり`, w.rule, out, { max: 90 });
   checkText(`${where} の なぜ？ の注意`, w.warn, out, { empty: true });
+  checkEqual(`${where} の なぜ？ のきまり`, w.rule, out);
   if (!w.blocks.length) out.push(`${where} の なぜ？：中身（式・図・文）が無い`);
   w.blocks.forEach((b, i) => {
     const n = `${where} の なぜ？ ${i + 1}つめ`;
+    checkEqual(n, 'text' in b ? b.text : b.note, out);
     if ('text' in b) checkText(n, b.text, out);
     else {
       checkText(`${n} の説明`, b.note, out, { empty: true });
@@ -78,6 +114,7 @@ function checkQuiz(where: string, q: Quiz, out: string[]): void {
   checkText(`${where} の問い`, q.q ?? '次の行は、どれ？', out, { max: 44 });
   checkText(`${where} の正解`, q.ok, out);
   checkText(`${where} の good`, q.good, out, { empty: true });
+  for (const s of [q.q, q.ok, q.good]) checkEqual(`${where} の問い`, s, out);
   if (q.ng.length < 1 || q.ng.length > 3) out.push(`${where}：まちがいの選択肢は1〜3つ（いま ${q.ng.length}）`);
   const seen = new Set<string>();
   try {
@@ -116,6 +153,7 @@ export function lintSolution(sol: KitSolution): string[] {
     checkText(`${w} の名前`, s.label, out, { max: 18 });
     if (/\$/.test(s.label)) out.push(`${w}：名前に $…$ は使えない`);
     checkText(`${w} の説明`, s.desc, out);
+    checkEqual(`${w} の説明`, s.desc, out);
     if (!s.lines.length && !s.fig) out.push(`${w}：式も図も無い`);
     checkLines(w, s.lines, out);
     if (s.fig) {
@@ -132,6 +170,7 @@ export function lintSolution(sol: KitSolution): string[] {
     if (/\$/.test(x.label)) out.push(`${w}：名前に $…$ は使えない`);
     checkText(`${w} の目的`, x.goal, out, { max: 40 });
     checkText(`${w} の説明`, x.desc, out);
+    for (const s of [x.goal, x.desc]) checkEqual(w, s, out);
     x.quiz?.forEach((q, j) => checkQuiz(`${w} の問い${j + 1}`, q, out));
   });
   /* 「なぜ？」は、この教材のいちばんの売り。手のまとまりの半分より多くにつける */
@@ -142,6 +181,7 @@ export function lintSolution(sol: KitSolution): string[] {
   checkText('答え', sol.answer, out);
   checkText('たしかめ', sol.check, out);
   checkText('終わりの目的', sol.doneGoal, out, { empty: true, max: 30 });
+  for (const s of [sol.answer, sol.check]) checkEqual('答えとたしかめ', s, out);
   return out;
 }
 

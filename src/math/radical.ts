@@ -98,7 +98,7 @@ export function toRad(e: E): Rad {
       const q = v[0].c;
       if (q.n < 0) throw new UserError('√ の中が負の数になっています。0 以上の数にしてください');
       /* √(a/b) = √(ab)/b */
-      if (q.n * q.d > 1e9) throw new UserError('√ の中の数が大きすぎます。もう少し小さい数にしてください');
+      if (q.n * q.d > 1e9) throw new UserError('√ の中の数が、大きくなりすぎます。もう少し小さい数か、小数のけたの少ない数にしてください');
       return rroot(q.n * q.d, qdiv(Q1, Q(q.d)));
     }
   }

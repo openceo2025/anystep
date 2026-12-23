@@ -340,7 +340,8 @@ function diaGeo(p: DiaP): Pg {
 function diaFig(p: DiaP, v: { AO?: [string, Pen]; BO?: [string, Pen]; AB?: [string, Pen] }, o: Partial<PgFig> = {}, prev?: Scene | null, blank?: boolean): Scene {
   const g = diaGeo(p);
   const els: El[] = [];
-  if (v.AO) els.push(lenTxt('tAO', g.A, g.O, v.AO[0], g.B, v.AO[1], 16));
+  /* 平たい図では、AO のすぐ上を辺 AD が通るので、下がわに書く */
+  if (v.AO) els.push(lenTxt('tAO', g.A, g.O, v.AO[0], (g.A[1] - g.O[1]) / 2 < 26 ? g.D : g.B, v.AO[1], 16));
   if (v.BO) els.push(lenTxt('tBO', g.B, g.O, v.BO[0], flat(g) ? g.C : g.A, v.BO[1], 16));
   if (v.AB) els.push(lenTxt('tAB', g.A, g.B, v.AB[0], g.O, v.AB[1]));
   const vs = Object.entries(v).filter(([, x]) => x).map(([k, x]) => `${k} が ${x[0].replace(/'cm'/, ' cm').replace(/"/g, '')}`);

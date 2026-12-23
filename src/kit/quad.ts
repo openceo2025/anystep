@@ -248,6 +248,8 @@ export function squaresFig(k: Rat, U: string = 'x', show: boolean = false): Scen
   for (let i = -Math.floor(M / step); i <= Math.floor(M / step + 1e-9); i++) {
     const x = Math.round(i * step * 1e6) / 1e6;
     const hit = show && K >= 0 && Math.abs(Math.abs(x) - r) < 1e-9;
+    /* 答えの矢印のすぐとなりの目もりは、数が矢印にかくれるので、書かない */
+    if (show && K > 0 && !onTick && Math.abs(Math.abs(x) - r) < 2 * M * 0.045) continue;
     els.push(seg(`sq-l${i}`, [x, 0.22], [x, 0.78], { ends: '>', w: hit ? 2.6 : 1.1, pen: hit ? 'b' : 'g', o: hit ? 1 : 0.6, enter: 'none' }));
     els.push(txt(`sq-n${i}`, [x, 1.06], nMx(Q(Math.round(x * x * 10000), 10000), true), { size: hit ? 17 : 13, bold: hit, pen: hit ? 'b' : 'g', enter: 'none' }));
   }
@@ -831,7 +833,13 @@ export class Quad {
         }
       } else if (r.kind === 'one') wrong.push([`$${v}=${nMx(qneg(r.p))}$`, '符号を、たしかめよう'], ['解はない', '0 は、2乗して 0 になる数だよ']);
       else if (r.kind === 'line') wrong.push([`$${v}=${nMx(qneg(r.p))}$`, '移項したら、符号が変わるよ']);
-      else wrong.push([`$${v}=0$`, '0 を入れて、左辺と右辺をくらべてみよう'], [`$${v}=1$`, '1 を入れて、左辺と右辺をくらべてみよう']);
+      else if (r.kind === 'none') {
+        /* 解が無いとき：負の数の − を見のがして、√ をつけてしまった答えを、いちばんに出す（x＝0 や x＝1 だけだと、解かなくても消せる） */
+        const K = qadd(qmul(r.p, r.p), qneg(qdiv(this.abc[2], A))),
+          w = rootOf(qneg(K));
+        wrong.push([w.n === 1 && r.p.n ? [-1, 1].map((s) => `$${v}=${oneMx(r.p, w.c, 1, s as 1 | -1)}$`).join('、') : `$${v}=${w.n === 1 ? `±${nMx(w.c)}` : pmMx(r.p, w.c, w.n)}$`, 'もとの式に入れて、たしかめよう。2乗した数は、負の数にはならないよ']);
+        wrong.push(r.p.n ? [`$${v}=${nMx(r.p)}$`, '入れて、左辺と右辺をくらべてみよう'] : [`$${v}=${nMx(K)}$`, `それは、$${v}^2$ の値だよ`]);
+      } else wrong.push([`$${v}=0$`, '0 を入れて、左辺と右辺をくらべてみよう'], [`$${v}=1$`, '1 を入れて、左辺と右辺をくらべてみよう']);
       b.group({
         label: typeof o.fold === 'string' ? o.fold : '二次方程式を解く',
         goal: o.goal ?? `二次方程式を解いて、${v} の値を求める`,
@@ -1296,11 +1304,13 @@ export class Quad {
       const sum = (ts: S[]): S[] => (ts.length > 1 ? [{ id: `${this.pre}${ts[0].s ? 's' : 'k'}`, c: ts.reduce((a, t) => qadd(a, t.c), Q0), s: ts[0].s }] : ts);
       const l = sum(L),
         r = sum(R);
+      const old = row(),
+        did = [[L, l] as const, [R, r] as const].flatMap(([a, z]) => (a.length > 1 ? [`$${bare(a)}=${bare(z.filter((t) => t.c.n !== 0))}$`] : []));
       const merge = { ...(l[0] !== L[0] ? { [l[0].id]: L.map((t) => t.id) } : {}), ...(R.length > 1 ? { [r[0].id]: R.map((t) => t.id) } : {}) };
       L = l;
       R = r.filter((t) => t.c.n !== 0);
       if (!R.length) for (const k of Object.keys(merge)) if (!L.some((t) => t.id === k)) delete merge[k];
-      this.put(row(), { label: '計算してまとめる', goal: '両辺を、それぞれ計算する', desc: `$${tx(L, R)}$`, merge, ...plan, why: why('ここは、何をしているの？', '左辺の中、右辺の中だけの、**ふつうの計算**。', [{ lines: row() }]) });
+      this.put(row(), { label: '計算してまとめる', goal: '両辺を、それぞれ計算する', desc: did.join('、'), merge, ...plan, why: why('ここは、何をしているの？', '左辺の中、右辺の中だけの、**ふつうの計算**。', [{ lines: [old, row()], note: '移項した数を、1つの数にまとめる' }]) });
     }
     /* 係数でわる */
     const A = L[0].c;

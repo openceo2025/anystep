@@ -168,10 +168,10 @@ function hasDec(e: E): boolean {
       return false;
   }
 }
-/** 項だけの式として読む（かっこがあれば例外） */
+/** 項だけの式として読む。かっこのある式は、断る文を出す（使う単元のほうで、先に展開してからわたす） */
 export function termsOf(s: string): Term[] {
   const r = itemsOf(s);
-  if (!r.every((t): t is Term => t.k === 't')) throw new Error(`かっこのある式：${s}`);
+  if (!r.every((t): t is Term => t.k === 't')) throw new UserError('ここには、かっこのない式を入れてください（先に、かっこをはずしておこう）');
   return r;
 }
 

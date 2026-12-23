@@ -148,7 +148,7 @@ export function rList(a: readonly EdNode[], name: string, o: NumOpt & { minLen?:
   const parts = splitBy(a, ',');
   /* 最後の「,」は、打ちかけとみなして見のがす */
   if (parts.length > 1 && !parts[parts.length - 1].length) parts.pop();
-  if (parts.some((p) => !p.length)) throw err(`${name}の「,」が続いています`);
+  if (parts.some((p) => !p.length)) throw err(`${name}に、数がぬけている所があります（「,」が続いています）。ぬけている所に数を入れるか、「,」を1つ消してください`);
   if (o.minLen && parts.length < o.minLen) throw err(`${name}は、${o.minLen}個以上入れてください（「,」で区切ります）`);
   if (o.maxLen && parts.length > o.maxLen) throw err(`${name}は、${o.maxLen}個までにしてください`);
   return parts.map((p, i) => rNum(p, `${name}の${i + 1}つめ`, o));

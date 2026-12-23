@@ -153,7 +153,7 @@ function splFig(p: SplP, v: { AC?: string; AO?: string; OB?: [string, Pen]; AB?:
   const g = splGeo(p),
     els: El[] = [];
   if (v.AC) els.push(topTxt('tAC', 171, 232, `AC=${v.AC}`, 'a'));
-  if (v.AO) els.push(lenTxt('tAO', g.A, g.O, v.AO, g.B, 'a', 15));
+  if (v.AO) els.push(lenTxt('tAO', g.A, g.O, v.AO, (g.A[1] - g.O[1]) / 2 < 26 ? g.D : g.B, 'a', 15));
   if (v.OB) els.push(lenTxt('tOB', g.B, g.O, v.OB[0], flat(g) ? g.C : g.A, v.OB[1], 15));
   if (v.AB) els.push(lenTxt('tAB', g.A, g.B, v.AB, g.O, 'c', 22));
   return pgFig(g, { h: 232, o: true, s: { AO: v.AC ? { pen: 'a', w: 3.4 } : {}, CO: v.AC ? { pen: 'a', w: 3.4 } : {}, BO: {}, DO: {}, ...o.s }, back: o.back, els, alt: `長方形 ABCD と、点 O で交わる2本の対角線${v.AC ? `。AC が ${tx(p.d)} cm` : ''}${v.AB ? `、AB が ${tx(p.a)} cm` : ''}` }, prev);

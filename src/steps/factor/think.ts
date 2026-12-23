@@ -180,7 +180,7 @@ export function solveChk(p: PChk): KitSolution {
   /* くらべる前に、展開した式を表に書き入れておく（「この答えは？」は、この表を見て考える） */
   b.add([ctr(sumMx(a)), ctr(zs)], {
     label: '上下にならべる',
-    goal: '同じ種類の項を、たてにそろえる',
+    goal: '同類項を、たてにそろえる',
     desc: `${open ? '展開した式' : '答えの式'}を、表の下の段に書き入れる`,
     fresh: true,
     fig: fig(true, false),

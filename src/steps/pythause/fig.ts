@@ -328,7 +328,7 @@ function drawPane(pane: Pane, look: Look, reg: Reg, pl: Placer, maxK: number): {
           }
       const c = pl.pick(cands, w, h);
       const pen = l.pen ?? triPen(look.tri, n);
-      return [txt(l.id ?? `${id}-l${key(n)}`, c, l.v, { size, bold: true, ...(pen ? { pen } : {}), ...(l.hot ? { hot: true } : {}) })];
+      return [txt(l.id ?? `${id}-l${key(n)}`, c, l.v, { size, bold: true, halo: true, ...(pen ? { pen } : {}), ...(l.hot ? { hot: true } : {}) })];
     }),
   );
   return { shapes, marks };

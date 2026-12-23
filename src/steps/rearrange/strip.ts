@@ -163,7 +163,7 @@ function scene(s: Stage, v: string, env: Env, k: number, lo: number, lanes: numb
     txt('nr', at(4, yR + LH / 2), `"${s.names?.r ?? '右辺'}"`, { size: 13, anchor: 'l', pen: 'g', enter: 'none' }),
   ];
   /* 点線や切る線に、文字が重ならない所をさがす。真ん中がよければ、真ん中 */
-  const walls = [end, ...Array.from({ length: Math.max(0, cut - 1) }, (_, i) => px(0) + ((end - px(0)) / cut) * (i + 1))];
+  const walls = [end, px(0), ...Array.from({ length: Math.max(0, cut - 1) }, (_, i) => px(0) + ((end - px(0)) / cut) * (i + 1))];
   const spot = (x: number, w: number, lw: number, cut: number | undefined): { c: number; ok: boolean } => {
     let best = x + w / 2,
       far = -1;

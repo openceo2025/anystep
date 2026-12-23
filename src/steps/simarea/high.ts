@@ -282,7 +282,8 @@ function readBase(v: Vals): Job {
       marks: [
         { s: 'BD', v: o.raw ? nv(r.raw[0]) : String(p), from: 'A', pen: 'c' },
         { s: 'DC', v: o.raw ? nv(r.raw[1]) : String(q), from: 'A', pen: 'c' },
-        { s: 'AE', v: o.raw ? nv(u.raw[0]) : String(m), from: 'C', pen: 'e', d: 13 },
+        /* AE のまわりは、頂点 A に近くてせまい。BD と DC の広いほうに、少し E へよせて書く */
+        { s: 'AE', v: o.raw ? nv(u.raw[0]) : String(m), from: p >= q ? 'C' : 'B', pen: 'e', d: 12, at: 0.62 },
         { s: 'ED', v: o.raw ? nv(u.raw[1]) : String(n), from: 'C', pen: 'e', d: 13 },
       ],
       legend: [val && { id: 'w', name: '△ABC', pen: 'd', v: vu(val, 'cm2') }, { id: 'x', name: `△${T}`, pen: 'a', v: o.got ?? o.n ?? '"?"' }],

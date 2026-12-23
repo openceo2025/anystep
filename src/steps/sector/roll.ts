@@ -51,11 +51,11 @@ const rollFig = (d: Roll, n: number, u = 0, o: { hot?: number; final?: boolean }
   if (n + u > 0 && !o.final && o.hot === undefined) els.push(dotp('pv', piv[cur], { pen: 'e', r: 5 }));
   els.push(dotp('A', ps[0], { pen: 'b', r: 5.5 }));
   const names = 'ABCD';
-  const ctr2: P2 = [(ps[0][0] + ps[2][0]) / 2, (ps[0][1] + ps[2][1]) / 2];
   ps.forEach((p, i) => {
-    const v = Math.hypot(p[0] - ctr2[0], p[1] - ctr2[1]) || 1;
-    /* 名前は、長方形の内がわに置く（弧の線と、ぶつからないように） */
-    els.push(txt(`n${i}`, [p[0] - ((p[0] - ctr2[0]) / v) * 13, p[1] - ((p[1] - ctr2[1]) / v) * 13], names[i], { size: 13, pen: i === 0 ? 'b' : 'k', bold: i === 0 }));
+    /* 名前は、長方形の内がわに置く（弧の線と、ぶつからないように）。対角線の点線にもかからないように、短い辺の向きへ多めにずらす */
+    const [a, b] = [ps[(i + 1) % 4], ps[(i + 3) % 4]].map((q) => ({ x: q[0] - p[0], y: q[1] - p[1], l: Math.hypot(q[0] - p[0], q[1] - p[1]) || 1 }));
+    const [da, db] = a.l <= b.l ? [15, 8] : [8, 15];
+    els.push(txt(`n${i}`, [p[0] + (a.x / a.l) * da + (b.x / b.l) * db, p[1] + (a.y / a.l) * da + (b.y / b.l) * db], names[i], { size: 13, pen: i === 0 ? 'b' : 'k', bold: i === 0 }));
   });
   const H = Math.round(y + Math.max(Math.hypot(w, h), w, h) + 26);
   if (n + u === 0) {

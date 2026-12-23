@@ -54,7 +54,7 @@ function tokens(arr: readonly EdNode[], o: ReadOpt): Tok[] {
         i++;
       }
       if ((s.match(/\./g) || []).length > 1 || s.startsWith('.') || s.endsWith('.')) throw err('小数点の位置を確認してください');
-      if (s.replace('.', '').length > max) throw err('数が大きすぎます。もう少し小さい数にしてください');
+      if (s.replace('.', '').length > max) throw err(`数が大きすぎます。${max}けたまでの数にしてください`);
       if (/^0\d/.test(s)) throw err('0 で始まる数になっています。数を確認してください');
       out.push({ ty: 'n', s });
       continue;
@@ -63,7 +63,7 @@ function tokens(arr: readonly EdNode[], o: ReadOpt): Tok[] {
         throw err(!o.vars ? 'ここには、文字の入らない数の式を入れてください' : o.vars.length > 6 ? `「${n.v}」は、ここでは使えない文字です` : `ここで使える文字は ${[...o.vars].join('、')} だけです`);
       out.push({ ty: 'v', v: n.v });
     } else if ('+-*/()'.includes(n.v)) out.push({ ty: n.v as '+' });
-    else throw err(`「${n.v}」は、ここでは使えません${n.v === '=' ? '。= の無い式を入れてください' : ''}`);
+    else throw err(`「${n.v}」は、ここでは使えません${n.v === '=' ? '。= の無い式を入れてください' : n.v === ':' ? '。比の2つの数は、べつべつの欄に分けて入れてください' : n.v === ',' ? '。この欄には、1つだけ入れてください' : ''}`);
     i++;
   }
   return out;
@@ -223,7 +223,7 @@ export function qpow(b: Rat, n: number): Rat {
 }
 const LIM = 1e12;
 const guard = (q: Rat): Rat => {
-  if (!Number.isFinite(q.n) || !Number.isFinite(q.d) || Math.abs(q.n) > LIM || q.d > LIM) throw err('数が大きくなりすぎます。もう少し小さい数にしてください');
+  if (!Number.isFinite(q.n) || !Number.isFinite(q.d) || Math.abs(q.n) > LIM || q.d > LIM) throw err('計算のとちゅうの数が、大きくなりすぎます。もう少し小さい数か、小数のけたの少ない数にしてください');
   return q;
 };
 /** 値（有理数）。文字は env から。√ は、ちょうど開けるときだけ */

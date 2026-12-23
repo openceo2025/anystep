@@ -99,7 +99,7 @@ function dotPic(g: Pic, s: number, o: { tri?: boolean; vary?: { k: 'up' | 'down'
     }),
     dotp('P', P, { pen: 'b', r: 6, enter: 'none' }),
     /* 三角形の下の辺では、中へよせると線や C と重なるので、点の右上に書く */
-    txt('Pt', g.ring.length === 3 && Math.abs(p[1] - g.V.C[1]) < 0.5 && p[0] > g.V.B[0] + 1 ? at(p[0] + 7, p[1] - 14) : at(p[0] + ((c[0] - p[0]) / d) * 14, p[1] + ((c[1] - p[1]) / d) * 14), 'P', { size: 14, pen: 'b', bold: true, enter: 'none' }),
+    txt('Pt', g.ring.length === 3 && Math.abs(p[1] - g.V.C[1]) < 0.5 && p[0] > g.V.B[0] + 1 ? at(p[0] + 7, p[1] - 14) : at(p[0] + ((c[0] - p[0]) / d) * 14, p[1] + ((c[1] - p[1]) / d) * 14), 'P', { size: 14, pen: 'b', bold: true, halo: true, enter: 'none' }),
   ];
 }
 /** たて h・よこ w（cm）を、絵に入る大きさにする。つぶれすぎないように、比を 1:2.6 までにとどめる */

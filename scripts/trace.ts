@@ -10,6 +10,7 @@
  *   node scripts/trace.ts signed --lint 300   各レベル300問を調べて、約束を守れていない所を出す
  *   node scripts/trace.ts signed --points     まとめを読む
  *   node scripts/trace.ts signed --kinds      入力の型の一覧（欄の順・えらぶものの値・例）を、1つ1行で */
+import { UserError } from '../src/core/step.ts';
 import { decodeVals } from '../src/kit/codec.ts';
 import { lintTheme, lintVals } from '../src/kit/lint.ts';
 import { lineText, type Line } from '../src/kit/line.ts';
@@ -142,7 +143,13 @@ if (args.includes('--kinds')) {
     kd.ex.forEach(show);
   } else {
     if (fs.length !== kd.f.length || os.length !== (kd.o?.length ?? 0)) throw new Error(`書いたものの数が合いません。型「${kd.k}」は、${how}`);
-    show(vals(kd.k, fs, os));
+    try {
+      /* 分数は [1/2] と書く。1/2 と打たれたら、読みかえる */
+      show(vals(kd.k, fs.map((f) => (/^-?\d+\/\d+$/.test(f) ? f.replace(/(\d+\/\d+)/, '[$1]') : f)), os));
+    } catch (e) {
+      if (!(e instanceof UserError)) throw e;
+      console.log(`■ 断る文（画面に、このまま出る）：${e.message}`);
+    }
   }
 } else {
   const lv = Number(args.find((a) => /^[1-4]$/.test(a)) ?? 1);
