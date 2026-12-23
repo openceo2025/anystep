@@ -934,7 +934,7 @@ export class RootCalc {
       if (x.k !== 'q') return null;
       const y = strip(x.e);
       if (y.k === 'n') return y === x.e ? x : null;
-      if (this.hasRoot(y)) throw new UserError('√ の中に √ がある式は、まだあつかえません');
+      if (this.hasRoot(y)) throw new UserError('√ の中に √ がある式は、まだあつかえません。√ の中には、数や文字を入れてください');
       const v = evalQ(y);
       if (v.n < 0) throw new UserError('√ の中が負の数になっています。√ の中は、0 以上の数にしてください');
       const lit: E = { k: 'n', v, f: v.d === 1 ? 'i' : 'f', s: nMx(v) };
@@ -1039,7 +1039,7 @@ export class RootCalc {
   private item(e: E, s: 1 | -1, plus: boolean): Item {
     const it: Item = { id: this.nid('i'), s, up: [], dn: [], neg: 0, src: e, ...(plus ? { plus } : {}) };
     this.walk(it, e, false, false);
-    if (it.dn.some((f) => f.k === 's' && [...f.o, ...f.i].some((t) => t.v === 0))) throw new UserError('0 でわることはできません');
+    if (it.dn.some((f) => f.k === 's' && [...f.o, ...f.i].some((t) => t.v === 0))) throw new UserError('0 でわることはできません。わる数を、0 でない数にしてください');
     if (it.up.some((f) => f.k === 's' && [...f.o, ...f.i].some((t) => t.v === 0))) it.zero = true;
     return it;
   }
@@ -1132,7 +1132,7 @@ export class RootCalc {
     for (const f of it.up) r = rmul(r, this.facRad(f));
     for (const f of it.dn) {
       const d = this.facRad(f);
-      if (!d.length) throw new UserError('0 でわることはできません');
+      if (!d.length) throw new UserError('0 でわることはできません。わる数を、0 でない数にしてください');
       if (d.length > 1) throw new UserError('分母が √3＋1 のように2つの項の計算は、高校で習います。分母の項が1つの式を入れてください');
       r = rdiv(r, d);
     }
@@ -2991,7 +2991,7 @@ export class RootCalc {
       const { it, f, k } = one;
       const at = it[k].indexOf(f);
       if (!f.a.length) {
-        if (k === 'dn') throw new UserError('0 でわることはできません');
+        if (k === 'dn') throw new UserError('0 でわることはできません。わる数を、0 でない数にしてください');
         it.zero = true;
         it.up = [];
         it.dn = [];

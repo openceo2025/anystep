@@ -325,7 +325,7 @@ export class Arith {
       case 'v':
         throw new UserError('ここには、文字の入らない数の式を入れてください');
       case 'q':
-        throw new UserError('ここでは √ は使えません');
+        throw new UserError('ここでは √ は使えません。√ の無い式を入れてください');
     }
   }
 
@@ -649,7 +649,7 @@ export class Arith {
     const allInt = F.every((f) => f.e.v.d === 1);
     const dec = F.some((f) => f.e.f === 'd');
     const divs = F.filter((f) => f.o === '/');
-    if (divs.some((f) => f.e.v.n === 0)) throw new UserError('0 でわることはできません');
+    if (divs.some((f) => f.e.v.n === 0)) throw new UserError('0 でわることはできません。わる数を、0 でない数にしてください');
     /* 2つの数の、整数どうし・小数どうしのわり算は、そのままわる。それいがいは逆数のかけ算にする */
     const direct = divs.length === 1 && F.length === 2 && (allInt || (dec && F.every((f) => f.e.f !== 'f' || f.e.v.d === 1)));
     if (divs.length && !direct) {

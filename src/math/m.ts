@@ -784,8 +784,11 @@ export function rich(text: string): string {
       if (cs.length > 1) {
         const last = cs.length - 1;
         out += cs.map((c, k) => (k === 0 && pre ? `<span class="nw">${pre}${im(c, k)}</span>` : k === last && post ? `<span class="nw">${im(c, k)}${esc(post)}</span>` : im(c, k))).join('');
-      } else if (w > 9) out += pre + im(m, 0) + esc(post);
-      else out += nw(pre + im(m, 0) + esc(post));
+      } else if (w * 17 + (pre.length + post.length) * 16 > 236) {
+        /* 幅 320 の画面では1行に入らないかもしれないので、「、」「。」だけを、式からはなさない */
+        const z = /^[、。，．）」』！？…]*/.exec(post)![0];
+        out += pre + (z ? `<span class="nw">${im(m, 0)}${z}</span>` : im(m, 0)) + esc(post.slice(z.length));
+      } else out += nw(pre + im(m, 0) + esc(post));
       pre = '';
     } else {
       /* 式のすぐ前の「（」「「」も、式と同じ行に置く */
@@ -811,8 +814,8 @@ function chunks(m: M): M[] {
 function richPlain(s: string): string {
   let h = esc(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
   h = h.replace(/#([abcdegk])\{([^{}]*)\}/g, '<span class="pen-$1">$2</span>');
-  /* 「A さん」「点 P は」の間と、「なぜ」の中では、折り返さない */
-  h = h.replace(/(^|[^A-Za-z0-9])([A-Z]) (?=[ぁ-ヿ一-龠])/g, '$1$2\u00a0').replace(/なぜ/g, '<span class="nw">なぜ</span>');
+  /* 「A さん」「点 P は」「約 3.1」「3 cm」の間と、「なぜ」の中では、折り返さない */
+  h = h.replace(/(^|[^A-Za-z0-9])([A-Z]) (?=[ぁ-ヿ一-龠])/g, '$1$2\u00a0').replace(/約 (?=[\d−])/g, '約\u00a0').replace(/(\d) (?=(?:cm|mm|km|m|kg|g|mL|L)(?![a-z]))/g, '$1\u00a0').replace(/なぜ/g, '<span class="nw">なぜ</span>');
   return h.replace(/\n/g, '<br>');
 }
 /** 文章の記法 → ただの文字 */

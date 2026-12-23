@@ -8,7 +8,6 @@ import { cut, paper, quake } from './life.ts';
 import { eqn, sim } from './equation.ts';
 import type { AnyPart } from './part.ts';
 import { points } from './points.ts';
-import { tiePoint, tieSolution } from './tie.ts';
 import { val, val2 } from './value.ts';
 
 /** 入力の画面にならぶ順番 */
@@ -77,6 +76,6 @@ export const theme: Theme<P> = {
   text: ({ k, p }) => of(k).text(p),
   ask: ({ k, p }) => of(k).ask(p),
   start: ({ k, p }) => of(k).start(p),
-  solve: ({ k, p }) => tieSolution(of(k).solve(p)),
-  points: points.map(tiePoint),
+  solve: ({ k, p }) => of(k).solve(p),
+  points,
 };

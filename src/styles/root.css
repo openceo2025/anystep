@@ -1,0 +1,5 @@
+/* 文の中の「√」の字だけの、小さなフォント（1つ約0.7KB）。
+ * 画面の文字（Zen Maru Gothic）の √ は、線がとても細くて、「√の中」「√5 でわる」が読みとりにくい。
+ * √ の1文字だけを、まわりの文字と同じ太さの線にする。この教材のために線をひいて作ったもので、ほかのフォントの形は使っていない。 */
+@font-face{font-family:"Root Sign";font-weight:100 500;src:url("./root-500.woff") format("woff");unicode-range:U+221A}
+@font-face{font-family:"Root Sign";font-weight:600 900;src:url("./root-900.woff") format("woff");unicode-range:U+221A}

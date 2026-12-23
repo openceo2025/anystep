@@ -1,4 +1,5 @@
 /* 有理数（分数）の計算。どのステップからも使える共通部品。DOM には依存しない。 */
+import { UserError } from './step.ts';
 
 export interface Rat {
   n: number;
@@ -20,12 +21,14 @@ export function lcm(a: number, b: number): number {
   return Math.abs(a * b) / gcd(a, b);
 }
 
-/** 約分ずみの有理数をつくる。分母はつねに正。 */
+/** 約分ずみの有理数をつくる。分母はつねに正。
+ *  JS の数は、およそ 9000兆（2^53）をこえると、下のけたを正しく表せない。だまってまちがった答えを出さないように、画面に出せる文で断る。 */
 export function Q(n: number, d: number = 1): Rat {
   if (d < 0) {
     n = -n;
     d = -d;
   }
+  if (Math.abs(n) > Number.MAX_SAFE_INTEGER || d > Number.MAX_SAFE_INTEGER) throw new UserError('計算のとちゅうの数が、大きくなりすぎます。もう少し小さい数にしてください');
   const g = gcd(n, d);
   return { n: n / g, d: d / g };
 }

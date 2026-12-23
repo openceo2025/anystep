@@ -30,24 +30,7 @@ function filled(v: Vals, names: readonly string[]): string[] {
   });
   return v.f.map(nodesStr);
 }
-/** 共通の読みとり部品が出す短い文に、「どうすればよいか」を書きたす */
-const HELP: readonly (readonly [string, string])[] = [
-  ['0 でわることはできません', 'わる数を、0 でない数にしてください'],
-  ['分母が 0 です', '分母を、0 でない数にしてください'],
-  ['かっこが閉じていません', '「 ) 」を入れてください'],
-  ['式が ＋ や − で終わっています', 'つづきの数や文字を入れてください'],
-  ['式が途中で終わっています', 'つづきの数や文字を入れてください'],
-  ['「=」は、ここでは使えません', '= の無い式を入れてください'],
-];
 function read(v: Vals): P {
-  try {
-    return readKind(v);
-  } catch (e) {
-    const h = e instanceof UserError && HELP.find(([a]) => e.message.endsWith(a));
-    throw h ? new UserError(`${(e as UserError).message}。${h[1]}`) : e;
-  }
-}
-function readKind(v: Vals): P {
   switch (v.k) {
     case 'calc': {
       const [s] = filled(v, ['式']);

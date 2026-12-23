@@ -43,7 +43,7 @@ function tokens(arr: readonly EdNode[], o: ReadOpt): Tok[] {
     if (n.t === 'f') out.push({ ty: 'f', n: n.n, d: n.d });
     else if (n.t === 'p') out.push({ ty: 'p', e: n.e });
     else if (n.t === 'r') {
-      if (!o.root) throw err('ここでは √ は使えません');
+      if (!o.root) throw err('ここでは √ は使えません。√ の無い式を入れてください');
       out.push({ ty: 'r', a: n.a });
     } else if (/[0-9.]/.test(n.v)) {
       let s = '';
@@ -63,7 +63,7 @@ function tokens(arr: readonly EdNode[], o: ReadOpt): Tok[] {
         throw err(!o.vars ? 'ここには、文字の入らない数の式を入れてください' : o.vars.length > 6 ? `「${n.v}」は、ここでは使えない文字です` : `ここで使える文字は ${[...o.vars].join('、')} だけです`);
       out.push({ ty: 'v', v: n.v });
     } else if ('+-*/()'.includes(n.v)) out.push({ ty: n.v as '+' });
-    else throw err(`「${n.v}」は、ここでは使えません`);
+    else throw err(`「${n.v}」は、ここでは使えません${n.v === '=' ? '。＝ の無い式を入れてください' : ''}`);
     i++;
   }
   return out;
@@ -96,7 +96,7 @@ export function parseE(arr: readonly EdNode[], o: ReadOpt = {}): E {
         s = p.ty === '-' ? -1 : 1;
         i++;
         const q = peek();
-        if (!q || q.ty === ')') throw err('式が ＋ や − で終わっています');
+        if (!q || q.ty === ')') throw err('式が ＋ や − で終わっています。つづきの数や文字を入れてください');
         if (q.ty === '+' || q.ty === '-') throw err('＋ や − が続いています。負の数は、かっこでかこんでください');
         continue;
       }
@@ -143,15 +143,15 @@ export function parseE(arr: readonly EdNode[], o: ReadOpt = {}): E {
     let b = primary();
     while (peek()?.ty === 'p') {
       const p = tk[i++] as { ty: 'p'; e: EdNode[] };
-      if (!p.e.length) throw err('累乗の、右上の数が空です');
-      if (b.k === '^') throw err('累乗の右上に、もう1つ指数がついています');
+      if (!p.e.length) throw err('累乗の、右上の数が空です。数を入れてください');
+      if (b.k === '^') throw err('累乗の右上に、もう1つ指数がついています。指数は、1つだけにしてください');
       b = { k: '^', b, n: parseE(p.e, { ...o, what: '累乗の右上の数', root: false }) };
     }
     return b;
   }
   function primary(): E {
     const p = peek();
-    if (!p) throw err('式が途中で終わっています');
+    if (!p) throw err('式が途中で終わっています。つづきの数や文字を入れてください');
     i++;
     switch (p.ty) {
       case 'n':
@@ -159,33 +159,33 @@ export function parseE(arr: readonly EdNode[], o: ReadOpt = {}): E {
       case 'v':
         return { k: 'v', v: p.v };
       case '(': {
-        if (peek()?.ty === ')') throw err('かっこの中が空です');
+        if (peek()?.ty === ')') throw err('かっこの中が空です。数や文字を入れてください');
         const s = sum();
-        if (peek()?.ty !== ')') throw err('かっこが閉じていません');
+        if (peek()?.ty !== ')') throw err('かっこが閉じていません。「 ) 」を入れてください');
         i++;
         return { k: '(', e: s };
       }
       case 'f': {
-        if (!p.n.length || !p.d.length) throw err('分数の□が空です');
+        if (!p.n.length || !p.d.length) throw err('分数の□が空です。数や文字を入れてください');
         const n = parseE(p.n, { ...o, what: '分子' }),
           d = parseE(p.d, { ...o, what: '分母' });
-        if (d.k === 'n' && d.v.n === 0) throw err('分母が 0 です');
+        if (d.k === 'n' && d.v.n === 0) throw err('分母が 0 です。分母を、0 でない数にしてください');
         if (n.k === 'n' && d.k === 'n' && n.f === 'i' && d.f === 'i') return { k: 'n', v: Q(n.v.n, d.v.n), f: 'f', s: `[${n.s}/${d.s}]` };
         return { k: '/', n, d };
       }
       case 'r':
-        if (!p.a.length) throw err('√ の中が空です');
+        if (!p.a.length) throw err('√ の中が空です。数を入れてください');
         return { k: 'q', e: parseE(p.a, { ...o, what: '√ の中' }) };
       case 'p':
-        throw err('累乗の数の左に、数や文字がありません');
+        throw err('累乗の数の左に、数や文字がありません。先に、数や文字を入れてください');
       case ')':
-        throw err('かっこの数が合っていません');
+        throw err('かっこの数が合っていません。「 ( 」と「 ) 」の数をそろえてください');
       default:
         throw err('記号が続いています。式を確認してください');
     }
   }
   const r = sum();
-  if (i < tk.length) throw err('かっこの数が合っていません');
+  if (i < tk.length) throw err('かっこの数が合っていません。「 ( 」と「 ) 」の数をそろえてください');
   return r;
 }
 
@@ -241,7 +241,7 @@ export function evalQ(e: E, env: Record<string, Rat> = {}): Rat {
         e.a.reduce((s, t) => {
           const v = evalQ(t.e, env);
           if (t.o !== '/') return qmul(s, v);
-          if (v.n === 0) throw err('0 でわることはできません');
+          if (v.n === 0) throw err('0 でわることはできません。わる数を、0 でない数にしてください');
           return qdiv(s, v);
         }, Q1),
       );
@@ -251,12 +251,12 @@ export function evalQ(e: E, env: Record<string, Rat> = {}): Rat {
       return evalQ(e.e, env);
     case '/': {
       const d = evalQ(e.d, env);
-      if (d.n === 0) throw err('分母が 0 です');
+      if (d.n === 0) throw err('分母が 0 です。分母を、0 でない数にしてください');
       return guard(qdiv(evalQ(e.n, env), d));
     }
     case 'q': {
       const v = evalQ(e.e, env);
-      if (v.n < 0) throw err('√ の中が負の数になっています');
+      if (v.n < 0) throw err('√ の中が負の数になっています。0 以上の数にしてください');
       const a = Math.round(Math.sqrt(v.n)),
         b = Math.round(Math.sqrt(v.d));
       if (a * a !== v.n || b * b !== v.d) throw err('√ がはずれない数です');

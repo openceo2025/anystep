@@ -234,7 +234,8 @@ export function whyLike(g: readonly Term[], r: Term): Why {
     return why('数の項どうしの計算', '数だけの項は、ふつうの**正負の数のたし算**と同じ。', [{ lines: [calc0(plainMx(g)), calc(termMx(r))] }]);
   return why(
     `${plainTxt(l)} の項は、なぜまとめられるの？`,
-    `分配法則：$a${l}+b${l}=(a+b)${l}$。**係数どうし**を計算して、文字はそのまま。`,
+    /* 文字の部分が ab のときに「aab+bab」と書くと、意味が分からない */
+    `分配法則：$${/[ab]/.test(l) ? `m×${l}+n×${l}=(m+n)×${l}` : `a${l}+b${l}=(a+b)${l}`}$。**係数どうし**を計算して、文字はそのまま。`,
     [
       { lines: [calc0(plainMx(g)), calc(coefSum(g)), calc(termMx(r))], note: `$${l}$ が、あわせて何個ぶんあるかを数えている` },
       { text: `$${l}$ の項と数だけの項は、**種類がちがう**ので、まとめられない。` },

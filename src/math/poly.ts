@@ -121,21 +121,21 @@ export function toPoly(e: E): Poly {
           num = pmul(num, p);
           continue;
         }
-        if (!p.length) throw new UserError('0 でわることはできません');
-        if (p.length > 1) throw new UserError('多項式でわる式は、まだあつかえません');
+        if (!p.length) throw new UserError('0 でわることはできません。わる数を、0 でない数にしてください');
+        if (p.length > 1) throw new UserError('項が2つ以上ある式でわる計算は、まだあつかえません。わる式を、1つの項にしてください');
         den = { c: qmul(den.c, p[0].c), m: monoMul(den.m, p[0].m) };
       }
       return divPoly(num, [den]);
     }
     case 'q':
-      throw new UserError('√ のある式は、ここではあつかえません');
+      throw new UserError('√ のある式は、ここではあつかえません。√ の無い式を入れてください');
   }
 }
 function divPoly(n: Poly, d: Poly): Poly {
-  if (!d.length) throw new UserError('分母が 0 です');
-  if (d.length > 1) throw new UserError('分母に、項が2つ以上ある式は、まだあつかえません');
+  if (!d.length) throw new UserError('分母が 0 です。分母を、0 でない数にしてください');
+  if (d.length > 1) throw new UserError('分母に、項が2つ以上ある式は、まだあつかえません。分母を、1つの項にしてください');
   const r = pdivMono(n, d[0]);
-  if (!r) throw new UserError('わり切れずに、分母に文字が残ります');
+  if (!r) throw new UserError('わり切れずに、分母に文字が残ります。答えの分母に文字が残らない式を入れてください');
   return r;
 }
 /** 数だけの式か */

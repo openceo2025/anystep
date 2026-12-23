@@ -42,8 +42,8 @@ export const rsub = (a: Rad, b: Rad): Rad => radd(a, rneg(b));
 export const rmul = (a: Rad, b: Rad): Rad => normR(a.flatMap((s) => b.map((t) => ({ c: qmul(s.c, t.c), n: s.n * t.n }))));
 /** 1つの項（k√n）でわる：分母を有理化する */
 export function rdiv(a: Rad, b: Rad): Rad {
-  if (!b.length) throw new UserError('0 でわることはできません');
-  if (b.length > 1) throw new UserError('分母に項が2つある √ の式は、まだあつかえません');
+  if (!b.length) throw new UserError('0 でわることはできません。わる数を、0 でない数にしてください');
+  if (b.length > 1) throw new UserError('分母に項が2つある √ の式は、まだあつかえません。分母を、1つの項にしてください');
   const d = b[0];
   return normR(a.map((t) => ({ c: qdiv(t.c, qmul(d.c, Q(d.n))), n: t.n * d.n })));
 }
@@ -85,9 +85,9 @@ export function toRad(e: E): Rad {
       if (!v.length) return [];
       if (v.length > 1 || v[0].n !== 1) throw new UserError('√ の中には、√ の無い数を入れてください');
       const q = v[0].c;
-      if (q.n < 0) throw new UserError('√ の中が負の数になっています');
+      if (q.n < 0) throw new UserError('√ の中が負の数になっています。0 以上の数にしてください');
       /* √(a/b) = √(ab)/b */
-      if (q.n * q.d > 1e9) throw new UserError('√ の中の数が大きすぎます');
+      if (q.n * q.d > 1e9) throw new UserError('√ の中の数が大きすぎます。もう少し小さい数にしてください');
       return rroot(q.n * q.d, qdiv(Q1, Q(q.d)));
     }
   }

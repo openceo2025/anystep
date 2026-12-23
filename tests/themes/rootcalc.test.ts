@@ -87,7 +87,7 @@ function valOf(ms: readonly M[], env: Env): number {
   } while (i < T.length);
   return sum;
 }
-/** 記法の式を、小数で計算する。文の中の式には「、」が入っていることがある（tie.ts）ので、とりのぞく */
+/** 記法の式を、小数で計算する。文の中の式には「、」が入っていることがあるので、とりのぞく */
 const num = (s: string, env: Env = {}): number => valOf([mx(s.replace(/"[、。）」！？：]+"/g, ''))], env);
 const same = (a: number, b: number, e: number = 1e-7): boolean => Math.abs(a - b) <= e * Math.max(1, Math.abs(a), Math.abs(b));
 
