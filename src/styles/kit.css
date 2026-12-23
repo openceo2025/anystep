@@ -141,6 +141,14 @@
 .btn.try svg{width:20px;height:20px;color:var(--ok)}
 .score{font-size:16px;font-weight:900;text-align:center;border-radius:14px;padding:10px;background:var(--surface-2)}
 .score.full{background:var(--lv1-soft);color:var(--ok)}
+/* 紙で解く */
+#ctrl-paper{grid-template-columns:1fr 1fr 2fr}
+.selfq{display:flex;flex-direction:column;gap:10px;background:var(--surface-2);border-radius:16px;padding:12px}
+.selfq b{text-align:center;font-size:15.5px}
+.selfq div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.selfq button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;border-radius:14px;background:var(--surface);font-size:15.5px;font-weight:900;box-shadow:0 1px 3px rgba(20,33,61,.1)}
+.selfq svg{width:20px;height:20px}
+.selfq .ok svg{color:var(--ok)}.selfq .ng svg{color:var(--warn)}
 .check.miss ul{margin:4px 0 0;padding-left:1.2em}
 .check .im{font-size:1.1em}
 
@@ -228,11 +236,11 @@
 .where{font-size:13px;font-weight:700;color:var(--ink-3)}
 .home-bar+.home-top{padding-block:10px 8px}
 .lead{margin:12px 0 0;font-size:15px;font-weight:700;color:var(--ink-2);text-wrap:balance}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface-3);border-radius:20px;padding:5px}
-.modes button{display:flex;align-items:center;justify-content:center;gap:9px;border-radius:16px;padding:10px 6px;color:var(--ink-2);text-align:left}
-.modes button svg{flex:none;width:22px;height:22px}
-.modes b{display:block;font-size:15.5px;font-weight:900;line-height:1.3}
-.modes small{display:block;font-size:11px;font-weight:500;line-height:1.3}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface-3);border-radius:20px;padding:5px}
+.modes button{display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:2px 6px;border-radius:16px;padding:10px 2px 9px;color:var(--ink-2)}
+.modes button svg{width:19px;height:19px}
+.modes b{font-size:15px;font-weight:900;line-height:1.3}
+.modes small{grid-column:1/-1;text-align:center;font-size:11px;font-weight:500;line-height:1.3}
 .modes button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(20,33,61,.14)}
 .modes button[aria-pressed="true"] svg{color:var(--accent)}
 .card .t3{display:block;font-size:12.5px;font-weight:700;color:var(--ink-2)}
@@ -279,4 +287,4 @@
 .labp input::-moz-range-thumb{width:19px;height:19px;border-radius:50%;background:var(--surface);border:4px solid var(--accent)}
 .labp output{font-family:var(--math);font-size:18px;text-align:right}
 
-@media (max-width:370px){.modes small{display:none}.qc .eqbox{font-size:19px}.ptext{font-size:15.5px}}
+@media (max-width:370px){.modes small{display:none}.modes b{font-size:14.5px;white-space:nowrap}.modes button{grid-template-columns:1fr;justify-items:center;gap:3px}.qc .eqbox{font-size:19px}.ptext{font-size:15.5px}}

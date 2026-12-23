@@ -14,7 +14,7 @@ import { formKey, initForm, openForm, setForm } from './form.ts';
 import { initInput, inputKey, openInput, type InputHandlers } from './input.ts';
 import { pageHTML, recLine } from './markup.ts';
 import { initPoints, openPoints } from './points.ts';
-import { parseRoute, routeQuery, sameRoute, type Route } from './route.ts';
+import { parseRoute, routeQuery, sameRoute, type How, type Route } from './route.ts';
 import { initSolve, leaveSolve, openSolve, solveKey } from './solve.ts';
 import { refitAll } from './view.ts';
 import { closeWhy, dismissWhy, isWhyOpen } from './why.ts';
@@ -25,8 +25,8 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
   const NAME = def.name;
   const maxLv = Math.max(...def.levels.map((l) => l.lv));
   const form = isForm(def.input) ? def.input : null;
-  /** ホームでえらんでいる学び方（やってみる か） */
-  let tryIt = !!def.quiz && store.get('as-mode') === 't';
+  /** ホームでえらんでいる学び方（無ければ、見て学ぶ） */
+  let how: How | undefined = def.quiz ? ({ t: 'try', p: 'paper' } as const)[store.get('as-mode') ?? ''] : undefined;
 
   /** いま出ている画面 */
   let shown: Route | null = null;
@@ -61,13 +61,13 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
         break;
       case 'level':
         /* レベルだけが指定されたリンク：1問つくって、その問題の URL に置きかえる */
-        nav.replace(newProblem(r.lv, !!r.try));
+        nav.replace(newProblem(r.lv, r.how));
         return;
       case 'solve': {
         try {
           const p = def.open(r.code);
           shownText = def.text(p);
-          openSolve(r.lv, p, def.solve(p), !!r.try);
+          openSolve(r.lv, p, def.solve(p), r.how);
           setLast(def.id);
           document.title = `${shownText} の解き方｜${NAME}`;
           /* 「問題を入力」を開いたとき、同じ問題の数を変えてためせるように、型と数を入れておく */
@@ -89,14 +89,14 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
   }
 
   /** そのレベルの問題を1問つくる（いま出ている問題とは別のものにする） */
-  function newProblem(lv: number, asTry: boolean): Route {
+  function newProblem(lv: number, as: How | undefined): Route {
     const now = shown && shown.name === 'solve' ? shown.code : '';
     let code = '';
     for (let i = 0; i < 6; i++) {
       code = def.newCode(lv);
       if (code !== now) break;
     }
-    return { name: 'solve', code, lv, ...(asTry && def.quiz ? { try: true } : {}) };
+    return { name: 'solve', code, lv, ...(as && def.quiz ? { how: as } : {}) };
   }
   /** ホームの、学び方の切りかえと、レベルごとの記録 */
   function paintHome(): void {
@@ -105,8 +105,7 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
       el.innerHTML = recLine(rec[el.dataset.rec!]);
     });
     if (!def.quiz) return;
-    $('mode-see').setAttribute('aria-pressed', String(!tryIt));
-    $('mode-try').setAttribute('aria-pressed', String(tryIt));
+    for (const m of ['see', 'try', 'paper']) $('mode-' + m).setAttribute('aria-pressed', String((how ?? 'see') === m));
   }
 
   const nav = createNav<Route>({ parse: (s) => parseRoute(s, maxLv), query: routeQuery, render });
@@ -127,15 +126,15 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
 
   document.querySelectorAll<HTMLElement>('[data-lv]').forEach((b) =>
     b.addEventListener('click', () => {
-      nav.push(newProblem(Number(b.dataset.lv), tryIt));
+      nav.push(newProblem(Number(b.dataset.lv), how));
     }),
   );
   $('go-input').onclick = () => nav.push({ name: 'input' });
   if (def.quiz)
-    for (const m of ['see', 'try'])
+    for (const m of ['see', 'try', 'paper'] as const)
       $('mode-' + m).onclick = () => {
-        tryIt = m === 'try';
-        store.set('as-mode', tryIt ? 't' : 's');
+        how = m === 'see' ? undefined : m;
+        store.set('as-mode', m[0]);
         paintHome();
       };
 
@@ -154,12 +153,12 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
   }
   initSolve(def, {
     back: () => nav.back(['home', 'input', 'points', 'solve'], HOME),
-    mode: (asTry) => {
+    mode: (as) => {
       if (!shown || shown.name !== 'solve') return;
-      nav.replace({ name: 'solve', code: shown.code, lv: shown.lv, ...(asTry ? { try: true } : {}) });
+      nav.replace({ name: 'solve', code: shown.code, lv: shown.lv, ...(as ? { how: as } : {}) });
     },
     next: (lv) => {
-      if (lv) nav.replace(newProblem(lv, !!shown && shown.name === 'solve' && !!shown.try));
+      if (lv) nav.replace(newProblem(lv, shown?.name === 'solve' ? shown.how : undefined));
       else if (nav.prev() === 'input') nav.back(['input'], { name: 'input' });
       else nav.push({ name: 'input' });
     },
