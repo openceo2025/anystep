@@ -223,7 +223,7 @@ export function qpow(b: Rat, n: number): Rat {
 }
 const LIM = 1e12;
 const guard = (q: Rat): Rat => {
-  if (!Number.isFinite(q.n) || !Number.isFinite(q.d) || Math.abs(q.n) > LIM || q.d > LIM) throw err('数が大きくなりすぎます。もう少し小さい数にしてください');
+  if (!Number.isFinite(q.n) || !Number.isFinite(q.d) || Math.abs(q.n) > LIM || q.d > LIM) throw err('計算のとちゅうの数が、大きくなりすぎます。もう少し小さい数か、小数のけたの少ない数にしてください');
   return q;
 };
 /** 値（有理数）。文字は env から。√ は、ちょうど開けるときだけ */

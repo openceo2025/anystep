@@ -16,7 +16,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, type Browser, type Page } from '@playwright/test';
-import { encodeVals } from '../src/kit/codec.ts';
+import { decodeVals, encodeVals } from '../src/kit/codec.ts';
 import { makeTools, seeded } from '../src/kit/rng.ts';
 import type { Theme } from '../src/kit/theme.ts';
 import { serve } from './serve.ts';
@@ -227,6 +227,12 @@ const seed = flag('-s') ?? 'a';
 const name = flag('--out') ?? id.replace(/\W+/g, '') + (has('--dark') ? '-dark' : '') + (W !== 375 ? `-${W}` : '');
 const lvArg = args.find((a, i) => /^[1-4]$/.test(a) && !['-s', '-w', '--out'].includes(args[i - 1]));
 const qArg = flag('-q');
+/* 読めないコードだと、画面は「えらぶ画面」にもどるので、写真を待って止まってしまう。先に言う */
+if (qArg && id !== 'equation') {
+  const v = decodeVals(qArg),
+    { theme } = (await import(`../src/steps/${id}/theme.ts`)) as { theme: Theme };
+  if (!v || !theme.kinds.some((k) => k.k === v.k)) throw new Error(`読めないコードです：${qArg}`);
+}
 try {
   if (has('--page')) {
     const s = await full(b, args[0], args[0]);

@@ -855,8 +855,11 @@ export class Arith {
       );
     } else if (s.a.some((t) => N(t).par) && !(teach && two)) {
       /* かっこをはずして、項をならべる */
+      /* その式に出てくる形だけを、説明する（−(−) が無い式で「−(−) は ＋」と言わない） */
+      const pats = new Set(s.a.slice(1).flatMap((t) => (N(t).par ? [`${t.s < 0 ? '-' : '+'}${N(t).v.n < 0 ? '-' : '+'}`] : [])));
+      const signs = [...pats].map((p) => `$${p[0]}(${p[1]})$ は $${p[0] === p[1] ? '+' : '-'}$`).join('、');
       const label = 'かっこをはずす',
-        desc = 'たし算のかっこと＋を省いて、項をならべる。$-(-)$ は $+$ になる';
+        desc = `たし算のかっこと＋を省いて、項をならべる${signs ? `。${signs} になる` : ''}`;
       this.group(depth, label, 'かっこのない、項をならべた式にする', desc);
       const before: Sum = structuredClone(this.root);
       if (teach && s.a.some((t) => t.s < 0 && N(t).par)) {
@@ -1103,7 +1106,8 @@ export class Arith {
     put(red ? L : undefined);
     this.emit({
       label: zero0 ? label : '計算する',
-      desc: `$${show ? absE : `${nMx(a, dec)}${b.n < 0 ? '' : '+'}${nMx(b, dec)}`}=${absMx(s.a[0].e as Num)}$`,
+      /* 絶対値だけを計算する行（show）でなければ、答えの符号もつける（「2−7＝5」と書かないように） */
+      desc: `$${show ? absE : `${nMx(a, dec)}${b.n < 0 ? '' : '+'}${nMx(b, dec)}`}=${!show && v.n < 0 ? '-' : ''}${absMx(s.a[0].e as Num)}$`,
       ...(show ? {} : { merge: { [id]: ids }, why: zero0 ? undefined : whySum(a, b, dec) }),
       ...(this.range && depth === 0 ? { fig: this.fig2(ids, a, b) } : {}),
     });
