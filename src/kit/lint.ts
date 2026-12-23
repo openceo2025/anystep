@@ -218,6 +218,8 @@ export function lintTheme<P>(t: Theme<P>): string[] {
     checkText(`${w} の注意`, p.warn, out, { empty: true });
     checkLines(w, p.lines ?? [], out);
     if (p.fig) checkScene(w, p.fig, out);
+    /* 画面に出るのは、1つだけ（lab → play → fig の順）。書いた図が、だまって消えないように */
+    if ([p.lab, p.play, p.fig].filter(Boolean).length > 1) out.push(`${w}：動かす図（lab）・続きの図（play）・図（fig）は、どれか1つだけにする`);
     p.play?.forEach((s, j) => checkScene(`${w} の ${j + 1}枚目`, s, out));
     if (p.ex) {
       try {
