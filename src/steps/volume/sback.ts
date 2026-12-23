@@ -323,7 +323,7 @@ export function solveBackp(b: Builder, p: Of<'backp'>, f: Fm): Out {
   });
   if (g === 'sq') {
     b.group({ label: '底面積を求める', goal: '#b{底面積}を求める', desc: `正方形の面積は $${A}$`, quiz: choose('#b{底面積}の式は、どれ？', `$${f.n(a)}×${f.n(a)}$`, [[`$${f.n(a)}×4$`, 'それは、正方形のまわりの長さだよ'], [`$${f.n(a)}×2$`, '面積は、たて×横 だよ']]) });
-    b.step(eq('#b{底面積}', `${f.n(a)}×${f.n(a)}`), { label: '底面積の式を書く', desc: `1辺 $${f.n(a)}$ cm の正方形`, fig: fig.face() });
+    b.step(eq('#b{底面積}', `${f.n(a)}×${f.n(a)}`), { label: '底面積の式を書く', desc: `1辺 $${f.n(a)}$ cm の正方形`, fig: fig.face(), why: why('なぜ、底面積から先に求めるの？', '分かっているのは、底面の**1辺**の長さ。体積の式に入れるのは、1辺ではなく**底面積**だから、先に面積にしておく。', [{ fig: fig.face() }, { lines: [eq('"体積"', `${pyr ? '[1/3]×' : ''}#b{"底面積"}×#c{"高さ"}`)], note: '底面積が数になれば、分からないのは#c{高さ}だけになる' }], '底面の1辺を、そのまま体積の式に入れないように。') });
     b.step(eq('#b{底面積}', `#b{${f.n(S)}}`), { label: '底面積を計算する', desc: `$${f.n(a)}×${f.n(a)}=${f.n(S)}$`, fig: fig.face(A) });
   }
   const k = pyr ? qmul(S, THIRD) : S;
@@ -342,7 +342,7 @@ export function solveBackp(b: Builder, p: Of<'backp'>, f: Fm): Out {
   if (pyr && k.d === 1) b.step(eq(`${co(f, qt(k))}#c{x}`, f.n(V)), { label: '左辺を計算する', desc: `$[1/3]×${f.n(S)}=${f.n(k)}$` });
   if (pyr && k.d !== 1) times3(b, f, qt(S), qt(V), x, goal);
   else if (!qeq(k, Q(1))) solveX(b, f, qt(k), qt(V), x, goal);
-  else b.step(eq('#c{x}', `#e{${f.u(x)}}`), { label: '単位をつける', desc: '長さだから、単位は cm', fig: end.start });
+  else b.step(eq('#c{x}', `#e{${f.u(x)}}`), { label: '高さを答える', desc: '$1×x$ は、$x$ のこと。長さだから、単位は cm', fig: end.start });
   return { answer: cm(f, x), check: `高さ ${cm(f, x)} で、体積を計算してみる。$${pyr ? '[1/3]×' : ''}${f.n(S)}×${f.n(x)}=${f.n(V)}$ で、問題の体積と同じになった`, doneGoal: '高さが求められた！' };
 }
 

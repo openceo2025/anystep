@@ -80,9 +80,17 @@ function lv3(t: Tools): Vals {
       p = pair(t, w, { max: 15 });
     return mk('rad', [p.a, pi(p.c)], [w]);
   }
-  if (x < 0.73) {
+  if (x < 0.69) {
     const p = pair(t, 'arc');
     return mk('sl', [pi(p.c), p.r]);
+  }
+  if (x < 0.76) {
+    const p = until(() => {
+      const q = pair(t, 'arc');
+      const S = qmul(Q(q.r * q.r), share(q.a));
+      return S.d === 1 && S.n < 200 && q.r > 2 && { ...q, S };
+    });
+    return mk('sla', [p.r, pi(p.S)]);
   }
   if (x < 0.88) {
     const p = until(() => {
@@ -97,9 +105,9 @@ function lv3(t: Tools): Vals {
 function lv4(t: Tools): Vals {
   const x = t.rng();
   if (x < 0.38) {
-    const s = t.pick(['leaf', 'leaf', 'four', 'corner', 'segm', 'diag', 'wave', 'reul']);
+    const s = t.pick(['leaf', 'leaf', 'four', 'corner', 'segm', 'diag', 'wave', 'reul', 'qsemi']);
     const m = s === 'segm' || s === 'diag' ? 'area' : s === 'reul' ? 'per' : t.pick(['area', 'area', 'per']);
-    const a = s === 'wave' ? 4 * t.ri(1, 6) : s === 'reul' ? 3 * t.ri(1, 6) : 2 * t.ri(2, 10);
+    const a = s === 'wave' || s === 'qsemi' ? 4 * t.ri(1, 6) : s === 'reul' ? 3 * t.ri(1, 6) : 2 * t.ri(2, 10);
     return mk('fig', [a], [s, m]);
   }
   if (x < 0.46) {
@@ -119,6 +127,10 @@ function lv4(t: Tools): Vals {
   if (x < 0.61) return mk('track', [2 * t.ri(2, 10), t.ri(5, 20)], [t.pick(['area', 'per'])]);
   if (x < 0.71) {
     const m = t.pick(['area', 'per']);
+    if (t.chance(0.25)) {
+      const R = t.ri(4, 13);
+      return mk('ring', [R, t.ri(2, R - 2), 360], [m]);
+    }
     const [R, r, a] = until(() => {
       const R = t.ri(4, 15),
         r = t.ri(2, R - 2),

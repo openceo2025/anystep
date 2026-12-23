@@ -7,7 +7,7 @@ import { eq } from '../../kit/line.ts';
 import type { Why } from '../../kit/theme.ts';
 import { rInt, vals } from '../../kit/vals.ts';
 import { qnum } from '../../math/num.ts';
-import { about, add2, ask, CM, CM2, dbl, decOf, Fm, frMx, half, LEN, mulRows, no, PI, qpMx, qp, R360, rDeg, rLen, rOpt, rPi, sq, type Def, type Fac } from './base.ts';
+import { about, add2, ask, CM, CM2, dbl, decOf, Fm, frMx, half, LEN, mulRows, no, PI, qpMx, qp, R360, rDeg, rLen, rOpt, rAmt, sq, type Def, type Fac } from './base.ts';
 import { flat, pic, sec, W, type SecO } from './figs.ts';
 import { whyArc, whyKeep, whyPer, whyPi, whyRatio, whySec, whyShare } from './whys.ts';
 
@@ -322,11 +322,16 @@ interface Prop {
   a: Rat;
   c: Rat;
   a2: Rat;
+  /** 量に π がついているか */
+  pi: boolean;
   w: 'arc' | 'area';
   f: Fm;
 }
+/** 量の書き方。π をつけずに打たれた数（弧の長さ 6cm など）は、π をつけずに書く */
+const piOf = (d: Prop) => (x: Rat): string => (d.pi ? d.f.pi(x) : d.f.n(x));
 /** 2つのおうぎ形をならべた図。左がわかっているほう */
 const propFig = (d: Prop, o: { ans?: string; copies?: boolean; hot?: boolean } = {}): Scene => {
+  const P = piOf(d);
   const R = 60,
     c1: P2 = [80, 96],
     c2: P2 = [250, 96],
@@ -349,7 +354,7 @@ const propFig = (d: Prop, o: { ans?: string; copies?: boolean; hot?: boolean } =
   return pic(
     196,
     [
-      one('1', c1, A, 'i1', `"中心角" ${f.n(d.a)}°`, f.pi(d.c) + u, false),
+      one('1', c1, A, 'i1', `"中心角" ${f.n(d.a)}°`, P(d.c) + u, false),
       one('2', c2, B, 'v2', `"中心角" ${f.n(d.a2)}°`, o.ans ? o.ans + u : 'x', !!o.ans),
       cuts,
       seg('ar', [150, 96], [180, 96], { pen: 'd', w: 2.6, ends: '>', hot: o.hot }),
@@ -367,22 +372,23 @@ export const propK: Def<Prop> = {
     form: '同じ円で、中心角 {0}° のおうぎ形の\n{a}が {1} のとき、\n中心角 {2}° では？',
     f: [{ name: 'はじめの中心角', ops: '.', size: 's' }, PI('弧の長さや面積'), { name: '求めるほうの中心角', ops: '.', size: 's' }],
     o: [{ name: 'くらべるもの', items: [{ v: 'arc', t: '弧の長さ（cm）' }, { v: 'area', t: '面積（cm²）' }] }],
-    ex: [vals('prop', [40, '3π', 120], ['arc']), vals('prop', [30, '5π', 150], ['area']), vals('prop', [60, '4π', 90], ['arc'])],
+    ex: [vals('prop', [40, '3π', 120], ['arc']), vals('prop', [40, 6, 100], ['arc']), vals('prop', [30, '5π', 150], ['area']), vals('prop', [60, '4π', 90], ['arc'])],
   },
   read: (v) => {
     const w = rOpt(v, 0, ['arc', 'area']),
       a = rDeg(v, 0, 'はじめの中心角'),
       a2 = rDeg(v, 2, '求めるほうの中心角'),
-      c = rPi(v, 1, w === 'arc' ? '弧の長さ' : '面積');
+      { c, pi } = rAmt(v, 1, w === 'arc' ? '弧の長さ' : '面積', true);
     if (qeq(a, a2)) throw no('2つの中心角が同じです。ちがう角にしてください');
-    return { a, a2, c, w, f: new Fm(decOf(v)) };
+    return { a, a2, c, pi, w, f: new Fm(decOf(v)) };
   },
-  text: (d) => `中心角${d.f.t(d.a)}°で${d.f.tpi(d.c)}${d.w === 'arc' ? 'cm' : 'cm²'}、${d.f.t(d.a2)}°では？`,
-  ask: (d) => ({ text: `ある円で、中心角 $${d.f.n(d.a)}°$ のおうぎ形の${d.w === 'arc' ? '弧の長さ' : '面積'}は $${d.f.pi(d.c)}${d.w === 'arc' ? CM : CM2}$。同じ円で、中心角 $${d.f.n(d.a2)}°$ のおうぎ形の${d.w === 'arc' ? '弧の長さ' : '面積'}は？` }),
+  text: (d) => `中心角${d.f.t(d.a)}°で${(d.pi ? d.f.tpi(d.c) : d.f.t(d.c))}${d.w === 'arc' ? 'cm' : 'cm²'}、${d.f.t(d.a2)}°では？`,
+  ask: (d) => ({ text: `ある円で、中心角 $${d.f.n(d.a)}°$ のおうぎ形の${d.w === 'arc' ? '弧の長さ' : '面積'}は $${piOf(d)(d.c)}${d.w === 'arc' ? CM : CM2}$。同じ円で、中心角 $${d.f.n(d.a2)}°$ のおうぎ形の${d.w === 'arc' ? '弧の長さ' : '面積'}は？` }),
   start: (d) => `中心角 $${d.f.n(d.a2)}°$ のときの${d.w === 'arc' ? '弧の長さ' : '面積'}を求める`,
   fig: (d) => propFig(d),
   solve(d) {
     const { f, a, a2, c } = d,
+      P = piOf(d),
       b = steps(),
       k = qdiv(a2, a),
       v = qmul(c, k),
@@ -406,17 +412,17 @@ export const propK: Def<Prop> = {
       label: `${nm}も同じだけ倍にする`,
       goal: `${nm}は、中心角に比例することを使う`,
       desc: `中心角が $${f.n(k)}$ 倍なら、${nm}も $${f.n(k)}$ 倍`,
-      quiz: ask(`${nm}を求める式は、どれ？`, `${f.pi(c)}×${f.n(k)}`, [
-        [`${f.pi(c)}+${f.n(k)}`, '「何倍」だから、たし算ではないよ'],
-        [`${f.pi(c)}×${f.n(sq(k))}`, `半径は同じ。${nm}は、中心角と同じだけ倍になるよ`],
-        [`${f.pi(c)}÷${f.n(k)}`, '中心角は、大きくなった？ 小さくなった？'],
+      quiz: ask(`${nm}を求める式は、どれ？`, `${P(c)}×${f.n(k)}`, [
+        [`${P(c)}+${f.n(k)}`, '「何倍」だから、たし算ではないよ'],
+        [`${P(c)}×${f.n(sq(k))}`, `半径は同じ。${nm}は、中心角と同じだけ倍になるよ`],
+        [`${P(c)}÷${f.n(k)}`, '中心角は、大きくなった？ 小さくなった？'],
       ]),
     });
-    b.step(eq(`"${nm}"`, `#${col}{${f.pi(c)}}×#d{${f.n(k)}}`), { label: '倍にする式を書く', desc: `同じ円なら、中心角と${nm}は**比例**する` });
-    b.step(eq(`"${nm}"`, `#${col}{${f.pi(v)}}`), { label: '計算する', desc: `$${f.n(c)}×${f.n(k)}=${f.n(v)}$ だから、$${f.pi(v)}$`, fig: propFig(d, { copies: true, ans: f.pi(v) }), why: d.w === 'arc' ? whyChord(f) : whyPi(v, f) });
+    b.step(eq(`"${nm}"`, `#${col}{${P(c)}}×#d{${f.n(k)}}`), { label: '倍にする式を書く', desc: `同じ円なら、中心角と${nm}は**比例**する` });
+    b.step(eq(`"${nm}"`, `#${col}{${P(v)}}`), { label: '計算する', desc: `$${f.n(c)}×${f.n(k)}=${f.n(v)}$ だから、$${P(v)}$`, fig: propFig(d, { copies: true, ans: P(v) }), why: d.w === 'arc' || !d.pi ? whyChord(f) : whyPi(v, f) });
     return b.done({
-      answer: `$${f.pi(v)}${u}$`,
-      check: `$1°$ 分の${nm}でくらべると、$${f.pi(c)}÷${f.n(a)}$ と $${f.pi(v)}÷${f.n(a2)}$ は、どちらも $${f.pi(qdiv(c, a))}$。同じになる！`,
+      answer: `$${P(v)}${u}$`,
+      check: `$1°$ 分の${nm}でくらべると、$${P(c)}÷${f.n(a)}$ と $${P(v)}÷${f.n(a2)}$ は、どちらも $${P(qdiv(c, a))}$。同じになる！`,
       doneGoal: `${nm}が求められた！`,
     });
   },

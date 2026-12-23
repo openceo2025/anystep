@@ -1,10 +1,11 @@
 /* 組み合わせた図形（長さが2つ以上）：半円3つ、半円をまわす、トラック、バウムクーヘンの形、円をしばるひも。 */
-import { Q, qadd, qdiv, qmul, qsub, type Rat } from '../../core/rational.ts';
+import { Q, qadd, qdiv, qeq, qmul, qsub, type Rat } from '../../core/rational.ts';
 import { add as vadd, mul, polar, sub, unit, type P2 } from '../../figure/geom.ts';
 import { arc, circ, dotp, poly, seg, txt, type El, type Scene } from '../../figure/scene.ts';
-import { steps, why } from '../../kit/build.ts';
+import { steps, why, type Builder } from '../../kit/build.ts';
 import { calc, calc0, eq, lineMinWidth, type Line } from '../../kit/line.ts';
-import { vals } from '../../kit/vals.ts';
+import type { KitSolution } from '../../kit/theme.ts';
+import { rNum, vals, type Vals } from '../../kit/vals.ts';
 import { qnum } from '../../math/num.ts';
 import { about, ask, askT, CM, CM2, dbl, decOf, Fm, frMx, half, LEN, no, qp, qpMx, qpNum, R360, rDeg, rLen, rOpt, sq, type Def, type Qp } from './base.ts';
 import { MO, pts, two, type M } from './combo.ts';
@@ -283,7 +284,51 @@ interface Ring {
   m: M;
   f: Fm;
 }
+/** 中心角 360°：2つの円の間（ドーナツの形）。おうぎ形の図では、はしの線が残ってしまうので、べつにかく */
+const donutFig = (d: Ring, st = 0): Scene => {
+  const c: P2 = [W / 2, 104],
+    R = 86,
+    r = R * clamp(qnum(d.r) / qnum(d.R), 0.36, 0.78),
+    per = d.m === 'per';
+  return pic(212, [
+    poly('Z', [...pts(c, R, 0, 360, 90), ...pts(c, r, 360, 0, 90)], { pen: 'c', fill: st === 1 ? 0.12 : st === 2 ? 0.18 : G, line: false }),
+    st === 1 && circ('Bf', c, R, { pen: 'd', w: 2, fill: 0.2, hot: true }),
+    st === 2 && circ('Sf', c, r, { pen: 'g', w: 2, fill: 0.4, hot: true }),
+    circ('aR', c, R, { pen: per ? 'b' : 'k', w: per ? 3.8 : 2.2, hot: st === 11 }),
+    circ('ar', c, r, { pen: per ? 'd' : 'k', w: per ? 3.8 : 2.2, hot: st === 12 }),
+    seg('rR', c, polar(c, R, -38), { pen: 'a', w: 2 }),
+    seg('rr', c, polar(c, r, 180), { pen: 'd', w: 2 }),
+    dotp('O', c, { r: 3 }),
+    txt('Rt', [W - 40, 128], '"外の半径"', { pen: 'a', size: 11 }),
+    txt('i0', [W - 40, 112], d.f.n(d.R) + CM, { pen: 'a', size: 15 }),
+    txt('rt', [40, 128], '"内の半径"', { pen: 'd', size: 11 }),
+    txt('i1', [40, 112], d.f.n(d.r) + CM, { pen: 'd', size: 15 }),
+  ], `半径${d.f.t(d.R)}cmの円から、同じ中心で半径${d.f.t(d.r)}cmの円をとった、ドーナツの形`);
+};
+function solveDonut(d: Ring, b: Builder): KitSolution {
+  const { R, r, m, f } = d,
+    n = f.n,
+    w = qsub(R, r);
+  b.start([], { label: '問題の図', desc: m === 'area' ? '大きい円から、同じ中心の小さい円をとった残りが、#c{色の部分}。ドーナツの形' : '求めるのは、#c{色の部分}の**ふちの長さ**。ふちは、どんな線でできているかな', goal: ringK.start(d), fig: donutFig(d) });
+  if (m === 'area') {
+    const a1 = sq(R),
+      a2 = sq(r),
+      v = qsub(a1, a2);
+    two(b, { L: '"大きい円"', ex: `π×#a{${f.sq(R)}}`, val: `#d{${f.pi(a1)}}`, label: '大きい円の面積を求める', goal: '外がわの、円の面積を求める', desc: `半径 $${n(R)}$ cm の円。$${f.pi(a1)}$`, d1: `$πr^2$ に、半径 $${n(R)}$ を入れる`, d2: `$${f.sq(R)}=${n(a1)}$ だから、$${f.pi(a1)}$`, fig: donutFig(d, 1), why: whyArea(R, f), quiz: ask('大きい円の面積を求める式は？', `π×${f.sq(R)}`, [[`2π×${n(R)}`, 'それは円周の長さだよ'], [`π×${f.sq(w)}`, '半径は、中心から外の円までだよ'], [`π×${n(R)}`, '半径は、2回かけるよ']]) });
+    two(b, { L: '"小さい円"', ex: `π×#d{${f.sq(r)}}`, val: `#g{${f.pi(a2)}}`, label: '小さい円の面積を求める', goal: 'とりのぞいた、円の面積を求める', desc: `半径 $${n(r)}$ cm の円。$${f.pi(a2)}$`, d1: '同じように、公式に半径を入れる', d2: `$${f.sq(r)}=${n(a2)}$ だから、$${f.pi(a2)}$`, fig: donutFig(d, 2) });
+    b.add(eq('"色の部分"', `#d{${f.pi(a1)}}-#g{${f.pi(a2)}}=#c{${f.pi(v)}}`), { label: 'ひいて求める', goal: '大きい円から、小さい円をひく', desc: `どちらも π がついているので、まとめて $${f.pi(v)}$`, fresh: true, fig: donutFig(d), why: why('半径をひいてから、計算してはだめ？', `$${n(R)}-${n(r)}=${n(w)}$ を半径にすると、**ちがう円**の面積になってしまう。`, [{ lines: [eq('"正しい"', `${f.pi(a1)}-${f.pi(a2)}=${f.pi(v)}`), eq('"まちがい"', `π×${f.sq(w)}=${f.pi(sq(w))}`)], note: '2乗してからひくのと、ひいてから2乗するのは、ちがう' }], '面積どうしをひくこと。'), quiz: ask('色の部分の面積は、どれ？', f.pi(v), [[f.pi(sq(w)), '半径をひいてから2乗するのは、ちがう円の面積だよ'], [f.pi(qadd(a1, a2)), 'とりのぞくのだから、ひき算だよ'], [n(v), 'π をつけ忘れているよ']]) });
+    return b.done({ answer: `$${f.pi(v)}${CM2}$`, check: `小さい円 $${f.pi(a2)}$ と色の部分 $${f.pi(v)}$ をたすと、$${f.pi(a1)}$。大きい円の面積にもどる！`, doneGoal: '色の部分の面積が求められた！' });
+  }
+  const l1 = dbl(R),
+    l2 = dbl(r),
+    v = qadd(l1, l2);
+  two(b, { L: '"外の円周"', ex: `2π×#a{${n(R)}}`, val: `#b{${f.pi(l1)}}`, label: '外の円周を求める', goal: '外がわの、円周の長さを求める', desc: `半径 $${n(R)}$ cm の円周。$${f.pi(l1)}$ cm`, d1: `$2πr$ に、半径 $${n(R)}$ を入れる`, d2: `$2×${n(R)}=${n(l1)}$ だから、$${f.pi(l1)}$ cm`, fig: donutFig(d, 11), why: whyLen(R, f), quiz: ask('外の円周を求める式は？', `2π×${n(R)}`, [[`π×${f.sq(R)}`, 'それは面積の式だよ'], [`π×${n(R)}`, '円周は「直径 × π」。直径は、半径の2倍だよ'], [`2π×${n(w)}`, '半径は、中心から外の円までだよ']]) });
+  two(b, { L: '"内の円周"', ex: `2π×#d{${n(r)}}`, val: `#d{${f.pi(l2)}}`, label: '内の円周を求める', goal: '内がわの、円周の長さを求める', desc: `半径 $${n(r)}$ cm の円周。$${f.pi(l2)}$ cm`, d1: '同じように、公式に半径を入れる', d2: `$2×${n(r)}=${n(l2)}$ だから、$${f.pi(l2)}$ cm`, fig: donutFig(d, 12) });
+  b.add(eq('"周の長さ"', `#b{${f.pi(l1)}}+#d{${f.pi(l2)}}=${f.pi(v)}`), { label: '2つの円周をたす', goal: '外のふちと、内のふちを合わせる', desc: `ふちは、外と内の2本。合わせて $${f.pi(v)}$ cm`, fresh: true, fig: donutFig(d), why: why('なぜ、内の円周もたすの？', '周の長さは、色の部分の**ふち全部**。ドーナツの形には、外がわと、あなのまわりの、2つのふちがある。', [{ fig: donutFig(d), note: '#b{だいだい}の線と、#d{紫}の線の、両方をたす' }]), quiz: ask('周の長さは、どれ？', f.pi(v), [[f.pi(l1), 'あなのまわりも、色の部分のふちだよ'], [f.pi(qsub(l1, l2)), '面積とちがって、ふちはたし算だよ'], [n(v), 'π をつけ忘れているよ']]) });
+  return b.done({ answer: `$${f.pi(v)}${CM}$`, check: `直径どうしをたすと $${n(l1)}+${n(l2)}=${n(v)}$。「直径の合計 × π」で、$${f.pi(v)}$ cm。同じ答え！`, doneGoal: '周の長さが求められた！' });
+}
 const ringFig = (d: Ring, st = 0): Scene => {
+  if (qeq(d.t, R360)) return donutFig(d, st);
   const t = qnum(d.t),
     low = t <= 180,
     R = low ? 112 : 82,
@@ -314,6 +359,11 @@ const ringFig = (d: Ring, st = 0): Scene => {
         ]),
   ], `半径${d.f.t(d.R)}cmのおうぎ形から、同じ中心で半径${d.f.t(d.r)}cmのおうぎ形をとった形。中心角${d.f.t(d.t)}°`);
 };
+/** この型だけは 360° も受ける（2つの円の間は、よく出る形なので） */
+const ringDeg = (v: Vals): Rat => {
+  const a = rNum(v.f[2], '中心角', { pos: true });
+  return qeq(a, R360) ? a : rDeg(v, 2);
+};
 const ringK: Def<Ring> = {
   kind: {
     k: 'ring',
@@ -323,20 +373,21 @@ const ringK: Def<Ring> = {
     form: '半径 {0} cm のおうぎ形から、\n半径 {1} cm のおうぎ形をとった形。\n中心角 {2}° のときの{a}',
     f: [LEN('外の半径'), LEN('内の半径'), { name: '中心角', ops: '.', size: 's' }],
     o: [MO],
-    ex: [vals('ring', [9, 3, 120], ['area']), vals('ring', [8, 4, 90], ['per']), vals('ring', [10, 5, 72], ['area'])],
-    note: '2つのおうぎ形は、中心も中心角も同じ',
+    ex: [vals('ring', [9, 3, 120], ['area']), vals('ring', [8, 4, 90], ['per']), vals('ring', [10, 5, 72], ['area']), vals('ring', [5, 3, 360], ['area'])],
+    note: '中心も中心角も同じ。円と円の間（ドーナツの形）は、中心角を $360°$ にする',
   },
   read: (v) => {
     const R = rLen(v, 0, '外の半径'),
       r = rLen(v, 1, '内の半径');
     if (qnum(r) >= qnum(R)) throw no('内の半径は、外の半径より短くしてください');
-    return { R, r, t: rDeg(v, 2), m: rOpt(v, 0, ['area', 'per']), f: new Fm(decOf(v)) };
+    return { R, r, t: ringDeg(v), m: rOpt(v, 0, ['area', 'per']), f: new Fm(decOf(v)) };
   },
-  text: (d) => `半径${d.f.t(d.R)}cmと${d.f.t(d.r)}cm、中心角${d.f.t(d.t)}°の間の${nameOf(d.m)}`,
-  ask: (d) => ({ text: `半径 $${d.f.n(d.R)}$ cm、中心角 $${d.f.n(d.t)}°$ のおうぎ形から、同じ中心の、半径 $${d.f.n(d.r)}$ cm のおうぎ形をとりのぞいた。残った部分の**${nameOf(d.m)}**を求めよう。` }),
+  text: (d) => qeq(d.t, R360) ? `半径${d.f.t(d.R)}cmと${d.f.t(d.r)}cmの円の間の${nameOf(d.m)}` : `半径${d.f.t(d.R)}cmと${d.f.t(d.r)}cm、中心角${d.f.t(d.t)}°の間の${nameOf(d.m)}`,
+  ask: (d) => ({ text: qeq(d.t, R360) ? `半径 $${d.f.n(d.R)}$ cm の円から、同じ中心の、半径 $${d.f.n(d.r)}$ cm の円をとりのぞいた。残った部分の**${nameOf(d.m)}**を求めよう。` : `半径 $${d.f.n(d.R)}$ cm、中心角 $${d.f.n(d.t)}°$ のおうぎ形から、同じ中心の、半径 $${d.f.n(d.r)}$ cm のおうぎ形をとりのぞいた。残った部分の**${nameOf(d.m)}**を求めよう。` }),
   start: (d) => `色の部分の${nameOf(d.m)}を求める`,
   fig: (d) => ringFig(d),
   solve(d) {
+    if (qeq(d.t, R360)) return solveDonut(d, steps());
     const { R, r, t, m, f } = d,
       b = steps(),
       s = qdiv(t, R360),

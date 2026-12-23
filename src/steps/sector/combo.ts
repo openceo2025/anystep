@@ -46,7 +46,7 @@ export const pts = (c: P2, r: number, a0: number, a1: number, n = 24): P2[] => A
 
 /* ---- fig：長さが1つで決まる図形 ---- */
 
-type Shape = 'leaf' | 'four' | 'corner' | 'segm' | 'diag' | 'wave' | 'reul';
+type Shape = 'leaf' | 'four' | 'corner' | 'segm' | 'diag' | 'wave' | 'reul' | 'qsemi';
 interface FigD {
   s: Shape;
   a: Rat;
@@ -61,8 +61,9 @@ const SHAPES: { v: Shape; t: string }[] = [
   { v: 'diag', t: '正方形の対角線と半円' },
   { v: 'wave', t: '半円3つの波の形' },
   { v: 'reul', t: 'ルーローの三角形' },
+  { v: 'qsemi', t: '4分の1の円から半円をとる' },
 ];
-const LN: Record<Shape, string> = { leaf: '正方形の1辺', corner: '正方形の1辺', four: '正方形の1辺', segm: '半径', diag: '正方形の1辺', wave: '大きい半円の直径', reul: '正三角形の1辺' };
+const LN: Record<Shape, string> = { leaf: '正方形の1辺', corner: '正方形の1辺', four: '正方形の1辺', segm: '半径', diag: '正方形の1辺', wave: '大きい半円の直径', reul: '正三角形の1辺', qsemi: 'おうぎ形の半径' };
 
 const S = 150,
   X = (W - S) / 2,
@@ -385,8 +386,57 @@ function solveReul(d: FigD, b: Builder): KitSolution {
   return b.done({ answer: `$${f.pi(a)}${CM}$`, check: `弧3本の中心角を合わせると $60°×3=180°$。半径 $${n}$ cm の円周の半分は $${f.pi(a)}$ cm で、同じになる！`, doneGoal: 'まわりの長さが求められた！' });
 }
 
-const FIGS: Record<Shape, (d: FigD) => Scene> = { leaf: (d) => leafFig(d, 0), corner: (d) => cornerFig(d, 0), four: (d) => fourFig(d, 0), segm: (d) => segFig(d, 0), diag: (d) => diagFig(d, 0), wave: (d) => waveFig(d, 0), reul: (d) => reulFig(d, 0) };
-const SOL: Record<Shape, (d: FigD, b: Builder) => KitSolution> = { leaf: solveLeaf, corner: solveCorner, four: solveFour, segm: solveSegm, diag: solveDiag, wave: solveWave, reul: solveReul };
+/* 4分の1の円から、半径を直径とする半円をとる。
+ * 大きいほうは「半径」、小さいほうは「直径」が図の長さになるので、読みちがいがいちばん多い形 */
+const M0: P2 = [X + S / 2, Y];
+const qsemiFig = (d: FigD, st: number): Scene => {
+  const per = d.m === 'per';
+  const semi = pts(M0, S / 2, 0, 180);
+  return pic(H, [
+    arc('sec', B, S, 0, 90, { pie: true, pen: st === 1 ? 'd' : 'k', fill: st === 1 ? 0.2 : 0, w: st === 1 ? 2.6 : 1.6 }),
+    poly('R', [...arcB, B, ...[...semi].reverse()], { pen: 'c', fill: st === 1 || st === 2 ? 0.1 : st === 3 ? 0.46 : G, line: false }),
+    arc('sm', M0, S / 2, 0, 180, { pie: true, pen: 'g', fill: st === 2 || st === 3 ? 0.4 : 0.08, w: 1.6, hot: st === 2 }),
+    { k: 'ang', id: 'q', c: B, a0: 0, a1: 90, right: true, pen: 'e', r: 13 },
+    per && arc('p1', B, S, 0, 90, { pen: 'b', w: st === 12 || st === 13 ? 2.4 : 4, hot: st === 11 }),
+    per && arc('p2', M0, S / 2, 0, 180, { pen: 'd', w: st === 11 || st === 13 ? 2.4 : 4, hot: st === 12 }),
+    per && seg('p3', B, A, { pen: 'a', w: st === 11 || st === 12 ? 2.4 : 4, hot: st === 13 }),
+    (st === 2 || st === 12) && dotp('Md', M0, { r: 3.2 }),
+    txt('An', A, 'B', { dx: -12, dy: -4 }),
+    txt('On', B, 'O', { dx: -12, dy: 8 }),
+    txt('Bn', C, 'A', { dx: 13, dy: 6 }),
+    low(d.f.n(d.a) + CM, X + S / 2),
+  ], `半径${d.f.t(d.a)}cm、中心角90°のおうぎ形から、半径を直径とする半円をとった形`);
+};
+function solveQsemi(d: FigD, b: Builder): KitSolution {
+  const { a, f } = d,
+    n = f.n(a),
+    r = half(a),
+    R = f.n(r);
+  const halfWhy = why('なぜ、半径が半分になるの？', `半円の**直径**が OA。直径が $${n}$ cm だから、半径はその半分の $${R}$ cm。`, [{ fig: qsemiFig(d, 2), note: '半円の中心は、OA のまん中の点。中心から O までも、A までも同じ長さ' }], '同じ OA でも、大きいおうぎ形にとっては**半径**、小さい半円にとっては**直径**。');
+  if (d.m === 'per') {
+    const l = half(a),
+      v: Qp = { p: a, k: a },
+      s = qpMx(v, f);
+    b.start([], { label: '問題の図', desc: '求めるのは、#c{色の部分}のまわりを**1周した長さ**。どんな線でできているか、指でなぞってみよう', goal: '色の部分の周の長さを求める', fig: qsemiFig(d, 0) });
+    b.add(say('まわり = #b{弧 AB} + #d{半円の弧} + #a{OB}'), { label: 'まわりをなぞる', goal: 'まわりが、どんな線でできているか調べる', desc: '色の部分のふちは、曲がった線が2本と、まっすぐな線が1本', fig: qsemiFig(d, 0), quiz: askT('まっすぐな線で、まわりに入るのは、どれ？', 'OB だけ', [['OA と OB', 'OA は、とりのぞいた半円のふち。色の部分には、ふれていないよ'], ['入らない', '左がわのふちも、なぞってみよう']]) });
+    two(b, { L: '"弧 AB"', ex: `2π×#a{${n}}×[1/4]`, val: `#b{${f.pi(l)}}`, label: '弧 AB の長さを求める', goal: '外がわの、大きい弧の長さを求める', desc: `半径 $${n}$ cm、中心角 $90°$ の弧。$${f.pi(l)}$ cm`, d1: '中心は O、半径は OA。円の $[1/4]$', d2: `$2×${n}÷4=${f.n(l)}$ だから、$#b{${f.pi(l)}}$ cm`, fig: qsemiFig(d, 11), why: whyLen(a, f), quiz: ask('弧 AB の長さを求める式は？', `2π×${n}×[1/4]`, [[`2π×${R}×[1/4]`, '弧 AB の中心は O。半径は OA そのものだよ'], [`π×${f.sq(a)}×[1/4]`, 'それは面積の式だよ'], [`2π×${n}×[1/2]`, '中心角は 90° だよ']]) });
+    two(b, { L: '"半円の弧"', ex: `π×#a{${n}}×[1/2]`, val: `#d{${f.pi(l)}}`, label: '半円の弧の長さを求める', goal: '内がわの、半円の弧の長さを求める', desc: `直径 $${n}$ cm の円周の半分。$${f.pi(l)}$ cm`, d1: 'OA は、半円の**直径**。円周は「直径 × π」', d2: `$${n}÷2=${f.n(l)}$ だから、$#d{${f.pi(l)}}$ cm`, fig: qsemiFig(d, 12), why: halfWhy, quiz: ask('半円の弧の長さを求める式は？', `π×${n}×[1/2]`, [[`2π×${n}×[1/2]`, `OA は、半円の直径だよ。半径ではないよ`], [`π×${n}`, '円の半分だよ'], [`π×${f.sq(r)}×[1/2]`, 'それは面積の式だよ']]) });
+    b.add(eq('"周の長さ"', `#b{${f.pi(l)}}+#d{${f.pi(l)}}+#a{${n}}=${s}`), { label: '全部をたす', goal: '弧2本と、まっすぐな線を合わせる', desc: `π のつく数どうしを、まとめる。$${s}$ cm`, fresh: true, fig: qsemiFig(d, 13), why: whyKeep(f.pi(a), n, s, qpNum(v)), quiz: ask('周の長さは、どれ？', s, [[f.pi(a), 'まっすぐな OB も、まわりに入るよ'], [qpMx(qp(a, dbl(a)), f), 'OA は、色の部分のふちではないよ'], [qpMx(qp(l, a), f), '曲がった線は、2本あるよ']]) });
+    return b.done({ answer: `$(${s})${CM}$`, check: `およそ ${about(qpNum(v))} cm。まわりを指でなぞると、A → 弧 → B → まっすぐ → O → 半円の弧 → A で1周。3つとも入っている！`, doneGoal: '周の長さが求められた！' });
+  }
+  const c1 = q4(a),
+    c2 = half(sq(r)),
+    v = qsub(c1, c2);
+  b.start([], { label: '問題の図', desc: '中心角 $90°$ のおうぎ形から、OA を直径とする半円をとった残りが、#c{色の部分}', goal: '色の部分の面積を求める', fig: qsemiFig(d, 0) });
+  b.add(eq('#c{"色の部分"}', '#d{"おうぎ形"}-#g{"半円"}'), { label: 'ひき算で表す', goal: '公式のある図形だけで表す', desc: 'おうぎ形 OAB から、半円をひく', fig: qsemiFig(d, 3), why: why('なぜ、ひき算を使うの？', '色の部分には、そのまま使える公式がない。**おうぎ形**と**半円**なら、どちらも円の公式で求められる。', [{ play: [qsemiFig(d, 1), qsemiFig(d, 2), qsemiFig(d, 3)], note: 'おうぎ形 → 半円をとる → 残り', ms: 900 }]), quiz: askT('色の部分は、どうやって表せる？', 'おうぎ形 − 半円', [['おうぎ形 − 円', 'とりのぞいたのは、円の半分だよ'], ['おうぎ形 + 半円', '半円は、おうぎ形の中に入っているよ'], ['おうぎ形 − 三角形', 'とりのぞいた形のふちは、曲がっているよ']]) });
+  two(b, { L: '"おうぎ形"', ex: `π×#a{${f.sq(a)}}×[1/4]`, val: `#d{${f.pi(c1)}}`, label: 'おうぎ形の面積を求める', goal: '全体の、おうぎ形の面積を求める', desc: `半径 $${n}$ cm、中心角 $90°$。$${f.pi(c1)}$`, d1: '$[90/360]=[1/4]$ だから、円の $[1/4]$', d2: `$${f.n(sq(a))}÷4=${f.n(c1)}$ だから、$${f.pi(c1)}$`, fig: qsemiFig(d, 1), why: whyArea(a, f), quiz: ask('おうぎ形の面積を求める式は？', `π×${f.sq(a)}×[1/4]`, [[`2π×${n}×[1/4]`, 'それは弧の長さだよ'], [`π×${f.sq(a)}×[1/2]`, '中心角は 90° だよ'], [`π×${f.sq(a)}`, 'それは円1つ分だよ']]) });
+  two(b, { L: '"半円"', ex: `π×#a{${f.sq(r)}}×[1/2]`, val: `#g{${f.pi(c2)}}`, label: '半円の面積を求める', goal: 'とりのぞいた、半円の面積を求める', desc: `直径 $${n}$ cm だから、半径 $${R}$ cm の円の半分。$${f.pi(c2)}$`, d1: `OA は、半円の**直径**。半径は $${n}÷2=${R}$ cm`, d2: `$${f.n(sq(r))}÷2=${f.n(c2)}$ だから、$${f.pi(c2)}$`, fig: qsemiFig(d, 2), why: halfWhy, quiz: ask('半円の面積を求める式は？', `π×${f.sq(r)}×[1/2]`, [[`π×${f.sq(a)}×[1/2]`, `OA は、半円の直径だよ。半径は何 cm？`], [`π×${f.sq(r)}`, '円の半分だよ'], [`2π×${R}×[1/2]`, 'それは弧の長さだよ']]) });
+  b.add(eq('"色の部分"', `#d{${f.pi(c1)}}-#g{${f.pi(c2)}}=#c{${f.pi(v)}}`), { label: 'ひいて求める', goal: 'おうぎ形から、半円をひく', desc: `どちらも π がついているので、まとめて $${f.pi(v)}$`, fresh: true, fig: qsemiFig(d, 3), why: why('π のついた数は、ひけるの？', 'ひける。$π$ を文字と同じに考えて、前の数どうしをひけばよい。', [{ lines: [eq(`${f.pi(c1)}-${f.pi(c2)}`, `(${f.n(c1)}-${f.n(c2)})π`), eq('', f.pi(v))], note: '$5x-2x=3x$ と、同じしくみ' }]), quiz: ask('色の部分の面積は、どれ？', f.pi(v), [[f.pi(qadd(c1, c2)), '半円は、とりのぞく部分だよ'], [f.n(v), 'π をつけ忘れているよ'], [f.pi(qsub(c1, qdiv(c2, Q(2)))), 'ひくのは、半円の面積だよ']]) });
+  return b.done({ answer: `$${f.pi(v)}${CM2}$`, check: `色の部分と半円は、どちらも $${f.pi(v)}${CM2}$。たすと $${f.pi(dbl(v))}$ で、おうぎ形の面積にもどる！`, doneGoal: '色の部分の面積が求められた！' });
+}
+
+const FIGS: Record<Shape, (d: FigD) => Scene> = { leaf: (d) => leafFig(d, 0), corner: (d) => cornerFig(d, 0), four: (d) => fourFig(d, 0), segm: (d) => segFig(d, 0), diag: (d) => diagFig(d, 0), wave: (d) => waveFig(d, 0), reul: (d) => reulFig(d, 0), qsemi: (d) => qsemiFig(d, 0) };
+const SOL: Record<Shape, (d: FigD, b: Builder) => KitSolution> = { leaf: solveLeaf, corner: solveCorner, four: solveFour, segm: solveSegm, diag: solveDiag, wave: solveWave, reul: solveReul, qsemi: solveQsemi };
 const FT: Record<Shape, (n: string, m: string) => string> = {
   leaf: (n, m) => `1辺 $${n}$ cm の正方形 ABCD の中に、B と D を中心とする弧を1本ずつかいた。**葉の形**の部分の**${m}**を求めよう。`,
   corner: (n, m) => `1辺 $${n}$ cm の正方形 ABCD から、B を中心とする4分の1の円をとりのぞいた。残った部分の**${m}**を求めよう。`,
@@ -395,6 +445,7 @@ const FT: Record<Shape, (n: string, m: string) => string> = {
   diag: (n, m) => `1辺 $${n}$ cm の正方形 ABCD に、対角線 AC と、BC を直径とする半円をかいた。**色の部分**の**${m}**を求めよう。`,
   wave: (n, m) => `線分 AB の長さは $${n}$ cm、C は AB のまん中の点。AB、AC、CB を直径とする半円でかこまれた、**色の部分**の**${m}**を求めよう。`,
   reul: (n, m) => `1辺 $${n}$ cm の正三角形 ABC の、3つの頂点を中心に、1辺を半径とする弧をかいた。3本の弧でかこまれた形の**${m}**を求めよう。`,
+  qsemi: (n, m) => `半径 $${n}$ cm、中心角 $90°$ のおうぎ形 OAB から、OA を直径とする半円をとりのぞいた。残った部分の**${m}**を求めよう。`,
 };
 export const figK: Def<FigD> = {
   kind: {
@@ -405,7 +456,7 @@ export const figK: Def<FigD> = {
     form: '{a}\n図の長さが {0} cm のとき、\n色の部分の{b}',
     f: [LEN('図の長さ')],
     o: [{ name: '図', items: SHAPES }, MO],
-    ex: [vals('fig', [10], ['leaf', 'area']), vals('fig', [8], ['corner', 'per']), vals('fig', [6], ['four', 'area']), vals('fig', [4], ['segm', 'area']), vals('fig', [8], ['diag', 'area']), vals('fig', [12], ['wave', 'area']), vals('fig', [6], ['reul', 'per'])],
+    ex: [vals('fig', [10], ['leaf', 'area']), vals('fig', [8], ['corner', 'per']), vals('fig', [6], ['four', 'area']), vals('fig', [4], ['segm', 'area']), vals('fig', [8], ['diag', 'area']), vals('fig', [12], ['wave', 'area']), vals('fig', [6], ['reul', 'per']), vals('fig', [8], ['qsemi', 'area'])],
     note: '長さは、図の青い字の所。図をえらぶと、下に出る',
   },
   read: (v) => {
@@ -417,7 +468,7 @@ export const figK: Def<FigD> = {
     if (m === 'area' && s === 'reul') throw no('この図の面積には、正三角形の高さがいります。中3の三平方の定理で求めるので、ここでは「周の長さ」をえらんでください');
     return { s, m, a, f: new Fm(decOf(v)) };
   },
-  text: (d) => `${{ leaf: '葉の形', corner: '正方形−4分の1の円', four: '正方形−おうぎ形4つ', segm: 'おうぎ形−三角形', diag: '正方形の対角線と半円', wave: '半円3つの形', reul: 'ルーローの三角形' }[d.s]}（${d.f.t(d.a)}cm）の${d.m === 'area' ? '面積' : '周の長さ'}`,
+  text: (d) => `${{ leaf: '葉の形', corner: '正方形−4分の1の円', four: '正方形−おうぎ形4つ', segm: 'おうぎ形−三角形', diag: '正方形の対角線と半円', wave: '半円3つの形', reul: 'ルーローの三角形', qsemi: 'おうぎ形−半円' }[d.s]}（${d.f.t(d.a)}cm）の${d.m === 'area' ? '面積' : '周の長さ'}`,
   ask: (d) => ({ text: FT[d.s](d.f.n(d.a), d.m === 'area' ? '面積' : '周の長さ') }),
   start: (d) => `色の部分の${d.m === 'area' ? '面積' : '周の長さ'}を求める`,
   fig: (d) => FIGS[d.s](d),

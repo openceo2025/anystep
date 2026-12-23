@@ -119,6 +119,8 @@ function truth(v: Vals): number | null {
       return o[0] === 'arc' ? b / arc(0, 0, 1, 0, a) : Math.sqrt(b / secArea(1, a));
     case 'sl':
       return secArea(b, (a / b) * (1 / R));
+    case 'sla':
+      return arc(0, 0, a, 0, (b / secArea(a, 360)) * 360);
     case 'slr': {
       const r = (2 * b) / a;
       assert.ok(Math.abs(secArea(r, a / r / R) - b) < 0.01 * b, '弧と面積が合わない');
@@ -128,12 +130,13 @@ function truth(v: Vals): number | null {
       const s = o[0],
         h = a / 2;
       if (o[1] === 'per')
-        return s === 'leaf' ? arc(0, 0, a, 0, 90) + arc(a, a, a, 180, 270) : s === 'corner' ? 2 * a + arc(0, 0, a, 0, 90) : s === 'four' ? 4 * arc(0, 0, h, 0, 90) : s === 'wave' ? arc(0, 0, h, 0, 180) + 2 * arc(0, 0, h / 2, 0, 180) : 3 * arc(0, 0, a, 0, 60);
+        return s === 'leaf' ? arc(0, 0, a, 0, 90) + arc(a, a, a, 180, 270) : s === 'corner' ? 2 * a + arc(0, 0, a, 0, 90) : s === 'four' ? 4 * arc(0, 0, h, 0, 90) : s === 'wave' ? arc(0, 0, h, 0, 180) + 2 * arc(0, 0, h / 2, 0, 180) : s === 'qsemi' ? a + arc(0, 0, a, 0, 90) + arc(h, 0, h, 0, 180) : 3 * arc(0, 0, a, 0, 60);
       const q = (x: number, y: number, r: number): boolean => Math.hypot(x, y) <= r;
       if (s === 'leaf') return area((x, y) => q(x, y, a) && q(x - a, y - a, a), 0, a, 0, a);
       if (s === 'corner') return area((x, y) => !q(x, y, a), 0, a, 0, a);
       if (s === 'four') return area((x, y) => !q(x, y, h) && !q(x - a, y, h) && !q(x, y - a, h) && !q(x - a, y - a, h), 0, a, 0, a);
       if (s === 'segm') return area((x, y) => q(x, y, a) && x + y >= a, 0, a, 0, a);
+      if (s === 'qsemi') return area((x, y) => q(x, y, a) && !q(x - h, y, h), 0, a, 0, a);
       /* B が原点。対角線 AC の下で半円の外（左）と、対角線の上で半円の中（右） */
       if (s === 'diag') return area((x, y) => (x + y <= a && !q(x - h, y, h) && x <= h) || (x + y >= a && q(x - h, y, h)), 0, a, 0, a);
       /* C が原点。上の大きい半円から左の半円をとり、右の下に半円をつける */
@@ -157,7 +160,7 @@ function truth(v: Vals): number | null {
       return area((x, y) => Math.abs(y) <= r && (Math.abs(x) <= b / 2 || Math.hypot(Math.abs(x) - b / 2, y) <= r), -b / 2 - r, b / 2 + r, -r, r);
     }
     case 'ring':
-      if (o[0] === 'per') return arc(0, 0, a, 0, c) + arc(0, 0, b, 0, c) + 2 * (a - b);
+      if (o[0] === 'per') return arc(0, 0, a, 0, c) + arc(0, 0, b, 0, c) + (c === 360 ? 0 : 2 * (a - b));
       return area((x, y) => inSec(x, y, a, c) && Math.hypot(x, y) > b, -a, a, -a, a);
     case 'belt': {
       /* ぴったりしばった長さ ＝ どの向きから見た「はば」も、向きについて平均したもの（コーシーの公式） */
@@ -263,6 +266,14 @@ test('sector：小数・分数・半円などの、とくべつな数も解け�
   eq('fig', [5], ['four', 'area'], 25 - 6.25 * Math.PI);
   eq('belt', ['1.5'], ['n3'], 3 * Math.PI + 9);
   eq('ring', [6, 4, 270], ['area'], 15 * Math.PI);
+  eq('ring', [5, 3, 360], ['area'], 16 * Math.PI);
+  eq('ring', [5, 3, 360], ['per'], 16 * Math.PI);
+  eq('fig', [8], ['qsemi', 'area'], 8 * Math.PI);
+  eq('fig', [8], ['qsemi', 'per'], 8 * Math.PI + 8);
+  eq('sla', [6, '15π'], [], 5 * Math.PI);
+  eq('sla', [2, 'π'], [], Math.PI);
+  /* 弧の長さに π がついていない問題（6cm など）も、くらべるだけなら解ける */
+  eq('prop', [40, 6, 100], ['arc'], 15);
   eq('rope', [6, 8, 5], [], 18.75 * Math.PI);
   eq('rope', [6, 6, 6], [], 27 * Math.PI);
 });

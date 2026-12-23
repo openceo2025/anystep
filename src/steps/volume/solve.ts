@@ -5,6 +5,7 @@ import { solveBall, solveFit } from './sball.ts';
 import { solveComb, solveFrus, solveRev } from './scomp.ts';
 import { solveArea, solveCone, solveFan, solveFan2, solvePyr, type Out } from './scone.ts';
 import { solveCut, solveFold, solveOcta, solveSlant, solveWedge } from './scut.ts';
+import { solveHouse } from './shouse.ts';
 import { solvePie } from './spie.ts';
 import { solveCyl, solvePrism } from './sprism.ts';
 import { solveFill, solveJoin, solvePour, solveRoll, solveSink, solveTilt, solveWater } from './swater.ts';
@@ -47,6 +48,8 @@ export function solveOf(b: Builder, p: P, f: Fm): Out {
       return solveRev(b, p, f);
     case 'comb':
       return solveComb(b, p, f);
+    case 'house':
+      return solveHouse(b, p, f);
     case 'frus':
       return solveFrus(b, p, f);
     case 'cut':

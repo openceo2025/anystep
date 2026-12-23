@@ -1,5 +1,5 @@
 /* おうぎ形の問題（逆に求める）：中心角、半径、弧と半径から面積、弧と面積から半径。 */
-import { Q, qdiv, qint, qmul, type Rat } from '../../core/rational.ts';
+import { Q, qdiv, qeq, qint, qmul, type Rat } from '../../core/rational.ts';
 import type { Scene } from '../../figure/scene.ts';
 import { steps, why, type Builder } from '../../kit/build.ts';
 import { eq } from '../../kit/line.ts';
@@ -435,5 +435,91 @@ export const slrK: Def<Slr> = {
     return b.done({ answer: `$${A}°$`, check: `半径 $${R}$ cm、中心角 $${A}°$ で弧を求めると、$2π×${R}×${frMx(s)}=${Ls}$。問題の弧の長さと同じ！`, doneGoal: '中心角が求められた！' });
   },
 };
-export const BACK: Def[] = [cenK, radK, slK, slrK];
+/* ---- sla：面積と半径から、弧の長さ ---- */
+
+interface Sla {
+  r: Rat;
+  S: Rat;
+  s: Rat;
+  f: Fm;
+}
+const slaFig = (d: Sla, o: Partial<SecO> = {}): Scene => sec({ a: qnum(d.s) * 360, rl: d.f.n(d.r) + CM, bl: 'x', sl: d.f.pi(d.S) + CM2, ids: { r: 'i0', s: 'i1' }, ...o });
+export const slaK: Def<Sla> = {
+  kind: {
+    k: 'sla',
+    name: '面積と半径から弧',
+    group: '逆に求める',
+    sub: '中心角がなくても出せる',
+    form: '半径 {0} cm、面積 {1} cm² の\nおうぎ形の弧の長さ',
+    f: [LEN('半径'), PI('面積')],
+    ex: [vals('sla', [6, '15π']), vals('sla', [9, '27π']), vals('sla', [5, '10π'])],
+    note: '面積は $15π$ のように、π をつけて打つ',
+  },
+  read: (v) => {
+    const r = rLen(v, 0, '半径'),
+      S = rPi(v, 1, '面積'),
+      f = new Fm(decOf(v)),
+      s = qdiv(S, sq(r));
+    if (qnum(s) >= 1) throw no(`半径 ${f.t(r)}cm の円の面積は ${f.tpi(sq(r))}cm²。おうぎ形の面積は、それより小さくしてください`);
+    return { r, S, s, f };
+  },
+  text: (d) => `半径${d.f.t(d.r)}cm、面積${d.f.tpi(d.S)}cm²のおうぎ形の弧の長さ`,
+  ask: (d) => ({ text: `半径 $${d.f.n(d.r)}$ cm、面積 $${d.f.pi(d.S)}${CM2}$ のおうぎ形の、**弧の長さ**を求めよう。` }),
+  start: () => 'おうぎ形の弧の長さを求める',
+  fig: (d) => slaFig(d),
+  solve(d) {
+    const { r, S, s, f } = d,
+      b = steps(),
+      R = f.n(r),
+      Ss = f.pi(S),
+      h = half(r),
+      H = f.n(h),
+      l = qdiv(dbl(S), r),
+      Ls = f.pi(l),
+      one = qeq(h, Q(1));
+    b.start([], { label: '問題の図', desc: 'わかっているのは、#a{半径}と#c{面積}。弧の長さを $#b{x}$ cm とする', goal: slaK.start(d), fig: slaFig(d) });
+    b.add(eq(`[1/2]×#b{x}×#a{${R}}`, `#c{${Ss}}`), {
+      label: '面積の式をつくる',
+      goal: 'S = ½ℓr を使って、方程式にする',
+      desc: '$\\S=[1/2]ℓr$ に、わかっている面積と半径を入れる',
+      fig: slaFig(d, { hot: 's' }),
+      why: whyHalf(l, r, qnum(s) * 360, f),
+      quiz: ask2('方程式は、どれ？', `[1/2]×x×${R}=${Ss}`, [
+        [`x×${R}=${Ss}`, '$[1/2]$ が、ぬけているよ'],
+        [`[1/2]×x×${f.sq(r)}=${Ss}`, '半径をかけるのは、1回だけだよ'],
+        [`2π×x=${Ss}`, 'それは、円周の式の形だよ'],
+      ]),
+    });
+    b.add(eq(`${one ? '' : H}#b{x}`, `#c{${Ss}}`), {
+      label: '左辺を計算する',
+      goal: 'x の前の数を、1つにまとめる',
+      desc: `$[1/2]×${R}=${H}$`,
+      quiz: ask2('左辺を計算すると？', `${one ? '' : H}x=${Ss}`, [
+        [`${f.n(dbl(r))}x=${Ss}`, '2をかけるのではなく、$[1/2]$ をかけるよ'],
+        [`${R}x=${Ss}`, '$[1/2]$ も、いっしょに計算しよう'],
+        [`${H}πx=${Ss}`, 'π は、右辺だけにあるよ'],
+      ]),
+    });
+    if (!one)
+      b.add(eq('#b{x}', `${H.includes('[') ? `${Ss}÷${H}` : `[${Ss}/${H}]`}=#b{${Ls}}`), {
+        label: H.length > 6 ? '両辺を同じ数でわる' : `両辺を${f.t(h)}でわる`,
+        goal: 'x だけにする',
+        desc: `$${f.n(S)}÷${H}=${f.n(l)}$。π は、そのまま残る`,
+        badge: `÷${H.includes('[') ? '同じ数' : H}`,
+        fig: slaFig(d, { bl: Ls + CM, hot: 'b' }),
+        why: why('なぜ、π は消えないの？', `わる数の $${H}$ には、π がついていない。π は文字と同じに考えて、前の数だけをわる。`, [{ lines: [eq(`${Ss}÷${H}`, `(${f.n(S)}÷${H})×π`), eq('', Ls)], note: '$6x÷3=2x$ と、同じしくみ。弧の長さは「円周の一部」なので、答えにも π がつく' }]),
+        quiz: ask('弧の長さは、どれ？', Ls, [
+          [f.pi(half(l)), '左辺の $[1/2]$ は、もう計算してあるよ'],
+          [f.n(l), 'π をつけ忘れているよ'],
+          [f.pi(dbl(l)), 'わる数を、もう一度見てみよう'],
+        ]),
+      });
+    return b.done({
+      answer: `$${Ls}${CM}$`,
+      check: `割合で求めてみる。面積は円全体 $${f.pi(sq(r))}$ の $${frMx(s)}$ だから、弧は $${f.pi(dbl(r))}×${frMx(s)}=${Ls}$。同じ答え！`,
+      doneGoal: '弧の長さが求められた！',
+    });
+  },
+};
+export const BACK: Def[] = [cenK, radK, slK, slrK, slaK];
 export const isWhole = qint;

@@ -36,6 +36,7 @@ export type P = {
   | { k: 'cyl'; r: Rat; d: boolean; h: Rat; w: Want }
   | { k: 'pie'; r: Rat; g: Rat; h: Rat; w: 'v' | 's' }
   | { k: 'area'; s: 'pri' | 'cone'; S: Qt; h: Rat }
+  | { k: 'house'; a: Rat; h: Rat; t: Rat | null; l: Rat | null; w: 'v' | 's' }
   | { k: 'pyr'; a: Rat; h: Rat | null; l: Rat | null; w: Want }
   | { k: 'tpyr'; a: Rat; h: Rat; H: Rat | null; l: Rat | null; w: Want }
   | { k: 'cone'; r: Rat; d: boolean; h: Rat | null; l: Rat | null; w: Want }

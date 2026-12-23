@@ -89,7 +89,9 @@ export function rDeg(v: Vals, i: number, name = '中心角'): Rat {
   return a;
 }
 /** 4π のように、π のついた量を読む。返すのは π の係数 */
-export function rPi(v: Vals, i: number, name: string): Rat {
+export const rPi = (v: Vals, i: number, name: string): Rat => rAmt(v, i, name, false).c;
+/** free が true なら、π のつかない量（弧の長さ 6cm など）もそのまま受ける。くらべるだけの問題では、π が無くても解ける */
+export function rAmt(v: Vals, i: number, name: string, free: boolean): { c: Rat; pi: boolean } {
   const a = v.f[i];
   if (!a.length) throw no(`${name}が空です`);
   const p = toPoly(rExpr(a, name, { vars: 'π' }));
@@ -97,9 +99,10 @@ export function rPi(v: Vals, i: number, name: string): Rat {
   if (!p.length) throw no(`${name}は、0 より大きい数にしてください`);
   if (p.length !== 1 || (p[0].m['π'] ?? 0) > 1) throw no(`${name}には、4π のような数を1つだけ入れてください`);
   if (p[0].c.n <= 0) throw no(`${name}は、0 より大きい数にしてください`);
-  if (!p[0].m['π']) throw no(`${name}には、π をつけてください。4π のように打てます`);
+  const pi = !!p[0].m['π'];
+  if (!pi && !free) throw no(`${name}には、π をつけてください。4π のように打てます`);
   if (qnum(p[0].c) > 1e5) throw no(`${name}が大きすぎます。もう少し小さい数にしてください`);
-  return p[0].c;
+  return { c: p[0].c, pi };
 }
 export { rOpt };
 /** 欄の形 */

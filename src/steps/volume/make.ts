@@ -244,6 +244,7 @@ function lv4(t: Tools): Vals {
   return choose(t, [
     [2.2, () => rev(t)],
     [1.8, () => comb(t)],
+    [0.6, () => house(t)],
     [0.9, () => {
       const [r, h, l] = t.pick([[3, 4, 5], [4, 3, 5], [5, 12, 13]] as [N, N, N][]),
         k = r === 5 ? 2 : t.pick([2, 2, 3]);
@@ -365,6 +366,12 @@ function rev(t: Tools): Vals {
     default:
       return vals('rev2', [r, h, l, '', ''], [s, w]);
   }
+}
+/** 正四角柱＋正四角錐。三角形の高さがいるのは表面積だけなので、体積のときは、ときどき空にする */
+function house(t: Tools): Vals {
+  const w = t.pick(['v', 'v', 's']);
+  const [a, k, l] = t.pick(PYR.slice(0, 4));
+  return vals('house', [a, t.ri(3, 10), k, w === 'v' ? '' : l], [w]);
 }
 function comb(t: Tools): Vals {
   const w = t.pick(['v', 's']);

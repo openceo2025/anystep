@@ -289,6 +289,25 @@ function pairs(p: P, got: number[]): [number, number][] {
       };
       return pick(spin(Z[p.s]()), p.w);
     }
+    case 'house': {
+      /* 5つの頂点の家の形を、面ごとに組み立てる（下の面・長方形4つ・三角形4つ） */
+      const [a, h] = [n(p.a), n(p.h)];
+      const q = rectOf(a, a),
+        tip: V3 = [a / 2, a / 2, h + (p.w === 'v' ? n(p.t) : up(null, p.l, a / 2))];
+      return pick(
+        faces([
+          floor(q),
+          ...q.flatMap((u, i): V3[][] => {
+            const x = q[(i + 1) % 4];
+            return [
+              [[u[0], u[1], 0], [x[0], x[1], 0], [x[0], x[1], h], [u[0], u[1], h]],
+              [[u[0], u[1], h], [x[0], x[1], h], tip],
+            ];
+          }),
+        ]),
+        p.w,
+      );
+    }
     case 'comb': {
       const [a, b, c, d, e] = p.x,
         r = n(a);
@@ -420,7 +439,7 @@ test('volume：答えが、立体を組み立ててはかった大きさと合�
     seen.add(p.k);
   }
   /* 問題の型を、ぜんぶ通ったか */
-  assert.equal(seen.size, 36, [...seen].join(' '));
+  assert.equal(seen.size, 37, [...seen].join(' '));
 });
 
 test('volume：問題文が求めているものと、答えの単位が合う', () => {
@@ -543,6 +562,10 @@ test('volume：教科書や入試でよく出る数で、答えが合う', () =>
     ['cut', [6, 6, 6, 6, 6, 6], ['cut'], "36'cm'^3"],
     ['cut', [6, 6, 6, 6, 6, 6], ['rest'], "180'cm'^3"],
     ['octa', [6], [], "36'cm'^3"],
+    /* 正四角柱の上に正四角錐 */
+    ['house', [6, 5, 4, ''], ['v'], "228'cm'^3"],
+    ['house', [6, 5, 4, 5], ['s'], "216'cm'^2"],
+    ['house', [10, 8, '', 13], ['s'], "680'cm'^2"],
     ['fold', [6], ['v'], "9'cm'^3"],
     ['fold', [6], ['h'], "2'cm'"],
     ['fold', [12], ['v'], "72'cm'^3"],

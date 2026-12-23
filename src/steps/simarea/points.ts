@@ -32,7 +32,7 @@ function trapNums(a: number, b: number): ReturnType<typeof mesh> {
 export const points: Point[] = [
   {
     title: '長さが k 倍なら、面積は k² 倍',
-    text: '相似な図形では、**周の長さの比は相似比と同じ**、**面積の比は相似比の2乗の比**。\n相似比が $m:n$ なら、面積の比（面積比）は $m^2:n^2$。',
+    text: '相似な図形では、**周の長さの比は相似比と同じ**、**面積の比は相似比の2乗の比**。\n相似比が $m:n$ なら、面積の比（面積比）は $m^2:n^2$。\n相似比が $2:3$ で、小さいほうの面積が $20\'cm\'^2$ なら、面積の比は $2^2:3^2=4:9$。比の $4$ が $20\'cm\'^2$ だから、比の $1$ は $5\'cm\'^2$、大きいほうは $5×9=45\'cm\'^2$。',
     lab: {
       params: [{ id: 'k', name: '倍率', min: 1, max: 4, step: 0.5, init: 2, fmt: (v) => `${v}倍` }],
       scene: ({ k }) => pairFig({ a: 1, b: k, shape: 'tri', tile: Number.isInteger(k), side: ['1', kNum(k)], tags: [1, Number.isInteger(k) ? k * k : grow(k, 2)], names: ['"もと"', '"大きくした図"'] }),

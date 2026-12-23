@@ -72,6 +72,8 @@ function sentence(p: P, f: Fm): string {
       const ls = i.f.map((n, j) => (p.x[j] ? `${n} ${t(p.x[j]!)}` : '')).filter(Boolean);
       return `図のような${i.flat.replace(/（.*）/, '')}（${ls.join('、')}）を、直線 $ℓ$ のまわりに1回転させる。\nできる立体の${W[p.w]}を求めよう。`;
     }
+    case 'house':
+      return `底面が1辺 ${t(p.a)} の正方形で、高さが ${t(p.h)} の正四角柱の上に、底面がぴったり重なる正四角錐をのせた立体がある。正四角錐は、${list([p.t ? `高さが ${t(p.t)}` : '', p.l ? `側面の三角形の高さが ${t(p.l)}` : ''])}。\nこの立体の${W[p.w]}を求めよう。`;
     case 'comb':
       return `${combText(p, f)}\nこの立体の${W[p.w]}を求めよう。`;
     case 'frus':
@@ -202,6 +204,8 @@ export function titleOf(p: P): string {
       const s = REV[p.s].flat.replace(/（.*）/, '');
       return `${s}を1回転させた立体の${W[p.w]}`;
     }
+    case 'house':
+      return `正四角柱に正四角錐をのせた立体（1辺${c(p.a)}）の${W[p.w]}`;
     case 'comb':
       return `${combName(p.s)}（半径${c(p.x[0])}）の${W[p.w]}`;
     case 'frus':

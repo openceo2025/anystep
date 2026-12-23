@@ -515,8 +515,17 @@ const poly5: Sub<R1> = {
         ].filter((x) => Number.isInteger(Number(x[0].slice(1, -1)))) as [string, string][]),
       });
       b.step(eq('ばらばらの面の角', `#b{${r.side}}×${r.F}=${all}`), { label: 'ばらばらで数える', desc: `1つの面に、角は ${tsu(r.side)}。面が ${tsu(r.F)}あるので ${tsu(all)}`, fig: regFig(p.k, { f: { [ff]: 'b' }, v: paint(s.f[ff], 'b') }, `${r.name}の1つの面の角に印をつけた図`) });
-      b.step(eq('1つの頂点に集まる面', `#e{${r.per}}`), { label: '集まる面を数える', desc: `#e{1つの頂点}のまわりに、面が ${tsu(r.per)}集まっている`, fig: regFig(p.k, { f: mix, v: { [vis]: 'e' }, ff: 0.3 }, `${r.name}の1つの頂点に集まる面に色をつけた図`), why: whyFive });
-      b.step(eq('頂点', `${all}÷#e{${r.per}}=${r.V}`), { label: `${r.per} でわる`, desc: `ばらばらの角が ${tsu(r.per)}ずつ重なって、1つの頂点になる。頂点は ${tsu(r.V)}`, fig: regFig(p.k, { v: paint(range(r.V), 'e') }, `${r.name}の頂点ぜんぶに印をつけた図`) });
+      b.step(eq('1つの頂点に集まる面', `#e{${r.per}}`), { label: '集まる面を数える', desc: `#e{1つの頂点}のまわりに、面が ${tsu(r.per)}集まっている`, fig: regFig(p.k, { f: mix, v: { [vis]: 'e' }, ff: 0.3 }, `${r.name}の1つの頂点に集まる面に色をつけた図`) });
+      b.step(eq('頂点', `${all}÷#e{${r.per}}=${r.V}`), {
+        label: `${r.per} でわる`,
+        desc: `ばらばらの角が ${tsu(r.per)}ずつ重なって、1つの頂点になる。頂点は ${tsu(r.V)}`,
+        fig: regFig(p.k, { v: paint(range(r.V), 'e') }, `${r.name}の頂点ぜんぶに印をつけた図`),
+        /* 辺は 2 でわり、頂点は集まる面の数でわる。ここを取りちがえやすいので、角が重なるようすを見せる */
+        why: why(`なぜ、${r.per} でわるの？`, `1つの頂点には、面の角が ${tsu(r.per)}集まっている。面ごとに数えると、同じ頂点を **${r.per}回**数えたことになる。`, [
+          { play: fs.map((_, i) => regFig(p.k, { f: Object.fromEntries(fs.slice(0, i + 1).map((g) => [g, mix[g]])) as Record<number, Pen>, v: { [vis]: 'e' }, ff: 0.3 }, `${r.name}の1つの頂点に集まる面を、${i + 1}つめまで数えた図`)), note: `面を1つずつ数えても、頂点は、いつも同じ #e{赤い点}`, ms: 700 },
+          { lines: [eq('数えた角', `${all}`), eq('頂点', `${all}÷${r.per}=${r.V}`)], note: `${r.per}回ずつ数えたので、${r.per} でわると、本当の数になる` },
+        ], '2 でわるのは、辺のとき。頂点は「集まる面の数」でわる。'),
+      });
     }
     return b.done({ answer: p.a === 'all' ? `辺 $${r.E}$、頂点 $${r.V}$` : `$${p.a === 'e' ? r.E : r.V}$`, check: `面 ${r.F}、頂点 ${r.V}、辺 ${r.E} で、${M(`${r.F}+${r.V}-${r.E}=2`)}。へこみのない多面体では、いつも 2 になる`, doneGoal: '正多面体の数が求められた' });
   },
