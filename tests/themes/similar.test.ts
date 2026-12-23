@@ -4,6 +4,7 @@
  *   ・証明 … 答案のどの行も、仮定に合うほかの形の図で成り立つかを調べる（checkProof） */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { lintVals } from '../../src/kit/lint.ts';
 import { answerOf, checkProof } from '../../src/kit/proof.ts';
 import { nodesStr, vals, type Vals } from '../../src/kit/vals.ts';
 import { DEFS, def } from '../../src/steps/similar/defs.ts';
@@ -354,4 +355,18 @@ test('解けない数は、わけを言って断る', () => {
   throwsUser(theme, 'map', ['20', '35', '1.5', '10'], [], '縮尺');
   throwsUser(theme, 'cen', ['1', '3', '4', '3'], ['same'], '重なります');
   throwsUser(theme, 'grid', ['5', '1', '3'], ['h2'], 'わりきれる');
+});
+
+/* でたらめな入力をためす道具（scripts/fuzz.ts）が見つけて、直したもの。また同じ所がこわれたら、ここで気づけるようにする */
+test('similar：でたらめな入力で見つけた不具合が、もどっていない', () => {
+  const ok = (k: string, f: string[], o: string[] = []): void => assert.deepEqual(lintVals(theme, vals(k, f, o)).problems, [], `${k} ${f.join(' ; ')}`);
+  ok('multi', ['2', '2', '2', '2']); // なぜ？の動く図が、1枚だけだった
+  /* 長さ・角の大きさ・頂点の名前が、かさなっていた */
+  ok('ratq', ['6', '10', '3', '100', '85', '48'], ['bc']);
+  ok('cond', ['6', '12', '40', '21', '10', '40'], ['s1', 's2', 'a2', 's0', 'a2', 'a1']);
+  ok('river', ['14', '8', '7']);
+  ok('wall', ['1', '1.5', '6', '12.75']);
+  ok('shad', ['12.75', '2', '12'], ['pole']);
+  ok('cen', ['2', '4', '3', '3'], ['same']);
+  ok('cen', ['[1/2]', '4', '8', '6'], ['same']);
 });

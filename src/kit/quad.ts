@@ -45,7 +45,7 @@ import { at, boxAt, paper, PW } from '../figure/chart.ts';
 import { axis, drop, jump, lineFrame, niceStep } from '../figure/numline.ts';
 import { dotp, poly, seg, txt, type El, type Pen, type Scene } from '../figure/scene.ts';
 import { eMx, evalQ, type E } from '../math/ast.ts';
-import { plain } from '../math/m.ts';
+import { mWidth, mx, plain } from '../math/m.ts';
 import { coefMx, nMx, pMx, qnum } from '../math/num.ts';
 import { coefOf, monoDeg, pdeg, psub, pvars, toPoly, type Poly } from '../math/poly.ts';
 import { simpRoot } from '../math/radical.ts';
@@ -220,7 +220,10 @@ export function solFig(r: QuadRoots, o: { v?: string; arrows?: boolean } = {}): 
   if (ar) {
     const m = over(surdMx(parts(Q0, r.c).K, r.n), r.c.d);
     els.push(drop('sl-d', p, 0, 1.25), dotp('sl-m', [p, 0], { pen: 'g', r: 4.5 }), txt('sl-c', [p, 1.25], r.p.n ? nMx(r.p) : '0', { dy: r.p.d > 1 ? -18 : -11, size: 14, bold: true, pen: 'd' }));
-    els.push(...jump('sl-j0', p, r.nums[0], 0.62, `-${m}`, 'c'), ...jump('sl-j1', p, r.nums[1], 0.62, `+${m}`, 'a'));
+    /* 矢印が短いと、左右の数どうしや、まん中の数とかさなる。足りない分だけ、外がわへずらす */
+    const out = Math.max(0, (mWidth(mx(`-${m}`)) * 13.5) / 2 + 5 - ((s / 2) * 307) / (max - min));
+    const aside = (a: El[], k: number): El[] => (out ? a.map((e) => (e.k === 'txt' ? { ...e, dx: (e.dx ?? 0) + k * out } : e)) : a);
+    els.push(...aside(jump('sl-j0', p, r.nums[0], 0.62, `-${m}`, 'c'), -1), ...aside(jump('sl-j1', p, r.nums[1], 0.62, `+${m}`, 'a'), 1));
   }
   const f = lineFrame(min, max, ar ? 1.25 : 0.5, tall ? 66 : 54);
   const alt = r.kind === 'two' ? `数直線の上に、2つの解 ${v}=${plain(r.xs[0])} と ${v}=${plain(r.xs[1])}${ar ? `。まん中の ${plain(nMx(r.p))} から、左右に同じだけはなれている` : ''}` : r.nums.length ? `数直線の上に、解 ${v}=${plain(r.xs[0])} が1つ` : '数直線。解の点は無い';

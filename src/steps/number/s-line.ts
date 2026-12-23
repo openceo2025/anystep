@@ -2,7 +2,7 @@
 import { Q, qadd, qneg, qsub } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
 import { dotp, txt, type El } from '../../figure/scene.ts';
-import { steps, why } from '../../kit/build.ts';
+import { steps, why, tsu } from '../../kit/build.ts';
 import { ctr } from '../../kit/line.ts';
 import { until } from '../../kit/rng.ts';
 import type { Why } from '../../kit/theme.ts';
@@ -550,7 +550,7 @@ export const read: Sub<Read> = {
     b.add(ctr(`${u.s}×${n}=#d{${S(w)}}`), {
       label: '進んだ長さを求める',
       goal: '目もりの数から、進んだ大きさを出す',
-      desc: `1目もり $${u.s}$ が ${n} つ分で $${S(w)}$`,
+      desc: `1目もり $${u.s}$ が ${tsu(n)}分で $${S(w)}$`,
       why: why('目もりの数を、そのまま読んではだめ？', `1目もりは $1$ とはかぎらない。**1目もりの大きさ × 目もりの数** が、進んだ大きさ。`, [{ text: `この数直線の1目もりは $${u.s}$。${n} 目もり進むと、$${u.s}×${n}=${S(w)}$ だけ変わる。` }], '目もりを読む前に、1目もりがいくつかを、かならず確かめよう。'),
       quiz: choose(`${n} 目もりで、どれだけ進む？`, M(S(w)), [[M(String(n)), `1目もりは $${u.s}$ だよ`], [M(dMx(u.v * (n + 1))), 'もとの点は数えない。となりの目もりから数えよう'], [M(dMx(u.v * Math.max(1, n - 1))), '目もりの数を、もう一度数えてみよう']]),
       fig: fig(2),

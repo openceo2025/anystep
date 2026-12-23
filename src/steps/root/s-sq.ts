@@ -400,7 +400,7 @@ function solveSim(p: SimP): ReturnType<Part<SimP>['solve']> {
   const m = out < 0 ? '-' : '';
   if (a.q.n === 0) {
     const f = rootsFig({ s: 0, alt: '数直線の 0 に、点が1つ' });
-    b.start(calc0(p.s), { label: '問題の式', desc: '$√$ の中が $0$ のときを考える', goal: '1つの数にする', fig: rootsFig({ s: 1, r: { side: '1', area: '1', dim: true }, alt: '面積 1 の正方形' }) });
+    b.start(calc0(p.s), { label: '問題の式', desc: '√ の中が $0$ のときを考える', goal: '1つの数にする', fig: rootsFig({ s: 1, r: { side: '1', area: '1', dim: true }, alt: '面積 1 の正方形' }) });
     b.add(calc('0'), { label: '0 になる', goal: '2乗すると 0 になる数を考える', desc: '2乗して $0$ になる数は $0$ だけ。だから $√0=0$', fig: f, why: why('なぜ、√0 は 0 なの？', '面積が 0 の正方形は、1辺も 0。', [{ lines: ctr('0×0=0') }]), quiz: choose('値は、どれ？', '$0$', [['$1$', '1 を2乗すると、いくつかな'], ['値は無い', '0 は、2乗すると 0 になるよ']]) });
     return b.done({ answer: '$0$', check: '$0×0=0$ だから、$√0=0$。', doneGoal: '0 になった！' });
   }
@@ -411,6 +411,8 @@ function solveSim(p: SimP): ReturnType<Part<SimP>['solve']> {
       return rootsFig({
         s: R.v,
         nb: st > 0 && !R.r,
+        /* √(5/4) は、たてに長い。目もりの数字の下に書くので、図をはじめから少し高くしておく */
+        tall: !R.r && a.s.includes('['),
         r: { side: rt, area: a.s, hot: out > 0 && st === 2, dim: out < 0 && st > 0, ...(st > 0 && R.r && mWidthOk(R.s) ? { cap: `${mul2(R.s)}=${a.s}` } : {}) },
         l: out < 0 && st > 0 ? { side: `-${rt}`, area: a.s, hot: st === 2 } : null,
         alt: `面積 ${plain(a.s)} の正方形。1辺が √${plain(a.s)}`,

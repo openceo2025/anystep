@@ -3,7 +3,8 @@
  *   ・文字式のきまり（× や ÷ が残っていない、1a や a3 がない）は、文字のならびを見て確かめる */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { nodesStr, type Vals } from '../../src/kit/vals.ts';
+import { lintVals } from '../../src/kit/lint.ts';
+import { nodesStr, vals, type Vals } from '../../src/kit/vals.ts';
 import { theme } from '../../src/steps/letters/theme.ts';
 import { checkTheme, mathIn, problems, solveOf, throwsUser } from '../theme-kit.ts';
 
@@ -345,4 +346,10 @@ test('letters：解けない入力は、画面に出せる文で断る', () => {
   throwsUser(theme, 'mean', ['a', 'a', '2a'], ['fee'], 'ちがう文字');
   throwsUser(theme, 'mean', ['a', 'b', 'ab'], ['fee']);
   throwsUser(theme, 'mrect', ['a', 'b', '7a+b']);
+});
+
+/* でたらめな入力をためす道具（scripts/fuzz.ts）が見つけて、直したもの。また同じ所がこわれたら、ここで気づけるようにする */
+test('letters：でたらめな入力で見つけた不具合が、もどっていない', () => {
+  const ok = (k: string, f: string[], o: string[] = []): void => assert.deepEqual(lintVals(theme, vals(k, f, o)).problems, [], `${k} ${f.join(' ; ')}`);
+  ok('pct', ['n', '5'], ['nin', 'wari', 'up']); // 同じ選択肢が2つあった
 });

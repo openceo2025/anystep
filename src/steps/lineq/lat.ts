@@ -2,8 +2,8 @@
  * x に順に数を入れて1組目を見つけ、あとは傾きを使って、次の組へとんでいく。 */
 import { Q, gcd, qadd, qneg, type Rat } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
-import { dotp, type El } from '../../figure/scene.ts';
-import { choose, steps, why } from '../../kit/build.ts';
+import { dotp, sceneProblems, type El } from '../../figure/scene.ts';
+import { choose, steps, why, tsu } from '../../kit/build.ts';
 import { calc0, ctr, say, type Line } from '../../kit/line.ts';
 import type { KitSolution } from '../../kit/theme.ts';
 import { rOpt, vals } from '../../kit/vals.ts';
@@ -87,14 +87,18 @@ export const latMod: Mod<Lat> = {
       tries = Array.from({ length: Math.max(1, stop - x0 + 1) }, (_, i) => x0 + i);
     /* 図に入れる範囲：答えの点と、軸 */
     const after: Pt | null = list.length ? pt(qnum(list[list.length - 1][0]) + d, qnum(list[list.length - 1][1]) + n) : null;
-    const small = shown.length <= 6;
-    const C = new Cvs({
+    const make = (small: boolean): Cvs => new Cvs({
       pts: Object.fromEntries(shown.map((p, i) => [`s${i}`, { p, pen: 'e' as const, ...(small ? {} : { v: '' }) }])),
       lines: { f: l },
       ...(shown.length > 1 ? { stairs: { s: { from: shown[0], to: shown[1] } } } : {}),
       see: [...(w === 'int' ? [] : [[Math.min(12, Math.max(4, stop)), 0] as const]), ...(Math.abs(qnum(l.b)) <= 14 && w !== 'int' ? [xy(pt(0, l.b))] : [])],
     });
-    const many = !small;
+    /* 点が多いときや、点が近くて座標の文字がかさなるとき（3x−2y＝144 など）は、図に座標を書かない（組は、式の行に書いてある） */
+    const few = shown.length <= 6,
+      C0 = make(few);
+    const crowd = few && [2, shown.length].some((n) => sceneProblems(C0.scene([...(shown.length > 1 ? C0.stair('s') : []), ...shown.slice(0, n).flatMap((_, i) => C0.dot(`s${i}`))], '')).some((m) => m.includes('重なる')));
+    const many = !few || crowd,
+      C = crowd ? make(false) : C0;
     const dots = (k: number, hot = -1): El[] => shown.slice(0, k).flatMap((_, i) => C.dot(`s${i}`, { hot: i === hot, t: !many }));
     const zone = w === 'int' ? [] : [C.g.region('zn', [[lo ? 0.5 : 0, lo ? 0.5 : 0], [C.g.x1, lo ? 0.5 : 0], [C.g.x1, C.g.y1], [lo ? 0.5 : 0, C.g.y1]], { pen: 'b', fill: 0.1 })];
     const b = steps();
@@ -173,7 +177,7 @@ export const latMod: Mod<Lat> = {
       label: '範囲の終わりまで続ける',
       goal: `${WORD[w]}でなくなる所まで、くり返す`,
       desc: `次は $${pMxy(end)}$ で、$y$ が${zero ? ' $0$。$0$ は自然数ではないので、入れない' : `${WORD[w]}でなくなる。ここで終わり`}`,
-      fig: C.scene([...zone, ...C.line('f'), ...dots(shown.length)], `${WORD[w]}の組の点が、${list.length}つ`),
+      fig: C.scene([...zone, ...C.line('f'), ...dots(shown.length)], `${WORD[w]}の組の点が、${tsu(list.length)}`),
       why: why(`どこで、止めればいいの？`, `問題の「${WORD[w]}」が、範囲を決めている。${w === 'nat' ? '自然数は $1$、$2$、$3$、…。**$0$ も負の数も、ふくまない**。' : '**$0$ はふくむ**けれど、負の数はふくまない。'}`, [{ lines: [ctr(`${pMxy(list[list.length - 1])}" の次は "${pMxy(end)}`)], note: `$y$ 座標が $${nMx(end[1])}$ なので、範囲の外` }], '問題文の「自然数」「0以上」「正の整数」を、はじめに線を引いて確かめておこう。'),
       fresh: true,
       quiz: choose('組は、ぜんぶで何組ある？', `${list.length}組`, [

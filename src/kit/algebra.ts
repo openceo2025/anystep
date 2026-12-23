@@ -502,6 +502,8 @@ export class LinEq {
     if (!x) return null;
     const v = this.v,
       ask = o.quiz !== false;
+    /* はじめから「a＝3」の形なら、解く手が1つも無い。行の無いまとまりができないように、ここで終わる */
+    if (this.text() === `${v}=${nMx(x)}`) return x;
     const fold = !!o.fold;
     if (fold) {
       const ok = `$${v}=${nMx(x)}$`;

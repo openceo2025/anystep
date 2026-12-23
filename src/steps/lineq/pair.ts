@@ -191,10 +191,10 @@ export const vtMod: Mod<Two> = {
     sub: '一次関数の式を求める',
     form: 'x＝{0} のとき y＝{1}、\nx＝{2} のとき y＝{3} の一次関数',
     f: [
-      { name: '1つめの x', ...NUM },
-      { name: '1つめの y', ...NUM },
-      { name: '2つめの x', ...NUM },
-      { name: '2つめの y', ...NUM },
+      { name: '1つめの x の値', ...NUM },
+      { name: '1つめの y の値', ...NUM },
+      { name: '2つめの x の値', ...NUM },
+      { name: '2つめの y の値', ...NUM },
     ],
     ex: [vals('vt', [1, 1, 3, 7]), vals('vt', ['-1', 5, 2, '-4']), vals('vt', [2, 4, 6, 6])],
     preview: seeTwo,
@@ -241,10 +241,10 @@ export const readMod: Mod<Read> = {
     sub: '図の直線の式を求める',
     form: 'グラフの直線が通る点を2つ：\n（{0}，{1}）と\n（{2}，{3}）',
     f: [
-      { name: '1つめの x', ops: '-', size: 's' },
-      { name: '1つめの y', ops: '-', size: 's' },
-      { name: '2つめの x', ops: '-', size: 's' },
-      { name: '2つめの y', ops: '-', size: 's' },
+      { name: '1つめの x の値', ops: '-', size: 's' },
+      { name: '1つめの y の値', ops: '-', size: 's' },
+      { name: '2つめの x の値', ops: '-', size: 's' },
+      { name: '2つめの y の値', ops: '-', size: 's' },
     ],
     ex: [vals('read', [0, 1, 2, 5]), vals('read', [0, 3, 3, 1]), vals('read', ['-2', '-1', 1, 4]), vals('read', ['-3', 2, 4, 2])],
     note: 'グラフを見て、方眼の「かど」を通っている点を2つ入れる',
@@ -257,7 +257,7 @@ export const readMod: Mod<Read> = {
     },
   },
   read(v) {
-    const n = ['1つめの x', '1つめの y', '2つめの x', '2つめの y'].map((s, i) => rInt(v.f[i], s, { min: -30, max: 30 })),
+    const n = ['1つめの x の値', '1つめの y の値', '2つめの x の値', '2つめの y の値'].map((s, i) => rInt(v.f[i], s, { min: -30, max: 30 })),
       p = pt(n[0], n[1]),
       q = pt(n[2], n[3]);
     check2(p, q);

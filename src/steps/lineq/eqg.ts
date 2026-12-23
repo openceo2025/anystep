@@ -15,7 +15,7 @@ import { mWidth, mx } from '../../math/m.ts';
 import { coefMx, nMx, pMx, qnum, sMx } from '../../math/num.ts';
 import { psub, toPoly, type Poly } from '../../math/poly.ts';
 import { Cvs, EQ, NUM, abPen, along, alt, axisHot, eqMx, isOn, ln, lnMx, pMxy, pPen, plug, pt, rEqn, rPt, sideAt, subLine, tPt, through, updn, vert, xy, yAt, type Eqn, type Ln, type Mod, type Pt } from './base.ts';
-import { easier, findB, findSlope, firstPt, nextPt, quickLn, solveFig, toY } from './hands.ts';
+import { easier, findB, findSlope, firstPt, nextPt, quickLn, countSteps, solveFig, toY } from './hands.ts';
 import { whyAxis, whyCorner, whyDots, whyHoriz, whySlope, whySub, whyVert } from './whys.ts';
 
 /** 軸に平行な直線：2y−8＝0 → y＝4 → 点をならべて、直線にする */
@@ -585,8 +585,12 @@ export function solveA(b: Builder, L: Poly, R: Poly, p: Pt, o: { fig0?: ReturnTy
       !alike(p, minus(L), minus(R)) && [`$${plugA(minus(L), p, false)}=${plugA(minus(R), p, false)}$`, '$a$ のつく項の符号を、たしかめよう'],
     ]),
   });
-  b.step(ctr(s1), { label: '代入する', desc: `$x$ に $#b{${nMx(p[0])}}$、$y$ に $#c{${nMx(p[1])}}$ を入れる`, ...(o.fig0 ? { fig: o.fig0 } : {}), why: o.why ?? whySub(p), fresh: true });
-  if (s1.replace(/#[bc]\{([^{}]*)\}/g, '$1') !== s2) b.step(E.line(), { label: '計算する', desc: 'かけ算をして、$a$ の方程式にする' });
+  /* a×1＋0＝1 のように、計算しただけで「a＝1」になるときは、方程式を解く手が無い。その行で終わりの図を見せる */
+  const more = s1.replace(/#[bc]\{([^{}]*)\}/g, '$1') !== s2,
+    over = !countSteps(mk());
+  b.step(ctr(s1), { label: '代入する', desc: `$x$ に $#b{${nMx(p[0])}}$、$y$ に $#c{${nMx(p[1])}}$ を入れる`, ...(over && !more ? { fig: o.fig1 } : o.fig0 ? { fig: o.fig0 } : {}), why: o.why ?? whySub(p), fresh: true });
+  if (more) b.step(E.line(), over ? { label: '計算する', desc: `かけ算をすると、$a$ の値が出る`, fig: o.fig1 } : { label: '計算する', desc: 'かけ算をして、$a$ の方程式にする' });
+  if (over) return E.root!;
   return solveFig(b, E, mk, { label: 'a の値を求める', goal: '方程式を解いて、a の値を求める', fig: o.fig1 });
 }
 export const passMod: Mod<Pass> = {

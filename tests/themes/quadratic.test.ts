@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { UserError } from '../../src/core/step.ts';
+import { lintVals } from '../../src/kit/lint.ts';
 import { vals } from '../../src/kit/vals.ts';
 import { theme } from '../../src/steps/quadratic/theme.ts';
 import type { P } from '../../src/steps/quadratic/core.ts';
@@ -294,4 +295,13 @@ test('おかしな入力は、わけを言って断る', () => {
   throwsUser(theme, 'one', ['x^2+ax-a', '0', '1'], []);
   throwsUser(theme, 'two', ['x^2+1', '0', 'x^2+ax+1', '0'], ['big'], '2つになりません');
   throwsUser(theme, 'two', ['x^2', '2', 'x^2+ax+1', '0'], ['big'], '√');
+});
+
+/* でたらめな入力をためす道具（scripts/fuzz.ts）が見つけて、直したもの。また同じ所がこわれたら、ここで気づけるようにする */
+test('quadratic：でたらめな入力で見つけた不具合が、もどっていない', () => {
+  const ok = (k: string, f: string[], o: string[] = []): void => assert.deepEqual(lintVals(theme, vals(k, f, o)).problems, [], `${k} ${f.join(' ; ')}`);
+  throwsUser(theme, 'one', ['x^{2}+ax+6', '0', '999'], [], 'けた数が多く'); // 途中の式が、はみ出していた
+  ok('one', ['x^{2}+ax+6', '0', '2']);
+  ok('eq', ['30x^{2}', '0.5'], ['auto']); // 2つの解が近くて、矢印の文字がかさなっていた
+  ok('eq', ['25x^{2}+x-1', '0'], ['formula']);
 });

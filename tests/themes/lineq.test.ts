@@ -2,6 +2,7 @@
  * 答えは、部品とは別の、ふつうの数の計算でたしかめる（傾き・切片・交点を、ここで求めなおす）。 */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { lintVals } from '../../src/kit/lint.ts';
 import { theme } from '../../src/steps/lineq/theme.ts';
 import type { KitSolution } from '../../src/kit/theme.ts';
 import type { Vals } from '../../src/kit/vals.ts';
@@ -354,4 +355,13 @@ test('b の前に数が無いのに、「係数でわる」まちがいを出さ
             for (const w of q.ng) assert.doesNotMatch(w.why, /係数で/);
           }
   assert.ok(n > 100, String(n));
+});
+
+/* でたらめな入力をためす道具（scripts/fuzz.ts）が見つけて、直したもの。また同じ所がこわれたら、ここで気づけるようにする */
+test('lineq：でたらめな入力で見つけた不具合が、もどっていない', () => {
+  const ok = (k: string, f: string[], o: string[] = []): void => assert.deepEqual(lintVals(theme, vals(k, f, o)).problems, [], `${k} ${f.join(' ; ')}`);
+  ok('lat', ['3x+3y=18'], ['non']); // 名前の無い点にも、名前の置き場所をさがして、落ちていた
+  ok('lat', ['3x-2y=144'], ['int']); // 点が近くて、座標の文字がかさなっていた
+  ok('three', ['y=-4x+4', '4x+3y=4', 'ax+y=1']); // 代入しただけで a が出て、行の無いまとまりができていた
+  ok('col', ['2', '-7', '1', '-4', '3', 'a']); // 動く点 C が、A の座標の文字とかさなっていた
 });

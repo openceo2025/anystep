@@ -11,12 +11,12 @@ import { UserError } from '../../src/core/step.ts';
 import { sceneProblems } from '../../src/figure/scene.ts';
 import { term1 } from '../../src/kit/algebra.ts';
 import { steps } from '../../src/kit/build.ts';
-import { lintSolution } from '../../src/kit/lint.ts';
+import { lintSolution, lintVals } from '../../src/kit/lint.ts';
 import { lineText } from '../../src/kit/line.ts';
 import { makeTools, seeded } from '../../src/kit/rng.ts';
 import { Simul, balance, plugMx, ptMx, twoLines, type EqSrc, type SimulMethod, type SimulSolveOpt, type SimulView } from '../../src/kit/simul.ts';
 import type { KitSolution } from '../../src/kit/theme.ts';
-import { nodesStr, type Vals } from '../../src/kit/vals.ts';
+import { nodesStr, vals, type Vals } from '../../src/kit/vals.ts';
 import { mx, plain } from '../../src/math/m.ts';
 import { theme } from '../../src/steps/simul/theme.ts';
 import { checkTheme, mathIn, problems, solveOf, throwsUser } from '../theme-kit.ts';
@@ -490,4 +490,12 @@ test('simul の共通の手：解けない式は、やさしい文で断る', ()
       (e: unknown) => e instanceof UserError && /ください/.test(e.message),
       `${a} ; ${b}`,
     );
+});
+
+/* でたらめな入力をためす道具（scripts/fuzz.ts）が見つけて、直したもの。また同じ所がこわれたら、ここで気づけるようにする */
+test('simul：でたらめな入力で見つけた不具合が、もどっていない', () => {
+  const ok = (k: string, f: string[], o: string[] = []): void => assert.deepEqual(lintVals(theme, vals(k, f, o)).problems, [], `${k} ${f.join(' ; ')}`);
+  throwsUser(theme, 'recip', ['[3/x]+[0/y]=7', '[2/x]-[2/y]=-6'], [], '分子が 0'); // 図の座標が、数でなくなっていた
+  ok('recip', ['[3/x]+[1/y]=7', '[2/x]-[2/y]=-6']);
+  ok('cond', ['3x+y=9', 'a-2y=4', 'x=y+3']);
 });

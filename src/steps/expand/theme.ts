@@ -10,7 +10,7 @@ import { steps } from '../../kit/build.ts';
 import { lineMinWidth } from '../../kit/line.ts';
 import { Multi } from '../../kit/multi.ts';
 import type { FnKey, KitSolution, Theme } from '../../kit/theme.ts';
-import { vals, type Vals } from '../../kit/vals.ts';
+import { nodesStr, vals, type Vals } from '../../kit/vals.ts';
 import type { Scene } from '../../figure/scene.ts';
 import { mWidth, mx } from '../../math/m.ts';
 import { askP, readP, startP, textP, type P } from './core.ts';
@@ -48,11 +48,13 @@ function solveP(p: P): KitSolution {
 /** 打ったものを読む。途中式が画面の幅に入らないほど長いものは、ここで断る */
 function read(v: Vals): P {
   const p = readP(v);
-  const long = p.k === 'ex' || p.k === 'fx' || p.k === 'chk' ? mWidth(mx(p.s)) > 12 || /\d{3}|\.|\[/.test(p.s) : JSON.stringify(v.f).length > 330;
+  const long = p.k === 'ex' || p.k === 'fx' || p.k === 'chk' ? mWidth(mx(p.s)) > 12 || /\d{3}|\.|\[/.test(p.s) : JSON.stringify(v.f).length > 330 || v.f.some((a) => /\d{4}/.test(nodesStr(a)));
   if (long) {
     const sol = solveP(p);
     if (sol.S.length > 32) throw new UserError('手の数が多くなりすぎます。2つの式に分けて入れてください');
-    if (sol.S.some((s) => s.lines.some((l) => lineMinWidth(l) > 23.5))) throw new UserError('途中の式が長くなりすぎて、画面に入りません。数を小さくするか、2つの式に分けてください');
+    /* 途中の行だけでなく、「なぜ？」の中の式も、画面に入るかを見る */
+    const rows = sol.S.flatMap((s) => [...s.lines, ...(s.why?.blocks ?? []).flatMap((b) => ('lines' in b ? b.lines : []))]);
+    if (rows.some((l) => lineMinWidth(l) > 23.5)) throw new UserError('途中の式が長くなりすぎて、画面に入りません。数を小さくするか、2つの式に分けてください');
   }
   return p;
 }

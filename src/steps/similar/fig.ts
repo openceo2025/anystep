@@ -56,7 +56,7 @@ export interface Tok {
   s?: string;
   pen?: Pen;
 }
-const wOf = (v: string, size: number): number => mWidth(mx(v)) * size;
+export const wOf = (v: string, size: number): number => mWidth(mx(v)) * size;
 const hOf = (v: string, size: number): number => mHeight(mx(v)) * size * 1.2;
 
 /** tight：となりの角の数と近いとき。弧も字も小さくして、頂点によせる */
@@ -100,12 +100,15 @@ export class Twin {
   readonly B0: P2[];
   readonly both: P2[];
   readonly h: number;
+  /** 下のあき。比の式を書く図では、その分だけ広い */
+  private readonly foot: number;
   /** p、q は、対応する順の頂点（向きは何でもよい）。q は p と相似でなくてもよい（大きさは、そのまま使う） */
   constructor(o: { p: readonly P2[]; q: readonly P2[]; na: string; nb: string; turn?: { deg: number; flip: boolean }; h?: number; row?: boolean; fit?: boolean }) {
     this.na = names(o.na);
     this.nb = names(o.nb);
     const foot = o.row ? 34 : 6,
       padX = o.row ? 36 : PADX; /* たての辺の左に、数が入るだけあける */
+    this.foot = foot;
     const size = (x: readonly P2[]): number => {
       const b = bounds(x);
       return Math.hypot(b.x1 - b.x0, b.y1 - b.y0);
@@ -167,33 +170,63 @@ export class Twin {
       const has = (s: string): boolean => names(s).every((x) => n.includes(x));
       const mine = (l.angs ?? []).filter((m) => has(m.a)),
         at = mine.filter((m) => m.v).map((m) => P[names(m.a)[1]]);
-      for (const m of mine) lines.push(...angEls(`A${pre}${m.a}`, m, P, at.some((q) => q !== P[names(m.a)[1]] && dist(q, P[names(m.a)[1]]) < 78)));
+      const free: Free[] = [];
+      for (const m of mine) {
+        const o = P[names(m.a)[1]];
+        for (const e of angEls(`A${pre}${m.a}`, m, P, at.some((q) => q !== o && dist(q, o) < 78))) {
+          lines.push(e);
+          if (e.k === 'txt') free.push({ e, dir: unit(sub(posOf(e), o)), near: 4 });
+        }
+      }
       for (const m of l.labs ?? []) {
         if (!has(m.s) || (m.on && m.on !== pre)) continue;
         const [x, y] = names(m.s),
           op = m.o !== undefined ? { o: m.o } : {},
           pen = m.pen ?? 'k';
         if (m.pen && m.pen !== 'k') lines.push(seg(`H${pre}${key2(m.s)}`, P[x], P[y], { pen, w: 5, enter: 'fade', ...(m.hot ? { hot: true } : {}), ...op }));
-        if (m.v) tags.push(this.inFrame(sideTag(`L${pre}${key2(m.s)}`, P[x], P[y], m.v, g, { pen, ...op })));
+        if (m.v) {
+          const e = this.inFrame(sideTag(`L${pre}${key2(m.s)}`, P[x], P[y], m.v, g, { pen, ...op }));
+          tags.push(e);
+          free.unshift({ e, dir: unit(sub(posOf(e), lerpP(P[x], P[y], 0.5))), near: 0 });
+        }
       }
       if (join && pre === 'b') continue;
+      const vs: El[] = [];
       p.forEach((x, i) => {
         const r = (dirOf(g, x) * Math.PI) / 180;
         const v = join ? `#a{${this.na[i]}}・#b{${this.nb[i]}}` : n[i];
         const dx = (join ? 25 : 13) * Math.cos(r),
           half = join ? 24 : 9,
           dy = (join ? 16 : 13) * Math.sin(r);
-        tags.push(txt(`${pre}v${i}`, x, v, { dx: Math.min(FW - half, Math.max(half, x[0] + dx)) - x[0], dy: x[1] - Math.min(this.h - 9, Math.max(9, x[1] + dy)), pen: join ? 'k' : pre === 'a' ? 'a' : 'b', size: 15, enter: 'none' }));
+        vs.push(txt(`${pre}v${i}`, x, v, { dx: Math.min(FW - half, Math.max(half, x[0] + dx)) - x[0], dy: x[1] - Math.min(this.h - 9, Math.max(9, x[1] + dy)), pen: join ? 'k' : pre === 'a' ? 'a' : 'b', size: 15, enter: 'none' }));
       });
+      tags.push(...vs);
+      /* 同じ辺の長さが2回来たら（共通な辺など）、あとのほうだけを残す */
+      const kept = once(tags),
+        now = settle(vs, free.filter((f) => f.e.id.startsWith('A') || kept.includes(f.e)), (e) => this.inFrame(e, this.foot - 6)),
+        swap = (e: El): El => now.get(e.id) ?? e;
+      lines.splice(0, lines.length, ...lines.map(swap));
+      tags.splice(0, tags.length, ...kept.map(swap));
     }
     return [...els, ...lines, ...tags, ...(l.extra ?? [])];
   }
-  /** 分数の長さは背が高い。わくの上下から出ないように、もどす */
-  private inFrame(e: El): El {
-    if (e.k !== 'txt') return e;
+  /** わくから出ないように、もどす。分数の長さは背が高く、12.75 のような長さは横に長い。
+   * 横に出るときは、字を小さくして、辺に近いほうの端を、できるだけそのままにする */
+  private inFrame(e0: El, low: number = 0): El {
+    if (e0.k !== 'txt') return e0;
+    let e = e0;
+    const x = e0.p[0] + (e0.dx ?? 0),
+      w = wOf(e0.v, e0.size ?? 15) / 2;
+    if (x - w < 0 || x + w > FW) {
+      const size = Math.min(13, e0.size ?? 15),
+        w2 = wOf(e0.v, size) / 2,
+        c = x < FW / 2 ? x + w - w2 : x - w + w2;
+      e = { ...e0, size, dx: Math.min(FW - 1 - w2, Math.max(1 + w2, c)) - e0.p[0] };
+    }
     const half = hOf(e.v, e.size ?? 15) / 2 + 2,
       y = e.p[1] - (e.dy ?? 0),
-      to = Math.min(this.h - half, Math.max(half, y));
+      /* low は、下に書く比の式の場所。動かした文字が、そこに入らないようにする */
+      to = Math.min(this.h - half, Math.max(low + half, y));
     return to === y ? e : { ...e, dy: e.p[1] - to };
   }
   private sc(els: readonly El[], alt: string): Scene {
@@ -288,6 +321,49 @@ interface Rect {
   y0: number;
   x1: number;
   y1: number;
+}
+/** 文字の部品の、紙の上のまん中・四角 */
+const posOf = (e: El): P2 => (e.k === 'txt' ? [e.p[0] + (e.dx ?? 0), e.p[1] - (e.dy ?? 0)] : [0, 0]);
+const boxOf = (e: El): Rect => (e.k === 'txt' ? rectAt(posOf(e), wOf(e.v, e.size ?? 15) + 2, hOf(e.v, e.size ?? 15)) : rectAt([-99, -99], 0, 0));
+/** 2つの文字が、かさなっているか */
+export const hit = (a: El, b: El): boolean => lap(boxOf(a), boxOf(b)) > 0;
+/** 横に、わくから出ないようにもどす */
+export function keepX(e: El): El {
+  if (e.k !== 'txt') return e;
+  const w = wOf(e.v, e.size ?? 15) / 2 + 1,
+    x = e.p[0] + (e.dx ?? 0),
+    to = Math.min(FW - w, Math.max(w, x));
+  return to === x ? e : { ...e, dx: to - e.p[0] };
+}
+/** 動かしてよい文字。dir は動かす向き、near は、逆の向き（辺や頂点に近づく向き）へ動かしてよい長さ */
+interface Free {
+  e: El;
+  dir: P2;
+  near: number;
+}
+/** 辺が短いときや、となりの角が近いときは、長さ・角の大きさ・頂点の名前がかさなる。
+ * 頂点の名前は、いちばん大切なので動かさない。長さは辺の外がわへ、角の大きさは角のまん中の線にそって、かさならない所まで動かす */
+function settle(names: readonly El[], free: readonly Free[], frame: (e: El) => El): Map<string, El> {
+  const used = names.map(boxOf),
+    out = new Map<string, El>();
+  /* はしが少しふれているだけなら、読める。いまの場所のままにする */
+  const area = (r: Rect): number => (r.x1 - r.x0) * (r.y1 - r.y0),
+    bad = (a: Rect, b: Rect): number => (lap(a, b) > 0.14 * Math.min(area(a), area(b)) ? lap(a, b) : 0);
+  for (const { e, dir, near } of free) {
+    let best = e,
+      low = Infinity;
+    for (const s of [0, 3, 6, -4, 9, 12, 16, 20, 25, 30, 36]) {
+      if (s < -near || e.k !== 'txt') continue;
+      const c = s ? frame({ ...e, dx: (e.dx ?? 0) + dir[0] * s, dy: (e.dy ?? 0) - dir[1] * s }) : e,
+        r = boxOf(c),
+        cost = used.reduce((a, q) => a + bad(r, q), 0);
+      if (cost < low - 0.5) [best, low] = [c, cost];
+      if (cost < 0.5) break;
+    }
+    used.push(boxOf(best));
+    out.set(e.id, best);
+  }
+  return out;
 }
 const rectAt = (c: P2, w: number, h: number): Rect => ({ x0: c[0] - w / 2, x1: c[0] + w / 2, y0: c[1] - h / 2, y1: c[1] + h / 2 });
 const lap = (a: Rect, b: Rect): number => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));

@@ -52,7 +52,7 @@ export interface Side {
 }
 /** 数直線の上に、面積 A の正方形を立てる。右は正の数、左は負の数。s は1辺の大きさ（数）。
  *  nb は、両どなりの整数を目もりに書く（√7 が 2 と 3 の間にある、と見せるとき） */
-export function rootsFig(o: { s: number; r?: Side | null; l?: Side | null; nb?: boolean; alt: string }): Scene {
+export function rootsFig(o: { s: number; r?: Side | null; l?: Side | null; nb?: boolean; tall?: boolean; alt: string }): Scene {
   const S = 112,
     y = 152,
     C = PW / 2;
@@ -62,14 +62,29 @@ export function rootsFig(o: { s: number; r?: Side | null; l?: Side | null; nb?: 
   const step = o.s >= 1 && o.s <= 12 ? 1 : o.s > 0 ? niceStep(2.6 * o.s, 14) : 1;
   const els: El[] = [seg('ax', at(8, y), at(PW - 3, y), { w: 2, ends: '>', enter: 'none' })];
   const near = o.nb && o.s >= 1 ? [Math.floor(o.s), Math.ceil(o.s)] : [];
+  /* √99 の 9 と 10 のように、となりの目もりが近いと、数字が重なる。足りない分だけ、両がわへずらす */
+  const half = (v: number): number => (mWidth(mx(nMx(v))) * 13) / 2;
+  const apart = (v: number): number => {
+    const other = near.find((n) => n !== Math.abs(v));
+    if (other === undefined) return 0;
+    const lack = half(v) + half(v < 0 ? -other : other) + 4 - k;
+    return lack <= 0 ? 0 : ((Math.abs(v) > other ? 1 : -1) * Math.sign(v) * lack) / 2;
+  };
+  /* √99 から下ろした点線が、10 の字の上を通るときは、字の後ろを白くぬいて、読めるようにする */
+  const cross = (v: number): { box?: boolean } => (Math.abs(Math.abs(X(v) + apart(v) - C) - S) < half(v) + 2 ? { box: true } : {});
+  const tallSide = [o.r, o.l].some((w) => w?.side.includes('['));
   for (let i = -Math.floor(max / step); i * step <= max; i++) {
     const v = r6(i * step),
       big = v === 0 || near.includes(Math.abs(v));
     els.push(seg(`k${v}`, at(X(v), y - (big ? 6 : 4)), at(X(v), y + (big ? 6 : 4)), { w: big ? 1.7 : 1, pen: v === 0 ? 'k' : 'g', enter: 'none' }));
-    if (near.includes(v) && o.r) els.push(txt(`n${v}`, at(X(v), y + 16), nMx(v), { size: 13, pen: 'g' }));
-    if (near.includes(-v) && v < 0 && o.l) els.push(txt(`n${v}`, at(X(v), y + 16), nMx(v), { size: 13, pen: 'g' }));
+    if (near.includes(v) && o.r) els.push(txt(`n${v}`, at(X(v) + apart(v), y + 16), nMx(v), { size: 13, pen: 'g', ...cross(v) }));
+    if (near.includes(-v) && v < 0 && o.l) els.push(txt(`n${v}`, at(X(v) + apart(v), y + 16), nMx(v), { size: 13, pen: 'g', ...cross(v) }));
   }
   els.push(txt('n0', at(C, y + 16), '0', { size: 13, enter: 'none' }));
+  /* 正方形の上の式が長いと、左右の式が、まん中でくっついて1つの式に見える。足りない分だけ、外がわへずらす */
+  const capS = (w: Side): number => (mWidth(mx(w.cap ?? '')) * 14 > 150 ? 12 : 14),
+    capW = (w: Side): number => mWidth(mx(w.cap ?? '')) * capS(w),
+    capOut = o.l?.cap && o.r?.cap ? Math.max(0, (capW(o.l) + capW(o.r)) / 2 + 14 - S) / 2 : 0;
   const one = (id: string, w: Side, sg: 1 | -1, pen: Pen): void => {
     const x0 = sg > 0 ? C : C - S,
       op = w.dim ? 0.3 : 1;
@@ -77,17 +92,17 @@ export function rootsFig(o: { s: number; r?: Side | null; l?: Side | null; nb?: 
     els.push(txt(`${id}m`, at(x0 + S / 2, y - S / 2 - 17), '面積', { size: 12.5, pen: 'g', o: op }));
     els.push(txt(`${id}a`, at(x0 + S / 2, y - S / 2 + (w.area.includes('[') ? 13 : 6)), w.area, { size: 21, pen, bold: true, o: op }));
     els.push(seg(`${id}s`, at(C, y), at(C + sg * S, y), { pen, w: 5, o: op }));
-    const low = near.length ? 37 : w.side.includes('[') ? 26 : 19;
+    const low = near.length ? (tallSide ? 46 : 37) : w.side.includes('[') ? 26 : 19;
     els.push(txt(`${id}t`, at(C + sg * S, y + low), w.side, { size: 17, pen, bold: true, o: op }));
     if (near.length) els.push(seg(`${id}d`, at(C + sg * S, y + 2), at(C + sg * S, y + 27), { pen, w: 1.3, dash: true, o: op }));
-    if (w.cap) els.push(txt(`${id}c`, at(x0 + S / 2, y - S - 14), w.cap, { size: 14, pen, o: op, ...(mWidth(mx(w.cap)) * 14 > 150 ? { size: 12 } : {}) }));
+    if (w.cap) els.push(txt(`${id}c`, at(x0 + S / 2 + sg * capOut, y - S - 14), w.cap, { size: capS(w), pen, o: op }));
   };
   if (o.s === 0) els.push(dotp('zero', at(C, y), { pen: 'a', r: 7 }), txt('zt', at(C, y - 26), '0^2=0', { size: 17, pen: 'a', bold: true }));
   else {
     if (o.l) one('l', o.l, -1, 'e');
     if (o.r) one('r', o.r, 1, 'a');
   }
-  return paper(els, 206, o.alt);
+  return paper(els, o.tall || (near.length && tallSide) ? 220 : 206, o.alt);
 }
 
 /* ---- 2つの正方形をかさねて、1辺をくらべる ---- */
@@ -103,8 +118,13 @@ export function nestFig(a: { v: number; t: string; s: string }, b: { v: number; 
   const X = (v: number): number => x0 + v * k;
   const sp = Math.sqrt(p.v) * k,
     sq = Math.sqrt(q.v) * k;
+  /* 短いほうの長さが 0 に近いと、目もりの 0 と重なる。字のまん中を右へよせて、0 は左へよける */
+  const wide = (s: string): number => mWidth(mx(s)) * 15,
+    wa = wide(same ? `${p.s}=${q.s}` : p.s),
+    ax = Math.max(X(Math.sqrt(p.v)), x0 - 6 + wa / 2),
+    zero = ax - wa / 2 < x0 + 9 ? x0 - 13 : x0;
   /* 2つの辺がほとんど同じ長さのとき、下の文字が重ならないように、段をずらす */
-  const close = sq - sp < 34;
+  const close = sq - sp < 34 || x0 + sq - ax < (wa + wide(q.s)) / 2 + 5;
   /* 分数は、たてに長い。段と段の間を広げる */
   const tallS = `${a.s}${b.s}`.includes('['),
     tallA = `${a.t}${b.t}`.includes('['),
@@ -113,10 +133,10 @@ export function nestFig(a: { v: number; t: string; s: string }, b: { v: number; 
   const els: El[] = [
     seg('ax', at(x0 - 22, y), at(PW - 10, y), { w: 2, ends: '>', enter: 'none' }),
     seg('k0', at(x0, y - 6), at(x0, y + 6), { w: 1.7, enter: 'none' }),
-    txt('n0', at(x0, y + 16), '0', { size: 13, enter: 'none' }),
+    txt('n0', at(zero, y + 16), '0', { size: 13, enter: 'none' }),
     boxP('qb', x0, y - sq, sq, sq, { pen: 'b', fill: 0.12, w: 2 }),
     ...(same ? [] : [boxP('qa', x0, y - sp, sp, sp, { pen: 'a', fill: 0.16, w: 2 })]),
-    txt('ta', at(X(Math.sqrt(p.v)), y + r1), same ? `${p.s}=${q.s}` : p.s, { size: 15, pen: same ? 'b' : 'a', bold: true }),
+    txt('ta', at(ax, y + r1), same ? `${p.s}=${q.s}` : p.s, { size: 15, pen: same ? 'b' : 'a', bold: true }),
     ...(same ? [] : [txt('tb', at(X(Math.sqrt(q.v)), y + r2), q.s, { size: 15, pen: 'b', bold: true })]),
     ...(close && !same ? [seg('db', at(x0 + sq, y + 2), at(x0 + sq, y + r2 - (tallS ? 18 : 9)), { pen: 'b', w: 1.2, dash: true })] : []),
     ...(same ? [] : [txt('aa', at(x0 + sq + 14, y - (tallA ? 78 : 92)), `"面積 "${p.t}`, { size: 15, pen: 'a', anchor: 'l', bold: true })]),
@@ -344,9 +364,13 @@ export function twoLineFig(a: End, b: End, o: { ints?: readonly number[]; alt: s
       const every = Math.max(1, Math.ceil(show.length / 40));
       const lab = show.length <= 1 ? 1 : Math.max(1, Math.ceil(28 / Math.max(0.01, X(1) - X(0))));
       let last = -99;
+      /* 両はしの数（162.5625 など）が長いときは、その分だけ、となりの数字を書かない */
+      const wd = (s: string, z: number): number => (mWidth(mx(s)) * z) / 2,
+        [ea, eb] = [wd(a.sq ?? '0', 16), wd(b.sq ?? '', 16)];
       show.forEach((n, i) => {
         if (i % every === 0) els.push(dotp(`i${n}`, at(X(n), y2), { pen: 'c', r: show.length > 22 ? 2.5 : 4 }));
-        const edge = Math.abs(X(n) - xa) < 26 || Math.abs(X(n) - xb) < 26;
+        const me = wd(String(n), 13) + 4,
+          edge = Math.abs(X(n) - xa) < Math.max(26, ea + me) || Math.abs(X(n) - xb) < Math.max(26, eb + me);
         if (!edge && i - last >= lab) {
           els.push(txt(`j${n}`, at(X(n), y2 + 24), String(n), { size: 13, pen: 'c' }));
           last = i;

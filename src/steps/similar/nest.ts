@@ -19,7 +19,7 @@ import { less, nt, nv, qadd, qdiv, qmul, qnum, qsub, same, type Rat } from './nu
 export const cm = (r: Rat): string => `$${nv(r)}'cm'$`;
 /** 長さの欄を読む */
 export function rLen(v: Vals, i: number, name: string, o: { max?: number; int?: boolean } = {}): Rat {
-  const r = rNum(v.f[i], name, { pos: true, max: o.max ?? 999, noFrac: true, ...(o.int ? { int: true } : {}) });
+  const r = rNum(v.f[i], /[A-Za-z′]$/.test(name) ? `${name} ` : name, { pos: true, max: o.max ?? 999, noFrac: true, ...(o.int ? { int: true } : {}) });
   if (100 % r.d !== 0) throw new UserError(`${name} の小数は、小数第2位までにしてください`);
   return r;
 }

@@ -4,9 +4,9 @@ import { UserError, type EdNode } from '../../core/step.ts';
 import type { Scene } from '../../figure/scene.ts';
 import type { Term } from '../../kit/algebra.ts';
 import { Arith } from '../../kit/arith.ts';
-import { choose, steps, why, type Builder } from '../../kit/build.ts';
+import { choose, steps, why, type Builder, tsu } from '../../kit/build.ts';
 import { passing } from '../../kit/fracexp.ts';
-import { calc, calc0, ctr, eq } from '../../kit/line.ts';
+import { calc, calc0, ctr, eq, lineMinWidth } from '../../kit/line.ts';
 import { monoCalc, monoMx, monoPic, readMono, sameValue, type MonoEx, type MonoRes } from '../../kit/monocalc.ts';
 import type { KitSolution, Why } from '../../kit/theme.ts';
 import { nodesOf, nodesStr, rInt, rNum, type Vals } from '../../kit/vals.ts';
@@ -76,6 +76,16 @@ export function plug(s: string, env: Record<string, Rat>, paren: boolean = true)
 }
 const envText = (p: PVal): string => p.names.filter((v) => varsOf(p.e).includes(v)).map((v) => `$${v}=${nMx(p.env[v])}$`).join('、');
 
+/** (−1)⁷ を、かけ算で7回ならべた行は、画面の幅に入らないことがある。
+ * そのときは、ならべる手をはぶいて、すぐに計算した行へ進む（何回かけるかは、次の手の説明に書いてある） */
+export function fitRows(sol: KitSolution): KitSolution {
+  const drop = (i: number): boolean => sol.S[i].lines.some((l) => lineMinWidth(l) > 23.5) && sol.S[i + 1]?.g === sol.S[i].g;
+  sol.S.forEach((s, i) => {
+    if (drop(i) && s.why && !sol.S[i + 1].why) sol.S[i + 1].why = s.why;
+  });
+  sol.S = sol.S.filter((_, i) => !drop(i));
+  return sol;
+}
 export function solveVal(p: PVal): KitSolution {
   const vars = varsOf(p.e).sort();
   const used = Object.fromEntries(vars.map((v) => [v, p.env[v]]));
@@ -377,7 +387,7 @@ export function solveRatio(p: PRatio): KitSolution {
   );
   const why0 = ratioFig(p.names, p.n, { k: true });
   const whyK: Why = p.k === 'ratio'
-    ? why('なぜ、k を使うの？', `$${cond}$ は、${p.names.map((x, i) => `$${x}$ が ${p.n[i]} つ分`).join('、')}ということ。「1つ分」の大きさは分からないので、$k$ とおく。`, [
+    ? why('なぜ、k を使うの？', `$${cond}$ は、${p.names.map((x, i) => `$${x}$ が ${tsu(p.n[i])}分`).join('、')}ということ。「1つ分」の大きさは分からないので、$k$ とおく。`, [
         ...(why0 ? [{ fig: why0, note: 'ます1つが k。どのますも同じ大きさ' }] : []),
         { text: `$k=1$ なら ${nums}。$k=10$ なら ${p.names.map((x, i) => M(`${x}=${p.n[i] * 10}`)).join('、')}。どちらも、同じ比だよ。` },
       ], '比の数を、そのまま文字の値だと思わないこと。')

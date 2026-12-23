@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Line } from '../../src/kit/line.ts';
-import { nodesStr, type Vals } from '../../src/kit/vals.ts';
+import { lintVals } from '../../src/kit/lint.ts';
+import { nodesStr, vals, type Vals } from '../../src/kit/vals.ts';
 import { mx, type M } from '../../src/math/m.ts';
 import { theme } from '../../src/steps/poly/theme.ts';
 import { checkTheme, mathIn, problems, solveOf, throwsUser } from '../theme-kit.ts';
@@ -257,4 +258,13 @@ test('poly：解けない入力は、画面に出せる文で断る', () => {
 
 test('poly：図は、どのレベルの問題にもついている', () => {
   for (const lv of [1, 2, 3, 4]) for (const { sol, code } of problems(theme, lv, 60, 'fig')) assert.ok(sol.S[0].fig, `?q=${code}`);
+});
+
+/* でたらめな入力をためす道具（scripts/fuzz.ts）が見つけて、直したもの。また同じ所がこわれたら、ここで気づけるようにする */
+test('poly：でたらめな入力で見つけた不具合が、もどっていない', () => {
+  const ok = (k: string, f: string[], o: string[] = []): void => assert.deepEqual(lintVals(theme, vals(k, f, o)).problems, [], `${k} ${f.join(' ; ')}`);
+  ok('two', ['x-3y', '1'], ['sub', 'col']); // たてにならべる相手の無い式で、落ちていた
+  ok('val2', ['-3', '-1', '-8xy^{7}÷4y']); // (−1) を何回もならべた行が、はみ出していた
+  ok('mono', ['a^{2}a^{3}']); // 問いが1つも無かった
+  throwsUser(theme, 'mono', ['2.5'], [], '数が1つだけ');
 });

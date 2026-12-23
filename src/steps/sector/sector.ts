@@ -2,7 +2,7 @@
 import { Q, qdiv, qeq, qmul, qsub, type Rat } from '../../core/rational.ts';
 import { polar, type P2 } from '../../figure/geom.ts';
 import { arc, circ, dotp, seg, txt, type El, type Scene } from '../../figure/scene.ts';
-import { steps, why, type Builder } from '../../kit/build.ts';
+import { steps, why, type Builder, tsu } from '../../kit/build.ts';
 import { eq } from '../../kit/line.ts';
 import type { Why } from '../../kit/theme.ts';
 import { rInt, vals } from '../../kit/vals.ts';
@@ -58,7 +58,7 @@ const divFig = (d: Div, o: { all?: boolean; al?: string; lab?: string } = {}): S
   if (o.al) els.push({ k: 'ang', id: 'g', c, a0: 0, a1: Math.min(big, 359.9), r: big < 25 ? 36 : 22, pen: 'e', fill: 0.18, hot: true }, big < 25 ? txt('al', polar(c, R + 24, big / 2), o.al, { pen: 'e', bold: true, size: 16 }) : txt('al', polar(c, big > 300 ? 42 : big < 50 ? 52 : 42, big / 2), o.al, { pen: 'e', bold: true, size: 16, box: true }));
   els.push(dotp('O', c, { r: 3 }));
   if (o.lab) els.push(txt('lab', [W / 2 + R + 34, 24], o.lab, { pen: 'c', size: 14 }));
-  return pic(208, [els], `円を${d.n}等分した図。そのうち${d.m}つ分に色がついている`);
+  return pic(208, [els], `円を${d.n}等分した図。そのうち${tsu(d.m)}分に色がついている`);
 };
 export const divK: Def<Div> = {
   kind: {
@@ -76,18 +76,18 @@ export const divK: Def<Div> = {
   read: (v) => {
     const n = rInt(v.f[0], '等分する数', { min: 2, max: 360 }),
       m = rInt(v.f[1], 'いくつ分', { min: 1, max: 360 });
-    if (m >= n) throw no(`${n} 等分した ${m} つ分だと、円1周になってしまいます。${n} より小さい数にしてください`);
+    if (m >= n) throw no(`${n} 等分した ${tsu(m)}分だと、円1周${m > n ? 'をこえて' : 'になって'}しまいます。${n} より小さい数にしてください`);
     return { n, m, a: Q(360 * m, n) };
   },
-  text: (d) => `円を${d.n}等分した${d.m}つ分の中心角`,
-  ask: (d) => ({ text: d.m === 1 ? `円を **${d.n} 等分** してできる、おうぎ形1つの**中心角**は何度？` : `円を **${d.n} 等分** した。そのうち **${d.m} つ分** を合わせたおうぎ形の**中心角**は何度？` }),
+  text: (d) => `円を${d.n}等分した${tsu(d.m)}分の中心角`,
+  ask: (d) => ({ text: d.m === 1 ? `円を **${d.n} 等分** してできる、おうぎ形1つの**中心角**は何度？` : `円を **${d.n} 等分** した。そのうち **${tsu(d.m)}分** を合わせたおうぎ形の**中心角**は何度？` }),
   start: () => 'おうぎ形の中心角を求める',
   fig: (d) => divFig(d),
   solve(d) {
     const f = new Fm(false),
       b = steps(),
       one = Q(360, d.n);
-    b.start([], { label: '問題の図', desc: `円を ${d.n} 個に等しく分けた。${d.m === 1 ? 'その1つ分' : `そのうち ${d.m} つ分`}に、色をぬってある`, goal: '中心角を求める', fig: divFig(d) });
+    b.start([], { label: '問題の図', desc: `円を ${d.n} 個に等しく分けた。${d.m === 1 ? 'その1つ分' : `そのうち ${tsu(d.m)}分`}に、色をぬってある`, goal: '中心角を求める', fig: divFig(d) });
     b.add(eq('"1まわり"', '#e{360°}'), {
       label: '1まわりの角を見る',
       goal: 'もとになる、円全体の角を思い出す',
@@ -106,9 +106,9 @@ export const divK: Def<Div> = {
     });
     if (d.m > 1)
       b.add(eq('"中心角"', `${f.n(one)}°×${d.m}=#e{${f.n(d.a)}°}`), {
-        label: `${d.m}つ分の角にする`,
+        label: `${tsu(d.m)}分の角にする`,
         goal: '合わせたおうぎ形の中心角を求める',
-        desc: `$${f.n(one)}°$ が ${d.m} つ分で、$${f.n(d.a)}°$`,
+        desc: `$${f.n(one)}°$ が ${tsu(d.m)}分で、$${f.n(d.a)}°$`,
         fig: divFig(d, { al: `${f.n(d.a)}°` }),
         why: why('なぜ、かけ算でいいの？', 'おうぎ形を合わせると、中心角も合わさる。同じ角が何個かあるので、かけ算になる。', [{ lines: [eq('"中心角"', `360°×[${d.m}/${d.n}]`)], note: `円の $[${d.m}/${d.n}]$ のおうぎ形、と見ても同じ` }]),
         quiz: ask('合わせた中心角は、どれ？', `${f.n(d.a)}°`, [[`${f.n(qmul(one, Q(d.m + 1)))}°`, '色のついた所の数を、もう一度数えよう'], [`${f.n(qsub(R360, d.a))}°`, 'それは、色のついていないほうの角だよ'], [`${f.n(one)}°`, 'それは1つ分の角だよ']]),

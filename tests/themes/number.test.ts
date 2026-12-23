@@ -395,3 +395,9 @@ test('number：解けない入力は、画面に出せる文で断る', () => {
   throwsUser(theme, 'magic', ['1', '', '', '', '5', '', '', '', '9'], [], '決まりません');
   throwsUser(theme, 'magic', ['1', '', '', '', '', '2', '', '4', ''], [], '同じにはなりません');
 });
+
+/* でたらめな入力をためす道具（scripts/fuzz.ts）が見つけて、直したもの。また同じ所がこわれたら、ここで気づけるようにする */
+test('number：でたらめな入力で見つけた不具合が、もどっていない', () => {
+  const ok = (k: string, f: string[], o: string[] = []): void => assert.deepEqual(lintVals(theme, vals(k, f, o)).problems, [], `${k} ${f.join(' ; ')}`);
+  ok('absb', ['1.5', '45'], ['gt', 'lt']); // 短い2つの矢印の文字が、かさなっていた
+});

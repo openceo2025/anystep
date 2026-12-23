@@ -1,7 +1,8 @@
 /* 正負の数：答えを、別の計算（JavaScript の式として計算）で確かめる。 */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { nodesStr } from '../../src/kit/vals.ts';
+import { lintVals } from '../../src/kit/lint.ts';
+import { nodesStr, vals } from '../../src/kit/vals.ts';
 import { theme } from '../../src/steps/signed/theme.ts';
 import { checkTheme, mathIn, problems, solveOf, throwsUser } from '../theme-kit.ts';
 
@@ -57,4 +58,13 @@ test('signed：解けない入力は、画面に出せる文で断る', () => {
   throwsUser(theme, 'calc', ['3÷0']);
   throwsUser(theme, 'calc', ['3+']);
   throwsUser(theme, 'calc', ['']);
+});
+
+/* でたらめな入力をためす道具（scripts/fuzz.ts）が見つけて、直したもの。また同じ所がこわれたら、ここで気づけるようにする */
+test('signed：でたらめな入力で見つけた不具合が、もどっていない', () => {
+  const ok = (k: string, f: string[], o: string[] = []): void => assert.deepEqual(lintVals(theme, vals(k, f, o)).problems, [], `${k} ${f.join(' ; ')}`);
+  throwsUser(theme, 'calc', ['-1'], [], '数が1つだけ'); // 計算する所が無く、手が1つもできていなかった
+  throwsUser(theme, 'calc', ['(+3)'], [], '数が1つだけ');
+  ok('calc', ['(+6)×(+5)']); // なぜ？が1つも無かった
+  ok('calc', ['6÷3']);
 });

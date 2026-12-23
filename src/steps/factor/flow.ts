@@ -7,7 +7,11 @@ import { calc, calc0, ctr } from '../../kit/line.ts';
 import { hasPar } from '../../kit/multi.ts';
 import type { KitSolution, Why, WhyBlock } from '../../kit/theme.ts';
 import type { Scene } from '../../figure/scene.ts';
+import { parseE } from '../../math/ast.ts';
 import { nMx, pMx, sMx } from '../../math/num.ts';
+import { pMxs, toPoly } from '../../math/poly.ts';
+import { qneg } from '../../core/rational.ts';
+import { nodesOf } from '../../kit/vals.ts';
 import { termsOf } from '../../kit/algebra.ts';
 import { quad, type PFac, type PPq, type PTile } from './core.ts';
 
@@ -31,6 +35,18 @@ export function solveFac(p: PFac): KitSolution {
     why: whyWhat(),
   });
   F.run();
+  /* 同じ種類の項をまとめただけで終わるとき（xy＋xy−1 など）は、問いが1つもつかない */
+  if (!b.asked) {
+    const q = toPoly(parseE(nodesOf(F.result), { what: '式', vars: 'abcdefghijklmnopqrstuvwxyz' })),
+      last = q.length - 1;
+    b.ask(
+      choose('同じ種類の項をまとめると、どれ？', `$${F.result}$`, [
+        [`$${pMxs(q.map((t, i) => (i === last ? { ...t, c: qneg(t.c) } : t)))}$`, '項の前の符号まで、いっしょに書きうつそう'],
+        q.length > 1 && [`$${pMxs(q.slice(0, last))}$`, 'まとめるのは、文字の部分が同じ項だけ。残りの項も、わすれずに書こう'],
+        q.length > 1 && [`$${pMxs(q.slice(1))}$`, '文字の部分が同じ項は、消えずに、1つの項になるよ'],
+      ]),
+    );
+  }
   const f = F.fac;
   const two = f.fs.length === 2 && f.fs.every((x) => x.n === 1);
   return b.done({

@@ -327,7 +327,7 @@ export class Len {
     b.add([ctr(`#e{${ask}}=${nv(W)}×[${k}/${m + n}]=#e{${nv(v)}}`)], {
       label: 'x を求める',
       goal: 'ぜんたいの長さから、1つ分を出す',
-      desc: `ぜんたいを $${m}+${n}=${m + n}$ つに分けた、$${k}$ つ分`,
+      desc: `ぜんたいを $${m}+${n}=${m + n}$ ${m + n < 10 ? 'つ' : '個'}に分けた、$${k}$ ${k < 10 ? 'つ' : '個'}分`,
       fresh: true,
       fig: fig(nv(v)),
       quiz: choose(`$${ask}$ の長さは？`, `$${nv(v)}${this.u}$`, [

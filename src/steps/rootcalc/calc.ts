@@ -560,7 +560,8 @@ export const rat: Part<Ratio> = {
       ...(fig ? { fig } : {}),
     });
     const v = c.run();
-    if (!b.asked) b.ask(choose('計算すると、どれ？', `$${c.answer}$`, [['$0$', '同じ数でわると、いくつになるかな'], [`$${p.n}$`, `分母の $${p.d}$ でも、わるよ`]], undefined, sameRoot));
+    /* 分子が 0 のときは、答えも 0。「0 になる」をまちがいの選択肢にできないので、べつの選択肢にする */
+    if (!b.asked) b.ask(choose('計算すると、どれ？', `$${c.answer}$`, v.length ? [['$0$', '同じ数でわると、いくつになるかな'], [`$${p.n}$`, `分母の $${p.d}$ でも、わるよ`]] : [[`$${p.d}$`, '$0$ を、どんな数でわっても、$0$ のままだよ'], ['$1$', '$1$ になるのは、分子と分母が同じ数のときだよ']], undefined, sameRoot));
     const x = rnum(v);
     const back = c.answer;
     const one = v.length === 1;

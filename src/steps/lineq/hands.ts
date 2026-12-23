@@ -16,11 +16,20 @@ import { Cvs, abMx, abPen, along, alt, axAt, axPen, eqMx, lnMx, pMxy, pt, updn, 
 import { whyFan, whyForm, whyHoriz, whySlope, whySub, whyVert } from './whys.ts';
 
 /** 1文字の方程式を、1まとまりで解く。さいごの行で、図を fig に変える。mk は、同じ方程式をもう1つ作る関数（何手かかるかを、先に数えるため） */
-export function solveFig(b: Builder, E: LinEq, mk: () => LinEq, o: { label: string; goal: string; fig?: Scene; quiz?: Quiz[] }): Rat {
+/** その方程式を解くのに、手がいくつあるか（もう「a＝数」の形なら 0） */
+export function countSteps(E: LinEq): number {
   const count = steps().start(ctr('0'));
   const from = count.done({ answer: '' }).S.length;
-  mk().solve(count, { fold: o.label });
-  const n = count.done({ answer: '' }).S.length - from;
+  E.solve(count, { fold: true });
+  return count.done({ answer: '' }).S.length - from;
+}
+export function solveFig(b: Builder, E: LinEq, mk: () => LinEq, o: { label: string; goal: string; fig?: Scene; quiz?: Quiz[] }): Rat {
+  const n = countSteps(mk());
+  if (!n) {
+    /* 計算する所が無い。まとまりだけを作ると、行の無い手になってしまう */
+    b.add(E.line(), { label: o.label, goal: o.goal, desc: '代入しただけで、もう値が出ている', ...(o.fig ? { fig: o.fig } : {}), ...(o.quiz ? { quiz: o.quiz } : {}) });
+    return E.root!;
+  }
   let i = 0;
   const tap: Builder = Object.create(b) as Builder;
   tap.step = (lines, s = {}) => {

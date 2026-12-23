@@ -367,7 +367,7 @@ export const pla: Part<PlaP> = {
     sub: '2.30×10³ から読みとる',
     form: '測定値 {0} {a} の {1} 乗は、\n何の位まで測ったもの？',
     f: [
-      { name: 'はじめの数 a', ops: '.', size: 's' },
+      { name: 'はじめの数', ops: '.', size: 's' },
       { name: '指数 n', ops: '', size: 's' },
     ],
     o: [{ name: 'かける数', items: [{ v: 'up', t: '×10' }, { v: 'dn', t: '×(1/10)' }] }],
@@ -381,7 +381,7 @@ export const pla: Part<PlaP> = {
     return t.chance(0.85) ? vals('pla', [a, t.ri(1, 5)], ['up']) : vals('pla', [a, t.ri(1, 3)], ['dn']);
   },
   read(v) {
-    const x = readN(v.f[0], 'はじめの数 a', { pos: true, noFrac: true });
+    const x = readN(v.f[0], 'はじめの数', { pos: true, noFrac: true });
     const a = nMxS(v.f[0]);
     if (qnum(x.q) < 1 || qnum(x.q) >= 10) throw new UserError('はじめの数 a は、1 以上 10 未満の数にしてください（2.30 のように、うしろの 0 も書けます）');
     if (!/^\d(\.\d{1,5})?$/.test(a)) throw new UserError('はじめの数 a は、小数第5位までにしてください');

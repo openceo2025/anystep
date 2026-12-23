@@ -52,7 +52,7 @@ export function amt(a: readonly EdNode[], name: string, env: Env, sample: number
   if (/^[0-9.]+$/.test(s)) {
     if (!/^\d+(\.\d+)?$/.test(s)) throw err(`${name}の、小数点の位置を確認してください`);
     if (s.replace('.', '').length > 6) throw err(`${name}の数が大きすぎます。6けたまでにしてください`);
-    if (/^0\d/.test(s)) throw err(`${name}が、0 で始まる数になっています`);
+    if (/^0\d/.test(s)) throw err(`${name}が、0 で始まる数になっています。はじめの 0 を消してください`);
     const q = qFrom(s),
       n = q.n / q.d;
     if (n === 0 && !o.zero) throw err(`${name}は、0 より大きい数にしてください`);

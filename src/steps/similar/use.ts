@@ -9,7 +9,7 @@ import type { Why } from '../../kit/theme.ts';
 import { rNum, rOpt, vals, type Vals } from '../../kit/vals.ts';
 import type { Pen } from '../../math/m.ts';
 import { clamp } from './defs.ts';
-import { Twin, key2, sheet, sideTag, type AMk, type Look } from './fig.ts';
+import { Twin, keepX, key2, sheet, sideTag, wOf, type AMk, type Look } from './fig.ts';
 import type { Job, Part } from './job.ts';
 import { Len } from './len.ts';
 import { rLen } from './nest.ts';
@@ -66,7 +66,7 @@ class Land {
         els.push(dim(`L${id}`, p, q, v, { off, pen }));
       } else {
         const k = pair.findIndex((t) => t.includes(x) && t.includes(y));
-        els.push(sideTag(`L${id}`, A, B, v, c[Math.max(0, k)], { pen, size: 14 }));
+        els.push(keepX(sideTag(`L${id}`, A, B, v, c[Math.max(0, k)], { pen, size: 14 })));
       }
     }
     for (const [n, p] of Object.entries(P)) if (tag[n]) els.push(txt(`v${n}`, p, n, { dx: tag[n][0], dy: tag[n][1], size: 15, enter: 'none' }));
@@ -74,6 +74,8 @@ class Land {
     return sheet(h, l.alt, els);
   }
 }
+/** 棒を立てる場所。棒の長さが 12.75 のように長い数のときは、左に書く場所の分だけ、右へよせる */
+const stickX = (a: Rat): number => Math.max(42, wOf(`${nv(a)}'m'`, 14) + 6);
 /** 地面 */
 const ground = (y: number): El[] => [seg('gr', [6, y], [337, y], { pen: 'g', w: 2.4, enter: 'none' })];
 /** 木（x は根もとのまん中、w はよこ幅） */
@@ -145,9 +147,13 @@ function shadLand(o: Sh): Land {
     sl = clamp(qnum(o.a) / qnum(o.s), 0.62, 1.7);
   const H = Math.min(150, 150 * sl),
     W = H / sl,
-    r = clamp(qnum(o.s) / qnum(o.w), 0.3, 0.52);
-  const x1 = 42,
-    x2 = 343 - 30 - W;
+    /* 影が短くても、長さの文字が B と C の名前の間に入る幅は、あけておく */
+    need = Math.min(0.52, wOf(`${nv(o.s)}'m'`, 14) / W),
+    r0 = Math.max(need, clamp(qnum(o.s) / qnum(o.w), 0.3, 0.52));
+  const x1 = stickX(o.a),
+    x2 = 343 - 30 - W,
+    /* 右へよせたときも、棒の影の先が、木や建物にかからないようにする */
+    r = x1 > 42 ? Math.min(r0, (x2 - 50 - x1) / W) : r0;
   const P: Record<string, P2> = { A: [x1, g + H * r], B: [x1, g], C: [x1 + W * r, g], D: [x2, g + H], E: [x2, g], F: [x2 + W, g] };
   const back = [...ground(g), seg('stick', P.B, P.A, { pen: 'g', w: 5, enter: 'none' }), ...(o.k === 'tree' ? tree(x2, g, H) : o.k === 'bld' ? house(x2 - 42, g, 42, H) : [seg('po', [x2, g], [x2, g + H], { pen: 'g', w: 6, enter: 'none' }), seg('po2', [x2 - 14, g + H * 0.9], [x2 + 14, g + H * 0.9], { pen: 'g', w: 3, enter: 'none' })])];
   return new Land({ h: Math.round(g + H + 24), alt: `地面に立てた棒と影でできる三角形 ABC と、${o.t}と影でできる三角形 DEF`, P, tag: { A: [0, -13], B: [-9, 13], C: [6, 13], D: [0, -13], E: [-9, 13], F: [6, 13] }, back, pair: ['ABC', 'DEF'] });
@@ -219,7 +225,7 @@ function wallLand(o: Wa): Land {
     H = T / (1 - share),
     c = H - T,
     r = 0.36;
-  const xs = 42,
+  const xs = stickX(o.a),
     xt = 298 - W;
   const P: Record<string, P2> = { P: [xs, g + T * r], Q: [xs, g], R: [xs + W * r, g], A: [xt, g + H], B: [xt, g], C: [298, g], D: [298, g + c], H: [xt, g + c] };
   const back = [...ground(g), seg('stick', P.Q, P.P, { pen: 'g', w: 5, enter: 'none' }), ...tree(xt, g, H), poly('wall', [[298, g], [312, g], [312, g + H * 0.92], [298, g + H * 0.92]], { pen: 'g', fill: 0.45, w: 1.6, enter: 'none' })];

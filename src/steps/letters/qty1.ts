@@ -1,5 +1,5 @@
 /* 数量を文字で表す（代金・おつり・平均・速さ・割合・食塩水・単位・1つあたり）。画面には依存しない。 */
-import { why } from '../../kit/build.ts';
+import { why, tsu } from '../../kit/build.ts';
 import { calc, calc0, ctr, eq } from './lines.ts';
 import type { Tools } from '../../kit/rng.ts';
 import type { FieldDef, FnKey, Kind, Why } from '../../kit/theme.ts';
@@ -681,7 +681,7 @@ export const pct: Mod<Pct> = {
         lines: [eq(`1${P}`, `[1/${d}]`), eq(`${hue(p.mx)}${P}`, viaFrac(p, d, r))],
         label: '割合を分数か小数にする',
         goal: `「${P}」を、計算に使える数になおす`,
-        desc: `$${p.mx}${P}$ は、全体を ${d} 等分したうちの ${p.t} つ分`,
+        desc: `$${p.mx}${P}$ は、全体を ${d} 等分したうちの ${tsu(p.t)}分`,
         why: wPct(pu),
         quiz: [
           {
@@ -702,7 +702,7 @@ export const pct: Mod<Pct> = {
         goal: 'もとを 1 として、求める量の割合を考える',
         desc: `もとの量は 1。そこから $${r}$ を${c === 'down' ? 'ひく' : 'たす'}`,
         why: wBase(c),
-        quiz: [{ q: `もとを 1 とすると、${c === 'down' ? '残り' : 'ふえた後'}の割合は？`, ok: `$${p.q ? all : all.slice(1, -1)}$`, ng: [{ a: `$${r}$`, why: r === all ? '' : c === 'down' ? 'それは、へった分の割合だよ。残りはいくつ？' : 'それは、ふえた分だけの割合だよ' }, { a: `$${p.q ? nMx(c === 'down' ? qAdd(Q(1), qdiv(p.q, Q(d))) : qSub(Q(1), qdiv(p.q, Q(d))), true) : `1${c === 'down' ? '+' : '-'}${r}`}$`, why: c === 'down' ? 'へるのだから、1 より小さくなるよ' : 'ふえるのだから、1 より大きくなるよ' }].filter((x) => x.why) }],
+        quiz: [{ q: `もとを 1 とすると、${c === 'down' ? '残り' : 'ふえた後'}の割合は？`, ok: `$${p.q ? all : all.slice(1, -1)}$`, ng: [{ a: `$${r}$`, why: r === all ? '' : c === 'down' ? 'それは、へった分の割合だよ。残りはいくつ？' : 'それは、ふえた分だけの割合だよ' }, { a: `$${p.q ? nMx(c === 'down' ? qAdd(Q(1), qdiv(p.q, Q(d))) : qSub(Q(1), qdiv(p.q, Q(d))), true) : `1${c === 'down' ? '+' : '-'}${r}`}$`, why: c === 'down' ? 'へるのだから、1 より小さくなるよ' : 'ふえるのだから、1 より大きくなるよ' }].filter((x, i, all) => x.why && all.findIndex((y) => y.a === x.a) === i) }],
       });
     const what = c === 'part' ? '求める量' : u === 'yen' ? (c === 'down' ? '代金' : '売る値段') : u === 'nin' ? '今年の人数' : 'いまの量';
     return solveQty({
@@ -769,7 +769,7 @@ export const salt: Mod<Salt> = {
           lines: [eq('1%', '[1/100]'), eq(`${hue(p.mx)}%`, viaFrac(p, 100, r))],
           label: '割合を分数か小数にする',
           goal: '% を、計算に使える数になおす',
-          desc: `$${p.mx}%$ は、全体を 100 等分したうちの ${p.t} つ分`,
+          desc: `$${p.mx}%$ は、全体を 100 等分したうちの ${tsu(p.t)}分`,
           why: wPct('pct'),
           quiz: [{ q: `$${p.mx}%$ を、分数や小数で表すと？`, ok: `$${r}$`, ng: [{ a: `$${p.mx}$`, why: '% をとっただけでは、割合にならないよ' }, { a: `$${p.q ? nMx(qdiv(p.q, Q(10)), true) : frac(p.mx, 10)}$`, why: '1% は、全体の 100 分の 1 だよ' }] }],
         },

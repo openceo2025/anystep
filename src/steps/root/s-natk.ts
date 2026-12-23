@@ -5,7 +5,7 @@ import { ctr } from '../../kit/line.ts';
 import { until } from '../../kit/rng.ts';
 import { rInt, rOpt, vals } from '../../kit/vals.ts';
 import { squaresFig } from './figs2.ts';
-import { isqrt, listMx, listTx, wrapMx, type Part } from './part.ts';
+import { isqrt, listLines, listMx, listTx, wrapMx, type Part } from './part.ts';
 
 interface P {
   k: number;
@@ -70,7 +70,7 @@ export const natk: Part<P> = {
       ]),
       why: why('なぜ、0 以上なの？', '2乗して負になる数は無い。だから、√の中は 0 以上。', [{ lines: [ctr('√0=0'), ctr('√4=2')] }], zero ? '「整数」になればよいから、√0 = 0 も入る。わすれないように。' : '「自然数」になればよいから、√0 = 0 は入らない。'),
     });
-    b.add(ctr(`${I}=${listMx(vs.map(String))}`), {
+    b.add(listLines(I, vs.map(String)), {
       label: '2乗の数をならべる',
       goal: 'その範囲にある2乗の数を、ぜんぶ書く',
       desc: `$${k}$ より小さい2乗の数を、大きい順に書く。${zero ? '$0$ も、$0^2$ だから入る' : '$0$ は、√0 = 0 で自然数にならないから入れない'}`,
@@ -87,7 +87,7 @@ export const natk: Part<P> = {
       const lines = vs.slice(0, 5).map((v) => ctr(`${k}-n=${v}"　→　"n=${k - v}`));
       b.add(lines, { label: 'n を求める', goal: 'それぞれの2乗の数から、n を求める', desc: `$n=${k}-$（2乗の数）${vs.length > 5 ? `。のこりは、${listTx(ns.slice(5), 12)}` : ''}`, fresh: true, fig: F({ mark: true, done: vs }) });
     } else {
-      b.add(ctr(`${T}=${listMx(vs.map((v) => String(k - v)))}`), {
+      b.add(listLines(T, vs.map((v) => String(k - v))), {
         label: `${c}n を求める`,
         goal: `それぞれの2乗の数から、${c}n を求める`,
         desc: `$${T}=${k}-$（2乗の数）`,

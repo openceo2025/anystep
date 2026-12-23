@@ -4,6 +4,7 @@
  *   ころがる・しばる・つなぐ … 点を本当に動かす／いちばん短い道をはかる */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { lintVals } from '../../src/kit/lint.ts';
 import { makeTools, seeded } from '../../src/kit/rng.ts';
 import { nodesStr, vals, type Vals } from '../../src/kit/vals.ts';
 import { theme } from '../../src/steps/sector/theme.ts';
@@ -315,4 +316,10 @@ test('sector：中心角がわからない問題で、読み上げの文が中�
     const alt = sol.S[0].fig?.alt ?? '';
     assert.ok(alt.length > 0 && !alt.includes('120'), `${k}：${alt}`);
   }
+});
+
+/* でたらめな入力をためす道具（scripts/fuzz.ts）が見つけて、直したもの。また同じ所がこわれたら、ここで気づけるようにする */
+test('sector：でたらめな入力で見つけた不具合が、もどっていない', () => {
+  const ok = (k: string, f: string[], o: string[] = []): void => assert.deepEqual(lintVals(theme, vals(k, f, o)).problems, [], `${k} ${f.join(' ; ')}`);
+  ok('semi', ['0.01', '12'], ['area']); // なぜ？の中の式が、はみ出していた
 });

@@ -3,10 +3,12 @@
  * 数の分類（s-cls.ts・s-rep.ts）、近似値（s-err.ts・s-sig.ts）、応用（s-nat.ts・s-part.ts）に分けてある。 */
 import { Q, qmul, type Rat } from '../../core/rational.ts';
 import { UserError, type EdNode } from '../../core/step.ts';
+import { ctr, eq, type Line } from '../../kit/line.ts';
 import type { Tools } from '../../kit/rng.ts';
 import type { Ask, Kind, KitSolution } from '../../kit/theme.ts';
 import { nodesStr, rExpr, rNum, type NumOpt, type Vals } from '../../kit/vals.ts';
 import { unpar } from '../../math/ast.ts';
+import { mWidth, mx } from '../../math/m.ts';
 import { nMx, qnum } from '../../math/num.ts';
 import { rnum, toRad } from '../../math/radical.ts';
 
@@ -157,6 +159,18 @@ export { unpar };
 
 /** 数のならび。「、」で区切って、1つの式にする */
 export const listMx = (a: readonly string[]): string => a.join('"、"');
+/** 「180−4n ＝ 169、144、…」のような、左がわ ＝ 数のならび。1行に入らないときは、2行め・3行めへ続ける */
+export function listLines(head: string, a: readonly string[], most: number = 21): Line[] {
+  const w = (s: string): number => mWidth(mx(s));
+  if (w(`${head}=${listMx(a)}`) <= most) return [ctr(`${head}=${listMx(a)}`)];
+  const rows: string[][] = [[]];
+  for (const x of a) {
+    const row = rows[rows.length - 1];
+    if (row.length && w(`${listMx([...row, x])}"、"`) > most - w(head) - 1.5) rows.push([x]);
+    else row.push(x);
+  }
+  return rows.map((r, i) => eq(i ? '' : head, listMx(r) + (i < rows.length - 1 ? '"、"' : ''), i ? '' : '='));
+}
 /** 答えの欄の数のならび。1つの式のままだと折り返せずに、画面からはみ出すので、区切りの所で式を分ける */
 export const wrapMx = (s: string): string => `$${s.replaceAll('"、"', '$、$').replaceAll('"、…、"', '$、…、$')}$`;
 /** 文章の中の数のならび：$1$、$2$、$3$。多いときは、まん中を … にする */
