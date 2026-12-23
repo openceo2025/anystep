@@ -152,7 +152,7 @@ function coefOf(a: string, b: string, m: string): number {
 
 test('expand：どのレベルの答えも、もとの式と等しい', () => {
   for (const lv of [1, 2, 3, 4])
-    for (const { v, sol, code } of problems(theme, lv)) {
+    for (const { v, sol, code } of problems(theme, lv, 200)) {
       const at = `?q=${code}`,
         src = srcOf(v),
         [a, b, c] = v.f.map(nodesStr),
@@ -284,6 +284,10 @@ test('expand：いろいろな形の式を、正しく展開する', () => {
     ['(x+2)(x-2)(x^2+4)', 'x^4-16'],
     ['(x+2)^3', 'x^3+6x^2+12x+8'],
     ['(4x^2+6x)÷2x', '2x+3'],
+    ['(2x+1)(x-3)(x+3)', '2x^3+x^2-18x-9'],
+    ['(-x+3)(x+3)', '9-x^2'],
+    ['[1/2](x+4)^2', '[1/2]x^2+4x+8'],
+    ['(ab+3)(ab-5)', 'a^2b^2-2ab-15'],
   ] as const)
     for (const how of ['auto', 'each']) assert.deepEqual(bag(mathIn(solveOf(theme, 'ex', [s], [how]).answer).join('')), bag(a), `${s}（${how}）`);
 });
@@ -325,7 +329,7 @@ test('expand：まちがいの選択肢は、どれも正解と等しくない',
   /* 見た目はちがっても値が同じだと、正しくえらんだ人に「ちがうよ」と言ってしまう */
   let n = 0;
   for (const lv of [1, 2, 3, 4])
-    for (const { sol, code } of problems(theme, lv))
+    for (const { sol, code } of problems(theme, lv, 200))
       for (const q of sol.G.flatMap((g) => g.quiz ?? [])) {
         const ok = ENVS.map((e) => choiceVal(q.ok, e));
         if (ok.includes(null)) continue;
@@ -345,6 +349,47 @@ test('expand：まとめ忘れ・打ち消し忘れのまちがいを、問い�
   assert.equal(id(quizOf('(x+3)^2+(x-3)^2', 'auto', 'まとめると、どれ？')?.ng[0].a ?? ''), '$2x^2+12x+18$');
   /* まとめる項が無い式では、「次は、何をする？」をたずねない */
   assert.equal(quizOf('(a+3)(b+1)', 'auto', '次は、何をする？'), undefined);
+});
+
+test('expand：見直しで見つかった、まちがいの選択肢・説明の直し', () => {
+  const G = (s: string, how: string = 'auto') => solveOf(theme, 'ex', [s], [how]).G;
+  const ng = (s: string, part: string): string[] => G(s).flatMap((g) => g.quiz ?? []).filter((q) => (q.q ?? '').includes(part)).flatMap((q) => q.ng.map((x) => id(x.a)));
+  /* (○+△)² は、○ と △ を入れかえても正しい */
+  assert.ok(!ng('(4a+5)^2', 'にあたるのは').includes('$○$ が $5$、$△$ が $4a$'));
+  assert.ok(ng('(4a+5)^2', 'にあたるのは').length >= 2, '選択肢が少なすぎる');
+  assert.ok(ng('(4a-5)^2', 'にあたるのは').includes('$○$ が $5$、$△$ が $4a$'));
+  /* (3a−2b)(3a+2b) では、△ = −2b とみても合ってしまう */
+  assert.ok(!ng('(3a-2b)(3a+2b)', 'にあたるのは').some((a) => a.includes('$-2b$')));
+  assert.ok(ng('(2x+y)(2x-y)', 'にあたるのは').some((a) => a.includes('$-y$')));
+  /* x²×(−2) を −4x とする、ありえないまちがいを出さない */
+  assert.ok(!ng('(x^2+4)(x-2)', 'かっこをはずすと').includes('$x^3-4x+4x-8$'));
+  /* 文字が1種類の答えは、次数の順にならべて終わる */
+  for (const [s, a] of [['(2x+1)(x-3)(x+3)', '$2x^3+x^2-18x-9$'], ['(5+x)(5-x)', '$25-x^2$']]) assert.equal(mathIn(solveOf(theme, 'ex', [s], ['auto']).answer).join('').replace(/[{}]/g, ''), a.slice(1, -1), s);
+  /* 分配法則の a・b と、問題の a・b がまぎれない（aab+bab と書かない） */
+  for (const s of ['(a+b)(a-b-2)', '(a+3)(a+4)', 'a(a+2)-3a(a-1)'])
+    for (const how of ['auto', 'each']) for (const x of solveOf(theme, 'ex', [s], [how]).S) assert.ok(!/分配法則：\$a[ab]/.test(x.why?.rule ?? ''), s);
+  assert.ok(solveOf(theme, 'ex', ['(a+b)(a-b-2)'], ['auto']).S.some((x) => x.why?.rule.includes('$m×ab+n×ab=(m+n)×ab$')));
+  /* 負の長さ・負の面積と言わない */
+  const div = solveOf(theme, 'div', ['-9x^2+3x', '(-[3/4]x)']);
+  assert.ok(!/長方形|面積/.test(JSON.stringify(div)), '負の項のあるわり算は、かけ算の表で説明する');
+  assert.match(JSON.stringify(solveOf(theme, 'div', ['4x^2+6x', '2x'])), /長方形/);
+  /* 項が1つのかっこ・大きすぎて正しく計算できない数は、わけを言って断る */
+  throwsUser(theme, 'ex', ['(3x)^2'], ['auto'], '項が1つだけ');
+  for (const s of ['(x+999999)^3', '(x+208067)^3', '9999(x+9999999)^2', '([1/997]x+[1/991])^3']) throwsUser(theme, 'ex', [s], ['auto'], '大きくなりすぎ');
+});
+
+test('expand：分数の係数の筆算・かけ算の表でも、図の文字が重ならない', () => {
+  const see = (k: string, f: string[], o: string[] = []): void => {
+    for (const s of solveOf(theme, k, f, o).S) {
+      if (s.fig) assert.deepEqual(sceneProblems(s.fig), [], `${f.join(' ／ ')} の「${s.label}」`);
+      for (const w of s.why?.blocks ?? []) if ('play' in w) for (const p of w.play) assert.deepEqual(sceneProblems(p), [], `${f.join(' ／ ')} の「${s.label}」のなぜ？`);
+    }
+  };
+  see('col', ['[1/2]x+1', '2x-4']);
+  see('col', ['x^2+[1/2]x-1', '2x+4']);
+  see('ex', ['(x-[2/3])(x+[1/6])'], ['auto']);
+  see('ex', ['(x-4)(x-6)'], ['auto']);
+  see('div', ['4x^2-6xy', '[2/3]x']);
 });
 
 test('expand：小数で打った数は、図の中でも小数のまま', () => {

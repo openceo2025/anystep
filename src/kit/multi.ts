@@ -54,7 +54,7 @@ import { Q, Q0, Q1, qabs, qadd, qdiv, qeq, qmul, qneg, type Rat } from '../core/
 import { UserError } from '../core/step.ts';
 import { AreaFig, BoxFig, emWide, fits, fitSize, pairFig, pensOf, type PairOpt } from '../figure/areafig.ts';
 import { at, boxAt, type Cell, paper, PW, table } from '../figure/chart.ts';
-import { txt, type Pen, type Scene } from '../figure/scene.ts';
+import { sceneProblems, txt, type Pen, type Scene } from '../figure/scene.ts';
 import { expOf, parseE, type E } from '../math/ast.ts';
 import { mWidth, mx, plain, type TermKind } from '../math/m.ts';
 import { nMx, pMx } from '../math/num.ts';
@@ -685,8 +685,10 @@ export class MulPic {
   /** まだ計算しない形の、ますの式。ますに入らなければ、計算した形のまま */
   private raw(j: Judge): (p: number, q: number) => string | null {
     const a = pw(absT(j.a)),
-      end = j.form === 'sq' ? a : j.form === 'pm' ? `-${a}` : `${px(j.a)}×${px(j.b)}`,
-      A = this.A!;
+      A = this.A!,
+      ab = `${px(j.a)}×${px(j.b)}`,
+      /* (−4)×(−2) が入らないときは、図の長さで 4×2 と書く（どちらも同じ値） */
+      end = j.form === 'sq' ? a : j.form === 'pm' ? `-${a}` : j.a.c.n < 0 && j.b.c.n < 0 && !A.holds(1, ab) ? `${tx(absT(j.a))}×${tx(absT(j.b))}` : ab;
     return (p, q) => (p && q ? (A.holds(1, end) ? end : null) : p + q || !A.holds(0, pw(j.X)) ? null : pw(j.X));
   }
   /** 公式にあてはめた所（まん中の2つの長方形をならべる・切ってはめる）。おわりのますは、まだ計算しない形で書く */
@@ -810,6 +812,8 @@ export function whyAll(F: readonly Term[], G: readonly Term[]): Why {
     two ? `$${sumMx([all[0], all[3]])}$ だけにすると、$${tx(all[1])}$ と $${tx(all[2])}$ がぬけてしまう。` : 'かけたあとで、項の数をかぞえると、かけわすれを見つけられるよ。',
   );
 }
+/** 長方形を合わせるとちゅうの1枚。分数の長さだと、とちゅうで文字が重なることがあるので、重ならない所をえらぶ */
+const midJoin = (A: AreaFig): Scene[] => [0.5, 0.35, 0.65, 0.2, 0.8].map((t) => A.view({ join: t })).filter((s) => !sceneProblems(s).length).slice(0, 1);
 /** (x+a)(x+b)：なぜ和と積になるのか */
 export function whyAB(j: Judge): Why {
   const A = areaOf(j),
@@ -823,7 +827,7 @@ export function whyAB(j: Judge): Why {
     'なぜ、和と積が出てくるの？',
     `$${x}$ のつく長方形は2つあるので、**たす**。角の長方形は、たてとよこの長さを**かける**。`,
     [
-      ...(A?.canJoin ? [{ play: [A.start(), A.view(), A.view({ join: 0.5 }), A.view({ join: 1, sum: s.n ? tx(mid) : '', ...(s.n ? { sumLen: tx(absT(T(s, j.a.m, j.a.dec))) } : {}) })], note: `$${tx(op[1])}$ と $${tx(op[2])}$ は、どちらも長さ $${x}$ の長方形。ならべると1つになる` }] : []),
+      ...(A?.canJoin ? [{ play: [A.start(), A.view(), ...midJoin(A), A.view({ join: 1, sum: s.n ? tx(mid) : '', ...(s.n ? { sumLen: tx(absT(T(s, j.a.m, j.a.dec))) } : {}) })], note: `$${tx(op[1])}$ と $${tx(op[2])}$ は、どちらも長さ $${x}$ の長方形。ならべると1つになる` }] : []),
       { lines: [calc0(sumMx(op)), calc(`${tx(op[0])}+\\{${sum}\\}${one ? '' : '×'}${px(j.X)}+${px(j.a)}×${px(j.b)}`)], note: `まん中は $${sum}$、おわりは $${px(j.a)}×${px(j.b)}$` },
     ],
     j.a.c.n < 0 || j.b.c.n < 0 ? `$${namesOf(j).a}$ や $${namesOf(j).b}$ に入るものに $-$ がつくときは、**符号ごと**入れる。和も積も、正負の数の計算になるよ。` : '「まん中が和、おわりが積」。反対にしないように。',
@@ -912,13 +916,16 @@ export function whyKeepPar(k: Term, inner: readonly Term[]): Why {
 /** かっこをはずす手の「なぜ？」 */
 export function whyOpen(k: Term, inner: readonly Term[]): Why {
   const out = inner.map((t) => mul(t, k));
-  if (isMinus(k))
+  if (isMinus(k)) {
+    const ps = inner.map((t, i) => `${i ? '+' : ''}(-1)×${px(t)}`),
+      h = lineMinWidth(calc(ps.join(''))) > 23 ? Math.ceil(ps.length / 2) : ps.length;
     return why(
       'かっこの前の − は、どうするの？',
       '$-(…)$ は、$-1$ をかけること。中の**すべての項の符号が変わる**。',
-      [{ lines: [calc0(`-(${sumMx(inner)})`), calc(inner.map((t, i) => `${i ? '+' : ''}(-1)×${px(t)}`).join('')), calc(sumMx(out))] }],
+      [{ lines: [calc0(`-(${sumMx(inner)})`), calc(ps.slice(0, h).join('')), ...(h < ps.length ? [calc0(ps.slice(h).join(''))] : []), calc(sumMx(out))] }],
       'はじめの項だけ符号を変えて、うしろを変えわすれるまちがいが、とても多い。',
     );
+  }
   if (isOne(k))
     return why(
       '前が ＋ のかっこは、どうするの？',
@@ -1076,9 +1083,9 @@ export class Multi {
       this.box = new BoxFig(
         [one.by],
         valueOf(one).map((t) => (one.neg ? negT(t) : t)),
-        { mark: 'たて' },
+        quotNeg(one) ? {} : { mark: 'たて' },
       );
-      this.first = this.box.view({ heads: 0, alt: `面積が ${plain(sumMx(one.ts))} で、たてが ${plain(tx(one.by))} の長方形。よこの長さは、まだ分からない` });
+      this.first = this.box.view({ heads: 0, alt: quotNeg(one) ? `左が ${plain(tx(one.by))}、ますが ${one.ts.map((t) => plain(tx(t))).join('、')} の、かけ算の表。上に入る式は、まだ分からない` : `面積が ${plain(sumMx(one.ts))} で、たてが ${plain(tx(one.by))} の長方形。よこの長さは、まだ分からない` });
     } else if (one.k === 'p') {
       if (one.fs.length === 1) this.pic = new MulPic([T(one.c, one.m, one.dec)], one.fs[0], { pens: this.pens });
       else {
@@ -1718,7 +1725,28 @@ export class Multi {
   private collect(): void {
     const ts = this.its as Term[],
       big = likeGroups(ts);
-    if (!big.length) return;
+    if (!big.length) {
+      /* まとめる項が無くても、2x³−18x+x²−9 のように次数がばらばらなら、高い順にならべて終わる。
+         25−10x+x² のような、低い順にそろった式は、そのままでよい */
+      const d = ts.map((t) => monoDeg(t.m)),
+        up1 = d.every((x, i) => !i || d[i - 1] <= x),
+        down = d.every((x, i) => !i || d[i - 1] >= x);
+      if (up1 || down) return;
+      this.its = tidy(ts).map((a) => ts.find((t) => key(t) === key(a))!);
+      this.put(this.lines(this.parts()), {
+        label: '次数の高い順にならべる',
+        goal: '見やすいように、項をならべかえる',
+        desc: 'まとめられる項は無い。項を、前の符号といっしょに動かす',
+        merge: {},
+        why: why(
+          'なぜ、ならべかえるの？',
+          'たし算は、順番を変えても答えが同じ。次数の高い順にすると、**まとめ忘れが見つけやすい**。',
+          [{ lines: [calc0(sumMx(ts)), calc(sumMx(this.its as Term[]))], note: '同じ次数の項があれば、となりにならぶ' }],
+          '項だけでなく、前の符号もいっしょに動かそう。',
+        ),
+      });
+      return;
+    }
     const ans = tidy(ts),
       keys = [...new Set(norm(ts.map((t) => ({ c: Q1, m: t.m }))).map(key))],
       g = keys.flatMap((k) => ts.filter((t) => key(t) === k)),
@@ -1876,6 +1904,8 @@ function whySame(g: readonly Term[], all: readonly Term[]): Why {
   const lines = w.blocks.filter((b) => 'lines' in b);
   return {
     ...w,
+    /* 文字の部分に a や b があると、分配法則の a・b とまぎれる（aab+bab になってしまう）ので、m・n で書く */
+    ...(/[ab]/.test(l) ? { rule: `分配法則：$m×${l}+n×${l}=(m+n)×${l}$。**係数どうし**を計算して、文字はそのまま。` } : {}),
     title: `なぜ、${plain(l)} の項はまとめられるの？`,
     blocks: [...lines, { text: other ? `$${l}$ の項と $${monoMx(other.m)}$ の項は、**種類がちがう**ので、1つにはまとめられない。` : `$${l}$ の項と数の項は、**種類がちがう**ので、1つにはまとめられない。` }],
     warn: monoDeg(g[0].m) > 1 ? `たし算では、文字の部分は変わらない。$${l}+${l}$ は $2${l}$ で、$${monoMx(mulM(g[0].m, g[0].m))}$ ではないよ。` : `変わるのは係数だけ。$${l}+${l}$ は $2${l}$ で、$${monoMx(mulM(g[0].m, g[0].m))}$ ではないよ。`,
@@ -1913,6 +1943,8 @@ export function whyInv(by: Term): Why {
     d !== 1 && l ? `$${neg ? '-' : ''}[${d}/${n}]${l}$ とするまちがいが多い。$${l}$ も、分母にうつるよ。` : neg ? '符号は変えない。負の数の逆数は、負の数。' : l ? `$${l}$ も、いっしょに分母にうつす。` : 'わり算は、逆数のかけ算になおせる。',
   );
 }
+/** 負の項があるわり算か。長さや面積は負にならないので、「長方形」ではなく「かけ算の表」として見せる */
+export const quotNeg = (it: Quot): boolean => !!it.neg || it.by.c.n < 0 || it.ts.some((t) => t.c.n < 0);
 /** どの項もわるわけ */
 export function whyDiv(it: Quot, q: readonly Term[], B: BoxFig | null = null): Why {
   const by = it.by;
@@ -1920,7 +1952,7 @@ export function whyDiv(it: Quot, q: readonly Term[], B: BoxFig | null = null): W
     'なぜ、どの項もわるの？',
     `$${sumMx(it.ts)}$ の**ぜんぶ**を、$${tx(by)}$ でわる。だから、どの項も1つずつわる。`,
     [
-      ...(B ? [{ play: [...Array(q.length + 1).keys()].map((n) => B.view({ heads: n, ...(n ? { hotHead: { col: n - 1 } } : {}) })), note: `面積とたて $${tx(by)}$ から、よこの長さを求めるのと同じ。部分ごとに、わる` }] : []),
+      ...(B ? [{ play: [...Array(q.length + 1).keys()].map((n) => B.view({ heads: n, ...(n ? { hotHead: { col: n - 1 } } : {}) })), note: quotNeg(it) ? `左の $${tx(by)}$ と上の式をかけると、ますになる。ますを1つずつわると、上の式が出る` : `面積とたて $${tx(by)}$ から、よこの長さを求めるのと同じ。部分ごとに、わる` }] : []),
       { lines: [calc0('(6+4)÷2'), calc('6÷2+4÷2'), calc('5')], note: '$6÷2+4=7$ では、$4$ をわっていない' },
     ],
     q.some((t) => isNumT(t) && qeq(qabs(t.c), Q1)) ? 'わって $1$ になる項も、消さずに $1$ と書く。' : 'はじめの項だけをわって、うしろをそのままにしないように。',
@@ -1969,9 +2001,12 @@ function quizWhat(j: Judge): Quiz[] {
   return choose(`公式の $${nm.x}$ と $${nm.a}$ にあたるのは、どれ？`, w(j.X, A), [
     lx && la && !(qeq(j.X.c, Q1) && qeq(A.c, Q1)) && [w(T(1, j.X.m), T(1, A.m)), '前の数（係数）も、いっしょに入れよう'],
     lx && !qeq(j.X.c, Q1) && [w(T(1, j.X.m), A), `$${nm.x}$ のところには、$${tx(j.X)}$ のぜんぶが入るよ`],
+    lx && !qeq(j.X.c, Q1) && formulaOf(j) === 'sq' && [w({ ...T(1, {}), c: j.X.c }, A), `数だけでなく、文字もいっしょに入れよう`],
     !lx && !qeq(j.X.c, Q1) && [w(mul(j.X, j.X), A), '2乗する前の数を入れよう。2乗は、公式の中でするよ'],
-    [w(A, j.X), j.form === 'pm' ? `符号が同じほうが $${nm.x}$、ちがうほうが $${nm.a}$ だよ` : `前の項が $${nm.x}$、うしろの項が $${nm.a}$ だよ`],
-    (j.form === 'pm' || j.a.c.n < 0) && [w(j.X, negT(A)), `公式に、もう $-$ が書いてある。$${nm.a}$ には、符号をとって入れよう`],
+    /* (○+△)² は、○ と △ を入れかえても正しいので、まちがいに出さない */
+    formulaOf(j) !== 'sq' && [w(A, j.X), j.form === 'pm' ? `符号が同じほうが $${nm.x}$、ちがうほうが $${nm.a}$ だよ` : `前の項が $${nm.x}$、うしろの項が $${nm.a}$ だよ`],
+    /* (○−△)(○+△) の順で書いてあるときは、△ に負の数を入れても合ってしまうので、出さない */
+    (j.form === 'pm' ? j.F[1].c.n > 0 : j.a.c.n < 0) && [w(j.X, negT(A)), `公式に、もう $-$ が書いてある。$${nm.a}$ には、符号をとって入れよう`],
   ]);
 }
 function quizApply(j: Judge): Quiz[] {
@@ -2041,7 +2076,8 @@ function quizDist(F: readonly Term[], G: readonly Term[]): Quiz[] {
   const flip = (k: number): string => `$${sumMx(all.map((t, i) => (i === k ? negT(t) : t)))}$`;
   const two = all.findIndex((_, k) => F[Math.floor(k / n)].c.n < 0 && G[k % n].c.n < 0),
     one = all.findIndex((t, k) => t.c.n < 0 && k > 0),
-    sq = all.findIndex((t) => Object.values(t.m).some((e) => e === 2) && monoDeg(t.m) === 2);
+    /* x×x を 2x とするまちがい。x²×(−2) のように、同じ文字どうしのかけ算でない所では、起こらない */
+    sq = all.findIndex((_, k) => monoDeg(F[Math.floor(k / n)].m) === 1 && key(F[Math.floor(k / n)]) === key(G[k % n]));
   return choose(
     'かっこをはずすと、どれ？',
     `$${sumMx(all)}$`,
@@ -2062,8 +2098,8 @@ function quizEach(k: Term, ts: readonly Term[], say: (t: Term) => string): Quiz[
     `$${tx(k)}$ は、どの項にかける？`,
     ts.length === 2 ? `$${tx(ts[0])}$ と $${tx(ts[1])}$ の両方` : `$${ts.length}$ つの項ぜんぶ`,
     [
-      [`$${tx(ts[0])}$ だけ`, `うしろの項も、かっこの中だよ。$${tx(ts[ts.length - 1])}$ にもかけよう`],
-      [`$${tx(ts[ts.length - 1])}$ だけ`, `はじめの項の $${tx(ts[0])}$ にも、かけるよ`],
+      [`はじめの $${tx(ts[0])}$ だけ`, `うしろの項も、かっこの中だよ。$${tx(ts[ts.length - 1])}$ にもかけよう`],
+      [`さいごの $${tx(ts[ts.length - 1])}$ だけ`, `はじめの項の $${tx(ts[0])}$ にも、かけるよ`],
     ],
     `そのとおり。$${ts.map(say).join('+')}$ になるよ`,
   );
@@ -2071,7 +2107,8 @@ function quizEach(k: Term, ts: readonly Term[], say: (t: Term) => string): Quiz[
 function quizMono(k: Term, ts: readonly Term[], say: (t: Term) => string): Quiz[] {
   const out = ts.map((t) => mul(k, t)),
     last = ts.length - 1;
-  const i = out.findIndex((t) => Object.values(t.m).some((e) => e > 1)),
+  /* 同じ文字どうしをかけた所（3×x² のような、数だけをかけた所は入れない） */
+  const i = out.findIndex((t, q) => Object.keys(k.m).some((v) => t.m[v] === 2 && ts[q].m[v] === 1)),
     n = ts.findIndex((t) => t.c.n < 0);
   return choose(
     '計算すると、どれ？',

@@ -388,7 +388,7 @@ export function make(lv: number, t: Tools): Vals {
           [5, () => shareInv3(t, l)],
           [6, () => fdist3(t, l)],
           [7, () => whole3(t, l)],
-          [22, () => step3(t, l)],
+          [30, () => step3(t, l)],
         ]);
       default:
         return weigh<Vals | null>(t, [

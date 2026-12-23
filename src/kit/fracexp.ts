@@ -446,8 +446,8 @@ export class FracPic {
     });
     if (den !== 1)
       els.push(
-        txt('up', at(0, yb), '"分子"', { size: 12.5, anchor: 'l', pen: 'g' }),
-        txt('dn', at(0, mid + 21), '"分母"', { size: 12.5, anchor: 'l', pen: 'g' }),
+        txt('up', at(0, yb), '"分子"', { size: 14, bold: true, anchor: 'l', pen: 'g' }),
+        txt('dn', at(0, mid + 21), '"分母"', { size: 14, bold: true, anchor: 'l', pen: 'g' }),
         seg(`h${id0}`, at(x0 - 6, mid + 3), at(x0 + w + 6, mid + 3), { w: 2, enter: 'fade' }),
         txt(`d${id0}`, at(x0 + w / 2, mid + 21), String(den), { size: 17, pen: 'd', bold: true }),
       );

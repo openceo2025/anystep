@@ -7,8 +7,8 @@
  *   whys.ts・quiz.ts・figs.ts・flow.ts  なぜ？・問い・説明の図 */
 import { UserError } from '../../core/step.ts';
 import { choose } from '../../kit/build.ts';
-import { ctr } from '../../kit/line.ts';
-import { MAX_ROWS } from '../../kit/lint.ts';
+import { ctr, lineMinWidth } from '../../kit/line.ts';
+import { MAX_EM, MAX_ROWS } from '../../kit/lint.ts';
 import type { Ask, KitSolution, Theme } from '../../kit/theme.ts';
 import { nodesStr, rNum, rOpt, vals, type Vals } from '../../kit/vals.ts';
 import { mWidth, mx, plain } from '../../math/m.ts';
@@ -30,7 +30,24 @@ function filled(v: Vals, names: readonly string[]): string[] {
   });
   return v.f.map(nodesStr);
 }
+/** 共通の読みとり部品が出す短い文に、「どうすればよいか」を書きたす */
+const HELP: readonly (readonly [string, string])[] = [
+  ['0 でわることはできません', 'わる数を、0 でない数にしてください'],
+  ['分母が 0 です', '分母を、0 でない数にしてください'],
+  ['かっこが閉じていません', '「 ) 」を入れてください'],
+  ['式が ＋ や − で終わっています', 'つづきの数や文字を入れてください'],
+  ['式が途中で終わっています', 'つづきの数や文字を入れてください'],
+  ['「=」は、ここでは使えません', '= の無い式を入れてください'],
+];
 function read(v: Vals): P {
+  try {
+    return readKind(v);
+  } catch (e) {
+    const h = e instanceof UserError && HELP.find(([a]) => e.message.endsWith(a));
+    throw h ? new UserError(`${(e as UserError).message}。${h[1]}`) : e;
+  }
+}
+function readKind(v: Vals): P {
   switch (v.k) {
     case 'calc': {
       const [s] = filled(v, ['式']);
@@ -128,6 +145,15 @@ function solve(p: P): KitSolution {
     ]);
     if (q.length) sol.G[sol.G.length - 1].quiz = q;
   }
+  /* 長い小数や分数を打つと、問いや「なぜ？」の式が画面に入らないことがある。問いは短く言いかえ、入らない行は省く（はじめと終わりの行は残るので、意味は通じる） */
+  for (const g of sol.G) for (const q of g.quiz ?? []) if (q.q && q.q.split('$').reduce((n, x, i) => n + (i % 2 ? plain(x) : x).length, 0) > 44) q.q = q.q.replace(/^\$[^$]+\$ (?:は、どう書ける|のかっこをはずすと|を計算すると、どれ).*$/, 'ここを計算すると、どれ？');
+  for (const { why } of sol.S)
+    for (const b of why?.blocks ?? []) {
+      if (!('lines' in b) || !b.lines) continue;
+      const all = [b.lines].flat(),
+        ok = all.filter((l) => lineMinWidth(l) <= MAX_EM);
+      if (ok.length && ok.length < all.length) b.lines = ok;
+    }
   [...sol.S, ...sol.G].forEach((x) => (x.desc = tidy(x.desc)));
   /* なぜ？の題は、ただの文字で出る。式のとちゅうや、「3x」と「は」のあいだで折れないように、折れない空白（U+00A0）にする */
   for (const { why } of sol.S) if (why) why.title = why.title.split('$').map((x, i) => (i % 2 ? plain(x).replace(/ /g, '\u00a0') : i ? x.replace(/^ /, '\u00a0') : x)).join('');
