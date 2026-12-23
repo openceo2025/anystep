@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { READY, THEMES } from '../src/catalog.ts';
+import { mixEnd, mixHref, mixOk, parseMix, pickMix, type Mix } from '../src/core/mix.ts';
 import { phrases } from '../src/core/phrase.ts';
+import { seeded } from '../src/kit/rng.ts';
 import { KEEP_MISS, addMiss, dropMiss, parseMiss, type MissRec, type Rec } from '../src/core/rec.ts';
 import { sceneProblems } from '../src/figure/scene.ts';
 import { ART } from '../src/home/art.ts';
@@ -178,4 +180,30 @@ test('ホームの HTML：公開できる単元のカードが、学年・章ご
   assert.equal(new Set(all).size, all.length);
   /* 書いてはいけない言葉（docs/PLAN.md の決定） */
   assert.ok(!/塾|教科書準拠|必ず(成績|点)/.test(h));
+});
+
+test('まぜて練習：えらんだ単元を、かたよらずに、続かないようにまぜる。レベルは、やさしい方から', () => {
+  for (let i = 0; i < 200; i++) {
+    const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].slice(0, 1 + (i % 7)),
+      n = i % 2 ? 5 : 10;
+    const l = pickMix(ids, [2, 3], n, seeded(`mix/${i}`));
+    assert.equal(l.length, n);
+    const times = ids.map((id) => l.filter((x) => x.id === id).length);
+    assert.ok(Math.max(...times) - Math.min(...times) <= 1, `かたよっている：${times.join(',')}`);
+    if (ids.length > 1) l.forEach((x, j) => assert.ok(!j || x.id !== l[j - 1].id, `同じ単元が続いている：${l.map((y) => y.id).join('')}`));
+    assert.deepEqual([...l].sort((a, b) => a.lv - b.lv), l);
+    assert.deepEqual([...new Set(l.map((x) => x.lv))], [2, 3]);
+  }
+  assert.deepEqual(pickMix([], [1], 5), []);
+});
+test('まぜて練習：置いてあったものが、こわれていたら使わない', () => {
+  const m: Mix = { g: 2, ids: ['simul', 'linear'], lvs: [1, 2], list: [{ id: 'simul', lv: 1, code: 'eq.autoE1', r: 'o' }, { id: 'linear', lv: 2 }], i: 1 };
+  assert.deepEqual(parseMix(JSON.stringify(m)), m);
+  assert.equal(mixHref(m.list[1]), 'linear/?lv=2&m=t#mix');
+  assert.equal(mixEnd(m), '?g=2#mix');
+  assert.equal(mixEnd({ ...m, g: 1 }), '#mix');
+  assert.equal(mixOk(m), 1);
+  for (const bad of [null, '', '{', '[]', '{"list":[]}', JSON.stringify({ ...m, i: 9 }), JSON.stringify({ ...m, list: [{ id: '../x', lv: 1 }] }), JSON.stringify({ ...m, list: [{ id: 'simul', lv: 'a' }] })]) assert.equal(parseMix(bad), null, String(bad));
+  /* リンクに使う文字だけを通す */
+  assert.equal(parseMix(JSON.stringify({ ...m, list: [{ id: 'simul', lv: 1, code: '"><script>' }], i: 0 }))!.list[0].code, undefined);
 });

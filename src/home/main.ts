@@ -9,6 +9,7 @@ import { clearRec, loadMiss, loadRec, stars, today, type LevelRec } from '../cor
 import { DEMOS } from './demo.ts';
 import { startDemo } from './player.ts';
 import { makeKindFind, type KindHit } from './kinds.ts';
+import { loadMix, mixLeft, openMix, showMixResult } from './mix.ts';
 import { due, missed, recent } from './review.ts';
 import { makeFind } from './search.ts';
 import { monthsOf } from './when.ts';
@@ -79,10 +80,12 @@ function paintAgain(t: ThemeInfo, r: ReturnType<typeof loadRec>): void {
     const x = themeOf(id)!;
     return `<a class="ag ${cls}" href="${href}" style="${cardOf.get(id)!.getAttribute('style')}"><span class="agart">${artOf(id)}</span><span class="agt"><small>${top}</small><b>${x.name}</b><span>${sub}</span></span><i data-ic="right"></i></a>`;
   };
+  /* まぜて練習のとちゅうなら、そのつづき */
+  const mx = mixLeft((id) => cardOf.has(id));
   /* まちがえた問題がたまっている単元（いちばん前にまちがえたもの）を1つ */
   const m = missed(loadMiss(), (id) => cardOf.has(id));
   const cleared = Object.values(r.t[t.id] ?? {}).reduce((s, a) => s + a[2], 0);
-  $('again').innerHTML = `${n.week ? `<p class="agn">きょう <b>${n.today}</b>問　この7日間で <b>${n.week}</b>問</p>` : ''}<div class="ags">${small(t.id, `./${t.id}/`, 'つづきから', cleared ? `クリア ${cleared}問` : phraseHTML(t.desc), 'main')}${m ? small(m.id, `./${m.id}/#miss`, 'まちがえた問題', `${m.n}問を、もう一度解いてみよう`, 'miss') : ''}${d
+  $('again').innerHTML = `${n.week ? `<p class="agn">きょう <b>${n.today}</b>問　この7日間で <b>${n.week}</b>問</p>` : ''}<div class="ags">${small(t.id, `./${t.id}/`, 'つづきから', cleared ? `クリア ${cleared}問` : phraseHTML(t.desc), 'main')}${mx ? small(mx.id, mx.href, 'まぜて練習のつづき', mx.at, 'due') : ''}${m ? small(m.id, `./${m.id}/#miss`, 'まちがえた問題', `${m.n}問を、もう一度解いてみよう`, 'miss') : ''}${d
     .filter((x) => x.id !== m?.id)
     .map((x) => small(x.id, `./${x.id}/?lv=${x.lv}&m=t`, `そろそろ復習（${x.days}日前）`, `${themeOf(x.id)!.levels[x.lv - 1]?.name ?? ''}を1問`, 'due'))
     .join('')}</div>`;
@@ -226,6 +229,19 @@ function start(): void {
     paintRec();
     toast('記録を消しました');
   };
+  document.querySelectorAll<HTMLElement>('[data-mix]').forEach((b) => {
+    b.onclick = () => openMix(Number(b.dataset.mix), (id) => touched(loadRec().t[id]));
+  });
+  const mixd = $<HTMLDialogElement>('mixd');
+  /* まわりの暗い所をおしても、とじる */
+  mixd.addEventListener('click', (e) => {
+    if (e.target === mixd) mixd.close();
+  });
+  if (location.hash === '#mix') {
+    history.replaceState(history.state, '', location.pathname + location.search);
+    const m = loadMix();
+    if (m && m.i >= m.list.length) showMixResult(m);
+  }
   /* 端末の「もどる」で帰ってきたとき（ページが残っている場合）にも、記録を新しくする */
   window.addEventListener('pageshow', (e) => {
     if (e.persisted) paintRec();

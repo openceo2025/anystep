@@ -24,6 +24,8 @@ export interface SolveHandlers {
   back(lv: number): void;
   /** 「次の問題」「別の問題」（レベル出題）／「別の問題を入力」（入力した問題） */
   next(lv: number): void;
+  /** 続けて解く問題が決まっているとき（まぜて練習）に、「もう1問」のかわりに出す文字 */
+  more(): string | null;
   /** 「この問題を共有」 */
   share(): void;
   /** 同じ問題を、ほかの学び方で開く（省くと、見て学ぶ） */
@@ -278,7 +280,7 @@ function renderDone(end: boolean): void {
   el.querySelectorAll<HTMLElement>('.eqbox').forEach(fitBox);
 }
 
-const nextText = (): string => (!APP.lv ? '別の問題を入力' : (APP.nextText ?? 'もう1問'));
+const nextText = (): string => (!APP.lv ? '別の問題を入力' : (APP.nextText ?? handlers.more() ?? 'もう1問'));
 
 /* ---- 紙で解く：答え合わせ ---- */
 

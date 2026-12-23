@@ -35,6 +35,7 @@ const grade = (g: 1 | 2 | 3): string => {
 ${list.length ? '' : '<p class="nohit">この学年の単元は、いま作っています。</p>'}${chapters(list)
   .map((c) => `<section class="ch" style="--n:${c.list.length}"><h3><span class="dot" style="--c:var(${AREAS[c.list[0].area].color})"></span>${c.unit}<small>${AREAS[c.list[0].area].name}</small></h3><div class="tcs">${c.list.map(card).join('')}</div></section>`)
   .join('\n')}
+${list.length > 1 ? `<button class="mixbtn" data-mix="${g}">${ic('shuffle')}<span><b>いくつかの単元をまぜて練習する</b><small>テスト前の力だめしに。5問か10問</small></span>${ic('right')}</button>` : ''}
 </section>`;
 };
 
@@ -91,5 +92,6 @@ ${GRADES.map(grade).join('\n')}
   <p class="fine">中学数学STEP</p>
 </footer>
 </div>
+<dialog id="mixd" class="mixd" aria-labelledby="mix-t"></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <noscript><style>.demo,.tools,.gbar{display:none}</style></noscript>`;

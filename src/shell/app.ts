@@ -6,6 +6,7 @@ import { $, showScreen, store, toast } from '../core/dom.ts';
 import { paintIcons } from '../core/icons.ts';
 import { initMetrics, track } from '../core/metrics.ts';
 import { createNav } from '../core/nav.ts';
+import { loadMix, mixEnd, mixHref, saveMix, type Mix, type MixItem } from '../core/mix.ts';
 import { shareLink } from '../core/share.ts';
 import { addMiss, dropMiss, loadMiss, loadRec, saveMiss, setLast, today, type Miss } from '../core/rec.ts';
 import { isForm, type ShellSolution, type ShellState, type StepDef } from '../core/step.ts';
@@ -33,6 +34,15 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
   let shown: Route | null = null;
   /** まちがえた問題を、続けて解いているところか */
   let redoing = false;
+  /** まぜて練習（ホームで範囲をえらぶと、単元のページをまたいで続く）の問題を、これから開くところか */
+  let mixNew = false;
+  /** いま出ているのが、まぜて練習の問題なら、それを返す。端末の「もどる」で前の問題に帰ってきたときは、ふつうの問題としてあつかう */
+  function mixing(): { m: Mix; it: MixItem } | null {
+    const m = loadMix(),
+      it = m?.list[m.i];
+    return m && it && it.id === def.id && shown?.name === 'solve' && it.code === shown.code ? { m, it } : null;
+  }
+  const mixMore = ({ m }: { m: Mix }): string => (m.i + 1 < m.list.length ? `次の問題へ（${m.i + 2}/${m.list.length}問め）` : '結果を見る');
   /** いま解いている問題の文字（共有するときの文に使う） */
   let shownText = '';
 
@@ -83,6 +93,16 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
           shownText = def.text(p);
           openSolve(r.lv, p, def.solve(p), r.how);
           setLast(def.id);
+          if (mixNew) {
+            mixNew = false;
+            const m = loadMix(),
+              it = m?.list[m.i];
+            if (m && it?.id === def.id) {
+              it.code = r.code;
+              saveMix(m);
+              toast(`まぜて練習　${m.i + 1}/${m.list.length}問め`);
+            }
+          }
           document.title = `${shownText} の解き方｜${NAME}`;
           /* 「問題を入力」を開いたとき、同じ問題の数を変えてためせるように、型と数を入れておく */
           const v = form && !r.lv ? decodeVals(r.code) : null;
@@ -200,10 +220,29 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
       const m = loadMiss();
       if (r === 'miss') saveMiss(addMiss(m, def.id, shown.code, shown.lv, today()));
       else if (m[def.id]) saveMiss(dropMiss(m, def.id, shown.code));
+      const x = mixing();
+      if (x) {
+        x.it.r = r === 'miss' ? 'x' : 'o';
+        saveMix(x.m);
+        return mixMore(x);
+      }
       const left = redoing ? missList().length : 0;
       return left ? `次のまちがえた問題（あと${left}問）` : null;
     },
+    more: () => {
+      const x = mixing();
+      return x && mixMore(x);
+    },
     next: (lv) => {
+      const x = mixing();
+      if (x) {
+        x.it.r ??= '-';
+        x.m.i++;
+        saveMix(x.m);
+        const to = x.m.list[x.m.i];
+        location.href = `../${to ? mixHref(to) : mixEnd(x.m)}`;
+        return;
+      }
       const again = redoing ? nextMiss() : null;
       if (again) {
         nav.replace(again);
@@ -247,6 +286,10 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
   }
 
   track('visit', { from: nav.current().name });
+  if (def.quiz && location.hash === '#mix') {
+    mixNew = true;
+    history.replaceState(history.state, '', location.pathname + location.search);
+  }
   nav.start();
   /* 「すべての単元」のページの「まちがえた問題」から来たとき */
   if (def.quiz && location.hash === '#miss') {

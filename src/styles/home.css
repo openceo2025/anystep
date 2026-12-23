@@ -133,6 +133,37 @@
 .tcard.here{box-shadow:0 0 0 3px var(--accent),var(--shadow)}
 .askmode .tcard::after{content:"";position:absolute;right:-4px;top:-4px;width:30px;height:30px;border-radius:50%;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M4 20l1.2-4.7L15.6 4.9a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.7 18.8z'/%3E%3C/svg%3E") center/16px no-repeat}
 
+/* ---- まぜて練習 ---- */
+.mixbtn{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:12px 16px;min-height:64px;text-align:left}
+.mixbtn>svg{flex:none;width:24px;height:24px;color:var(--accent)}
+.mixbtn>svg:last-child{width:18px;height:18px;color:var(--ink-3);margin-left:auto}
+.mixbtn b{display:block;font-size:15.5px;font-weight:900;line-height:1.4}
+.mixbtn small{font-size:12px;color:var(--ink-2)}
+.mixd{border:0;padding:22px 20px 18px;border-radius:26px;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(10,25,60,.35);width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;margin:auto}
+.mixd::backdrop{background:rgba(10,18,36,.55)}
+.mixd h2{font-size:21px;font-weight:900;margin:0 0 6px;outline:0}
+.mixd h2 small{margin-left:8px;font-size:13px;font-weight:700;color:var(--accent-2);background:var(--accent-soft);border-radius:99px;padding:2px 10px;vertical-align:3px}
+.mixd h3{font-size:13.5px;font-weight:900;margin:16px 0 8px}
+.mixp{margin:0;font-size:13.5px;line-height:1.75;color:var(--ink-2)}
+.mixcs{display:flex;flex-wrap:wrap;gap:8px}
+.mixch{font-size:14px;font-weight:700;border-radius:99px;padding:8px 14px;min-height:42px;background:var(--surface-2);color:var(--ink-2);border:2px solid transparent}
+.mixch[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-2);border-color:var(--accent)}
+.mixb{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:20px}
+.mixb .btn{min-height:50px;padding-inline:20px}
+.mixb .go{background:var(--accent);color:var(--on-accent);font-weight:900}
+.mixb .go:disabled{background:var(--surface-3);color:var(--ink-3)}
+.mixs{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:6px 0 8px}
+.mixs b{font-size:52px;font-weight:900;line-height:1.1;color:var(--ok)}
+.mixs .z{color:var(--ink-3)}
+.mixs span{font-size:16px;font-weight:700;color:var(--ink-2)}
+.mixl{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.mixl a{display:flex;align-items:center;gap:12px;background:var(--surface-2);border-radius:14px;padding:9px 12px;color:inherit;text-decoration:none}
+.mixl i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:17px;color:#fff;background:var(--ink-3)}
+.mixl .o{background:var(--ok)}.mixl .x{background:var(--hl);color:#3A1700}
+.mixl b{display:block;font-size:15px;font-weight:900;line-height:1.35}
+.mixl small{font-size:12px;color:var(--ink-2)}
+.mixd a:focus-visible,.mixd button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
 /* 単元の小さな図 */
 .art{display:block;width:100%;height:auto;--ax:#E2691A}
 .art path,.art circle,.art rect,.art ellipse{fill:none;stroke:none}
@@ -168,7 +199,7 @@
 @media (min-width:560px){
   /* 広い画面では、章のかたまりを、よこにならべる（章の中のカードの数 --n だけ、はばをとる） */
   .grade{--cols:4;flex-direction:row;flex-wrap:wrap;gap:26px 14px}
-  .gsum{flex:0 0 100%}
+  .gsum,.mixbtn{flex:0 0 100%}
   .ch{flex:0 0 calc((100% - (var(--cols) - 1)*14px)/var(--cols)*var(--n) + 14px*(var(--n) - 1));min-width:0}
   .ch h3{white-space:nowrap}
   .ch h3 small{display:none}

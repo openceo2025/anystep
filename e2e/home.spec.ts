@@ -105,6 +105,48 @@ test('つづきから・記録を消す', async ({ page }) => {
   await expect(page.locator('#wipe')).toBeHidden();
 });
 
+test('まぜて練習：範囲をえらぶ → 単元のページをまたいで5問 → 結果', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.mixbtn:visible').click();
+  const d = page.locator('#mixd');
+  await expect(d.locator('#mix-go')).toBeDisabled();
+  await d.locator('.mixch', { hasText: '正の数・負の数' }).click();
+  await d.locator('.mixch', { hasText: '文字と式' }).click();
+  await d.locator('#mix-go').click();
+  const units: string[] = [];
+  for (let i = 0; i < 5; i++) {
+    await expect(page.locator('#toast')).toHaveText(`まぜて練習　${i + 1}/5問め`);
+    await expect(page.locator('#quiz')).toBeVisible();
+    expect(new URL(page.url()).hash).toBe('');
+    units.push(new URL(page.url()).pathname);
+    if (i === 0) {
+      /* はじめの1問だけ、最後まで解く（選択肢を、上から順に当てていく） */
+      for (let j = 0; j < 80 && !(await page.locator('#d-next').count()); j++) {
+        const c = page.locator('#quiz:visible .qc button:enabled');
+        if (await c.count()) await c.nth(j % (await c.count())).click();
+        else await page.waitForTimeout(40);
+      }
+      await expect(page.locator('#d-next')).toHaveText('次の問題へ（2/5問め）');
+      /* とちゅうでホームに帰っても、つづきから始められる */
+      await page.goto('/');
+      await expect(page.locator('#again .ag', { hasText: 'まぜて練習のつづき' })).toContainText('1/5問め');
+      await page.goBack();
+      await expect(page.locator('#sv-new')).toBeVisible();
+    }
+    /* のこりは「別の問題」でとばす */
+    await page.locator('#sv-new').click();
+    await page.waitForURL((u) => i < 4 ? u.pathname !== units[i] || !u.search.includes('q=') : u.pathname === '/');
+  }
+  await expect(d.locator('h2')).toHaveText('まぜて練習の結果');
+  await expect(d.locator('.mixl li')).toHaveCount(5);
+  /* はじめの1問は、解いた記録（○か△）が残っている。あとの4問は、とばした */
+  await expect(d.locator('.mixl li').first().locator('i')).toHaveClass(/^[ox]$/);
+  await expect(d.locator('.mixl i.s')).toHaveCount(4);
+  /* 同じ範囲で、もう一度 */
+  await d.locator('#mix-go').click();
+  await expect(page.locator('#toast')).toHaveText('まぜて練習　1/5問め');
+});
+
 test('はじめのころに配ったリンク（/?q=…）は、方程式STEP で開く', async ({ page }) => {
   await page.goto('/?q=x-3E4&lv=1');
   await expect(page).toHaveURL(/\/equation\/\?q=x-3E4&lv=1$/);
