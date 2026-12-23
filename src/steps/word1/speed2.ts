@@ -246,7 +246,7 @@ export const trip: Word<Trip> = {
     const l = lcm(v1, v2),
       [a, b] = [l / v1, l / v2],
       w = sum ? a + b : Math.abs(a - b);
-    return s.done({ check: `べつの考え方：もし道のりが $${l}$ ${su} なら、行き $${a}$ ${TU}、帰り $${b}$ ${TU}で、${sum ? '合わせて' : '差は'} $${w}$ ${TU}。$${nd(TT)}$ ${TU}はその $${nd(qdiv(TT, Q(w)))}$ 倍だから、道のりも $${l}×${nd(qdiv(TT, Q(w)))}=${nd(x)}$ ${su}。` });
+    return s.done({ check: `べつの考え方：もし道のりが $${l}$ ${su} なら、行き $${a}$ ${TU}、帰り $${b}$ ${TU}で、${sum ? '合わせて' : '差は'} $${w}$ ${TU}。${val(TT) === w ? `問題と同じ時間なので、道のりは $${l}$ ${su}` : `$${nd(TT)}$ ${TU}はその $${nd(qdiv(TT, Q(w)))}$ 倍だから、道のりも $${l}×${nd(qdiv(TT, Q(w)))}=${nd(x)}$ ${su}`}。` });
   },
 };
 
@@ -729,7 +729,7 @@ export const late: Word<Late> = {
       s2 = v2 * b,
       g = Math.abs(v1 - v2),
       D = Math.abs(s2 - s1),
-      at0 = (v: number): string => (v > 0 ? `$${v}$ m 手前` : v < 0 ? `$${-v}$ m 先` : '学校');
-    return s.done({ check: `べつの考え方：始まる時刻にいる場所は、分速 $${v1}$ m なら学校の ${at0(s1)}、分速 $${v2}$ m なら ${at0(s2)}。この $${D}$ m のちがいは、1分に $${g}$ m ずつついた差だから、$${D}÷${g}=${nd(P)}$ 分。` });
+      at0 = (v: number): string => (v > 0 ? `学校の $${v}$ m 手前` : v < 0 ? `学校の $${-v}$ m 先` : 'ちょうど学校');
+    return s.done({ check: `べつの考え方：始まる時刻にいる場所は、分速 $${v1}$ m なら${at0(s1)}、分速 $${v2}$ m なら${at0(s2)}。この $${D}$ m のちがいは、1分に $${g}$ m ずつついた差だから、$${D}÷${g}=${nd(P)}$ 分。` });
   },
 };

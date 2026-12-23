@@ -233,7 +233,12 @@ export const clock: Word<Clock> = {
     const meet = t.chance(0.6);
     return vals('clock', [meet ? t.ri(1, 10) : t.pick([1, 2, 3, 4, 7, 8, 9, 10, 11])], [meet ? 'meet' : 'line']);
   },
-  read: (v) => ({ h: rInt(v.f[0], '何時台か', { min: 1, max: 11 }), mode: rOpt(v, 0, ['meet', 'line'] as const) }),
+  read: (v) => {
+    const h = rInt(v.f[0], '何時台か');
+    /* 12時台は、はじめから重なっていて、式の立て方がほかとちがうので、入れていない */
+    if (h < 1 || h > 11) throw new UserError('何時台かは、1 から 11 までの整数にしてください');
+    return { h, mode: rOpt(v, 0, ['meet', 'line'] as const) };
+  },
   text: ({ h, mode }) => `${h}時と${h + 1}時の間で、長針と短針が${mode === 'meet' ? '重なる' : '一直線になる'}時刻`,
   ask: ({ h, mode }) => `$${h}$ 時と $${h + 1}$ 時の間で、時計の長針と短針が${mode === 'meet' ? 'ちょうど重なる' : '反対の向きに一直線になる'}のは、$${h}$ 時何分？`,
   start: ({ mode }) => `長針と短針が${mode === 'meet' ? '重なる' : '一直線になる'}時刻を求める`,
@@ -271,17 +276,18 @@ export const clock: Word<Clock> = {
         els.push(seg(`c-k${i}`, at(x1, y1), at(x2, y2), { pen: 'g', w: 1.6, enter: 'none' }), txt(`c-n${i}`, at(tx, ty), String(i || 12), { size: 11, pen: 'g', enter: 'none' }));
       }
       if (o.arcs) {
-        if (L > 0.5) els.push(arc('c-al', C, 38, 90, 90 - L, { pen: 'c', w: 3.4, enter: 'none', ...(o.hot ? { hot: true } : {}) }));
-        els.push(arc('c-as', C, 27, 90, 90 - S, { pen: 'd', w: 3.4, enter: 'none', ...(o.hot ? { hot: true } : {}) }));
+        if (L > 0.5) els.push(arc('c-al', C, 36, 90, 90 - L, { pen: 'c', w: 3.4, enter: 'none', ...(o.hot ? { hot: true } : {}) }));
+        els.push(arc('c-as', C, 24, 90, 90 - S, { pen: 'd', w: 3.4, enter: 'none', ...(o.hot ? { hot: true } : {}) }));
       }
       if (o.from) {
-        if (L > 0.5) els.push(arc('c-al', C, 38, 90, 90 - L, { pen: 'c', w: 3.4, enter: 'none' }));
-        if (tm > 0) els.push(arc('c-as', C, 27, 90 - a0, 90 - S, { pen: 'd', w: 4, enter: 'none' }));
-        const [gx, gy] = dir(a0, 34);
+        if (L > 0.5) els.push(arc('c-al', C, 36, 90, 90 - L, { pen: 'c', w: 3.4, enter: 'none' }));
+        if (tm > 0) els.push(arc('c-as', C, 24, 90 - a0, 90 - S, { pen: 'd', w: 4, enter: 'none' }));
+        const [gx, gy] = dir(a0, 30);
         els.push(seg('c-g', C, at(gx, gy), { pen: 'd', w: 2, dash: true, o: 0.6, enter: 'none' }));
       }
-      const [lx, ly] = dir(L, 50),
-        [sx, sy] = dir(S, 33);
+      /* 長い針は、文字ばんの数字にかからない長さにする */
+      const [lx, ly] = dir(L, 42),
+        [sx, sy] = dir(S, 29);
       els.push(seg('c-l', C, at(lx, ly), { pen: 'c', w: 3.4, enter: 'none' }), seg('c-s', C, at(sx, sy), { pen: 'd', w: 5.4, enter: 'none' }), dotp('c-o', C, { r: 4, pen: 'k' }));
       return els;
     };

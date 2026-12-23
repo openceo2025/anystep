@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { KitSolution } from '../../src/kit/theme.ts';
-import { nodesStr, type Vals } from '../../src/kit/vals.ts';
+import { nodesStr, vals, type Vals } from '../../src/kit/vals.ts';
 import { theme } from '../../src/steps/word1/theme.ts';
 import { checkTheme, problems, solveOf, throwsUser } from '../theme-kit.ts';
 
@@ -31,7 +31,8 @@ const numsOf = (a: string): number[] => {
 const ansOf = (s: KitSolution): string => s.answer.replace(/\u00a0/g, ' ');
 const inputs = (v: Vals): number[] => v.f.map((f) => (f.length ? toNum(nodesStr(f)) : NaN));
 const same = (a: number, b: number): boolean => Math.abs(a - b) < 1e-7 * Math.max(1, Math.abs(a), Math.abs(b));
-const isNone = (s: KitSolution): boolean => s.S[s.S.length - 1].label === 'この数だと、あり得ない';
+/** 方程式の解が、問題に合わなかったときの終わり方か */
+const isNone = (s: KitSolution): boolean => s.doneGoal === '解が問題に合うかまで、確かめられた！';
 const range = (a: number, b: number): number[] => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
 /* ---- 型ごとに「答えが、問題の文に合う」 ---- */
@@ -167,7 +168,7 @@ test('word1：入力の文の中の欄と選択が、ちょうど用意した数
 
 test('word1：どのレベルの答えも、問題の文に合う', () => {
   for (const lv of [1, 2, 3, 4])
-    for (const { v, sol, code } of problems(theme, lv)) {
+    for (const { v, sol, code } of problems(theme, lv, 200)) {
       if (isNone(sol)) {
         /* 出題で「あり得ない」になってよいのは、追いつく前に着いてしまう問題だけ */
         assert.equal(v.k, 'chase', `?q=${code}：${ansOf(sol)}`);
@@ -225,6 +226,8 @@ test('word1：答えが問題に合わないときは、「あり得ない」と
     ['same', [5, 300, 3, 60], [], 'あり得ない'],
     ['left', [1000, 400, 2], [], '無い'],
     ['give', [20, 50], ['k1'], '逆に'],
+    ['give', [30, 30], ['k1'], 'はじめから'],
+    ['give', [40, 20], ['k2'], 'はじめから'],
     ['share', [4, 6, 6, 3], ['ame', 'plus', 'minus', 'hito'], 'この数だと'],
     ['seat', [4, 9, 6, 2, 1], [], '無い'],
     ['cons', [100], ['3', 'all'], '無い'],
@@ -251,6 +254,45 @@ test('word1：答えが問題に合わないときは、「あり得ない」と
     assert.ok(isNone(sol), `${k} ${f}：${ansOf(sol)}`);
     assert.ok(ansOf(sol).includes(part), `${k} ${f}：${ansOf(sol)}`);
   }
+});
+
+test('word1：出題で「追いつけない」が答えになるときは、「数を見直そう」ではなく、答えとして書く', () => {
+  const s = solveOf(theme, 'chase', [10, 60, 80, 1800], []);
+  assert.equal(s.S[s.S.length - 1].label, '答える');
+  assert.doesNotMatch(s.doneGoal ?? '', /見直/);
+  /* 追いつく所と駅が、解く前の図にいっしょに出ると、答えが見えてしまう。図に駅を出すのは、はじめと、最後の2手だけ */
+  const has = (k: number): boolean => JSON.stringify(s.S[k].fig?.els ?? []).includes('駅');
+  for (let k = 1; k < s.S.length - 2; k++) assert.ok(!has(k), `${k + 1}行目の図に、もう駅がある`);
+  assert.ok(has(s.S.length - 2));
+  /* 行き先が書いてある問題では、追いつけるかどうかも、問題文できく */
+  assert.match(theme.ask(theme.read(vals('chase', [10, 60, 80, 1800], []))).text ?? '', /追いつける？/);
+});
+
+test('word1：たしかめの文の中の計算（a÷b=c など）が、ぜんぶ正しい', () => {
+  /* 「9−5=9」のようなまちがいを見つける。数だけの等式を、JavaScript の計算で確かめる */
+  const calc = (e: string): number => {
+    const t = e.replace(/\[(-?[\d.]+)\/([\d.]+)\]/g, '($1/$2)').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+    return /^[\d.+\-*/() ]+$/.test(t) ? (Function(`return (${t})`)() as number) : NaN;
+  };
+  let n = 0;
+  const look = (sol: KitSolution, at: string): void => {
+    for (const [, m] of (sol.check ?? '').matchAll(/\$([^$]*)\$/g)) {
+      const v = m.split('=').map(calc);
+      if (v.length < 2 || v.some(Number.isNaN)) continue;
+      n++;
+      assert.ok(v.every((x) => same(x, v[0])), `${at}：${m}`);
+    }
+  };
+  for (const lv of [1, 2, 3, 4] as const) for (const { sol, code } of problems(theme, lv, 200)) look(sol, `?q=${code}`);
+  for (const [f, o] of [
+    [[1, 5, 0, 9], ['mul', 'plus', 'plus']],
+    [[1, 5, 0, 9], ['mul', 'minus', 'plus']],
+    [[4, 3, 0, 25], ['mul', 'plus', 'plus']],
+    [[3, 5, 0, 9], ['add', 'minus', 'minus']],
+    [[4, 9, 0, 1], ['mul', 'plus', 'plus']],
+  ] as const)
+    look(solveOf(theme, 'num', [...f], [...o]), `num ${f} ${o}`);
+  assert.ok(n > 200, `確かめた式 ${n}`);
 });
 
 test('word1：年齢の問題で x が負の数になったら、「何年前」と答える', () => {
@@ -297,6 +339,9 @@ test('word1：解けない入力は、画面に出せる文で断る', () => {
   throwsUser(theme, 'save', ['3000', '200', '1200', '200'], ['k1'], 'ずっと変わりません');
   throwsUser(theme, 'share', ['4', '6', '4', '3'], ['ame', 'plus', 'minus', 'hito'], 'ちがう個数');
   throwsUser(theme, 'num', ['3', '5', '3', '7'], ['mul', 'plus', 'minus'], 'ちがう倍');
+  throwsUser(theme, 'num', ['1', '0', '0', '9'], ['mul', 'plus', 'plus'], '計算が1つも無い');
+  throwsUser(theme, 'salt3', ['10', '200', '0', '8'], [], 'ただの水');
+  throwsUser(theme, 'salt3', ['10', '200', '100', '28'], [], '食塩そのもの');
   throwsUser(theme, 'age', ['30', '40', '2'], [], '大きくしてください');
   throwsUser(theme, 'age', ['40', '10', '1'], [], '2 以上');
   throwsUser(theme, 'chase', ['10', '60', '60', ''], [], 'ちがう速さ');

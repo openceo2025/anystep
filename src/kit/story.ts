@@ -197,10 +197,12 @@ export class Story {
     return this;
   }
   private ans = '';
-  /** 答えが問題に合わなかったとき。t は「この数だと、…にならない」のように */
-  none(t: string, o: { check: string; desc: string; fig?: Scene; why?: Why }): KitSolution {
-    this.b.add(say(t), { label: 'この数だと、あり得ない', goal: '方程式の解が、いつも答えになるとはかぎらない', desc: o.desc, ...(o.fig ? { fig: o.fig } : {}), ...(o.why ? { why: o.why } : {}) });
-    return this.b.done({ answer: t, check: o.check, doneGoal: '問題の数を、見直してみよう' });
+  /** 答えが問題に合わなかったとき。t は「この数だと、…にならない」のように。
+   *  数がおかしいのではなく、「追いつけない」のように、それがそのまま答えになる問題では、label と goal を渡して書きかえる */
+  none(t: string, o: { check: string; desc: string; fig?: Scene; why?: Why; label?: string; goal?: string; doneGoal?: string }): KitSolution {
+    this.b.add(say(t), { label: o.label ?? 'この数だと、あり得ない', goal: o.goal ?? '方程式の解が、いつも答えになるとはかぎらない', desc: o.desc, ...(o.fig ? { fig: o.fig } : {}), ...(o.why ? { why: o.why } : {}) });
+    /* 出題された問題でも、人が打った問題でも、どちらでも合う文にする（「数を見直そう」は、出題のときにおかしい） */
+    return this.b.done({ answer: t, check: o.check, doneGoal: o.doneGoal ?? '解が問題に合うかまで、確かめられた！' });
   }
   /** 答え（answer に渡した文）と、たしかめ */
   done(o: { check: string; doneGoal?: string; answer?: string }): KitSolution {

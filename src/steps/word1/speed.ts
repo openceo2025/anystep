@@ -11,7 +11,7 @@ import type { Why } from '../../kit/theme.ts';
 import { rInt, rOpt, vals } from '../../kit/vals.ts';
 import { PW, Pond, Road, StepTable, at, bars, brace, sheet, type Mover } from '../../figure/story.ts';
 import { seg, txt, type El, type Pen, type Scene } from '../../figure/scene.ts';
-import { nd, num as val, nx, type Word } from './word.ts';
+import { about, nd, num as val, nx, type Word } from './word.ts';
 
 /* ---- 共通 ---- */
 
@@ -95,8 +95,8 @@ export const chase: Word<Chase> = {
     return { t, v1, v2, L };
   },
   text: (p) => `${p.t}分先に出た分速${p.v1}mの弟を、分速${p.v2}mで追いかける${p.L ? `（道のり${p.L}m）` : ''}`,
-  ask: ({ t, v1, v2, L }) => `弟が家を出発して、${L ? `$${L}$ m はなれた駅へ` : ''}分速 $${v1}$ m で進んだ。その $${t}$ 分後に、姉が分速 $${v2}$ m で、同じ道を追いかけた。姉が弟に追いつくのは、姉が出発してから何分後？`,
-  start: () => '姉が出発してから何分後に追いつくかを求める',
+  ask: ({ t, v1, v2, L }) => `弟が家を出発して、${L ? `$${L}$ m はなれた駅へ` : ''}分速 $${v1}$ m で進んだ。その $${t}$ 分後に、姉が分速 $${v2}$ m で、同じ道を追いかけた。${L ? '姉は、弟が駅に着くまでに追いつける？ 追いつけるなら、姉が出発してから何分後？' : '姉が弟に追いつくのは、姉が出発してから何分後？'}`,
+  start: ({ L }) => (L ? '駅に着くまでに追いつけるか、調べる' : '姉が出発してから何分後に追いつくかを求める'),
   solve(p) {
     const { t, v1, v2, L } = p,
       s = new Story();
@@ -108,15 +108,17 @@ export const chase: Word<Chase> = {
     const X = slow ? t : val(x),
       reach = slow ? v1 * (t + X) : val(D);
     const len = L !== null ? Math.max(L, reach) : reach * 1.16;
-    const places = [{ name: '家', icon: 'house' as const }, L !== null ? { name: '駅', icon: 'bldg' as const, at: L } : { name: '', icon: 'none' as const }];
+    const places = [{ name: '家', icon: 'house' as const }, L !== null ? { name: '駅', icon: 'bldg' as const, at: L } : null].filter((p) => p !== null);
     const R = new Road('r', { len, lanes: 2, laneH: 68, places: L !== null && L < len ? [{ name: '家', icon: 'house' }, { name: '駅', icon: 'bldg', at: L }] : places });
+    /* 解いている間は、駅をかかない道を使う。追いつく所と駅がいっしょに見えると、追いつけるかどうかが、解く前に分かってしまう */
+    const R2 = L === null ? R : new Road('r', { len: reach * 1.16, lanes: 2, laneH: 68, places: [{ name: '家', icon: 'house' }] });
     const xt = `x+${t}`,
       d1 = `${v1}(${xt})`,
       d2 = nx(v2);
     const T = speedTable(['弟', '姉'], [String(v1), String(v2)], [xt, 'x'], [d1, d2], [2, 1, 3, 4]);
     const alt = `家から同じ道を進む弟と姉。弟が${t}分先に出発した`;
     /** 姉が出発してから tm 分後のようす */
-    const road = (tm: number, lab: 0 | 1 | 2 | 3 | 4 | 5, cap: number = Infinity): El[] => {
+    const road = (tm: number, lab: 0 | 1 | 2 | 3 | 4 | 5, cap: number = Infinity, R: Road = R2): El[] => {
       const a = Math.min(cap, v1 * (t + tm)),
         b = Math.min(cap, v2 * tm),
         h = Math.min(cap, v1 * t);
@@ -137,14 +139,17 @@ export const chase: Word<Chase> = {
     };
     const fig = (n: number, tm: number = X): Scene =>
       sheet(`${alt}${['', '', '。追いつくまでの時間は、姉が x 分、弟が（x+' + t + '）分', '。弟の道のりは' + d1.replace(/-/g, '−') + 'm', '。姉の道のりは' + d2 + 'm', '。2人の進んだ道のりは等しい', `。${nd(x)}分後に${nd(D)}mの所で追いつく`][n]}`, [
-        () => R.block(road(n < 2 ? 0 : tm, (n < 2 ? n : n >= 6 ? 5 : n === 5 ? 4 : n) as 0 | 1 | 2 | 3 | 4 | 5)),
+        () => {
+          const r = n === 0 || n === 6 ? R : R2;
+          return r.block(road(n < 2 ? 0 : tm, (n < 2 ? n : n >= 6 ? 5 : n === 5 ? 4 : n) as 0 | 1 | 2 | 3 | 4 | 5, Infinity, r));
+        },
         (y) => (n === 6 ? T.at(9, { y, set: { '2-1': nd(qadd(x, Q(t))), '2-2': nd(x), '3-1': nd(D), '3-2': nd(D) }, hot: ['3-1', '3-2'], signs: { row: 3, v: ['='], from: 1 } }) : T.at(Math.min(n, 4), { y, ask: n > 0 && n < 4, ...(n === 5 ? { hot: ['3-1', '3-2'], signs: { row: 3, v: ['='], from: 1 } } : {}) })),
       ]);
     s.draw(fig(0), { desc: `姉が出発するとき、弟はもう $${t}$ 分進んでいる` });
     s.let('姉が出発してから、追いつくまでの時間', '', {
       line: '姉が出発してから $#a{x}$ 分後に、追いつくとする',
       fig: fig(1),
-      desc: '姉が進む時間を $x$ 分とする。図の表の、青い所',
+      desc: `姉が進む時間を $x$ 分とする。表の、青い所${L === null ? '' : '。駅の場所は、最後にくらべる'}`,
       ng: [
         ['弟が先に進んだ時間', `$${t}$ 分と、もう分かっているよ`],
         ['2人の速さ', '分速は、2人とも分かっているよ'],
@@ -199,7 +204,7 @@ export const chase: Word<Chase> = {
       const tm = X * u,
         a = v1 * (t + tm),
         b = v2 * tm;
-      return sheet(`姉が出発して${nd(Math.round(tm * 10) / 10)}分後の、2人の場所`, [() => R.block(road(tm, 1)), (y) => ({ els: [txt('gap', at(PW / 2, y + 8), u >= 1 ? '#b{追いついた！}' : `2人の間は ${nd(Math.round((a - b) * 10) / 10)} 'm'`, { size: 14.5, bold: true, pen: 'b' })], h: y + 17 })]);
+      return sheet(`姉が出発して${nd(Math.round(tm * 10) / 10)}分後の、2人の場所`, [() => R2.block(road(tm, 1)), (y) => ({ els: [txt('gap', at(PW / 2, y + 8), u >= 1 ? '#b{追いついた！}' : `2人の間は ${nd(Math.round((a - b) * 10) / 10)} 'm'`, { size: 14.5, bold: true, pen: 'b' })], h: y + 17 })]);
     };
     s.equate(E.line(), {
       same: '弟の道のりと、姉の道のり',
@@ -221,12 +226,12 @@ export const chase: Word<Chase> = {
     s.solve(E);
     const tx = minutes(x);
     if (slow) {
-      s.check(name('x', nd(x)), { ok: false, desc: `$${nd(x)}$ 分後、というのは起こらない。姉のほうがおそいので、間は広がるばかり`, fig: sheet('姉のほうがおそいので、弟との間が広がっていくようす', [() => R.block(road(t, 1))]), why: whyFit('time', '追いつくまでの時間') });
+      s.check(name('x', nd(x)), { ok: false, desc: `$${nd(x)}$ 分後、というのは起こらない。姉のほうがおそいので、間は広がるばかり`, fig: sheet('姉のほうがおそいので、弟との間が広がっていくようす', [() => R2.block(road(t, 1))]), why: whyFit('time', '追いつくまでの時間') });
       return s.none('姉のほうがおそいので、追いつくことはない', { desc: '負の数の解は「これから先には起こらない」という意味', check: `弟は1分に $${v1}$ m、姉は1分に $${v2}$ m。1分ごとに、2人の間は $${v1 - v2}$ m ずつ広がる。` });
     }
     if (late) {
       const ta = qsub(qdiv(Q(L!), Q(v1)), Q(t));
-      const figLate = sheet(`弟が駅に着いたとき、姉はまだとちゅうにいる`, [() => R.block(road(val(ta), 1, L!)), (y) => ({ els: [txt('gap', at(PW / 2, y + 8), `弟が先に駅に着く`, { size: 14.5, bold: true, pen: 'e' })], h: y + 17 })]);
+      const figLate = sheet(`弟が駅に着いたとき、姉はまだとちゅうにいる`, [() => R.block(road(val(ta), 1, L!, R)), (y) => ({ els: [txt('gap', at(PW / 2, y + 8), `弟が先に駅に着く`, { size: 14.5, bold: true, pen: 'e' })], h: y + 17 })]);
       s.check([name('姉の道のり', `${v2}×${nd(x)}=${nd(D)}`)], {
         ok: false,
         desc: `追いつくのは $${nd(D)}$ m の所。でも、駅は $${L}$ m の所にある`,
@@ -237,14 +242,14 @@ export const chase: Word<Chase> = {
         ]),
         why: whyFit('time', '追いつくまでの時間', [{ text: `それに、追いつく場所が**行き先より手前**でないといけない。方程式には、「駅が $${L}$ m の所にある」とは書いていない。` }]),
       });
-      return s.none('姉は、弟が駅に着く前に追いつけない', { desc: '計算は合っていても、問題のようすに合わないので、答えにできない', check: `弟が駅に着くのは、姉が出発してから $${nd(ta)}$ 分後。そのとき姉は $${v2}×${nd(ta)}=${nd(qmul(Q(v2), ta))}$ m の所で、まだ駅の手前にいる。` });
+      return s.none('弟が駅に着くまでに、姉は追いつけない', { label: '答える', goal: 'x の値と問題のようすを、くらべて答える', desc: `$x=${nd(x)}$ は方程式の解。でも、そのとき弟はもう駅にいるので、答えにできない`, check: `弟が駅に着くのは、姉が出発してから $${nd(ta)}$ 分後。そのとき姉は $${v2}×${nd(ta)}=${nd(qmul(Q(v2), ta))}$ m の所で、まだ駅の手前にいる。` });
     }
     s.check([name('弟の道のり', `${v1}×(${nd(x)}+${t})=${nd(D)}`), name('姉の道のり', `${v2}×${nd(x)}=${nd(D)}`)], {
       desc: L !== null ? `2人とも $${nd(D)}$ m。駅までの $${L}$ m ${val(D) === L ? 'と同じなので、駅でちょうど追いつく' : 'より短いので、着く前に追いつく'}` : `2人とも $${nd(D)}$ m の所にいて、合っている`,
       fig: fig(6),
       why: whyFit('time', '追いつくまでの時間', L !== null ? [{ text: '追いつく場所が、行き先より手前にあるかも見る。' }] : []),
     });
-    s.answer(`姉が出発してから **${nd(x).startsWith('[') ? `${x.n}/${x.d}` : nd(x)} 分後**${tx.sec ? `（${tx.sec}後）` : ''}`, {
+    s.answer(`姉が出発してから **${nd(x).startsWith('[') ? `${x.n}/${x.d}` : nd(x)} 分後**${tx.sec ? `（${tx.sec}後）` : about(x, '分後')}`, {
       desc: '$x$ は「姉が出発してから」の時間だった',
       quiz: choose('きかれたことに、どう答える？', `$${nd(x)}$ 分後`, [
         [`$${nd(qadd(x, Q(t)))}$ 分後`, 'それは、弟が出発してからの時間。きかれているのは、姉が出発してからだよ'],
@@ -422,7 +427,7 @@ export const meet: Word<Meet> = {
       return s.none('B さんが出発する前に、A さんが着いてしまう', { desc: `A さんは $${nd(ta)}$ 分で、B さんの家に着く。B さんの出発は $${t}$ 分後`, check: `A さんが $${L}$ m 進むのにかかる時間は $${L}÷${v1}=${nd(ta)}$ 分。B さんが出発する $${t}$ 分後より${val(ta) === t ? '、おそくない' : '早い'}。` });
     }
     s.check([name('道のりの和', `${v1}×${nd(x)}+${v2}×${nd(tb)}=${L}`)], { desc: `$${nd(DA)}$ m と $${nd(qsub(Q(L), DA))}$ m を合わせて $${L}$ m。時間も $0$ より大きい`, fig: fig(6), why: whyFit('time', '出会うまでの時間') });
-    s.answer(`A さんが出発してから **${nd(x).startsWith('[') ? `${x.n}/${x.d}` : nd(x)} 分後**${tx.sec ? `（${tx.sec}後）` : ''}`, {
+    s.answer(`A さんが出発してから **${nd(x).startsWith('[') ? `${x.n}/${x.d}` : nd(x)} 分後**${tx.sec ? `（${tx.sec}後）` : about(x, '分後')}`, {
       desc: '$x$ は「A さんが出発してから」の時間だった',
       quiz: choose('きかれたことに、どう答える？', `$${nd(x)}$ 分後`, [
         t > 0 && [`$${nd(tb)}$ 分後`, 'それは、B さんが出発してからの時間だよ'],
@@ -596,7 +601,7 @@ export const pond: Word<PondP> = {
     s.solve(E);
     const tx = minutes(x);
     s.check([name(op ? '道のりの和' : '道のりの差', op ? `${nd(DA)}+${nd(DB)}=${L}` : `${nd(qmul(Q(vF), x))}-${nd(qmul(Q(vS), x))}=${L}`)], { desc: op ? `合わせて、ちょうど1周の $${L}$ m になる` : `差が、ちょうど1周の $${L}$ m になる`, fig: fig(5), why: whyFit('time', `${verb}までの時間`) });
-    s.answer(`出発してから **${nd(x).startsWith('[') ? `${x.n}/${x.d}` : nd(x)} 分後**${tx.sec ? `（${tx.sec}後）` : ''}`, {
+    s.answer(`出発してから **${nd(x).startsWith('[') ? `${x.n}/${x.d}` : nd(x)} 分後**${tx.sec ? `（${tx.sec}後）` : about(x, '分後')}`, {
       desc: '$x$ は、出発してからの時間だった',
       quiz: choose('きかれたことに、どう答える？', `$${nd(x)}$ 分後`, [
         [`$${nd(DA)}$ m`, 'それは、A さんが進んだ道のり。きかれているのは時間だよ'],

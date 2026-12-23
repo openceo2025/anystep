@@ -523,6 +523,6 @@ export const avgv: Word<AvgV> = {
       ]),
     });
     const inv = qadd(Q(1, v1), Q(1, v2));
-    return s.done({ check: `べつの考え方：片道の道のりを $1$ とすると、かかる時間は $[1/${v1}]+[1/${v2}]=${nMx(inv)}$ になる。$2÷${nMx(inv)}=${nMx(x)}$ だから、道のりが何 ${su} でも、答えは同じ。` });
+    return s.done({ check: `べつの考え方：片道の道のりを $1$ とすると、かかる時間は $[1/${v1}]+[1/${v2}]=${nMx(inv)}$ になる。$2÷${nMx(inv)}=${nMx(x)}${nd(x) === nMx(x) ? '' : `=${nd(x)}`}$ だから、道のりが何 ${su} でも、答えは同じ。` });
   },
 };

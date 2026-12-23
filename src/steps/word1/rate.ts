@@ -617,6 +617,6 @@ export const mixr: Word<MixR> = {
     const all = qmul(b, Q(T)),
       d = qsub(N, all),
       dv = qsub(a, b);
-    return s.done({ check: `べつの考え方：もし全員が女子なら、自転車の人は $${T}×${nd(b)}=${nd(all)}$ 人で、$${nd(qabs(d))}$ 人${d.n > 0 ? '足りない' : '多い'}。$100$ 人を男子に変えるごとに $${nd(qabs(qmul(dv, Q(100))))}$ 人${dv.n > 0 ? 'ふえる' : 'へる'}ので、男子は $${nd(x)}$ 人。` });
+    return s.done({ check: `べつの考え方：全員が女子だとすると、$${T}×${nd(b)}=${nd(all)}$。問題の $${nd(N)}$ 人とは $${nd(qabs(d))}$ ちがう。1人を男子に変えるごとに $${nd(qabs(dv))}$ ずつ${dv.n > 0 ? 'ふえる' : 'へる'}ので、男子は $${nd(qabs(d))}÷${nd(qabs(dv))}=${nd(x)}$（人）。` });
   },
 };

@@ -473,7 +473,7 @@ export const salt2: Word<Salt2> = {
     const base = qdiv(qmul(M, p), Q(100)),
       lack = qsub(m, base),
       dv = qsub(q, p);
-    return s.done({ check: `べつの考え方：全部が $${nd(p)}$% なら、食塩は $${nd(base)}$ g で、$${nd(qabs(lack))}$ g ${lack.n > 0 ? '足りない' : '多い'}。$100$ g を $${nd(q)}$% に変えるごとに $${nd(qabs(dv))}$ g ${dv.n > 0 ? 'ふえる' : 'へる'}ので、$${nd(q)}$% は $${nd(y)}$ g。` });
+    return s.done({ check: `べつの考え方：全部が $${nd(p)}$% なら、食塩は $${nd(base)}$ g で、$${nd(qabs(lack))}$ g ${lack.n > 0 ? '足りない' : '多い'}。$100$ g を $${nd(q)}$% に変えるごとに $${nd(qabs(dv))}$ g ${dv.n > 0 ? 'ふえる' : 'へる'}ので、$${nd(q)}$% は $${nd(qabs(lack))}÷${nd(qabs(dv))}×100=${nd(y)}$ g。` });
   },
 };
 
@@ -514,8 +514,12 @@ export const salt3: Word<Salt3> = {
   read: (v) => {
     const p = rPct(v.f[0], 'はじめの濃度'),
       W = rGram(v.f[1], 'はじめの食塩水の重さ'),
-      q = rPct(v.f[2], '加える食塩水の濃度'),
-      r = rPct(v.f[3], 'つくりたい濃度');
+      q = rNum(v.f[2], '加える食塩水の濃度', { noFrac: true });
+    /* 0% は水、100% は食塩そのもの。べつの型で解けるので、そちらを教える */
+    if (q.n === 0) throw new UserError('0% は、ただの水です。「水を加える・蒸発させる」で「水を加えて」をえらんでください');
+    if (val(q) === 100) throw new UserError('100% は、食塩そのものです。「水を加える・蒸発させる」で「食塩を加えて」をえらんでください');
+    rPct(v.f[2], '加える食塩水の濃度');
+    const r = rPct(v.f[3], 'つくりたい濃度');
     if (val(p) === val(q)) throw new UserError('2つの食塩水の濃度が同じです。ちがう濃度にしてください');
     if (val(p) === val(r)) throw new UserError('つくりたい濃度が、はじめと同じです。ちがう濃度にしてください');
     if (val(q) === val(r)) throw new UserError('つくりたい濃度が、加える食塩水と同じです。いくら加えても同じにはならないので、ちがう濃度にしてください');

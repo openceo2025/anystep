@@ -74,11 +74,13 @@ function glueOne(s: string): string {
   for (let i = 1; i < ps.length; i += 2) out += (/^-?\d+(\.\d+)?$/.test(ps[i]) ? ps[i].replace('-', '−') : `$${ps[i]}$`) + ps[i + 1];
   return tieUnit(out);
 }
+/** 途中で行が変わると読みにくいことば。字の間に、行を変えない印（U+2060。見えない）を入れる */
+const NOUN = /正方形|正三角形|正六角形|長方形|方程式|食塩水|なぜ|はっきり/g;
 /** 地の文の「5 個」「1個 80 円」「分速 60 m」「A さん」「＝ 速さ」の空きを、行の変わらない空きにする（式の中はそのまま） */
 const tieUnit = (s: string): string =>
   s
     .split('$')
-    .map((p, i) => (i % 2 ? p : p.replace(/(\d) (?=[^\s\d])/g, '$1\u00a0').replace(/(\d[個人本冊枚分]|[分時]速|毎分) (?=\d)/g, '$1\u00a0').replace(/([A-Z]) (?=さん)/g, '$1\u00a0').replace(/([＝＋×÷]) (?=\S)/g, '$1\u00a0')))
+    .map((p, i) => (i % 2 ? p : p.replace(/(\d) (?=[^\s\d])/g, '$1\u00a0').replace(/(\d[個人本冊枚分]|[分時]速|毎分) (?=\d)/g, '$1\u00a0').replace(/([A-Z]) (?=さん)/g, '$1\u00a0').replace(/([＝＋×÷]) (?=\S)/g, '$1\u00a0').replace(NOUN, (w) => [...w].join('\u2060')).replace(/本(?=1冊)/g, '本\u2060')))
     .join('$');
 /** 答えが2つあるとき（「りんご 4 個、みかん 6 個」）は、名前と数をはなさない。1行（全角 max 文字分）に入らない長さなら、「、」のあとで改行する。
  *  改行しないと、「えん／ぴつ 8 本」のように、ことばの途中で行が変わることがある */
@@ -90,6 +92,7 @@ function tiePair(s: string, max: number): string {
 }
 const glueWhy = (w: Why): Why => ({
   ...w,
+  title: tieUnit(w.title),
   rule: glue(w.rule),
   ...(w.warn ? { warn: glue(w.warn) } : {}),
   blocks: w.blocks.map((b) => ('text' in b ? { text: glue(b.text) } : b.note ? { ...b, note: glue(b.note) } : b)),
