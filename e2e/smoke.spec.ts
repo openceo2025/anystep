@@ -201,6 +201,23 @@ test('次の問題・別の問題：同じレベルの別の問題に置きか�
   await expect(page).toHaveURL(/\/equation\/$/);
 });
 
+test('別の問題を続けて出しても、さっき出した問題は出ない。読みこみ直しても覚えている', async ({ page }) => {
+  /* 作れる問題が少ないレベル（道の面積の証明など）でためす */
+  await page.goto('/calcuse/?lv=3');
+  const code = async (): Promise<string> => {
+    await expect(page.locator('#solve')).toBeVisible();
+    return new URL(page.url()).searchParams.get('q')!;
+  };
+  const seen = [await code()];
+  for (let i = 0; i < 24; i++) {
+    if (i === 12) await page.reload();
+    await page.evaluate(() => document.querySelector<HTMLElement>('#sv-new')!.click());
+    await expect(page).not.toHaveURL(new RegExp(`q=${seen.at(-1)!.replace(/\./g, '\\.')}(&|$)`));
+    seen.push(await code());
+  }
+  expect(new Set(seen).size, seen.join(' ')).toBe(seen.length);
+});
+
 test('問題を入力：キーパッド・キーボード・エラー・例を入れる・下書き', async ({ page }) => {
   await page.goto('/equation/');
   await page.click('#go-input');

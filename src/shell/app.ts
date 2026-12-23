@@ -10,6 +10,7 @@ import { loadMix, mixEnd, mixHref, saveMix, type Mix, type MixItem } from '../co
 import { shareLink } from '../core/share.ts';
 import { addMiss, dropMiss, loadMiss, loadRec, saveMiss, setLast, today, type Miss } from '../core/rec.ts';
 import { isForm, type ShellSolution, type ShellState, type StepDef } from '../core/step.ts';
+import { markUsed, usedOf } from '../core/used.ts';
 import { decodeVals, encodeVals } from '../kit/codec.ts';
 import { formKey, initForm, openForm, setForm, setKind } from './form.ts';
 import { initInput, inputKey, openInput, type InputHandlers } from './input.ts';
@@ -93,6 +94,7 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
           shownText = def.text(p);
           openSolve(r.lv, p, def.solve(p), r.how);
           setLast(def.id);
+          markUsed(def.id, r.code);
           if (mixNew) {
             mixNew = false;
             const m = loadMix(),
@@ -122,13 +124,14 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
     shown = r;
   }
 
-  /** そのレベルの問題を1問つくる（いま出ている問題とは別のものにする） */
+  /** そのレベルの問題を1問つくる（いま出ている問題とは別のものにする。さっき出した問題も、なるべくさける） */
   function newProblem(lv: number, as: How | undefined): Route {
-    const now = shown && shown.name === 'solve' ? shown.code : '';
+    const now = shown && shown.name === 'solve' ? shown.code : '',
+      used = usedOf(def.id);
     let code = '';
     for (let i = 0; i < 6; i++) {
-      code = def.newCode(lv);
-      if (code !== now) break;
+      code = def.newCode(lv, used);
+      if (code !== now && (i > 2 || !used.includes(code))) break;
     }
     return { name: 'solve', code, lv, ...(as && def.quiz ? { how: as } : {}) };
   }

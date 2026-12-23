@@ -45,15 +45,17 @@ export function spread(levels: readonly number[], n: number): number[] {
 }
 
 function make(): void {
-  const seen = new Set<string>();
+  const seen = new Set<string>(),
+    used: string[] = [];
   items = spread([...lvs], count).map((lv) => {
     /* 同じ問題がならばないようにする（作れる問題が少ないレベルでは、あきらめる） */
     for (let i = 0; ; i++) {
-      const code = def.newCode(lv),
+      const code = def.newCode(lv, used),
         p = def.open(code),
         text = def.text(p);
       if (seen.has(text) && i < 20) continue;
       seen.add(text);
+      used.push(code);
       return { code, lv, text, p, sol: def.solve(p) };
     }
   });

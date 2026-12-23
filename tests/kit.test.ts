@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Q, type Rat } from '../src/core/rational.ts';
 import { UserError } from '../src/core/step.ts';
+import { KEEP, addUsed } from '../src/core/used.ts';
 import { angleAt, area, circumcenter, dist, foot, incenter, lineCircle, meet, reflect, rot, triAngles, triSSS, type P2 } from '../src/figure/geom.ts';
 import { Plane, planeFor } from '../src/figure/graph.ts';
 import { dotPlot, histogram, paper, scaleX, table, tree } from '../src/figure/chart.ts';
@@ -13,7 +14,7 @@ import { choose, steps } from '../src/kit/build.ts';
 import { decodeVals, encodeVals } from '../src/kit/codec.ts';
 import { calc, calc0, ctr, eq, lineText } from '../src/kit/line.ts';
 import { makeTools, seeded, until } from '../src/kit/rng.ts';
-import { solvable } from '../src/kit/solvable.ts';
+import { fresh, solvable } from '../src/kit/solvable.ts';
 import type { KitSolution } from '../src/kit/theme.ts';
 import { nodesOf, nodesStr, rExpr, rInt, rList, rNum, rPoly, rRatio, rSides, vals, type Vals } from '../src/kit/vals.ts';
 import { evalE, evalQ, parseE } from '../src/math/ast.ts';
@@ -313,9 +314,32 @@ test('出題：解説が作れない問題は、別の問題にかえる。ど�
     assert.equal(nodesStr(solvable(t, 1).f[0]), '3');
     assert.equal(said.length, 2);
     n = -100;
-    assert.throws(() => solvable(t, 1, 4), TypeError);
+    assert.throws(() => solvable(t, 1, [], 4), TypeError);
     assert.equal(n, -96);
   } finally {
     console.error = log;
   }
+});
+
+test('出題：さっき出した問題は、なるべく出さない。全部出したあとは、いちばん前に出したものから', () => {
+  /* 5つの問題しか作れない単元 */
+  const r = seeded('five');
+  const make = (): Vals => vals('a', [String(Math.floor(r() * 5) + 1)]);
+  const code = (n: number): string => encodeVals(vals('a', [String(n)]));
+  let used: string[] = [];
+  const got: string[] = [];
+  for (let k = 0; k < 12; k++) {
+    const c = encodeVals(fresh(make, used, 200));
+    got.push(c);
+    used = addUsed(used, c);
+  }
+  /* 5問で全部がひとまわりして、同じ順でくり返す */
+  assert.deepEqual([...got.slice(0, 5)].sort(), [1, 2, 3, 4, 5].map(code));
+  assert.deepEqual(got.slice(5, 10), got.slice(0, 5));
+  /* 覚える数には、かぎりがある。同じ問題は、新しいほうだけが残る */
+  let l: string[] = [];
+  for (let k = 0; k < 200; k++) l = addUsed(l, `c${k}`);
+  assert.equal(l.length, KEEP);
+  assert.equal(l.at(-1), 'c199');
+  assert.deepEqual(addUsed(['a', 'b', 'c'], 'a'), ['b', 'c', 'a']);
 });

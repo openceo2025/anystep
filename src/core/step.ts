@@ -132,8 +132,9 @@ export interface StepDef<P, S extends ShellState = ShellState, Sol extends Shell
   inputTag: { name: string; color: string };
   /** ホームの下の一言 */
   homeFoot: string;
-  /** そのレベルの問題を1問つくり、URL に入れるコードにする */
-  newCode(lv: number): string;
+  /** そのレベルの問題を1問つくり、URL に入れるコードにする。
+   *  used は、さっき出した問題（古い順）。なるべく、この中に無いものを作る */
+  newCode(lv: number, used?: readonly string[]): string;
   /** URL のコードから問題を作る。読めなければ例外 */
   open(code: string): P;
   /** タイトルと共有の文に使う式の文字 */

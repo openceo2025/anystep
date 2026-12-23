@@ -96,7 +96,7 @@ export function kitStep<P>(t: Theme<P>): StepDef<KitProblem<P>, KitState, KitSol
     levels,
     inputTag: { name: '入力した問題', color: '--lv5' },
     homeFoot: '問題は毎回ランダムに出ます',
-    newCode: (lv) => encodeVals(solvable(t, lv)),
+    newCode: (lv, used) => encodeVals(solvable(t, lv, used)),
     open(code) {
       const v = decodeVals(code);
       if (!v) throw new Error('読めないコード');
