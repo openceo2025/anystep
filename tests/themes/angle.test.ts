@@ -313,6 +313,9 @@ function measure(v: Vals): number | string[] {
       }
       return lo;
     }
+    /* 180° を、比の数で分ける */
+    case 'rat':
+      return n.map((q, i) => `∠${'ABC'[i]}=${(180 * q) / (a + b + c)}°`);
     case 'let': {
       /* 3つの式が、三角形の角になる x をさがす（1次式なので、2つの x の値から決まる） */
       const f = (x: number): number => {
@@ -475,6 +478,7 @@ test('angle：途中のどの行も、説明の文の式も、両辺が等しい
       const map: Record<string, number> = {};
       if (/∠x=/.test(sol.answer)) map['∠x'] = xOf(sol);
       if (v.k === 'let' || v.k === 'letp') map.x = xOf(sol);
+      if (v.k === 'rat') map.x = 180 / nums(v).reduce((s, q) => s + q, 0);
       /* 三角形の種類の型では、残りの角 x は、答えには出てこない */
       if (v.k === 'kind') map['∠x'] = 180 - nums(v)[0] - nums(v)[1];
       sol.S.forEach((s, i) => {

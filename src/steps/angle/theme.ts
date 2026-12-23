@@ -8,7 +8,7 @@ import { bend1, bend2, bend3, reg } from './bend.ts';
 import { boom, boom2 } from './boom.ts';
 import { bis } from './bis.ts';
 import { tape, fold, fold3 } from './fold.ts';
-import { letTri, letPara } from './letter.ts';
+import { letTri, letPara, letRat } from './letter.ts';
 import { prove } from './prove.ts';
 import { cond, cross2, cross3, judge, para, pos } from './lines.ts';
 import { points } from './points.ts';
@@ -16,7 +16,7 @@ import { cut, ext, kind, ruler, tri, two } from './tri.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = Sub<any>;
-const SUBS: Any[] = [cross2, cross3, pos, para, judge, cond, tri, ext, kind, two, ruler, cut, bend1, bend2, bend3, reg, boom, boom2, bis, tape, fold, fold3, letTri, letPara, prove];
+const SUBS: Any[] = [cross2, cross3, pos, para, judge, cond, tri, ext, kind, two, ruler, cut, bend1, bend2, bend3, reg, boom, boom2, bis, tape, fold, fold3, letTri, letRat, letPara, prove];
 const BY = new Map(SUBS.map((s) => [s.kind.k, s]));
 
 /** 同じ型を n 回ならべる（n が大きいほど、よく出る） */
@@ -30,7 +30,7 @@ const LEVELS: Any[][] = [
   /* 3：補助線をひく */
   [...x(4, bend1), ...x(3, bend2), ...x(3, boom), ...x(2, boom2), ...x(2, reg), ...x(1, prove)],
   /* 4：二等分線・折り返し・文字でおく */
-  [...x(4, bis), ...x(2, tape), ...x(3, fold), ...x(3, fold3), ...x(2, letTri), ...x(2, letPara), ...x(1, bend3), ...x(1, reg), ...x(1, prove)],
+  [...x(4, bis), ...x(2, tape), ...x(3, fold), ...x(3, fold3), ...x(2, letTri), ...x(2, letRat), ...x(2, letPara), ...x(1, bend3), ...x(1, reg), ...x(1, prove)],
 ];
 
 export interface P {

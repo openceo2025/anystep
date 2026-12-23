@@ -12,13 +12,14 @@ import { ca, ct, len } from './copy.ts';
 import { figOf, type Sub } from './hands.ts';
 import { axis, c3, cen, onl, ptk, rotc } from './place.ts';
 import { points } from './points.ts';
+import { far } from './far.ts';
 import { para, tri, two } from './shape.ts';
 import { ta, tan, tc, tp, tq } from './touch.ts';
 import { fold, sh2, short } from './uses.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = Sub<any>;
-const SUBS: Any[] = [pb, ab, pl, len, ca, ct, angk, reg, tri, para, two, onl, ptk, cen, c3, rotc, axis, tan, tq, tc, tp, ta, fold, short, sh2];
+const SUBS: Any[] = [pb, ab, pl, len, ca, ct, angk, reg, tri, para, two, onl, ptk, cen, c3, rotc, axis, tan, tq, tc, tp, ta, far, fold, short, sh2];
 const BY = new Map(SUBS.map((s) => [s.kind.k, s]));
 
 /** 同じ型を n 回ならべる（n が大きいほど、よく出る） */
@@ -31,7 +32,7 @@ const LEVELS: Any[][] = [
   /* 3：条件に合う点・円の中心・接線 */
   [...x(3, onl), ...x(4, ptk), ...x(3, cen), ...x(2, c3), ...x(4, tan), ...x(3, tq), ...x(1, tc), ...x(1, pl), ...x(2, axis)],
   /* 4：最短の道・折り目・組み合わせ */
-  [...x(4, short), ...x(2, sh2), ...x(4, fold), ...x(3, angk), ...x(2, c3), ...x(2, rotc), ...x(2, tp), ...x(2, ta), ...x(2, tri), ...x(1, reg), ...x(2, ptk)],
+  [...x(4, short), ...x(2, sh2), ...x(4, fold), ...x(3, angk), ...x(2, c3), ...x(2, rotc), ...x(2, tp), ...x(2, ta), ...x(2, far), ...x(2, tri), ...x(1, reg), ...x(2, ptk)],
 ];
 
 export interface P {

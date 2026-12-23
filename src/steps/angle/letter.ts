@@ -1,5 +1,6 @@
 /* 角の大きさが、x の式で表されている問題。
  *   let   三角形（内角3つ／外角と、はなれた内角2つ）
+ *   rat   三角形の内角の比（2：3：4）。2x°、3x°、4x° とおいて、let と同じ道すじで解く
  *   letp  平行線（同位角／錯角／同じ側の内側の角）
  * 流れはどれも同じ：角のきまりを式にする → 方程式を解く → x を入れて、角の大きさにもどす。
  * 式の中では ° を書かない（x° と書いたときの x は、数だから）。 */
@@ -7,14 +8,14 @@ import { Q, qadd, qdiv, qmul, qneg, qsub, type Rat } from '../../core/rational.t
 import { UserError } from '../../core/step.ts';
 import { Board, angleScene, fitR, type AngSpec, type FigSpec, type LineSpec, type Move } from '../../figure/anglefig.ts';
 import { LinEq } from '../../kit/algebra.ts';
-import { choose, quiz, steps, why, type Builder } from '../../kit/build.ts';
-import { eq } from '../../kit/line.ts';
+import { choose, quiz, steps, tsu, why, type Builder } from '../../kit/build.ts';
+import { ctr, eq } from '../../kit/line.ts';
 import { until, type Tools } from '../../kit/rng.ts';
 import type { Kind, Quiz, Why } from '../../kit/theme.ts';
-import { rOpt, rPoly, vals, type Vals } from '../../kit/vals.ts';
+import { rInt, rOpt, rPoly, vals, type Vals } from '../../kit/vals.ts';
 import { plain } from '../../math/m.ts';
 import { nMx } from '../../math/num.ts';
-import { coefOf, pMxs, pc, type Poly } from '../../math/poly.ts';
+import { coefOf, pMxs, pc, pv, type Poly } from '../../math/poly.ts';
 import { M, MARK, col, dg, dt, num, sumQ, type Sub } from './base.ts';
 import { an, paraFig, triFig, type Para, type Tri } from './figs.ts';
 import { flat, quizExt, quizSum } from './hands.ts';
@@ -93,7 +94,7 @@ function subst(p: Poly, x: Rat): string {
   return `${head}${d.n > 0 ? '+' : '-'}${dg(d.n > 0 ? d : qneg(d))}`;
 }
 /** 数を入れて、角の大きさにもどす手 */
-function backTo(b: Builder, ps: readonly Poly[], as: readonly Rat[], x: Rat, show: (i: number) => object): void {
+function backTo(b: Builder, ps: readonly Poly[], as: readonly Rat[], x: Rat, show: (i: number) => object, rat = false): void {
   const its = ps.map((p, i) => ({ p, i })).filter((q) => cx(q.p).n !== 0);
   /* 問いにするのは、x そのものではない角 */
   const main = its.find((q) => q.p.length > 1) ?? its.find((q) => cx(q.p).n !== cx(q.p).d) ?? its[0];
@@ -102,8 +103,8 @@ function backTo(b: Builder, ps: readonly Poly[], as: readonly Rat[], x: Rat, sho
     d = c0(main.p);
   b.group({
     label: '角の大きさにもどす',
-    goal: 'x の値が、図に合うかを確かめる',
-    desc: `$x$ は、角そのものとはかぎらない。式に ${M(`x=${nMx(x, true)}`)} を入れて、角を出す`,
+    goal: rat ? '3つの角の大きさを求める' : 'x の値が、図に合うかを確かめる',
+    desc: `$x$ は、${rat ? '比の1つ分。まだ答えではない' : '角そのものとはかぎらない'}。式に ${M(`x=${nMx(x, true)}`)} を入れて、角を出す`,
     quiz: choose(`$${am(main.p)}$ の角の大きさは？`, M(dg(a)), [
       num(a) !== num(x) && [M(dg(x)), '$x$ は、角そのものではないよ。式に入れて計算しよう'],
       d.n !== 0 && num(qsub(qmul(k, x), d)) > 0 && [M(dg(qsub(qmul(k, x), d))), '定数の項の符号を、もう一度見よう'],
@@ -117,7 +118,8 @@ function backTo(b: Builder, ps: readonly Poly[], as: readonly Rat[], x: Rat, sho
     b.step(eq(col(PEN[i], am(p)), same ? s : `${s}=${dg(as[i])}`), {
       label: `${plain(am(p))} を求める`,
       desc: same ? `$x$ が、そのまま角の大きさ` : `$${pMxs(p)}$ の $x$ に、$${nMx(x, true)}$ を入れる`,
-      ...(n === 0 ? { why: whyNum(x) } : {}),
+      /* 比の問題は答えが角になるので、「答えに ° はつけない」とは言わない */
+      ...(n === 0 && !rat ? { why: whyNum(x) } : {}),
       ...(n === its.length - 1 ? show(i) : {}),
     });
   });
@@ -134,6 +136,8 @@ interface Lt {
   x: Rat;
   /** それぞれの角の大きさ */
   as: Rat[];
+  /** 角の比から始まる問題（rat）の、比の数。あるときは「比 → x の式」の手が入り、答えは3つの角になる */
+  rat?: number[];
 }
 const ltri = (p: Lt): Tri =>
   p.k === 'in' ? triFig(num(p.as[0]), num(p.as[1]), num(p.as[2]), { ext: true, h: 204, least: 18 }) : triFig(num(p.as[1]), num(p.as[2]), 180 - num(p.as[0]), { ext: true, h: 204, least: 18 });
@@ -157,6 +161,35 @@ function ltFig(p: Lt, blank = false): FigSpec {
     angs: w.map((q, i) => an(`a${i}`, q, v[i], PEN[i], { size: 14.5, ...(p.k === 'ext' && i === 0 ? { r: 30 } : {}) })),
     alt: p.k === 'in' ? `三角形の3つの内角が、${p.ps.map((q) => plain(am(q))).join('、')}` : `三角形の外角が ${plain(am(p.ps[0]))}、はなれた2つの内角が ${plain(am(p.ps[1]))} と ${plain(am(p.ps[2]))}`,
   };
+}
+const ABC = ['A', 'B', 'C'];
+/** 角の大きさも式も書かない、はじめの図 */
+const bare = (p: Lt): FigSpec => {
+  const f = ltFig(p);
+  return { ...f, angs: f.angs!.map((a) => ({ ...a, v: '' })), alt: '三角形 ABC。3つの内角に印がある' };
+};
+/** 角の比の問題の、はじめの2つの手。比 → x の式 */
+function ratStart(b: Builder, bd: Board, p: Lt, r: readonly number[], s0: FigSpec): void {
+  /* ∠A とちがう数の角を聞く（同じ数だと、まちがいの選択肢が正解と重なる） */
+  const j = r[2] !== r[0] ? 2 : 1,
+    all = r[0] + r[1] + r[2];
+  b.start(ctr(`∠A:∠B:∠C=${r.join(':')}`), { label: '問題の図', goal: '比を、角の大きさになおす手がかりをさがす', desc: '比だけでは、角の大きさは決まらない。まず、3つの角を **同じ文字** で表してみよう', ...bd.show(bare(p)) });
+  b.add([0, 1, 2].map((i) => eq(`∠${ABC[i]}`, col(PEN[i], am(p.ps[i])))), {
+    label: 'x を使って表す',
+    goal: '3つの角を、x の式で表す',
+    desc: `比の**1つ分**を $x°$ とする。$∠A$ は${tsu(r[0])}分、$∠B$ は${tsu(r[1])}分、$∠C$ は${tsu(r[2])}分`,
+    ...bd.show(s0),
+    quiz: choose(`比の1つ分を $x°$ とすると、$∠${ABC[j]}$ は？`, M(am(p.ps[j])), [
+      [`$(x+${r[j]})°$`, '比は「いくつ分か」を表すから、たし算ではないよ'],
+      r[0] !== r[j] && [M(am(p.ps[0])), 'それは $∠A$。比のならぶ順を見よう'],
+      /* 比の数の和が 180 のときは、比の数がそのまま角の大きさになるので、まちがいに入れない */
+      all !== 180 && [`$${r[j]}°$`, '比の数は、角の大きさではないよ。「いくつ分か」を表す数だね'],
+    ]),
+    why: why('なぜ、1つ分を x とおくの？', '比は、同じ大きさのものが**いくつ分ずつあるか**を表す。その1つ分さえ分かれば、3つの角がぜんぶ分かる。', [
+      { lines: [eq('60:90', '2:3'), eq('60', '2×30'), eq('90', '3×30')], note: 'たとえば $60°$ と $90°$ の比は $2:3$。1つ分は $30°$' },
+      { text: `この問題では、3つの角を合わせると、1つ分が $${r.join('+')}=${all}$ 個ある。` },
+    ]),
+  });
 }
 export const letTri: Sub<Lt> = {
   kind: {
@@ -200,7 +233,8 @@ export const letTri: Sub<Lt> = {
     const C = (i: number, alone = false): string => col(PEN[i], inEq(p.ps[i], alone));
     const endFig = (): object =>
       bd.show({ ...s0, angs: as.map((a, i) => ({ ...a, v: dg(p.as[i]), bold: true, size: 15 })), alt: `3つの角は ${p.as.map(dt).join('、')}` });
-    b.start(eq('x', '"？"'), { label: '問題の図', goal: 'x の値を求める', desc: '角の大きさは分からない。でも、**角どうしの関係**から、式が作れそう', ...bd.show(s0) });
+    if (p.rat) ratStart(b, bd, p, p.rat, s0);
+    else b.start(eq('x', '"？"'), { label: '問題の図', goal: 'x の値を求める', desc: '角の大きさは分からない。でも、**角どうしの関係**から、式が作れそう', ...bd.show(s0) });
     if (p.k === 'in') {
       const c0 = { ...as[0], id: 'c0', w: t.A2 },
         c1 = { ...as[1], id: 'c1', w: t.B2 },
@@ -242,12 +276,12 @@ export const letTri: Sub<Lt> = {
       });
       solveFor(b, [q0], [q1, q2], [inEq(q0, true), `${inEq(q1)}+${inEq(q2)}`], p.x);
     }
-    backTo(b, p.ps, p.as, p.x, endFig);
+    backTo(b, p.ps, p.as, p.x, endFig, !!p.rat);
     const sum = p.as.map(dg);
     return b.done({
-      answer: M(`x=${nMx(p.x, true)}`),
+      answer: p.rat ? sum.map((a, i) => M(`∠${ABC[i]}=${a}`)).join('、') : M(`x=${nMx(p.x, true)}`),
       check: p.k === 'in' ? `3つの内角をたすと、${M(`${sum.join('+')}=180°`)}` : `2つの内角をたすと、${M(`${sum[1]}+${sum[2]}=${sum[0]}`)}。外角と等しい`,
-      doneGoal: 'x の値が分かった',
+      doneGoal: p.rat ? '3つの角の大きさが分かった' : 'x の値が分かった',
     });
   },
   make: (t) =>
@@ -393,5 +427,42 @@ export const letPara: Sub<Lp> = {
       const e = (k === 'inn' ? 180 - u : u) - c * x;
       if (Math.abs(e) > 80 || (k !== 'inn' && a === c) || (d === 0 && e === 0)) return null;
       return vals('letp', [mk(a, d), mk(c, e)], [k]);
+    }),
+};
+
+/* ======== 三角形の角の比 ======== */
+
+const RN = ['∠A の比', '∠B の比', '∠C の比'];
+export const letRat: Sub<Lt> = {
+  kind: {
+    k: 'rat',
+    name: '三角形の角の比',
+    group: '文字でおく',
+    sub: '角の比から、3つの角を求める',
+    form: '三角形ABC の内角の比が\n∠A：∠B：∠C ＝ {0}：{1}：{2}',
+    f: RN.map((name) => ({ name, ops: '', size: 's' as const })),
+    ex: [vals('rat', [2, 3, 4]), vals('rat', [1, 2, 3]), vals('rat', [3, 4, 5])],
+  },
+  read(v) {
+    const rat = RN.map((name, i) => rInt(v.f[i] ?? [], name, { min: 1, max: 999 }));
+    const ps = rat.map((n) => pv('x', 1, n)) as [Poly, Poly, Poly],
+      x = qdiv(Q(180), sumQ(...ps.map(cx)));
+    if (rat.some((n) => n * num(x) < 5)) throw new UserError('比の数がちがいすぎて、とてもせまい角ができ、図がかけません。比の数を、もう少し近い数にしてください');
+    if (x.d > 20) throw new UserError('比の1つ分が、とても細かい分数になってしまいます。比の数を、もう一度確かめてください');
+    return { k: 'in', ps, x, as: checkAng(ps, x), rat };
+  },
+  fig: (p) => angleScene(bare(p)),
+  text: (p) => `三角形の内角の比 ${p.rat!.join('：')} から、3つの角を求める`,
+  ask: (p) => ({ text: `三角形 $ABC$ で、\n$∠A:∠B:∠C=${p.rat!.join(':')}$ のとき、\n3つの角の大きさを求めよう。` }),
+  start: () => '3つの角の大きさを求める',
+  solve: (p) => letTri.solve(p),
+  make: (t) =>
+    until(() => {
+      const r = [t.ri(1, 6), t.ri(1, 6), t.ri(1, 6)],
+        n = r[0] + r[1] + r[2],
+        one = 180 / n;
+      /* 約分できる比（2:4:6 など）や、せますぎる角は出さない */
+      const low = [2, 3, 5].every((d) => r.some((q) => q % d));
+      return low && 180 % n === 0 && new Set(r).size > 1 && Math.min(...r) * one >= 25 && Math.max(...r) * one <= 120 ? vals('rat', r) : null;
     }),
 };

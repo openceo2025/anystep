@@ -5,6 +5,7 @@ import type { Kind, Theme } from '../../kit/theme.ts';
 import type { Vals } from '../../kit/vals.ts';
 import { ANGS } from './ang.ts';
 import type { Sub } from './base.ts';
+import { combo } from './combo.ts';
 import { axis, flip } from './flip.ts';
 import { free } from './free.ts';
 import { points } from './points.ts';
@@ -22,7 +23,7 @@ const { rel, symfig } = RELS;
 const { twopar, twocross, twomix } = TWOS;
 const { tile, tileset } = TILES;
 const { ang, angb, roll } = ANGS;
-const SUBS: Any[] = [line, count, angname, ps, dist, slide, slidev, flip, axis, turn, turnv, free, rel, symfig, twopar, twocross, twomix, tile, tileset, ang, angb, roll];
+const SUBS: Any[] = [line, count, angname, ps, dist, slide, slidev, flip, axis, turn, turnv, free, rel, symfig, twopar, twocross, twomix, combo, tile, tileset, ang, angb, roll];
 const BY = new Map(SUBS.map((s) => [s.kind.k, s]));
 
 /** 同じ型を n 回ならべる（n が大きいほど、よく出る） */
@@ -35,7 +36,7 @@ const LEVELS: Any[][] = [
   /* 3：回転移動 */
   [...x(5, turn), ...x(3, turnv), ...x(2, free), ...x(3, rel), ...x(2, symfig), ...x(2, ang)],
   /* 4：移動の組み合わせ・しきつめ・角度 */
-  [...x(3, twopar), ...x(3, twocross), ...x(2, twomix), ...x(4, tile), ...x(3, tileset), ...x(2, angb), ...x(2, roll)],
+  [...x(3, twopar), ...x(3, twocross), ...x(2, twomix), ...x(3, combo), ...x(4, tile), ...x(3, tileset), ...x(2, angb), ...x(2, roll)],
 ];
 
 export interface P {

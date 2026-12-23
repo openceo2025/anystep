@@ -11,7 +11,7 @@ import { whyTimes, whyTwo } from './whys.ts';
 
 const NAMES = 'ABCDEFGHIJKL';
 /** 対角線をぜんぶかいた図。from は、色をつけて目立たせる頂点。two は、A と C を結ぶ対角線を赤くする */
-function allFig(n: number, o: { from?: number; two?: boolean; h?: number } = {}): FigSpec {
+export function allFig(n: number, o: { from?: number; two?: boolean; h?: number } = {}): FigSpec {
   if (n > EXACT) return fan(n, 1);
   const s = shape(n, { x0: 50, y0: 26, x1: 293, y1: (o.h ?? H) - 26 }),
     g = centroid(s.ps);

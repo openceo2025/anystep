@@ -8,6 +8,7 @@ import type { Vals } from '../../kit/vals.ts';
 import type { Sub } from './base.ts';
 import { bisq, comb, hole, pdiag, tri3 } from './combo.ts';
 import { diag, diagr } from './diag.ts';
+import { diagt } from './diagt.ts';
 import { mis, mix } from './mis.ts';
 import { points } from './points.ts';
 import { diff, find, ratio, reg1, tile } from './regs.ts';
@@ -16,7 +17,7 @@ import { out, sum, times, way } from './sums.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = Sub<any>;
-const SUBS: Any[] = [sum, way, out, mis, mix, reg1, tile, find, ratio, diff, times, diag, diagr, star, starx, comb, pdiag, bisq, tri3, hole];
+const SUBS: Any[] = [sum, way, out, mis, mix, reg1, tile, find, ratio, diff, times, diag, diagr, diagt, star, starx, comb, pdiag, bisq, tri3, hole];
 const BY = new Map(SUBS.map((s) => [s.kind.k, s]));
 
 /** 同じ型を n 回ならべる（n が大きいほど、よく出る） */
@@ -28,7 +29,7 @@ const LEVELS: Any[][] = [
   /* 2：外角の和 */
   [...x(2, out), ...x(4, mis), ...x(4, mix), ...x(2, reg1), ...x(2, times)],
   /* 3：正多角形・何角形？ */
-  [...x(4, reg1), ...x(4, find), ...x(2, ratio), ...x(1, diff), ...x(2, tile), ...x(2, diag), ...x(1, mis)],
+  [...x(4, reg1), ...x(4, find), ...x(2, ratio), ...x(1, diff), ...x(2, tile), ...x(2, diag), ...x(2, diagt), ...x(1, mis)],
   /* 4：星形・組み合わせ */
   [...x(1, star), ...x(3, starx), ...x(4, comb), ...x(3, pdiag), ...x(2, bisq), ...x(2, tri3), ...x(1, hole), ...x(1, mis)],
 ];

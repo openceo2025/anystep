@@ -47,7 +47,7 @@ const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(
 export const points: Point[] = [
   {
     title: '円周角の定理',
-    text: '1つの弧に対する **円周角は、どこから見ても同じ大きさ** で、その弧に対する **中心角の半分**。',
+    text: '円の周の一部が **弧**。弧 $AB$ の両はしと、中心 $O$ を結んでできる $∠AOB$ が **中心角**。円の周の上の点 $P$ と結んでできる $∠APB$ が **円周角**。\n1つの弧に対する **円周角は、どこから見ても同じ大きさ** で、その弧に対する **中心角の半分**。',
     lab: {
       params: [{ id: 'a', name: '点 P の場所', min: -34, max: 214, step: 2, init: 110, fmt: (v) => (v > 130 ? '左のほう' : v < 50 ? '右のほう' : '上のほう') }],
       scene: (v) => slideScene(v.a),

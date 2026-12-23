@@ -144,6 +144,11 @@ function want(v: Vals): number | string {
     }
     case 'diag':
       return o[0] === 'all' ? diagonals(n).all : diagonals(n).one;
+    case 'diagt': {
+      /* 小さい多角形から順に、対角線を1本ずつ数えてさがす */
+      for (let q = 3; q <= 40; q++) if (diagonals(q).all === n) return gon(q);
+      return 'このような多角形はない';
+    }
     case 'diagr': {
       const k = seek((q) => diagonals(q).one === n);
       return o[0] === 'gon' ? gon(k) : innerSum(k);

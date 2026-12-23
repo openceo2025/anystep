@@ -116,6 +116,23 @@ const MEASURE: Record<string, Ms> = {
     assert.equal(w === 'in', p > 180 && p < 180 + c, `P の場所が、中心の${w} に合わない`);
     return angleAt(O, B, at(p));
   },
+  outer([m, n], [w]) {
+    /* 近いほうの弧 AC の半分を s、遠いほうの弧 BD の半分を t として、点を置く。角が問題の大きさになる s と t をさがす */
+    const pt = (s: number, t: number): Record<string, P2> => {
+      const [A, C, B, D] = [at(180 - s), at(180 + s), at(t), at(-t)];
+      return { A, B, C, D, P: meet(A, B, C, D)! };
+    };
+    const abc = (s: number, t: number): number => angleAt(pt(s, t).A, pt(s, t).B, pt(s, t).C),
+      bad = (s: number, t: number): number => angleAt(pt(s, t).B, pt(s, t).A, pt(s, t).D),
+      top = (s: number, t: number): number => angleAt(pt(s, t).A, pt(s, t).P, pt(s, t).C);
+    if (w === 'a') {
+      const s = root((x) => abc(x, 20) - n, 0.5, 159);
+      return bad(s, root((x) => top(s, x) - m, s + 0.01, 179.5 - s));
+    }
+    const t = root((x) => bad(5, x) - (w === 'p' ? m : n), 0.5, 174);
+    if (w === 'p') return top(root((x) => abc(x, t) - n, 0.5, 179.5 - t), t);
+    return abc(root((x) => top(x, t) - m, 0.5, Math.min(t - 0.01, 179.5 - t)), t);
+  },
   dia1: ([v]) => {
     const p = root((t) => angleAt(at(t), at(180), at(0)) - v, 0.1, 179.9);
     return angleAt(at(p), at(0), at(180));

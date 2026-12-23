@@ -229,6 +229,18 @@ function check(v: Vals, sol: KitSolution, code: string): void {
       near(toLine(c.c, l.a, l.b), c.r, 'ℓ に接する');
       break;
     }
+    case 'far': {
+      /* 円周の点を1°ずつぜんぶ調べて、いちばん遠い（近い）点が P と同じか、きょりの数も合うか */
+      const l = has('l'),
+        c = has('c'),
+        P = dotOf('P');
+      near(D(c.c, P), c.r, 'P は円周の上');
+      const all = Array.from({ length: 360 }, (_, d) => toLine([c.c[0] + c.r * Math.cos((d * Math.PI) / 180), c.c[1] + c.r * Math.sin((d * Math.PI) / 180)], l.a, l.b));
+      const best = v.o[0] === 'far' ? Math.max(...all) : Math.min(...all);
+      near(toLine(P, l.a, l.b), best, 'いちばん遠い（近い）');
+      near(best / c.r, (n(v, 1) + (v.o[0] === 'far' ? 1 : -1) * n(v, 0)) / n(v, 0), '図の割合', 1e-6);
+      break;
+    }
     case 'tp': {
       const l = has('l'),
         c = has('ans0'),

@@ -13,12 +13,13 @@ import { until } from './kitx.ts';
 import { PF } from './pf.ts';
 import { points } from './points.ts';
 import { add, rad1, rad2, rad3, same } from './same.ts';
+import { outer } from './outer.ts';
 import { sim, simb, simd, simh, simo } from './sim.ts';
 import { len, len4, lenr, per, tan } from './tan.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = Sub<any>;
-const SUBS: Any[] = [cen, copy, big, same, add, rad1, rad2, rad3, cpf, dia1, dia2, dia3, div, divx, arcr, arl, arp, inv, pos, inv2, alt, quad, quad2, qout, tan, len, len4, lenr, per, sim, simo, simh, simd, simb, ...PF, mk, mka, mk3, ship, photo, log];
+const SUBS: Any[] = [cen, copy, big, same, outer, add, rad1, rad2, rad3, cpf, dia1, dia2, dia3, div, divx, arcr, arl, arp, inv, pos, inv2, alt, quad, quad2, qout, tan, len, len4, lenr, per, sim, simo, simh, simd, simb, ...PF, mk, mka, mk3, ship, photo, log];
 const BY = new Map(SUBS.map((s) => [s.kind.k, s]));
 const sub = (k: string): Any => {
   const s = BY.get(k);
@@ -34,7 +35,7 @@ const LEVELS: Any[][] = [
   /* 2 直径・弧と円周角 */
   [...x(4, dia1), ...x(3, dia2, same, div, arcr), ...x(2, add, rad2, arl, arp), ...x(1, divx, log)],
   /* 3 定理の逆・四角形 */
-  [...x(4, inv, quad), ...x(3, pos, inv2, quad2), ...x(2, dia3, rad3, alt), ...x(1, ship, photo, mk3, divx)],
+  [...x(4, inv, quad), ...x(3, pos, inv2, quad2), ...x(2, dia3, rad3, alt, outer), ...x(1, ship, photo, mk3, divx)],
   /* 4 円と相似・接線（証明は8つの図を合わせて、4分の1くらい） */
   [...x(3, tan, len, sim, mk), ...x(2, len4, lenr, per, simo, simh, simd, simb, mka, qout), ...x(1, ...PF), ...x(1, alt)],
 ];

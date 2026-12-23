@@ -6,7 +6,7 @@ import { until } from '../../kit/rng.ts';
 import { chooseVal } from '../../kit/value.ts';
 import { rOpt, vals } from '../../kit/vals.ts';
 import { ellAt } from './basic.ts';
-import { an, area, at, choose, cm, cut, dg, doAB, doOn, doOut, eqs, ln, M, NAMES, np, num, numField, pt, room, rule, square, to, Work, type Sub } from './hands.ts';
+import { an, area, at, choose, cm, cut, dg, doAB, doOn, doOut, eqs, ln, M, NAMES, np, num, numField, pt, room, rule, say, square, to, Work, type Sub } from './hands.ts';
 import { cir, full, nameAt, Pad, round, type It } from './pad.ts';
 import * as Y from './whys.ts';
 
@@ -124,7 +124,7 @@ export const tp: Sub<Tp> = {
   solve(p) {
     const w = new Work(this.pad(p)),
       { P, A, O, h } = tpPts(p);
-    w.start('中心の条件は2つ。① $P$ で $ℓ$ に接する　② $P$ と $A$ を通る', { label: '条件を分ける', desc: '円をかくには、**中心** と **半径** がいる。まず、中心のある線を2本さがす', goal: this.start(p) });
+    w.start([say('中心の条件は2つ'), say('① $P$ で $ℓ$ に接する'), say('② $P$ と $A$ を通る')], { label: '条件を分ける', desc: '円をかくには、**中心** と **半径** がいる。まず、中心のある線を2本さがす', goal: this.start(p) });
     doOn(w, np('P', P), [1, 0], [0, 1], {
       id: 'k1',
       pen: 'a',
@@ -273,7 +273,7 @@ export const ta: Sub<Ta> = {
   solve(p) {
     const w = new Work(this.pad(p)),
       q = taPts(p);
-    w.start('中心の条件は2つ。① 2辺から等しいきょり　② $P$ が接点', { label: '条件を分ける', desc: '条件を1つずつ「線」になおして、その交点を中心にする', goal: this.start(p) });
+    w.start([say('中心の条件は2つ'), say('① 2辺から等しいきょり'), say('② $P$ が接点')], { label: '条件を分ける', desc: '条件を1つずつ「線」になおして、その交点を中心にする', goal: this.start(p) });
     doAB(w, np('O', q.O), np('X', q.X), np('Y', q.Z), {
       id: 'k1',
       pen: 'a',

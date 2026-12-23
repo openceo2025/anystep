@@ -185,6 +185,22 @@ const twomixC: Chk = (p, s) => {
     w = way(p.k === 'sr' ? s.answer.split('から')[1] : s.answer);
   a.forEach((q, i) => assert.ok(same(p.k === 'sr' ? [2 * (O[0] + w[0]) - q[0], 2 * (O[1] + w[1]) - q[1]] : [q[0] + w[0], q[1] + w[1]], b[i]), s.answer));
 };
+/** 2回動かした図：図の軸・中心から、1回ずつ座標で動かして、さいごの図とくらべる */
+const comboC: Chk = (p, s) => {
+  const f = figs(s),
+    end = last(s),
+    a = pts(f[0], 'p0'),
+    b = pts(end, 'p2');
+  const go = (q: P): P => [q[0] + p.v[0], q[1] + p.v[1]];
+  const back = (q: P): P => {
+    if (p.k !== 'st') return fold(q, ...ends(f[0], 'ax'));
+    const O = (find(f[0], 'sO') as unknown as { p: P }).p;
+    return spin(q, O, p.v[0] < 0 ? 90 : -90);
+  };
+  a.forEach((q, i) => assert.ok(same(p.k === 'fs' ? go(back(q)) : back(go(q)), b[i]), `${s.answer} の ${i}`));
+  const w = way(s.answer);
+  assert.ok(same([a[0][0] + w[0], a[0][1] + w[1]], b[0]), s.answer);
+};
 const relC: Chk = (p, s) => {
   /* 図の上で長さをはかって、比で答えを出す */
   const sc = last(s),
@@ -266,6 +282,7 @@ const CHK: Record<string, Chk> = {
   twopar: twoC(false),
   twocross: twoC(true),
   twomix: twomixC,
+  combo: comboC,
   tile: tileC,
   tileset: tilesetC,
   ang: angC,
