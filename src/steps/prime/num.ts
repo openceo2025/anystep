@@ -7,7 +7,7 @@ import type { Pen } from '../../figure/scene.ts';
 /** 素数と指数の組。小さい素数から順 */
 export type Fac = readonly (readonly [number, number])[];
 
-/** 小さい素数から順にわっていく。2乗がのこりをこえたら、のこりは素数 */
+/** 小さい素数から順にわっていく。2乗が残りをこえたら、残りは素数 */
 export function factor(n: number): [number, number][] {
   const out: [number, number][] = [];
   let m = n;
@@ -98,7 +98,7 @@ export function clue(n: number, p: number): string {
   if (p === 5) return ok ? `一の位が $${last}$ だから、$5$ でわりきれる` : `一の位が $0$ でも $5$ でもないから、$5$ ではわりきれない`;
   if (p === 3 && n >= 10) {
     const s = `${digits(n).join('+')}=${digitSum(n)}`;
-    return ok ? `位の数をぜんぶたすと $${s}$。$3$ の倍数だから、$3$ でわりきれる` : `位の数をぜんぶたすと $${s}$。$3$ の倍数でないから、$3$ ではわりきれない`;
+    return ok ? `位の数を全部たすと $${s}$。$3$ の倍数だから、$3$ でわりきれる` : `位の数を全部たすと $${s}$。$3$ の倍数でないから、$3$ ではわりきれない`;
   }
   return ok ? `$${n}÷${p}=${n / p}$ で、わりきれる` : `$${p}×${Math.floor(n / p)}=${p * Math.floor(n / p)}$ だから、$${p}$ でわると $${n % p}$ あまる`;
 }

@@ -1,7 +1,7 @@
 /* 表・式・グラフをつなぐ。
  *   tbl … 2つの列だけ分かっている表から、式を見つけて、表とグラフを完成させる
  *   ax  … ほかの直線と x 軸（y 軸）の上で交わる直線の式
- * tbl は「表の矢印 → グラフの階段 → 式 → 表のますがうまる → 点がならぶ → 直線」と、3つの間を行き来する。 */
+ * tbl は「表の矢印 → グラフの階段 → 式 → 表のマスがうまる → 点がならぶ → 直線」と、3つの間を行き来する。 */
 import { Q, Q0, Q1, qadd, qdecPlaces, qdiv, qeq, qmul, qneg, qsub, type Rat } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
 import { FuncFig, HOP, HOP_TALL, evenStep, hop, hopsAll, stairsOn } from '../../figure/funcfig.ts';
@@ -47,7 +47,7 @@ function readTbl(v: Vals): Tbl {
   if ([c, ...xs.map((x) => yAt(l, x))].some((y) => Math.abs(qnum(y)) > 5000 || (y.d > 12 && 1000 % y.d !== 0))) throw new UserError('表の数が、大きすぎるか、こまかい分数になります。もう少し、きりのよい数にしてください');
   return { k: 'tbl', xs, i: p[0], j: q[0], l };
 }
-/** 打っている間の表。まだ分からないますは「？」 */
+/** 打っている間の表。まだ分からないマスは「？」 */
 function previewTbl(v: Vals): Scene | null {
   const num = (i: number): Rat | null => {
     try {
@@ -152,7 +152,7 @@ function solveTbl(p: Tbl): ReturnType<Mod<Tbl>['solve']> {
       [`$${N(qdiv(dx, dy))}$`, '上と下が逆だよ。わる数は $x$ の増加量'],
       [`$${N(qneg(l.a))}$`, '増えたか減ったかを、もう一度見よう'],
       xs[i].n !== 0 && [`$${N(qdiv(ys[i], xs[i]))}$`, '値そのものではなく、**増加量**どうしをわるよ'],
-      [`$${N(qadd(l.a, Q1))}$`, 'わり算を、もう一度たしかめよう'],
+      [`$${N(qadd(l.a, Q1))}$`, 'わり算を、もう一度確かめよう'],
     ]),
   });
 
@@ -162,10 +162,10 @@ function solveTbl(p: Tbl): ReturnType<Mod<Tbl>['solve']> {
     const back = qneg(xs[near]);
     const move = qmul(l.a, back);
     const quizB = choose('$x=0$ のときの $y$（切片）は、いくつ？', `$${N(l.b)}$`, [
-      near !== z && [`$${N(qsub(ys[near], move))}$`, `$x$ は $${S(back)}$。$y$ が動く向きを、たしかめよう`],
+      near !== z && [`$${N(qsub(ys[near], move))}$`, `$x$ は $${S(back)}$。$y$ が動く向きを、確かめよう`],
       [`$${A}$`, 'それは傾き。$x=0$ の列の数をさがそう'],
       near !== z && [`$${N(ys[near])}$`, `それは $x=${N(xs[near])}$ のときの $y$ だよ`],
-      [`$${N(qneg(l.b))}$`, '符号を、もう一度たしかめよう'],
+      [`$${N(qneg(l.b))}$`, '符号を、もう一度確かめよう'],
       ['$0$', '$x$ が $0$ のとき。$y$ も $0$ になるとは、かぎらないよ'],
     ]);
     const opt = {
@@ -201,23 +201,23 @@ function solveTbl(p: Tbl): ReturnType<Mod<Tbl>['solve']> {
       l.b.n !== 0 && [`$y=${linMx({ ...l, a: l.b, b: l.a })}$`, '$x$ につくのは、1 増えたときの増え方だよ'],
       l.b.n !== 0 && [`$y=${linMx({ ...l, b: Q0 })}$`, '$x=0$ のときの $y$ を、わすれているよ'],
       [`$y=${linMx({ ...l, a: qneg(l.a) })}$`, '$y$ は増えていく？ それとも減っていく？'],
-      l.b.n !== 0 && [`$y=${linMx({ ...l, b: qneg(l.b) })}$`, '切片の符号を、たしかめよう'],
-      [`$y=${linMx({ ...l, a: qadd(l.a, Q1) })}$`, '表の数を入れて、たしかめてみよう'],
+      l.b.n !== 0 && [`$y=${linMx({ ...l, b: qneg(l.b) })}$`, '切片の符号を、確かめよう'],
+      [`$y=${linMx({ ...l, a: qadd(l.a, Q1) })}$`, '表の数を入れて、確かめてみよう'],
     ]),
   });
-  /* 残りのます */
+  /* 残りのマス */
   const todo = rest.filter((k) => !known.includes(k));
   if (todo.length) {
     const last = todo[todo.length - 1];
     b.group({
-      label: '残りのますをうめる',
+      label: '残りのマスをうめる',
       goal: '式に $x$ の値を入れて、$y$ を求める',
       desc: `$x$ に、表の上の数を入れて計算する`,
-      quiz: choose(`$x=${N(xs[last])}$ のますに入る数は？`, `$${N(ys[last])}$`, [
+      quiz: choose(`$x=${N(xs[last])}$ のマスに入る数は？`, `$${N(ys[last])}$`, [
         l.b.n !== 0 && xs[last].n !== 0 && [`$${N(qmul(l.a, xs[last]))}$`, `$${sOf(l, l.b)}$ を、わすれずに計算しよう`],
         last > 0 && st === null && [`$${N(qadd(ys[last - 1], l.a))}$`, '$x$ は、となりの列から 1 だけ増えたのかな'],
         [`$${N(qadd(ys[last], l.a))}$`, '式に入れて、もう一度計算してみよう'],
-        [`$${N(qneg(ys[last]))}$`, '符号を、もう一度たしかめよう'],
+        [`$${N(qneg(ys[last]))}$`, '符号を、もう一度確かめよう'],
         [`$${N(qsub(ys[last], Q1))}$`, 'もう一度、計算してみよう'],
       ]),
     });
@@ -243,9 +243,9 @@ function solveTbl(p: Tbl): ReturnType<Mod<Tbl>['solve']> {
   }
   b.add(say('すべての点が、**一直線**にならぶ'), {
     label: '点を直線で結ぶ',
-    goal: '表・式・グラフが、同じ関数だとたしかめる',
+    goal: '表・式・グラフが、同じ関数だと確かめる',
     desc: '表のどの列も、同じ1本の直線の上にある',
-    fig: F.scene({ on: F.g.line('f', qnum(l.a), qnum(l.b)), eq: eqAt, alt: `${altLin(l)} の直線。表の点が、ぜんぶその上にある` }),
+    fig: F.scene({ on: F.g.line('f', qnum(l.a), qnum(l.b)), eq: eqAt, alt: `${altLin(l)} の直線。表の点が、全部その上にある` }),
     fresh: true,
     why: whyStraight(l),
   });
@@ -260,7 +260,7 @@ export const tblMod: Mod<Tbl> = {
     k: 'tbl',
     name: '表から式を求める',
     group: '表・式・グラフ',
-    sub: '残りのますもうめる',
+    sub: '残りのマスもうめる',
     form: '$x"\u00a0の列"$ {0}\n$x=$ {1} のとき $y=$ {2}\n$x=$ {3} のとき $y=$ {4}',
     f: [
       { name: 'x の列', keys: [',', 'frac'], ops: '-.', size: 'full' },

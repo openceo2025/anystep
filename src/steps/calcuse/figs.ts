@@ -4,7 +4,7 @@
  *   pmFig     まん中の数の正方形と、両はしの数の長方形（角が1つ欠ける）
  *   sqRow     正方形をならべる（2乗の和）
  *   flowFig   代入の流れ（入れる数 → 計算するはこ → 答え）
- * どれも、小さい整数のときは「ます目」が見えるので、個数を数えてたしかめられる。 */
+ * どれも、小さい整数のときは「マス目」が見えるので、個数を数えて確かめられる。 */
 import { at, boxAt, paper, PW } from '../../figure/chart.ts';
 import { curve, poly as polyEl, seg, txt, type El, type P2, type Pen, type Scene } from '../../figure/scene.ts';
 import { fitSize } from '../../figure/areafig.ts';
@@ -29,7 +29,7 @@ export const turn = (cx: number, cy: number, x: number, y: number, a: number): P
 };
 export const lerpN = (a: number, b: number, t: number): number => a + (b - a) * t;
 export const lerpRect = (p: Rect, q: Rect, t: number): Rect => ({ cx: lerpN(p.cx, q.cx, t), cy: lerpN(p.cy, q.cy, t), w: p.w, h: p.h, a: lerpN(p.a ?? 0, q.a ?? 0, t) });
-/** ますの線を、1本の折れ線で書く（まわしても、くずれない） */
+/** マスの線を、1本の折れ線で書く（まわしても、くずれない） */
 function snake(r: Rect, nx: number, ny: number): P2[] {
   const { cx, cy, w, h, a = 0 } = r;
   const P = (i: number, j: number): P2 => turn(cx, cy, -w / 2 + (w * i) / nx, -h / 2 + (h * j) / ny, a);
@@ -49,7 +49,7 @@ export interface RectOpt {
   hot?: boolean;
   o?: number;
   dash?: boolean;
-  /** ます目の数（よこ・たて） */
+  /** マス目の数（よこ・たて） */
   n?: readonly [number, number];
 }
 export function rectEl(id: string, r: Rect, o: RectOpt = {}): El[] {

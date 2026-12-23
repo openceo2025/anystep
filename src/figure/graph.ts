@@ -1,7 +1,7 @@
 /* 座標平面とグラフ。比例・反比例・一次関数・y=ax²・点の移動などで使う。画面には依存しない。
  *
  *   const g = new Plane({ x: [-6, 6], y: [-6, 6] });          // 範囲を自分で決める
- *   const g = planeFor([[2, 5], [-1, -1]]);                   // 点がぜんぶ入る範囲を、自動で決める
+ *   const g = planeFor([[2, 5], [-1, -1]]);                   // 点が全部入る範囲を、自動で決める
  *   g.scene([...g.line('f', 2, 1, { pen: 'a' }), ...g.pt('A', [2, 5], 'A(2,5)')], 'y=2x+1 のグラフ')
  *
  * たてとよこの縮尺は、ふつうは別（stretch）。範囲と目もりの間かくで、見やすい形にする。
@@ -208,7 +208,7 @@ export class Plane {
     return out;
   }
 
-  /** 点と、その名前。名前は、原点と反対がわに置く（dx・dy で変えられる） */
+  /** 点と、その名前。名前は、原点と反対側に置く（dx・dy で変えられる） */
   pt(id: string, p: P2, name: string = '', o: { pen?: Pen; r?: number; hollow?: boolean; hot?: boolean; dx?: number; dy?: number; size?: number; box?: boolean; anchor?: 'c' | 'l' | 'r' } = {}): El[] {
     const { pen, r = 4.5, hollow, hot, dx, dy, size = 14, box = true, anchor } = o;
     const out: El[] = [dotp(id, p, { r, ...(pen ? { pen } : {}), ...(hollow ? { hollow } : {}), ...(hot ? { hot } : {}) })];
@@ -256,7 +256,7 @@ export class Plane {
   }
 }
 
-/** 点（と原点）がぜんぶ入る座標平面。least は、いちばんせまいときの幅。まわりに1目もりほど余白をとる */
+/** 点（と原点）が全部入る座標平面。least は、いちばんせまいときの幅。まわりに1目もりほど余白をとる */
 export function planeFor(pts: readonly P2[], o: Partial<PlaneOpt> & { least?: number; origin?: boolean; cx?: number; cy?: number } = {}): Plane {
   const { least = 6, origin = true, cx = 12, cy = 11, ...rest } = o;
   const side = (vs: number[], want: number, s0?: number): { r: [number, number]; s: number } => {
@@ -269,7 +269,7 @@ export function planeFor(pts: readonly P2[], o: Partial<PlaneOpt> & { least?: nu
     }
     const s = s0 ?? niceStep((hi - lo) * 1.12, want);
     const pad = s * 0.6;
-    /* 軸のすぐ外まで：少しだけ反対がわも見せる（原点の左下が切れないように） */
+    /* 軸のすぐ外まで：少しだけ反対側も見せる（原点の左下が切れないように） */
     let a = Math.floor((lo - pad) / s) * s,
       b = Math.ceil((hi + pad) / s) * s;
     if (origin) {

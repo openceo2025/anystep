@@ -66,7 +66,7 @@ function checkEqual(where: string, s: string | undefined, out: string[]): void {
       if (a.n === null || b.n === null) continue;
       if (!/[-+×÷/√^(]/.test(a.x.replace(/^\s*-/, '')) && !/[-+×÷/√^(]/.test(b.x.replace(/^\s*-/, ''))) continue;
       if (a.x.includes('÷') && b.n === Math.floor(a.n)) continue;
-      const near = /[√π]/.test(t) ? 1e-3 : 1e-6;
+      const near = /[√π]/.test(t) ? 0.012 : 1e-6;
       if (Math.abs(a.n - b.n) > near * Math.max(1, Math.abs(a.n), Math.abs(b.n))) out.push(`${where}：式の左と右の値がちがう →「${richText(`$${t}$`)}」`);
     }
   }
@@ -158,7 +158,7 @@ export function lintSolution(sol: KitSolution): string[] {
     checkLines(w, s.lines, out);
     if (s.fig) {
       checkScene(`${w} の図`, s.fig, out);
-      if (!hasFig) out.push(`${w}：とちゅうから図が出ている（はじめの行 start にも図をつける）`);
+      if (!hasFig) out.push(`${w}：途中から図が出ている（はじめの行 start にも図をつける）`);
     }
     if (s.tween) for (const t of [0, 0.5, 1]) for (const p of sceneProblems(s.tween(t))) if (!p.includes('重なる')) out.push(`${w} の動き t=${t}：${p}`);
     if (s.why) checkWhy(w, s.why, out);

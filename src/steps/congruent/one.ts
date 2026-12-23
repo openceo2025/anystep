@@ -104,7 +104,7 @@ function draftOf(v: Vals): { D: Draft; given: { m: string; t: string }[] } {
   solveX(D);
   return { D, given };
 }
-/** 残りの頂点になれる場所を、ぜんぶ求める */
+/** 残りの頂点になれる場所を、全部求める */
 function solveX(D: Draft): void {
   const s = D.s;
   if (D.c === 'sss') {
@@ -155,7 +155,7 @@ function drawOne(D: Draft, n: number, o: { tri?: number; done?: boolean; both?: 
     } else if (a + b <= D.s + EPS) {
       arcs.push({ id: 'cV', c: V, r: a, a0: -14, a1: 62, to: 34, t: D.rVT! }, { id: 'cU', c: U, r: b, a0: 118, a1: 194, to: 146, t: D.rUT! });
     } else if (a > b) arcs.push({ id: 'cV', c: V, r: a, a0: -10, a1: 62, to: 50, t: D.rVT! }, { id: 'cU', c: U, r: b, a0: -14, a1: 62, to: 14, t: D.rUT! });
-    /* 2本の半径が、とちゅうで交わらない向きにする（長さの字がぶつからないように） */
+    /* 2本の半径が、途中で交わらない向きにする（長さの字がぶつからないように） */
     else arcs.push({ id: 'cV', c: V, r: a, a0: 118, a1: 194, to: 166, t: D.rVT! }, { id: 'cU', c: U, r: b, a0: 118, a1: 190, to: 130, t: D.rUT! });
   } else if (D.c === 'sas') span('cV', V, D.rV!, D.rVT!, [D.aV!], 14);
   else if (D.c === 'ssa') {
@@ -167,7 +167,7 @@ function drawOne(D: Draft, n: number, o: { tri?: number; done?: boolean; both?: 
       arcs.push({ id: 'cU', c: U, r: D.rU!, a0: near - 42, a1: near + 42, to: near, t: D.rUT! });
     }
   }
-  /* わくの大きさは、さいごの図に合わせて、はじめから決めておく（とちゅうで大きさが変わらないように） */
+  /* わくの大きさは、最後の図に合わせて、はじめから決めておく（途中で大きさが変わらないように） */
   const all: P2[] = [V, U, ...D.xs, ...(D.aV !== undefined ? [ray(V, D.aV, rayV)] : []), ...(D.aU !== undefined ? [ray(U, 180 - D.aU, rayU)] : []), ...arcs.flatMap((a) => [a.a0, (a.a0 + a.a1) / 2, a.a1].map((x) => polar(a.c, a.r, x)))];
   const mir = D.V === 'C';
   const b = bounds(all);
@@ -180,7 +180,7 @@ function drawOne(D: Draft, n: number, o: { tri?: number; done?: boolean; both?: 
     pu = T(U),
     px = D.xs.map(T);
   const g: P2 = [(pv[0] + pu[0]) / 2, pv[1] + 40];
-  /* 頂点の名前は、その頂点の角を2等分する線の、反対がわに置く */
+  /* 頂点の名前は、その頂点の角を2等分する線の、反対側に置く */
   const wide = { V: D.aV ?? (D.xs.length ? dirOf(V, D.xs[0]) : 53), U: D.aU ?? (D.xs.length ? 180 - dirOf(U, D.xs[0]) : 53) };
   const inV = polar(pv, 40, dirT(wide.V / 2)),
     inU = polar(pu, 40, dirT(180 - wide.U / 2));
@@ -202,7 +202,7 @@ function drawOne(D: Draft, n: number, o: { tri?: number; done?: boolean; both?: 
   if (tri) el.push(poly('f', [pv, pu, tri], { pen: o.tri ? 'e' : 'b', fill: 0.18, line: false, enter: 'fade' }));
   el.push(seg('s', pv, pu, n < 0 ? { pen: 'g', dash: true, w: 2 } : { pen: 'c', w: 3 }), sideLab('sl', pv, pu, `${D.sT}'cm'`, g, { pen: n < 0 ? 'g' : 'c' }));
   el.push(vtx('V', pv, D.V, inV, { size: 15, d: 15 }), vtx('U', pu, D.U, inU, { size: 15, d: 15 }));
-  /* 底の辺が短いときは、2つの角の大きさの字がぶつかる。ぶつからない組み合わせまで、どちらかを頂点からはなす。中に入りきらなければ、U の字は外がわに書く（0） */
+  /* 底の辺が短いときは、2つの角の大きさの字がぶつかる。ぶつからない組み合わせまで、どちらかを頂点からはなす。中に入りきらなければ、U の字は外側に書く（0） */
   const lift = ((): { V: number; U: number } => {
     if (D.aV === undefined || D.aU === undefined) return { V: far2, U: 15 };
     const [ra, rb, L] = [ringOf(D.aV), ringOf(D.aU), dist(pv, pu)];
@@ -365,7 +365,7 @@ function oneJob(v: Vals): Job {
         fig: n ? drawOne(D, 2, { tri: 0, both: n === 2 }) : drawOne(D, 2),
         quiz: choose('三角形は、1つに決まる？', ans, [
           ['1つに決まる', `点 $${X}$ になる所は、いくつあったかな？`],
-          ['1つに決まらない（2つできる）', `点 $${X}$ になる所は、いくつあったかな？ 下がわにできるものは、裏返すと重なるので数えないよ`],
+          ['1つに決まらない（2つできる）', `点 $${X}$ になる所は、いくつあったかな？ 下側にできるものは、裏返すと重なるので数えないよ`],
           ['三角形ができない', `点 $${X}$ になる所は、あったかな？`],
         ]),
         why: whyLink(D, cw),
@@ -386,9 +386,9 @@ function first(b: B, D: Draft): void {
       fig: drawOne(D, 1),
       why: {
         title: 'なぜ、円をかくの？',
-        rule: `円は、中心から **同じきょり** にある点の集まり。$${V}$ から $${D.rVT}$ cm の所は、ぜんぶこの円の上にある。`,
+        rule: `円は、中心から **同じ距離** にある点の集まり。$${V}$ から $${D.rVT}$ cm の所は、全部この円の上にある。`,
         blocks: [{ fig: drawOne(D, 1), note: 'コンパスの開きは、かえないこと' }],
-        warn: `定規だけで $${X}$ をさがすと、何度もはかりなおすことになる。`,
+        warn: `定規だけで $${X}$ をさがすと、何度もはかり直すことになる。`,
       },
     });
   else
@@ -423,23 +423,23 @@ function second(b: B, D: Draft): void {
     goal: `点 ${X} の場所を決める`,
     desc: `${line}は、${cnt}${n ? `。そこが $${X}$` : D.flat ? '。三角形がつぶれてしまう' : ''}`,
     fig: drawOne(D, 2),
-    quiz: q(`${line}は、辺 $${sd(V, U)}$ の上がわで、何か所交わる？`, ok, [
+    quiz: q(`${line}は、辺 $${sd(V, U)}$ の上側で、何か所交わる？`, ok, [
       ['1か所', '図をかいて、交わる所を数えてみよう'],
-      ['2か所', D.c === 'ssa' ? '円の大きさと、線までのきょりをくらべてみよう' : '上がわだけを数えよう。まっすぐな線や円は、何か所で交わるかな？'],
+      ['2か所', D.c === 'ssa' ? '円の大きさと、線までの距離をくらべてみよう' : '上側だけを数えよう。まっすぐな線や円は、何か所で交わるかな？'],
       ['交わらない', D.c === 'sss' ? '2つの長さの和と、残りの辺の長さを、くらべてみよう' : '線をのばすと、どこかで出会わないかな？'],
     ]),
     why:
       D.c === 'sss'
         ? {
-            title: '下がわでも、交わるのでは？',
-            rule: '下がわにも同じ三角形ができる。でも、**裏返すと、ぴったり重なる**。合同なので、同じ三角形と考える。',
-            blocks: [{ fig: drawOne(D, 2), note: n ? '上がわの交わる所だけを数える' : '上がわにも下がわにも、交わる所が無い' }],
+            title: '下側でも、交わるのでは？',
+            rule: '下側にも同じ三角形ができる。でも、**裏返すと、ぴったり重なる**。合同なので、同じ三角形と考える。',
+            blocks: [{ fig: drawOne(D, 2), note: n ? '上側の交わる所だけを数える' : '上側にも下側にも、交わる所が無い' }],
             warn: '「1つに決まる」とは、「かけた三角形が、みんな合同になる」という意味。',
           }
         : D.c === 'ssa'
           ? {
               title: 'なぜ、交わる数が変わるの？',
-              rule: `$${U}$ から線までの **いちばん短いきょり** と、円の半径をくらべると分かる。半径が短いと届かず、少し長いと2か所、もっと長いと1か所になる。`,
+              rule: `$${U}$ から線までの **いちばん短い距離** と、円の半径をくらべると分かる。半径が短いと届かず、少し長いと2か所、もっと長いと1か所になる。`,
               blocks: [{ fig: drawOne(D, 2), note: `半径は $${D.rUT}$ cm、辺 $${sd(V, U)}$ は $${D.sT}$ cm` }],
               warn: '角が2つの辺の間にないときは、数によって、できる三角形の数が変わってしまう。',
             }
@@ -489,7 +489,7 @@ function whyCount(D: Draft): Why {
   return {
     title: 'なぜ、だれがかいても同じになるの？',
     rule: `点 $${D.X}$ の場所が **1か所** に決まるから。残りの辺や角は、もう自分ではえらべない。`,
-    blocks: [{ play: [drawOne(D, 0), drawOne(D, 1), drawOne(D, 2), drawOne(D, 2, { tri: 0 })], note: '1つずつ決めていくと、さいごは1つの三角形になる' }],
+    blocks: [{ play: [drawOne(D, 0), drawOne(D, 1), drawOne(D, 2), drawOne(D, 2, { tri: 0 })], note: '1つずつ決めていくと、最後は1つの三角形になる' }],
     warn: D.c === 'ssa' ? 'この組み合わせは、数によっては2つできる。いつでも1つに決まるわけではない。' : '決めるのは3つで足りる。4つめは、自動で決まる。',
   };
 }
@@ -620,7 +620,7 @@ function pairOf(v: Vals): PairData {
   const w = FW / 2 - 52,
     hh = h - 62;
   const s0 = Math.min(w / (b1.x1 - b1.x0), hh / (b1.y1 - b1.y0), w / (b2.x1 - b2.x0), hh / (b2.y1 - b2.y0));
-  /* 重ねたときに、右の三角形の頂点が、わくの上に出ないようにする（左の三角形を下げる。足りなければ、ぜんぶを小さくする） */
+  /* 重ねたときに、右の三角形の頂点が、わくの上に出ないようにする（左の三角形を下げる。足りなければ、全部を小さくする） */
   const tall = Math.max(...similarAt(p1, m === 'dfe' ? [p2[0], p2[2], p2[1]] : p2).map((p) => p[1])) - b1.y0;
   const s = Math.min(s0, (h - 44) / tall);
   const put = (ps: P2[], bb: typeof b1, cx: number, low: number = 1e9): P2[] => ps.map((p) => [cx + (p[0] - (bb.x0 + bb.x1) / 2) * s, Math.min(low, h / 2 - ((bb.y1 - bb.y0) / 2) * s) + (p[1] - bb.y0) * s]);
@@ -654,7 +654,7 @@ function pairJob(v: Vals): Job {
       b.start([left(`△ABC：BC=${P.bc}'cm'、∠B=${P.l[1]}°、∠C=${P.l[2]}°`), left(`△DEF：EF=${P.ef}'cm'、${P.known.map(g).join('、')}`)], {
         label: '問題を読む',
         goal: '2つの三角形が、合同か調べる',
-        desc: 'わかっているのは、どちらも **辺が1つ** と **角が2つ**',
+        desc: '分かっているのは、どちらも **辺が1つ** と **角が2つ**',
         fig: pairPic(P),
       });
       if (need) {
@@ -748,7 +748,7 @@ function pairJob(v: Vals): Job {
         });
         return b.done({
           answer: `$△ABC≡△${nb.join('')}$（${cw}）`,
-          check: `$∠A=180°-${P.l[1]}°-${P.l[2]}°=${P.l[0]}°$ で、$∠D=${P.r[0]}°$ とも等しい。3つの角が、ぜんぶ組になっている。`,
+          check: `$∠A=180°-${P.l[1]}°-${P.l[2]}°=${P.l[0]}°$ で、$∠D=${P.r[0]}°$ とも等しい。3つの角が、全部組になっている。`,
           doneGoal: '数字から、合同を見つけた！',
         });
       }
@@ -766,8 +766,8 @@ function pairJob(v: Vals): Job {
         tween: (t) => pic(onto(ease(t))),
         ms: 2200,
         quiz: choose('この2つは、合同？', '合同ではない', [
-          ['合同', '辺の長さと、両はしの角が、ぜんぶ等しかったかな？'],
-          ['角が2組わかれば、合同といえる', '角だけでは、大きさが決まらないよ'],
+          ['合同', '辺の長さと、両はしの角が、全部等しかったかな？'],
+          ['角が2組分かれば、合同といえる', '角だけでは、大きさが決まらないよ'],
         ]),
         why: {
           title: 'どこが同じなら、合同といえたの？',
@@ -778,7 +778,7 @@ function pairJob(v: Vals): Job {
       });
       return b.done({
         answer: '合同ではない',
-        check: !P.sameLen && angOk ? `$BC=${P.bc}$ cm、$EF=${P.ef}$ cm。角がぜんぶ同じでも、辺の長さがちがう。` : `$∠B=${P.l[1]}°$、$∠C=${P.l[2]}°$ に対して、$∠E=${P.r[1]}°$、$∠F=${P.r[2]}°$。両はしの角の組が、合わない。`,
+        check: !P.sameLen && angOk ? `$BC=${P.bc}$ cm、$EF=${P.ef}$ cm。角が全部同じでも、辺の長さがちがう。` : `$∠B=${P.l[1]}°$、$∠C=${P.l[2]}°$ に対して、$∠E=${P.r[1]}°$、$∠F=${P.r[2]}°$。両はしの角の組が、合わない。`,
         doneGoal: 'どこがちがうか、数字で言えた！',
       });
     },

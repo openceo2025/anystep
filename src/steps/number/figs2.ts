@@ -10,7 +10,7 @@ const fit = (s: string, size: number, room: number): number => Math.max(9, Math.
 /* ---- 基準からの出入り（仮平均） ---- */
 
 export type BasePhase = 'raw' | 'line' | 'diff' | 'level';
-/** 棒の上のほうだけを大きくして見せる。下のほうは、とちゅうを省いた印（なみ線）をつける */
+/** 棒の上のほうだけを大きくして見せる。下のほうは、途中を省いた印（なみ線）をつける */
 export class BaseFig {
   private u: number;
   private Y0: number;
@@ -154,7 +154,7 @@ export class ChainFig {
       if (this.style === 'path') els.push(dotp(`b${i}`, at(x, y), { r: picked(i) ? 7 : 5, pen: picked(i) ? 'c' : 'k' }));
       const s = o.label(i);
       if (s) {
-        /* 下がった所は、矢印とぶつからないように、内がわ（下）に書く */
+        /* 下がった所は、矢印とぶつからないように、内側（下）に書く */
         const down = i > o.from && ds[i - 1] < 0;
         els.push(txt(`h${i}`, at(x - (down && this.style === 'bar' ? 3 : 0), y + (down ? 13 : this.style === 'path' ? -16 : -12)), s, { size: fit(s, 14, slot - 2), bold: true, pen: picked(i) ? 'c' : 'k', halo: true }));
       }

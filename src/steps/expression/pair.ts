@@ -192,7 +192,7 @@ const cell = (t: Term | undefined, look: Look, lead: boolean): M | null => {
   /* 1列めは記号の列なので、2列めの項は「先頭ではない」あつかいになる。＋を書かないように、何も書かない記号を前に置く */
   return lead ? row([sym('', 'u'), m]) : m;
 };
-/** 答えの段の、まだ書いていない所。札と同じ高さの、見えないますを置く（何も置かないと、ますの高さがちがって、横線が段ちがいになる） */
+/** 答えの段の、まだ書いていない所。札と同じ高さの、見えないマスを置く（何も置かないと、マスの高さがちがって、横線が段ちがいになる） */
 const blank = (): M => row([sym('', 'u'), { k: 't', s: 1, a: sym('\u00a0', 'n'), kind: '' as TermKind }]);
 /** 「なぜ？」に出す札。画面の行と id がかぶらないように、id をつけない */
 const bare = (t: Term | undefined, look: Look, i: number): M | null => {
@@ -219,7 +219,7 @@ function solveCol(p: PPair): KitSolution {
     const nu = swap ? 'B' : 'A',
       nl = swap ? 'A' : 'B';
     const name = nameMx(p);
-    /* 列：文字の項（出てくる順）、さいごに数の項 */
+    /* 列：文字の項（出てくる順）、最後に数の項 */
     const keys: Mono[] = [];
     for (const t of [...up, ...lo0]) if (!isNumT(t) && !keys.some((m) => monoKey(m) === monoKey(t.m))) keys.push(t.m);
     if ([...up, ...lo0].some(isNumT)) keys.push({});
@@ -279,9 +279,9 @@ function solveCol(p: PPair): KitSolution {
       const bad = lo.map((t, i) => (i ? lo0[i] : t));
       b.group({
         label: '下の段の符号を変える',
-        goal: 'ひき算を、たし算になおす',
+        goal: 'ひき算を、たし算に直す',
         desc: `$${plainMx(lo0)}$ の符号を、全部変えて $${plainMx(lo)}$`,
-        quiz: choose('ひき算をたし算になおすと、下の段は、どれ？', `$${plainMx(lo)}$`, [lo.length > 1 && [`$${plainMx(bad)}$`, 'うしろの項の符号も、変えるのを忘れずに'], [`$${plainMx(lo0)}$`, 'ひく式は、符号を全部変えて、たすよ'], lo.length > 1 && [`$${plainMx(lo.map((t, i) => (i ? t : lo0[0])))}$`, 'はじめの項の符号も、変えるのを忘れずに']], undefined, sameExpr),
+        quiz: choose('ひき算をたし算に直すと、下の段は、どれ？', `$${plainMx(lo)}$`, [lo.length > 1 && [`$${plainMx(bad)}$`, 'うしろの項の符号も、変えるのを忘れずに'], [`$${plainMx(lo0)}$`, 'ひく式は、符号を全部変えて、たすよ'], lo.length > 1 && [`$${plainMx(lo.map((t, i) => (i ? t : lo0[0])))}$`, 'はじめの項の符号も、変えるのを忘れずに']], undefined, sameExpr),
       });
       L = lo;
       const fl = new Set<string>();
@@ -300,8 +300,8 @@ function solveCol(p: PPair): KitSolution {
       desc: keys.map((m, i) => `$${eqOf(at(up, m), at(L, m))}=${termMx(res[i])}$`).join('、'),
       quiz: choose(`$${name}$ の答えは、どれ？`, `$${out}$`, [
         minus && [`$${plainMx(keys.map((m, i) => (i ? tm(qadd(at(up, m)?.c ?? Q0, at(lo0, m)?.c ?? Q0), m) : res[i])).filter((t) => t.c.n))}$`, 'うしろの列も、符号を変えてから計算しよう'],
-        [`$${plainMx(res.map((t, i) => (i === res.length - 1 ? { ...t, c: qneg(t.c) } : t)).filter((t) => t.c.n))}$`, '数の列の符号を、もう一度たしかめよう'],
-        [`$${plainMx(res.map((t, i) => (i ? t : { ...t, c: qadd(t.c, Q1) })).filter((t) => t.c.n))}$`, `$${monoMx(keys[0]) || '数'}$ の列の計算を、もう一度たしかめよう`],
+        [`$${plainMx(res.map((t, i) => (i === res.length - 1 ? { ...t, c: qneg(t.c) } : t)).filter((t) => t.c.n))}$`, '数の列の符号を、もう一度確かめよう'],
+        [`$${plainMx(res.map((t, i) => (i ? t : { ...t, c: qadd(t.c, Q1) })).filter((t) => t.c.n))}$`, `$${monoMx(keys[0]) || '数'}$ の列の計算を、もう一度確かめよう`],
       ], undefined, sameExpr),
     });
     const shown: (Tm | undefined)[] = keys.map(() => undefined);

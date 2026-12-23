@@ -81,7 +81,7 @@ export const tan: Sub<TanP> = {
       c.dbl('AOB', 'ACB', 'AB', { goal: '同じ弧に対する中心角を求める', why: whyHalf(num(twice(p.q)), 'in') });
       c.minus('APB', ['AOB', 'OAP', 'OBP'], { label: '四角形の内角の和', goal: '四角形 PAOB の、残りの角を求める', desc: '四角形 $PAOB$ の内角の和は $360°$。分かっている3つの角をひく', from: { ex: '360°', v: Q(360) }, why: why4 });
       const x = c.q('APB');
-      return b.done({ answer: X(x), check: `$∠APB$ と $∠AOB$ をたすと、$${dg(x)}+${dg(c.q('AOB'))}=180°$。2つの直角とあわせて、四角形の $360°$ になる。`, doneGoal: GOT });
+      return b.done({ answer: X(x), check: `$∠APB$ と $∠AOB$ をたすと、$${dg(x)}+${dg(c.q('AOB'))}=180°$。2つの直角と合わせて、四角形の $360°$ になる。`, doneGoal: GOT });
     }
     perp();
     c.minus('AOB', ['APB', 'OAP', 'OBP'], { label: '四角形の内角の和', goal: `中心角 ∠AOB${big ? '（小）' : ''} を求める`, desc: '四角形 $PAOB$ の内角の和は $360°$。分かっている3つの角をひく', from: { ex: '360°', v: Q(360) }, why: why4 });
@@ -125,7 +125,7 @@ function wrap(t: readonly number[]): { r: number; V: P2[]; T: P2[] } {
   });
   return { r, V, T };
 }
-/** 辺の外がわに、長さを書く。off は辺からのはなれ */
+/** 辺の外側に、長さを書く。off は辺からのはなれ */
 const lenOut = (id: string, a: P2, b: P2, from: P2, v: string, pen: Pen, off: number): El => {
   const m = mid(a, b),
     h = foot(from, a, b),
@@ -134,14 +134,14 @@ const lenOut = (id: string, a: P2, b: P2, from: P2, v: string, pen: Pen, off: nu
   const w = 1 + Math.abs(u[0]) * Math.min(0.9, [...v.replace(/'cm'/, 'cm')].length * 0.12) * (off > 30 ? 0.35 : 1);
   return txt(id, [m[0] + u[0] * off * w, m[1] + u[1] * off * w], v, { pen, size: 14.5, bold: true });
 };
-/** 辺ぜんぶの長さをしめす、辺に平行な細い線 */
+/** 辺全部の長さをしめす、辺に平行な細い線 */
 const rail = (id: string, a: P2, b: P2, from: P2, off: number): El => {
   const h = foot(from, a, b),
     d = dist(from, h) || 1,
     u: P2 = [((h[0] - from[0]) / d) * off, ((h[1] - from[1]) / d) * off];
   return seg(id, [a[0] + u[0], a[1] + u[1]], [b[0] + u[0], b[1] + u[1]], { pen: 'g', w: 1.2, dash: true });
 };
-/** たてに近い辺では、短い長さの文字が横に広がる。わくの中で、ぜんぶの長さをもう少し外に出す量 */
+/** たてに近い辺では、短い長さの文字が横に広がる。わくの中で、全部の長さをもう少し外に出す量 */
 const room = (g: { P: Record<string, P2>; O: P2 }, s: string): number => {
   const a = g.P[s[0]],
     b = g.P[s[1]],
@@ -161,7 +161,7 @@ interface HugGeo {
   poly: string;
 }
 interface HugLook {
-  /** 辺ぜんぶの長さ（'AB' → 書く文字） */
+  /** 辺全部の長さ（'AB' → 書く文字） */
   side: readonly Part[];
   /** 接点で分けた短いほうの長さ（'AF' → 文字） */
   part?: readonly Part[];
@@ -422,7 +422,7 @@ export const lenr: Sub<LenRP> = {
     b.add(E.line(), { label: '方程式を作る', goal: '斜辺 AB の長さで、式を立てる', desc: `$BF$ と $AF$ をたすと、$AB=${cm(ab)}$ になる`, why: why('なぜ、斜辺で式を立てるの？', '$BC$ と $CA$ は、もう使った。まだ使っていない $AB$ を使うと、$x$ が決まる。', [{ lines: [eq(`#a{(${eb})}+#c{(${ea})}`, mx(ab))] }], '接線の長さを、頂点ごとに同じ色でぬると、まちがえにくい。'), ...up(p3, true) });
     const [vx, vb, va] = [cm(x), cm(qsub(bc, x)), cm(qsub(ca, x))];
     E.solve(b, { fold: true, goal: '方程式を解いて、半径を求める', quiz: false, fig: (d) => (d ? up([['CD', vx, 'e', '1'], ['CE', vx, 'e', '1'], ['BD', vb, 'a', '2'], ['BF', vb, 'a', '2'], ['AE', va, 'c', '3'], ['AF', va, 'c', '3']], true) : null) });
-    return b.done({ answer: `円 $O$ の半径は $${vx}$`, check: `面積でもたしかめられる。$△ABC$ は $[1/2]×${mx(bc)}×${mx(ca)}=${mx(half(mul(bc, ca)))}$。中心 $O$ で3つに分けると、$[1/2]×(${mx(ab)}+${mx(bc)}+${mx(ca)})×${mx(x)}=${mx(half(mul(qadd(qadd(ab, bc), ca), x)))}$ で、同じになる。`, doneGoal: '円の半径が分かった！' });
+    return b.done({ answer: `円 $O$ の半径は $${vx}$`, check: `面積でも確かめられる。$△ABC$ は $[1/2]×${mx(bc)}×${mx(ca)}=${mx(half(mul(bc, ca)))}$。中心 $O$ で3つに分けると、$[1/2]×(${mx(ab)}+${mx(bc)}+${mx(ca)})×${mx(x)}=${mx(half(mul(qadd(qadd(ab, bc), ca), x)))}$ で、同じになる。`, doneGoal: '円の半径が分かった！' });
   },
   make: (t) => {
     const [a, b, c] = t.pick(TRIPLES.slice(0, 8));
@@ -462,7 +462,7 @@ function perFig(p: PerP, st: { mark?: number; done?: boolean; blank?: boolean },
   const full = lenOut('pa', P.P, P.A, g.O, p.w === 'per' ? cmv : st.done ? cm(half(p.q)) : "x'cm'", p.w === 'per' ? 'k' : 'e', 40);
   return figOf(geo, [], { tri: 'PDE', lines: over, els: [rail('rl', P.P, P.A, g.O, 27), full, ...(p.w === 'pa' || st.done ? [txt('per', [58, 22], st.blank ? '"周 ①"\'cm\'' : `"周 "${cm(p.w === 'pa' ? p.q : twice(p.q))}`, { size: 14.5, pen: p.w === 'pa' ? 'b' : 'e', bold: true })] : [])], alt: geo.alt }, prev);
 }
-/** 点 b の名前を、a とは反対がわに置くための点 */
+/** 点 b の名前を、a とは反対側に置くための点 */
 const E1 = (a: P2, b: P2): P2 => lerpP(b, a, 0.2);
 export const per: Sub<PerP> = {
   kind: {
@@ -488,7 +488,7 @@ export const per: Sub<PerP> = {
     b.start(eq('"△PDE の周"', 'PD+DC+CE+EP'), { label: '問題の図', goal: per.start(p), desc: '辺 $DE$ は、接点 $C$ で $DC$ と $CE$ に分かれる。この2つを、**等しい長さの線** におきかえよう', fig: f });
     b.add(eq('#a{DC}', '#a{DA}'), { label: '頂点 D の接線', goal: 'DC を、PA の上にうつす', desc: '$D$ から円への接線は、$DC$ と $DA$ の2本。長さは等しい', quiz: choose('$DC$ と長さが等しいのは？', '$DA$', [['$DP$', '$DP$ は、円に接していないほうの線だよ'], ['$EC$', '$C$ が $DE$ のまん中とは、かぎらないよ']]), why: whyTanLen(64), ...up({ mark: 1 }) });
     b.add(eq('#d{CE}', '#d{EB}'), { label: '頂点 E の接線', goal: 'CE を、PB の上にうつす', desc: '$E$ から円への接線は、$EC$ と $EB$ の2本。長さは等しい', ...up({ mark: 2 }) });
-    b.add([eq('"周"', '(PD+#a{DA})+(PE+#d{EB})'), eq('', 'PA+PB')], { label: '2本の接線になる', goal: '周の長さを、PA と PB で表す', desc: '$PD$ と $DA$ をつなぐと $PA$、$PE$ と $EB$ をつなぐと $PB$ になる', quiz: choose('$PD+DA$ は、どの長さ？', '$PA$', [['$PB$', '$D$ は、$PA$ の上の点だよ'], ['$DE$', '$P$ から $D$ を通って、$A$ まで行く長さだね']]), why: why('なぜ、周の長さが接線2本分なの？', '辺 $DE$ を $C$ で切って、**外がわに開く** と、$P$ から $A$、$P$ から $B$ までの線になるから。', [{ fig: perFig(p, { mark: 3 }) }], '$C$ が動いて $DE$ のかたむきが変わっても、周の長さは変わらない。'), ...up({ mark: 3 }) });
+    b.add([eq('"周"', '(PD+#a{DA})+(PE+#d{EB})'), eq('', 'PA+PB')], { label: '2本の接線になる', goal: '周の長さを、PA と PB で表す', desc: '$PD$ と $DA$ をつなぐと $PA$、$PE$ と $EB$ をつなぐと $PB$ になる', quiz: choose('$PD+DA$ は、どの長さ？', '$PA$', [['$PB$', '$D$ は、$PA$ の上の点だよ'], ['$DE$', '$P$ から $D$ を通って、$A$ まで行く長さだね']]), why: why('なぜ、周の長さが接線2本分なの？', '辺 $DE$ を $C$ で切って、**外側に開く** と、$P$ から $A$、$P$ から $B$ までの線になるから。', [{ fig: perFig(p, { mark: 3 }) }], '$C$ が動いて $DE$ のかたむきが変わっても、周の長さは変わらない。'), ...up({ mark: 3 }) });
     if (p.w === 'per') b.add(eq('"周"', `2×PA=2×${mx(p.q)}=#e{${mx(r)}}`), { label: '計算する', goal: '周の長さを求める', desc: '$PA=PB$ なので、$PA$ の **2倍**', quiz: choose('周の長さを求める式は？', M(`2×${mx(p.q)}`), [[M(`3×${mx(p.q)}`), '3つの辺が、どれも $PA$ と同じ長さではないよ'], [M(mx(p.q)), '$PA$ と $PB$ の、2本分だよ']]), ...up({ mark: 3, done: true }) });
     else b.add(eq('PA', `${mx(p.q)}÷2=#e{${mx(r)}}`), { label: '半分にする', goal: 'PA の長さを求める', desc: '$PA=PB$ で、2つ合わせて周の長さ。だから **半分**', quiz: choose('$PA$ を求める式は？', M(`${mx(p.q)}÷2`), [[M(`${mx(p.q)}÷3`), '3つの辺が、どれも $PA$ と同じ長さではないよ'], [M(`2×${mx(p.q)}`), '周のほうが、$PA$ より長いよ']]), ...up({ mark: 3, done: true }) });
     return b.done({ answer: p.w === 'per' ? `周の長さは $${cm(r)}$` : `$PA=${cm(r)}$`, check: `$PA=PB=${cm(p.w === 'per' ? p.q : r)}$ だから、$PA+PB=${cm(p.w === 'per' ? r : p.q)}$。$C$ の場所が変わっても、同じになる。`, doneGoal: '長さが分かった！' });

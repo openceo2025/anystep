@@ -60,7 +60,7 @@ function num(s: string, at: Record<string, number> = {}): number {
     return at[c];
   };
   const v = sum();
-  assert.equal(i, s.length, `読みのこし：${s}`);
+  assert.equal(i, s.length, `読み残し：${s}`);
   return v;
 }
 const near = (a: number, b: number): boolean => Math.abs(a - b) < 1e-6 * (1 + Math.abs(a));
@@ -103,7 +103,7 @@ test('いろいろな形の式が解ける（答えの文も、教科書の書�
   for (const [L, R, a] of LIST) assert.equal(run(L, R).q.answer, a, `${L}=${R}`);
 });
 
-test('ほかの計算のとちゅうで使う（1まとまり）ときも、同じ解になる', () => {
+test('ほかの計算の途中で使う（1まとまり）ときも、同じ解になる', () => {
   for (const [L, R, a] of LIST) assert.equal(run(L, R, 'auto', true).q.answer, a, `${L}=${R}`);
   assert.equal(run('t^2-5t', '6', 'auto', true, 't').q.answer, '$t=-1$、$t=6$');
 });

@@ -114,7 +114,7 @@ export const DEMOS: Demo[] = [
     steps: [
       { say: '$3x+5=20$ を解こう', scene: eq0, hold: 1300 },
       { say: '$+5$ を ＝ の向こうへ。符号が変わる', scene: eq1, tween: hop, ms: 1300, hold: 1300 },
-      { say: '右がわを計算する', scene: eq2, ms: 800, hold: 1100 },
+      { say: '右側を計算する', scene: eq2, ms: 800, hold: 1100 },
       { say: '両辺を $3$ でわる。$x=5$', scene: eq3, ms: 800, hold: 1900 },
     ],
   },

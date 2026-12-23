@@ -20,7 +20,7 @@ test.afterEach(() => {
   expect(outside, 'このサイトの外への通信').toEqual([]);
 });
 
-test('学年の切りかえ：URL に残り、読みなおしても、もう一度来ても、同じ学年が出る', async ({ page }) => {
+test('学年の切りかえ：URL に残り、読み直しても、もう一度来ても、同じ学年が出る', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('h1')).toHaveText('中学数学STEP');
   await expect(page.locator('#g1')).toBeVisible();
@@ -127,13 +127,13 @@ test('まぜて練習：範囲をえらぶ → 単元のページをまたいで
         else await page.waitForTimeout(40);
       }
       await expect(page.locator('#d-next')).toHaveText('次の問題へ（2/5問め）');
-      /* とちゅうでホームに帰っても、つづきから始められる */
+      /* 途中でホームに帰っても、つづきから始められる */
       await page.goto('/');
       await expect(page.locator('#again .ag', { hasText: 'まぜて練習のつづき' })).toContainText('1/5問め');
       await page.goBack();
       await expect(page.locator('#sv-new')).toBeVisible();
     }
-    /* のこりは「別の問題」でとばす */
+    /* 残りは「別の問題」でとばす */
     await page.locator('#sv-new').click();
     await page.waitForURL((u) => i < 4 ? u.pathname !== units[i] || !u.search.includes('q=') : u.pathname === '/');
   }

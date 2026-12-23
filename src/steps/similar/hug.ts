@@ -1,7 +1,7 @@
 /* 行の頭に「、」「。」や、とじかっこが来ないようにする。
  *
  * 文の中の式（$…$）は、画面では1つの箱になる。そのすぐ後ろの「、」は、箱と切りはなされて、次の行の頭に落ちることがある。
- * 記号を式の中に入れておけば、式といっしょに動く。この単元の文は式だらけなので、画面に出す文ぜんぶに、まとめて使う。 */
+ * 記号を式の中に入れておけば、式といっしょに動く。この単元の文は式だらけなので、画面に出す文全部に、まとめて使う。 */
 import type { Scene } from '../../figure/scene.ts';
 import type { Line } from '../../kit/line.ts';
 import { hush } from '../../kit/proof.ts';
@@ -27,7 +27,7 @@ const some = <T extends object, K extends keyof T>(o: T, keys: readonly K[]): T 
 };
 const line = (l: Line): Line => (l.kind === 'text' ? { ...l, t: hug(l.t) } : l);
 const quiz = (q: Quiz): Quiz => ({ ...some(q, ['q', 'ok', 'good']), ng: q.ng.map((x) => some(x, ['a', 'why'])) });
-/** 動く図のとちゅうの1枚で、ぶつかった名前や数を、かくす（すぐ次の図で、また出てくる） */
+/** 動く図の途中の1枚で、ぶつかった名前や数を、かくす（すぐ次の図で、また出てくる） */
 const calm = (p: readonly Scene[]): Scene[] => p.map((s, i) => (i && i < p.length - 1 ? hush(s) : s));
 const why = (w: Why): Why => ({
   ...some(w, ['title', 'rule', 'warn']),

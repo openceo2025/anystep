@@ -77,7 +77,7 @@ export function ballVolume(b: Builder, f: Fm, r: Rat, fig: BallFig, o: { half: b
   b.add(eq(o.half ? '球の体積' : '体積', '[4/3]π×#b{半径}^3'), {
     label: o.half ? 'まず球の体積を考える' : '球の体積の公式',
     goal: o.half ? '半球の体積の、求め方を決める' : '球の体積の公式を書く',
-    desc: o.half ? '半球は、球のちょうど半分。まず、球ぜんぶの体積を求める' : '球の体積は $[4/3]πr^3$。$r$ は半径',
+    desc: o.half ? '半球は、球のちょうど半分。まず、球全部の体積を求める' : '球の体積は $[4/3]πr^3$。$r$ は半径',
     quiz: choose('球の#e{体積}の公式は、どれ？', '$[4/3]πr^3$', [
       ['$4πr^2$', 'それは表面積の公式だよ。体積は、半径を3回かける'],
       ['$[1/3]πr^3$', '円錐の公式とまざっているよ。球は、円錐よりずっと大きい'],
@@ -110,7 +110,7 @@ export function ballVolume(b: Builder, f: Fm, r: Rat, fig: BallFig, o: { half: b
     const can = pi(qmul(sq(r), dbl(r)));
     return { answer: `$${f.u(V, 'cm3')}$`, check: `球がぴったり入る円柱の体積は $π×${f.n(r)}^2×${f.n(dbl(r))}=${f.q(can)}$ になる。その $[2/3]$ は $${f.q(V)}$ で、同じになった`, doneGoal: '体積が求められた！' };
   }
-  b.step(eq('球の体積', f.q(V)), { label: '球の体積を計算する', desc: `${mulV(f, r)}。これが球ぜんぶの体積` });
+  b.step(eq('球の体積', f.q(V)), { label: '球の体積を計算する', desc: `${mulV(f, r)}。これが球全部の体積` });
   b.group({
     label: '半分にする',
     goal: '球の体積を半分にして、半球の体積を求める',
@@ -182,20 +182,20 @@ export function ballSurface(b: Builder, f: Fm, r: Rat, fig: BallFig, o: { half: 
     desc: `$4π×${f.n(sq(r))}$ の半分で、$${f.q(A)}$`,
     quiz: choose('#a{丸い面}の面積の式は、どれ？', `$4π×${f.n(r)}^2×[1/2]$`, [
       [`$[4/3]π×${f.n(r)}^3×[1/2]$`, 'それは体積の式だよ。面積は、半径を2回かける'],
-      [`$4π×${f.n(r)}^2$`, 'それは、球ぜんぶの表面積だよ'],
+      [`$4π×${f.n(r)}^2$`, 'それは、球全部の表面積だよ'],
       [`$π×${f.n(r)}^2×[1/2]$`, '球の表面積は、円4つ分だよ'],
     ]),
   });
   b.step(eq('#a{丸い面}', `4π×#b{${f.n(r)}^2}×[1/2]`), { label: '丸い面の式を書く', desc: '球の表面積 $4πr^2$ の、ちょうど半分', fig: paint({ side: true }), why: whyBallS(f, r, whole.can({ side: true, hLab: f.u(dbl(r)) })) });
   b.step(eq('#a{丸い面}', `4π×${f.n(sq(r))}×[1/2]`), { label: '2乗を計算する', desc: `$${f.n(r)}×${f.n(r)}=${f.n(sq(r))}$` });
-  b.step(eq('#a{丸い面}', `${f.q(S)}×[1/2]`), { label: '球の表面積を計算', desc: `$4×${f.n(sq(r))}=${f.n(S.c)}$ だから、球ぜんぶなら $${f.q(S)}$` });
+  b.step(eq('#a{丸い面}', `${f.q(S)}×[1/2]`), { label: '球の表面積を計算', desc: `$4×${f.n(sq(r))}=${f.n(S.c)}$ だから、球全部なら $${f.q(S)}$` });
   b.step(eq('#a{丸い面}', `#a{${f.q(A)}}`), { label: '半分にする', desc: `$${f.n(S.c)}÷2=${f.n(A.c)}$` });
   const plan = circlePlan(f, r);
   b.group({ label: '平らな円の面積', goal: '#b{平らな円}の面積を求める', desc: `半径 $${f.n(r)}$ cm の円だから、$${f.q(D)}$` });
   b.step(eq('#b{平らな円}', plan.rows[0].m), { label: '円の面積の式を書く', desc: `切り口は、球と同じ半径 $${f.n(r)}$ cm の円`, fig: paint({ flat: true }), why: whyCircle(f, r) });
   b.step(eq('#b{平らな円}', `#b{${f.q(D)}}`), { label: '円の面積を計算する', desc: plan.rows[1].desc });
   b.group({
-    label: 'ぜんぶの面をたす',
+    label: '全部の面をたす',
     goal: '2つの面をたして、表面積を求める',
     desc: `$${f.q(A)}+${f.q(D)}=${f.q(T)}$`,
     quiz: choose('$π$ のついた数を計算すると、どれ？', `$${f.q(T)}$`, [

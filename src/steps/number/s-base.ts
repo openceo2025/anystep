@@ -54,7 +54,7 @@ function addDiffs(b: ReturnType<typeof steps>, ds: readonly Num[], o: { fig?: Sc
     '基準より**多い分（青）と、足りない分（赤）**は、打ち消し合う。先にまとめると、計算がらくになる。',
     [{ text: `多い分は合わせて $${dMx(P)}$、足りない分は合わせて $${dMx(Math.abs(numOf(Ng).v))}$。${S.n ? `くらべると、${S.n > 0 ? '多い分が' : '足りない分が'} $${dMx(Math.abs(numOf(S).v))}$ だけ大きい。` : 'ちょうど同じで、0 になる。'}` }],
   );
-  b.step(lines, { label: '符号ごとにまとめる', desc: both ? '#a{正の数}どうし、#e{負の数}どうしを先にたす' : 'ちがいを、ぜんぶたす', why: w, ...(o.fig ? { fig: o.fig } : {}) });
+  b.step(lines, { label: '符号ごとにまとめる', desc: both ? '#a{正の数}どうし、#e{負の数}どうしを先にたす' : 'ちがいを、全部たす', why: w, ...(o.fig ? { fig: o.fig } : {}) });
   if (both) b.step(ctr(`#a{${dMx(P)}}#e{${dMx(Ng)}}=${cN(S.n, S.n ? sg(S) : '0')}`), { label: '合わせる', desc: S.n ? `合計は $${sg(S)}$` : '多い分と足りない分が、ちょうど同じ' });
   return S;
 }
@@ -71,7 +71,7 @@ const whyMean = (B: string, n: number, S: Rat, u: string): Why =>
         note: '線より上に出た分を、足りない所へうつす。高さがそろった所が平均。基準の下は、動かさなくてよい',
       },
     ],
-    `ちがいの平均は「基準から、どれだけはなれているか」。さいごに基準の $${B}${u}$ をたすのを、わすれずに。`,
+    `ちがいの平均は「基準から、どれだけはなれているか」。最後に基準の $${B}${u}$ をたすのを、わすれずに。`,
   );
 
 /* ---- base：仮平均を使って平均を求める ---- */
@@ -136,7 +136,7 @@ export const base: Sub<Base> = {
       label: '基準の線をひく',
       goal: '基準（仮平均）の高さを決める',
       desc: `$${B.s}${U}$ の高さに、#b{基準の線}をひく。これを**仮平均**という`,
-      why: why('仮平均は、どう決めるの？', '**どの数でもよい**。データに近くて、ひき算しやすい、きりのよい数がおすすめ。', [{ text: `データはどれも $${B.s}$ くらいなので、$${B.s}$ を基準にすると、ちがいが小さな数になる。` }, { text: '基準をほかの数に変えても、さいごに出る平均は変わらない。' }]),
+      why: why('仮平均は、どう決めるの？', '**どの数でもよい**。データに近くて、ひき算しやすい、きりのよい数がおすすめ。', [{ text: `データはどれも $${B.s}$ くらいなので、$${B.s}$ を基準にすると、ちがいが小さな数になる。` }, { text: '基準をほかの数に変えても、最後に出る平均は変わらない。' }]),
       fig: F.scene({ phase: 'line' }, `棒グラフに、基準 ${T(B.s)} の線をひいた図`),
     });
     /* ちがいの出し方を1つ見せる。まちがえやすい、基準より小さいものを選ぶ */
@@ -148,11 +148,11 @@ export const base: Sub<Base> = {
       label: '基準とのちがいを出す',
       goal: 'それぞれの数から、基準をひく',
       desc: `線より上に出た分は #a{＋}、足りない分は #e{−} で表す`,
-      quiz: choose(`$${e.s}$ を、基準とのちがいで表すと？`, M(ed.s), [ed.v ? [M(sg(-ed.v)), `$${e.s}$ は、基準の $${B.s}$ より大きいかな、小さいかな`] : ['$+1$', '基準とぴったり同じなら、ちがいはいくつかな'], [M(e.s), 'もとの数ではなくて、基準との「ちがい」だよ'], [M(sg(ed.v - 1)), 'ひき算を、もう一度たしかめよう']]),
+      quiz: choose(`$${e.s}$ を、基準とのちがいで表すと？`, M(ed.s), [ed.v ? [M(sg(-ed.v)), `$${e.s}$ は、基準の $${B.s}$ より大きいかな、小さいかな`] : ['$+1$', '基準とぴったり同じなら、ちがいはいくつかな'], [M(e.s), 'もとの数ではなくて、基準との「ちがい」だよ'], [M(sg(ed.v - 1)), 'ひき算を、もう一度確かめよう']]),
     });
-    b.step(ctr(`${e.s}-${B.s}=${cN(ed.v, ed.s)}`), { label: `${names[ei]} のちがい`, desc: ed.v < 0 ? `$${B.s}$ に $${dMx(-ed.v)}$ 足りない` : ed.v > 0 ? `$${B.s}$ より $${dMx(ed.v)}$ 多い` : 'ちょうど基準と同じ', why: why('どちらから、どちらをひくの？', '**それぞれの数 − 基準**。基準より大きければ ＋、小さければ − になる。', [{ lines: [ctr(`${dMx(B.v + 3)}-${B.s}=#a{+3}`), ctr(`${dMx(B.v - 3)}-${B.s}=#e{-3}`)], note: '基準より 3 大きいと $+3$、3 小さいと $-3$' }], 'ひく順を逆にすると、符号がぜんぶ反対になってしまう。'), fig: F.scene({ phase: 'diff', pick: (i) => i === ei }, `${names[ei]} は、基準より ${T(ed.s)}`) });
+    b.step(ctr(`${e.s}-${B.s}=${cN(ed.v, ed.s)}`), { label: `${names[ei]} のちがい`, desc: ed.v < 0 ? `$${B.s}$ に $${dMx(-ed.v)}$ 足りない` : ed.v > 0 ? `$${B.s}$ より $${dMx(ed.v)}$ 多い` : 'ちょうど基準と同じ', why: why('どちらから、どちらをひくの？', '**それぞれの数 − 基準**。基準より大きければ ＋、小さければ − になる。', [{ lines: [ctr(`${dMx(B.v + 3)}-${B.s}=#a{+3}`), ctr(`${dMx(B.v - 3)}-${B.s}=#e{-3}`)], note: '基準より 3 大きいと $+3$、3 小さいと $-3$' }], 'ひく順を逆にすると、符号が全部反対になってしまう。'), fig: F.scene({ phase: 'diff', pick: (i) => i === ei }, `${names[ei]} は、基準より ${T(ed.s)}`) });
     const dl = ds.map((d) => cN(d.v, d.s));
-    b.step(rowsOf(dl, perOf(dl)), { label: 'ぜんぶのちがい', desc: '同じように、ほかの数のちがいも出す', fig: F.scene({ phase: 'diff' }, `基準とのちがい。${ds.map((d, i) => `${names[i]} ${T(d.s)}`).join('、')}`) });
+    b.step(rowsOf(dl, perOf(dl)), { label: '全部のちがい', desc: '同じように、ほかの数のちがいも出す', fig: F.scene({ phase: 'diff' }, `基準とのちがい。${ds.map((d, i) => `${names[i]} ${T(d.s)}`).join('、')}`) });
     const S = addDiffs(b, ds, { goal: '小さな数のたし算で、合計を出す' });
     const m = qdiv(S, Q(n)),
       mean = qadd(B.q, m);
@@ -161,8 +161,8 @@ export const base: Sub<Base> = {
       label: 'ちがいの平均を出す',
       goal: '出入りをならして、同じ高さにする',
       desc: `${tsu(n)}にならすと、基準より $${mS}$ の高さでそろう`,
-      why: why('「ならす」って、どういうこと？', '**多い所から足りない所へ分けて、ぜんぶを同じ高さにする**こと。それが平均。', [{ play: [F.scene({ phase: 'diff' }, '基準とのちがい'), F.scene({ phase: 'level', mean: numOf(m).v, meanS: mS }, 'ならした図')], note: '青の出っぱりが、赤のへこみをうめて、高さがそろう' }]),
-      quiz: choose('ちがいの平均は、どう出す？', M(`${pMx(S, true)}÷${n}`), [[M(`${pMx(S, true)}÷${ds.filter((d) => d.v).length === n ? n - 1 : ds.filter((d) => d.v).length}`), ds.some((d) => !d.v) ? 'ちがいが 0 のものも、1つと数えよう。ぜんぶでいくつかな' : 'データはいくつあるか、もう一度数えてみよう'], [M(`${pMx(S, true)}÷${B.s}`), 'いくつ分にならすのかな。データの個数を見よう'], [M(`${pMx(S, true)}×${n}`), '同じ高さに分けるのは、どんな計算かな']]),
+      why: why('「ならす」って、どういうこと？', '**多い所から足りない所へ分けて、全部を同じ高さにする**こと。それが平均。', [{ play: [F.scene({ phase: 'diff' }, '基準とのちがい'), F.scene({ phase: 'level', mean: numOf(m).v, meanS: mS }, 'ならした図')], note: '青の出っぱりが、赤のへこみをうめて、高さがそろう' }]),
+      quiz: choose('ちがいの平均は、どう出す？', M(`${pMx(S, true)}÷${n}`), [[M(`${pMx(S, true)}÷${ds.filter((d) => d.v).length === n ? n - 1 : ds.filter((d) => d.v).length}`), ds.some((d) => !d.v) ? 'ちがいが 0 のものも、1つと数えよう。全部でいくつかな' : 'データはいくつあるか、もう一度数えてみよう'], [M(`${pMx(S, true)}÷${B.s}`), 'いくつ分にならすのかな。データの個数を見よう'], [M(`${pMx(S, true)}×${n}`), '同じ高さに分けるのは、どんな計算かな']]),
       fig: F.scene({ phase: 'level', mean: numOf(m).v, meanS: mS }, `ならすと、どれも基準より ${T(mS)} の高さ`),
     });
     b.add(ctr(`${B.s}${m.n < 0 ? '-' : '+'}${dMx(Math.abs(numOf(m).v) === numOf(m).v ? m : Q(-m.n, m.d))}=#c{${dMx(mean)}}`), {
@@ -275,7 +275,7 @@ export const basd: Sub<Basd> = {
         goal: '出入りを合わせて、目標とくらべる',
         desc: '目標とのちがいの**合計**が $0$ より大きければ、合計で目標に届いている',
         why: why('なぜ、ちがいの合計を見るの？', '目標より多くできた日の分で、**足りなかった日の分をうめられる**から。', [{ fig: F.scene({ phase: 'diff', vals: false }, alt), note: '青（多い分）と赤（足りない分）の、どちらが大きいかで決まる' }]),
-        quiz: choose('目標に届いたかを知るには、何を見る？', 'ちがいの合計', [['＋ の日の数', '日数が多くても、足りない分が大きいことがあるよ'], ['さいごの日のちがい', '1日だけでは、全体のことは分からないよ']]),
+        quiz: choose('目標に届いたかを知るには、何を見る？', 'ちがいの合計', [['＋ の日の数', '日数が多くても、足りない分が大きいことがあるよ'], ['最後の日のちがい', '1日だけでは、全体のことは分からないよ']]),
         fig: F.scene({ phase: 'diff', vals: false }, alt),
       });
       const S = addDiffs(b, ds, { goal: '多い分と足りない分を合わせる' });
@@ -293,7 +293,7 @@ export const basd: Sub<Basd> = {
       });
       return b.done({ answer: ok ? (S.n ? `届いた（目標より $${dMx(S)}${U}$ 多い）` : '届いた（ちょうど目標と同じ）') : `届いていない（目標に $${dMx(Q(-S.n, S.d))}${U}$ 足りない）`, check: `目標の合計は $${B.s}×${n}=${dMx(gl)}${U}$、じっさいの合計は $${dMx(tot)}${U}$`, doneGoal: '目標とくらべられた！' });
     }
-    const S = addDiffs(b, ds, { goal: 'ちがいを、ぜんぶ合わせる' });
+    const S = addDiffs(b, ds, { goal: 'ちがいを、全部合わせる' });
     const m = qdiv(S, Q(n)),
       mean = qadd(B.q, m),
       mS = m.n ? sg(m) : '0';
@@ -301,8 +301,8 @@ export const basd: Sub<Basd> = {
       label: 'ちがいの平均を出す',
       goal: '出入りをならして、同じ高さにする',
       desc: `${tsu(n)}にならすと、基準より $${mS}$ の高さでそろう`,
-      why: why('「ならす」って、どういうこと？', '**多い所から足りない所へ分けて、ぜんぶを同じ高さにする**こと。それが平均。', [{ play: [F.scene({ phase: 'diff', vals: false }, alt), F.scene({ phase: 'level', mean: numOf(m).v, meanS: mS, vals: false }, 'ならした図')], note: '青の出っぱりが、赤のへこみをうめて、高さがそろう' }], ds.some((d) => !d.v) ? 'ちがいが $0$ のものも、1つと数える。わる数を減らさないように。' : undefined),
-      quiz: choose('ちがいの平均は、どう出す？', M(`${pMx(S, true)}÷${n}`), [[M(`${pMx(S, true)}÷${ds.some((d) => !d.v) ? ds.filter((d) => d.v).length : n - 1}`), ds.some((d) => !d.v) ? 'ぜんぶでいくつあるか、数えてみよう。$0$ も1つだよ' : 'ぜんぶでいくつあるか、もう一度数えてみよう'], [M(`${pMx(S, true)}÷2`), 'いくつ分にならすのかな']]),
+      why: why('「ならす」って、どういうこと？', '**多い所から足りない所へ分けて、全部を同じ高さにする**こと。それが平均。', [{ play: [F.scene({ phase: 'diff', vals: false }, alt), F.scene({ phase: 'level', mean: numOf(m).v, meanS: mS, vals: false }, 'ならした図')], note: '青の出っぱりが、赤のへこみをうめて、高さがそろう' }], ds.some((d) => !d.v) ? 'ちがいが $0$ のものも、1つと数える。わる数を減らさないように。' : undefined),
+      quiz: choose('ちがいの平均は、どう出す？', M(`${pMx(S, true)}÷${n}`), [[M(`${pMx(S, true)}÷${ds.some((d) => !d.v) ? ds.filter((d) => d.v).length : n - 1}`), ds.some((d) => !d.v) ? '全部でいくつあるか、数えてみよう。$0$ も1つだよ' : '全部でいくつあるか、もう一度数えてみよう'], [M(`${pMx(S, true)}÷2`), 'いくつ分にならすのかな']]),
       fig: F.scene({ phase: 'level', mean: numOf(m).v, meanS: mS, vals: false }, `ならすと、どれも基準より ${T(mS)}`),
     });
     b.add(ctr(`${B.s}${m.n < 0 ? '-' : '+'}${dMx(m.n < 0 ? Q(-m.n, m.d) : m)}=#c{${dMx(mean)}}`), {
@@ -343,9 +343,9 @@ export const day: Sub<Day> = {
     group: G,
     sub: '順にたして、ある日の数を出す',
     form: '{a}の数は {0} {b}。\n前の日とのちがい（2日目から順に）\n{1}\n{c}を求める',
-    f: [{ name: 'わかっている日の数', ops: '-.', size: 's' }, { name: '前の日とのちがい', keys: [','], ops: '+-.', size: 'full' }],
+    f: [{ name: '分かっている日の数', ops: '-.', size: 's' }, { name: '前の日とのちがい', keys: [','], ops: '+-.', size: 'full' }],
     o: [
-      { name: 'わかっている日', items: [{ v: 'first', t: '1日目' }, { v: 'last', t: '最後の日' }] },
+      { name: '分かっている日', items: [{ v: 'first', t: '1日目' }, { v: 'last', t: '最後の日' }] },
       { name: '単位', items: DU.map((u) => ({ v: u, t: u === 'no' ? '（単位なし）' : UT[u].trim() })) },
       { name: '求めるもの', items: [{ v: 'end', t: 'もう一方のはしの日の数' }, { v: 'max', t: 'いちばん多い日' }, { v: 'min', t: 'いちばん少ない日' }] },
     ],
@@ -353,13 +353,13 @@ export const day: Sub<Day> = {
     note: 'ちがいは「,」で区切って、6個まで',
   },
   read(v) {
-    const v0 = rN(v.f[0], 'わかっている日の数', { noFrac: true, min: -10000, max: 100000 }),
+    const v0 = rN(v.f[0], '分かっている日の数', { noFrac: true, min: -10000, max: 100000 }),
       ds = rNs(v.f[1], '前の日とのちがい', { noFrac: true, least: 2, most: 6, min: -100000, max: 100000 });
     fine([v0, ...ds], '数');
     const u = rOpt(v, 1, DU),
       first = rOpt(v, 0, ['first', 'last']) === 'first';
     const p: Day = { v0, ds: ds.map((d) => ({ ...d, s: d.v ? sg(d.q) : '0' })), first, u, w: rOpt(v, 2, ['end', 'max', 'min']) };
-    if (['nin', 'satsu', 'yen'].includes(u) && dayVals(p).some((x) => x.n < 0)) throw new UserError('とちゅうの日の数が、0 より小さくなります。はじめの数か、ちがいの数を見直してください');
+    if (['nin', 'satsu', 'yen'].includes(u) && dayVals(p).some((x) => x.n < 0)) throw new UserError('途中の日の数が、0 より小さくなります。はじめの数か、ちがいの数を見直してください');
     if (['nin', 'satsu', 'yen'].includes(u) && dayVals(p).some((x) => x.d !== 1)) throw new UserError(`${UT[u]}の数は、整数で入れてください`);
     return p;
   },
@@ -404,7 +404,7 @@ export const day: Sub<Day> = {
     const lab = (i: number): string => hs[i].s;
     const from0 = first ? 0 : n - 1;
     const alt = (a: number, c: number): string => `棒グラフ。${names.slice(a, c + 1).map((s, i) => `${s} ${T(hs[a + i].s)}`).join('、')}`;
-    b.start(ctr(`"${names[from0]}"→${v0.s}${U}`), { label: '問題', desc: `わかっているのは、${names[from0]}の $${v0.s}${U}$ と、前の日とのちがい`, goal: '「前の日とのちがい」の意味を確かめる', fig: F.scene({ from: from0, to: from0, label: lab }, alt(from0, from0)) });
+    b.start(ctr(`"${names[from0]}"→${v0.s}${U}`), { label: '問題', desc: `分かっているのは、${names[from0]}の $${v0.s}${U}$ と、前の日とのちがい`, goal: '「前の日とのちがい」の意味を確かめる', fig: F.scene({ from: from0, to: from0, label: lab }, alt(from0, from0)) });
     const k = first ? 0 : n - 2;
     const d1 = ds[k];
     b.add(ctr(first ? `"${names[1]}"="${names[0]}"+(${d1.s})` : `"${names[n - 2]}"="${names[n - 1]}"-(${d1.s})`), {
@@ -412,7 +412,7 @@ export const day: Sub<Day> = {
       goal: 'どの日とくらべたちがいかを確かめる',
       desc: first ? `$${d1.s}$ は「1日目とくらべて $${dMx(Math.abs(d1.v))}$ ${d1.v < 0 ? '少ない' : '多い'}」。1日目の数にたす` : `$${d1.s}$ は「${names[n - 2]}とくらべて $${dMx(Math.abs(d1.v))}$ ${d1.v < 0 ? '少ない' : '多い'}」。もどるときは、反対にひく`,
       why: WHY_PREV,
-      quiz: choose(`${names[n > 2 ? 2 : 1]}の $${ds[n > 2 ? 1 : 0].s}$ は、どの日とくらべた数？`, names[n > 2 ? 1 : 0], [n > 2 ? ['1日目', '「前の日とのちがい」だよ。3日目の前の日は、何日目かな'] : null, ['ぜんぶの日の平均', 'くらべる相手は、すぐ前の日だけだよ']]),
+      quiz: choose(`${names[n > 2 ? 2 : 1]}の $${ds[n > 2 ? 1 : 0].s}$ は、どの日とくらべた数？`, names[n > 2 ? 1 : 0], [n > 2 ? ['1日目', '「前の日とのちがい」だよ。3日目の前の日は、何日目かな'] : null, ['全部の日の平均', 'くらべる相手は、すぐ前の日だけだよ']]),
       fig: F.scene({ from: from0, to: from0, label: lab, hot: k }, alt(from0, from0)),
     });
     const wrongEnd = dMx(qadd(v0.q, ds[first ? n - 2 : 0].q));
@@ -436,7 +436,7 @@ export const day: Sub<Day> = {
         label: `${names[j]}の数`,
         desc: back ? `${names[j + 1]}は、${names[j]}より $${dMx(Math.abs(d.v))}$ ${d.v < 0 ? '少ない' : '多い'}。だから、${names[j]}は $${hs[j].s}${U}$` : `前の日より $${dMx(Math.abs(d.v))}$ ${d.v < 0 ? '減って' : '増えて'}、$${hs[j].s}${U}$`,
         fig: first ? F.scene({ from: 0, to: j, label: lab, hot: j - 1, ...(w === 'end' && j === n - 1 ? { pick: j } : {}) }, alt(0, j)) : F.scene({ from: j, to: n - 1, label: lab, hot: j, ...(w === 'end' && j === 0 ? { pick: 0 } : {}) }, alt(j, n - 1)),
-        ...(i === 0 && back ? { why: why('もどるときは、なぜひくの？', '「前の日 ＋ ちがい ＝ その日」。だから、**その日 − ちがい ＝ 前の日**。', [{ text: `${names[j + 1]}は、${names[j]}から $${d.s}$ 変わった日。もどるには、その変化を取り消せばよい。増えていたならひき、減っていたならたす。` }]) } : i === 0 ? { why: why('まとめて一度にたしても、いいの？', `**ちがいをぜんぶたしてから**、1日目の数にたしても、同じになる。`, [{ lines: ctr(ds.map((x) => (x.v < 0 ? `(${x.s})` : x.s.replace('+', ''))).join('+').replace(/^\((-[\d.]+)\)/, '$1')), note: `ちがいの合計は $${dMx(qsub(qs[n - 1], qs[0]))}$。さいごの日だけを知りたいときは、このほうが早い` }]) } : {}),
+        ...(i === 0 && back ? { why: why('もどるときは、なぜひくの？', '「前の日 ＋ ちがい ＝ その日」。だから、**その日 − ちがい ＝ 前の日**。', [{ text: `${names[j + 1]}は、${names[j]}から $${d.s}$ 変わった日。もどるには、その変化を取り消せばよい。増えていたならひき、減っていたならたす。` }]) } : i === 0 ? { why: why('まとめて一度にたしても、いいの？', `**ちがいを全部たしてから**、1日目の数にたしても、同じになる。`, [{ lines: ctr(ds.map((x) => (x.v < 0 ? `(${x.s})` : x.s.replace('+', ''))).join('+').replace(/^\((-[\d.]+)\)/, '$1')), note: `ちがいの合計は $${dMx(qsub(qs[n - 1], qs[0]))}$。最後の日だけを知りたいときは、このほうが早い` }]) } : {}),
       });
     }
     if (w === 'end') {
@@ -514,7 +514,7 @@ export const hike: Sub<Hike> = {
       label: 'ちがいをつなげる',
       goal: 'どことどこをくらべたちがいかを見る',
       desc: `$${ds[0].s}$ は「$A$ とくらべた $B$」、$${ds[1].s}$ は「$B$ とくらべた $C$」。順につなげる`,
-      why: why('なぜ、たすだけで差が出るの？', '**とちゅうの地点を通って、上り下りを合わせる**と、はじめと終わりの差になる。', [{ play: hs.map((_, k) => F.scene({ from: 0, to: k, label: () => null, level: 0 }, alt(k))), note: '点線が $A$ の高さ。上がった分と下がった分を合わせた所に着く' }], '「前の地点との差」であって、「$A$ との差」ではない。取りちがえないように。'),
+      why: why('なぜ、たすだけで差が出るの？', '**途中の地点を通って、上り下りを合わせる**と、はじめと終わりの差になる。', [{ play: hs.map((_, k) => F.scene({ from: 0, to: k, label: () => null, level: 0 }, alt(k))), note: '点線が $A$ の高さ。上がった分と下がった分を合わせた所に着く' }], '「前の地点との差」であって、「$A$ との差」ではない。取りちがえないように。'),
       quiz: choose(`$${ds[1].s}$ は、どことどこをくらべた数？`, '$B$ とくらべた $C$ の高さ', [['$A$ とくらべた $C$ の高さ', '「前の地点」とくらべた数だよ。$C$ の前の地点はどこかな'], ['$C$ とくらべた $B$ の高さ', 'どちらをもとにしているかを、問題文で確かめよう']]),
       fig: F.scene({ from: 0, to: 0, label: lab, hot: 0, level: 0 }, alt(0)),
     });
@@ -524,7 +524,7 @@ export const hike: Sub<Hike> = {
       const m = Math.max(...hs.map((h) => h.v)),
         at = [...hs.keys()].filter((i) => hs[i].v === m);
       const big = [...ds.keys()].sort((x, y) => ds[y].v - ds[x].v)[0] + 1;
-      /* 同じ高さの地点が2つ以上あるときは、ぜんぶ答える */
+      /* 同じ高さの地点が2つ以上あるときは、全部答える */
       const whichT = at.map((i) => `$${names[i]}$`).join('と');
       b.add(ctr(hs.map((h, i) => (at.includes(i) ? `!{#c{${h.s}}}` : h.s)).join('、')), { label: 'いちばん高い地点', goal: 'A とくらべた高さどうしをくらべる', desc: at.length > 1 ? `いちばん大きいのは $${hs[at[0]].s}$。${whichT}が、同じ高さでならんでいる` : at[0] === 0 ? '$A$ より高い地点はない。$A$ がいちばん高い' : `いちばん大きいのは $${hs[at[0]].s}$。地点 ${whichT}`, why: why('ちがいがいちばん大きい地点ではないの？', 'ちがいは「前の地点からの上り」。くらべるのは、**A を 0 とした高さ**。', [{ fig: F.scene({ from: 0, to: last, label: lab, pick: at, level: 0 }, alt(last)), note: '点の高さをくらべる' }]), quiz: choose('いちばん高い地点は、どこ？', whichT, [...(at.includes(big) ? [] : [[`$${names[big]}$`, 'それは、いちばん大きく上った地点。高さどうしをくらべよう'] as [string, string]]), ...names.map((s, i) => [i, s] as const).filter(([i]) => !at.includes(i)).reverse().map(([, s]): [string, string] => [`$${s}$`, '$A$ とくらべた高さを見よう'])]), fig: F.scene({ from: 0, to: last, label: lab, pick: at, level: 0 }, alt(last)) });
       return b.done({ answer: `地点 ${whichT}${m ? `（$A$ より $${dMx(m)}'m'$ 高い）` : ''}`, check: `$A$ を $0$ とした高さは、順に ${listT(hs.map((h) => h.s))}。いちばん大きいのは $${hs[at[0]].s}$`, doneGoal: 'いちばん高い地点が分かった！' });
@@ -615,7 +615,7 @@ export const gap: Sub<Gap> = {
       b.add(ctr(cross ? `#a{${dMx(Math.abs(hi.v))}}+#e{${dMx(Math.abs(lo.v))}}=#c{${ds}}` : `${dMx(Math.max(Math.abs(hi.v), Math.abs(lo.v)))}-${dMx(Math.min(Math.abs(hi.v), Math.abs(lo.v)))}=#c{${ds}}`), {
         label: '差の大きさを出す',
         goal: '図で、間の長さを求める',
-        desc: cross ? `$0$ から上に $${dMx(Math.abs(hi.v))}$、下に $${dMx(Math.abs(lo.v))}$。$0$ をはさむので、合わせる` : `どちらも $0$ より${hi.v < 0 ? '下' : '上'}。$0$ からのきょりの差が、2つの間`,
+        desc: cross ? `$0$ から上に $${dMx(Math.abs(hi.v))}$、下に $${dMx(Math.abs(lo.v))}$。$0$ をはさむので、合わせる` : `どちらも $0$ より${hi.v < 0 ? '下' : '上'}。$0$ からの距離の差が、2つの間`,
         why: why(cross ? 'なぜ、たし算になるの？' : 'なぜ、ひき算になるの？', cross ? `$${lo.s}$ から $0$ まで上がって、さらに $${hi.s}$ まで上がる。**2つ分の長さ**を合わせる。` : '$0$ からの2つの長さは、**重なっている所**がある。重なっていない分が、2つの差。', [{ fig: fig(cross ? 2 : 3) }]),
         quiz: choose('2つの間は、どれだけ？', M(ds + u), [[M(dMx(cross ? Math.abs(Math.abs(a.v) - Math.abs(c.v)) : Math.abs(a.v) + Math.abs(c.v)) + u), cross ? '$0$ をはさんでいるよ。図で、上から下までの長さを見よう' : '2つとも、$0$ の同じがわにあるよ'], [M(`-${ds}${u}`), '「どれだけはなれているか」は、マイナスにならないよ'], [M(dMx(Math.max(Math.abs(a.v), Math.abs(c.v))) + u), '$0$ からではなく、2つの間の長さだよ']]),
         fig: fig(2),

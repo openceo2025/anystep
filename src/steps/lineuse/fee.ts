@@ -190,7 +190,7 @@ function crossSteps(b: Builder, F: TwoFig, s: { xn: string; u: string; yn: strin
       desc: `$x=${N(x)}$ のとき、どちらも $${N(y)}$ 円`,
       quiz: chooseVal(`$x=${N(x)}$ のときの${s.yn}は、いくら？`, `$${N(y)}$ 円`, [
         P.b.n ? [`$${N(m)}$ 円`, 'はじめにかかる代金も、たそう'] : null,
-        [`$${N(qadd(y, P.a))}$ 円`, '1つ分多いよ。かけ算を見なおそう'],
+        [`$${N(qadd(y, P.a))}$ 円`, '1つ分多いよ。かけ算を見直そう'],
         [`$${N(qmul(y, Q(2)))}$ 円`, '片方の式だけで計算すればいいよ'],
       ]),
     });
@@ -341,14 +341,14 @@ export const feeMod: Mod<Fee> = {
     const L = low === 'A' ? A : B,
       H = low === 'A' ? B : A;
     b.add([ctr(`x>${whole ? N(x!) : `${N(x!)}`}\u3000"→"\u3000${n}"${s.u}から"`)], {
-      label: '整数になおす',
+      label: '整数に直す',
       goal: `$x>${N(x!)}$ に合う、いちばん小さい整数をさがす`,
       desc: whole ? `$${N(x!)}$ ${s.u}では、まだ同じ。安くなるのは、その次の $${n}$ ${s.u}から` : `$${N(x!)}$ は、$${n - 1}$ と $${n}$ の間。$${n - 1}$ ${s.u}ではまだ高いので、$${n}$ ${s.u}から`,
       quiz: choose(`${nLow}のほうが安くなるのは、何${s.u}から？`, `$${n}$ ${s.u}から`, [
         n - 1 > 0 ? [`$${n - 1}$ ${s.u}から`, whole ? `$${n - 1}$ ${s.u}では、どちらも同じ${s.yn}だよ` : `$${n - 1}$ ${s.u}は、まだ交点の左だよ`] : null,
         [`$${n + 1}$ ${s.u}から`, `その1つ前でも、もう安くなっていないかな`],
       ]),
-      why: why('整数には、どうなおすの？', `交点の前と後の整数で、ほんとうに${s.yn}をくらべてみればよい。`, [
+      why: why('整数には、どう直すの？', `交点の前と後の整数で、ほんとうに${s.yn}をくらべてみればよい。`, [
         { lines: [ctr(`"${n - 1}${s.u}：A "${N(at2(A, n - 1))}"円、B "${N(at2(B, n - 1))}"円"`), ctr(`"${n}${s.u}：A "${N(at2(A, n))}"円、B "${N(at2(B, n))}"円"`)], note: `$${n}$ ${s.u}で、はじめて ${nLow}のほうが安くなる` },
       ], '四捨五入ではないよ。「安くなる」のは、交点より右の整数から。'),
       fig: F.D.at(F.look(n, { xv: Q(n), marks: [mk(x!, y, { id: 'cr' }), mk(Q(n), at2(L, n), { yt: null, hot: true })], hot: [`${low}1`] })),
@@ -414,7 +414,7 @@ export const feeatMod: Mod<FeeAt> = {
           ? {
               quiz: chooseVal(`${s.use(`$${N(x)}$`)}の、${k} の${s.yn}は？`, `$${N(y)}$ 円`, [
                 p.b.n && p.a.n ? [`$${N(m)}$ 円`, `${s.base}も、たそう`] : null,
-                [`$${N(qadd(y, qadd(p.a, Q(p.a.n ? 0 : 100))))}$ 円`, 'かけ算を、もう一度たしかめよう'],
+                [`$${N(qadd(y, qadd(p.a, Q(p.a.n ? 0 : 100))))}$ 円`, 'かけ算を、もう一度確かめよう'],
                 p.b.n ? [`$${N(qmul(qadd(p.a, p.b), x))}$ 円`, `${s.base}は、1回だけだよ`] : null,
               ]),
             }
@@ -540,7 +540,7 @@ export const freeMod: Mod<Free> = {
     k: 'free',
     name: '定額をこえると増える',
     group: '料金をくらべる',
-    sub: 'とちゅうから増える料金',
+    sub: '途中から増える料金',
     form: '{0} GB まで {1} 円。\nこえると、1 GB ごとに {2} 円ずつ増える。\n{a}\n使った量（GB）か料金（円）：{3}',
     f: [...freeF, { name: '使った量か料金', ops: '.', size: 'm' }],
     o: [{ name: '求めるもの', items: [{ v: 'y', t: 'その量を使ったときの料金' }, { v: 'x', t: 'その料金になるのは何 GB' }] }],
@@ -557,7 +557,7 @@ export const freeMod: Mod<Free> = {
   },
   text: ({ k, base, p }) => `${T(k)}GBまで${T(base)}円、こえると1GBごとに${T(p)}円`,
   ask: ({ k, base, p, v, askX }) => ({ text: `データを使う料金は、$${N(k)}$ GB まで ${yen(base)}。それをこえると、1 GB ごとに ${yen(p)}ずつ増える。\n${askX ? `料金が ${yen(v)}になるのは、何 GB 使ったとき？` : `$${N(v)}$ GB 使ったときの料金は？`}` }),
-  start: () => 'とちゅうで増え方が変わる料金を、式とグラフにする',
+  start: () => '途中で増え方が変わる料金を、式とグラフにする',
   solve(P) {
     const { k, base, p, v, askX } = P;
     const x = askX ? qadd(k, qdiv(qsub(v, base), p)) : v;

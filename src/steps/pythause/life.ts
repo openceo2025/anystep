@@ -17,7 +17,7 @@ const lad: Part1 = {
     sub: '高さ・はしごの長さ',
     form: 'はしごを、下のはしが壁から {0} m はなれるように\n立てかけた。{a}が {1} m のとき、もう一方は？',
     f: [F1('壁からのはなれ'), F1('長さ')],
-    o: [{ name: 'わかっているもの', items: [{ v: 'l', t: 'はしごの長さ' }, { v: 'h', t: 'とどく高さ' }] }],
+    o: [{ name: '分かっているもの', items: [{ v: 'l', t: 'はしごの長さ' }, { v: 'h', t: 'とどく高さ' }] }],
     ex: [vals('lad', [0.7, 2.5], ['l']), vals('lad', [2, 6], ['l']), vals('lad', [1.5, 2], ['h'])],
     note: 'はしごの長さが分かっていれば高さを、高さが分かっていれば長さを求める',
   },
@@ -123,9 +123,9 @@ const map: Part1 = {
         const b = steps(),
           f = mk();
         b.start(ctr(`"地図 "${c.s}'cm'," 標高 "${lo.s}'m'"、"${hi.s}'m'`), { label: '問題の図', goal: '2地点の、実際の距離を求める', desc: '地図の長さは、真上から見た水平な距離。山を横から見た図で考える', fig: f.solo() });
-        b.group({ label: '水平な距離を求める', goal: '地図の長さを、実際の距離になおす', desc: `実際の水平な距離は $${w.s}$ m`, quiz: chooseVal('$AC$ は、実際には何 m？', `$${w.s}'m'$`, [[`$${cmS}'m'$`, 'それは cm で表した数。m になおそう'], [`$${nMx(Q(cq.n * s, cq.d * 1000), dec)}'m'$`, '$1\'m\'=100\'cm\'$ だよ'], [`$${nMx(Q(cq.n * s, cq.d * 10), dec)}'m'$`, '$1\'m\'=100\'cm\'$ だよ。10 でわっていないかな']]) });
+        b.group({ label: '水平な距離を求める', goal: '地図の長さを、実際の距離に直す', desc: `実際の水平な距離は $${w.s}$ m`, quiz: chooseVal('$AC$ は、実際には何 m？', `$${w.s}'m'$`, [[`$${cmS}'m'$`, 'それは cm で表した数。m に直そう'], [`$${nMx(Q(cq.n * s, cq.d * 1000), dec)}'m'$`, '$1\'m\'=100\'cm\'$ だよ'], [`$${nMx(Q(cq.n * s, cq.d * 10), dec)}'m'$`, '$1\'m\'=100\'cm\'$ だよ。10 でわっていないかな']]) });
         b.step(ctr(`${c.s}×${s}=${cmS}" (cm)"`), { label: '縮尺をかける', desc: `地図は、実際の長さを $${s}$ 分の1にちぢめたもの。だから $${s}$ 倍する`, fresh: true, fig: f.solo({ lines: { 'A′B′': { pen: 'a', w: 3.6, hot: true } } }), why: why('なぜ、地図の長さは水平な距離なの？', '地図は、土地を**真上**から見てちぢめた図。坂のかたむきは、地図の長さには入っていない。', [{ fig: f.solo({ lines: { 'A′B′': { pen: 'a', w: 3.4 }, AC: { pen: 'a', w: 3.4 } }, labs: { 'A′B′': null } }), note: '$A$・$B$ を真下におろすと、地図の上の点になる。地図の長さは $AC$ と同じ' }]) });
-        b.step(eq('#a{AC}', `${cmS}'cm'=${w.s}'m'`), { label: 'm になおす', desc: '$100$ でわる。標高と単位をそろえておく', fig: f.set({ labs: { 'A′B′': null, AC: { v: w.s, pen: 'a' } } }).solo({ lines: { AC: { pen: 'a', w: 3.4, hot: true } } }) });
+        b.step(eq('#a{AC}', `${cmS}'cm'=${w.s}'m'`), { label: 'm に直す', desc: '$100$ でわる。標高と単位をそろえておく', fig: f.set({ labs: { 'A′B′': null, AC: { v: w.s, pen: 'a' } } }).solo({ lines: { AC: { pen: 'a', w: 3.4, hot: true } } }) });
         b.add(eq('#c{BC}', `${hi.s}-${lo.s}=${h.s}`), { label: '標高の差を求める', goal: '2地点の、高さのちがいを求める', desc: `$BC$ は、$A$ と $B$ の標高の差`, fresh: true, fig: f.set({ labs: { BC: { v: h.s, pen: 'c' } } }).solo({ lines: { BC: { pen: 'c', w: 3.4, hot: true } } }), quiz: chooseVal('高さ $BC$ は、何 m？', M(h.s), [[M(hi.s), 'それは $B$ の標高。海面からの高さだよ'], [M(nMx(Q(z.n * a.d + a.n * z.d, z.d * a.d), dec)), 'たすのではなく、ちがいを求めよう']]) });
         const x1 = take(b, f, { legs: ['AC', 'BC'], hyp: 'AB', v: { AC: w, BC: h }, goal: '2地点を結ぶ線が斜辺の、直角三角形を見つける', desc: '$AC$ は水平、$BC$ は垂直。だから $∠C=90°$', say: '$△ACB$ は、$∠C=90°$ の直角三角形', quiz: choose('$A$ と $B$ の距離は、直角三角形のどの辺？', '斜辺', [['直角をはさむ辺', '直角は、水平な線と垂直な線の間にあるよ'], ['どの辺でもない', '$A$・$B$・$C$ を結んだ三角形を見てみよう']]) });
         return fits(b.done({ answer: meter(x1.s), check: `2乗でくらべる。$${powMx(w.s)}+${powMx(h.s)}=${nMx(sqOf(x1), dec)}$ で、$${powMx(x1.s)}$ と同じ！ ${ap(N(x1))} m なので、水平な距離 ${M(w.s)} m より少し長い`, doneGoal: '実際の距離が求まった！' }));
@@ -181,7 +181,7 @@ const see: Part1 = {
         const b = steps(),
           f = mk();
         b.start(ctr(`"高さ "${m.s}'m'," 半径 "${R}'km'`), { label: '問題の図', goal: 'いちばん遠い地点までの距離を求める', desc: '$P$ から地球にふれるように引いた線の、ふれる点 $Q$ が、いちばん遠い所', fig: f.solo() });
-        b.add(ctr(`${m.s}'m'=${hs}'km'`), { label: '単位を km にそろえる', goal: '高さを km になおす', desc: '$1000$ m が $1$ km。だから $1000$ でわる', fresh: true, fig: f.solo({ lines: { OP: null } }), quiz: chooseVal(`${M(m.s)} m は、何 km？`, `$${hs}'km'$`, [[`$${D(h * 10, 4)}'km'$`, '100 でわっていないかな。1 km は 1000 m だよ'], [`$${m.s}'km'$`, 'm のままになっているよ。地球の半径の km とそろえよう']]) });
+        b.add(ctr(`${m.s}'m'=${hs}'km'`), { label: '単位を km にそろえる', goal: '高さを km に直す', desc: '$1000$ m が $1$ km。だから $1000$ でわる', fresh: true, fig: f.solo({ lines: { OP: null } }), quiz: chooseVal(`${M(m.s)} m は、何 km？`, `$${hs}'km'$`, [[`$${D(h * 10, 4)}'km'$`, '100 でわっていないかな。1 km は 1000 m だよ'], [`$${m.s}'km'$`, 'm のままになっているよ。地球の半径の km とそろえよう']]) });
         f.n++;
         const p = puller(f, { legs: ['OQ', 'PQ'], hyp: 'OP' }, 1, Math.tan(t));
         b.group({ label: '直角三角形を見つける', goal: '半径と、見える線が作る直角三角形を見つける', desc: '$∠Q=90°$ で、斜辺は $OP$', quiz: choose('$△OQP$ の直角は、どこ？', '$∠Q$', [['$∠O$', '$O$ は地球の中心。$OP$ と $OQ$ の間の角は、とがっているね'], ['$∠P$', '見える線が地球にふれる点は、どこかな']]) });
@@ -194,7 +194,7 @@ const see: Part1 = {
         b.step(eq('#c{PQ^2}', `${sum}×${hs}`), { label: '和と差を計算する', desc: 'あとは、かけ算が1回だけ' });
         const ex = near(e2, Number(p2));
         b.step([eq('#c{PQ^2}', p2, ex ? '=' : '≒')], { label: 'かけ算をする', desc: ex ? '電卓を使ってよい' : '電卓を使ってよい。小数第1位までの、およその数にした（≒ は「ほぼ等しい」）' });
-        b.add([eq('#c{PQ}', `√{${p2}}≒${xs}`, ex ? '=' : '≒')], { label: '正の平方根をとる', goal: '電卓で、およその長さを求める', desc: '電卓の √ のキーで、およその値を出す', fig: p.show({ OQ: String(R), PQ: { v: xs, hot: true }, OP: { v: op, size: 12 } }), quiz: chooseVal('$PQ$ は、およそ何 km？', `およそ $${xs}'km'$`, [[`およそ $${D(e2 / 2, 1)}'km'$`, '√ は、半分にすることではないよ'], [`およそ $${p2}'km'$`, 'それは2乗した数。長さになおそう']]) });
+        b.add([eq('#c{PQ}', `√{${p2}}≒${xs}`, ex ? '=' : '≒')], { label: '正の平方根をとる', goal: '電卓で、およその長さを求める', desc: '電卓の √ のキーで、およその値を出す', fig: p.show({ OQ: String(R), PQ: { v: xs, hot: true }, OP: { v: op, size: 12 } }), quiz: chooseVal('$PQ$ は、およそ何 km？', `およそ $${xs}'km'$`, [[`およそ $${D(e2 / 2, 1)}'km'$`, '√ は、半分にすることではないよ'], [`およそ $${p2}'km'$`, 'それは2乗した数。長さに直そう']]) });
         return fits(b.done({ answer: `およそ $${xs}'km'$`, check: `$${xs}^2$ は、およそ $${D(Number(xs) ** 2, 0)}$。$PQ^2$（およそ $${D(e2, 0)}$）とほぼ同じ`, doneGoal: '見わたせる距離が求まった！' }));
       },
     };

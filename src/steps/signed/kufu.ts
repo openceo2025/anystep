@@ -216,7 +216,7 @@ const WHY_SWAP: Why = why('かける順を、変えていいの？', 'かけ算�
 
 /* ---- 解く ---- */
 
-/** のこりの計算を Arith にまかせて、答えまで進める */
+/** 残りの計算を Arith にまかせて、答えまで進める */
 function rest(a: Arith): { v: Rat; s: string } {
   const v = a.run();
   return { v, s: nMx(v, a.last?.f === 'd') };
@@ -294,7 +294,7 @@ export function solveBun(p: BunP): KitSolution {
       quiz: chooseVal('かっこの中を計算すると、どれ？', `$${next}$`, [
         S.v.n !== 0 && [`$${side(w(minus(S), !sh.left))}$`, 'かっこの中の答えの符号を、もう一度見てみよう'],
         [`$${side(w(sum(flipped), !sh.left))}$`, '2つめの数の符号を、もう一度見てみよう'],
-        [`$${side(w({ v: qadd(S.v, Q(S.v.n < 0 ? -10 : 10)), dec: S.dec }, !sh.left))}$`, 'くり上がり・くり下がりを、もう一度たしかめよう'],
+        [`$${side(w({ v: qadd(S.v, Q(S.v.n < 0 ? -10 : 10)), dec: S.dec }, !sh.left))}$`, 'くり上がり・くり下がりを、もう一度確かめよう'],
       ]),
     });
     const { s } = rest(new Arith(b, tree(next), { quiz: true, pre: 'r' }));
@@ -330,9 +330,9 @@ export function solveBun(p: BunP): KitSolution {
       { lines: [calc0(chain(a)), calc(next)], note: '前から順にかけるより、ずっとらくな式になった' },
     ]),
     quiz: chooseVal('次の行は、どれ？', `$${next}$`, [
-      [`$${chain([minus(pr), ...others])}$`, '負の数の個数を数えて、符号をたしかめよう'],
+      [`$${chain([minus(pr), ...others])}$`, '負の数の個数を数えて、符号を確かめよう'],
       [`$${chain([sum([a[i], a[j]]), ...others])}$`, 'たし算ではなく、かけ算をするよ'],
-      [`$${chain([{ v: qmul(pr.v, Q(10)), dec: false }, ...others])}$`, '0 の個数を、もう一度たしかめよう'],
+      [`$${chain([{ v: qmul(pr.v, Q(10)), dec: false }, ...others])}$`, '0 の個数を、もう一度確かめよう'],
     ]),
   });
   const { s } = rest(new Arith(b, tree(next), { quiz: true, pre: 'r' }));
@@ -376,14 +376,14 @@ export function solveInv(p: InvP): KitSolution {
   if (dec || v.d === 1)
     b.add(lines(frac), {
       label: '分数の形にする',
-      goal: '分母と分子がある形に書きなおす',
-      desc: dec ? `小数を分数になおすと、$${plainN}=${frac}$` : `整数は、分母が $1$ の分数とみる`,
-      why: why(dec ? 'なぜ、分数になおすの？' : '分母が 1 の分数って、なに？', dec ? '小数のままだと、入れかえる分母と分子が無いから。' : '$[6/1]$ は $6÷1$ のことで、$6$ と同じ数。', [
+      goal: '分母と分子がある形に書き直す',
+      desc: dec ? `小数を分数に直すと、$${plainN}=${frac}$` : `整数は、分母が $1$ の分数とみる`,
+      why: why(dec ? 'なぜ、分数に直すの？' : '分母が 1 の分数って、なに？', dec ? '小数のままだと、入れかえる分母と分子が無いから。' : '$[6/1]$ は $6÷1$ のことで、$6$ と同じ数。', [
         { lines: [eq(plainN, frac)], note: '書き方が変わっただけで、数の大きさは同じ' },
       ]),
       quiz: chooseVal('分数の形にすると、どれ？', `$${frac}$`, [
         [`$${flipS(v)}$`, `$${plainN}$ と同じ大きさの分数にするよ。まだ入れかえないでね`],
-        [`$${v.n < 0 ? frac.slice(1) : '-' + frac}$`, '分数になおしても、符号は変わらないよ'],
+        [`$${v.n < 0 ? frac.slice(1) : '-' + frac}$`, '分数に直しても、符号は変わらないよ'],
       ]),
     });
   b.add(eq('"逆数"', flipS(v)), {
@@ -393,7 +393,7 @@ export function solveInv(p: InvP): KitSolution {
     why: why(
       '逆数の符号は、変わらないの？',
       `逆数は、**かけて 1 になる数**。$1$ は正の数だから、${sg}の数の逆数は${sg}の数。`,
-      [{ lines: [ctr(`${v.n < 0 ? `(${frac})` : frac}×${v.n < 0 ? `(${flipS(v)})` : flipS(v)}=1`)], note: v.n < 0 ? '負の数が2個だから、答えは正の数' : '分母と分子が、ぜんぶ約分できる' }],
+      [{ lines: [ctr(`${v.n < 0 ? `(${frac})` : frac}×${v.n < 0 ? `(${flipS(v)})` : flipS(v)}=1`)], note: v.n < 0 ? '負の数が2個だから、答えは正の数' : '分母と分子が、全部約分できる' }],
       '「逆」という字があるけれど、符号を反対にするのではないよ。',
     ),
     quiz: qeq(r, v)

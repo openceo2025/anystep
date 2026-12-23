@@ -81,7 +81,7 @@ function combFig(p: C1, o: { an?: boolean | 1; gap?: string; x?: string; link?: 
   const ia = A.findIndex((q) => Math.hypot(q[0] - O[0], q[1] - O[1]) < 0.01);
   const angs: AngSpec[] = [];
   if (o.an) {
-    /* 内がわに重ねるときは、2つの角が重なるので、大きさ（弧の大きさ）を変えて見分ける */
+    /* 内側に重ねるときは、2つの角が重なるので、大きさ（弧の大きさ）を変えて見分ける */
     angs.push(an('a', innerW(A, ia), dg(inOf(p.n)), 'a', p.pos === 'in' ? { r: Math.min(62, Math.hypot(K[0] - O[0], K[1] - O[1])), span: true } : {}));
     if (o.an !== 1) angs.push(an('b', innerW(B, 0), dg(inOf(p.m)), 'c', p.pos === 'in' ? { r: 24 } : {}));
   }
@@ -108,8 +108,8 @@ export const comb: Sub<C1> = {
       {
         name: 'かく場所',
         items: [
-          { v: 'out', t: '外がわ' },
-          { v: 'in', t: '内がわ' },
+          { v: 'out', t: '外側' },
+          { v: 'in', t: '内側' },
         ],
       },
       {
@@ -121,14 +121,14 @@ export const comb: Sub<C1> = {
       },
     ],
     ex: [vals('comb', [5, 4], ['out', 'gap']), vals('comb', [5, 3], ['in', 'base']), vals('comb', [5, 6], ['out', 'gap']), vals('comb', [6, 5], ['out', 'base'])],
-    note: '3 から 10 まで。内がわにかくときは、2つめの角の数を少なくする',
+    note: '3 から 10 まで。内側にかくときは、2つめの角の数を少なくする',
   },
   read(v) {
     const n = rGon(v, 0, '1つめの角の数', 10),
       m = rGon(v, 1, '2つめの角の数', 10),
       pos = rOpt(v, 0, ['out', 'in']),
       ask = rOpt(v, 1, ['gap', 'base']);
-    if (pos === 'in' && m >= n) throw new UserError(m === n ? '同じ正多角形だと、ぴったり重なって、すきまができません。2つめの角の数を少なくしてください' : `${reg(m)}は、${reg(n)}の内がわに入りません。2つめの角の数を、${n} より少なくしてください`);
+    if (pos === 'in' && m >= n) throw new UserError(m === n ? '同じ正多角形だと、ぴったり重なって、すきまができません。2つめの角の数を少なくしてください' : `${reg(m)}は、${reg(n)}の内側に入りません。2つめの角の数を、${n} より少なくしてください`);
     const g = pos === 'out' ? qsub(Q(360), qadd(inOf(n), inOf(m))) : qsub(inOf(n), inOf(m));
     if (ask === 'base' && num(g) >= 180 - 1e-9) throw new UserError(`すきまの角が ${dt(g)} で、頂点を結んでも、すきまに三角形ができません。角の数を多くするか、「すきまの角」をえらんでください`);
     return { n, m, pos, ask, g };
@@ -144,7 +144,7 @@ export const comb: Sub<C1> = {
       c = inOf(p.m),
       out = p.pos === 'out',
       base = p.ask === 'base';
-    b.start(eq(X, '"？"'), { label: '問題の図', goal: '∠x の大きさを求める', desc: `1つの辺をいっしょに使っているから、2つの正多角形の**辺の長さは、ぜんぶ等しい**`, ...bd.show(combFig(p)) });
+    b.start(eq(X, '"？"'), { label: '問題の図', goal: '∠x の大きさを求める', desc: `1つの辺をいっしょに使っているから、2つの正多角形の**辺の長さは、全部等しい**`, ...bd.show(combFig(p)) });
     const same = p.n === p.m;
     b.group({
       label: '1つの内角を求める',
@@ -152,8 +152,8 @@ export const comb: Sub<C1> = {
       desc: same ? `${reg(p.n)}の1つの内角は ${M(dg(a))}` : `${reg(p.n)}は ${M(col('a', dg(a)))}、${reg(p.m)}は ${M(col('c', dg(c)))}`,
       quiz: chooseVal(`${reg(p.n)}の1つの内角は？`, M(dg(a)), [
         [M(dg(outOf(p.n))), 'それは**外角**。$180°$ からひくと、内角になるよ'],
-        [M(dg(inSum(p.n))), 'それは、内角**ぜんぶ**の和だよ'],
-        [M(dg(inOf(p.n + 1))), `それは${reg(p.n + 1)}の内角。角の数を、もう一度たしかめよう`],
+        [M(dg(inSum(p.n))), 'それは、内角**全部**の和だよ'],
+        [M(dg(inOf(p.n + 1))), `それは${reg(p.n + 1)}の内角。角の数を、もう一度確かめよう`],
       ]),
     });
     b.step(inLine(p.n, `#a{${reg(p.n)}の内角}`), { label: `${reg(p.n)}の内角`, desc: `外角 ${M(`360°÷${p.n}=${dg(outOf(p.n))}`)} を、$180°$ からひく`, ...bd.show(combFig(p, { an: same ? true : 1 })), why: whyFast(p.n) });
@@ -175,8 +175,8 @@ export const comb: Sub<C1> = {
       ng: [out && num(p.g) !== 180 && num(p.g) - 180 > 0 && [M(dg(qsub(p.g, Q(180)))), '頂点のまわりは、一直線ではなくて1周だよ'], out ? [M(dg(qsub(Q(360), a))), `${reg(p.m)}の内角も、ひくのをわすれずに`] : num(qsub(Q(180), a)) !== num(p.g) && [M(dg(qsub(Q(180), a))), `それは${reg(p.n)}の外角。いまほしいのは、2つの内角のちがいだよ`]],
       end: bd.show(combFig(p, { an: !base, gap: dg(p.g) })),
       why: out
-        ? why('なぜ、360° からひくの？', '1つの点のまわりを、ぐるっと1周すると $360°$。角が3つなら、2つが分かれば、のこりも分かる。', [{ fig: angleScene(combFig(p, { an: true })), note: 'いっしょに使っている辺の、上のはしに、角が3つ集まっている' }], `すきまの角は、2つの**外角の和**とも等しい。${M(`${dg(outOf(p.n))}+${dg(outOf(p.m))}=${dg(p.g)}`)}`)
-        : why('なぜ、ひき算でいいの？', '2つの内角は、頂点と下の辺が重なっている。重なっている分をとると、すきまだけがのこる。', [{ fig: angleScene(combFig(p, { an: true })), note: '大きい弧が、外がわの正多角形の内角' }]),
+        ? why('なぜ、360° からひくの？', '1つの点のまわりを、ぐるっと1周すると $360°$。角が3つなら、2つが分かれば、残りも分かる。', [{ fig: angleScene(combFig(p, { an: true })), note: 'いっしょに使っている辺の、上のはしに、角が3つ集まっている' }], `すきまの角は、2つの**外角の和**とも等しい。${M(`${dg(outOf(p.n))}+${dg(outOf(p.m))}=${dg(p.g)}`)}`)
+        : why('なぜ、ひき算でいいの？', '2つの内角は、頂点と下の辺が重なっている。重なっている分をとると、すきまだけが残る。', [{ fig: angleScene(combFig(p, { an: true })), note: '大きい弧が、外側の正多角形の内角' }]),
     });
     if (!base) return b.done({ answer: M(`∠x=${dg(p.g)}`), check: out ? `すきまの角は、2つの外角の和でも出せる。${M(`${dg(outOf(p.n))}+${dg(outOf(p.m))}=${dg(p.g)}`)} で、同じ` : `外角のちがいでも出せる。${M(`${dg(outOf(p.m))}-${dg(outOf(p.n))}=${dg(p.g)}`)} で、同じ`, doneGoal: GOT });
     const x = qmul(qsub(Q(180), p.g), HALF);
@@ -198,15 +198,15 @@ export const comb: Sub<C1> = {
 function half(b: Builder, bd: Board, f0: FigSpec, f1: FigSpec, top: Rat, x: Rat, reason: string, lhs = X, name = '$∠x$'): void {
   b.group({
     label: '二等辺三角形を使う',
-    goal: 'のこりの2つの角が等しいことを使う',
-    desc: `2つの辺が等しいから、のこりの2つの角も等しい。$180°$ から ${M(dg(top))} をひいて、2 でわる`,
+    goal: '残りの2つの角が等しいことを使う',
+    desc: `2つの辺が等しいから、残りの2つの角も等しい。$180°$ から ${M(dg(top))} をひいて、2 でわる`,
     quiz: chooseVal(`${name} を求める式は？`, `$(180°-${dg(top)})÷2$`, [
-      [`$180°-${dg(top)}$`, 'それは、のこりの角**2つ分**だよ。1つ分にするには？'],
-      [`$180°-${dg(top)}÷2$`, '先に $180°$ からひいて、のこりを2つに分けよう'],
-      num(top) !== 120 && [`$${dg(top)}÷2$`, `${M(dg(top))} は、等しい2つの角とは**べつの角**。のこりは何度かな？`],
+      [`$180°-${dg(top)}$`, 'それは、残りの角**2つ分**だよ。1つ分にするには？'],
+      [`$180°-${dg(top)}÷2$`, '先に $180°$ からひいて、残りを2つに分けよう'],
+      num(top) !== 120 && [`$${dg(top)}÷2$`, `${M(dg(top))} は、等しい2つの角とは**べつの角**。残りは何度かな？`],
     ]),
   });
-  b.step(eq(lhs, `(180°-${dg(top)})÷2`), { label: '2つに分ける', desc: `${reason}。のこりの角を、2つに等しく分ける`, ...bd.show(f0), why: whyIso(reason) });
+  b.step(eq(lhs, `(180°-${dg(top)})÷2`), { label: '2つに分ける', desc: `${reason}。残りの角を、2つに等しく分ける`, ...bd.show(f0), why: whyIso(reason) });
   b.step(eq(lhs, dg(x)), { label: '計算する', desc: `${M(`180°-${dg(top)}=${dg(qsub(Q(180), top))}`)}。2 でわって ${M(dg(x))}`, ...bd.show(f1) });
 }
 
@@ -298,7 +298,7 @@ export const pdiag: Sub<C2> = {
       bd = new Board(),
       i = inOf(n),
       c = Q(180, n);
-    b.start(eq(X, '"？"'), { label: '問題の図', goal: '∠x の大きさを求める', desc: `${reg(n)}だから、辺の長さも、内角の大きさも、ぜんぶ等しい${n >= CUT ? '（図は、$A$ から $D$ のまわりだけ）' : ''}`, ...bd.show(pdFig(p)) });
+    b.start(eq(X, '"？"'), { label: '問題の図', goal: '∠x の大きさを求める', desc: `${reg(n)}だから、辺の長さも、内角の大きさも、全部等しい${n >= CUT ? '（図は、$A$ から $D$ のまわりだけ）' : ''}`, ...bd.show(pdFig(p)) });
     b.add(inLine(n, '#a{∠ABC}'), {
       label: '1つの内角を求める',
       goal: `まず、${reg(n)}の1つの内角を出す`,
@@ -306,8 +306,8 @@ export const pdiag: Sub<C2> = {
       ...bd.show(pdFig(p, { hi: true })),
       quiz: chooseVal(`${reg(n)}の1つの内角は？`, M(dg(i)), [
         [M(dg(outOf(n))), 'それは**外角**。$180°$ からひくと、内角になるよ'],
-        [M(dg(inSum(n))), 'それは、内角**ぜんぶ**の和だよ'],
-        [M(dg(inOf(n + 1))), `それは${reg(n + 1)}の内角。角の数を、もう一度たしかめよう`],
+        [M(dg(inSum(n))), 'それは、内角**全部**の和だよ'],
+        [M(dg(inOf(n + 1))), `それは${reg(n + 1)}の内角。角の数を、もう一度確かめよう`],
       ]),
       why: whyFast(n),
     });
@@ -330,7 +330,7 @@ export const pdiag: Sub<C2> = {
         label: '内角からひく',
         goal: '内角 ∠ABC から、∠DBC をひく',
         desc: '$∠ABC$ を、$BD$ が2つに分けている。$∠DBC$ をひいた残りが $#e{∠x}$',
-        ng: [[M(dg(i)), 'それは $∠ABC$ ぜんぶ。$∠x$ は、そのうちの $BD$ から $BA$ までだよ']],
+        ng: [[M(dg(i)), 'それは $∠ABC$ 全部。$∠x$ は、そのうちの $BD$ から $BA$ までだよ']],
         end: bd.show(pdFig(p, { db: dg(c), x: dg(x) })),
       });
       return b.done({ answer: M(`∠x=${dg(x)}`), check: `$∠x$ と $∠DBC$ をたすと、${M(`${dg(x)}+${dg(c)}=${dg(i)}`)}。1つの内角にもどる`, doneGoal: GOT });
@@ -342,7 +342,7 @@ export const pdiag: Sub<C2> = {
       desc: '$∠APB$ は、三角形 $PBC$ の **外角**。となり合わない2つの内角の和になる',
       quiz: quiz('$∠APB$ は、三角形 $PBC$ の何にあたる？', '外角', [
         ['内角', '三角形 $PBC$ の中の角は、$∠BPC$ のほうだよ'],
-        ['対頂角', '対頂角は、向かいあう角。$∠APB$ は、$∠BPC$ の**となり**にあるよ'],
+        ['対頂角', '対頂角は、向かい合う角。$∠APB$ は、$∠BPC$ の**となり**にあるよ'],
       ]),
     });
     b.step(eq(X, `#c{∠PBC}+#c{∠PCB}`), { label: '外角のきまりを使う', desc: '$∠x$ は、三角形 $PBC$ の外角。はなれた2つの内角の和', ...bd.show(pdFig(p, { c: dg(c), db: dg(c), tri: 'pbc' })), why: why('ほかの求め方はあるの？', '三角形 $PBC$ の内角の和からでも求められる。', [{ lines: [eq('∠BPC', `180°-${dg(c)}×2=${dg(i)}`), eq(X, `180°-${dg(i)}=${dg(x)}`)], note: '外角のきまりを使うと、たし算1回ですむ' }]) });
@@ -405,7 +405,7 @@ export const bisq: Sub<C3> = {
     const a = rAng(v, 0, '∠A', 40, 160),
       d = rAng(v, 1, '∠D', 40, 160),
       s = num(sumQ(a, d));
-    if (s > 290) throw new UserError(`∠A と ∠D の和が ${dt(sumQ(a, d))} で、のこりの2つの角が小さくなりすぎます。和を 290° までにしてください`);
+    if (s > 290) throw new UserError(`∠A と ∠D の和が ${dt(sumQ(a, d))} で、残りの2つの角が小さくなりすぎます。和を 290° までにしてください`);
     if (s < 80) throw new UserError('∠A と ∠D の和が小さくて、図がつぶれてしまいます。和を 80° からにしてください');
     return { a, d };
   },
@@ -457,7 +457,7 @@ export const bisq: Sub<C3> = {
       label: '三角形 PBC を見る',
       goal: '三角形 PBC の内角の和からひく',
       desc: `三角形 $PBC$ の角は、${M(O)} と ${M(K)} と ${M(X)}。和は $180°$`,
-      ng: [[M(dg(h)), `それは、${M(O)} と ${M(K)} の和。三角形の、のこりの角は？`], num(qsub(Q(360), h)) < 180 && [M(dg(qsub(Q(360), h))), '三角形の内角の和は、何度だったかな？']],
+      ng: [[M(dg(h)), `それは、${M(O)} と ${M(K)} の和。三角形の、残りの角は？`], num(qsub(Q(360), h)) < 180 && [M(dg(qsub(Q(360), h))), '三角形の内角の和は、何度だったかな？']],
       first: bd.show(bisFig(p, { tri: true, pale: true })),
       end: bd.show(bisFig(p, { tri: true, pale: true, x: dg(x) })),
       why: whyTri(),
@@ -563,7 +563,7 @@ export const tri3: Sub<C4> = {
       goal: '三角形 ABC の内角の和から、∠A をひく',
       desc: '三角形 $ABC$ の内角の和は $180°$。$∠A$ をひくと、$∠B$ と $∠C$ の和',
       q: '$∠B+∠C$ は？',
-      ng: [[M(dg(p.a)), 'それは $∠A$。のこりの2つの和を求めよう']],
+      ng: [[M(dg(p.a)), 'それは $∠A$。残りの2つの和を求めよう']],
       why: whyTri(),
     });
     b.group({
@@ -586,7 +586,7 @@ export const tri3: Sub<C4> = {
         ...bd.show(tri3Fig(p, { tri: true, pale: true })),
         quiz: quiz('三角形 $PBC$ の中に、○ と ● はいくつずつある？', '2つずつ', [
           ['1つずつ', 'それは、$BC$ に**近い**ほうの線のとき。色のついた三角形を見てみよう'],
-          ['3つずつ', '3つずつなら、三角形 $ABC$ ぜんぶの $∠B$ と $∠C$ だよ'],
+          ['3つずつ', '3つずつなら、三角形 $ABC$ 全部の $∠B$ と $∠C$ だよ'],
         ]),
       });
     minus(b, {
@@ -596,7 +596,7 @@ export const tri3: Sub<C4> = {
       label: '三角形 PBC を見る',
       goal: '三角形 PBC の内角の和からひく',
       desc: `三角形 $PBC$ の、下の2つの角の和は ${M(dg(use))}`,
-      ng: [two && [M(dg(qsub(Q(180), one))), '三角形 $PBC$ の中には、○ も ● も2つずつあるよ'], [M(dg(use)), 'それは、下の2つの角の和。のこりの角は？'], !two && [M(dg(qsub(Q(180), qmul(one, Q(2))))), 'それは、$BC$ に遠いほうの線のとき。○ と ● は、1つずつだよ']],
+      ng: [two && [M(dg(qsub(Q(180), one))), '三角形 $PBC$ の中には、○ も ● も2つずつあるよ'], [M(dg(use)), 'それは、下の2つの角の和。残りの角は？'], !two && [M(dg(qsub(Q(180), qmul(one, Q(2))))), 'それは、$BC$ に遠いほうの線のとき。○ と ● は、1つずつだよ']],
       first: bd.show(tri3Fig(p, { tri: true, pale: true })),
       end: bd.show(tri3Fig(p, { tri: true, pale: true, x: dg(x) })),
     });
@@ -660,7 +660,7 @@ export const hole: Sub<C5> = {
     b.start(eq('角の和', '"？"'), { label: '問題の図', goal: '印をつけた角の和を求める', desc: `${M('#a{"青"}')} は外の${gon(n)}の内角、${M('#c{"緑"}')} は穴のまわりの、**穴でないほう**の角`, ...bd.show(holeFig(p)) });
     b.add(eq(O, `180°×(${n}-2)=${so}°`), {
       label: '外の角をたす',
-      goal: `外がわの${gon(n)}の内角の和を求める`,
+      goal: `外側の${gon(n)}の内角の和を求める`,
       desc: `青い角は、${gon(n)}の内角。和は ${M(`${so}°`)}`,
       ...bd.show(holeFig(p, { st: 1 })),
       quiz: chooseVal('青い角の和は？', `$180°×(${n}-2)$`, [
@@ -674,8 +674,8 @@ export const hole: Sub<C5> = {
       goal: '1周から、穴の内角をひく',
       desc: `穴の頂点のまわりは、どれも1周で $360°$。そこから、穴の${gon(m)}の内角をひく`,
       quiz: chooseVal('緑の角の和を求める式は？', `$360°×${m}-180°×(${m}-2)$`, [
-        [`$180°×(${m}-2)$`, `それは、穴の**内がわ**の角の和。色のついた所の角は、どちら側？`],
-        [`$360°×${m}$`, 'そこには、穴の内がわの角もふくまれているよ'],
+        [`$180°×(${m}-2)$`, `それは、穴の**内側**の角の和。色のついた所の角は、どちら側？`],
+        [`$360°×${m}$`, 'そこには、穴の内側の角もふくまれているよ'],
         [`$180°×${m}-180°×(${m}-2)$`, '1つの頂点のまわりは、一直線ではなくて、ぐるっと1周だよ'],
       ]),
     });
@@ -683,7 +683,7 @@ export const hole: Sub<C5> = {
       label: '1周からひく',
       desc: `1周が ${tu(m)}分から、穴の${gon(m)}の内角の和をひく`,
       ...bd.show(holeFig(p, { st: 2 })),
-      why: why('なぜ、360° からひくの？', '穴の1つの頂点に集まる角は、**穴の内がわの角**と、**色のついた所の角**の2つ。合わせると1周になる。', [
+      why: why('なぜ、360° からひくの？', '穴の1つの頂点に集まる角は、**穴の内側の角**と、**色のついた所の角**の2つ。合わせると1周になる。', [
         {
           fig: angleScene({
             h: 150,
@@ -693,11 +693,11 @@ export const hole: Sub<C5> = {
               { id: 'q', a: [171, 60], b: [106, 120] },
             ],
             angs: [an('in', wedge([236, 120], [171, 60], [106, 120]), '穴', 'g', { r: 24 }), an('ou', dirW([171, 60], dirOf([171, 60], [106, 120]), dirOf([171, 60], [236, 120]) + 360), '', 'c', { r: 30 })],
-            alt: '穴の1つの頂点。穴の内がわの角と、外がわの角で1周',
+            alt: '穴の1つの頂点。穴の内側の角と、外側の角で1周',
           }),
-          note: '灰色が穴。緑の角は、$360°$ から、穴の内がわの角をひいた大きさ',
+          note: '灰色が穴。緑の角は、$360°$ から、穴の内側の角をひいた大きさ',
         },
-      ], '穴の**内がわ**の角をたしてしまわないように。'),
+      ], '穴の**内側**の角をたしてしまわないように。'),
     });
     b.step(eq(I, `${si}°`), { label: '計算する', desc: M(`${full}°-${inSum(m)}°=${si}°`) });
     b.add(eq('角の和', `#a{${so}°}+#c{${si}°}=${all}°`), {
@@ -706,7 +706,7 @@ export const hole: Sub<C5> = {
       desc: `合わせて ${M(`${all}°`)}`,
       ...bd.show(holeFig(p)),
       quiz: chooseVal('印をつけた角の和は？', `$${all}°$`, [
-        [`$${so + inSum(m)}°$`, '穴の内がわの角ではなくて、色のついた所の角をたそう'],
+        [`$${so + inSum(m)}°$`, '穴の内側の角ではなくて、色のついた所の角をたそう'],
         [`$${so}°$`, 'それは、外の角だけ。穴のまわりの角もあるよ'],
         [`$${all - 360}°$`, 'たし算を、もう一度ていねいにしてみよう'],
       ]),

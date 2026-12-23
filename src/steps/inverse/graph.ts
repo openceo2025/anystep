@@ -73,14 +73,14 @@ function solveGraph(p: Gr): ReturnType<Mod<Gr>['solve']> {
     quiz: chooseVal(`$x=${N(back)}$ のとき、$y$ の値は？`, `$y=${N(yb)}$`, [
       [`$y=${N(qneg(yb))}$`, '符号のきまりを思い出そう。わる数は負の数だよ'],
       [`$y=${N(qmul(l.a, back))}$`, 'かけるのではなく、わるよ'],
-      [`$y=${N(yAt(l, pos[m - 1] === -back.n ? pos[0] : pos[m - 1]))}$`, '$x$ に入れる数を、たしかめよう'],
+      [`$y=${N(yAt(l, pos[m - 1] === -back.n ? pos[0] : pos[m - 1]))}$`, '$x$ に入れる数を、確かめよう'],
     ]),
   });
   const half = Math.ceil(m / 2);
   b.step(pos.slice(0, half).map((x) => ctr(`y=${subLine(l, x)}`)), { label: 'xが正の数のとき', desc: `$x=${pos[0]}$ から順に入れる`, fig: F.scene({ y: posI.slice(0, half), dots: 'none', pick: Object.fromEntries(posI.slice(0, half).map((i) => [i, 'c' as Pen])), alt: '表の右側が、半分うまった' }), fresh: true });
   if (m > half) b.step(pos.slice(half).map((x) => ctr(`y=${subLine(l, x)}`)), { label: '残りの正の数', desc: `$x$ が大きくなるほど、$y$ は $0$ に近い数になる`, fig: F.scene({ y: posI, dots: 'none', pick: Object.fromEntries(posI.slice(half).map((i) => [i, 'c' as Pen])), alt: '表の右側がうまった' }), fresh: true });
   b.step(ctr(`#d{${N(l.a)}}÷#b{0}" … 計算できない"`), { label: 'xが 0 のとき', desc: '$0$ でわることはできない。表には × と書く', fig: F.scene({ y: [m, ...posI], dots: 'none', pick: { [m]: 'e' }, alt: 'x＝0 の列は × になった' }), fresh: true, why: whyZero(l) });
-  b.step([...pos].reverse().slice(0, 2).map((x) => ctr(`y=${subLine(l, -x)}`)), { label: 'xが負の数のとき', desc: `正の数のときと、$y$ の**符号だけ**がちがう${m > 2 ? '。残りの列も同じように求める' : ''}`, fig: F.scene({ y: 'all', dots: 'none', pick: Object.fromEntries(negI.map((i) => [i, 'c' as Pen])), alt: '表がぜんぶうまった' }), fresh: true });
+  b.step([...pos].reverse().slice(0, 2).map((x) => ctr(`y=${subLine(l, -x)}`)), { label: 'xが負の数のとき', desc: `正の数のときと、$y$ の**符号だけ**がちがう${m > 2 ? '。残りの列も同じように求める' : ''}`, fig: F.scene({ y: 'all', dots: 'none', pick: Object.fromEntries(negI.map((i) => [i, 'c' as Pen])), alt: '表が全部うまった' }), fresh: true });
   const p1 = Q(pos[1]),
     y1 = yAt(l, p1);
   b.add(ctr(posI.slice(0, 3).map((i) => ptMx(xs[i], yAt(l, xs[i]), false, true)).join('"　"')), {
@@ -125,14 +125,14 @@ function solveGraph(p: Gr): ReturnType<Mod<Gr>['solve']> {
     desc: '点を、**なめらかな曲線**でつなぐ。曲線は**2つ**できる',
     quiz: choose('点を、どうつなぐとよい？', 'なめらかな2つの曲線でつなぐ', [
       ['となりの点を、直線でつなぐ', '間の点は、まっすぐにならんでいたかな'],
-      ['ぜんぶの点を、1本の曲線でつなぐ', '$x=0$ の所には、点があったかな'],
+      ['全部の点を、1本の曲線でつなぐ', '$x=0$ の所には、点があったかな'],
       ['$x$ が正の数の所だけ、曲線をかく', '$x$ が負の数の所にも、点があるよ'],
     ]),
   });
   b.step(say(`$x>0$ の点をつなぐ → **${neg ? '右下' : '右上'}**の曲線`), { label: '1つめの曲線', desc: 'ものさしは使わず、手でなめらかにつなぐ', fig: F.scene({ y: 'all', on: curve.filter((e) => e.id === 'f-p'), alt: `${neg ? '右下' : '右上'}に、なめらかな曲線が1つ` }), fresh: true });
   b.step(say(`$x<0$ の点をつなぐ → **${neg ? '左上' : '左下'}**の曲線`), { label: '2つめの曲線', desc: '$x=0$ の点が無いので、2つの曲線は**つながらない**', fig: F.scene({ y: 'all', on: curve, eq: `y=${invPen(l)}`, alt: `${altInv(l)} のグラフ。${placeWord(l)}に、曲線が2つ` }), fresh: true, why: whyTwo(l) });
   /* 軸との間に残るすきまを、赤い線で見せる */
-  /* y 軸のほうは、軸の名前「y」・点・目もりの数に重ならないように、少し内がわ */
+  /* y 軸のほうは、軸の名前「y」・点・目もりの数に重ならないように、少し内側 */
   const E = M * 0.97,
     V = M * 0.67,
     W = Math.abs(f(V)),
@@ -146,7 +146,7 @@ function solveGraph(p: Gr): ReturnType<Mod<Gr>['solve']> {
     why: whyAxis(l),
     quiz: choose('曲線を先までのばすと、軸とはどうなる？', '近づくけれど、ぶつからない', [
       ['軸にぶつかって、重なる', `$${N(l.a)}$ をどんな数でわると、$0$ になるかな`],
-      ['軸をこえて、反対がわへ行く', '$x>0$ のとき、$y$ の符号は変わるかな'],
+      ['軸をこえて、反対側へ行く', '$x>0$ のとき、$y$ の符号は変わるかな'],
       ['だんだん、軸からはなれる', '$x$ が大きいとき、$y$ は $0$ に近いかな。遠いかな'],
     ]),
   });
@@ -193,7 +193,7 @@ interface Match {
 }
 const R = 8;
 const mg = new Plane({ x: [-R - 0.6, R + 0.6], y: [-R - 0.6, R + 0.6], sx: 1, sy: 1, nx: 2, ny: 2, h: 252 });
-/** 方眼の中で読める、右がわの交点。まん中に近いもの */
+/** 方眼の中で読める、右側の交点。まん中に近いもの */
 export function lattice(a: number, max: number = R): [number, number] | null {
   const n = Math.abs(a);
   const c = Array.from({ length: max }, (_, i) => i + 1).filter((x) => n % x === 0 && n / x <= max);
@@ -207,8 +207,8 @@ function matchFig(p: Match, o: { pens?: Pen[]; at?: number } = {}): Scene {
     return mg.hyper(`f${i}`, qnum(l.a), { pen: o.pens?.[i] ?? 'k', o: on ? 1 : 0.28, w: on && o.at !== undefined ? 3.6 : 2.6 });
   });
   const els: El[] = curves.flat();
-  /* 名前は、左がわの曲線の「線の上」に書く。そばに書くと、となりの曲線の名前に見えてしまう。
-   * 右がわは、通る点の座標を出すので、あけておく。ほかの曲線・ほかの名前から、いちばん遠い所をえらぶ */
+  /* 名前は、左側の曲線の「線の上」に書く。そばに書くと、となりの曲線の名前に見えてしまう。
+   * 右側は、通る点の座標を出すので、あけておく。ほかの曲線・ほかの名前から、いちばん遠い所をえらぶ */
   const names: El[] = [];
   const k = scaleOf(mg),
     put: P2[] = [];
@@ -271,7 +271,7 @@ function solveMatch(p: Match): ReturnType<Mod<Match>['solve']> {
       why: whyTwo(ls[neg[0]]),
       quiz: choose(`グラフが**左上と右下**に出る${T}は、どれ？`, neg.map(nm).join('、'), [
         [pos.map(nm).join('、'), tab ? '$x$ が正の数のとき、$y$ も正の数。点は右上に出るよ' : '比例定数が正の数だと、$x$ と $y$ は同じ符号になるよ'],
-        [ids.filter((i) => i !== neg[0]).map(nm).join('、'), tab ? '1つずつ、$x$ と $y$ の符号をたしかめよう' : '1つずつ、比例定数の符号をたしかめよう'],
+        [ids.filter((i) => i !== neg[0]).map(nm).join('、'), tab ? '1つずつ、$x$ と $y$ の符号を確かめよう' : '1つずつ、比例定数の符号を確かめよう'],
         [ids.map(nm).join('、'), tab ? '下の段の符号が、ちがう表があるよ' : '$x=1$ を入れて、$y$ の符号を見てみよう'],
       ]),
     });
@@ -301,7 +301,7 @@ function solveMatch(p: Match): ReturnType<Mod<Match>['solve']> {
     [cx, cy] = lattice(ls[c].a.n)!;
   return b.done({
     answer: KANA.slice(0, ls.length).map((k, j) => `${k} … ${nm(who.indexOf(j))}${tab ? `（$${form(who.indexOf(j))}$）` : ''}`).join('\n'),
-    check: `${tab ? `${NO[c]} の表の積は $${nMx(ls[c].a)}$ なので、式は $${form(c)}$。` : `$${form(c)}$ に `}$x=${-cx}$ を入れると $y=${nMx(-cy)}$。グラフ ${KANA[who[c]]} は、反対がわの点 $${ptMx(-cx, -cy)}$ も通っている！`,
+    check: `${tab ? `${NO[c]} の表の積は $${nMx(ls[c].a)}$ なので、式は $${form(c)}$。` : `$${form(c)}$ に `}$x=${-cx}$ を入れると $y=${nMx(-cy)}$。グラフ ${KANA[who[c]]} は、反対側の点 $${ptMx(-cx, -cy)}$ も通っている！`,
     doneGoal: `${T}とグラフが組になった！`,
   });
 }
@@ -364,7 +364,7 @@ function solveOnp(p: Onp): ReturnType<Mod<Onp>['solve']> {
   b.start(eq('y', invPen(l)), {
     label: '問題の式と点',
     goal: `点 $${pt}$ が、グラフの上にあるかを調べる`,
-    desc: '目で見るだけでは、わずかなずれに気づけない。**計算**でたしかめる',
+    desc: '目で見るだけでは、わずかなずれに気づけない。**計算**で確かめる',
     fig: g.scene(Pt([]), `点 (${alt(N(x))}, ${alt(N(y))}) だけをかいた座標平面`),
   });
   b.add(eq('#b{x}×#c{y}', `#d{${N(l.a)}}`), {
@@ -372,7 +372,7 @@ function solveOnp(p: Onp): ReturnType<Mod<Onp>['solve']> {
     goal: 'グラフの上の点が、どんな点かを考える',
     desc: `グラフの上の点は、どれも $x×y=#d{${N(l.a)}}$ になる`,
     fresh: true,
-    why: why('グラフの上の点は、どんな点？', 'グラフは「式に合う $x$ と $y$ の組」を、ぜんぶ点にしたもの。だから、上にある点は**式に合う**。', [{ play: [0.7, 1, 1.5].map((k) => { const X = Math.sqrt(Math.abs(qnum(l.a))) * k; return g.scene([...curve, ...rectOn(g, 'r', [X, fOf(l)(X)]), dotp('q', [X, fOf(l)(X)], { pen: 'a', r: 6 })], '曲線の上の点でつくる長方形は、いつも同じ広さ'); }), note: `曲線の上なら、どこでも $x×y=${N(l.a)}$。長方形の広さが同じ`, ms: 900 }]),
+    why: why('グラフの上の点は、どんな点？', 'グラフは「式に合う $x$ と $y$ の組」を、全部点にしたもの。だから、上にある点は**式に合う**。', [{ play: [0.7, 1, 1.5].map((k) => { const X = Math.sqrt(Math.abs(qnum(l.a))) * k; return g.scene([...curve, ...rectOn(g, 'r', [X, fOf(l)(X)]), dotp('q', [X, fOf(l)(X)], { pen: 'a', r: 6 })], '曲線の上の点でつくる長方形は、いつも同じ広さ'); }), note: `曲線の上なら、どこでも $x×y=${N(l.a)}$。長方形の広さが同じ`, ms: 900 }]),
     quiz: chooseVal(`$y=${invMx(l)}$ のグラフの上の点は、いつもどうなる？`, `$x×y=${N(l.a)}$`, [
       [`$y÷x=${N(l.a)}$`, 'それは比例 $y=ax$ のグラフの点だよ'],
       [`$x+y=${N(l.a)}$`, `式に $x=1$ を入れて、$y$ を求めてみよう。たすと $${N(l.a)}$ になるかな`],
@@ -384,7 +384,7 @@ function solveOnp(p: Onp): ReturnType<Mod<Onp>['solve']> {
     desc: `左の数が $x$ 座標、右の数が $y$ 座標。積は $${N(xy)}$`,
     fig: g.scene([...rect, ...Pt([])], `点と原点でつくる長方形。積は ${alt(N(xy))}`),
     fresh: true,
-    quiz: chooseVal(`点 $${pt}$ で、$x×y$ は？`, `$${N(xy)}$`, withSign(x.n < 0 || y.n < 0, `$${N(xy)}$`, [`$${N(qneg(xy))}$`, '符号のきまりを、たしかめよう'], [
+    quiz: chooseVal(`点 $${pt}$ で、$x×y$ は？`, `$${N(xy)}$`, withSign(x.n < 0 || y.n < 0, `$${N(xy)}$`, [`$${N(qneg(xy))}$`, '符号のきまりを、確かめよう'], [
       [`$${N(Q(x.n * y.d + y.n * x.d, x.d * y.d))}$`, 'たすのではなく、かけるよ'],
       [`$${N(l.a)}$`, '式の数ではなく、点の座標を使って計算しよう'],
       qdiv(y, x).d <= 60 && [`$${N(qdiv(y, x))}$`, 'わるのではなく、かけるよ'],
@@ -413,7 +413,7 @@ export const onpMod: Mod<Onp> = {
     k: 'onp',
     name: '点を通るか',
     group: 'グラフ',
-    sub: '座標をかけて、たしかめる',
+    sub: '座標をかけて、確かめる',
     form: '比例定数が {0} の反比例の\nグラフは、点（ {1} , {2} ）を通る？',
     f: [
       { name: '比例定数', keys: ['frac'], ops: '-.', size: 'm' },
@@ -488,7 +488,7 @@ function solveDir(p: Dir): ReturnType<Mod<Dir>['solve']> {
     label: '2つのxで計算する',
     goal: '左の点と右の点で、$y$ の値をくらべる',
     desc: `$x=${N(x1)}$ のとき $y=${N(y1)}$、$x=${N(x2)}$ のとき $y=${N(y2)}$`,
-    quiz: chooseVal(`$x=${N(x2)}$ のとき、$y$ の値は？`, `$y=${N(y2)}$`, withSign(l.a.n < 0 || x2.n < 0, `$y=${N(y2)}$`, [`$y=${N(qneg(y2))}$`, '符号のきまりを、たしかめよう'], [[`$y=${N(qmul(l.a, x2))}$`, 'かけるのではなく、わるよ'], [`$y=${N(y1)}$`, `それは $x=${N(x1)}$ のときだよ`]])),
+    quiz: chooseVal(`$x=${N(x2)}$ のとき、$y$ の値は？`, `$y=${N(y2)}$`, withSign(l.a.n < 0 || x2.n < 0, `$y=${N(y2)}$`, [`$y=${N(qneg(y2))}$`, '符号のきまりを、確かめよう'], [[`$y=${N(qmul(l.a, x2))}$`, 'かけるのではなく、わるよ'], [`$y=${N(y1)}$`, `それは $x=${N(x1)}$ のときだよ`]])),
   });
   b.step(ctr(`y=${subLine(l, x1)}`), { label: '左の点', desc: `$x=${N(x1)}$ を入れる`, fig: g.scene([...half, ...m1], `左の点 (${alt(N(x1))}, ${alt(N(y1))})`), fresh: true });
   b.step(ctr(`y=${subLine(l, x2)}`), { label: '右の点', desc: `$x=${N(x2)}$ を入れる。$${N(x1)}$ より大きい数`, fig: g.scene([...half, ...m1, ...m2], `右の点 (${alt(N(x2))}, ${alt(N(y2))})`), fresh: true });

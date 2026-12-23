@@ -336,7 +336,7 @@ test('lineuse：特別な場合', () => {
   assert.equal(got(a('fee', [80000, 12000, 110000, 6000], ['fridge', 'from']))[0], 6);
 });
 
-/** 1つの問題の、画面に出る文をぜんぶつないだもの */
+/** 1つの問題の、画面に出る文を全部つないだもの */
 function words(k: string, f: (string | number)[], o: string[] = []): string {
   const out: string[] = [];
   const walk = (v: unknown, key = ''): void => {

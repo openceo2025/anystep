@@ -117,7 +117,7 @@ const readers: Record<string, (v: Vals) => P> = {
     const xs = rList(v.f[0], '数の列', { minLen: 1, maxLen: 16, min: -9999, max: 9999 });
     /* 「1、4、7、…」のように、3つだけの列も本によくある。差が同じときだけは、3つでも受ける */
     const even3 = xs.length === 3 && qeq(qsub(xs[1], xs[0]), qsub(xs[2], xs[1]));
-    if (xs.length < 4 && !even3) throw new UserError('きまりをたしかめるために、数を 4 つ以上、「,」で区切って入れてください。つづきの数を、もう少し足してみよう');
+    if (xs.length < 4 && !even3) throw new UserError('きまりを確かめるために、数を 4 つ以上、「,」で区切って入れてください。つづきの数を、もう少し足してみよう');
     if (xs.some((x) => 1000 % x.d !== 0)) throw new UserError('数の列は、整数か小数で入れてください');
     const rule = findRule(xs);
     const at = rOpt(v, 0, ['at', 'find']) === 'at';
@@ -228,12 +228,12 @@ const readers: Record<string, (v: Vals) => P> = {
     };
   },
   yaku(v) {
-    const r = int(v, 0, 'さいごの列の個数', 1, 500);
+    const r = int(v, 0, '最後の列の個数', 1, 500);
     return {
       k: 'yaku',
-      text: `碁石の数あて（薬師算）：さいごの列が${r}個`,
-      ask: { text: `碁石を、正方形の周りの形にならべる。次に、1辺の石はそのままにして、のこりの石を、その1辺にそろえてならべなおす。\nさいごの列が $${r}$ 個になったとき、碁石は全部で何個？` },
-      start: 'さいごの列の個数から、全部の個数を当てる',
+      text: `碁石の数あて（薬師算）：最後の列が${r}個`,
+      ask: { text: `碁石を、正方形の周りの形にならべる。次に、1辺の石はそのままにして、残りの石を、その1辺にそろえてならべ直す。\n最後の列が $${r}$ 個になったとき、碁石は全部で何個？` },
+      start: '最後の列の個数から、全部の個数を当てる',
       solve: () => solveYaku(r),
     };
   },
@@ -332,12 +332,12 @@ const kinds: Kind[] = [
     }),
   },
   {
-    k: 'yaku', name: '薬師算', group: '数の列・数あて', sub: 'ならべなおして、石の数を当てる',
-    form: '碁石を、正方形の周りにならべる。\n1辺にそろえて、のこりの石をならべなおすと、\nさいごの列が {0} 個になった。全部で何個？',
-    f: [num('さいごの列の個数')],
+    k: 'yaku', name: '薬師算', group: '数の列・数あて', sub: 'ならべ直して、石の数を当てる',
+    form: '碁石を、正方形の周りにならべる。\n1辺にそろえて、残りの石をならべ直すと、\n最後の列が {0} 個になった。全部で何個？',
+    f: [num('最後の列の個数')],
     ex: [vals('yaku', [3]), vals('yaku', [5]), vals('yaku', [8])],
     preview: preview((v) => {
-      int(v, 0, 'さいごの列の個数', 1, 500);
+      int(v, 0, '最後の列の個数', 1, 500);
       return yakuAny(0, { side: 'n"個"' });
     }),
   },

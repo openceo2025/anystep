@@ -1,7 +1,7 @@
 /* 文字式の計算：答えも、途中の行も、文の中の式も、エンジンとは別の計算（JavaScript の数）で確かめる。
  *   1 共通の約束（lint）
  *   2 どの型の答えも、文字に数を入れた計算と合う
- *   3 途中の行・説明・たしかめ・なぜ？ に出てくる「＝」が、ぜんぶ正しい
+ *   3 途中の行・説明・たしかめ・なぜ？ に出てくる「＝」が、全部正しい
  *   4 やってみるの選択肢：正解と同じ値のまちがいが、まざっていない
  *   5 いろいろな式の答え（0 になる・はじめから簡単・小数と分数など）　6 解けない入力　7 でたらめに打った式
  *   8 図とまとめ　9 共通の部品 fracexp.ts（文字が2つ以上でも動く）
@@ -171,7 +171,7 @@ function gridValue(m: Extract<M, { k: 'g' }>, env: Env, where: string): number {
     });
   return [...up].reduce<number>((a, c) => a + (c ?? 0), 0) + sg * lo.reduce<number>((a, c) => a + (c ?? 0), 0);
 }
-/** 1つの問題の、途中の行をぜんぶ調べる。＝ でつないだ行は、前の行と同じ値。返り値は、値を調べた行の数 */
+/** 1つの問題の、途中の行を全部調べる。＝ でつないだ行は、前の行と同じ値。返り値は、値を調べた行の数 */
 function checkRows(sol: KitSolution, env: Env, where: string): number {
   let last: number | null = null,
     n = 0;
@@ -327,7 +327,7 @@ function checkAll(sol: KitSolution, v: Vals, where: string): void {
 
 /* ---- 答え ---- */
 
-/** 出題と、入力の画面の例を、ぜんぶ集める */
+/** 出題と、入力の画面の例を、全部集める */
 function* everything(n?: number, seed?: string): Generator<{ v: Vals; sol: KitSolution; code: string; lv: number }> {
   for (const lv of [1, 2, 3, 4]) for (const m of problems(theme, lv, n, seed)) yield { ...m, lv };
   for (const k of theme.kinds) for (const v of k.ex) yield { v, sol: theme.solve(theme.read(v)), code: `例 ${k.k} ${v.f.map(nodesStr).join(' | ')}`, lv: 0 };

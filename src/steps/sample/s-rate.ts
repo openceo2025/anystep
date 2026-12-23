@@ -141,7 +141,7 @@ export function finish(b: Builder, o: { v: number; u: string; inAll: string; fig
       ? {}
       : {
           quiz: choose('どう答えるのがよい？', `${w}と考えられる`, [
-            [`ちょうど $${o.v}$ ${o.u}だ`, '標本を取りなおすと、数は少し変わるよ。言い切れるかな？'],
+            [`ちょうど $${o.v}$ ${o.u}だ`, '標本を取り直すと、数は少し変わるよ。言い切れるかな？'],
             [`かならず $${o.v}$ ${o.u}より多い`, '標本からは、多いほうか少ないほうかまでは、決められないよ'],
             ['全部を調べないと、何も分からない', '無作為に取り出した標本からは、だいたいのようすが分かるよ'],
           ]),
@@ -278,7 +278,7 @@ function takeSteps(b: Builder, o: { c: Ctx; N: number; n: number; k: number; T: 
   });
   b.step(k < n ? ctr(`"標本："#e{${wd(T.hit)}${k}}","${wd(T.rest)}${n - k}`) : ctr(`"標本："#e{${wd(T.hit)}${k}}`), {
     label: '標本の中を調べる',
-    desc: k === 0 ? `標本 $${n}$ ${u}の中に、${T.hit}は1つも無かった` : k === n ? `標本 $${n}$ ${u}が、ぜんぶ${T.hit}だった` : `標本 $${n}$ ${u}のうち、${T.hit}は $${k}$ ${u}。色がついたものが${T.hit}`,
+    desc: k === 0 ? `標本 $${n}$ ${u}の中に、${T.hit}は1つも無かった` : k === n ? `標本 $${n}$ ${u}が、全部${T.hit}だった` : `標本 $${n}$ ${u}のうち、${T.hit}は $${k}$ ${u}。色がついたものが${T.hit}`,
     fig: sheet([...potOf(c, 'seen', { ...f1, out: true, mix: 'b' }), ...strips(c.f, { l: wd(`${T.hit} ${k}${u}`), all: wd(`全部で ${n}${u}`), hot: true }, null)], `標本 ${n}${u}のうち、${T.hit}が ${k}${u}だと分かった図`),
   });
 }
@@ -337,7 +337,7 @@ function edge(b: Builder, p: Rat1, T: Thing, done: (v: string) => Scene): Return
     u = T.u;
   b.add(eq('x', `${N}×[${k}/${n}]=${zero ? 0 : N}`), {
     label: '割合をかけてみる',
-    goal: '標本での割合を、全体にあてはめてみる',
+    goal: '標本での割合を、全体に当てはめてみる',
     desc: zero ? `標本での割合は $0$。そのままかけると、$0$ ${u}になる` : `標本での割合は $1$。そのままかけると、全部の $${N}$ ${u}になる`,
     fig: done(zero ? '0' : String(N)),
     why: whyRatio(T.shape, 0.3, T.hit),
@@ -349,7 +349,7 @@ function edge(b: Builder, p: Rat1, T: Thing, done: (v: string) => Scene): Return
   b.add(say(zero ? `調べていない ${N - n} ${u}の中に、あるかもしれない` : `調べていない ${N - n} ${u}の中に、ちがうものがあるかもしれない`), {
     label: '言い切れるかを考える',
     goal: '推定した数を、そのまま信じてよいかを考える',
-    desc: '標本を大きくして調べなおすと、もっとくわしく分かる',
+    desc: '標本を大きくして調べ直すと、もっとくわしく分かる',
     why: whyBig(0.1, Math.min(n, 100)),
   });
   return b.done({
@@ -428,7 +428,7 @@ export const tvW: Word<Tv> = {
     const hundred = `[${k}/${n}]×100`;
     b.group({
       label: '視聴率を求める',
-      goal: '標本での割合を、百分率（%）になおす',
+      goal: '標本での割合を、百分率（%）に直す',
       desc: '視聴率は「見た世帯 ÷ 調べた世帯 × 100」',
       quiz: chooseVal('視聴率（%）を求める式は？', `$${hundred}$`, [
         [`$[${n}/${k}]×100$`, '分母と分子が逆だよ。もとにするのは、調べた世帯の数'],
@@ -543,7 +543,7 @@ export const repsW: Word<Reps> = {
         [`${v.length} 回の合計`, `合計は、${n * v.length} 個分の数。1回分の ${n} 個とは、くらべられないね`],
       ]),
     });
-    b.step(em(plus) > 20 ? [ctr(v.slice(0, 6).join('+')), ctr(`+${v.slice(6).join('+')}=${sum}`)] : ctr(`${plus}=${sum}`), { label: '合計する', desc: `$${v.length}$ 回分を、ぜんぶたす`, fig: sheet(repsTop(v, n, null, true), `${v.length}回の赤玉の数を、ぜんぶたす図`) });
+    b.step(em(plus) > 20 ? [ctr(v.slice(0, 6).join('+')), ctr(`+${v.slice(6).join('+')}=${sum}`)] : ctr(`${plus}=${sum}`), { label: '合計する', desc: `$${v.length}$ 回分を、全部たす`, fig: sheet(repsTop(v, n, null, true), `${v.length}回の赤玉の数を、全部たす図`) });
     b.step(eq('"平均"', `${sum}÷${v.length}${short(m, 2) ? `=${nd(m)}` : ''}`), {
       label: '回数でわる',
       desc: short(m, 2) ? `1回あたり、赤玉が $${nd(m)}$ 個` : `わり切れないので、$[${sum}/${v.length}]$ のまま使う（およそ $${mS}$ 個）`,

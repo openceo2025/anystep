@@ -107,7 +107,7 @@ export function fly(to: Scene, id: string, path: (t: number) => Wedge, v: string
     if (t >= 1) return to;
     const w = path(t),
       q0 = polar(w.o, Math.max(20, fitR(w, v) - 13), midW(w)),
-      /* とちゅうの文字が、わくの外に出ないように */
+      /* 途中の文字が、わくの外に出ないように */
       q: P2 = [Math.min(318, Math.max(24, q0[0])), Math.min((to.h ?? H) - 14, Math.max(14, q0[1]))];
     const k = Math.max(0, (t - 0.75) / 0.25);
     const e: P2 = end ? [end.p[0] + (end.dx ?? 0), end.p[1] - (end.dy ?? 0)] : q;
@@ -413,8 +413,8 @@ export class Chase {
             ...(o.ng ?? []),
             two && [`${dg(f.v)}-${dg(this.q(ps[0]))}`, qsub(f.v, this.q(ps[0])), `${M(dg(this.q(ps[1])))} も、わすれずにひこう`],
             [inner((k) => dg(this.q(k))).replace(/[()]/g, ''), s, `それは、分かっている角の${two ? '和' : '大きさ'}。${M(this.t(K))} は、${M(dg(f.v))} からの残りだよ`],
-            num(f.v) === 180 && num(s) < 90 && [`90°-${dg(s)}`, qsub(Q(90), s), '合わせて何度になる角どうしかな？ 図でたしかめよう'],
-            num(f.v) !== 180 && num(s) < 180 && [`180°-${dg(s)}`, rest(s), `ぜんぶで ${M(dg(f.v))} になる角の組だよ`],
+            num(f.v) === 180 && num(s) < 90 && [`90°-${dg(s)}`, qsub(Q(90), s), '合わせて何度になる角どうしかな？ 図で確かめよう'],
+            num(f.v) !== 180 && num(s) < 180 && [`180°-${dg(s)}`, rest(s), `全部で ${M(dg(f.v))} になる角の組だよ`],
           ]),
         ),
     });

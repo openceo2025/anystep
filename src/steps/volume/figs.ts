@@ -198,7 +198,7 @@ function plates(f: Frame, els: El[]): El[] {
 const SPOTS = [1, 0.9, 0.8, 0.72]
   .flatMap((k) => [0, -8, 8, -16, 16, -26, 26, -38, 38, -52, 52].flatMap((x) => [0, -8, 8, -16, 16, -26, 26, -38, 38].map((y): [number, number, number] => [x, y, k])))
   .sort((a, b) => Math.hypot(a[0], a[1]) + (1 - a[2]) * 90 - Math.hypot(b[0], b[1]) - (1 - b[2]) * 90);
-/** 動いている途中の図を作っているあいだは 1 以上。途中で文字の場所をなおすと、ちらついて見えるので、そのままにする */
+/** 動いている途中の図を作っているあいだは 1 以上。途中で文字の場所を直すと、ちらついて見えるので、そのままにする */
 let moving = 0;
 /** けた数の多い答えなどで、文字がほかの文字に重なったり、わくから出たりしたときに、少しだけ動かすか小さくする。
  *  動かすのは、図の中に大きく書いた「求めた大きさ」（太字）だけ。寸法や点の名前は、場所を変えると意味が変わるので、小さくするだけにする */
@@ -341,13 +341,13 @@ export const tone = (els: readonly El[], f: (id: string) => Tone | null | undefi
     /* 値が undefined の項目は、もとのまま */
     return { ...e, ...Object.fromEntries(Object.entries(t).filter(([, v]) => v !== undefined)) } as El;
   });
-/** ぜんぶをうすくする（o をかける） */
+/** 全部をうすくする（o をかける） */
 export const faint = (els: readonly El[], o: number): El[] => (o >= 1 ? [...els] : els.map((e) => ({ ...e, o: (e.o ?? 1) * o })));
 
 
 /* ---- 文字 ---- */
 
-/** 線分 a→b の真ん中（at）から、左がわへ d px ずらして置く文字。d が負なら右がわ */
+/** 線分 a→b のまん中（at）から、左側へ d px ずらして置く文字。d が負なら右側 */
 export function beside(id: string, a: P2, b: P2, v: string, d: number, o: { at?: number; pen?: Pen; size?: number; box?: boolean; o?: number; bold?: boolean } = {}): El {
   const { at = 0.5, ...rest } = o;
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
@@ -541,7 +541,7 @@ export class Prism {
     const out = solidEls(id, this.solid({ phi, z0, z1 }), { cam: this.cam, ...rest });
     return this.soft ? this.smooth(id, out, rest.cam ?? this.cam, phi, z0 ?? 0, z1 ?? this.h) : out;
   }
-  /** 弧の所を、なめらかなまがった面にする：たての辺は輪郭だけをのこし、細かい面と線は、つながったもの1つにまとめる */
+  /** 弧の所を、なめらかなまがった面にする：たての辺は輪郭だけを残し、細かい面と線は、つながったもの1つにまとめる */
   private smooth(id: string, els: readonly El[], cam: Cam, phi: number | undefined, z0: number, z1: number): El[] {
     const [s, e] = this.soft!,
       n = this.b.length,
@@ -650,7 +650,7 @@ export function frusEls(id: string, base: readonly P2[], h: number, k: number, o
 /** とかしても体積が変わらないように、上の大きさ k のときの高さ（もとの高さ h の錐から） */
 export const meltH = (h: number, k: number): number => h / (1 + k + k * k);
 
-/* ---- 立体を回して置きなおす ---- */
+/* ---- 立体を回して置き直す ---- */
 
 const sub3 = (a: P3, b: P3): P3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const crs3 = (a: P3, b: P3): P3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];

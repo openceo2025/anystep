@@ -163,7 +163,7 @@ function solveVal(P: ValP): KitSolution {
   if (how === 'put') {
     b.add(say('このまま代入する'), {
       label: '進め方を決める',
-      goal: '先に変形すると楽になるか、しらべる',
+      goal: '先に変形すると楽になるか、調べる',
       desc: prod1 ? 'もう、かけ算の形になっている。展開すると、かえって計算がふえる' : p.length < 2 ? '項が1つだけ。これ以上短くならない' : 'まとめられる項も、因数分解できる形も無い。このまま代入しよう',
       quiz: choose('この式は、どう進めると楽？', 'そのまま代入する', [
         prod1 ? ['展開してから代入する', '展開すると、項の数はふえる？ へる？'] : ['展開してから代入する', 'この式に、かっこの積はあるかな？'],
@@ -194,7 +194,7 @@ function solveVal(P: ValP): KitSolution {
     M.run();
     late.set(b, from, flowFig(inp, p.length ? boxesOf(p, env, N, 0).slice(0, 4) : [{ e: '0' }], '', undefined, { alt: altFlow(env, N, '簡単にした式') }));
     if (!p.length || p.every((t) => !Object.keys(t.m).length)) {
-      b.add(calc0(`#e{${ans}}`), { label: '式の値を答える', goal: '文字が消えた式の値を答える', desc: `文字の項がぜんぶ消えた。何を代入しても、値はいつも $${ans}$`, fresh: true, fig: flowFig(inp, [{ e: pMxs(p) || '0', v: ans }], '', ans, { alt: altFlow(env, N, '簡単にした式') }) });
+      b.add(calc0(`#e{${ans}}`), { label: '式の値を答える', goal: '文字が消えた式の値を答える', desc: `文字の項が全部消えた。何を代入しても、値はいつも $${ans}$`, fresh: true, fig: flowFig(inp, [{ e: pMxs(p) || '0', v: ans }], '', ans, { alt: altFlow(env, N, '簡単にした式') }) });
       return late.into(b.done({ answer: `$${ans}$`, check: `もとの式に代入しても、$${ans}$ になる`, doneGoal: '式の値が求まった！' }));
     }
   }
@@ -261,7 +261,7 @@ function solveVal(P: ValP): KitSolution {
         vs.length === 2 ? [`$${prod ? subRaw(e, { [vs[0]]: env[vs[1]], [vs[1]]: env[vs[0]] }, N) : subPoly(p, { [vs[0]]: env[vs[1]], [vs[1]]: env[vs[0]] }, N)}$`, `$${vs[0]}$ と $${vs[1]}$ に、入れる数が入れかわっていないかな？`] : null,
         ...vs.slice(0, 1).map((v): Ng => {
           const w = { ...env, [v]: qneg(env[v]) };
-          return [`$${prod ? subRaw(e, w, N) : subPoly(p, w, N)}$`, `$${v}$ に入れる数の符号を、たしかめよう`];
+          return [`$${prod ? subRaw(e, w, N) : subPoly(p, w, N)}$`, `$${v}$ に入れる数の符号を、確かめよう`];
         }),
       ])),
       fig: fg(false),
@@ -281,7 +281,7 @@ function solveVal(P: ValP): KitSolution {
       desc: `式の値は $${ans}$`,
       fig: fg(true, ans),
       why: negs.length
-        ? why('負の数を、かっこに入れるのはなぜ？', '2乗やかけ算が、**符号もふくめた数ぜんたい**にかかるようにするため。', [{ lines: [ctr(`${N.p(env[negs[0]], true)}^2=${N.s(qmul(env[negs[0]], env[negs[0]]))}`), ctr(`${N.s(env[negs[0]])}^2=${N.s(qneg(qmul(env[negs[0]], env[negs[0]])))}`)], note: 'かっこがあるか無いかで、答えの符号が変わる' }])
+        ? why('負の数を、かっこに入れるのはなぜ？', '2乗やかけ算が、**符号もふくめた数全体**にかかるようにするため。', [{ lines: [ctr(`${N.p(env[negs[0]], true)}^2=${N.s(qmul(env[negs[0]], env[negs[0]]))}`), ctr(`${N.s(env[negs[0]])}^2=${N.s(qneg(qmul(env[negs[0]], env[negs[0]])))}`)], note: 'かっこがあるか無いかで、答えの符号が変わる' }])
         : why('どの順番で計算する？', '累乗 → かけ算 → たし算・ひき算。文字に入れた数は、省かれていた × をもどして書く。', [{ lines: [ctr('x=3"のとき、"2x^2=2×3^2=18')] }]),
     });
   }
@@ -360,8 +360,8 @@ function facNg(f: Fac, env: Env, N: Num, v: Rat): (Ng | null | false)[] {
   if (g.n === 2) out.push([`$${N.s(qmul(v, x.n ? qmul(Q(2), Q(x.d, x.n)) : Q(1)))}$`, `$${N.p(x, true)}^2$ は、$${N.p(x)}×${N.p(x)}$ だよ`]);
   if (!qeq(f.c, Q(1)) && f.c.n) out.push([`$${N.s(qmul(v, Q(f.c.d, f.c.n)))}$`, `前の $${N.s(f.c)}$ を、かけわすれていないかな？`]);
   if (f.fs.length === 2) out.push([`$${N.s(qadd(pval(f.fs[0].ts, env), pval(f.fs[1].ts, env)))}$`, '2つのかっこは、たすのではなくて、かけるよ']);
-  if (v.n) out.push([`$${N.s(qneg(v))}$`, '符号を、たしかめよう']);
-  out.push([`$${N.s(qmul(v.n ? v : Q(1), Q(10)))}$`, '位を、たしかめよう'], v.n === 0 && ['$1$', '0 をかけると、いくつになる？']);
+  if (v.n) out.push([`$${N.s(qneg(v))}$`, '符号を、確かめよう']);
+  out.push([`$${N.s(qmul(v.n ? v : Q(1), Q(10)))}$`, '位を、確かめよう'], v.n === 0 && ['$1$', '0 をかけると、いくつになる？']);
   return out;
 }
 function putNg(p: Poly, env: Env, N: Num, v: Rat): (Ng | null | false)[] {
@@ -374,9 +374,9 @@ function putNg(p: Poly, env: Env, N: Num, v: Rat): (Ng | null | false)[] {
   }, Q(0));
   out.push([`$${N.s(bad)}$`, '負の数の2乗は、正の数？ 負の数？']);
   const c = p.find((t) => !Object.keys(t.m).length);
-  if (c && p.length > 1) out.push([`$${N.s(qsub(v, qmul(Q(2), c.c)))}$`, '数だけの項の符号を、たしかめよう'], [`$${N.s(qsub(v, c.c))}$`, '数だけの項も、わすれずに計算しよう']);
+  if (c && p.length > 1) out.push([`$${N.s(qsub(v, qmul(Q(2), c.c)))}$`, '数だけの項の符号を、確かめよう'], [`$${N.s(qsub(v, c.c))}$`, '数だけの項も、わすれずに計算しよう']);
   const m = p.find((t) => Object.keys(t.m).length);
-  if (m) out.push([`$${N.s(qsub(v, qmul(Q(2), valT(m, env))))}$`, `$${pMxs([m])}$ の値の符号を、たしかめよう`]);
+  if (m) out.push([`$${N.s(qsub(v, qmul(Q(2), valT(m, env))))}$`, `$${pMxs([m])}$ の値の符号を、確かめよう`]);
   out.push([`$${N.s(qadd(v, Q(1)))}$`, 'もう一度、項を1つずつ計算してみよう']);
   return out;
 }
@@ -481,7 +481,7 @@ function solveRat(p: Rat, q: Rat, N: Num): KitSolution {
     label: '分子を書きかえる',
     goal: '分子も、分かっている式だけで表す',
     desc: '$x^2+y^2=(x+y)^2-2xy$ を使う',
-    quiz: chooseVal('分子の $x^2+y^2$ を、$x+y$ と $xy$ で表すと？', '$(x+y)^2-2xy$', [['$(x+y)^2$', '展開すると、$2xy$ が出てくるよ'], ['$(x+y)^2-xy$', '正方形の中に、$xy$ の長方形はいくつある？'], ['$(x+y)^2+2xy$', 'たすのか、ひくのか、展開してたしかめよう']]),
+    quiz: chooseVal('分子の $x^2+y^2$ を、$x+y$ と $xy$ で表すと？', '$(x+y)^2-2xy$', [['$(x+y)^2$', '展開すると、$2xy$ が出てくるよ'], ['$(x+y)^2-xy$', '正方形の中に、$xy$ の長方形はいくつある？'], ['$(x+y)^2+2xy$', 'たすのか、ひくのか、展開して確かめよう']]),
     fig: sqF.view({ ghost: (i, j) => i + j === 1, hot: (i, j) => i === j }),
     why: why('分子を、このまま計算できないの？', '$x$ と $y$ の値は、1つずつは分かっていない。分かっている $x+y$ と $xy$ だけの形にすれば、値を入れられる。', [{ lines: [calc0('(x+y)^2-2xy'), calc('x^2+2xy+y^2-2xy'), calc('x^2+y^2')], note: '展開すると、もとの分子にもどる' }]),
   });
@@ -505,7 +505,7 @@ function solveRat(p: Rat, q: Rat, N: Num): KitSolution {
     quiz: chooseVal('式の値は、いくつ？', `$${ans}$`, [
       [`$${nMx(qmul(qmul(p, p), Q(q.d, q.n)))}$`, '分子から $2xy$ をひいたかな？'],
       up.n ? [`$${nMx(qmul(q, Q(up.d, up.n)))}$`, '分母と分子が、入れかわっていないかな？'] : null,
-      val.n ? [`$${nMx(qneg(val))}$`, '符号を、たしかめよう'] : null,
+      val.n ? [`$${nMx(qneg(val))}$`, '符号を、確かめよう'] : null,
       [`$${N.s(up)}$`, '分母でわるのを、わすれていないかな？'],
     ]),
   });
@@ -547,7 +547,7 @@ function solveSym(mode: 'sum' | 'dif', p: Rat, q: Rat, k: SymK, N: Num): KitSolu
       label: k === 'com' ? '共通因数でくくる' : k === 'one' ? '展開する' : '1つの分数にする',
       goal: '分かっている式を、見つける',
       desc: k === 'com' ? '$xy$ が、どちらの項にもある' : k === 'one' ? '4つの部分に分けると、$xy$ と、$x$ と $y$ と、$1$' : '分子に $x+y$、分母に $xy$ が出てきた',
-      quiz: chooseVal(`$${target}$ を変形すると？`, `$${right}$`, k === 'com' ? [['$xy(x+y)^2$', '$xy$ で1回くくると、残りは何かな？'], ['$(x+y)^2$', '展開して、もとの式にもどるか、たしかめよう'], ['$2xy(x+y)$', '前に $2$ は、つくかな？ 展開してみよう']] : k === 'one' ? [['$xy+1$', '図を見よう。$x$ と $y$ の長方形も残っているよ'], ['$xy+xy+1$', 'まん中は、$x$ と $y$ の**和**だよ'], ['$(x+y)+1$', '$x×y$ の長方形を、わすれていないかな？']] : [['$[1/x+y]$', '小さい数でためしてみよう。$[1/2]+[1/3]$ は $[1/5]$ かな？'], ['$[2/xy]$', '通分するとき、分子にもかけたかな？'], ['$[xy/x+y]$', '分母と分子が、入れかわっていないかな？']]),
+      quiz: chooseVal(`$${target}$ を変形すると？`, `$${right}$`, k === 'com' ? [['$xy(x+y)^2$', '$xy$ で1回くくると、残りは何かな？'], ['$(x+y)^2$', '展開して、もとの式にもどるか、確かめよう'], ['$2xy(x+y)$', '前に $2$ は、つくかな？ 展開してみよう']] : k === 'one' ? [['$xy+1$', '図を見よう。$x$ と $y$ の長方形も残っているよ'], ['$xy+xy+1$', 'まん中は、$x$ と $y$ の**和**だよ'], ['$(x+y)+1$', '$x×y$ の長方形を、わすれていないかな？']] : [['$[1/x+y]$', '小さい数でためしてみよう。$[1/2]+[1/3]$ は $[1/5]$ かな？'], ['$[2/xy]$', '通分するとき、分子にもかけたかな？'], ['$[xy/x+y]$', '分母と分子が、入れかわっていないかな？']]),
       fig: f2,
       why: why('この形に変えるのは、なぜ？', `分かっているのは $x+y$ と $xy$ だけ。だから、この2つが出てくる形をめざす。`, [k === 'com' ? { lines: [calc0('x^2y+xy^2'), calc('xy×x+xy×y'), calc('xy(x+y)')] } : k === 'one' ? { lines: [calc0('(x+1)(y+1)'), calc('xy+x+y+1'), calc('xy+(x+y)+1')] } : { lines: [ctr('[y/xy]+[x/xy]=[x+y/xy]')] }, { text: noXY }]),
     });
@@ -567,7 +567,7 @@ function solveSym(mode: 'sum' | 'dif', p: Rat, q: Rat, k: SymK, N: Num): KitSolu
       label: '答えを出す',
       goal: '計算して、式の値を求める',
       desc: k === 'inv' ? `分子に $${ps}$、分母に $${qs}$ を入れて、$${ans}$` : `計算すると、$${ans}$`,
-      quiz: chooseVal('式の値は、いくつ？', `$${ans}$`, [k === 'inv' ? [`$${nMx(qmul(q, Q(p.d, p.n || 1)))}$`, '分母と分子を、たしかめよう'] : null, val.n ? [`$${N.s(qneg(val))}$`, '符号を、たしかめよう'] : null, k === 'one' ? [`$${N.s(qsub(val, Q(1)))}$`, '最後の $1$ も、わすれずに'] : null, [`$${N.s(qadd(val, Q(2)))}$`, 'もう一度、計算してみよう']]),
+      quiz: chooseVal('式の値は、いくつ？', `$${ans}$`, [k === 'inv' ? [`$${nMx(qmul(q, Q(p.d, p.n || 1)))}$`, '分母と分子を、確かめよう'] : null, val.n ? [`$${N.s(qneg(val))}$`, '符号を、確かめよう'] : null, k === 'one' ? [`$${N.s(qsub(val, Q(1)))}$`, '最後の $1$ も、わすれずに'] : null, [`$${N.s(qadd(val, Q(2)))}$`, 'もう一度、計算してみよう']]),
       why: why('x と y の値が、分からないままでいいの？', '求めたいのは式の値だけ。$x$ と $y$ のそれぞれの値は、答えに要らない。', [{ text: noXY }]),
     });
     return b.done({ answer: `$${ans}$`, check: k === 'com' ? `$${ans}÷${N.p(q)}=${ps}$ で、$x+y$ の値にもどる` : k === 'one' ? `$xy=${qs}$ と $x+y=${ps}$ と $1$ を、1つずつたしても $${ans}$` : `$xy$ をかけて分母をはらうと、$${ans}×${N.p(q)}=${ps}$。$x+y$ の値にもどる`, doneGoal: '式の値が求まった！' });
@@ -583,7 +583,7 @@ function solveSym(mode: 'sum' | 'dif', p: Rat, q: Rat, k: SymK, N: Num): KitSolu
     /* 聞かれている式が、分かっている式の2乗そのもの */
     b.start(ctr(target), { label: '問題の式', goal, desc: `分かっているのは、${given}`, fig: mode === 'sum' ? millFig(0) : millFig(3) });
     b.add(calc(`${N.p(p, true)}^2`), { label: '代入する', goal: '分かっている値を入れる', desc: `かっこの中が、ちょうど $${A}$。そのまま $${ps}$ を入れる`, quiz: chooseVal('値を入れると、どれ？', `$${N.p(p, true)}^2$`, [[`$${N.p(p, true)}^2-2×${N.p(q)}$`, 'かっこの中が、そのまま分かっているね'], [`$${ps}$`, '2乗を、わすれていないかな？'], [`$${ps}×2$`, '2乗は、2倍ではないよ']]), why: why('変形しなくていいの？', `$${A}$ の値が分かっているので、かっこの中にそのまま入れられる。$xy$ の値は使わない。`, [{ text: 'いらない値があることもある。式の形を見て、使うものをえらぼう。' }]) });
-    b.add(calc(ans), { label: '答えを出す', goal: '計算して、式の値を求める', desc: `$${N.p(p, true)}^2=${ans}$`, quiz: chooseVal('式の値は、いくつ？', `$${ans}$`, [[`$${N.s(qmul(p, Q(2)))}$`, '2乗は、同じ数を2回かけるよ'], [`$${N.s(qneg(S2))}$`, '符号を、たしかめよう'], [`$${N.s(qadd(S2, Q(2)))}$`, 'もう一度、計算してみよう']]), why: why('2乗の答えの符号は？', '同じ数を2回かけるので、負の数の2乗も、正の数になる。', [{ lines: [ctr('(-3)^2=(-3)×(-3)=9')] }]) });
+    b.add(calc(ans), { label: '答えを出す', goal: '計算して、式の値を求める', desc: `$${N.p(p, true)}^2=${ans}$`, quiz: chooseVal('式の値は、いくつ？', `$${ans}$`, [[`$${N.s(qmul(p, Q(2)))}$`, '2乗は、同じ数を2回かけるよ'], [`$${N.s(qneg(S2))}$`, '符号を、確かめよう'], [`$${N.s(qadd(S2, Q(2)))}$`, 'もう一度、計算してみよう']]), why: why('2乗の答えの符号は？', '同じ数を2回かけるので、負の数の2乗も、正の数になる。', [{ lines: [ctr('(-3)^2=(-3)×(-3)=9')] }]) });
     return b.done({ answer: `$${ans}$`, check: `$${N.p(p)}×${N.p(p)}=${ans}$`, doneGoal: '式の値が求まった！' });
   }
   b.start(ctr(target), { label: '問題の式', goal, desc: `分かっているのは、${given}`, fig: f0 });
@@ -597,7 +597,7 @@ function solveSym(mode: 'sum' | 'dif', p: Rat, q: Rat, k: SymK, N: Num): KitSolu
     quiz: chooseVal(`$(${A})^2$ を展開すると？`, `$x^2${s1}2xy+y^2$`, [
       [mode === 'sum' ? '$x^2+y^2$' : '$x^2-y^2$', `図を見よう。まん中の $xy$ が、ぬけていないかな？`],
       [`$x^2${s1}xy+y^2$`, '$xy$ は、いくつ出てくる？'],
-      mode === 'dif' ? ['$x^2-2xy-y^2$', 'おわりの項の符号を、たしかめよう'] : null,
+      mode === 'dif' ? ['$x^2-2xy-y^2$', 'おわりの項の符号を、確かめよう'] : null,
     ]),
     fig: usesMill ? millFig(1) : pair ? pairFig2(1) : F.view(),
     fresh: true,
@@ -626,7 +626,7 @@ function solveSym(mode: 'sum' | 'dif', p: Rat, q: Rat, k: SymK, N: Num): KitSolu
     desc: word[`${mode}/${k}`],
     quiz: chooseVal(`$${target}$ を、$${A}$ と $xy$ で表すと？`, `$${form}$`, [
       [`$(${A})^2$`, `展開すると、$${mode === 'sum' ? '' : '-'}2xy$ が出てくるよ。ほしい式と同じかな？`],
-      [`$(${A})^2${c < 0 ? '+' : '-'}${Math.abs(c) === 1 ? '' : Math.abs(c)}xy$`, 'たすのか、ひくのか、展開してたしかめよう'],
+      [`$(${A})^2${c < 0 ? '+' : '-'}${Math.abs(c) === 1 ? '' : Math.abs(c)}xy$`, 'たすのか、ひくのか、展開して確かめよう'],
       [`$(${A})^2${c < 0 ? '-' : '+'}${Math.abs(c) === 2 ? '' : '2'}xy$`, '$xy$ を、いくつ直せばよいか、数えてみよう'],
     ]),
     fig: usesMill ? (mode === 'sum' ? millFig(2) : millFig(3)) : pair ? pairFig2(2) : ghost(k === 'tri' ? 1 : 2),
@@ -651,7 +651,7 @@ function solveSym(mode: 'sum' | 'dif', p: Rat, q: Rat, k: SymK, N: Num): KitSolu
     goal: '計算して、式の値を求める',
     desc: `$${mid}=${ans}$`,
     quiz: chooseVal('式の値は、いくつ？', `$${ans}$`, [
-      [`$${N.s(qsub(S2, qmul(Q(c), q)))}$`, 'うしろの項の符号を、たしかめよう'],
+      [`$${N.s(qsub(S2, qmul(Q(c), q)))}$`, 'うしろの項の符号を、確かめよう'],
       [`$${N.s(S2)}$`, `$${cx.replace(/^\+/, '')}$ の分も、計算に入れよう`],
       [`$${N.s(qadd(qmul(p, Q(2)), qmul(Q(c), q)))}$`, '2乗は、2倍ではないよ'],
       [`$${N.s(qadd(val, Q(2)))}$`, 'もう一度、計算してみよう'],
@@ -700,7 +700,7 @@ function solvePmv(s: Rat, d: Rat, N: Num): KitSolution {
     quiz: chooseVal('$x^2-y^2$ を因数分解すると？', '$(x+y)(x-y)$', [
       ['$(x-y)^2$', '展開してみよう。まん中の項が出てくるよ'],
       ['$(x+y)^2$', '展開してみよう。まん中の項が出てくるよ'],
-      ['$xy(x-y)$', '展開して、もとの式にもどるか、たしかめよう'],
+      ['$xy(x-y)$', '展開して、もとの式にもどるか、確かめよう'],
     ]),
     ...(pic ? f(2) : flow(false)),
     why: why('x と y を、先に求めなくていいの？', '連立方程式で $x$、$y$ を求めてもできる。でも、因数分解すると、分かっている2つの数をかけるだけですむ。', [pic ? { play: [f(0).fig!, f(1).fig!, f(2).fig!], note: 'よこが $x+y$、たてが $x-y$' } : { lines: [ctr('5^2-3^2=25-9=16'), ctr('(5+3)(5-3)=8×2=16')], note: '$x=5$、$y=3$ でためすと、たしかに同じ。負の数でも成り立つ' }, { text: '「求めたい式」を「分かっている式」で表すのが、この単元の考え方。' }]),
@@ -718,7 +718,7 @@ function solvePmv(s: Rat, d: Rat, N: Num): KitSolution {
       ? why('長方形で見ると？', 'よこの長さと、たての長さが、もう分かっている長方形の面積になる。', [{ fig: relab(f(2).fig!, N.s(s), N.s(d)) }], '$x^2$ や $y^2$ を、1つずつ求めようとしなくてよい。')
       : why('かっこの中に、そのまま入れていいの？', '$x+y$ は1つのかたまりで、値がもう分かっている。だから、かっこごと数におきかえられる。', [{ lines: [calc0('(x+y)(x-y)'), calc(bareLead(`${N.p(s)}×${N.p(d)}`))], note: `$x+y$ が $${N.s(s)}$、$x-y$ が $${N.s(d)}$` }], '$x^2$ や $y^2$ を、1つずつ求めようとしなくてよい。'),
   });
-  b.add(calc(ans), { label: '答えを出す', goal: '計算して、式の値を求める', desc: `$${N.p(s).replace(/^\((-[^()]*)\)/, '$1')}×${N.p(d)}=${ans}$`, quiz: chooseVal('式の値は、いくつ？', `$${ans}$`, [[`$${N.s(qsub(qmul(s, s), qmul(d, d)))}$`, `$${N.s(s)}$ と $${N.s(d)}$ を2乗していないかな？ いるのは、かけ算だけ`], val.n ? [`$${N.s(qneg(val))}$`, '符号を、たしかめよう'] : null, [`$${N.s(qadd(s, d))}$`, 'たすのではなくて、かけるよ'], [`$${N.s(qmul(val.n ? val : Q(1), Q(2)))}$`, 'もう一度、計算してみよう']]), ...(pic ? { fig: relab(f(2, ans).fig!, N.s(s), N.s(d)) } : flow(true, ans)) });
+  b.add(calc(ans), { label: '答えを出す', goal: '計算して、式の値を求める', desc: `$${N.p(s).replace(/^\((-[^()]*)\)/, '$1')}×${N.p(d)}=${ans}$`, quiz: chooseVal('式の値は、いくつ？', `$${ans}$`, [[`$${N.s(qsub(qmul(s, s), qmul(d, d)))}$`, `$${N.s(s)}$ と $${N.s(d)}$ を2乗していないかな？ いるのは、かけ算だけ`], val.n ? [`$${N.s(qneg(val))}$`, '符号を、確かめよう'] : null, [`$${N.s(qadd(s, d))}$`, 'たすのではなくて、かけるよ'], [`$${N.s(qmul(val.n ? val : Q(1), Q(2)))}$`, 'もう一度、計算してみよう']]), ...(pic ? { fig: relab(f(2, ans).fig!, N.s(s), N.s(d)) } : flow(true, ans)) });
   return b.done({ answer: `$${ans}$`, check: `連立方程式を解くと $x=${N.s(x)}$、$y=${N.s(y)}$。$${sqMx(N.s(x))}-${sqMx(N.s(y))}=${ans}$ で同じ`, doneGoal: '式の値が求まった！' });
 }
 const relab = (s: Scene, sum: string, dif: string): Scene => ({ ...s, els: s.els.map((e) => (e.k === 'txt' && e.id === 'lb' ? { ...e, v: `x+y=${sum}` } : e.k === 'txt' && e.id === 'ld' ? { ...e, v: dif, size: fitSize(dif, LD_ROOM, 15, 11) } : e)) });

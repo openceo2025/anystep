@@ -46,7 +46,7 @@ function rectJob(a: Len, b: Len): Job {
       });
       const x = tri(o, f, { legs: ['AB', 'BC'], hyp: 'AC', v: { AB: a, BC: b } });
       const note = tripleNote(a, b, x);
-      return o.done({ answer: `$AC=${x.s}'cm'$`, check: `対角線は、長いほうの辺（${ap(Math.max(h, w), N(x))}）より長く、たて＋よこ（${ap(h + w, N(x))}）より短いはず。${ap(N(x), h, w, h + w)} は、その間に入っている。${note ? `\n${note}。` : ''}`, doneGoal: '対角線の長さがわかった！' });
+      return o.done({ answer: `$AC=${x.s}'cm'$`, check: `対角線は、長いほうの辺（${ap(Math.max(h, w), N(x))}）より長く、たて＋よこ（${ap(h + w, N(x))}）より短いはず。${ap(N(x), h, w, h + w)} は、その間に入っている。${note ? `\n${note}。` : ''}`, doneGoal: '対角線の長さが分かった！' });
     },
   };
 }
@@ -65,7 +65,7 @@ function rectSide(a: Len, d: Len): Job {
     solve() {
       const f = base(),
         o = steps();
-      o.start([], { label: '問題の図', desc: 'わかっているのは、たてと、対角線 #b{$AC$}', goal: 'よこ $BC$ の長さと、面積を求める', fig: f.at({}) });
+      o.start([], { label: '問題の図', desc: '分かっているのは、たてと、対角線 #b{$AC$}', goal: 'よこ $BC$ の長さと、面積を求める', fig: f.at({}) });
       o.add(say('$△ABC$ は、対角線 $AC$ が斜辺の直角三角形'), {
         label: '直角三角形を見つける',
         goal: '対角線をふくむ直角三角形をさがす',
@@ -77,7 +77,7 @@ function rectSide(a: Len, d: Len): Job {
       const x = tri(o, f, { legs: ['AB', 'BC'], hyp: 'AC', v: { AB: a, AC: d } });
       const s = calcG(o, `${a.s}×${x.s}`, { label: '面積を求める', goal: '長方形の面積を求める', first: `たて $${a.s}$、よこ $${x.s}$`, q: '長方形の面積は、どれ？', ng: [[`${a.s}×${d.s}`, '対角線ではなく、たてとよこをかけるよ'], [`[1/2]×${a.s}×${x.s}`, 'それは、対角線で切った三角形の面積だよ']], fig: f.at({ labs: { BC: x.s, AC: null }, fills: [{ p: 'ABCD', pen: 'b' }] }), why: why('対角線は、もう使わないの？', '長方形の面積は、**たて×よこ**。対角線は、よこの長さを出すために使った。', [{ fig: f.at({ labs: { BC: x.s, AC: null }, fills: [{ p: 'ABC', pen: 'a' }, { p: 'ACD', pen: 'c' }] }), note: '対角線で切った直角三角形の、ちょうど2つ分とも見られる' }]) });
       const nt = tripleNote(a, x, d);
-      return o.done({ answer: `$BC=${x.s}'cm'$、面積 $${s.s}'cm'^2$`, check: `たての2乗とよこの2乗をたすと、$${nMx(sqOf(a))}+${nMx(sqOf(x))}=${nMx(sqOf(d))}$。対角線の2乗と同じになる。${nt ? `\n${nt}。` : ''}`, doneGoal: 'よこの長さと面積がわかった！' });
+      return o.done({ answer: `$BC=${x.s}'cm'$、面積 $${s.s}'cm'^2$`, check: `たての2乗とよこの2乗をたすと、$${nMx(sqOf(a))}+${nMx(sqOf(x))}=${nMx(sqOf(d))}$。対角線の2乗と同じになる。${nt ? `\n${nt}。` : ''}`, doneGoal: 'よこの長さと面積が分かった！' });
     },
   };
 }
@@ -121,9 +121,9 @@ function sqJob(t: 'diag' | 'side', a: Len): Job {
         fig: f.at({ fills: [{ p: 'ABC', pen: 'b' }] }),
       });
       const x = ratio(o, f, { t: '45', sides: ['BC', 'AB', 'AC'], known: toD ? 'BC' : 'AC', v: a, want: w });
-      if (toD) return o.done({ answer: `$AC=${x.s}'cm'$`, check: `三平方の定理でも、$AB^2+BC^2=${nMx(sqOf(a))}+${nMx(sqOf(a))}=${nMx(sqOf(x))}$。$${x.s}$ を2乗した数と同じになる。`, doneGoal: '対角線の長さがわかった！' });
+      if (toD) return o.done({ answer: `$AC=${x.s}'cm'$`, check: `三平方の定理でも、$AB^2+BC^2=${nMx(sqOf(a))}+${nMx(sqOf(a))}=${nMx(sqOf(x))}$。$${x.s}$ を2乗した数と同じになる。`, doneGoal: '対角線の長さが分かった！' });
       const s = calcG(o, `${/^\d+$/.test(x.s) ? x.s : `(${x.s})`}^2`, { label: '面積を求める', goal: '1辺×1辺で、面積を求める', first: '正方形の面積は、1辺の2乗', fig: f.set({ fills: [{ p: 'ABCD', pen: 'a', fill: 0.2 }] }), q: '面積は、どれ？', ng: [[`${a.s}×${a.s}`, 'それは、対角線を2乗した数。1辺を2乗しよう'], [`4×${x.s}`, 'それは、まわりの長さだよ'], [`${x.s}×2`, '2倍ではなく、2乗だよ']], why: why('対角線からも、面積が出るの？', '正方形はひし形でもあるので、面積は**対角線×対角線÷2** でも求められる。', [{ text: `$${a.s}×${a.s}÷2=${fin(`${a.s}×${a.s}÷2`).s}$ となり、1辺の2乗と同じになる。` }]) });
-      return o.done({ answer: `$BC=${x.s}'cm'$、面積 $${s.s}'cm'^2$`, check: `対角線×対角線÷2 でも、$${nMx(sqOf(a))}÷2=${s.s}$ で、同じ面積になる。`, doneGoal: '1辺と面積がわかった！' });
+      return o.done({ answer: `$BC=${x.s}'cm'$、面積 $${s.s}'cm'^2$`, check: `対角線×対角線÷2 でも、$${nMx(sqOf(a))}÷2=${s.s}$ で、同じ面積になる。`, doneGoal: '1辺と面積が分かった！' });
     },
   };
 }
@@ -135,7 +135,7 @@ const sq: Part1 = {
     sub: '1辺から対角線・対角線から1辺',
     form: '正方形の {a} が {0} cm のとき',
     f: [LF('長さ')],
-    o: [{ name: 'わかっている長さ', items: [{ v: 'diag', t: '1辺（対角線を求める）' }, { v: 'side', t: '対角線（1辺を求める）' }] }],
+    o: [{ name: '分かっている長さ', items: [{ v: 'diag', t: '1辺（対角線を求める）' }, { v: 'side', t: '対角線（1辺を求める）' }] }],
     ex: [vals('sq', [5], ['diag']), vals('sq', [8], ['side']), vals('sq', ['3√{2}'], ['diag'])],
     preview: (v) => sq.read(v).pic!(),
   },
@@ -158,7 +158,7 @@ function isoJob(a: Len, b: Len, eqt: boolean): Job {
     solve() {
       const f = base(),
         o = steps();
-      o.start([], { label: '問題の図', desc: '底辺を $BC$ とすると、高さがまだわからない', goal: '高さを求めてから、面積を求める', fig: f.at({}) });
+      o.start([], { label: '問題の図', desc: '底辺を $BC$ とすると、高さがまだ分からない', goal: '高さを求めてから、面積を求める', fig: f.at({}) });
       f.look = f.mix({ help: ['AH'], names: 'ABCH', angs: [{ a: 'AHB', right: true }] });
       o.add(say('頂点 $A$ から $BC$ に、垂線 $AH$ をひく'), {
         label: '高さをひく',
@@ -173,8 +173,8 @@ function isoJob(a: Len, b: Len, eqt: boolean): Job {
       o.add(eq('BH', `[1/2]×${b.s}=${half.s}`), {
         label: '底辺を半分にする',
         goal: '直角三角形 $ABH$ の、底辺の長さを求める',
-        desc: '$H$ は $BC$ の真ん中。$BH$ は $BC$ の半分',
-        quiz: quiz('$BH$ の長さは、どれ？', `$${half.s}$`, near(N(half), x) ? [[`$${b.s}$`, 'それは $BC$ 全体。$H$ は、$BC$ の真ん中だよ']] : [[`$${b.s}$`, 'それは $BC$ 全体の長さ。$H$ は、$BC$ の真ん中だよ'], ...(eqt ? [] : ([[`$${a.s}$`, 'それは斜辺の長さだよ']] as [string, string][]))]),
+        desc: '$H$ は $BC$ のまん中。$BH$ は $BC$ の半分',
+        quiz: quiz('$BH$ の長さは、どれ？', `$${half.s}$`, near(N(half), x) ? [[`$${b.s}$`, 'それは $BC$ 全体。$H$ は、$BC$ のまん中だよ']] : [[`$${b.s}$`, 'それは $BC$ 全体の長さ。$H$ は、$BC$ のまん中だよ'], ...(eqt ? [] : ([[`$${a.s}$`, 'それは斜辺の長さだよ']] as [string, string][]))]),
         why: why('なぜ、ちょうど半分になるの？', '二等辺三角形では、頂点からの垂線は**底辺を2等分**する。', [{ fig: f.at({ fills: [{ p: 'ABH', pen: 'a', fill: 0.22 }, { p: 'ACH', pen: 'c', fill: 0.22 }] }), note: '左右がぴったり重なるので、$BH=CH$' }], '半分にするのをわすれて、$BC$ の長さのまま使わないこと。2等分できるのは、$AB=AC$ のときだけ。'),
         fig: f.at({ fills: [{ p: 'ABH', pen: 'b' }] }),
         fresh: true,
@@ -188,9 +188,9 @@ function isoJob(a: Len, b: Len, eqt: boolean): Job {
         asForm: true,
         fig: f.set({ fills: [{ p: 'ABC', pen: 'b', fill: 0.2 }] }),
         ng: [near(N(half), 1) ? null : [`[1/2]×${half.s}×${h.s}`, 'それは、半分の三角形の面積。底辺は $BC$ 全体だよ'], [`[1/2]×${b.s}×${a.s}`, '高さは、ななめの辺 $AB$ ではなく、$AH$ だよ'], [`${b.s}×${h.s}`, '三角形なので、「÷2」がいるよ']],
-        why: why('高さで止まっていないかな？', '高さは、面積を求めるための**とちゅうの長さ**。問題で聞かれているものに、もどって考えよう。', [{ fig: f.at({ more: [{ s: 'BC', pen: 'a', w: 3.6 }, { s: 'AH', pen: 'c', w: 3.6, dash: false }] }), note: '青が底辺、緑が高さ' }]),
+        why: why('高さで止まっていないかな？', '高さは、面積を求めるための**途中の長さ**。問題で聞かれているものに、もどって考えよう。', [{ fig: f.at({ more: [{ s: 'BC', pen: 'a', w: 3.6 }, { s: 'AH', pen: 'c', w: 3.6, dash: false }] }), note: '青が底辺、緑が高さ' }]),
       });
-      return o.done({ answer: `高さ $${h.s}'cm'$、面積 $${s.s}'cm'^2$`, check: eqt ? `正三角形の半分は、辺の比が $1:√{3}:2$ の三角形。$BH=${half.s}$ の $√{3}$ 倍で、高さは $${h.s}$。同じになった。` : `高さ $AH$ を2乗すると $${nMx(sqOf(h))}$、$BH$ の2乗は $${nMx(sqOf(half))}$。たすと $${nMx(sqOf(a))}$ で、$AB$ の2乗と同じになる。`, doneGoal: '高さと面積がわかった！' });
+      return o.done({ answer: `高さ $${h.s}'cm'$、面積 $${s.s}'cm'^2$`, check: eqt ? `正三角形の半分は、辺の比が $1:√{3}:2$ の三角形。$BH=${half.s}$ の $√{3}$ 倍で、高さは $${h.s}$。同じになった。` : `高さ $AH$ を2乗すると $${nMx(sqOf(h))}$、$BH$ の2乗は $${nMx(sqOf(half))}$。たすと $${nMx(sqOf(a))}$ で、$AB$ の2乗と同じになる。`, doneGoal: '高さと面積が分かった！' });
     },
   };
 }
@@ -243,14 +243,14 @@ function trapJob(t: 'iso' | 'right', p: Len, q: Len, l: Len): Job {
     solve() {
       const f = base(),
         o = steps();
-      o.start([], { label: '問題の図', desc: isI ? '左右の辺が等しい台形。高さがわからない' : '左がわに直角が2つある台形。高さは $AB$ と同じ', goal: '台形の高さを求めてから、面積を求める', fig: f.at({}) });
+      o.start([], { label: '問題の図', desc: isI ? '左右の辺が等しい台形。高さが分からない' : '左側に直角が2つある台形。高さは $AB$ と同じ', goal: '台形の高さを求めてから、面積を求める', fig: f.at({}) });
       f.look = f.mix({ help: isI ? ['AH', 'DK'] : ['DH'], names: isI ? 'ABCDHK' : 'ABCDH', angs: isI ? [{ a: 'AHB', right: true }, { a: 'DKC', right: true }] : [{ a: 'DHC', right: true }] });
       const cutFills = isI ? [{ p: 'ABH', pen: 'a' as const }, { p: 'AHKD', pen: 'g' as const }, { p: 'DKC', pen: 'c' as const }] : [{ p: 'ABHD', pen: 'g' as const }, { p: 'DHC', pen: 'c' as const }];
       o.add(say(isI ? '$A$ と $D$ から $BC$ に、垂線 $AH$、$DK$ をひく' : '$D$ から $BC$ に、垂線 $DH$ をひく'), {
         label: '垂線をひいて分ける',
         goal: '台形を、長方形と直角三角形に分ける',
-        desc: isI ? '真ん中が長方形、両はしが合同な直角三角形' : '左が長方形、右が直角三角形',
-        quiz: quiz('台形の中に直角三角形を作るには？', `頂点 $${top}$ から $BC$ に垂線をひく`, [['対角線 $AC$ をひく', isI ? '直角ができないので、三平方の定理が使えないよ' : 'その直角三角形では、$AB$ も $AC$ もわからないままだよ'], ['$AB$ と $CD$ の真ん中を結ぶ', '$BC$ と平行になるだけで、直角はできないよ']]),
+        desc: isI ? 'まん中が長方形、両はしが合同な直角三角形' : '左が長方形、右が直角三角形',
+        quiz: quiz('台形の中に直角三角形を作るには？', `頂点 $${top}$ から $BC$ に垂線をひく`, [['対角線 $AC$ をひく', isI ? '直角ができないので、三平方の定理が使えないよ' : 'その直角三角形では、$AB$ も $AC$ も分からないままだよ'], ['$AB$ と $CD$ のまん中を結ぶ', '$BC$ と平行になるだけで、直角はできないよ']]),
         why: why('なぜ、垂線で分けるの？', '高さが、直角三角形の辺になるから。残りは長方形なので、向かい合う辺が等しい。', [{ fig: f.at({ fills: cutFills }), note: isI ? '$HK=AD$。両はしの三角形は、斜辺と高さが等しいので合同' : '$BH=AD$ になる' }], '台形のななめの辺は、高さではない。'),
         fig: f.at({ fills: cutFills }),
       });
@@ -277,7 +277,7 @@ function trapJob(t: 'iso' | 'right', p: Len, q: Len, l: Len): Job {
       });
       const rc = lenOf(rmul(u.v, h.v)).s,
         tc = lenOf(rmul(rmul(E.v, h.v), rq(isI ? 1 : Q(1, 2)))).s;
-      return o.done({ answer: `高さ $${h.s}'cm'$、面積 $${s.s}'cm'^2$`, check: `分けて計算しても、長方形が $${rc}$、三角形が${isI ? '2つで' : ''} $${tc}$。合わせると $${s.s}$ で、求めた面積と同じになる。`, doneGoal: '台形の高さと面積がわかった！' });
+      return o.done({ answer: `高さ $${h.s}'cm'$、面積 $${s.s}'cm'^2$`, check: `分けて計算しても、長方形が $${rc}$、三角形が${isI ? '2つで' : ''} $${tc}$。合わせると $${s.s}$ で、求めた面積と同じになる。`, doneGoal: '台形の高さと面積が分かった！' });
     },
   };
 }
@@ -320,21 +320,21 @@ function rhoJob(t: 'dd' | 'sd', a: Len, b: Len): Job {
         o = steps();
       o.start([], { label: '問題の図', desc: 'ひし形は、4つの辺が等しい四角形', goal, fig: f.at({}) });
       f.look = f.mix({ names: 'ABCDO', angs: [{ a: 'AOB', right: true }] });
-      o.add(say('2本の対角線は、真ん中 $O$ で垂直に交わる'), {
+      o.add(say('2本の対角線は、まん中 $O$ で垂直に交わる'), {
         label: 'ひし形の性質を使う',
         goal: '直角三角形を見つける',
         desc: '$∠AOB=90°$ なので、$△ABO$ は、1辺 $AB$ が斜辺の直角三角形',
-        quiz: quiz('ひし形の対角線は、どんな交わり方をする？', '垂直で、それぞれの真ん中で交わる', [['真ん中で交わるが、垂直とはかぎらない', 'それは、ふつうの平行四辺形の性質だよ'], ['垂直だが、真ん中とはかぎらない', 'ひし形は、平行四辺形でもあるよ']]),
-        why: why('なぜ、垂直に交わるの？', 'ひし形は、対角線 $AC$ で折ると**ぴったり重なる**。$B$ と $D$ が重なるので、$BD$ は $AC$ と垂直で、真ん中で交わる。', [{ fig: f.at({ fills: [{ p: 'ABC', pen: 'a' }, { p: 'ADC', pen: 'c' }], tick: { BO: 1, OD: 1 } }), note: '左と右の三角形は、3組の辺が等しいので合同' }]),
+        quiz: quiz('ひし形の対角線は、どんな交わり方をする？', '垂直で、それぞれのまん中で交わる', [['まん中で交わるが、垂直とはかぎらない', 'それは、ふつうの平行四辺形の性質だよ'], ['垂直だが、まん中とはかぎらない', 'ひし形は、平行四辺形でもあるよ']]),
+        why: why('なぜ、垂直に交わるの？', 'ひし形は、対角線 $AC$ で折ると**ぴったり重なる**。$B$ と $D$ が重なるので、$BD$ は $AC$ と垂直で、まん中で交わる。', [{ fig: f.at({ fills: [{ p: 'ABC', pen: 'a' }, { p: 'ADC', pen: 'c' }], tick: { BO: 1, OD: 1 } }), note: '左と右の三角形は、3組の辺が等しいので合同' }]),
         fig: f.at({ fills: [{ p: 'ABO', pen: 'b' }] }),
       });
       f.look = f.mix({ labs: dd ? { BO: hp.s, AO: hq.s } : { AB: a.s, BO: hp.s }, tick: dd ? { BO: 1, OD: 1, AO: 2, OC: 2 } : { BO: 1, OD: 1 } });
       o.add([...(dd ? [eq('BO', `[1/2]×${p.s}=${hp.s}`), eq('AO', `[1/2]×${q.s}=${hq.s}`)] : [eq('BO', `[1/2]×${p.s}=${hp.s}`)])], {
         label: '対角線を半分にする',
         goal: '直角三角形 $ABO$ の辺の長さを求める',
-        desc: '$O$ は、対角線の真ん中',
-        quiz: chooseVal('$BO$ の長さは、どれ？', M(hp.s), [[M(p.s), 'それは、対角線ぜんたいの長さだよ'], [M(halfOf(hp).s), '対角線の、ちょうど半分だよ'], [M(lenOf(rmul(p.v, rq(2))).s), '$O$ は、対角線の真ん中だよ']]),
-        why: why('なぜ、半分になるの？', 'ひし形は平行四辺形でもあるので、対角線は**それぞれの真ん中**で交わる。', [{ fig: f.at({}), note: '印が同じ所は、長さが等しい' }], '対角線の長さを、そのまま三平方の定理に入れないこと。'),
+        desc: '$O$ は、対角線のまん中',
+        quiz: chooseVal('$BO$ の長さは、どれ？', M(hp.s), [[M(p.s), 'それは、対角線全体の長さだよ'], [M(halfOf(hp).s), '対角線の、ちょうど半分だよ'], [M(lenOf(rmul(p.v, rq(2))).s), '$O$ は、対角線のまん中だよ']]),
+        why: why('なぜ、半分になるの？', 'ひし形は平行四辺形でもあるので、対角線は**それぞれのまん中**で交わる。', [{ fig: f.at({}), note: '印が同じ所は、長さが等しい' }], '対角線の長さを、そのまま三平方の定理に入れないこと。'),
         fig: f.at({ fills: [{ p: 'ABO', pen: 'b' }] }),
         fresh: true,
       });
@@ -342,15 +342,15 @@ function rhoJob(t: 'dd' | 'sd', a: Len, b: Len): Job {
       const x = tri(o, f, dd ? { legs: ['BO', 'AO'], hyp: 'AB', v: { BO: hp, AO: hq }, label: '三平方の定理でAB', goal: '直角三角形 $ABO$ で、斜辺 $AB$ を求める' } : { legs: ['BO', 'AO'], hyp: 'AB', v: { BO: hp, AB: a }, label: '三平方の定理でAO', goal: '直角三角形 $ABO$ で、$AO$ を求める' });
       const nt = tripleNote(hp, hq, s0);
       const tail = nt ? `\n${nt}。` : '';
-      if (dd) return o.done({ answer: `1辺 $${x.s}'cm'$`, check: `1辺は斜辺なので、対角線の半分の $${hp.s}$ や $${hq.s}$ より長いはず。1辺は${ap(N(x), N(hp), N(hq))}なので、合っている。${tail}`, doneGoal: 'ひし形の1辺がわかった！' });
+      if (dd) return o.done({ answer: `1辺 $${x.s}'cm'$`, check: `1辺は斜辺なので、対角線の半分の $${hp.s}$ や $${hq.s}$ より長いはず。1辺は${ap(N(x), N(hp), N(hq))}なので、合っている。${tail}`, doneGoal: 'ひし形の1辺が分かった！' });
       f.look = f.mix({ labs: { AO: x.s } });
       o.add(eq('AC', `2×${x.s}=${q.s}`), {
-        label: '2倍して対角線に', goal: '対角線ぜんたいの長さにする', desc: '$O$ は $AC$ の真ん中なので、$AC$ は $AO$ の2倍',
+        label: '2倍して対角線に', goal: '対角線全体の長さにする', desc: '$O$ は $AC$ のまん中なので、$AC$ は $AO$ の2倍',
         quiz: chooseVal('対角線 $AC$ の長さは、どれ？', M(q.s), [[M(x.s), 'それは、対角線の半分 $AO$ の長さだよ'], [M(lenOf(rmul(x.v, rq(4))).s), '$AO$ の、ちょうど2つ分だよ']]),
         why: why('なぜ、2倍するの？', '三平方の定理で出したのは、直角三角形の辺 $AO$。**問題で聞かれている長さ**にもどす。', [{ fig: f.at({ tick: { AO: 2, OC: 2 } }), note: '$AO=OC$ なので、$AC$ は $AO$ の2つ分' }]), fig: f.at({ names: 'ABCD', labs: { AO: null, BO: null, AC: { v: q.s, pen: 'e' } }, more: [{ s: 'AC', pen: 'e', w: 3.4 }] }), fresh: true,
       });
-      const ar = calcG(o, `[1/2]×${q.s}×${p.s}`, { label: '面積を求める', goal: 'ひし形の面積を求める', first: 'ひし形の面積は、対角線×対角線÷2', q: 'ひし形の面積は、どれ？', ng: [[`${q.s}×${p.s}`, 'それは、ひし形を囲む長方形の面積だよ'], [`${a.s}×${a.s}`, '1辺×1辺で求められるのは、正方形だよ']], fig: f.at({ names: 'ABCD', labs: { AO: null, BO: null, AB: null, AC: q.s, BD: p.s }, /* どの線の長さかが、色でわかるようにする */ more: [{ s: 'AC', pen: 'c', w: 3 }, { s: 'BD', pen: 'a', w: 3 }], fills: [{ p: 'ABCD', pen: 'b' }] }), why: why('なぜ、÷2 をするの？', 'ひし形は、対角線を2辺とする**長方形の、ちょうど半分**。', [{ fig: rhoBox(k) , note: '4すみの白い三角形は、中の4つの三角形と合同' }]) });
-      return o.done({ answer: `$AC=${q.s}'cm'$、面積 $${ar.s}'cm'^2$`, check: `対角線の半分どうしで、$${nMx(sqOf(hp))}+${nMx(sqOf(hq))}=${nMx(sqOf(a))}$。1辺の2乗と同じになる。${tail}`, doneGoal: 'もう1本の対角線と、面積がわかった！' });
+      const ar = calcG(o, `[1/2]×${q.s}×${p.s}`, { label: '面積を求める', goal: 'ひし形の面積を求める', first: 'ひし形の面積は、対角線×対角線÷2', q: 'ひし形の面積は、どれ？', ng: [[`${q.s}×${p.s}`, 'それは、ひし形を囲む長方形の面積だよ'], [`${a.s}×${a.s}`, '1辺×1辺で求められるのは、正方形だよ']], fig: f.at({ names: 'ABCD', labs: { AO: null, BO: null, AB: null, AC: q.s, BD: p.s }, /* どの線の長さかが、色で分かるようにする */ more: [{ s: 'AC', pen: 'c', w: 3 }, { s: 'BD', pen: 'a', w: 3 }], fills: [{ p: 'ABCD', pen: 'b' }] }), why: why('なぜ、÷2 をするの？', 'ひし形は、対角線を2辺とする**長方形の、ちょうど半分**。', [{ fig: rhoBox(k) , note: '4すみの白い三角形は、中の4つの三角形と合同' }]) });
+      return o.done({ answer: `$AC=${q.s}'cm'$、面積 $${ar.s}'cm'^2$`, check: `対角線の半分どうしで、$${nMx(sqOf(hp))}+${nMx(sqOf(hq))}=${nMx(sqOf(a))}$。1辺の2乗と同じになる。${tail}`, doneGoal: 'もう1本の対角線と、面積が分かった！' });
     },
   };
 }
@@ -360,7 +360,7 @@ const rho: Part1 = {
   kind: {
     k: 'rho', name: 'ひし形', group: G, sub: '1辺と対角線', form: '{a} が、\n順に {0} cm、{1} cm のひし形',
     f: [LF('1つめの長さ'), LF('2つめの長さ')],
-    o: [{ name: 'わかっているもの', items: [{ v: 'dd', t: '2本の対角線' }, { v: 'sd', t: '1辺と、1本の対角線' }] }],
+    o: [{ name: '分かっているもの', items: [{ v: 'dd', t: '2本の対角線' }, { v: 'sd', t: '1辺と、1本の対角線' }] }],
     ex: [vals('rho', [8, 6], ['dd']), vals('rho', [6, 6], ['sd']), vals('rho', [4, 8], ['dd'])],
     note: '2本の対角線からは1辺、1辺と対角線からはもう1本の対角線と面積を求める',
     preview: (v) => rho.read(v).pic!(),

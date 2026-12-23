@@ -103,7 +103,7 @@ const cube: Part1 = {
     sub: '1辺から、対角線から',
     form: '{a}が {0} cm の立方体で、\nもう一方の長さは？',
     f: [{ name: '長さ', keys: ['root', 'frac'], ops: '.', size: 's' }],
-    o: [{ name: 'わかっている長さ', items: [{ v: 'edge', t: '1辺' }, { v: 'diag', t: '対角線' }] }],
+    o: [{ name: '分かっている長さ', items: [{ v: 'edge', t: '1辺' }, { v: 'diag', t: '対角線' }] }],
     ex: [vals('cube', [4], ['edge']), vals('cube', [9], ['diag']), vals('cube', ['5√3'], ['diag'])],
     note: '1辺からは対角線を、対角線からは1辺を求める',
   },
@@ -165,9 +165,9 @@ const cube: Part1 = {
           goal: '$x$ の値を求める',
           desc: `$x$ は長さなので、正の数。$x=${x.s}$`,
           quiz: chooseVal('$x$ の値は、どれ？', M(x.s), [
-            [M(nMx(x2)), 'それは $x^2$ の値。長さになおそう'],
+            [M(nMx(x2)), 'それは $x^2$ の値。長さに直そう'],
             [M(rootLen(D).s), '両辺を、$x^2$ の前の数でわったかな'],
-            [M(rootLen(qdiv(D, Q(2))).s), '$x^2$ は、ぜんぶで3つ分だよ'],
+            [M(rootLen(qdiv(D, Q(2))).s), '$x^2$ は、全部で3つ分だよ'],
           ]),
         });
         b.step(eq('x^2', nMx(x2)), { label: '両辺を 3 でわる', desc: `$${nMx(D)}÷3=${nMx(x2)}$` });
@@ -304,7 +304,7 @@ const inn: Part1 = {
         };
         let x: Len;
         if (k === 'dm') {
-          const bm = halfStep('BM', 'AE', h, `$BF$ は高さと同じ ${M(h.s)} cm。$M$ は真ん中なので、その半分`);
+          const bm = halfStep('BM', 'AE', h, `$BF$ は高さと同じ ${M(h.s)} cm。$M$ はまん中なので、その半分`);
           const bd = take(b, f, {
             legs: ['AB', 'AD'],
             hyp: 'BD',
@@ -337,13 +337,13 @@ const inn: Part1 = {
         const end = k === 'am' ? 'M' : 'N',
           st = k === 'am' ? 'E' : 'P',
           top = k === 'am' ? 'A' : 'M';
-        const fm = halfStep(`F${end}`, 'FG', d, `$${end}$ は $FG$ の真ん中なので、$FG$ の半分`);
+        const fm = halfStep(`F${end}`, 'FG', d, `$${end}$ は $FG$ のまん中なので、$FG$ の半分`);
         let pf = w;
         if (k === 'mn') {
           b.add(say('$M$ から底面に垂線 $MP$ を引く。$P$ は $EF$ の中点'), {
             label: '真下に垂線を引く',
             goal: '$MN$ を斜辺にするために、$M$ の真下の点をとる',
-            desc: `$MP$ は高さと同じ ${M(h.s)} cm。$M$ の真下の $P$ も、$EF$ の真ん中`,
+            desc: `$MP$ は高さと同じ ${M(h.s)} cm。$M$ の真下の $P$ も、$EF$ のまん中`,
             fig: f.set({ names: 'ABCDEFGHMNP', dots: 'MNP', lines: { MP: { pen: 'c', w: 3 } }, labs: { AE: null, MP: h.s } }).solo({ lines: { ...line.lines, MP: { pen: 'c', w: 3, hot: true } } }),
             fresh: true,
             why: whyPerp('MP', 'P', 'PN'),
@@ -352,7 +352,7 @@ const inn: Part1 = {
               ['$M$ から、$G$ への線', '長さがすぐに分かる線をえらぼう。高さと同じになる線があるよ'],
             ]),
           });
-          pf = halfStep('PF', 'EF', w, '$P$ は $EF$ の真ん中なので、$EF$ の半分');
+          pf = halfStep('PF', 'EF', w, '$P$ は $EF$ のまん中なので、$EF$ の半分');
         }
         const ph = take(b, f, {
           legs: [`${st}F`, `F${end}`],

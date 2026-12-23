@@ -153,7 +153,7 @@ export const cmp: Part<It[]> = {
         goal: 'まず、負の数と正の数に分ける',
         desc: `負の数は 0 より小さく、正の数は 0 より大きい。だから、${neg.length ? '負の数が左' : '0 が左'}`,
         fig: cardsFig(cards, base, { cut, alt: '左に負の数、右に正の数を集めたカード' }),
-        why: why('なぜ、先に分けるの？', '負の数は、どんな正の数よりも小さい。先に分ければ、くらべる数が少なくてすむ。', [{ fig: cardsFig(cards, base, { cut, line: true, alt: '数直線の、0 の左がわと右がわ' }), note: '0 より左が負の数、右が正の数' }], '符号を見ないで2乗すると、負の数も正の数になって、順番が分からなくなるよ。'),
+        why: why('なぜ、先に分けるの？', '負の数は、どんな正の数よりも小さい。先に分ければ、くらべる数が少なくてすむ。', [{ fig: cardsFig(cards, base, { cut, line: true, alt: '数直線の、0 の左側と右側' }), note: '0 より左が負の数、右が正の数' }], '符号を見ないで2乗すると、負の数も正の数になって、順番が分からなくなるよ。'),
         quiz: neg.length
           ? choose('負の数と正の数、小さいのは？', '負の数', [['正の数', '数直線で、0 より左にあるのは？'], ['2乗してみないと分からない', '符号を見るだけで分かるよ']])
           : choose('0 と正の数、小さいのは？', '0', [['正の数', '数直線で、0 の右にあるのは？']]),
@@ -186,7 +186,7 @@ export const cmp: Part<It[]> = {
           desc: `2乗した数が大きいほど、0 から遠くて小さい。${chain(s).includes('=') ? '' : `いちばん小さいのは $${s[0].s}$`}`,
           quiz: choose('負の数の大小は、どうなる？', `$${chain(s)}$`, [
             [`$${chain([...s].reverse()).replace(/=/g, '=')}$`, '負の数は、0 から遠いほど小さいよ'],
-            [`$${s.map((x) => x.s).join('>')}$`, '不等号の向きを、数直線でたしかめよう'],
+            [`$${s.map((x) => x.s).join('>')}$`, '不等号の向きを、数直線で確かめよう'],
           ]),
         });
         b.step(ctr(up.map((x, i) => (i ? (same(up[i - 1], x) ? '=' : '<') : '') + absS(x)).join('')), { label: '符号をとった大小', desc: `2乗した数の順だから、0 からの遠さは $${up.map((x) => absS(x)).join('$、$')}$ の順` });
@@ -209,8 +209,8 @@ export const cmp: Part<It[]> = {
     part(pos as It[], pS as It[], false);
     part(neg as It[], nS as It[], true);
     b.add(ctr(chain(sorted)), {
-      label: '数直線でたしかめる',
-      goal: '数直線にならべて、小さい順をたしかめる',
+      label: '数直線で確かめる',
+      goal: '数直線にならべて、小さい順を確かめる',
       desc: closeUp(p) ? 'この近くを拡大した数直線。左にあるほど小さい' : '数直線では、左にあるほど小さい',
       fig: cardsFig(cards, ids(sorted), { line: true, alt: `数直線の上の、${p.length}つの数` }),
       ...(b.asked && !mixed ? {} : { quiz: choose('小さい順は、どれ？', `$${chain(sorted)}$`, [[`$${chain2([...sorted].reverse())}$`, '数直線で、左にあるほうが小さいよ'], [`$${chain2([...sorted].sort((x, y) => Math.abs(x.v) - Math.abs(y.v)))}$`, '負の数は、0 から遠いほど小さいよ']]) }),

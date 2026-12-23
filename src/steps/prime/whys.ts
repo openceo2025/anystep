@@ -40,7 +40,7 @@ export const whyPrime = (n: number): Why => {
       ...(d < small ? [{ play: [dotsFig(small, 1), dotsFig(small, d)], note: `点 $${small}$ 個は、$${d}$ 行にきれいにならぶ。$${small}=${d}×${small / d}$ と分けられるから、素数ではない` }] : []),
       { lines: ctr('2"、"3"、"5"、"7"、"11"、"13"、"17"、"19"、"…'), note: '小さいほうからならべた素数' },
     ],
-    '奇数がぜんぶ素数なのではない。$9=3×3$、$15=3×5$ は素数ではないよ。',
+    '奇数が全部素数なのではない。$9=3×3$、$15=3×5$ は素数ではないよ。',
   );
 };
 /** なぜ、その素数でわれると分かるのか */
@@ -54,7 +54,7 @@ export function whyDivide(m: number, p: number): Why {
       m >= 10
         ? [
             { lines: [calc0(`${m}`), calc(`#g{10×${tens}}+#e{${one}}`)] },
-            { text: `$10$ は $${p}$ でわりきれるから、$10×${tens}$ の部分は、いつも $${p}$ でわりきれる。あとは、のこった**一の位**の $${one}$ だけを見ればいい。` },
+            { text: `$10$ は $${p}$ でわりきれるから、$10×${tens}$ の部分は、いつも $${p}$ でわりきれる。あとは、残った**一の位**の $${one}$ だけを見ればいい。` },
           ]
         : [{ lines: ctr(`${m}=${p}×${m / p}`) }, { text: '小さい数は、九九で考えれば分かる。' }],
     );
@@ -62,13 +62,13 @@ export function whyDivide(m: number, p: number): Why {
   if (p === 3) {
     const ds = digits(m),
       s = digitSum(m);
-    if (m < 10) return why('3 でわれるかは、どこを見る？', '**位の数をぜんぶたした和**が $3$ の倍数なら、$3$ でわりきれる。', [{ lines: ctr(`${m}=3×${m / 3}`), note: '1けたの数は、九九で考えれば分かる' }]);
+    if (m < 10) return why('3 でわれるかは、どこを見る？', '**位の数を全部たした和**が $3$ の倍数なら、$3$ でわりきれる。', [{ lines: ctr(`${m}=3×${m / 3}`), note: '1けたの数は、九九で考えれば分かる' }]);
     const two = ds.length === 2;
-    return why('3 でわれるかは、どこを見る？', '**位の数をぜんぶたした和**が $3$ の倍数なら、$3$ でわりきれる。', [
+    return why('3 でわれるかは、どこを見る？', '**位の数を全部たした和**が $3$ の倍数なら、$3$ でわりきれる。', [
       two
         ? { lines: [calc0(`${m}`), calc(`10×${ds[0]}+${ds[1]}`), calc(`#g{9×${ds[0]}}+#e{${ds[0]}+${ds[1]}}`)] }
         : { lines: [calc0('10=9+1'), calc0('100=99+1'), calc0('1000=999+1')], note: '$9$、$99$、$999$ は、どれも $3$ でわりきれる' },
-      { text: two ? `$9×${ds[0]}$ は $3$ でわりきれる。のこった $${ds.join('+')}=${s}$ を見ればいい。` : `だから、$3$ でわりきれない分は、位の数の分だけ。$${ds.join('+')}=${s}$ を見ればいい。` },
+      { text: two ? `$9×${ds[0]}$ は $3$ でわりきれる。残った $${ds.join('+')}=${s}$ を見ればいい。` : `だから、$3$ でわりきれない分は、位の数の分だけ。$${ds.join('+')}=${s}$ を見ればいい。` },
     ]);
   }
   return why(
@@ -97,7 +97,7 @@ export const whyLadder = (n: number, ps: readonly number[], pens: Pens, open: bo
     'ノートには、どう書くの？',
     '枝分かれの図を、**たてにまっすぐ**書いたものが「はしご算（すだれ算）」。やっていることは同じ。',
     [
-      { play: [treeFig(n, ps, ps.length - 1, pens), ladder1(n, ps, pens)], note: '左に出した素数と、いちばん下の素数を、ぜんぶかける', ms: 1500 },
+      { play: [treeFig(n, ps, ps.length - 1, pens), ladder1(n, ps, pens)], note: '左に出した素数と、いちばん下の素数を、全部かける', ms: 1500 },
       { lines: ctr(`${n}=${open && ps.length <= 8 ? flatMx(ps, pens) : facMx(factor(n), pens)}`) },
     ],
     'いちばん下の素数を、かけわすれないように。',
@@ -165,10 +165,10 @@ export const whyMultiple = (a: number, b: number, fa: Fac, fb: Fac): Why => {
   const ok = a % b === 0;
   return why(
     'なぜ、素因数で倍数が分かるの？',
-    `$${b}$ の倍数は、$${b}×□$ の形。だから、$${b}$ の素因数を**ぜんぶ**ふくんでいる。`,
+    `$${b}$ の倍数は、$${b}×□$ の形。だから、$${b}$ の素因数を**全部**ふくんでいる。`,
     [
       { lines: [calc0(`${b}=${facMx(fb)}`), calc0(`${b}×□=${facMx(fb)}×□`), calc0(`${a}=${facMx(fa)}`)] },
-      { text: ok ? `$${a}$ の中に $${facMx(fb)}$ がそろっているから、$${a}=${b}×□$ と書ける。のこりの素数が □ になる。` : `$${a}$ の中に $${facMx(fb)}$ がそろっていない。だから、$${b}×□$ とは書けない。` },
+      { text: ok ? `$${a}$ の中に $${facMx(fb)}$ がそろっているから、$${a}=${b}×□$ と書ける。残りの素数が □ になる。` : `$${a}$ の中に $${facMx(fb)}$ がそろっていない。だから、$${b}×□$ とは書けない。` },
     ],
     '同じ素数が何枚いるかも、数えよう。$12=2^2×3$ には、$2$ が2枚いる。',
   );
@@ -176,10 +176,10 @@ export const whyMultiple = (a: number, b: number, fa: Fac, fb: Fac): Why => {
 export const whyChoose = (n: number, f: Fac, pens: Pens): Why =>
   why(
     'なぜ、素数をえらぶと約数になるの？',
-    `約数は、$${n}$ の素因数の**一部だけ**をかけた数。のこりの素因数が、わり算の答えになる。`,
+    `約数は、$${n}$ の素因数の**一部だけ**をかけた数。残りの素因数が、わり算の答えになる。`,
     [
       { play: Array.from({ length: f.length + 1 }, (_, i) => choiceFig(f, i, pens)), note: '素数ごとに「何枚使うか」をえらぶ' },
-      { lines: ctr(`${n}=#a{${f[0][0]}}×#b{${n / f[0][0]}}`), note: `$${f[0][0]}$ を1枚だけ使うと約数 $${f[0][0]}$。のこりをかけると $${n / f[0][0]}$` },
+      { lines: ctr(`${n}=#a{${f[0][0]}}×#b{${n / f[0][0]}}`), note: `$${f[0][0]}$ を1枚だけ使うと約数 $${f[0][0]}$。残りをかけると $${n / f[0][0]}$` },
     ],
     '「1枚も使わない」もえらべる。このときは $1$。だから、えらび方は**指数より1つ多い**。',
   );
@@ -199,7 +199,7 @@ export function whyCount(f: Fac, pens: Pens): Why {
   return why('なぜ、（指数＋1）をかけるの？', '素数ごとに、$0$ 枚から指数の枚数までえらべる。**どれとどれを組み合わせてもよい**から、かけ算になる。', [
     { play: Array.from({ length: side.length + 1 }, (_, i) => gridFig(side, top, i, pp)), note: `$${facMx(g)}=${m}$ なら、たて $${side.length}$ とおり、よこ $${top.length}$ とおりの表になる` },
     { lines: ctr(`(#${pp.side}{${g[0][1]}+1})×(#${pp.top}{${g[1][1]}+1})=${side.length * top.length}"（個）"`) },
-    { text: '表のますの数が、約数の個数。素数が3種類あれば、もう1回かける。' },
+    { text: '表のマスの数が、約数の個数。素数が3種類あれば、もう1回かける。' },
   ]);
 }
 export const whyPairs = (n: number): Why =>
@@ -232,7 +232,7 @@ export function whyGcd(a: readonly number[], how: 'lad' | 'exp'): Why {
   const [x, y] = nicePair(a);
   return why(
     how === 'lad' ? 'なぜ、左の数だけをかけるの？' : 'なぜ、指数の小さいほうなの？',
-    how === 'lad' ? '左にならぶのは、**どの数にも共通な素数**。ぜんぶかけると、いちばん大きい公約数になる。' : 'どの数もわりきるには、**どの数にも入っている枚数まで**しか使えない。だから、小さいほう。',
+    how === 'lad' ? '左にならぶのは、**どの数にも共通な素数**。全部かけると、いちばん大きい公約数になる。' : 'どの数もわりきるには、**どの数にも入っている枚数まで**しか使えない。だから、小さいほう。',
     [
       { play: vennPlay(x, y, 'g'), note: `$${x}$ と $${y}$ で、同じカードを重ねる。重なった所が最大公約数`, ms: 1200 },
       { lines: [calc0(`${x}=${facMx(factor(x))}`), calc0(`${y}=${facMx(factor(y))}`), ...(how === 'lad' ? [calc0(`#c{${gcdAll([x, y])}=${facMx(factor(gcdAll([x, y])))}}`)] : [])] },
@@ -243,10 +243,10 @@ export function whyGcd(a: readonly number[], how: 'lad' | 'exp'): Why {
 export function whyLcm(a: readonly number[], how: 'lad' | 'exp'): Why {
   const [x, y] = nicePair(a);
   return why(
-    how === 'lad' ? 'なぜ、左と下をぜんぶかけるの？' : 'なぜ、指数の大きいほうなの？',
+    how === 'lad' ? 'なぜ、左と下を全部かけるの？' : 'なぜ、指数の大きいほうなの？',
     how === 'lad' ? '左は共通な素数、下は**それぞれに残った分**。両方そろって、はじめてどの数の倍数にもなる。' : 'どの数の倍数でもあるには、**いちばん多い枚数**が必要。だから、大きいほう。',
     [
-      { play: vennPlay(x, y, 'l'), note: `$${x}$ と $${y}$ の素数を、むだなく、ぜんぶそろえる`, ms: 1200 },
+      { play: vennPlay(x, y, 'l'), note: `$${x}$ と $${y}$ の素数を、むだなく、全部そろえる`, ms: 1200 },
       { text: `重なりのカードを2回かけると、$${x}×${y}=${x * y}$。これも公倍数だけれど、最小ではない。重なりは**1回だけ**かける。` },
     ],
     '最小公倍数は、もとの数より小さくならない。',
@@ -256,7 +256,7 @@ export const whyLoose = (): Why =>
   why('3つのうち2つだけ、われるときは？', '最小公倍数では、**2つがわれるなら、まだわる**。われない数は、そのまま下に書く。', [
     { lines: [calc0('4"、"6"、"9"  を "2" でわる"'), calc0('#a{2}"、"#a{3}"、"#g{9}')], note: '$9$ は $2$ でわれないので、そのままおろす' },
     { text: '$4$ と $6$ が、どちらも $2$ をもっている。わらずにかけると、$2$ を1回よけいにかけてしまう。' },
-  ], '最大公約数のときは、**ぜんぶの数**がわれなければ、そこで終わり。');
+  ], '最大公約数のときは、**全部の数**がわれなければ、そこで終わり。');
 
 /* ---- 2乗にする ---- */
 
@@ -333,12 +333,12 @@ export const whyGL = (G: number, L: number, A: number): Why => {
     pens = pensFor([...new Set([...z.L, ...z.M, ...z.R])].sort((p, q) => p - q));
   const names = [`${A}`, `${B}`] as const;
   return why('2つの数の積は、どうなっている？', '**2つの数の積＝最大公約数×最小公倍数**。重なりの部分が、どちらも2回ずつ出てくる。', [
-    { play: [vennFig({ ...z, names, hot: 'left' }, pens), vennFig({ ...z, names, hot: 'right' }, pens), vennFig({ ...z, names, hot: 'mid' }, pens), vennFig({ ...z, names, hot: 'all' }, pens)], note: '左の輪＋右の輪＝重なり＋ぜんぶ。どちらも、重なりを2回数える' },
+    { play: [vennFig({ ...z, names, hot: 'left' }, pens), vennFig({ ...z, names, hot: 'right' }, pens), vennFig({ ...z, names, hot: 'mid' }, pens), vennFig({ ...z, names, hot: 'all' }, pens)], note: '左の輪＋右の輪＝重なり＋全部。どちらも、重なりを2回数える' },
     { lines: [calc0(`${A}×${B}=${A * B}`), calc0(`${G}×${L}=${G * L}`)], note: '同じ数になる' },
-  ], '最小公倍数を、わかっている数でわっただけでは、重なりの分がたりないよ。');
+  ], '最小公倍数を、分かっている数でわっただけでは、重なりの分がたりないよ。');
 };
 export const whyCoprime = (G: number, x: number, y: number): Why =>
-  why('なぜ、共通の約数があるとだめ？', '重なり（最大公約数）には、**共通な素数がぜんぶ**入っている。重なりの外には、もう共通な素数はない。', [
+  why('なぜ、共通の約数があるとだめ？', '重なり（最大公約数）には、**共通な素数が全部**入っている。重なりの外には、もう共通な素数はない。', [
     { lines: [calc0(`${G}×2"  と  "${G}×4`), calc0(`"最大公約数は "${G}×2=${G * 2}`)], note: `$2$ と $4$ には共通の約数 $2$ がある。だから、最大公約数が $${G}$ でなくなる` },
     { text: `$${x}$ と $${y}$ なら、共通の約数は $1$ だけ。最大公約数は、ちゃんと $${G}$ のまま。` },
   ]);

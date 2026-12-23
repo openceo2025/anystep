@@ -268,7 +268,7 @@ function solveVal(p: ValP): ReturnType<Mod<ValP>['solve']> {
     fig: fig('h'),
     fresh: true,
     why: whySym(q, Math.max(1, Math.round(X / 2))),
-    quiz: v.n ? choose(`$y=${N(v)}$ になる $x$ は、いくつある？`, '2つ', [['1つ', '放物線は、$y$ 軸の左にも右にもあるよ'], ['0こ', 'グラフの高さを、軸の目もりで見てみよう']]) : choose('$y=0$ になる $x$ は、いくつある？', '1つ', [['2つ', '頂点の所では、左と右の点が1つに重なるよ'], ['0こ', 'グラフは、原点を通るかな']]),
+    quiz: v.n ? choose(`$y=${N(v)}$ になる $x$ は、いくつある？`, '2つ', [['1つ', '放物線は、$y$ 軸の左にも右にもあるよ'], ['0個', 'グラフの高さを、軸の目もりで見てみよう']]) : choose('$y=0$ になる $x$ は、いくつある？', '1つ', [['2つ', '頂点の所では、左と右の点が1つに重なるよ'], ['0個', 'グラフは、原点を通るかな']]),
   });
   b.group({ label: 'x の値を求める', goal: `$y=${N(v)}$ を式に入れて解く`, desc: v.n ? `$x=±${r}$ の2つ` : '$x=0$ だけ', quiz: xQuiz(q, v) });
   putY(b, q, v, { end: fig('v') });
@@ -326,7 +326,7 @@ function solveTab(p: TabP): ReturnType<Mod<TabP>['solve']> {
     mark = Object.fromEntries(all.filter((j) => j !== i).map((j) => [j, '？']));
   const sc = (open: readonly number[], a: string, o: Partial<Parameters<FuncFig['scene']>[0]> = {}): Scene => F.scene({ y: open, mark, pick: { [i]: 'e' }, alt: a, ...o });
   const curve = F.g.parab('f', qnum(q.a), { pen: 'a' });
-  b.start(ctr('y=#a{a}x^2'), { label: '式の形', goal: '表の空らんを、ぜんぶうめる', desc: `$y$ は $x$ の2乗に比例する。$x=${N(xs[i])}$ の列だけ、$y$ が分かっている`, fig: sc([i], `x と y の表。x が ${alt(N(xs[i]))} のとき y は ${alt(N(y[i]))}。ほかは空らん`) });
+  b.start(ctr('y=#a{a}x^2'), { label: '式の形', goal: '表の空らんを、全部うめる', desc: `$y$ は $x$ の2乗に比例する。$x=${N(xs[i])}$ の列だけ、$y$ が分かっている`, fig: sc([i], `x と y の表。x が ${alt(N(xs[i]))} のとき y は ${alt(N(y[i]))}。ほかは空らん`) });
   findA(b, { q, x: xs[i], y: y[i], end: sc([i], '表の x と y から a が求まった') });
   writeEq(b, q);
   const rest = all.filter((j) => j !== i),
@@ -352,18 +352,18 @@ function solveTab(p: TabP): ReturnType<Mod<TabP>['solve']> {
       quiz: chooseVal(`$x$ が $${N(r)}$ 倍になると、$y$ は何倍？`, `$${N(qmul(r, r))}$ 倍`, [[`$${N(r)}$ 倍`, '表の $y$ の数を、見くらべてみよう'], [`$${N(qmul(r, Q(2)))}$ 倍`, '2をかけるのではなく、2乗するよ'], [`$${N(qmul(r, qmul(r, r)))}$ 倍`, 'かける回数は、2回だよ']]),
     });
   }
-  return b.done({ answer: `$y=${sqMx(q)}$。空らんは左から ${rest.map((j) => `$${N(y[j])}$`).join('、')}`, check: `${xs.every((x) => !x.n || xs.some((z) => qeq(z, qneg(x)))) ? '左右で $x$ の符号だけがちがう列は、$y$ が同じ数。グラフも $y$ 軸で対称になっている。' : `どの列でも、$y$ を $x^2$ でわると $${N(q.a)}$ になる（$x=0$ の列はのぞく）。`}`, doneGoal: '表がぜんぶうまった！' });
+  return b.done({ answer: `$y=${sqMx(q)}$。空らんは左から ${rest.map((j) => `$${N(y[j])}$`).join('、')}`, check: `${xs.every((x) => !x.n || xs.some((z) => qeq(z, qneg(x)))) ? '左右で $x$ の符号だけがちがう列は、$y$ が同じ数。グラフも $y$ 軸で対称になっている。' : `どの列でも、$y$ を $x^2$ でわると $${N(q.a)}$ になる（$x=0$ の列はのぞく）。`}`, doneGoal: '表が全部うまった！' });
 }
 export const tabMod: Mod<TabP> = {
   kind: {
     k: 'tab',
     name: '表の空らん',
     group: '式',
-    sub: '1つの列から、ぜんぶうめる',
+    sub: '1つの列から、全部うめる',
     form: '2乗に比例する表\n$x$ の値 {0}\n分かっている列は $x=$ {1} で $y=$ {2}',
     f: [{ name: 'x の値のならび', keys: [',', 'frac'], ops: '-.', size: 'full' }, { name: '分かっている列の x', ...NUM }, { name: '分かっている列の y', ...NUM }],
     ex: [vals('tab', ['-2,-1,0,1,2,3', 2, 12]), vals('tab', ['1,2,3,4,5', 4, 8]), vals('tab', ['-6,-3,0,3,6', -3, -3])],
-    note: '$x$ の値は「,」で区切って、小さい順に3〜7こ',
+    note: '$x$ の値は「,」で区切って、小さい順に3〜7個',
   },
   read: (v) => {
     const xs = rList(v.f[0], 'x の値のならび', { minLen: 3, maxLen: 7, max: 100 }),
@@ -467,12 +467,12 @@ function solveIsq(p: IsqP): ReturnType<Mod<IsqP>['solve']> {
     fig: fig({ x2: true, d: 'a', hot: true }, 'y÷x² が、列によってちがう'),
     fresh: true,
     why: whyTimes(),
-    quiz: choose('$y$ は $x$ の2乗に比例する？', '比例しない', [['比例する', '下の段の数が、ぜんぶ同じかどうかを見よう']]),
+    quiz: choose('$y$ は $x$ の2乗に比例する？', '比例しない', [['比例する', '下の段の数が、全部同じかどうかを見よう']]),
   });
   if (!zero) b.add(say(lin ? `$y÷x$ は、どの列でも $#a{${N(J.k!)}}$。$y$ は $x$ に**比例する**` : '$y÷x$ も一定ではない。比例でもない'), {
     label: '比例かどうかも見る',
     goal: '$y÷x$ が一定なら、ふつうの比例',
-    desc: lin ? `$y=${coefMx(J.k!, 'x', true, p.dec)}$ と表せる` : '比例のきまりにも、あてはまらない',
+    desc: lin ? `$y=${coefMx(J.k!, 'x', true, p.dec)}$ と表せる` : '比例のきまりにも、当てはまらない',
     fig: fig({ d: 'a', lin: true, hot: true }, lin ? `y÷x が、どの列でも ${alt(N(J.k!))}` : 'y÷x も、列によってちがう'),
     fresh: true,
   });
@@ -488,16 +488,16 @@ export const isqMod: Mod<IsqP> = {
     f: [{ name: 'x の値のならび', keys: [',', 'frac'], ops: '-.', size: 'full' }, { name: 'y の値のならび', keys: [',', 'frac'], ops: '-.', size: 'full' }],
     o: [{ name: '表の中身', items: [{ v: 'n', t: 'xとy' }, { v: 'ball', t: '坂を転がる球の時間と距離' }] }],
     ex: [vals('isq', ['1,2,3,4', '2,8,18,32'], ['ball']), vals('isq', ['0,1,2,3,4', '0,3,6,9,12'], ['n']), vals('isq', ['1,2,3,4', '3,5,7,9'], ['n']), vals('isq', ['-2,-1,1,2,3', '-12,-3,-3,-12,-27'], ['n'])],
-    note: '「,」で区切って、$x$ と $y$ を同じ数だけならべる（3〜6こ）',
+    note: '「,」で区切って、$x$ と $y$ を同じ数だけならべる（3〜6個）',
   },
   read: (v) => {
     const xs = rList(v.f[0], 'x の値のならび', { minLen: 3, maxLen: 6, max: 1000 }),
       ys = rList(v.f[1], 'y の値のならび', { minLen: 3, maxLen: 6, max: 9999 }),
       ball = rOpt(v, 0, ['n', 'ball']) === 'ball';
-    if (xs.length !== ys.length) throw new UserError(`x の値が ${xs.length}こ、y の値が ${ys.length}こです。同じ数だけならべてください`);
+    if (xs.length !== ys.length) throw new UserError(`x の値が ${xs.length}個、y の値が ${ys.length}個です。同じ数だけならべてください`);
     if (xs.some((x, i) => xs.findIndex((z) => qeq(z, x)) !== i)) throw new UserError('x の値に、同じ数が2つあります。ちがう数をならべてください');
     if (xs.filter((x) => x.n).length < 2) throw new UserError('x の値は、0 のほかに2つより多く入れてください');
-    if (ys.every((y) => !y.n)) throw new UserError('y の値がぜんぶ 0 です。0 でない数を入れてください');
+    if (ys.every((y) => !y.n)) throw new UserError('y の値が全部 0 です。0 でない数を入れてください');
     if (ball && [...xs, ...ys].some((q) => q.n < 0)) throw new UserError('時間と距離は、0 以上の数にしてください');
     const der = xs.filter((x) => x.n).flatMap((x) => { const i = xs.indexOf(x); return [qdiv(ys[i], qmul(x, x)), qdiv(ys[i], x)]; });
     okNum(...der);

@@ -39,7 +39,7 @@ export function whyPyrSim(p: Pic): Why {
   const r = Math.hypot(p.P.D[0] - p.P.A[0], p.P.D[1] - p.P.A[1]) / Math.hypot(p.P.B[0] - p.P.A[0], p.P.B[1] - p.P.A[1]);
   return why('なぜ、2つの三角形は相似なの？', '$DE//BC$ だから、同位角が等しい。$∠A$ は共通。**2組の角がそれぞれ等しい**ので、相似になる。', [{ play: [at(r), at(r + (1 - r) / 2), at(1)], note: '小さい △ADE をそのまま大きくすると、△ABC にぴったり重なる。だから、どの辺も同じ割合で大きくなる' }], '対応する頂点は、A と A、D と B、E と C。');
 }
-/** AD:DB = AE:EC のわけ。D から AC に平行な線をひいて、下の三角形と比べる。f は、補助線と BC の交点の名前（問題に F があるときは、ほかの字にする） */
+/** AD:DB = AE:EC のわけ。D から AC に平行な線をひいて、下の三角形とくらべる。f は、補助線と BC の交点の名前（問題に F があるときは、ほかの字にする） */
 export function whyPyrPart(p: Pic, f: string = 'F'): Why {
   const P = p.P;
   const k = Math.hypot(P.D[0] - P.A[0], P.D[1] - P.A[1]) / Math.hypot(P.B[0] - P.A[0], P.B[1] - P.A[1]);
@@ -66,7 +66,7 @@ export function whyPyrBase(p: Pic, all: Map<string, Rat>): Why {
   const ad = g('AD'),
     db = g('DB');
   return why(
-    '$AD:DB$ と比べたら、だめなの？',
+    '$AD:DB$ とくらべたら、だめなの？',
     '$DE$ は **△ADE の辺**、$BC$ は **△ABC の辺**。$△ABC$ の辺で $AD$ に対応するのは、$DB$ ではなく**全体の $AB$**。',
     [
       { fig: q.scene({ fill: PYR, tick: [['AD', 2], ['DB', 2]], alt: '点 D と E が、辺のまん中にある図' }), note: '$D$ がまん中のとき、$AD:DB$ は $1:1$。でも、$DE$ と $BC$ は同じ長さではない' },
@@ -127,7 +127,7 @@ const pyr = twoPart({
     why: (dst, src, pair) => (dst.u === 'DE' || src.u === 'DE' ? whyPyrBase(d.pic, c.given) : pair.join('') === 'uw' ? null : whyPyrPart(d.pic)),
     desc: (dst, src, pair) =>
       dst.u === 'DE' || src.u === 'DE'
-        ? '$DE$ と $BC$ は、2つの三角形の対応する辺。もう1組も、三角形の辺どうしで比べる'
+        ? '$DE$ と $BC$ は、2つの三角形の対応する辺。もう1組も、三角形の辺どうしでくらべる'
         : pair.join('') === 'ul'
           ? '平行線は、辺 $AB$ と辺 $AC$ を、同じ比に切り分ける'
           : '同じ線の上では、「一部と全体」の比も、左右で等しい',
@@ -138,7 +138,7 @@ const pyr = twoPart({
         ...(base ? [[side.u!, side.l!, 'DE', 'BC', '$DE$ と $BC$ は三角形の辺。$BC$ のある大きい三角形の辺は、どこからどこまで？'] as [string, string, string, string, string]] : []),
         ...(!base && y !== 'AB' ? [['AD', 'DB', 'DE', 'BC', '$BC$ は大きい三角形の辺。$DB$ とは対応しないよ'] as [string, string, string, string, string]] : []),
         [x, y, w, z, '左の比は、どちらからどちらの順かな？ 右の比も、順をそろえよう'],
-        ...(!base ? [[x, y, z, SWAP[w] ?? (z === 'AD' ? 'DB' : z === 'DB' ? 'AD' : z === 'AE' ? 'EC' : 'AE'), '片方だけが、全体の長さになっているよ。左と右で、同じ場所どうしを比べよう'] as [string, string, string, string, string]] : []),
+        ...(!base ? [[x, y, z, SWAP[w] ?? (z === 'AD' ? 'DB' : z === 'DB' ? 'AD' : z === 'AE' ? 'EC' : 'AE'), '片方だけが、全体の長さになっているよ。左と右で、同じ場所どうしをくらべよう'] as [string, string, string, string, string]] : []),
         [x, z, w, y, '線分の組を、図でたどってみよう。どれとどれが対応するかな？'],
       ];
     },
@@ -180,10 +180,10 @@ export function whyHour(p: Pic, n: Hour, top: string, bot: string): Why {
     });
     return { ...s, els: [...s.els, poly('gz', [O, ...q], { pen: 'a', fill: 0.28, w: 3, enter: 'none' })] };
   };
-  return why('なぜ、上と下の三角形は相似なの？', '平行線の**錯角**が等しく、**対頂角**も等しい。2組の角がそれぞれ等しいから、相似になる。', [{ play: [0, 0.25, 0.5, 0.75, 1].map(at), ms: 600, note: `$${top}$ を半回転して大きさを変えると、$${bot}$ にぴったり重なる` }], `$${n.a}$ に対応するのは、まっすぐ反対がわの $${n.c}$。真下の点ではないよ。`);
+  return why('なぜ、上と下の三角形は相似なの？', '平行線の**錯角**が等しく、**対頂角**も等しい。2組の角がそれぞれ等しいから、相似になる。', [{ play: [0, 0.25, 0.5, 0.75, 1].map(at), ms: 600, note: `$${top}$ を半回転して大きさを変えると、$${bot}$ にぴったり重なる` }], `$${n.a}$ に対応するのは、まっすぐ反対側の $${n.c}$。真下の点ではないよ。`);
 }
 function hourPart(k: string, name: string, sub: string, n: Hour, down: boolean, f: string[], form: string, ex: Record<string, string | number>[], intro: string, title: string): Part {
-  /* f は [上がわ・下がわ・全体] ×2 と、平行な辺2つ */
+  /* f は [上側・下側・全体] ×2 と、平行な辺2つ */
   const top = `△${n.O}${n.a}${n.b}`,
     bot = `△${n.O}${n.c}${n.d}`;
   const F = [
@@ -246,7 +246,7 @@ function hourPart(k: string, name: string, sub: string, n: Hour, down: boolean, 
       desc: (_d, _s, pair) => (pair.includes('w') ? '「一部と全体」の比も、2本の線で等しい' : `#a{上の三角形}：#b{下の三角形} の順で、対応する辺をならべる`),
       bad: (_d, src, [x, y, z, w]) => [
         [x, y, w, z, '左の比は「上：下」になっているかな？ 右の比も、順をそろえよう'],
-        [x, f[3] === z ? w : f[4], f[3] === z ? z : f[3], y, '交わる線にそって、向かい合う辺どうしを比べよう'],
+        [x, f[3] === z ? w : f[4], f[3] === z ? z : f[3], y, '交わる線にそって、向かい合う辺どうしをくらべよう'],
         ...(src.w ? [[src.u!, src.w, z, w, '片方だけが、全体の長さになっているよ'] as [string, string, string, string, string]] : []),
         [f[0], f[4], f[3], f[1], `$${f[0]}$ と一直線につながるのは、どの線分かな？`],
       ],

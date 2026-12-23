@@ -58,7 +58,7 @@ export const whyPair = (): Why =>
     '階段のままだと、1段ずつ数がちがって、かけ算が使えない。**2つ合わせると長方形**になり、たて×横で数えられるから。',
     [
       { play: [pair(4, 0), pair(4, 1, ['4', '5'])], note: '4段なら、たて 4、横 5 の長方形。$4×5=20$ 枚', ms: 1300 },
-      { lines: [eq('1+2+3+4', '20÷2'), eq('', '10')], note: '2つ分なので、さいごに 2 でわる' },
+      { lines: [eq('1+2+3+4', '20÷2'), eq('', '10')], note: '2つ分なので、最後に 2 でわる' },
     ],
     '横は、たてより 1 多い。$4×4÷2=8$ では、合わないよ。',
   );
@@ -101,7 +101,7 @@ export function solveSq(g: SqGeo, o: { n?: number; T?: number }): KitSolution {
       desc: '同じ階段を逆さにして合わせると、長方形になる',
       quiz: choose('階段の数を、かけ算で数えるには、どうする？', '同じ階段を逆さにして合わせ、長方形にする', [
         ['たて×横で、そのまま計算する', '階段は長方形ではないよ。右下だけがうまっているね'],
-        ['1段ずつ、ぜんぶたしていく', '番号が大きいと、たし算が長くなるよ。かけ算が使える形にできないかな'],
+        ['1段ずつ、全部たしていく', '番号が大きいと、たし算が長くなるよ。かけ算が使える形にできないかな'],
       ]),
     });
     b.step([eq('"3番目"', '1+2+3')], { label: '階段を2つ用意する', desc: '3番目の階段と、同じ階段を逆さにしたもの', fig: pair(3, 0), fresh: true });
@@ -163,7 +163,7 @@ export function solveSq(g: SqGeo, o: { n?: number; T?: number }): KitSolution {
       quiz: askNum(`${thT(n)}の${s.what}は、${s.how}？`, v, u, [
         g === 'full' ? [n * 2, '$n^2$ は $n×n$。$n×2$ ではないよ'] : [n * n, '横の数は、たてと同じかな'],
         g === 'stairs' ? [n * (n + 1), 'それは、階段2つ分だよ'] : [n * (n - 1), 'たてと横の数を、もう一度見よう'],
-        g === 'full' ? [n * 4, '中の石も、ぜんぶ数えよう'] : [2 * n + 1, 'たてと横は、かけ算だったね'],
+        g === 'full' ? [n * 4, '中の石も、全部数えよう'] : [2 * n + 1, 'たてと横は、かけ算だったね'],
       ]),
     });
     b.step([eq(th(n), g === 'full' ? `#b{${n}}×#b{${n}}` : g === 'rect' ? `#b{${n}}×(#b{${n}}+1)` : `#b{${n}}×(#b{${n}}+1)÷2`)], { label: `n に ${n} を入れる`, desc: `$n$ が2つあるので、両方に $${n}$ を入れる`, fresh: true, why: whyPut(f, n, s.what) });
@@ -171,7 +171,7 @@ export function solveSq(g: SqGeo, o: { n?: number; T?: number }): KitSolution {
     b.step([eq(th(n), `${v}`)], { label: '答えを出す', desc: `${thT(n)}は $${v}$ ${u}` });
     return b.done({
       answer: `$n$ 番目 $${f}$ ${u}\n${thT(n)} $${v}$ ${u}`,
-      check: `$n=1$ なら $${c[0]}$、$n=2$ なら $${c[1]}$、$n=3$ なら $${c[2]}$。図を数えた数と、ぜんぶ合う！`,
+      check: `$n=1$ なら $${c[0]}$、$n=2$ なら $${c[1]}$、$n=3$ なら $${c[2]}$。図を数えた数と、全部合う！`,
       doneGoal: 'n番目の式ができた！',
     });
   }
@@ -254,6 +254,6 @@ function finishRev(b: Builder, g: SqGeo, T: number): KitSolution {
   return b.done({
     answer: `ちょうど $${T}$ ${u}になる番号は、ない`,
     check: `${thT(r.lo)}は $${countOf(g, r.lo)}$ ${u}、${thT(r.lo + 1)}は $${countOf(g, r.lo + 1)}$ ${u}。$${T}$ ${u}は、そのあいだ`,
-    doneGoal: '作れないことがわかった！',
+    doneGoal: '作れないことが分かった！',
   });
 }

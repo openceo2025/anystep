@@ -85,10 +85,10 @@ function phrase(p: Poly, a: string, b: string, s: Scn, name: string, more = fals
   if (!ca && !cb) throw err(`${name}に、文字 ${a} か ${b} を入れてください`);
   if (ca && cb) {
     if (ca > 0 && cb > 0) return { k: 'sum', ca, cb, n: '', t: `${A}と${B}の${s.q}の合計` };
-    if (ca < 0 && cb < 0) throw err(`${name}が、いつも負の数になってしまいます。符号を見なおしてください`);
+    if (ca < 0 && cb < 0) throw err(`${name}が、いつも負の数になってしまいます。符号を見直してください`);
     return ca > 0 ? { k: 'diff', ca, cb, n: '', t: `${A}の${s.q}と、${B}の${s.q}との差` } : { k: 'diff', ca, cb, n: '', t: `${B}の${s.q}と、${A}の${s.q}との差` };
   }
-  if ((ca || cb) < 0) throw err(`${name}が、いつも負の数になってしまいます。符号を見なおしてください`);
+  if ((ca || cb) < 0) throw err(`${name}が、いつも負の数になってしまいます。符号を見直してください`);
   return { k: 'one', ca, cb, n: '', t: `${ca ? A : B}の${s.q}` };
 }
 
@@ -114,7 +114,7 @@ const wTerm = (l: string, n0: number, w: [string, string], s: Scn): Why => {
     `数は${s.n}、文字は1つ分の値段。逆に読まないようにしよう。`,
   );
 };
-/** わかりやすい値段を入れた例で説明する。個数は、その問題の係数を使う */
+/** 分かりやすい値段を入れた例で説明する。個数は、その問題の係数を使う */
 function wJoin(ph: Phrase, k: Phrase['k'] = ph.k): Why {
   const m = Math.abs(ph.ca),
     n = Math.abs(ph.cb),
@@ -164,7 +164,7 @@ function readTerms(b: ReturnType<typeof steps>, ph: Phrase, p: { a: string; b: s
       mx = `${n === 1 ? '' : n}${t.l}`;
     b.add([eq(hue(mx), `${hue(t.l)}×${hue(String(n))}`), say(`${t.w[0]} **${n} ${t.w[1]}分**の${s.q}`)], {
       label: `${t.w[0]}の項を読む`,
-      goal: '項を1つずつ、ことばになおす',
+      goal: '項を1つずつ、ことばに直す',
       desc: `$${t.l}$ は${t.w[0]}1${t.w[1]}の${s.q}。それが ${n} ${t.w[1]}分`,
       why: whys && i === 0 ? wTerm(t.l, n, t.w, s) : undefined,
       quiz: choose(`$${mx}$ は、何を表す？`, `${t.w[0]} ${n} ${t.w[1]}の${s.q}`, [
@@ -308,7 +308,7 @@ export const mrel: Mod<MRel> = {
       b = steps();
     const fig = (st: number): Scene => termFig(ph, p.a, p.b, s, st);
     const all = `${hue(p.src)}${sy}${hue(p.src2)}`;
-    b.start(ctr(all), { label: '左辺と右辺に分ける', desc: `$${sy}$ の左がわ（左辺）と、右がわ（右辺）を、べつべつに読む`, goal: 'まず、左辺が何を表すかを読む', fig: fig(0) });
+    b.start(ctr(all), { label: '左辺と右辺に分ける', desc: `$${sy}$ の左側（左辺）と、右側（右辺）を、べつべつに読む`, goal: 'まず、左辺が何を表すかを読む', fig: fig(0) });
     readTerms(b, ph, p, fig, true);
     const L = ph.t,
       R = p2.t;

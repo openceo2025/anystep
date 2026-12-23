@@ -2,7 +2,7 @@
  * 核になる見方は「展開の逆。ばらばらのタイルを、1つの長方形にならべかえる」。
  *   core.ts   問題の形・打ったものの読みとり・タイトルと問題文
  *   flow.ts   因数分解する・2つの数をさがす・タイル      hole.ts   穴うめ（和と積・2乗の形）
- *   think.ts  □ をぜんぶさがす・まちがいさがし          figs.ts   この単元だけの図
+ *   think.ts  □ を全部さがす・まちがいさがし          figs.ts   この単元だけの図
  *   make.ts   出題                                       points.ts まとめ
  * 1手ずつの流れと、和と積の表・タイルの図は src/kit/factors.ts（ほかの単元でも使う共通の部品）。 */
 import { UserError } from '../../core/step.ts';
@@ -183,7 +183,7 @@ export const theme: Theme<P> = {
     },
     {
       k: 'cnt',
-      name: '□ をぜんぶ',
+      name: '□ を全部',
       group: '考える問題',
       sub: '因数分解できる整数 □',
       form: 'x² + □x + {0}\nが因数分解できる整数 □ をすべて',
@@ -201,7 +201,7 @@ export const theme: Theme<P> = {
         { name: '出した答え', keys: EXP, ops: '+-', size: 'l' },
       ],
       ex: [vals('chk', ['x^2-4', '(x-2)^2']), vals('chk', ['2x^2-18', '2(x^2-9)']), vals('chk', ['2x^2-8x-10', '(x-5)(x+1)']), vals('chk', ['x^2-2x-15', '(x+3)(x-5)']), vals('chk', ['x^2+7x+10', 'x(x+7)+10'])],
-      note: '自分の答えを入れて、たしかめてみよう',
+      note: '自分の答えを入れて、確かめてみよう',
     },
   ],
   make,

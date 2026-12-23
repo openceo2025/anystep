@@ -16,7 +16,7 @@ import { alt, fitPlane, flat, isDec, ptMx, px, spotAt, type Mod } from './core.t
 import type { Spot } from './fit.ts';
 
 const V = (p: readonly [Rat, Rat]): P2 => [qnum(p[0]), qnum(p[1])];
-/** 点の名前の置き場所の候補。原点と反対がわから順に */
+/** 点の名前の置き場所の候補。原点と反対が分から順に */
 const spots = (p: P2): Spot[] => {
   const h = p[0] < 0 ? -1 : 1,
     v = p[1] < 0 ? 1 : -1;
@@ -77,7 +77,7 @@ const ngPt = (x: Rat, y: Rat, dec: boolean): [string, string][] => [
   [`$${ptMx(y, x, dec)}$`, '左が $x$ 座標（横）、右が $y$ 座標（たて）だよ'],
   [`$${ptMx(qneg(x), y, dec)}$`, '$x$ 座標の符号を見直そう。右が ＋、左が −'],
   [`$${ptMx(x, qneg(y), dec)}$`, '$y$ 座標の符号を見直そう。上が ＋、下が −'],
-  [`$${ptMx(qneg(x), qneg(y), dec)}$`, '符号を、もう一度たしかめよう'],
+  [`$${ptMx(qneg(x), qneg(y), dec)}$`, '符号を、もう一度確かめよう'],
 ];
 function solvePt(p: Pt): ReturnType<Mod<Pt>['solve']> {
   const { op, dec } = p,
@@ -209,7 +209,7 @@ function solvePt(p: Pt): ReturnType<Mod<Pt>['solve']> {
   b.add(say(op === 'o' ? '原点を中心に、$180°$ まわす' : `${aboutM[op]}で、折り返す`), {
     label: op === 'o' ? '半回転させる' : '折り返す',
     goal: '対称な点が、どこに来るかを見る',
-    desc: still ? '点 A は動かない。折り返しても、同じ場所' : op === 'o' ? '原点をはさんで、ちょうど反対がわに来る。原点からのきょりは同じ' : `${aboutM[op]}をはさんで、反対がわに来る。${aboutM[op]}までのきょりは同じ`,
+    desc: still ? '点 A は動かない。折り返しても、同じ場所' : op === 'o' ? '原点をはさんで、ちょうど反対側に来る。原点からの距離は同じ' : `${aboutM[op]}をはさんで、反対側に来る。${aboutM[op]}までの距離は同じ`,
     fig: fold(1, false),
     tween: (t) => fold(t, false),
     ms: 1600,
@@ -217,7 +217,7 @@ function solvePt(p: Pt): ReturnType<Mod<Pt>['solve']> {
     why: why(
       op === 'o' ? 'なぜ、両方の符号が変わるの？' : 'なぜ、片方の符号だけ変わるの？',
       op === 'o' ? '半回転すると、右と左、上と下が**両方とも**入れかわるから。' : op === 'x' ? '$x$ 軸で折ると、**上と下**だけが入れかわる。横の場所は変わらないから。' : '$y$ 軸で折ると、**右と左**だけが入れかわる。高さは変わらないから。',
-      [{ play: [0, 0.33, 0.66, 1].map((t) => fold(t, false)), note: op === 'o' ? '点 A が、原点のまわりを半分まわる' : '点 A が、軸をこえて反対がわへ', ms: 500 }],
+      [{ play: [0, 0.33, 0.66, 1].map((t) => fold(t, false)), note: op === 'o' ? '点 A が、原点のまわりを半分まわる' : '点 A が、軸をこえて反対側へ', ms: 500 }],
       op === 'x' ? '「$x$ 軸について対称」で変わるのは、$x$ 座標ではなく $y$ **座標**。名前につられないように。' : op === 'y' ? '「$y$ 軸について対称」で変わるのは、$y$ 座標ではなく $x$ **座標**。名前につられないように。' : '片方だけの符号を変えると、軸について対称な点になってしまうよ。',
     ),
     quiz: choose(`${aboutM[op]}について対称な点では、座標はどうなる？`, moveWord, [
@@ -232,7 +232,7 @@ function solvePt(p: Pt): ReturnType<Mod<Pt>['solve']> {
     desc: still ? `点 A が${op === 'o' ? '原点' : '軸の上'}にあるので、座標は変わらない` : `${moveWord}。$${A}$ → $${B2}$`,
     fig: fold(1, true),
     fresh: true,
-    ...(still ? {} : { why: why('ほんとうに、きょりは同じ？', op === 'o' ? '原点までの、横のきょりもたてのきょりも同じ。符号だけがちがう。' : `${aboutM[op]}までのきょりは、どちらも $${N(op === 'x' ? Q(Math.abs(y.n), y.d) : Q(Math.abs(x.n), x.d))}$。向きだけが反対。`, [{ fig: fold(1, true), note: '同じ印のついた線は、同じ長さ' }]) }),
+    ...(still ? {} : { why: why('ほんとうに、距離は同じ？', op === 'o' ? '原点までの、横の距離もたての距離も同じ。符号だけがちがう。' : `${aboutM[op]}までの距離は、どちらも $${N(op === 'x' ? Q(Math.abs(y.n), y.d) : Q(Math.abs(x.n), x.d))}$。向きだけが反対。`, [{ fig: fold(1, true), note: '同じ印のついた線は、同じ長さ' }]) }),
     quiz: choose('対称な点の座標は、どれ？', `$${B2}$`, still ? ngPt(x2, y2, dec).filter((q) => q[0] !== `$${B2}$`) : [[`$${ptMx(qneg(x2), qneg(y2), dec)}$`, '符号が変わるのは、どちらの座標かな'], [`$${ptMx(y2, x2, dec)}$`, '$x$ 座標と $y$ 座標の順番は、変わらないよ'], [`$${A}$`, '点は動いたよ。どちらかの符号が変わるはず'], [`$${ptMx(qneg(x2), y2, dec)}$`, '折り返す向きを、図で見直そう'], [`$${ptMx(x2, qneg(y2), dec)}$`, '折り返す向きを、図で見直そう']]),
   });
   return b.done({
@@ -440,7 +440,7 @@ function solveTri(p: Tri): ReturnType<Mod<Tri>['solve']> {
   const area2 = Math.abs(cross(...ps));
   const dots = ps.map((q, i) => dotp(`v${i}`, q, { pen: 'k', r: 5 }));
   const sides = ps.map((q, i) => seg(`_s${i}`, q, ps[(i + 1) % 3]));
-  /* 名前は、重心と反対がわを優先して、線にかからない所に置く */
+  /* 名前は、重心と反対側を優先して、線にかからない所に置く */
   const c: P2 = [(ps[0][0] + ps[1][0] + ps[2][0]) / 3, (ps[0][1] + ps[1][1] + ps[2][1]) / 3];
   const names = ps.map((q, i) => {
     const far = spots([q[0] - c[0], q[1] - c[1]]);
@@ -508,16 +508,16 @@ function solveTri(p: Tri): ReturnType<Mod<Tri>['solve']> {
     const [h1, h0] = [Math.max(P2_[m], P0[m]), Math.min(P2_[m], P0[m])];
     b.add(eq('"高さ"', `${h1}-${pMx(h0)}=#c{${hh}}`), {
       label: '高さを求める',
-      goal: `点 ${top} から底辺までの、まっすぐなきょり`,
+      goal: `点 ${top} から底辺までの、まっすぐな距離`,
       desc: `点 ${top} と底辺の、${word2}の差`,
       fig: sc([bs, ...ht], `点 ${top} から底辺へ、まっすぐ下ろした高さ`),
       fresh: true,
-      ...(out.length ? { why: why('高さが、三角形の外に出てもいいの？', '高さは「頂点から、底辺を**のばした直線**までのきょり」。外に出ても、面積の公式は同じ。', [{ fig: sc([bs, ...ht], '底辺をのばした点線に、高さを下ろす'), note: 'グレーの点線は、底辺をのばした線' }]) } : {}),
+      ...(out.length ? { why: why('高さが、三角形の外に出てもいいの？', '高さは「頂点から、底辺を**のばした直線**までの距離」。外に出ても、面積の公式は同じ。', [{ fig: sc([bs, ...ht], '底辺をのばした点線に、高さを下ろす'), note: 'グレーの点線は、底辺をのばした線' }]) } : {}),
       quiz: choose('高さは、いくつ？', `$${hh}$ cm`, [[`$${Math.abs(h1 + h0)}$ cm`, '座標の差を求めよう。符号に気をつけて'], [`$${bl}$ cm`, 'それは底辺の長さだよ'], [`$${hh + 1}$ cm`, 'あいだの目もりの数を数えよう']]),
     });
     b.add([ctr(`#b{${bl}}×#c{${hh}}÷2=${half(area2)}`)], {
       label: '面積を計算する',
-      goal: '三角形の面積の公式にあてはめる',
+      goal: '三角形の面積の公式に当てはめる',
       desc: '三角形の面積＝底辺×高さ÷2',
       fig: sc([bs, ...ht], `面積は ${half(area2)} cm²`, 0.42),
       fresh: true,
@@ -555,7 +555,7 @@ function solveTri(p: Tri): ReturnType<Mod<Tri>['solve']> {
     fig: sc([bx], '三角形 ABC を、軸に平行な長方形でかこむ'),
     fresh: true,
     why: why('なぜ、長方形でかこむの？', 'ななめの辺は、長さが読めない。でも、まわりの部分は**直角三角形や長方形**だから、目もりで計算できる。', [{ play: [sc([], '三角形だけ'), sc([bx], '長方形でかこむ'), sc([bx, ...pc(pieces.length)], 'まわりの部分に分ける')], note: '長方形 −（まわりの部分）＝ 三角形', ms: 900 }]),
-    quiz: choose('この三角形の面積は、どうやって求める？', '長方形でかこんで、まわりをひく', [['辺 AB を底辺にして、長さを読む', 'AB はななめ。目もりで長さが読めるかな'], ['3つの辺の長さをたす', 'それは、まわりの長さだよ'], ['3つの座標を、ぜんぶたす', '図の中の長さを使って考えよう']]),
+    quiz: choose('この三角形の面積は、どうやって求める？', '長方形でかこんで、まわりをひく', [['辺 AB を底辺にして、長さを読む', 'AB はななめ。目もりで長さが読めるかな'], ['3つの辺の長さをたす', 'それは、まわりの長さだよ'], ['3つの座標を、全部たす', '図の中の長さを使って考えよう']]),
   });
   b.add(ctr(`${W}×${H}=${W * H}`), {
     label: '長方形の面積を求める',
@@ -565,7 +565,7 @@ function solveTri(p: Tri): ReturnType<Mod<Tri>['solve']> {
     why: why('横とたては、どうやって読むの？', '3つの点のうち、いちばん右と左の $x$ 座標の差が横、いちばん上と下の $y$ 座標の差がたて。', [{ lines: [eq('"横"', `${x1}-${pMx(x0)}=${W}`), eq('"たて"', `${y1}-${pMx(y0)}=${H}`)] }], '負の数をひくときは、たし算になる。'),
     quiz: choose('長方形の面積は？', `$${W * H}'cm'^2$`, [[`$${2 * (W + H)}'cm'^2$`, 'それは、まわりの長さだよ'], [`$${(W + 1) * (H + 1)}'cm'^2$`, '点の数ではなく、あいだの目もりの数を数えよう'], [`$${W + H}'cm'^2$`, '長方形の面積は、横×たて']]),
   });
-  b.group({ label: 'まわりの面積を求める', goal: 'ひく部分を、1つずつ計算する', desc: `ぜんぶで $${pieces.map((q) => lab(val(q))).join('+')}=${lab(total)}$`, quiz: choose(`直角三角形アの面積は？（横 $${pieces[0].w}$、たて $${pieces[0].h}$）`, `$${lab(val(pieces[0]))}$`, [[`$${pieces[0].w * pieces[0].h}$`, '三角形だから、$2$ でわろう'], [`$${pieces[0].w + pieces[0].h}$`, 'たすのではなく、かけて $2$ でわるよ'], [`$${lab(val(pieces[1]))}$`, 'それは、イの面積だよ']]) });
+  b.group({ label: 'まわりの面積を求める', goal: 'ひく部分を、1つずつ計算する', desc: `全部で $${pieces.map((q) => lab(val(q))).join('+')}=${lab(total)}$`, quiz: choose(`直角三角形アの面積は？（横 $${pieces[0].w}$、たて $${pieces[0].h}$）`, `$${lab(val(pieces[0]))}$`, [[`$${pieces[0].w * pieces[0].h}$`, '三角形だから、$2$ でわろう'], [`$${pieces[0].w + pieces[0].h}$`, 'たすのではなく、かけて $2$ でわるよ'], [`$${lab(val(pieces[1]))}$`, 'それは、イの面積だよ']]) });
   pieces.forEach((q, i) =>
     b.step(eq(`#${PENS[i]}{"${KANA[i]}"}`, q.half ? `${q.w}×${q.h}÷2=#${PENS[i]}{${lab(val(q))}}` : `${q.w}×${q.h}=#${PENS[i]}{${val(q)}}`), {
       label: `${KANA[i]}の面積`,
@@ -580,7 +580,7 @@ function solveTri(p: Tri): ReturnType<Mod<Tri>['solve']> {
     desc: `長方形 $${W * H}$ から、まわりの $${lab(total)}$ をひく`,
     fig: sc([bx, ...pc(pieces.length).map((e) => ({ ...e, o: 0.35 }))], `三角形 ABC の面積は ${half(area2)} cm²`, 0.45),
     fresh: true,
-    quiz: choose('三角形 ABC の面積は？', `$${half(area2)}'cm'^2$`, [[`$${lab(total)}'cm'^2$`, 'それは、まわりの部分の合計だよ'], [`$${lab(W * H - val(pieces[0]))}'cm'^2$`, 'ひく部分は、1つだけかな'], [`$${half(area2 * 2)}'cm'^2$`, '計算を、もう一度たしかめよう']]),
+    quiz: choose('三角形 ABC の面積は？', `$${half(area2)}'cm'^2$`, [[`$${lab(total)}'cm'^2$`, 'それは、まわりの部分の合計だよ'], [`$${lab(W * H - val(pieces[0]))}'cm'^2$`, 'ひく部分は、1つだけかな'], [`$${half(area2 * 2)}'cm'^2$`, '計算を、もう一度確かめよう']]),
   });
   return b.done({
     answer: `$${half(area2)}'cm'^2$`,

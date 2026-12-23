@@ -1,7 +1,7 @@
 /* 合同と証明：答えを、解き方とは別の方法で確かめる。
  *   ・証明 … 答案に出てくる式を1つずつ読んで、仮定に合う、ほかの形の図でも、数値として成り立つかを調べる（証明を見つける部品の計算は使わない）
  *   ・「証明できない」 … くずれた図で、仮定は守られていて、結論だけが成り立たないことを調べる
- *   ・合同条件・三角形の決まり方 … 当てはまる三角形をぜんぶさがして、1つかどうかを数える
+ *   ・合同条件・三角形の決まり方 … 当てはまる三角形を全部さがして、1つかどうかを数える
  * 証明の部品（src/kit/proof.ts）そのものの確かめも、後ろに入れてある。 */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -97,7 +97,7 @@ function twoSides(o: string, N: Net): [string, string] {
   return [...to] as [string, string];
 }
 type Val = (P: Pts) => number;
-/** 式の片がわ（AB、∠ABC、∠B、60°+∠CAD、BC-BE、[1/2]BC など）の値 */
+/** 式の片側（AB、∠ABC、∠B、60°+∠CAD、BC-BE、[1/2]BC など）の値 */
 function valueOf(s: string, N: Net): Val {
   const atom = (x: string): Val => {
     const half = /^\[1\/2\](.+)$/.exec(x);
@@ -124,7 +124,7 @@ const way = (P: Pts, s: readonly string[]): Pt => {
     r = Math.hypot(...v);
   return [v[0] / r, v[1] / r];
 };
-/** 1つの式（AC=BD、∠A=∠B、AC//DB、PM⊥AB、△AOC≡△BOD、AB:AC=DE:DF、AB^2=BH×BC…）の、成り立たなさ（ぜんぶ 0 なら成り立つ）。式でなければ null */
+/** 1つの式（AC=BD、∠A=∠B、AC//DB、PM⊥AB、△AOC≡△BOD、AB:AC=DE:DF、AB^2=BH×BC…）の、成り立たなさ（全部 0 なら成り立つ）。式でなければ null */
 function gapOf(text: string, N: Net): Gap | null {
   const m = text.replace(/#[a-z]\{([^{}]*)\}/g, '$1').replace(/[\s、。「」…①-⑳]|'[a-z]+'/g, '');
   const is = /^(?:△|"四角形")([A-Z′]+)"?は(.+)である"?$/.exec(m);
@@ -168,7 +168,7 @@ function gapOf(text: string, N: Net): Gap | null {
 }
 const worst = (g: Gap, P: Pts): number => Math.max(...g(P).map(Math.abs));
 
-/** 点を少しずつ動かして、ずれをぜんぶ 0 にする（いちばん小さい動きで。だめなら null） */
+/** 点を少しずつ動かして、ずれを全部 0 にする（いちばん小さい動きで。だめなら null） */
 function fit(P0: Pts, gaps: readonly Gap[]): Pts | null {
   const K = Object.keys(P0),
     n = K.length * 2;
@@ -248,7 +248,7 @@ function sample(P: Pts, N: Net, facts: readonly string[], n: number, seed: numbe
 }
 /** 図から、点の場所を読む（点の名前の文字が置いてある所） */
 const pointsOf = (s: Scene): Pts => Object.fromEntries(s.els.flatMap((e) => (e.k === 'txt' && /^v[A-Z]′*$/.test(e.id) ? [[e.id.slice(1), e.p] as const] : [])));
-/** 答案の式ぜんぶ（数の式になっているものだけ） */
+/** 答案の式全部（数の式になっているものだけ） */
 const formulas = (L: readonly string[], N: Net): { m: string; g: Gap }[] =>
   L.flatMap(mathIn).flatMap((m) => {
     const g = gapOf(m, N);
@@ -286,7 +286,7 @@ test('（道具）式を読んで、図で成り立つかを正しく言える',
 });
 
 /* ================================================================
- * 2. 証明の問題（図 × 仮定 × 結論を、ぜんぶ）
+ * 2. 証明の問題（図 × 仮定 × 結論を、全部）
  * ================================================================ */
 
 const subsets = <T,>(a: readonly T[], n: number): T[][] => (n === 0 ? [[]] : a.flatMap((x, i) => subsets(a.slice(i + 1), n - 1).map((r) => [x, ...r])));
@@ -297,7 +297,7 @@ interface Combo {
   /** 仮定の事実（式） */
   hyp: string[];
 }
-/** えらべる組み合わせを、ぜんぶ作る。図がかけないもの（UserError）はとばす */
+/** えらべる組み合わせを、全部作る。図がかけないもの（UserError）はとばす */
 const COMBOS: Combo[] = [];
 let refused = 0;
 for (const f of FIGS)
@@ -328,7 +328,7 @@ test('証明：答案に出てくるどの式も、仮定に合う、ほかの�
     const F = formulas(answerOf(c.s.proof), c.net);
     assert.ok(F.length >= 2, c.code);
     for (const { m, g } of F) for (const P of S) assert.ok(worst(g, P) < 1e-6, `${c.code}：${m} が、いつも成り立つとはかぎらない`);
-    /* さいごの式が、結論そのもの */
+    /* 最後の式が、結論そのもの */
     assert.equal(F[F.length - 1].m.replace(/#[a-z]\{([^{}]*)\}/g, '$1'), factMx(c.s.d, c.s.proof.goal), c.code);
     rows += F.length;
     proofs++;
@@ -537,7 +537,7 @@ test('合同条件：「あと1つ、何があれば？」の答えも、べつ�
   }
 });
 
-/** BC を底辺にして、2つの条件に合う頂点 A（上がわ）が、いくつあるか */
+/** BC を底辺にして、2つの条件に合う頂点 A（上側）が、いくつあるか */
 function countTops(bc: number, c: readonly { k: string; v: number }[]): number {
   const B: Pt = [0, 0],
     C: Pt = [bc, 0],
@@ -630,7 +630,7 @@ test('数字で見分ける：残りの角と辺の長さを計算して、重�
   assert.ok(yes > 15 && no > 8, `${yes} / ${no}`);
 });
 
-test('数字で見分ける（辺が2つ・3つ）：できる三角形をぜんぶ計算して、答えとくらべる', () => {
+test('数字で見分ける（辺が2つ・3つ）：できる三角形を全部計算して、答えとくらべる', () => {
   const R = Math.PI / 180;
   /** できる三角形の3辺（AB・BC・CA の順）。角が間にないときは、半直線の上をさがす */
   const all = (x: number, y: number, k: string, z: number): number[][] => {
@@ -730,13 +730,13 @@ test('合同な三角形さがし：見つけた組は、仮定に合うどの�
 });
 
 /* ================================================================
- * 5. 証明のしくみ・作図・きょり（レベル3・4）
+ * 5. 証明のしくみ・作図・距離（レベル3・4）
  * ================================================================ */
 
 /** 項目の名前の1文字めと、図 */
 const FIG: Record<string, string> = { c: 'cross', k: 'kite', s: 'share', b: 'bis', p: 'perp', d: 'diag', w: 'wing', t: 'trap', q: 'sqin' };
 const srcOf = (v: string): Diagram => figOf(FIG[v[0]]).shapes[0].src;
-/** その型の選択肢を、ぜんぶ組み合わせる */
+/** その型の選択肢を、全部組み合わせる */
 function choices(k: string): string[][] {
   const O = theme.kinds.find((x) => x.k === k)!.o ?? [];
   return O.reduce<string[][]>((A, o) => A.flatMap((a) => o.items.map((x) => [...a, x.v])), [[]]);
@@ -751,7 +751,7 @@ test('証明から分かること：答えの式は、もとの証明の図の�
     const sol = solveOf(theme, 'ext', [], [v]),
       src = srcOf(v);
     const P = pointsOf(sol.S.map((s) => s.fig).find((f) => f)!);
-    /* はじめの行（合同の証明）に出てくる式を、ぜんぶ仮定として、ほかの形をつくる */
+    /* はじめの行（合同の証明）に出てくる式を、全部仮定として、ほかの形をつくる */
     const known = formulas(sol.S[0].lines.map((l) => (l.kind === 'text' ? l.t : '')), src).map((x) => x.m);
     const S = [P, ...sample(P, src, known, 3, i)];
     assert.ok(known.length >= 4 && S.length >= 3, `${v}：${known.length} ${S.length}`);
@@ -791,7 +791,7 @@ test('作図のわけ：コンパスの跡のとおりの図で、結論が数�
   }
 });
 
-test('はかれないきょり：答えは、図のほんとうの長さの比とも合う', () => {
+test('はかれない距離：答えは、図のほんとうの長さの比とも合う', () => {
   for (const [f, o] of [
     [['30', '20'], 'pond'],
     [['18', '15'], 'river'],
@@ -956,9 +956,9 @@ interface Case {
   g: Diagram;
   h: (d: Dia) => Given[];
   goal: Fact;
-  /** 答案の、さいごの条件や根拠（ここに、そのたばの言葉が出てくる） */
+  /** 答案の、最後の条件や根拠（ここに、そのたばの言葉が出てくる） */
   has: string[];
-  /** 答案ぜんぶ（見本として、いくつかだけ） */
+  /** 答案全部（見本として、いくつかだけ） */
   all?: string[];
 }
 const G = given;

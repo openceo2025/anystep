@@ -57,7 +57,7 @@ export function closeWhy(): void {
   opener = null;
 }
 
-/** 人がとじた（とじるボタン・外がわのタップ・Esc） */
+/** 人がとじた（とじるボタン・外側のタップ・Esc） */
 export function dismissWhy(): void {
   const cb = onDismiss;
   closeWhy();

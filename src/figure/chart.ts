@@ -3,7 +3,7 @@
  * ここの図は、座標がそのまま px（幅 327、上から下へ y がふえる）。paper(els, 高さ, 説明) で図（Scene）にする。
  *   const t = table('t', [['x', '1', '2'], ['y', '3', '6']], { head: 'col' });
  *   paper(t.els, t.h, 'x と y の表')
- * 同じ id のものは、前の図からなめらかに動く（表のますの色が変わる、棒がのびる、など）。 */
+ * 同じ id のものは、前の図からなめらかに動く（表のマスの色が変わる、棒がのびる、など）。 */
 import { mWidth, mx } from '../math/m.ts';
 import { nMx } from '../math/num.ts';
 import { niceStep } from './numline.ts';
@@ -29,7 +29,7 @@ export interface Cell {
   /** 中身（mx の記法。ことばは、かな・漢字ならそのまま、記号や英字がまじるなら "…"） */
   v: string;
   pen?: Pen;
-  /** ますの塗り */
+  /** マスの塗り */
   fill?: Pen;
   bold?: boolean;
   hot?: boolean;
@@ -37,7 +37,7 @@ export interface Cell {
 export interface TableOpt {
   /** 見出し：'row' は1行目、'col' は1列目、'both' は両方 */
   head?: 'row' | 'col' | 'both' | 'none';
-  /** ますの高さ（px）。省くと 34 */
+  /** マスの高さ（px）。省くと 34 */
   rowH?: number;
   /** 列の幅の割合。省くと、中身の長さから決める */
   cols?: number[];
@@ -51,12 +51,12 @@ export interface Table {
   els: El[];
   h: number;
   w: number;
-  /** r 行 c 列のますの、真ん中（px） */
+  /** r 行 c 列のマスの、まん中（px） */
   mid(r: number, c: number): [number, number];
-  /** r 行 c 列のますの四角（左, 上, 幅, 高さ） */
+  /** r 行 c 列のマスの四角（左, 上, 幅, 高さ） */
   cell(r: number, c: number): [number, number, number, number];
 }
-/** 表。ますの文字の id は id-r-c、塗りは id-f-r-c */
+/** 表。マスの文字の id は id-r-c、塗りは id-f-r-c */
 export function table(id: string, rows: readonly (readonly (string | Cell | null)[])[], o: TableOpt = {}): Table {
   const head = o.head ?? 'none',
     rh = o.rowH ?? 34,
@@ -202,7 +202,7 @@ export interface Five {
   q3: number;
   max: number;
 }
-/** 箱ひげ図1つ。y は箱の真ん中（px）。part で、出す所を順にふやせる（'ends' 最小・最大、'box' 箱、'med' 中央値） */
+/** 箱ひげ図1つ。y は箱のまん中（px）。part で、出す所を順にふやせる（'ends' 最小・最大、'box' 箱、'med' 中央値） */
 export function boxPlot(id: string, f: Five, s: Scale, y: number, o: { pen?: Pen; size?: number; name?: string; mean?: number; parts?: ('ends' | 'med' | 'box' | 'whisk')[]; hot?: 'box' | 'med' | 'whisk' } = {}): El[] {
   const H = (o.size ?? 34) / 2,
     pen = o.pen ?? 'a',

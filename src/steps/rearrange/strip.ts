@@ -162,12 +162,12 @@ function scene(s: Stage, v: string, env: Env, k: number, lo: number, lanes: numb
     txt('nl', at(4, yL + LH / 2), `"${s.names?.l ?? '左辺'}"`, { size: 13, anchor: 'l', pen: 'g', enter: 'none' }),
     txt('nr', at(4, yR + LH / 2), `"${s.names?.r ?? '右辺'}"`, { size: 13, anchor: 'l', pen: 'g', enter: 'none' }),
   ];
-  /* 点線や切る線に、文字が重ならない所をさがす。真ん中がよければ、真ん中 */
+  /* 点線や切る線に、文字が重ならない所をさがす。まん中がよければ、まん中 */
   const walls = [end, px(0), ...Array.from({ length: Math.max(0, cut - 1) }, (_, i) => px(0) + ((end - px(0)) / cut) * (i + 1))];
   const spot = (x: number, w: number, lw: number, cut: number | undefined): { c: number; ok: boolean } => {
     let best = x + w / 2,
       far = -1;
-    /* 切り分けるときは、残す1つ分（左はし）の中に、もとの長さの名前が入らないように、右がわからさがす */
+    /* 切り分けるときは、残す1つ分（左はし）の中に、もとの長さの名前が入らないように、右が分からさがす */
     for (const f of cut ? [0.62, 0.7, 0.8, 0.88, 0.5, 0.56, 0.75, 0.93] : [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.12, 0.88]) {
       const c = x + w * f;
       if ((cut || f !== 0.5) && (c - lw / 2 < x + 1 || c + lw / 2 > x + w - 1)) continue;
@@ -187,7 +187,7 @@ function scene(s: Stage, v: string, env: Env, k: number, lo: number, lanes: numb
       const lw = lab(b.v),
         tall = mHeight(mx(b.v)) > 1.5;
       const size = tall ? 13 : 15;
-      /* 右へもどる点線の帯は、切り分けないので、名前を真ん中のままにする */
+      /* 右へもどる点線の帯は、切り分けないので、名前をまん中のままにする */
       const sp = spot(x, w, lw * (size / 14), b.back ? undefined : (cut as number | undefined));
       /* 切る線にどうしても重なる名前は、帯の右へ、右に入らなければ帯の下へ出す */
       const fit = x + w + 10 + lw * (size / 14) < PW,

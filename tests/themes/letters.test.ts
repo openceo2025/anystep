@@ -223,7 +223,7 @@ test('letters：えらぶ問題の「まちがい」に、正解と同じ値の�
           const one = (s: string): string | null => (/^\$[^$]*\$$/.test(s) && !/[ぁ-んァ-ヶ一-龠"'=≦≧<>%]|[×÷+-]-/.test(s) ? s.slice(1, -1) : null);
           const ok = one(q.ok);
           /* 「書き方」をたずねる手は、値が同じでも形がちがうものを、わざと入れる */
-          if (!ok || lv === 1 || /書くと|なおすと|書きもどすと|次の行|計算すると|はずすと|はぶくと/.test(q.q ?? '次の行')) continue;
+          if (!ok || lv === 1 || /書くと|直すと|書きもどすと|次の行|計算すると|はずすと|はぶくと/.test(q.q ?? '次の行')) continue;
           for (const n of q.ng) {
             const s = one(n.a);
             if (s) assert.ok(!ENVS.every((e) => near(ev(ok, e), ev(s, e))), `?q=${code}：「${q.q}」の ${q.ok} と ${n.a} は同じ値`);

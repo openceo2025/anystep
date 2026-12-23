@@ -112,7 +112,7 @@ export function solveBack(b: Builder, p: Of<'back'>, f: Fm): Out {
             ['#b{底面積} × 高さ', 'それは体積の式だよ'],
           ])
         : choose(`${name}の側面積の式は、どれ？`, cone ? '$π×$ #d{母線} $×$ #b{底面の半径}' : '#c{高さ} × #b{底面の円周}', [
-            [cone ? '$π×$ 母線 $×$ 母線' : '#c{高さ} × #b{底面積}', cone ? 'それは、半径が母線の円ぜんぶの面積だよ' : 'それは体積の式だよ。側面の長方形の、たてと横を見よう'],
+            [cone ? '$π×$ 母線 $×$ 母線' : '#c{高さ} × #b{底面積}', cone ? 'それは、半径が母線の円全部の面積だよ' : 'それは体積の式だよ。側面の長方形の、たてと横を見よう'],
             [cone ? '$[1/3]×$ 底面積 $×$ 高さ' : '#c{高さ} × #b{底面の直径}', cone ? 'それは体積の式だよ' : '横の長さは、円のまわり1周分だよ'],
           ]),
     ...fig.open(b.figure!, net({ hi: g === 'l' ? 'side' : 'all' })),
@@ -142,7 +142,7 @@ export function solveBack(b: Builder, p: Of<'back'>, f: Fm): Out {
       goal: '側面積の式をつくって、#d{母線 x} を求める',
       desc: `$π×x×${f.n(r)}=${f.q(rest)}$ から、$x=${f.n(x)}$`,
       quiz: choose('母線を $x$ cm とすると、どの式になる？', `$π×x×${f.n(r)}=${f.q(rest)}$`, [
-        [`$π×x^2=${f.q(rest)}$`, 'それは、半径が $x$ の円ぜんぶの面積だよ。側面は、その一部'],
+        [`$π×x^2=${f.q(rest)}$`, 'それは、半径が $x$ の円全部の面積だよ。側面は、その一部'],
         [`$2π×x=${f.q(rest)}$`, 'それは円周の式だよ。いまは面積の式をつくりたい'],
         [`$π×${f.n(r)}^2×x=${f.q(rest)}$`, 'それは体積の式の形だよ'],
       ]),
@@ -241,7 +241,7 @@ export function solveBackr(b: Builder, p: Of<'backr'>, f: Fm): Out {
     ball: ['$[4/3]πr^3$', [['$4πr^2$', 'それは表面積の公式だよ'], ['$[1/3]πr^3$', '円錐の公式とまざっているよ']]],
     balls: ['$4πr^2$', [['$[4/3]πr^3$', 'それは体積の公式だよ'], ['$πr^2$', 'それは、円1つの面積だよ']]],
     cyll: ['高さ$×2πr$', [['高さ$×πr^2$', 'それは体積の式だよ'], ['高さ$×2r$', '横の長さは、直径ではなく円周だよ']]],
-    conel: ['$π×$母線$×r$', [['$π×$母線$×$母線', 'それは、円ぜんぶの面積だよ'], ['$[1/3]×πr^2×$母線', 'それは体積の式とまざっているよ']]],
+    conel: ['$π×$母線$×r$', [['$π×$母線$×$母線', 'それは、円全部の面積だよ'], ['$[1/3]×πr^2×$母線', 'それは体積の式とまざっているよ']]],
   };
   const w0: Why = s === 'cyl' ? whyLayers(f, pi(v), h!, (end as CylFig).grows([0.02, 0.4, 0.75, 1], ''), true) : s === 'cone' ? whyThird('cone', f.u(tMul(G, Q(3)), 'cm3')) : s === 'ball' ? whyBallV(f, r, [new BallFig(false, { r: f.u(r) }).can({ hLab: f.u(dbl(r)) }), new BallFig(false, { r: f.u(r) }).can({ hLab: f.u(dbl(r)), lv: 2 / 3, ball: false, lab: '[2/3]' })]) : s === 'balls' ? whyBallS(f, r, new BallFig(false, { r: f.u(r) }).can({ side: true, hLab: f.u(dbl(r)) })) : s === 'cyll' ? whyRoll(f, r, (end as CylFig).rolls([0, 0.35, 0.7, 1], f.u(pi(dbl(r))))) : whyFan(f, r, h!);
   const openIt = s === 'cyll' ? (fig as CylFig).open(b.figure!, (fig as CylFig).net({ hi: 'side' })) : s === 'conel' ? (fig as ConeFig).open(b.figure!, (fig as ConeFig).net({ hi: 'side' })) : null;
@@ -276,7 +276,7 @@ export function solveBackr(b: Builder, p: Of<'backr'>, f: Fm): Out {
       label: '半径を見つける',
       goal: `${pow}回かけて $${f.n(v)}$ になる数をさがす`.replace(/\$/g, ''),
       desc: `$${pow === 2 ? `${f.n(r)}×${f.n(r)}` : `${f.n(r)}×${f.n(r)}×${f.n(r)}`}=${f.n(v)}$ だから、半径は $${f.n(r)}$ cm`,
-      quiz: choose(`$r^${pow}=${f.n(v)}$ になる正の数 $r$ は、どれ？`, `$${f.n(r)}$`, [near ? [`$${near}$`, `$${f.n(v)}÷${pow}$ ではないよ。同じ数を${pow}回かけて、$${f.n(v)}$ になる数をさがそう`] : [`$${f.n(qmul(r, Q(2)))}$`, `${pow}回かけて、たしかめてみよう`], [`$${f.n(v)}$`, `$${f.n(v)}$ は、もう${pow}回かけたあとの数だよ`]]),
+      quiz: choose(`$r^${pow}=${f.n(v)}$ になる正の数 $r$ は、どれ？`, `$${f.n(r)}$`, [near ? [`$${near}$`, `$${f.n(v)}÷${pow}$ ではないよ。同じ数を${pow}回かけて、$${f.n(v)}$ になる数をさがそう`] : [`$${f.n(qmul(r, Q(2)))}$`, `${pow}回かけて、確かめてみよう`], [`$${f.n(v)}$`, `$${f.n(v)}$ は、もう${pow}回かけたあとの数だよ`]]),
     });
     b.step(eq(R2, pow === 2 ? `${f.n(r)}×${f.n(r)}` : `${f.n(r)}×${f.n(r)}×${f.n(r)}`), { label: `${pow}回かけた形にする`, desc: `同じ数を${pow}回かけて $${f.n(v)}$ になるのは、$${f.n(r)}$`, why: whyRoot(f, v, r, pow) });
     b.step(eq('#b{r}', `#e{${f.u(r)}}`), { label: '半径を答える', desc: '長さだから、正の数。単位は cm', fig: end.start() });

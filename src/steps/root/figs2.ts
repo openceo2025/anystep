@@ -21,7 +21,7 @@ export interface Tape {
   /** とんだ数を書く文（「2けた」など） */
   note?: string;
 }
-/** 数字のますをならべて、小数点だけを動かす。moved が true なら動いたあと。たりない所には 0 が入る */
+/** 数字のマスをならべて、小数点だけを動かす。moved が true なら動いたあと。たりない所には 0 が入る */
 export function shiftFig(rows: readonly Tape[], moved: readonly boolean[], alt: string): Scene {
   const span = (r: Tape): [number, number] => {
     const to = r.to ?? r.at;
@@ -67,7 +67,7 @@ export function shiftFig(rows: readonly Tape[], moved: readonly boolean[], alt: 
 
 /* ---- 有効数字 ---- */
 
-/** 数字のます。keep 個めまでを有効数字として囲み、その次の数字を見て四捨五入する。
+/** 数字のマス。keep 個めまでを有効数字として囲み、その次の数字を見て四捨五入する。
  *  st：0 ならべる、1 有効数字を囲む、2 四捨五入のあと、3 小数点を動かした所 */
 export function sigFig(o: { digits: string; at: number; first: number; keep: number; next?: number; st: 0 | 1 | 2 | 3; hops: number; alt: string }): Scene {
   const n = o.digits.length,

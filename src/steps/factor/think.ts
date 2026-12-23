@@ -1,4 +1,4 @@
-/* 因数分解STEP：考える問題。□ をぜんぶさがす（cnt）と、まちがいさがし（chk）の解き方。 */
+/* 因数分解STEP：考える問題。□ を全部さがす（cnt）と、まちがいさがし（chk）の解き方。 */
 import { Q, qdiv, qeq, type Rat } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
 import { term1, type Term } from '../../kit/algebra.ts';
@@ -38,7 +38,7 @@ export function solveCnt(p: PCnt): KitSolution {
       '□ は、どんな数でもいいの？',
       `因数分解できるのは、かけて $${nMx(c)}$ になる組の**和**のときだけ。`,
       [{ lines: [calc0('(x+a)(x+b)'), calc('x^2+(a+b)x+ab')], note: `$ab=${nMx(c)}$ は決まっている。だから、$a+b$ になれる数も、かぎられる` }],
-      '1つ見つけて、終わりにしない。「すべて」と書いてあるときは、組をぜんぶ書き出そう。',
+      '1つ見つけて、終わりにしない。「すべて」と書いてあるときは、組を全部書き出そう。',
     ),
     quiz: choose('□ は、どんな数？', `かけて $${nMx(c)}$ になる2つの数の**和**`, [
       [`たして $${nMx(c)}$ になる2つの数の**積**`, '和と積が、逆になっているよ'],
@@ -47,9 +47,9 @@ export function solveCnt(p: PCnt): KitSolution {
     ]),
   });
   b.group({
-    label: 'かけ算の組をぜんぶ書く',
-    goal: `かけて ${String(c).replace('-', '−')} になる整数の組を、のこさず書き出す`,
-    desc: `組は、ぜんぶで $${n * 2 - (c < 0 && pairs.some(([u, v]) => u + v === 0) ? 1 : 0)}$ 組`,
+    label: 'かけ算の組を全部書く',
+    goal: `かけて ${String(c).replace('-', '−')} になる整数の組を、残さず書き出す`,
+    desc: `組は、全部で $${n * 2 - (c < 0 && pairs.some(([u, v]) => u + v === 0) ? 1 : 0)}$ 組`,
     quiz: choose(`かけて $${nMx(c)}$ になる組を、さがすときに大切なのは？`, c > 0 ? '**どちらも負**の組も書く' : '**−を反対につけた**組も書く', [
       ['**正の数**だけをさがす', c > 0 ? '負の数どうしをかけても、正の数になるよ' : 'かけて負になるには、どちらかが負の数だよ'],
       ['1つ見つけたら、終わりにする', '「すべて」求める問題だよ'],
@@ -88,14 +88,14 @@ export function solveCnt(p: PCnt): KitSolution {
     fig: f(n, n, 2 * n),
     tween: (t) => f(n, n, t >= 1 ? 2 * n : Math.floor(t * (2 * n + 0.6))),
     ms: 600 + 260 * n,
-    why: why('本当に因数分解できる？', '見つけた組を、そのままかっこに入れれば、因数分解した形になる。', [{ lines: pairs.slice(0, 3).map(([u, v]) => ctr(`${quad(u + v, c)}=(x${sMx(u)})(x${sMx(v)})`)) }], 'どれか1つを展開して、もとにもどるか、たしかめてみよう。'),
-    quiz: choose('□ にあてはまる整数は、ぜんぶで何個？', `$${ans.length}$ 個`, [
+    why: why('本当に因数分解できる？', '見つけた組を、そのままかっこに入れれば、因数分解した形になる。', [{ lines: pairs.slice(0, 3).map(([u, v]) => ctr(`${quad(u + v, c)}=(x${sMx(u)})(x${sMx(v)})`)) }], 'どれか1つを展開して、もとにもどるか、確かめてみよう。'),
+    quiz: choose('□ に当てはまる整数は、全部で何個？', `$${ans.length}$ 個`, [
       ans.length !== n ? [`$${n}$ 個`, '符号を反対にした組も、かぞえよう'] : null,
       [`$${ans.length + 1}$ 個`, '同じ和になる組が、まざっていないかな？'],
       [`$${Math.max(1, ans.length - 1)}$ 個`, '見おとしている組がないか、表を見直そう'],
     ]),
   });
-  return b.done({ answer: list, check: `たとえば □ が $${nMx(top)}$ のとき、\n$${quad(top, c)}=${facMx(factorOf(quad(top, c)))}$。\nちゃんと因数分解できる！`, doneGoal: '□ が、のこさず見つかった！' });
+  return b.done({ answer: list, check: `たとえば □ が $${nMx(top)}$ のとき、\n$${quad(top, c)}=${facMx(factorOf(quad(top, c)))}$。\nちゃんと因数分解できる！`, doneGoal: '□ が、残さず見つかった！' });
 }
 
 /* ==== まちがいさがし ==== */
@@ -161,18 +161,18 @@ export function solveChk(p: PChk): KitSolution {
   if (open) {
     b.add(ctr(p.t), {
       label: '答えの式を取り出す',
-      goal: '逆の計算で、たしかめる',
+      goal: '逆の計算で、確かめる',
       desc: '因数分解の逆は、展開。答えを展開して、もとの式にもどるかを見る',
       fresh: true,
       why: why(
-        'なぜ、展開すればたしかめられるの？',
+        'なぜ、展開すれば確かめられるの？',
         '因数分解と展開は、**逆の計算**だから。',
         [{ lines: [ctr('x^2+5x+6"　→　"(x+2)(x+3)'), ctr('(x+2)(x+3)"　→　"x^2+5x+6')], note: '正しければ、展開すると、かならずもとの式にもどる' }],
         'テストでも使えるたしかめ方。答えを書いたら、頭の中で展開してみよう。',
       ),
-      quiz: choose('答えが合っているかを、たしかめるには？', '答えを**展開**して、もとの式とくらべる', [
+      quiz: choose('答えが合っているかを、確かめるには？', '答えを**展開**して、もとの式とくらべる', [
         ['もとの式を、もう一度**展開**する', 'もとの式は、もうかっこのない形だよ'],
-        ['かっこの中の数を**たす**', '式ぜんぶが同じになるかを、たしかめたいね'],
+        ['かっこの中の数を**たす**', '式全部が同じになるかを、確かめたいね'],
       ]),
     });
     new Multi(b, p.ans, { fold: '答えを展開する', goal: 'かっこをはずして、まとめる' }).run();
@@ -190,8 +190,8 @@ export function solveChk(p: PChk): KitSolution {
   const tip: Record<Verdict, string> = {
     ok: '表を見ると、ちがう項があるか、まだつづきがあるよ',
     half: v === 'ok' ? 'かっこの中は、もう公式の形になっていないよ' : v === 'sum' ? 'かっこの外に、たし算・ひき算が残っていないかな？' : '表で、もとの式と同じ式になっているかを見よう',
-    sum: 'いちばん外がわが、かけ算だけかどうかを見よう',
-    lost: v === 'bad' ? '項の数が、ぜんぶ同じ数でわられているかな？' : '表の2つの式は、どの項も同じだよ',
+    sum: 'いちばん外側が、かけ算だけかどうかを見よう',
+    lost: v === 'bad' ? '項の数が、全部同じ数でわられているかな？' : '表の2つの式は、どの項も同じだよ',
     bad: '表の1つ1つの項を、くらべてみよう',
   };
   const bad = a.filter((t) => !z.some((u) => monoKey(u.m) === monoKey(t.m) && qeq(u.c, t.c))),
@@ -222,23 +222,23 @@ export function solveChk(p: PChk): KitSolution {
       v === 'half'
         ? why('途中で止めると、だめなの？', '「因数分解しなさい」は、**もう分けられない所まで**分けること。', [{ lines: [calc0('12'), calc('2×6'), calc('2×2×3')], note: '数を素数の積にするとき、$2×6$ で止めないのと同じ' }], '答えを書く前に、かっこの中をもう一度見よう。')
         : v === 'sum'
-          ? why('かっこがあっても、だめなの？', '因数分解は、式**ぜんぶ**を1つのかけ算にすること。', [{ lines: [ctr('x(x+7)+10'), ctr('(x+2)(x+5)')], note: '上は、さいごに「＋10」が残っている。下は、かけ算だけ' }], 'さいごの計算が「たす」「ひく」なら、まだ因数分解できていないよ。')
+          ? why('かっこがあっても、だめなの？', '因数分解は、式**全部**を1つのかけ算にすること。', [{ lines: [ctr('x(x+7)+10'), ctr('(x+2)(x+5)')], note: '上は、最後に「＋10」が残っている。下は、かけ算だけ' }], '最後の計算が「たす」「ひく」なら、まだ因数分解できていないよ。')
           : v === 'lost'
             ? why('なぜ、わって消してはだめなの？', '式を数でわると、**ちがう式**になってしまうから。', [{ lines: [ctr('2x+6=2(x+3)'), ctr('2x+6≠x+3')], note: '$x=1$ を入れると、$2x+6=8$、$x+3=4$。値がちがう' }], '両辺をわってよいのは、＝でつながった**方程式**のとき。式だけのときは、数を前に残しておこう。')
-            : why('どこで、まちがえやすいの？', '展開してくらべると、**どの項がちがうか**が分かる。', [{ fig: fig(true, true), note: v === 'ok' ? '緑のますは、同じ項' : '赤いますが、合っていない項' }], v === 'ok' ? '正しくても、かっこの中がまだ分けられないかも、見ておこう。' : 'はじめとおわりだけでなく、**まん中の項**もたしかめよう。'),
-    quiz: choose('この答えは？', verdict, wrong.sort((x, y) => ['ok', 'bad', 'half', 'lost', 'sum'].indexOf(x) - ['ok', 'bad', 'half', 'lost', 'sum'].indexOf(y)).map((x): [string, string] => [VERDICT[x], x === 'bad' && (v === 'half' || v === 'sum') ? 'もとの式と、値は同じになっているよ' : x === 'bad' && v === 'ok' ? 'どの項も、同じになっているよ' : x === 'bad' ? '項の数が、ぜんぶ同じ数でわられているよ。何をしてしまったのかな？' : tip[x]])),
+            : why('どこで、まちがえやすいの？', '展開してくらべると、**どの項がちがうか**が分かる。', [{ fig: fig(true, true), note: v === 'ok' ? '緑のマスは、同じ項' : '赤いますが、合っていない項' }], v === 'ok' ? '正しくても、かっこの中がまだ分けられないかも、見ておこう。' : 'はじめとおわりだけでなく、**まん中の項**も確かめよう。'),
+    quiz: choose('この答えは？', verdict, wrong.sort((x, y) => ['ok', 'bad', 'half', 'lost', 'sum'].indexOf(x) - ['ok', 'bad', 'half', 'lost', 'sum'].indexOf(y)).map((x): [string, string] => [VERDICT[x], x === 'bad' && (v === 'half' || v === 'sum') ? 'もとの式と、値は同じになっているよ' : x === 'bad' && v === 'ok' ? 'どの項も、同じになっているよ' : x === 'bad' ? '項の数が、全部同じ数でわられているよ。何をしてしまったのかな？' : tip[x]])),
   });
   if (v === 'ok') return b.done({ answer: '合っている', check: `$${p.t}$ を展開すると、$${sumMx(z)}$。もとの式と同じで、もう分けられない！`, doneGoal: 'たしかめができた！' });
   if (none) {
     /* x²+4 のように、もとの式がもう分けられないとき */
     const N = new Factor(b, p.its as MItem[], { fig: true });
-    b.add(ctr(p.s), { label: 'もとの式にもどる', goal: 'はじめから、順に考えなおす', desc: '①共通因数　②項の数　の順に見ていく', fresh: true, fig: N.fig() });
+    b.add(ctr(p.s), { label: 'もとの式にもどる', goal: 'はじめから、順に考え直す', desc: '①共通因数　②項の数　の順に見ていく', fresh: true, fig: N.fig() });
     N.run();
     return b.done({ answer: `${verdict}。$${right}$ は、これ以上因数分解できない`, check: N.check(), doneGoal: '分けられないことが分かった！' });
   }
   const wide = lineMinWidth(eq(p.s, right)) > 18,
-    F = new Factor(b, p.its as MItem[], { fold: '正しく因数分解する', goal: '共通因数 → 公式 の順に、さいごまで', fig: true, ...(wide ? {} : { line: (m: string) => eq(p.s, m) }) });
-  b.add(ctr(p.s), { label: 'もとの式にもどる', goal: 'はじめから、順に考えなおす', desc: '①共通因数　②項の数　の順に見ていく', fresh: true, fig: F.fig() });
+    F = new Factor(b, p.its as MItem[], { fold: '正しく因数分解する', goal: '共通因数 → 公式 の順に、最後まで', fig: true, ...(wide ? {} : { line: (m: string) => eq(p.s, m) }) });
+  b.add(ctr(p.s), { label: 'もとの式にもどる', goal: 'はじめから、順に考え直す', desc: '①共通因数　②項の数　の順に見ていく', fresh: true, fig: F.fig() });
   F.run();
   b.ask(
     chooseMul('正しく因数分解すると、どれ？', `$${right}$`, [
@@ -246,5 +246,5 @@ export function solveChk(p: PChk): KitSolution {
       ...facMistakes(factorOf(p.its)),
     ]),
   );
-  return b.done({ answer: `${verdict}。正しくは $${right}$`, check: `$${right}$ を展開すると、\n$${sumMx(a)}$。\nもとの式にもどった！`, doneGoal: '正しい答えになおせた！' });
+  return b.done({ answer: `${verdict}。正しくは $${right}$`, check: `$${right}$ を展開すると、\n$${sumMx(a)}$。\nもとの式にもどった！`, doneGoal: '正しい答えに直せた！' });
 }

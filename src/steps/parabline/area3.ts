@@ -29,7 +29,7 @@ const hOf = (t: ArpP): Rat => qdiv(qmul(Q(2), t.S), qabs(t.c));
 /** 答えの P の x 座標の大きさ（図をかくための、ふつうの数） */
 const wOf = (t: ArpP): number => (t.ax === 'y' ? qnum(hOf(t)) : Math.sqrt(qnum(hOf(t)) / Math.abs(qnum(t.a))));
 const at = (t: ArpP, x: number): P2 => [x, qnum(t.a) * x * x];
-/** はじめの図の P。まだ分からない点なので、答えとちがう所（少し内がわ）に置く */
+/** はじめの図の P。まだ分からない点なので、答えとちがう所（少し内側）に置く */
 const FIRST = 0.62;
 const triOf = (cx: Cx, t: ArpP, p: P2, hot = false): Part => cx.bd.fill('tri', [O, cOf(t), p], { pen: 'a', fill: 0.2, line: true, w: 2, ...(hot ? { hot } : {}) });
 const cxArp = (t: ArpP): Cx => {
@@ -67,7 +67,7 @@ export const arpMod: Mod<ArpP> = {
     return t;
   },
   text: (t) => `${tPa(t.a)} の上の P で、C(${t.ax === 'y' ? `0，${tx(t.c)}` : `${tx(t.c)}，0`})、△OCP＝${tx(t.S)}`,
-  ask: (t) => ({ text: `放物線 $${paMx(t.a)}$ の上に点 $P$、$${t.ax}$ 軸の上に点 $${nP('C', cOf(t))}$ がある。原点を $O$ とする。$△OCP$ の面積が $${nMx(t.S)}$ になるとき、点 $P$ の座標を、ぜんぶ求めよう。` }),
+  ask: (t) => ({ text: `放物線 $${paMx(t.a)}$ の上に点 $P$、$${t.ax}$ 軸の上に点 $${nP('C', cOf(t))}$ がある。原点を $O$ とする。$△OCP$ の面積が $${nMx(t.S)}$ になるとき、点 $P$ の座標を、全部求めよう。` }),
   start: () => '△OCP の面積から、点 P の座標を求める',
   fig0: (t) => cxArp(t).fig(`放物線の上の点 P と、原点 O、${t.ax} 軸の上の点 C の三角形`),
   solve(t): KitSolution {
@@ -122,7 +122,7 @@ export const arpMod: Mod<ArpP> = {
     });
     const hf = sHalf(oc, Q(1));
     const grow = ['1', '2', 'h'].map((k, i) => ctr(`"高さ "${k}" → 面積 "${i < 2 ? nMx(qmul(hf, Q(i + 1))) : coefMx(hf, 'h')}`));
-    const whyGrow = why('なぜ、わり算で高さが出るの？', `底辺が $${nMx(oc)}$ の三角形は、**高さが $1$ 増えるごとに、面積が $${nMx(hf)}$ ずつ増える**。`, [{ lines: grow, note: `面積 $${nMx(S)}$ の中に、$${nMx(hf)}$ が何こ分あるか。それが高さになる` }]);
+    const whyGrow = why('なぜ、わり算で高さが出るの？', `底辺が $${nMx(oc)}$ の三角形は、**高さが $1$ 増えるごとに、面積が $${nMx(hf)}$ ずつ増える**。`, [{ lines: grow, note: `面積 $${nMx(S)}$ の中に、$${nMx(hf)}$ が何個分あるか。それが高さになる` }]);
     b.step(ctr(`[1/2]×#c{${nMx(oc)}}×#b{h}=${nMx(S)}`), { label: '面積の式をつくる', desc: `底辺 $${nMx(oc)}$、高さ $h$ の三角形の面積が $${nMx(S)}$`, fig: cx.fig(`△OCP の面積が ${alt(nMx(S))}`, [triOf(cx, t, p0, true)]), fresh: true });
     b.step(ctr(`#b{h}=${nMx(S)}÷${nMx(hf)}=#b{${nMx(h)}}`), { label: 'h を求める', desc: `$[1/2]×${nMx(oc)}=${nMx(hf)}$ なので、$${nMx(S)}$ を $${nMx(hf)}$ でわる`, fig: cx.fig('高さの長さが分かった', hBar('h', true)), fresh: true, why: whyGrow });
     cx.del('h');
@@ -138,7 +138,7 @@ export const arpMod: Mod<ArpP> = {
       cx.del('tri', 'h', 'sl');
       cx.put('n1', bd.fill('n1', [O, C, at(t, -w)], { pen: 'e', fill: 0.2, line: true, w: 1.6 })).put('n2', bd.fill('n2', [O, C, at(t, w)], { pen: 'a', fill: 0.2, line: true, w: 1.6 }));
     };
-    const last = { label: '答えをまとめる', goal: '条件に合う点を、ぜんぶ答える', desc: '図の $P$ と $Q$ の、どちらも条件に合う。点 $P$ になる場所は2つ', fresh: true };
+    const last = { label: '答えをまとめる', goal: '条件に合う点を、全部答える', desc: '図の $P$ と $Q$ の、どちらも条件に合う。点 $P$ になる場所は2つ', fresh: true };
     const endGoal = '条件に合う点 P が、2つとも求められた！';
     if (onY) {
       const strip = (x: Rat, id: string): Part[] => bd.g.vert(id, qnum(x), { pen: 'b', dash: true, w: 1.8 }),
@@ -153,7 +153,7 @@ export const arpMod: Mod<ArpP> = {
         ms: 1100,
         fresh: true,
         quiz: ask('$P$ の $x$ 座標は、どれ？', `$x=${nMx(m)}$ と $x=${nMx(h)}$`, [
-          [`$x=${nMx(h)}$ だけ`, '高さが同じになる点は、$y$ 軸の反対がわにもないかな'],
+          [`$x=${nMx(h)}$ だけ`, '高さが同じになる点は、$y$ 軸の反対側にもないかな'],
           [`$x=${nMx(qneg(oc))}$ と $x=${nMx(oc)}$`, 'それは、底辺 $OC$ の長さだよ'],
         ]),
         why: why('なぜ、答えが2つあるの？', '高さは、$y$ 軸からの**距離**。右へ進んでも、左へ進んでも、距離は同じ。', [{ play: [at(t, w), at(t, -w)].map((p): Scene => cx.fig('左右の、高さが同じ三角形', [triOf(cx, t, p)], bd.dot('P', p, { v: 'P', pen: 'e' }), strip(h, 's1'), strip(m, 's2'))), ms: 1300, note: '左の三角形も、右の三角形も、底辺と高さが同じ。だから、面積も同じ' }]),
@@ -169,13 +169,13 @@ export const arpMod: Mod<ArpP> = {
     b.add(ctr(`y=#c{${nMx(y)}}`), {
       label: 'P の y 座標を求める',
       goal: '高さから、P の y 座標を決める',
-      desc: a.n > 0 ? `放物線は $x$ 軸の**上がわ**にある。高さ $${nMx(h)}$ が、そのまま $y$ 座標になる` : `放物線は $x$ 軸の**下がわ**にある。だから、$y$ 座標は負の数の $${nMx(y)}$`,
+      desc: a.n > 0 ? `放物線は $x$ 軸の**上側**にある。高さ $${nMx(h)}$ が、そのまま $y$ 座標になる` : `放物線は $x$ 軸の**下側**にある。だから、$y$ 座標は負の数の $${nMx(y)}$`,
       fig: f,
       tween: slide(f),
       ms: 1100,
       fresh: true,
       quiz: ask('$P$ の座標について、正しいのは？', `$y=${nMx(y)}$`, [
-        [`$y=${nMx(qneg(y))}$`, '放物線は、$x$ 軸の上がわと下がわの、どちらにあるかな'],
+        [`$y=${nMx(qneg(y))}$`, '放物線は、$x$ 軸の上側と下側の、どちらにあるかな'],
         [`$x=${nMx(h)}$`, '高さは、たてにはかったよ。たての場所を表すのは、どちらの座標かな'],
       ]),
       why: why('高さは、なぜ y 座標なの？', '底辺 $OC$ は、**$x$ 軸の上**にある。だから、高さは $x$ 軸から $P$ まで、たてにはかった長さ。', [{ play: [w * 0.4, w].map((x) => at(t, x)).map((p): Scene => cx.fig('P の y 座標が、高さになる', [triOf(cx, t, p), ...bd.bar('h', [p[0], 0], p, null, { pen: 'b', dash: true })], bd.dot('P', p, { v: 'P', pen: 'e' }))), ms: 1100, note: '$P$ が $x$ 軸からはなれるほど、三角形は高くなる' }]),

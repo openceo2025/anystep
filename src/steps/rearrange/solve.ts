@@ -1,7 +1,7 @@
 /* 「ほしい文字 ＝ …」の形にするまでの手を、1つずつ組み立てる。
  *
  *   左右の入れかえ → 分母をはらう → かっこ → 移項 → まとめる → くくる → 係数でわる → 約分
- * の順は、一次方程式と同じ。ほかの文字は、ぜんぶ「ただの数」としてあつかう。
+ * の順は、一次方程式と同じ。ほかの文字は、全部「ただの数」としてあつかう。
  * 図は、手のたびに今の両辺（Stage）をわたして、描く側（strip.ts・shapes.ts）が決める。 */
 import { Q, Q1, qeq } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
@@ -68,16 +68,16 @@ export class Lit {
     this.b.group({ label, goal, desc, ...(this.o.quiz !== false && quiz.length ? { quiz } : {}) });
   }
   private get bad(): UserError {
-    return new UserError(`この式は、${nm(this.v)} について解く形にできません。式の打ちまちがいがないか、たしかめてください`);
+    return new UserError(`この式は、${nm(this.v)} について解く形にできません。式の打ちまちがいがないか、確かめてください`);
   }
 
-  /** さいごまで解く。右辺（v＝ のあと）を返す */
+  /** 最後まで解く。右辺（v＝ のあと）を返す */
   run(b: Builder, o: SolveOpt = {}): Side {
     this.b = b;
     this.o = o;
     const v = this.v,
       V = nm(v);
-    if (!hasS(this.L, v) && !hasS(this.R, v)) throw new UserError(`式の中に、文字 ${V} がありません。解く文字をえらびなおしてください`);
+    if (!hasS(this.L, v) && !hasS(this.R, v)) throw new UserError(`式の中に、文字 ${V} がありません。解く文字をえらび直してください`);
     if (o.role !== false) this.role();
     /* もう解けている形（右辺に v が無い）なら、することがない */
     if (!hasS(this.L, v)) this.swap();
@@ -271,7 +271,7 @@ export class Lit {
     const merge: Record<string, string[]> = {};
     this.group('かっこをはずす', inner ? 'かっこの中の分数を、外に出す' : `${nm(this.v)} の項を、かっこの外に出す`, targets.map((t) => `$${tmMx(t)}=${plainTs(openTm(t))}$`).join('、'), pick('かっこをはずすと、どれ？', `$${ok}$`, [
       [`$${eqMx(go(l0, forget), go(r0, forget))}$`, 'かっこの前の数は、うしろの項にもかけるよ'],
-      [`$${eqMx(go(l0, sign), go(r0, sign))}$`, 'うしろの項の符号を、たしかめよう'],
+      [`$${eqMx(go(l0, sign), go(r0, sign))}$`, 'うしろの項の符号を、確かめよう'],
     ]));
     this.b.step(this.line(), { label: 'かっこをはずす', desc: `かっこの前の数や文字を、中の**どの項にも**かける`, merge, why: whyOpen(g0, openTm(g0)), ...this.shot('open') });
   }
@@ -331,8 +331,8 @@ export class Lit {
     const parts = [sideMx(l0) !== sideMx(this.L) ? `$${sideMx(l0)}=${sideMx(this.L)}$` : '', sideMx(r0) !== sideMx(this.R) ? `$${sideMx(r0)}=${sideMx(this.R)}$` : ''].filter(Boolean);
     const did = sideMx(l0) !== sideMx(this.L);
     this.group('同じ文字の項をまとめる', '文字の部分が同じ項を、1つにする', parts.join('、'), pick('まとめると、どれ？', `$${eqMx(this.L, this.R)}$`, [
-      !!badL?.ts.length && [`$${eqMx(badL, this.R)}$`, '左辺の、係数の計算をたしかめよう'],
-      !!badR?.ts.length && [`$${eqMx(this.L, badR)}$`, '右辺の、係数の計算をたしかめよう'],
+      !!badL?.ts.length && [`$${eqMx(badL, this.R)}$`, '左辺の、係数の計算を確かめよう'],
+      !!badR?.ts.length && [`$${eqMx(this.L, badR)}$`, '右辺の、係数の計算を確かめよう'],
     ]));
     this.b.step(this.line(), { label: '同じ文字の項をまとめる', desc: parts.join('、'), merge: { ...l.merge, ...r.merge }, why: did ? whySum(l0.ts, l.ts) : whySum(r0.ts, r.ts), ...this.shot('sum') });
   }
@@ -351,7 +351,7 @@ export class Lit {
     const wrong: Side = { ts: [tm(1, [{ k: 'g', ts: ts.map((t, i) => (i ? negTm(t) : t)) }, let1(v)])] };
     const merge = { [this.L.ts[0].id]: l0.ts.map((t) => t.id) };
     this.group(`${nm(v)}でくくる`, `${nm(v)} を、1か所だけにする`, `どの項にも $${v}$ がかかっているので、$${v}$ をかっこの外に出す`, pick(`左辺の $${v}$ を1つにするには、どうする？`, `$${sideMx(l0)}=${sideMx(this.L)}$ とする`, [
-      [`$${sideMx(l0)}=${sideMx(wrong)}$ とする`, 'かっこをはずして、もとの式にもどるか、たしかめよう'],
+      [`$${sideMx(l0)}=${sideMx(wrong)}$ とする`, 'かっこをはずして、もとの式にもどるか、確かめよう'],
       [`$${sideMx(l0)}=${plainTs([{ ...tm(1, [...ts.flatMap((t) => t.up), let1(v)]) }])}$ とする`, 'ひき算・たし算でつながった項だよ。かけ算にはならないよ'],
       [`片方の $${v}$ を右辺へ移項する`, `それだと、右辺にも $${v}$ が残って、$${v}$ について解けないよ`],
     ]));

@@ -126,7 +126,7 @@ function readMid(v: Vals): Mid {
   if (!xs.length) throw new UserError('求めたい長さの欄に x を入れてください。もう1つ求めるときは y も使えます');
   if (new Set(xs.map((x) => x[1])).size < xs.length) throw new UserError('同じ文字が2つの欄に入っています。1つは x、もう1つは y にしてください');
   for (const [a, c] of [['MN', 'BC'], ['AN', 'AC']]) {
-    if (val[a] && val[c] && !qeq(twice(val[a]), val[c])) throw new UserError(`${a} は ${c} の半分になるはずです。長さを見なおしてください`);
+    if (val[a] && val[c] && !qeq(twice(val[a]), val[c])) throw new UserError(`${a} は ${c} の半分になるはずです。長さを見直してください`);
     const x = xs.find((z) => z[0] === a || z[0] === c);
     if (!x) continue;
     const o = x[0] === a ? c : a;
@@ -208,7 +208,7 @@ const midk: Part = {
             goal: side ? '中点で分かれた長さを求める' : `${o} の長さから、${n} を求める`,
             why: side
               ? why('こちらは、定理を使わないの？', '$AC$ と $AN$ は、同じ線の上の長さ。**中点**の意味から、すぐに分かる。', [{ fig: d.pic.scene({ tick: [['AN', 2], ['NC', 2]], hi: [{ s: 'AC', pen: 'd' }] }), note: '$N$ が $AC$ を、同じ長さ2つに分けている' }])
-              : why('半分にするの？ 2倍にするの？', '**中点を結んだほうが短い**。短いほうを求めるなら半分、長いほうを求めるなら2倍。', [{ fig: d.pic.scene({ fill: F, hi: [{ s: 'MN', pen: 'a' }, { s: 'BC', pen: 'b' }], labs: [{ s: 'MN', r: '1', rpen: 'a' }, { s: 'BC', r: '2', rpen: 'b' }] }), note: '$MN$ を1とみると、$BC$ は2' }], '計算したら、図で大小をたしかめよう。'),
+              : why('半分にするの？ 2倍にするの？', '**中点を結んだほうが短い**。短いほうを求めるなら半分、長いほうを求めるなら2倍。', [{ fig: d.pic.scene({ fill: F, hi: [{ s: 'MN', pen: 'a' }, { s: 'BC', pen: 'b' }], labs: [{ s: 'MN', r: '1', rpen: 'a' }, { s: 'BC', r: '2', rpen: 'b' }] }), note: '$MN$ を1とみると、$BC$ は2' }], '計算したら、図で大小を確かめよう。'),
           });
         }
         const [n0] = t.xs[0];
@@ -333,7 +333,7 @@ function readMidT(v: Vals): MidT {
     else {
       const o = x === 0 ? BC : AD;
       const z = qsub(twice(R), o);
-      if (z.n <= 0) throw new UserError(`MN は、${x === 0 ? 'BC' : 'AD'} の半分より長くなります。長さを見なおしてください`);
+      if (z.n <= 0) throw new UserError(`MN は、${x === 0 ? 'BC' : 'AD'} の半分より長くなります。長さを見直してください`);
       if (x === 0) AD = z;
       else BC = z;
     }
@@ -341,7 +341,7 @@ function readMidT(v: Vals): MidT {
   } else {
     if (x === 0) {
       AD = qsub(BC, twice(R));
-      if (AD.n <= 0) throw new UserError('PQ は、BC の半分より短くなります。長さを見なおしてください');
+      if (AD.n <= 0) throw new UserError('PQ は、BC の半分より短くなります。長さを見直してください');
     } else if (x === 1) BC = qadd(AD, twice(R));
     else {
       if (!less(AD, BC)) throw new UserError('この図では、BC が AD より長い台形にしてください。AD のほうが長いときは、上下を入れかえて考えます');
@@ -601,7 +601,7 @@ const midq: Part = {
           label: 'まわりの長さを出す',
           goal: '4つの辺をたして、まわりの長さを求める',
           desc: `$EF$ と $HG$ が $${nv(ha)}'cm'$、$EH$ と $FG$ が $${nv(hb)}'cm'$`,
-          quiz: chooseVal('まわりの長さは？', `$${nv(sum)}'cm'$`, lenNg(sum, [[qadd(ha, hb), '4つの辺を、ぜんぶたしたかな？'], [twice(sum), '辺の長さは、対角線の半分だよ'], [qadd(t.AC, hb), '向かい合う辺は、2本ずつあるよ']])),
+          quiz: chooseVal('まわりの長さは？', `$${nv(sum)}'cm'$`, lenNg(sum, [[qadd(ha, hb), '4つの辺を、全部たしたかな？'], [twice(sum), '辺の長さは、対角線の半分だよ'], [qadd(t.AC, hb), '向かい合う辺は、2本ずつあるよ']])),
           why: why('対角線の和と同じになるのは、偶然？', '半分の長さが2本ずつあるので、合わせるとちょうど**対角線の長さの和**になる。', [{ lines: [ctr('[1/2]AC×2+[1/2]BD×2=AC+BD')], note: 'どんな四角形でも、いつも同じことが言える' }]),
           fig: d.look({ fill: [{ id: 'pg', t: 'EFGH', pen: 'c', f: 0.2 }], hi: ['EF', 'FG', 'GH', 'HE'].map((x) => ({ s: x, pen: 'e' as const, hot: true })) }),
         });
@@ -740,7 +740,7 @@ const thirdk: Part = {
           label: `${t.w} の長さを求める`,
           goal: `${t.k} の長さから、${t.w} を求める`,
           desc: `$${t.k}$ は $${uk}$ にあたり、$${t.w}$ は $${uw}$ にあたる`,
-          quiz: chooseVal(`$${t.w}$ の長さは？`, `$${nv(r)}'cm'$`, lenNg(r, [[qdiv(qmul(t.a, Q(uk)), Q(uw)), '比の向きが逆になっていないかな？ どちらが長いか、図で見よう'], [twice(t.a), '2倍でいいかな？ 比の数で、何倍かをたしかめよう'], [half(t.a), '半分でいいかな？ 比の数で、何倍かをたしかめよう'], [qmul(t.a, Q(uw)), `$${t.k}$ が、比の $1$ とはかぎらないよ`], [t.a, `それは $${t.k}$ の長さだよ`]])),
+          quiz: chooseVal(`$${t.w}$ の長さは？`, `$${nv(r)}'cm'$`, lenNg(r, [[qdiv(qmul(t.a, Q(uk)), Q(uw)), '比の向きが逆になっていないかな？ どちらが長いか、図で見よう'], [twice(t.a), '2倍でいいかな？ 比の数で、何倍かを確かめよう'], [half(t.a), '半分でいいかな？ 比の数で、何倍かを確かめよう'], [qmul(t.a, Q(uw)), `$${t.k}$ が、比の $1$ とはかぎらないよ`], [t.a, `それは $${t.k}$ の長さだよ`]])),
         });
         b.step(ctr(uk === 1 ? `DP=${nv(t.a)}` : `DP=${nv(t.a)}÷${uk}=${nv(t.u)}`), { label: '1 にあたる長さ', desc: uk === 1 ? '$DP$ が、比の $1$ にあたる長さ' : `$${t.k}$ を $${uk}$ でわると、比の $1$ にあたる $DP$ の長さが出る`, fig: d.look({ hi: [{ s: t.k, pen: 'b' }, { s: 'DP', pen: 'a', hot: true }], labs: rings }) });
         d.put(t.w, nv(r), 'e');
@@ -814,7 +814,7 @@ const mida: Part = {
           A2 = { a: 'DBC', v: deg(be), pen: 'b' as const };
         d.tick = [['AD', 1], ['BC', 1]];
         d.angs = [A1, A2];
-        b.start(say(`$AD=BC$、$∠ADB=${al}°$、$∠DBC=${be}°$\n求めるのは $∠PMN$`), { label: '図に書きこむ', goal: '分かっていることを、図に書く', desc: '中点が3つある。対角線 $BD$ の両がわに三角形が見える', fig: d.look() });
+        b.start(say(`$AD=BC$、$∠ADB=${al}°$、$∠DBC=${be}°$\n求めるのは $∠PMN$`), { label: '図に書きこむ', goal: '分かっていることを、図に書く', desc: '中点が3つある。対角線 $BD$ の両側に三角形が見える', fig: d.look() });
         theorem(b, d, { tri: 'BAD', m: 'M', n: 'P', seen, label: '△ABD で定理を使う', goal: 'PM の向きと長さを言う', lines: [ctr('#a{PM}//#b{AD}'), ctr('#a{PM}=[1/2]#b{AD}')] });
         theorem(b, d, { tri: 'DBC', m: 'P', n: 'N', seen, label: '△BCD で定理を使う', goal: 'PN の向きと長さを言う', lines: [ctr('#a{PN}//#b{BC}'), ctr('#a{PN}=[1/2]#b{BC}')] });
         const iso: Fill[] = [{ id: 'is', t: 'PMN', pen: 'c', f: 0.2 }];

@@ -1,7 +1,7 @@
 /* 箱ひげ図STEP の、データと四分位数の計算。画面には依存しない。
  *
- * 四分位数は教科書の方法：小さい順にならべて真ん中で2つに分け（個数が奇数なら中央値はのぞく）、前半・後半の中央値をとる。
- * 数はぜんぶ有理数（Rat）。7.95 のような平均も、ずれずに出る。 */
+ * 四分位数は教科書の方法：小さい順にならべてまん中で2つに分け（個数が奇数なら中央値はのぞく）、前半・後半の中央値をとる。
+ * 数は全部有理数（Rat）。7.95 のような平均も、ずれずに出る。 */
 import { Q, qadd, qdecPlaces, qdiv, qeq, qmul, qsub, type Rat } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
 import type { OptDef } from '../../kit/theme.ts';

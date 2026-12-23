@@ -95,7 +95,7 @@ export function solveVal(p: PVal): KitSolution {
     if (!/[a-z]/.test(m)) {
       b.add(ctr(m), {
         label: '文字が消えた',
-        goal: '代入する文字が残っているか、たしかめる',
+        goal: '代入する文字が残っているか、確かめる',
         desc: '簡単にすると、文字が無くなった。代入しなくても、これが式の値',
         why: why('代入しなくていいの？', '同類項が 0 になったり、約分したりして、文字が全部消えた。**どんな数を入れても**、値は同じ。', [{ text: `$${vars[0]}$ が 1 でも 100 でも、この式の値は、いつも $${m}$ だよ。` }]),
         quiz: choose('この式の値は、どうなる？', `いつも $${m}$`, [['代入する数によって変わる', '文字が残っているかな？'], ['決まらない', '簡単にした式を、よく見よう']]),
@@ -132,7 +132,7 @@ export function solveVal(p: PVal): KitSolution {
         differs(glued) && !/[-+]{2}/.test(glued) && [M(glued), '数と文字のあいだには、かくれた × があるよ'],
         !!swap && differs(swap) && [M(swap), `${vars.map((v) => `$${v}$`).join(' と ')} の数が、入れかわっているよ`],
         differs(s.replace('×', '+')) && [M(s.replace('×', '+')), 'かくれているのは、× だよ'],
-        differs(turned) && [M(turned), '入れる数の符号を、たしかめよう'],
+        differs(turned) && [M(turned), '入れる数の符号を、確かめよう'],
       ]),
       ...(f1 && last ? { fig: f1, tween: f0 ? passing(last, [[f0, 0.4], [f0, 0.15], [f1, 0.45]]) : passing(last, [[f1, 1]]), ms: 2200 } : {}),
     });
@@ -251,8 +251,8 @@ function fraction(b: Builder, m: string, env: Record<string, Rat>): Rat {
   let hasty: Rat | null = null;
   if (two.length === 2 && monoDeg(two[1].m) === 1 && !qeq(qabs(two[1].c), Q1)) hasty = qmul(qadd(pval([two[0]], env), two[1].c), env[Object.keys(two[1].m)[0]]);
   b.group({ label: '分子と分母を計算する', goal: '分数の線の上と下を、べつべつに計算する', desc: `分子は $${nMx(n)}$、分母は $${nMx(d)}$` });
-  b.ask(choose('分子を計算すると、どれ？', M(nMx(n)), [[M(nMx(Q(-n.n, n.d))), '符号を、もう一度たしかめよう'], [M(nMx(qadd(n, Q(2)))), '代入した数で、もう一度計算しよう'], hasty && [M(nMx(hasty)), 'かけ算を、先に計算しよう']]));
-  const w: Why = why('なぜ、上と下をべつべつに計算するの？', '分数の線は「分子ぜんぶ ÷ 分母ぜんぶ」という意味。だから、上と下を**それぞれ1つの数**にしてから、わる。', [{ lines: [calc0('[2+6/4]'), calc('[8/4]'), calc('2')] }], '分子の片方だけを、分母と約分しないように。');
+  b.ask(choose('分子を計算すると、どれ？', M(nMx(n)), [[M(nMx(Q(-n.n, n.d))), '符号を、もう一度確かめよう'], [M(nMx(qadd(n, Q(2)))), '代入した数で、もう一度計算しよう'], hasty && [M(nMx(hasty)), 'かけ算を、先に計算しよう']]));
+  const w: Why = why('なぜ、上と下をべつべつに計算するの？', '分数の線は「分子全部 ÷ 分母全部」という意味。だから、上と下を**それぞれ1つの数**にしてから、わる。', [{ lines: [calc0('[2+6/4]'), calc('[8/4]'), calc('2')] }], '分子の片方だけを、分母と約分しないように。');
   if (parts) b.step(calc(`${s}[${parts}/${nMx(d)}]`), { label: 'かけ算をする', desc: '分子のかけ算を、先に計算する', why: w });
   b.step(calc(raw), { label: '分子を1つの数に', desc: `分子は $${nMx(n)}$、分母は $${nMx(d)}$${n.n < 0 ? '。負の符号は、分数の前に出す' : ''}`, ...(parts ? {} : { why: w }) });
   if (nMx(v) !== raw) b.add(calc(nMx(v)), { label: '約分する', goal: 'いちばん簡単な数にする', desc: `$${raw}=${nMx(v)}$`, why: why('これは、約分できる？', '分子と分母を、同じ数でわれるときは、約分してから答える。', [{ lines: calc0(`${raw}=${nMx(v)}`) }]) });
@@ -388,12 +388,12 @@ export function solveRatio(p: PRatio): KitSolution {
   const why0 = ratioFig(p.names, p.n, { k: true });
   const whyK: Why = p.k === 'ratio'
     ? why('なぜ、k を使うの？', `$${cond}$ は、${p.names.map((x, i) => `$${x}$ が ${tsu(p.n[i])}分`).join('、')}ということ。「1つ分」の大きさは分からないので、$k$ とおく。`, [
-        ...(why0 ? [{ fig: why0, note: 'ます1つが k。どのますも同じ大きさ' }] : []),
+        ...(why0 ? [{ fig: why0, note: 'マス1つが k。どのマスも同じ大きさ' }] : []),
         { text: `$k=1$ なら ${nums}。$k=10$ なら ${p.names.map((x, i) => M(`${x}=${p.n[i] * 10}`)).join('、')}。どちらも、同じ比だよ。` },
       ], '比の数を、そのまま文字の値だと思わないこと。')
     : why('なぜ、＝ k とおくの？', '2つの分数は、**同じ値**になっている。その値に $k$ と名前をつけると、$a$ も $b$ も $k$ だけで表せる。', [
         { lines: [calc0(`[a/${p.n[0]}]=k`), calc0(`a=${kOf(0)}`)], note: `両辺に $${p.n[0]}$ をかける` },
-        ...(why0 ? [{ fig: why0, note: 'ます1つが k。a と b の、ますの数の比が分かる' }] : []),
+        ...(why0 ? [{ fig: why0, note: 'マス1つが k。a と b の、マスの数の比が分かる' }] : []),
       ], '$[a/3]=[b/4]$ から、$a=3$、$b=4$ とは決まらない。');
   if (p.k === 'equal') b.step([ctr(`${cond}=k`)], { label: '＝ k とおく', desc: '等しい値に、k と名前をつける', why: whyK, ...move(kfig) });
   b.step(p.names.map((x, i) => eq(x, `#${['a', 'c', 'd'][i]}{${kOf(i)}}`)), { label: 'k で表す', desc: p.k === 'equal' ? `両辺に分母の数をかけて、${ok}` : `1つ分を k とすると、${ok}`, ...(p.k === 'ratio' ? { why: whyK } : {}), merge: {}, ...move(kfig) });
@@ -465,11 +465,11 @@ export function solveRatio(p: PRatio): KitSolution {
         .filter(([a, c]) => mid(a) !== pMxs(c))
         .map(([a, c]) => `$${mid(a)}=${pMxs(c)}$`)
         .join('、'),
-      why: why('k の項は、まとめていいの？', `$k$ は、どれも**同じ大きさ**の「1つ分」。だから、$k$ が何こ分あるかを数えられる。`, [...(parts ? [{ fig: parts, note: 'ますの数を、そのまま数えればよい' }] : []), { lines: calc0(mid(p.num) !== pMxs(N) ? `${mid(p.num)}=${pMxs(N)}` : `${mid(p.den)}=${pMxs(D)}`) }]),
+      why: why('k の項は、まとめていいの？', `$k$ は、どれも**同じ大きさ**の「1つ分」。だから、$k$ が何個分あるかを数えられる。`, [...(parts ? [{ fig: parts, note: 'マスの数を、そのまま数えればよい' }] : []), { lines: calc0(mid(p.num) !== pMxs(N) ? `${mid(p.num)}=${pMxs(N)}` : `${mid(p.den)}=${pMxs(D)}`) }]),
       quiz: choose('まとめると、どれ？', M(s2), [
-        [M(whole(pMxs(N.map((t) => ({ ...t, c: qadd(t.c, Q1) }))), pMxs(D))), 'k が何こ分あるか、数えなおそう'],
+        [M(whole(pMxs(N.map((t) => ({ ...t, c: qadd(t.c, Q1) }))), pMxs(D))), 'k が何個分あるか、数え直そう'],
         [M(whole(pMxs(N.map((t) => ({ ...t, m: { k: (t.m.k ?? 0) + 1 } }))), pMxs(D))), 'たし算・ひき算では、k の指数は変わらないよ'],
-        [M(whole(pMxs(N.map((t) => ({ ...t, c: Q(-t.c.n, t.c.d) }))), pMxs(D))), '符号をたしかめよう'],
+        [M(whole(pMxs(N.map((t) => ({ ...t, c: Q(-t.c.n, t.c.d) }))), pMxs(D))), '符号を確かめよう'],
       ], undefined, sameValue),
     });
   const zero = N.length === 0;
@@ -489,7 +489,7 @@ export function solveRatio(p: PRatio): KitSolution {
       ]));
       const cut = zero ? `[0/${pMxs(D)}]` : `${N[0].c.n < 0 ? '-' : ''}[${qeq(qabs(N[0].c), Q1) ? '' : num.replace('-', '')}~{${K}}/${qeq(D[0].c, Q1) ? '' : nMx(D[0].c)}~{${K}}]`;
       if (!zero && K) b.step(calc(cut), { label: 'k を約分する', desc: `上と下の $${K}$ を消す`, why: why('k の値が分からないのに、いいの？', '上と下に**同じ k** があるので、$k$ がいくつでも約分できる。だから、比だけで値が決まる。', [{ text: `$k=1$ でも $k=10$ でも、答えは同じ $${nMx(v)}$ になるよ。` }, { lines: [calc0(`[${nMx(qmul(N[0].c, Q(10 ** monoDeg(N[0].m))))}/${nMx(qmul(D[0].c, Q(10 ** monoDeg(D[0].m))))}]=${nMx(v)}`)], note: '$k=10$ としたとき' }]) });
-      b.step(calc(nMx(v)), { label: '数だけになった', desc: zero ? '$0$ をどんな数でわっても $0$' : `$${nMx(N[0].c)}÷${pMx(D[0].c)}=${nMx(v)}$`, merge: {}, ...(zero ? { why: why('分子が 0 だと、どうなる？', '$0$ を何こに分けても、1つ分は $0$。', [{ lines: calc0('0÷5=0') }]) } : {}) });
+      b.step(calc(nMx(v)), { label: '数だけになった', desc: zero ? '$0$ をどんな数でわっても $0$' : `$${nMx(N[0].c)}÷${pMx(D[0].c)}=${nMx(v)}$`, merge: {}, ...(zero ? { why: why('分子が 0 だと、どうなる？', '$0$ を何個に分けても、1つ分は $0$。', [{ lines: calc0('0÷5=0') }]) } : {}) });
     }
     const t = 10;
     const big = Object.fromEntries(p.names.map((x, i) => [x, Q(p.n[i] * t)]));
@@ -502,7 +502,7 @@ export function solveRatio(p: PRatio): KitSolution {
   const shown = single && monoDeg(N[0].m) < monoDeg(D[0].m) ? s2 : left;
   b.add(calc(shown), {
     label: 'k が残った',
-    goal: '値が1つに決まるか、たしかめる',
+    goal: '値が1つに決まるか、確かめる',
     desc: `$k=1$ なら $${at(1)}$、$k=2$ なら $${at(2)}$。k によって変わるので、値は決まらない`,
     why: why('なぜ、値が決まらないの？', '比が同じでも、**1つ分の大きさ k** がちがえば、文字の値は変わる。約分で $k$ が消えない式は、値が決まらない。', [
       { text: `${p.names.map((x, i) => M(`${x}=${p.n[i]}`)).join('、')} でも、${p.names.map((x, i) => M(`${x}=${p.n[i] * 2}`)).join('、')} でも、条件に合う。でも、式の値は $${at(1)}$ と $${at(2)}$ で、ちがうね。` },

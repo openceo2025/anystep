@@ -244,7 +244,7 @@ function picture(make: () => Scene | null): void {
     fig = createStage(box, { maxH: () => Math.max(120, window.innerHeight * 0.3) });
     onRefit(() => fig?.refit());
   }
-  /* 型の一覧をひらいている間などに大きさが決まると、図の倍率がずれる。見えるようになったら、測りなおす */
+  /* 型の一覧をひらいている間などに大きさが決まると、図の倍率がずれる。見えるようになったら、測り直す */
   fig.refit();
   if (first) fig.show(s);
   else void fig.to(s, { ms: 350 });

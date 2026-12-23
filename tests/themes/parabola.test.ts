@@ -440,7 +440,7 @@ for (const lv of [1, 2, 3, 4])
 test('入力の画面の例：答えが、別の計算と合う', () => {
   for (const k of theme.kinds) for (const v of k.ex) check(v, theme.solve(theme.read(v)));
 });
-test('出題には、ぜんぶの型が出てくる', () => {
+test('出題には、全部の型が出てくる', () => {
   const seen = new Set<string>();
   for (const lv of [1, 2, 3, 4]) for (const { v } of problems(theme, lv, 150)) seen.add(v.k);
   assert.deepEqual(theme.kinds.map((k) => k.k).filter((k) => !seen.has(k)), []);

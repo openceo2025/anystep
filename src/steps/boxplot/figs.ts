@@ -1,7 +1,7 @@
 /* 箱ひげ図STEP の図。画面には依存しない。
  *
- * 考え方：**データ1つ＝カード1枚**。ばらばらのカードが小さい順にならび、真ん中で2つに、さらに半分に分かれる。
- * 同じカードが数直線の上の点になり、その上に箱とひげができる。だから「箱の中に、真ん中の約半分が入っている」ことが目で見える。
+ * 考え方：**データ1つ＝カード1枚**。ばらばらのカードが小さい順にならび、まん中で2つに、さらに半分に分かれる。
+ * 同じカードが数直線の上の点になり、その上に箱とひげができる。だから「箱の中に、まん中の約半分が入っている」ことが目で見える。
  * もう1つの大事な図は linkFig：上に箱ひげ図、下に人の列（どの人も同じ間かく）。
  * 箱やひげの長さはばらばらでも、下の人数は4つとも同じ、が見える。
  *
@@ -232,7 +232,7 @@ export interface BoxOpt {
   tate?: boolean;
   medPen?: Pen;
 }
-/** 箱ひげ図1つ。X は値 → px、c は箱の真ん中（px）、H は箱の太さの半分 */
+/** 箱ひげ図1つ。X は値 → px、c は箱のまん中（px）、H は箱の太さの半分 */
 export function bx(id: string, f: Five, x: (v: number) => number, c: number, H: number, o: BoxOpt = {}): El[] {
   const pen = o.pen ?? 'a',
     parts = o.parts ?? ['ends', 'whisk', 'box', 'med'],
@@ -264,7 +264,7 @@ export function spread(xs: readonly number[], ws: readonly number[], lo: number 
   }
   return p;
 }
-/** 5つの値の数字（色つき）を、箱ひげ図の上にならべる。y は文字の真ん中、to は線をのばす先 */
+/** 5つの値の数字（色つき）を、箱ひげ図の上にならべる。y は文字のまん中、to は線をのばす先 */
 export function nums5(id: string, f: Five, x: (v: number) => number, y: number, to: number, show: readonly number[] = [0, 1, 2, 3, 4], o: { size?: number; pen?: Pen; lo?: number } = {}): El[] {
   const size = o.size ?? 14,
     ks = [0, 1, 2, 3, 4].filter((k) => show.includes(k)),

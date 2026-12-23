@@ -50,7 +50,7 @@ function solveGraph(p: Graph): ReturnType<Mod<Graph>['solve']> {
   const { src } = p,
     b = steps(),
     G = new Given(src);
-  /* 小数の傾きは、進み方を決めるために分数になおす */
+  /* 小数の傾きは、進み方を決めるために分数に直す */
   const l: Lin = { ...src.l, dec: false };
   const turned = src.l.dec && (l.a.d !== 1 || l.b.d !== 1);
   const d = l.a.d,
@@ -96,10 +96,10 @@ function solveGraph(p: Graph): ReturnType<Mod<Graph>['solve']> {
   G.tidy(b);
   if (turned)
     b.add(eq('y', linPen(l)), {
-      label: '小数を分数になおす',
+      label: '小数を分数に直す',
       goal: '右へ・上へ進む数が分かる形にする',
       desc: `$${nMx(l.a, true)}=${A}$。分数なら、進む数がそのまま読める`,
-      why: why('なぜ、分数になおすの？', '傾きは「右へどれだけ、上へどれだけ」の**割合**。分数なら、分母が右、分子が上、とすぐに分かる。', [{ lines: [calc0(`${nMx(l.a, true)}=#c{[${n}/${d}]}`)], note: `右へ $${d}$、${n < 0 ? '下' : '上'}へ $${Math.abs(n)}$` }]),
+      why: why('なぜ、分数に直すの？', '傾きは「右へどれだけ、上へどれだけ」の**割合**。分数なら、分母が右、分子が上、とすぐに分かる。', [{ lines: [calc0(`${nMx(l.a, true)}=#c{[${n}/${d}]}`)], note: `右へ $${d}$、${n < 0 ? '下' : '上'}へ $${Math.abs(n)}$` }]),
     });
   b.add([ctr(`"傾き"=#c{${A}}`), ctr(`"切片"=#d{${B}}`)], {
     label: '傾きと切片を読む',
@@ -187,7 +187,7 @@ function solveGraph(p: Graph): ReturnType<Mod<Graph>['solve']> {
     why: d === 1 ? whySlope(l) : whyFrac(l),
   });
   b.add(ctr(`${back ? pair(`${nMx(X[0])}#b{-${d}}`, `${nMx(X[1])}#c{${sMx(-n)}}`) : pair(`${nMx(Y[0])}#b{+${d}}`, `${nMx(Y[1])}#c{${sMx(n)}}`)}=${ptMx(...Z)}`), {
-    label: back ? '反対がわにも進む' : 'もう1回進む',
+    label: back ? '反対側にも進む' : 'もう1回進む',
     goal: '3つ目の点を打って、確かめる',
     desc: back ? `左へ $${d}$ なら、${updn(-n)}。向きをどちらも逆にする` : `同じだけ進むと、点 $${ptMx(...Z)}$。3つの点が一直線にならぶ`,
     fig: g.scene([...dot(0), ...st(1, 2, true), ...dot(1), ...st(2), ...dot(2, { t: true, hot: true })], `3つ目の点 ${alt(ptMx(...Z))}`),
@@ -218,7 +218,7 @@ function solveGraph(p: Graph): ReturnType<Mod<Graph>['solve']> {
   const cx = back ? pt(-1) : pt(2);
   return b.done({
     answer: `点 $${ptMx(...X)}$ と $${ptMx(...Y)}$ を通る直線`,
-    check: `$x=${nMx(cx[0])}$ を式に入れると $y=${subLine(l, cx[0], 'k', 'k')}$。3つ目の点 $${ptMx(...cx)}$ と同じ。グラフの上の点は、ぜんぶ式に合っている！`,
+    check: `$x=${nMx(cx[0])}$ を式に入れると $y=${subLine(l, cx[0], 'k', 'k')}$。3つ目の点 $${ptMx(...cx)}$ と同じ。グラフの上の点は、全部式に合っている！`,
     doneGoal: 'グラフがかけた！',
   });
 }
@@ -276,15 +276,15 @@ function solveTrio(p: Trio): ReturnType<Mod<Trio>['solve']> {
     goal: '$x$ の値を式に入れて、$y$ を求める',
     desc: '式の $x$ に、表の数を順に入れて計算する',
     quiz: choose(`$x=${nMx(x1)}$ のとき、$y$ の値は？`, `$y=${Y(x1)}$`, [
-      [`$y=${nOf(l, qadd(qneg(qmul(l.a, Q(x1))), l.b))}$`, '負の数をかけるときの符号を、たしかめよう'],
+      [`$y=${nOf(l, qadd(qneg(qmul(l.a, Q(x1))), l.b))}$`, '負の数をかけるときの符号を、確かめよう'],
       l.b.n !== 0 && [`$y=${nOf(l, qmul(l.a, Q(x1)))}$`, `$${sOf(l, l.b)}$ を、わすれずに計算しよう`],
-      [`$y=${nOf(l, qneg(yAt(l, x1)))}$`, '符号を、もう一度たしかめよう'],
-      [`$y=${nOf(l, yAt(l, xs[1]))}$`, `$x=${nMx(x1)}$ を入れているか、たしかめよう`],
+      [`$y=${nOf(l, qneg(yAt(l, x1)))}$`, '符号を、もう一度確かめよう'],
+      [`$y=${nOf(l, yAt(l, xs[1]))}$`, `$x=${nMx(x1)}$ を入れているか、確かめよう`],
     ]),
   });
   b.step(subRows(l, [x1]), { label: '左はしの列を求める', desc: `$x=${nMx(x1)}$ を入れる。負の数は、かっこをつけて計算する`, fig: F.scene({ y: [0], dots: 'none', pick: { 0: 'b' }, alt: `表のいちばん左。x が ${alt(nMx(x1))} のとき、y は ${alt(Y(x1))}` }), fresh: true });
   b.step(subRows(l, xs.slice(1)), {
-    label: 'のこりの列を求める',
+    label: '残りの列を求める',
     desc: dx === 1 ? '同じように、$x$ を 1 ずつ大きくして計算する' : `$x$ を $${dx}$ ずつ大きくする。分母の倍数にすると、$y$ が整数になる`,
     fig: F.scene({ dots: 'none', alt: `表がうまった。${tab}` }),
     fresh: true,
@@ -809,8 +809,8 @@ function solveOnpt(p: Onpt): ReturnType<Mod<Onpt>['solve']> {
     quiz: choose(`$x=${N(x)}$ を式に入れると、$y$ はいくつ？`, `$y=${N(Y)}$`, [
       !on && [`$y=${N(y)}$`, '問題の点の $y$ ではなく、式で計算した $y$ を求めよう'],
       l.b.n !== 0 && [`$y=${N(qmul(l.a, x))}$`, `$${sOf(l, l.b)}$ を、わすれずに計算しよう`],
-      [`$y=${N(qadd(qneg(qmul(l.a, x)), l.b))}$`, 'かけ算の符号を、たしかめよう'],
-      [`$y=${N(qneg(Y))}$`, '符号を、もう一度たしかめよう'],
+      [`$y=${N(qadd(qneg(qmul(l.a, x)), l.b))}$`, 'かけ算の符号を、確かめよう'],
+      [`$y=${N(qneg(Y))}$`, '符号を、もう一度確かめよう'],
     ]),
   });
   b.add(say(`式で求めた $y$ は $#a{${N(Y)}}$、点の $y$ は $#e{${N(y)}}$。${on ? '**同じ**' : '**ちがう**'}`), {
@@ -821,7 +821,7 @@ function solveOnpt(p: Onpt): ReturnType<Mod<Onpt>['solve']> {
     fresh: true,
     why: why(
       'なぜ、式に入れると分かるの？',
-      'グラフは、式に合う点を**ぜんぶ**集めたもの。だから、式に合う点はグラフの上にあり、合わない点は無い。',
+      'グラフは、式に合う点を**全部**集めたもの。だから、式に合う点はグラフの上にあり、合わない点は無い。',
       [
         { play: [0, 1, 2].map((k) => g.scene([...Array.from({ length: 9 }, (_, i) => Math.ceil(g.x0) + ((g.x1 - g.x0) * (i + 0.5)) / 9).filter((u) => fOf(l)(u) > g.y0 && fOf(l)(u) < g.y1).map((u, i) => (k < 2 && i % (k ? 1 : 2) ? null : dotp(`z${i}`, [u, fOf(l)(u)], { r: 4 }))), ...(k > 1 ? g.line('f', qnum(l.a), qnum(l.b)) : [])], '式に合う点を集めると、直線になる')), note: '式に合う点を集めていくと、直線ができる', ms: 1000 },
         { lines: [eq(N(y), subMx(l, x, 'k'), on ? '=' : '≠')], note: on ? '左辺と右辺が同じ。式に合っている' : '左辺と右辺がちがう。式に合っていない' },

@@ -72,7 +72,7 @@ function counts(n: number, f: number[], q: number, dir: string): [number, number
   const c = VARY.map((x) => made(n, f, ...x).filter((y) => (dir === 'ge' ? y >= q : y <= q)).length);
   return [Math.min(...c), Math.max(...c)];
 }
-const verdict = (a: string): string => (/正しくない/.test(a) ? 'n' : /わからない/.test(a) ? 'u' : /正しい/.test(a) ? 'y' : '?');
+const verdict = (a: string): string => (/正しくない/.test(a) ? 'n' : /分からない/.test(a) ? 'u' : /正しい/.test(a) ? 'y' : '?');
 
 /** 1問ずつ、答えの文から取り出した数・ことばを、別の計算とくらべる。くらべたら true */
 function verify(v: Vals, answer: string): boolean {
@@ -258,7 +258,7 @@ test('boxplot：「○人以上いる」「少なくとも何人」は、同じ�
           lo = Math.min(...cnt),
           hi = Math.max(...cnt);
         const args = [n, ...f, q];
-        /* 小数もふくめて考えるので、整数だけの総当たりは、限りの内がわにある。四分位数と同じ値なら、ぴったり合う */
+        /* 小数もふくめて考えるので、整数だけの総当たりは、限りの内側にある。四分位数と同じ値なら、ぴったり合う */
         try {
           const a = nums(solveOf(theme, 'least', args, ['none', dir]).answer)[0];
           assert.ok(a <= lo, `n=${n} ${dir} ${q}：少なくとも ${a}、総当たりでは ${lo}`);
@@ -277,7 +277,7 @@ test('boxplot：「○人以上いる」「少なくとも何人」は、同じ�
           asked++;
           if (got === 'y') assert.ok(lo >= m, `n=${n} ${dir} ${q} ${m}以上：正しいはずが、${lo} のこともある`);
           else if (got === 'n') assert.ok(hi < m, `n=${n} ${dir} ${q} ${m}以上：正しくないはずが、${hi} のこともある`);
-          else if ([3, 5, 6].includes(q)) assert.ok(lo < m && hi >= m, `n=${n} ${dir} ${q} ${m}以上：わからないはずが、${lo}〜${hi}`);
+          else if ([3, 5, 6].includes(q)) assert.ok(lo < m && hi >= m, `n=${n} ${dir} ${q} ${m}以上：分からないはずが、${lo}〜${hi}`);
         }
       }
   }
@@ -358,7 +358,7 @@ test('boxplot：ヒストグラムに合う箱ひげ図は、1つだけ', () => 
 
 test('boxplot：解けない入力は、画面に出せる文で断る', () => {
   throwsUser(theme, 'raw', ['1,2,3'], ['pt', 'q']);
-  throwsUser(theme, 'raw', ['5,5,5,5,5'], ['pt', 'q'], 'ぜんぶ同じ');
+  throwsUser(theme, 'raw', ['5,5,5,5,5'], ['pt', 'q'], '全部同じ');
   throwsUser(theme, 'raw', ['1,2,,4,5,6'], ['pt', 'q']);
   throwsUser(theme, 'raw', [''], ['pt', 'q']);
   throwsUser(theme, 'pos', ['4']);

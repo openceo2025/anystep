@@ -23,7 +23,7 @@ export function makeRng(seed: number = 1): SeededRng {
   });
 }
 
-/** JSON を通して比べる（キーの順番や -0 のちがいを無視する） */
+/** JSON を通してくらべる（キーの順番や -0 のちがいを無視する） */
 export const J = <T>(o: T): T => JSON.parse(JSON.stringify(o)) as T;
 
 /** `npm run test:full` のときだけ、回数をふやす。

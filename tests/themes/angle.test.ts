@@ -81,7 +81,7 @@ function zigzag(a: number, folds: number[]): Pt[] {
   let d = -a;
   ps.push(go(ps[0], d));
   folds.forEach((f, i) => {
-    /* 来た方向をふり返って、折れ目の角のぶんだけ回した向きへ進む（1つめは左がわ、2つめは右がわの角） */
+    /* 来た方向をふり返って、折れ目の角のぶんだけ回した向きへ進む（1つめは左側、2つめは右側の角） */
     d = d + 180 + (i % 2 ? -f : f);
     ps.push(go(ps[ps.length - 1], d));
   });
@@ -209,7 +209,7 @@ function measure(v: Vals): number | string[] {
         const [, P, B] = zigzag(a, [b]);
         return deg(P, B, go(B, 0));
       }
-      /* う：上の角だけ、え：上も下も、外がわ（左がわ）の角 */
+      /* う：上の角だけ、え：上も下も、外側（左側）の角 */
       const s = o1 === 'f3' || o1 === 'f4' ? 180 - a : a,
         A: Pt = [0, 1],
         P = cut(A, -s, [0, 0.4], 0);
@@ -668,7 +668,7 @@ test('angle：できない角や、読めない入力は、画面に出せる文
   no('cross3', [100, 80], ['f1']);
   no('cross3', [120, 90], ['f2']);
   no('cross3', [50, 70], ['f3']);
-  no('pos', [], ['a', 'alt', 'par'], '外がわ');
+  no('pos', [], ['a', 'alt', 'par'], '外側');
   no('para', [60], ['b', 'b']);
   no('tri', [100, 80], ['in'], '180°');
   no('tri', [120, 90], ['out'], '180°');

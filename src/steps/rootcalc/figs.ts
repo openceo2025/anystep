@@ -1,4 +1,4 @@
-/* この単元だけで使う図。ぜんぶ px のまま書く（よこ 303、下が 0、上へ y がふえる）。
+/* この単元だけで使う図。全部 px のまま書く（よこ 303、下が 0、上へ y がふえる）。
  * どの図も、大きさは本当の比のとおり。同じ id の部品は、前の図からなめらかに動く。 */
 import { planeFor, type Plane } from '../../figure/graph.ts';
 import { arc, circ, dotp, poly, seg, txt, type El, type P2, type Pen, type Scene } from '../../figure/scene.ts';
@@ -30,7 +30,7 @@ const say = (v: string): string => plain(v).replace(/−/g, 'マイナス');
 
 /* ==== 正方形の1辺 ==== */
 
-/** 面積のわかっている正方形。1辺に、いまの式を書く。
+/** 面積の分かっている正方形。1辺に、いまの式を書く。
  *  cut があれば、面積 m の小さい正方形 k×k 個に分けて見せる（√(k²m) が k√m になるわけ） */
 export function sideFig(o: { area: string; side: string; cut?: { k: number; m: number }; hot?: boolean }): Scene {
   const S = 128,
@@ -46,10 +46,10 @@ export function sideFig(o: { area: string; side: string; cut?: { k: number; m: n
       els.push(seg(`w${i}`, [x0, y0 + u * i], [x0 + S, y0 + u * i], { pen: 'b', w: c.k > 9 ? 0.8 : 1.3, enter: 'fade' }));
     }
     const small = c.m === 1 ? '1' : `√{${c.m}}`;
-    /* ますが小さくて、1つずつ書けないときは「√2 が 7こ」とまとめる */
+    /* マスが小さくて、1つずつ書けないときは「√2 が 7個」とまとめる */
     if (tw(small, 13) + 3 < u) for (let i = 0; i < c.k; i++) els.push(txt(`s${i}`, [x0 + u * (i + 0.5), y0], small, { pen: 'b', dy: 13, size: 13 }));
     else els.push(txt('s0', [x0 + S / 2, y0], `${small}×${c.k}`, { pen: 'b', dy: 13, size: 14 }));
-    els.push(txt('am', [x0 + S + 12, y0 + 30], '"1ますの面積"', { pen: 'b', anchor: 'l', size: 12.5 }));
+    els.push(txt('am', [x0 + S + 12, y0 + 30], '"1マスの面積"', { pen: 'b', anchor: 'l', size: 12.5 }));
     els.push(txt('am2', [x0 + S + 12, y0 + 11], String(c.m), { pen: 'b', anchor: 'l', size: 16 }));
   }
   els.push(poly('Q', box(x0, y0, S, S), { pen: 'a', w: 3, fill: c ? 0 : 0.12, ...(o.hot ? { hot: true } : {}) }));
@@ -92,7 +92,7 @@ export function outFig(n: number): Scene {
     tile(`o${i}`, p, 'b');
     x += 11;
   });
-  /* 正方形：面積 m のますが、1辺に k こ */
+  /* 正方形：面積 m のマスが、1辺に k こ */
   const u = S / k;
   if (k > 1) {
     els.push(poly('cell', box(x0, y0, u, u), { pen: 'b', fill: 0.4, line: false }));
@@ -106,9 +106,9 @@ export function outFig(n: number): Scene {
   els.push(txt('A', [X, y0 + S - 12], `"全体の面積${SP}"${n}`, { pen: 'a', anchor: 'l', size: 14 }));
   if (k > 1) {
     els.push(txt('E', [X, y0 + S / 2 - 2], `√{${n}}=${m === 1 ? `#a{${k}}` : `#a{${k}}√{#b{${m}}}`}`, { anchor: 'l', size: 19, bold: true }));
-    els.push(txt('U', [X, y0 + 12], `"1ますの面積${SP}"${m}`, { pen: 'b', anchor: 'l', size: 13 }));
+    els.push(txt('U', [X, y0 + 12], `"1マスの面積${SP}"${m}`, { pen: 'b', anchor: 'l', size: 13 }));
   } else els.push(txt('E', [X, y0 + S / 2 - 2], '"2つ組が無い"', { pen: 'g', anchor: 'l', size: 15 }));
-  return sheet(H, els, `${n} を素数のかけ算に分けると ${primes(n).join('×')}。${k > 1 ? `2つ組が √ の外へ出て、√${n} は ${say(surdMx(k, m))}。面積 ${n} の正方形を、面積 ${m} のます ${k}×${k} 個に分けた図` : `2つ組が無いので、√${n} はこのまま。面積 ${n} の正方形の図`}`, [4, 20, 8, 20]);
+  return sheet(H, els, `${n} を素数のかけ算に分けると ${primes(n).join('×')}。${k > 1 ? `2つ組が √ の外へ出て、√${n} は ${say(surdMx(k, m))}。面積 ${n} の正方形を、面積 ${m} のマス ${k}×${k} 個に分けた図` : `2つ組が無いので、√${n} はこのまま。面積 ${n} の正方形の図`}`, [4, 20, 8, 20]);
 }
 
 /* ==== 面積の和・面積の何倍 ==== */
@@ -211,7 +211,7 @@ export function timesFig(kind: 's' | 'c', n: number, from: readonly [string, str
   /* 円の長さは「直径」のこともあるので、線をひいて、どこの長さかを見せる */
   const line = (id: string, name: string, c: number, w: number, pen: Pen): El | null => (kind === 's' ? null : seg(id, [name === '半径' ? c : c - w / 2, y0 + w / 2], [c + w / 2, y0 + w / 2], { pen, w: 2 }));
   els.push(line('l0', from[0], x0 + s / 2, s, 'b'));
-  /* もとの長さは、1つめの真下に。まん中に書くと、ならんだぜんぶの長さに見えてしまう */
+  /* もとの長さは、1つめの真下に。まん中に書くと、ならんだ全部の長さに見えてしまう */
   els.push(txt('n0', [Math.max(x0 + s / 2, left + lw[0] / 2), y0], nm[0], { pen: 'b', dy: 13, size: 13 }));
   if (st) els.push(txt('x', [cx, y0 + rows * s + g * (rows - 1)], `"面積${SP}"${n}"つぶん"`, { pen: 'b', dy: -12, size: 13 }));
   els.push(seg('go', [left + Math.max(block(), lw[0]) + 9, y0 + H * 0.45], [left + Math.max(block(), lw[0]) + 35, y0 + H * 0.45], { ends: '>', w: 2, pen: 'g' }));
@@ -224,7 +224,7 @@ export function timesFig(kind: 's' | 'c', n: number, from: readonly [string, str
 
 /* ==== 長方形 ==== */
 
-/** たて・よこの長さがわかる長方形。st：0 そのまま、1 面積をぬる、2 まわりをのばして1本の線にする */
+/** たて・よこの長さが分かる長方形。st：0 そのまま、1 面積をぬる、2 まわりをのばして1本の線にする */
 export function rectFig(o: { h: number; w: number; H: string; W: string; mode: 'area' | 'round'; st: 0 | 1 | 2; mid?: string }): Scene {
   /* 辺の文字（√5+√2 など）が、左右にはみ出さないだけのよこ幅にする */
   const u = Math.min(120 / o.h, Math.min(176, PX - 2 * (tw(o.H, 16) + 12)) / o.w),
@@ -286,7 +286,7 @@ export function cutFig(o: { d: string; half?: string; dot?: boolean; side?: stri
     els.push(txt('d2', [c[0] - R, c[1]], o.d, { pen: 'b', dx: -9, anchor: 'r', size: 15, o: o.frame }));
   }
   if (o.side) {
-    /* 1辺の文字は右がわの外に。まわすと、大きい正方形の右上の、三角のすきまへ動く */
+    /* 1辺の文字は右側の外に。まわすと、大きい正方形の右上の、三角のすきまへ動く */
     const k = o.turn / 45,
       p0: P2 = [c[0] + R + 30, c[1]],
       p1: P2 = [c[0] + R * 0.7, c[1] + R * 0.7];

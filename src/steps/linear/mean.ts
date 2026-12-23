@@ -198,11 +198,11 @@ function whyNot(p: Isl): Why {
   return why(
     '2乗があると、なぜちがうの？',
     '$x^{2}$ は $x×x$。$x$ が大きくなるほど、**増え方もどんどん変わって**いく。',
-    [{ play: [1, 2, 3].map((k) => squaresFig(k)), note: '$x^{2}$ は、1辺が $x$ の正方形の面積。まわりにふえるますの数は $+3$、$+5$、$+7$ …と変わる' }],
+    [{ play: [1, 2, 3].map((k) => squaresFig(k)), note: '$x^{2}$ は、1辺が $x$ の正方形の面積。まわりにふえるマスの数は $+3$、$+5$、$+7$ …と変わる' }],
     '$x$ が入っていれば何でも一次関数、ではないよ。$x$ の右上の数（指数）を見よう。',
   );
 }
-/** 1辺 k の正方形と、つぎにふえるます */
+/** 1辺 k の正方形と、つぎにふえるマス */
 function squaresFig(k: number): Scene {
   const c = 30,
     x0 = 104,
@@ -215,7 +215,7 @@ function squaresFig(k: number): Scene {
       els.push(boxAt(`c${i}-${j}`, x0 + i * c, y0 - (j + 1) * c, c, c, { pen: add ? 'c' : 'a', fill: add ? 0.4 : 0.14, w: 1.2 }));
     }
   els.push(txt('n', at(x0 + (k + 1) * c + 12, y0 - (k + 1) * c * 0.5), `#a{${k * k}}→${(k + 1) ** 2}`, { anchor: 'l', size: 15, bold: true }), txt('p', at(x0 + (k + 1) * c + 12, y0 - (k + 1) * c * 0.5 + 20), `#c{+${2 * k + 1}}`, { anchor: 'l', size: 16, bold: true }));
-  return paper(els, H, `1辺 ${k} の正方形が 1辺 ${k + 1} になると、ますが ${2 * k + 1} こふえる`);
+  return paper(els, H, `1辺 ${k} の正方形が 1辺 ${k + 1} になると、マスが ${2 * k + 1} こふえる`);
 }
 
 function islFig(p: Isl): FuncFig {
@@ -263,7 +263,7 @@ function solveIsl(p: Isl): ReturnType<Mod<Isl>['solve']> {
     quiz: tableQuiz(p, askX, askY),
   });
   if (p.type === 'const') {
-    b.step(eq('y', `#c{${N(p.ys[0]!)}}`), { label: 'x が何でも同じ', desc: `式に $x$ が無いので、$x$ がいくつでも $y=${N(p.ys[0]!)}$`, fig: F.scene({ alt: `表の y は、ぜんぶ ${alt(N(p.ys[0]!))}` }), fresh: true });
+    b.step(eq('y', `#c{${N(p.ys[0]!)}}`), { label: 'x が何でも同じ', desc: `式に $x$ が無いので、$x$ がいくつでも $y=${N(p.ys[0]!)}$`, fig: F.scene({ alt: `表の y は、全部 ${alt(N(p.ys[0]!))}` }), fresh: true });
   } else {
     b.step(yRows([put(x0)]), {
       label: `x に ${x0} を入れる`,
@@ -393,11 +393,11 @@ function tableQuiz(p: Isl, x: number, y: Rat): Quiz[] {
   if (p.type === 'const') ng.push([m(qadd(y, Q(x))), '式に $x$ が無いことに注目しよう'], [m(Q(x)), '式のどこにも $x$ が無いよ'], [m(Q(0)), '$x$ が何であっても、$y$ の値は式の通り']);
   else if (l) {
     const ax = qmul(l.a, Q(x));
-    ng.push(l.b.n !== 0 && [m(ax), `$${sOf(l, l.b)}$ を、わすれずに計算しよう`], [m(qadd(qadd(l.a, Q(x)), l.b)), `$${linMx({ ...l, b: Q(0) })}$ は、$${nOf(l, l.a)}×x$ のことだよ`], l.a.n < 0 && [m(qadd(qneg(ax), l.b)), '負の数をかけるときの符号を、たしかめよう'], [m(qneg(y)), '符号を、もう一度たしかめよう'], [m(qadd(y, l.a)), `$x=${x}$ を入れているか、たしかめよう`]);
-  } else if (p.type === 'below') ng.push([m(qmul(y, Q(x * x))), '分数の線は、わり算の意味だよ'], [m(qneg(y)), '符号を、もう一度たしかめよう'], [m(qadd(y, Q(1))), 'わり算を、もう一度してみよう']);
+    ng.push(l.b.n !== 0 && [m(ax), `$${sOf(l, l.b)}$ を、わすれずに計算しよう`], [m(qadd(qadd(l.a, Q(x)), l.b)), `$${linMx({ ...l, b: Q(0) })}$ は、$${nOf(l, l.a)}×x$ のことだよ`], l.a.n < 0 && [m(qadd(qneg(ax), l.b)), '負の数をかけるときの符号を、確かめよう'], [m(qneg(y)), '符号を、もう一度確かめよう'], [m(qadd(y, l.a)), `$x=${x}$ を入れているか、確かめよう`]);
+  } else if (p.type === 'below') ng.push([m(qmul(y, Q(x * x))), '分数の線は、わり算の意味だよ'], [m(qneg(y)), '符号を、もう一度確かめよう'], [m(qadd(y, Q(1))), 'わり算を、もう一度してみよう']);
   else {
     const twice = coefOf(toPoly(p.e), 'x', p.deg);
-    ng.push([m(qadd(qsub(y, qmul(twice, Q(x ** p.deg))), qmul(twice, Q(x * p.deg)))), `$x^{${p.deg}}$ は、$x$ を $${p.deg}$ 回かけるよ。$x×${p.deg}$ ではない`], [m(qneg(y)), '符号を、もう一度たしかめよう'], [m(qadd(y, Q(x))), '計算の順番は、累乗 → かけ算 → たし算 だよ']);
+    ng.push([m(qadd(qsub(y, qmul(twice, Q(x ** p.deg))), qmul(twice, Q(x * p.deg)))), `$x^{${p.deg}}$ は、$x$ を $${p.deg}$ 回かけるよ。$x×${p.deg}$ ではない`], [m(qneg(y)), '符号を、もう一度確かめよう'], [m(qadd(y, Q(x))), '計算の順番は、累乗 → かけ算 → たし算 だよ']);
   }
   return choose(`$x=${x}$ のとき、$y$ の値は？`, m(y), ng);
 }
@@ -612,7 +612,7 @@ function solveShape(p: Shape): ReturnType<Mod<Shape>['solve']> {
     fig: G.show(4, { y: 0 }),
   });
   const wrong: Record<ShapeV, [string, string][]> = {
-    sqp: [['$9$', '周の長さは、4つの辺をぜんぶたしたものだよ'], ['$6$', '辺は 2本だけではないよ'], ['$7$', '$3$ の 4本分だよ']],
+    sqp: [['$9$', '周の長さは、4つの辺を全部たしたものだよ'], ['$6$', '辺は 2本だけではないよ'], ['$7$', '$3$ の 4本分だよ']],
     sqa: [['$12$', 'それは周の長さ。面積は、たて×よこだよ'], ['$6$', '$3×2$ ではなく、$3×3$ だよ'], ['$16$', '$x=3$ の図を見よう']],
     rcp: [[`$${N(qadd(p.c, Q(3)))}$`, 'たてとよこは、2本ずつあるよ'], [`$${N(qmul(p.c, Q(3)))}$`, 'それは面積。周の長さは、4つの辺をたしたもの'], [`$${N(qadd(qmul(Q(2), p.c), Q(3)))}$`, 'よこも 2本あるよ']],
     rca: [[`$${N(qmul(Q(2), qadd(p.c, Q(3))))}$`, 'それは周の長さ。面積は、たて×よこだよ'], [`$${N(qadd(p.c, Q(3)))}$`, 'たすのではなく、かけるよ'], [`$${N(qmul(p.c, Q(2)))}$`, '$x=3$ の図を見よう']],
@@ -631,7 +631,7 @@ function solveShape(p: Shape): ReturnType<Mod<Shape>['solve']> {
   b.add(say(ok ? `$x$ が $#b{1}$ 増えると、$y$ は**いつも** $#c{${sMx(D[0], dec)}}$` : `$y$ の変わり方は ${list}`), {
     label: '増え方を見る',
     goal: `$x$ が 1 増えるごとに、$y$ がどう変わるかを見る`,
-    desc: { sqp: '1辺が 1 cm のびると、4つの辺が 1 cm ずつのびる。だから、いつも $+4$', sqa: 'ふえるますの数が、$3$、$5$、$7$ と、だんだん多くなる', rcp: 'よこの辺は、上と下の 2本。1 cm ずつのびて、いつも $+2$', rca: `よこが 1 cm のびると、たて $${cs}$ cm の列が 1つふえる`, rci: 'よこを長くしていくと、たての減り方は、だんだん小さくなる', tri: `高さが 1 cm 高くなると、面積は $[1/2]×${cs}$ ずつふえる` }[v],
+    desc: { sqp: '1辺が 1 cm のびると、4つの辺が 1 cm ずつのびる。だから、いつも $+4$', sqa: 'ふえるマスの数が、$3$、$5$、$7$ と、だんだん多くなる', rcp: 'よこの辺は、上と下の 2本。1 cm ずつのびて、いつも $+2$', rca: `よこが 1 cm のびると、たて $${cs}$ cm の列が 1つふえる`, rci: 'よこを長くしていくと、たての減り方は、だんだん小さくなる', tri: `高さが 1 cm 高くなると、面積は $[1/2]×${cs}$ ずつふえる` }[v],
     fig: G.show(4, { hops: true, diff: true }),
     why: shapeWhy(p, G),
     quiz: choose('$x$ が $1$ 増えると、$y$ はどう変わる？', ok ? `いつも $${N(D[0])}$ 増える` : 'そのたびに、変わり方がちがう', ok ? [

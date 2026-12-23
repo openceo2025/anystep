@@ -66,7 +66,7 @@ const whyUse = (b: number, c: number): Why =>
       { lines: [ctr(`x^2${b ? `${sMx(b)}x` : ''}${sMx(c)}`.replace(/([+-])1x/, '$1x'))], note: `「かけて $${nMx(c)}$、たして $${nMx(b)}$」の2つの数が分かれば、この式が因数分解できる` },
       { text: '式がなくても、先に2つの数をさがす練習をしておくと、因数分解がとても早くなる。' },
     ],
-    '「かけて」と「たして」の、**両方**に合うかをたしかめよう。',
+    '「かけて」と「たして」の、**両方**に合うかを確かめよう。',
   );
 export function solvePq(p: PPq): KitSolution {
   const { b, c } = p,
@@ -76,13 +76,13 @@ export function solvePq(p: PPq): KitSolution {
   const r = pairSteps(B, b, c, { fig: f, why: whyUse(b, c), head: { rows: [`#c{□}×#d{△}=${nMx(c)}　#c{□}+#d{△}=${nMx(b)}`], label: '条件を式で書く', desc: '2つの数を □ と △ とする。かけ算の組をならべて、たした数をくらべる' } });
   if (!r)
     return B.done({
-      answer: 'あてはまる整数の組は、無い',
-      check: `かけて $${nMx(c)}$ になる整数の組を、ぜんぶ調べた。${b === 0 && c > 0 ? 'どちらも負の組にしても、' : ''}たして $${nMx(b)}$ になるものは無かった。`,
+      answer: '当てはまる整数の組は、無い',
+      check: `かけて $${nMx(c)}$ になる整数の組を、全部調べた。${b === 0 && c > 0 ? 'どちらも負の組にしても、' : ''}たして $${nMx(b)}$ になるものは無かった。`,
       doneGoal: '無いことが分かった！',
     });
   const [u, v] = r;
   B.add([ctr(`#c{${pMx(u)}}×#d{${pMx(v)}}=${nMx(c)}　"○"`), ctr(`#c{${pMx(u)}}+#d{${pMx(v)}}=${nMx(b)}　"○"`)], {
-    label: '2つの条件をたしかめる',
+    label: '2つの条件を確かめる',
     goal: 'かけて・たして、両方に合うかを見る',
     desc: `$${nMx(u)}$ と $${nMx(v)}$ は、どちらの条件にも合う`,
     fresh: true,
@@ -116,7 +116,7 @@ export function solveTile(p: PTile): KitSolution {
   B.start([], { label: 'タイルの問題', goal: 'ばらばらのタイルを、1つの長方形にする', desc: 'タイルの面積は、大きい正方形が $x^2$、長方形が $x$、小さい正方形が $1$', fig: big });
   B.add(ctr(s), {
     label: '面積を式で表す',
-    goal: 'ぜんぶのタイルの面積をたす',
+    goal: '全部のタイルの面積をたす',
     desc: `$x^2$ が1まい、$x$ が $${b}$ まい、$1$ が $${c}$ まい。合わせた面積は $${s}$`,
     fig: big,
     why: why(
@@ -127,7 +127,7 @@ export function solveTile(p: PTile): KitSolution {
         { text: 'つまり、**式を因数分解すること**と、**タイルを長方形にすること**は、同じこと。' },
       ],
     ),
-    quiz: choose('ぜんぶのタイルの面積を、式で表すと？', `$${s}$`, [
+    quiz: choose('全部のタイルの面積を、式で表すと？', `$${s}$`, [
       [`$${quad(c, b)}$`, '長方形のタイルが $x$、小さい正方形が $1$ だよ。まい数を見直そう'],
       [`$${b + c}x^2$`, '形のちがうタイルは、まとめて数えられないよ'],
       [`$x^2+${b + c}x$`, '小さい正方形の面積は、$x$ ではなく $1$ だよ'],
@@ -144,7 +144,7 @@ export function solveTile(p: PTile): KitSolution {
           ? { play: [...P.rows.filter((_, i) => i !== P.pick).slice(0, 2).map(([d, e]) => tryScene(b, d, e)), tryScene(b, u, v)], note: `$x$ のタイル $${b}$ まいを、ぴったり使いきれるならべ方をさがす`, ms: 1500 }
           : { fig: tryScene(b, P.rows[0][0], P.rows[0][1]), note: `小さい正方形を $${P.rows[0][0]}×${P.rows[0][1]}$ にならべたとき。$x$ のタイルは $${P.rows[0][0]}+${P.rows[0][1]}=${P.rows[0][0] + P.rows[0][1]}$ まいいる` },
       ],
-      '右がわと下がわの、両方のまい数をたそう。',
+      '右側と下側の、両方のまい数をたそう。',
     ),
   });
   if (!r) {
@@ -164,7 +164,7 @@ export function solveTile(p: PTile): KitSolution {
   B.add(ctr(`${s}=(x+#c{${u}})(x+#d{${v}})`), {
     label: '長方形にならべる',
     goal: '見つけた2つの数で、たてとよこを決める',
-    desc: `右がわに $${v}$ まい、下がわに $${u}$ まいの長方形をならべると、すきまなく合う`,
+    desc: `右側に $${v}$ まい、下側に $${u}$ まいの長方形をならべると、すきまなく合う`,
     fresh: true,
     fig: end,
     ms: 1700,

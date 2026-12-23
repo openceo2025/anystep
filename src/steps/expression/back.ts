@@ -1,4 +1,4 @@
-/* 逆に考える型：□ にあてはまる式（back）、まちがえた計算をなおす（miss）。画面には依存しない。
+/* 逆に考える型：□ に当てはまる式（back）、まちがえた計算を直す（miss）。画面には依存しない。
  *
  * どちらも「たした分をひけば、もとにもどる」だけで解ける。方程式は、まだ習っていないので使わない。
  * 図は、箱と矢印（flow.ts）。もどる矢印では、＋ と − が入れかわる。 */
@@ -66,7 +66,7 @@ const whyInverse = (op: 'add' | 'sub', p: string, r: string): Why =>
         'なぜ、ひけば、もとにもどるの？',
         `$□$ に $${p}$ をたしたら、$${r}$ になった。**たした分をひけば**、たす前の $□$ にもどる。`,
         [{ lines: [eq('□+3', '10'), eq('□', '10-3'), eq('□', '7')], note: '小さい数で考えてみよう。式でも、同じことがいえる' }],
-        'ひくのは、$□$ の右の式**ぜんぶ**。だから、（ ）をつける。',
+        'ひくのは、$□$ の右の式**全部**。だから、（ ）をつける。',
       )
     : why(
         'なぜ、たせば、もとにもどるの？',
@@ -79,7 +79,7 @@ export function solveBack(p: PBack): KitSolution {
   return p.k === 'miss' ? solveMiss(p) : solveBox(p);
 }
 
-/* ---- □ にあてはまる式 ---- */
+/* ---- □ に当てはまる式 ---- */
 
 function solveBox(p: PBack): KitSolution {
   const b = steps(),
@@ -95,7 +95,7 @@ function solveBox(p: PBack): KitSolution {
   const F: BackIn = { op: mxOf(go), inv: mxOf(back), res: sR };
   b.start(fits(eq(`□${ndMx(go, false, look)}`, sumMx(R, look))), {
     label: '問題の式',
-    goal: '□ にあてはまる式を求める',
+    goal: '□ に当てはまる式を求める',
     desc: `$□$ ${p.op === 'add' ? `に $${sP}$ をたしたら` : `から $${sP}$ をひいたら`}、$${sR}$ になった`,
     fig: backFig(F, 0),
   });
@@ -114,7 +114,7 @@ function solveBox(p: PBack): KitSolution {
   });
   b.step(fits(box(sumMx(root, look))), { desc: p.op === 'add' ? 'たした分を**ひけば**、もとの $□$ にもどる' : 'ひいた分を**たせば**、もとの $□$ にもどる', merge: {}, fig: backFig(F, 1), why: whyInverse(p.op, sP, sR) });
   const r = new Calc(b, root, { vars: p.vars, look, line: box }).run();
-  const sol = b.done({ answer: r.mx === r.split ? `$□=${r.mx}$` : `$□=${r.mx}$\n（$${r.split}$ でもよい）`, check: backCheck(p, r, mxOf(go), sR), doneGoal: '□ にあてはまる式が見つかった！' });
+  const sol = b.done({ answer: r.mx === r.split ? `$□=${r.mx}$` : `$□=${r.mx}$\n（$${r.split}$ でもよい）`, check: backCheck(p, r, mxOf(go), sR), doneGoal: '□ に当てはまる式が見つかった！' });
   sol.S[sol.S.length - 1].fig = backFig(F, 1, r.mx);
   return sol;
 }
@@ -183,7 +183,7 @@ function solveMiss(p: PBack): KitSolution {
     desc: `ある式 $${ts.length ? s1 : '0'}$ ${p.op === 'add' ? 'に' : 'から'} $${sP}$ を${should}`,
     quiz: choose('正しい答えを求める計算は、どれ？', `$${sumMx(root2, null)}$`, [
       x1 && [f(x1, put(P2, -sg as 1 | -1)), `ほんとうは、$${sP}$ を${should}はずだったよ`],
-      [f(put(R, 1), rest), 'まちがえた答えではなく、「ある式」から計算しなおそう'],
+      [f(put(R, 1), rest), 'まちがえた答えではなく、「ある式」から計算し直そう'],
     ], undefined, sameExpr),
   });
   b.step(fits(calc0(sumMx(root2, look))), { desc: `ある式 $${ts.length ? s1 : '0'}$ ${p.op === 'add' ? 'に' : 'から'} $${sP}$ を${should}`, merge: {}, fig: forkFig(F, 2, { q: r1.mx }), why: whyAgain(p.op, sP) });
@@ -191,7 +191,7 @@ function solveMiss(p: PBack): KitSolution {
   /* べつの求め方：まちがえた答えと、正しい答えのちがいは、ひいた（たした）式の2つ分 */
   const v = pickEnv(p.vars, (e) => qadd(evalQ(p.R, e), qmul(Q(2 * sg), evalQ(p.P, e))));
   const chk = `${should}ところを${did}しまったので、正しい答えとのちがいは、$${sP}$ の2つ分。\n$${sR}${sg > 0 ? '+' : '-'}${two}=${r2.mx}$ となり、同じ！${v && substMx(r2.mx, v.env) !== r2.mx ? `\n（${v.text} なら、どちらも $${nMx(v.v)}$）` : ''}`;
-  const sol = b.done({ answer: r2.mx === r2.split ? `$${r2.mx}$` : `$${r2.mx}$\n（$${r2.split}$ でもよい）`, check: chk, doneGoal: '正しい答えになおせた！' });
+  const sol = b.done({ answer: r2.mx === r2.split ? `$${r2.mx}$` : `$${r2.mx}$\n（$${r2.split}$ でもよい）`, check: chk, doneGoal: '正しい答えに直せた！' });
   sol.S[n1].fig = forkFig(F, 1, { q: r1.mx });
   sol.S[sol.S.length - 1].fig = forkFig(F, 2, { q: r1.mx, ans: r2.mx });
   return sol;
@@ -204,7 +204,7 @@ function againLines(op: 'add' | 'sub', p: string): WhyBlock {
 }
 const whyAgain = (op: 'add' | 'sub', p: string): Why =>
   why(
-    'なぜ、ある式から計算しなおすの？',
+    'なぜ、ある式から計算し直すの？',
     'まちがえた答えには、**まちがえた計算**がまざっている。いったん、もとの式にもどしてから、正しい計算をする。',
     [
       againLines(op, p),

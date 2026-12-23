@@ -17,7 +17,7 @@ import { flatFig, ringFig, semiFig, solidFig, type SolidId } from './geofigs.ts'
 const PLACE = {
   earth: { t: '地球の赤道', it: '赤道', who: '地球の半径', body: '地球を、半径 $r$ m の球と見る。' },
   pond: { t: '円い池', it: '池のふち', who: '池の半径', body: '' },
-  track: { t: 'トラック', it: '内がわの線', who: '半円の半径', body: 'トラックは、長さ $a$ m の直線2つと、半径 $r$ m の半円2つでできている。' },
+  track: { t: 'トラック', it: '内側の線', who: '半円の半径', body: 'トラックは、長さ $a$ m の直線2つと、半径 $r$ m の半円2つでできている。' },
 } as const;
 type PlaceId = keyof typeof PLACE;
 const dec = (v: Rat): boolean => [1, 2, 4, 5, 10, 20, 25, 50, 100].includes(v.d);
@@ -31,48 +31,48 @@ function roadJob(h: Rat, id: PlaceId): Job {
   const ans = coefMx(d2, 'π', true, dec(d2));
   const R = `r+${w}`;
   const pre = track ? '2a+' : '';
-  const f = (stage: 0 | 1 | 2 | 3, r?: number): Scene => ringFig({ stage, track, w: `${w}'m'`, diff: ans, r, l1: '"内がわの1周"', l2: '"外がわの1周"', alt: `${P.t}の、内がわの1周と、${nTxt(h, dec(h))} m 外がわの1周の図` });
+  const f = (stage: 0 | 1 | 2 | 3, r?: number): Scene => ringFig({ stage, track, w: `${w}'m'`, diff: ans, r, l1: '"内側の1周"', l2: '"外側の1周"', alt: `${P.t}の、内側の1周と、${nTxt(h, dec(h))} m 外側の1周の図` });
   const wide = Number(fixed(d2, 6)) * 3.14159265;
   return {
-    text: `${P.t}の${nTxt(h, dec(h))}m外がわを回ると何m長い？`,
-    ask: { text: track ? `${P.body}\n内がわの線より $${w}$ m 外がわを1周すると、1周の長さは何 m 長くなるか。円周率を π として求めよう。` : `${P.t}のまわりを1周する。${P.it}より $${w}$ m 外がわを1周すると、1周の長さは何 m 長くなるか。\n円周率を π として求めよう。` },
+    text: `${P.t}の${nTxt(h, dec(h))}m外側を回ると何m長い？`,
+    ask: { text: track ? `${P.body}\n内側の線より $${w}$ m 外側を1周すると、1周の長さは何 m 長くなるか。円周率を π として求めよう。` : `${P.t}のまわりを1周する。${P.it}より $${w}$ m 外側を1周すると、1周の長さは何 m 長くなるか。\n円周率を π として求めよう。` },
     start: '1周の長さの差を、文字の式で求める',
     solve() {
       const b = steps();
       const A: Line[] = [];
-      b.start(ctr('"（外がわの1周）"-"（内がわの1周）"'), { label: '問題を読む', goal: '何と何の差を求めるか、つかむ', desc: `青が内がわの1周、だいだいが $${w}$ m 外がわの1周。${id === 'earth' ? '地球の半径の数は、使わない' : '半径の数は、書かれていない'}`, fig: f(0) });
-      const l1 = [say(track ? `内がわの半円の半径を $r$ m、直線の長さを $a$ m とすると、` : `${P.who}を $r$ m とすると、`), say(`外がわの${track ? '半円' : '円'}の半径は $(${R})$ m と表せる。`)];
+      b.start(ctr('"（外側の1周）"-"（内側の1周）"'), { label: '問題を読む', goal: '何と何の差を求めるか、つかむ', desc: `青が内側の1周、だいだいが $${w}$ m 外側の1周。${id === 'earth' ? '地球の半径の数は、使わない' : '半径の数は、書かれていない'}`, fig: f(0) });
+      const l1 = [say(track ? `内側の半円の半径を $r$ m、直線の長さを $a$ m とすると、` : `${P.who}を $r$ m とすると、`), say(`外側の${track ? '半円' : '円'}の半径は $(${R})$ m と表せる。`)];
       A.push(...l1);
       b.add(l1, {
-        label: '半径を文字で表す', goal: '分からない長さを、文字にする', desc: `外がわは、半径が $${w}$ m だけ大きい`,
-        quiz: chooseVal(`もとの半径が $r$ m のとき、外がわの半径は？`, `$(${R})$ m`, [[`$(r+${nm(d2)})$ m`, 'それは、直径がのびる長さだね。半径は、いくつのびる？'], h.n === h.d ? ['$r$ m', `それは、内がわの半径だね。外がわは、何 m 長い？`] : [`$${coefMx(h, 'r', true, dec(h))}$ m`, '「何倍」ではなくて、「何 m 長い」だよ'], [`$(r-${w})$ m`, '外がわのほうが、大きい円だよ']]),
+        label: '半径を文字で表す', goal: '分からない長さを、文字にする', desc: `外側は、半径が $${w}$ m だけ大きい`,
+        quiz: chooseVal(`もとの半径が $r$ m のとき、外側の半径は？`, `$(${R})$ m`, [[`$(r+${nm(d2)})$ m`, 'それは、直径がのびる長さだね。半径は、いくつのびる？'], h.n === h.d ? ['$r$ m', `それは、内側の半径だね。外側は、何 m 長い？`] : [`$${coefMx(h, 'r', true, dec(h))}$ m`, '「何倍」ではなくて、「何 m 長い」だよ'], [`$(r-${w})$ m`, '外側のほうが、大きい円だよ']]),
         why: why('なぜ、半径が分からなくても進めるの？', '分からない長さは、文字にすれば式が書ける。計算したあとで、その文字が残るか、消えるかを見よう。', [{ play: (track ? [20, 30, 38] : [26, 40, 52]).map((x) => f(1, x)), note: `もとの円が大きくても小さくても、幅は同じ $${w}$ m` }]), fig: f(1), fresh: true,
       });
       const in1 = `${pre}2πr`,
         out1 = `${pre}2π(${R})`;
-      const l2 = [say(`内がわの1周は $${in1}$ (m)、`), say(`外がわの1周は $${out1}$ (m)。`)];
+      const l2 = [say(`内側の1周は $${in1}$ (m)、`), say(`外側の1周は $${out1}$ (m)。`)];
       A.push(...l2);
       b.add(l2, {
         label: '1周の長さを表す', goal: `${track ? '直線と半円を合わせて、' : ''}1周の長さを式にする`, desc: track ? '半円2つで、円1つ分。直線の部分は、内も外も $a$ m が2つ' : '（円周）＝（直径）×π＝2π×（半径）',
-        quiz: chooseVal('外がわの1周の長さは？', `$${out1}$`, [[`$${pre}π(${R})$`, '円周は「直径×π」。直径は、半径の何倍？'], [`$${pre}π(${R})^2$`, 'それは面積の式だね。長さの式を思い出そう'], [`$${pre}2πr+${w}$`, `のびるのは半径。円周が $${w}$ m のびるわけではないよ`]]),
-        why: track ? why('なぜ、半円2つで 2πr なの？', '左右の半円を合わせると、1つの円になる。', [{ lines: [eq('"半円1つ"', '2πr×[1/2]=πr'), eq('"半円2つ"', 'πr×2=2πr')], note: 'まっすぐな所は、内がわも外がわも同じ長さ' }]) : why('なぜ、円周は 2πr なの？', '円周は、直径の π 倍。直径は半径の2倍だから、$2×r×π=2πr$。', [{ lines: [ctr('"直径" ×π=2r×π=2πr')] }], '円周 $2πr$ と、面積 $πr^2$ をとりちがえないように。'),
+        quiz: chooseVal('外側の1周の長さは？', `$${out1}$`, [[`$${pre}π(${R})$`, '円周は「直径×π」。直径は、半径の何倍？'], [`$${pre}π(${R})^2$`, 'それは面積の式だね。長さの式を思い出そう'], [`$${pre}2πr+${w}$`, `のびるのは半径。円周が $${w}$ m のびるわけではないよ`]]),
+        why: track ? why('なぜ、半円2つで 2πr なの？', '左右の半円を合わせると、1つの円になる。', [{ lines: [eq('"半円1つ"', '2πr×[1/2]=πr'), eq('"半円2つ"', 'πr×2=2πr')], note: 'まっすぐな所は、内側も外側も同じ長さ' }]) : why('なぜ、円周は 2πr なの？', '円周は、直径の π 倍。直径は半径の2倍だから、$2×r×π=2πr$。', [{ lines: [ctr('"直径" ×π=2r×π=2πr')] }], '円周 $2πr$ と、面積 $πr^2$ をとりちがえないように。'),
         fig: f(2), fresh: true,
       });
       const big = `${pre}2πr+${ans}`;
-      b.add([say('外がわの1周と、内がわの1周の差は、'), calc0(track ? `\\{${out1}\\}-(${in1})` : `${out1}-${in1}`)], { label: '差を式にする', goal: '外がわから、内がわをひく', desc: track ? 'ひく式を、かっこに入れる' : '「長くなる分」は、ひき算で求める', fresh: true });
+      b.add([say('外側の1周と、内側の1周の差は、'), calc0(track ? `\\{${out1}\\}-(${in1})` : `${out1}-${in1}`)], { label: '差を式にする', goal: '外が分から、内側をひく', desc: track ? 'ひく式を、かっこに入れる' : '「長くなる分」は、ひき算で求める', fresh: true });
       A.push(say('その差は、'), calc0(track ? `\\{${out1}\\}-(${in1})` : `${out1}-${in1}`));
       b.group({ label: '差を計算する', goal: 'かっこをはずして、まとめる', desc: `$2πr$ が消えて、$${ans}$ が残る`, quiz: chooseVal('計算すると、残るのは？', `$${ans}$`, [[`$${w === '1' ? '' : w}π$`, `$2π×${w}$ は、いくつかな？`], [`$2πr+${ans}$`, '$2πr$ は、ひくとどうなる？'], [`$${w}$`, `半径の差が、そのまま1周の差になるかな？`]]) });
       const line3 = track ? `2a+2πr+${ans}-2a-2πr` : `2πr+${ans}-2πr`;
       b.step(calc(line3), { label: 'かっこをはずす', desc: `$2π×(${R})$ は、$2πr$ と $2π×${w}=${ans}$ に分かれる`, why: why('なぜ、うしろにもかけるの？', '分配法則。かっこの外の数は、中のどの項にもかける。', [{ lines: [calc0(`2π(${R})`), calc(`2π×r+2π×${w}`), calc(big.replace('2a+', ''))] }]) });
-      b.step(calc(ans), { label: '消える項を消す', desc: `$${track ? '2a$ と $2πr' : '2πr'}$ が消えて、$${ans}$ だけが残った`, fig: f(3), why: why('r が消えたのは、どういう意味？', '答えに半径が出てこない。つまり、もとの円がどんな大きさでも、差は同じになる。', [{ play: (track ? [20, 30, 38] : [24, 40, 52]).map((x) => f(3, x)), note: '円を大きくしても、赤い部分（差）の長さは変わらない' }], '「地球のように大きければ、差も大きいはず」と思いこみやすい。式で、たしかめよう。') });
+      b.step(calc(ans), { label: '消える項を消す', desc: `$${track ? '2a$ と $2πr' : '2πr'}$ が消えて、$${ans}$ だけが残った`, fig: f(3), why: why('r が消えたのは、どういう意味？', '答えに半径が出てこない。つまり、もとの円がどんな大きさでも、差は同じになる。', [{ play: (track ? [20, 30, 38] : [24, 40, 52]).map((x) => f(3, x)), note: '円を大きくしても、赤い部分（差）の長さは変わらない' }], '「地球のように大きければ、差も大きいはず」と思いこみやすい。式で、確かめよう。') });
       A.push(calc(line3), calc(ans));
-      const l4 = [say(`したがって、${track ? '半円の半径にも、直線の長さにも' : 'もとの半径に'}関係なく、`), say(`外がわの1周は $${ans}$ m 長くなる。`)];
+      const l4 = [say(`したがって、${track ? '半円の半径にも、直線の長さにも' : 'もとの半径に'}関係なく、`), say(`外側の1周は $${ans}$ m 長くなる。`)];
       A.push(...l4);
       b.add(l4, { label: '意味を言葉にもどす', goal: '式から分かることを、言葉で書く', desc: `$${ans}$ は、およそ $${fixed(Q(Math.round(wide * 1000), 1000), 2)}$。1周で、約 $${fixed(Q(Math.round(wide * 1000), 1000), 1)}$ m の差`, quiz: choose('もとの半径が2倍だったら、差はどうなる？', '変わらない', [['2倍になる', `$${ans}$ の中に、$r$ は残っているかな？`], ['半分になる', `$${ans}$ の中に、$r$ は残っているかな？`]]), fresh: true });
       b.add(A, { label: '答案にまとめる', goal: 'テストに書く形に、つなげて書く', desc: `「文字で表す → 計算 → 意味を言葉にする」の順${track ? '。となりのコースのスタート位置は、この差だけ前にずらす' : ''}`, fresh: true });
       const r1 = 10,
         o1 = qmul(Q(2), qadd(Q(r1), h));
-      return b.done({ answer: `$${ans}$ m 長くなる（もとの半径に関係ない）`, check: `$r=${r1}$ として、数でたしかめよう。外がわは $2π×${nm(qadd(Q(r1), h))}=${coefMx(o1, 'π', true, dec(o1))}$、内がわは $2π×${r1}=${2 * r1}π$。${track ? '直線の部分は同じだから、' : ''}差は $${ans}$ m で、同じになった。`, doneGoal: '差が、文字で求められた！' });
+      return b.done({ answer: `$${ans}$ m 長くなる（もとの半径に関係ない）`, check: `$r=${r1}$ として、数で確かめよう。外側は $2π×${nm(qadd(Q(r1), h))}=${coefMx(o1, 'π', true, dec(o1))}$、内側は $2π×${r1}=${2 * r1}π$。${track ? '直線の部分は同じだから、' : ''}差は $${ans}$ m で、同じになった。`, doneGoal: '差が、文字で求められた！' });
     },
   };
 }
@@ -108,7 +108,7 @@ function ropeJob(L: Rat, id: 'earth' | 'ball'): Job {
       A.push(eq('h', a));
       const l3 = [say(`したがって、もとの円の大きさに関係なく、`), say(`$${a}$ ${uc} うく。`)];
       A.push(...l3);
-      b.add(l3, { label: '意味を言葉にもどす', goal: '式から分かることを、言葉で書く', desc: `$${a}$ を小数になおすと、およそ $${near}$。${id === 'ball' ? '11 cm という半径は、使わなかった' : '地球の大きさは、関係なかった'}`, quiz: choose(`もっと大きい球で、同じことをすると？`, '同じ高さだけうく', [['もっと少ししか、うかない', `$h=${a}$ に、$r$ は入っているかな？`], ['もっと高くうく', `$h=${a}$ に、$r$ は入っているかな？`]]), fresh: true });
+      b.add(l3, { label: '意味を言葉にもどす', goal: '式から分かることを、言葉で書く', desc: `$${a}$ を小数に直すと、およそ $${near}$。${id === 'ball' ? '11 cm という半径は、使わなかった' : '地球の大きさは、関係なかった'}`, quiz: choose(`もっと大きい球で、同じことをすると？`, '同じ高さだけうく', [['もっと少ししか、うかない', `$h=${a}$ に、$r$ は入っているかな？`], ['もっと高くうく', `$h=${a}$ に、$r$ は入っているかな？`]]), fresh: true });
       b.add(A, { label: '答案にまとめる', goal: 'テストに書く形に、つなげて書く', desc: '「文字で表す → 等式 → 計算 → 意味を言葉にする」の順', why: why('答えに r が無いと、何がいえるの？', '半径が 1 でも 100 でも、同じ答えになる。だから「いつでも」といえる。', [{ lines: [ctr(`h=${a}`)], note: '式の中の文字を見れば、何で決まる数かが分かる' }]), fresh: true });
       return b.done({ answer: `$${a}$ ${uc}（約 $${near}$ ${uc}）`, check: `逆に、半径が $${a}$ ${uc} 大きい円の円周は、$2π×${a}=${l}$ ${uc} だけ長い。問題と合っている。`, doneGoal: 'うく高さが、求められた！' });
     },
@@ -222,7 +222,7 @@ function flatJob(id: 'circle' | 'square', k: Rat, area: boolean): Job {
       const pt = (q: Rat): string => (id === 'circle' ? coefMx(q, 'π', true) : kt(q));
       const o1 = area ? Q(t * t) : Q((id === 'circle' ? 2 : 4) * t),
         o2 = area ? sq(n1) : qmul(n1, Q(id === 'circle' ? 2 : 4));
-      return b.done({ answer: `$${kt(r2)}$ 倍`, check: `${D.len}が 6 のときでたしかめよう。もとは $${pt(o1)}$、新しいほうは $${pt(o2)}$。$${kt(o2)}÷${kt(o1)}=${kt(r2)}$ で、合っている。`, doneGoal: '何倍になるか、説明できた！' });
+      return b.done({ answer: `$${kt(r2)}$ 倍`, check: `${D.len}が 6 のときで確かめよう。もとは $${pt(o1)}$、新しいほうは $${pt(o2)}$。$${kt(o2)}÷${kt(o1)}=${kt(r2)}$ で、合っている。`, doneGoal: '何倍になるか、説明できた！' });
     },
   };
 }
@@ -281,7 +281,7 @@ function volJob(id: SolidId, ka: Rat, kb: Rat): Job {
       const o1 = Q(6 * 6 * (third ? 1 : 3)),
         o2 = qmul(o1, k);
       const pt = (q: Rat): string => (v0 ? coefMx(q, 'π', true) : kt(q));
-      return b.done({ answer: k1 ? '1 倍（変わらない）' : `$${kt(k)}$ 倍`, check: `$${v}=6$、$h=3$ でたしかめよう。もとの体積は $${pt(o1)}$。新しい体積は、${D.rad} $${kt(qmul(ka, Q(6)))}$、高さ $${kt(qmul(kb, Q(3)))}$ で $${pt(o2)}$。ちょうど $${kt(k)}$ 倍。`, doneGoal: '何倍になるか、説明できた！' });
+      return b.done({ answer: k1 ? '1 倍（変わらない）' : `$${kt(k)}$ 倍`, check: `$${v}=6$、$h=3$ で確かめよう。もとの体積は $${pt(o1)}$。新しい体積は、${D.rad} $${kt(qmul(ka, Q(6)))}$、高さ $${kt(qmul(kb, Q(3)))}$ で $${pt(o2)}$。ちょうど $${kt(k)}$ 倍。`, doneGoal: '何倍になるか、説明できた！' });
     },
   };
 }
@@ -295,15 +295,15 @@ const ratio = (v: Rat, name: string): Rat => {
 export const GEO: Part[] = [
   {
     kind: {
-      k: 'road', name: '外がわを1周する', group: '表・図形', sub: '赤道・池・トラックの1周の差',
-      form: '{a}の {0} m 外がわを\n1周すると、何 m 長くなる？',
-      f: [{ name: '外がわへの長さ', ops: '.', size: 's' }],
+      k: 'road', name: '外側を1周する', group: '表・図形', sub: '赤道・池・トラックの1周の差',
+      form: '{a}の {0} m 外側を\n1周すると、何 m 長くなる？',
+      f: [{ name: '外側への長さ', ops: '.', size: 's' }],
       o: [{ name: '場所', items: (Object.keys(PLACE) as PlaceId[]).map((v) => ({ v, t: PLACE[v].t })) }],
       ex: [vals('road', [1], ['track']), vals('road', [2], ['earth']), vals('road', ['1.5'], ['pond'])],
     },
     read(v) {
-      const h = rNum(v.f[0], '外がわへの長さ', { pos: true, max: 100 });
-      if (!dec(h)) throw new UserError('外がわへの長さは、小数第2位までの数にしてください');
+      const h = rNum(v.f[0], '外側への長さ', { pos: true, max: 100 });
+      if (!dec(h)) throw new UserError('外側への長さは、小数第2位までの数にしてください');
       return roadJob(h, rOpt(v, 0, Object.keys(PLACE) as PlaceId[]));
     },
   },

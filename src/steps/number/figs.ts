@@ -26,7 +26,7 @@ export interface FlagOpt {
   o?: number;
   r?: number;
 }
-/** 数直線1本。はじめに「図に入る数」をぜんぶ渡しておくと、どの手でも、目もりと大きさが変わらない */
+/** 数直線1本。はじめに「図に入る数」を全部渡しておくと、どの手でも、目もりと大きさが変わらない */
 export class NLine {
   readonly min: number;
   readonly max: number;
@@ -104,7 +104,7 @@ export class NLine {
   }
   /** 矢印（a から b へ）。row は段（0 から） */
   arrow(id: string, a: number, b: number, row: number, label: string, pen: Pen): El[] {
-    /* 矢印が短くて、ことばが図の外に出そうなときは、内がわへずらす */
+    /* 矢印が短くて、ことばが図の外に出そうなときは、内側へずらす */
     const w = wpx(label, 13.5) / 2 + 3,
       x = (this.px(a) + this.px(b)) / 2,
       dx = Math.max(0, w - x) - Math.max(0, x + w - K);

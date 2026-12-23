@@ -93,7 +93,7 @@ export const parMod: Mod<ParP> = {
     };
     b.add(ctr(`${from}"→"${to}"：よこ "#b{${signed(m[0])}}"、たて "#c{${signed(m[1])}}`), {
       label: `${from} から ${to} への動きを読む`,
-      goal: '向かい合う辺の、よことたての動きをしらべる',
+      goal: '向かい合う辺の、よことたての動きを調べる',
       desc: `$${from}→${to}$ は、${go(m)}。平行四辺形では、$B→D$ も同じ動きになる`,
       fig: cx.fig(`${from} から ${to} への動き`, arrow('m', F, T)),
       fresh: true,
@@ -112,7 +112,7 @@ export const parMod: Mod<ParP> = {
       quiz: askP('点 $D$ の座標は、どれ？', D, [[psb(B, m), '動く向きが反対になっていないかな'], [m, 'それは、動きの大きさ。$B$ から動いた所を求めよう'], [midQ(A, B), 'それは、$AB$ のまん中の点だよ']]),
     });
     cx.del('s1', 's2').put('q', bd.fill('q', ps, { fill: 0.2, line: true, w: 2.2 })).put('dD', bd.dot('D', D, { pen: 'e' }));
-    b.add(ctr(nP('D', D)), { label: '平行四辺形を見る', goal: 'できた四角形を見て、たしかめる', desc: '向かい合う辺が、2組とも平行になっている', fig: cx.fig(`平行四辺形 ${t.o.toUpperCase()}`), fresh: true });
+    b.add(ctr(nP('D', D)), { label: '平行四辺形を見る', goal: 'できた四角形を見て、確かめる', desc: '向かい合う辺が、2組とも平行になっている', fig: cx.fig(`平行四辺形 ${t.o.toUpperCase()}`), fresh: true });
     const [d1, d2, n1, n2] = f ? [midQ(O, D), midQ(A, B), 'OD', 'AB'] : [midQ(O, B), midQ(A, D), 'OB', 'AD'];
     return finish(b, cx, { answer: `$${nP('D', D)}$`, check: `対角線 $${n1}$ の中点は $${pMxy(d1)}$、対角線 $${n2}$ の中点は $${pMxy(d2)}$。対角線が、それぞれのまん中で交わっているので、平行四辺形！`, doneGoal: '点 D の座標が求められた！' });
   },
@@ -318,10 +318,10 @@ export const ratbMod: Mod<RatbP> = {
     b.add(ctr(`${nMx(u)}×${qeq(m, Q1) ? nMx(n) : n.d > 1 || m.d > 1 ? `(${nMx(n)}÷${nMx(m)})` : `[${nMx(n)}/${nMx(m)}]`}=${nMx(w)}"、B の "x"座標は "${nMx(q)}`), {
       label: 'B の x 座標を求める',
       goal: '比から、B の x 座標を求める',
-      desc: `距離は $${nMx(w)}$。$B$ は、$y$ 軸をはさんで $A$ の反対がわなので、$x=${nMx(q)}$`,
+      desc: `距離は $${nMx(w)}$。$B$ は、$y$ 軸をはさんで $A$ の反対側なので、$x=${nMx(q)}$`,
       fig: cx.fig('B の x 座標が分かった', bd.dot('xB', [q, Q0], { v: '', pen: 'b', hot: true })),
       fresh: true,
-      quiz: ask('$B$ の $x$ 座標は、どれ？', `$${nMx(q)}$`, [[`$${nMx(qneg(q))}$`, '$C$ は $A$ と $B$ の間。$B$ は、$A$ と反対がわにあるよ'], [`$${nMx(qneg(qdiv(qmul(p, m), n)))}$`, '比の順番に気をつけよう。$A$ のほうが $' + nMx(m) + '$ だよ'], [`$${nMx(n)}$`, 'それは比の数。$A$ のほうの距離と、くらべよう']]),
+      quiz: ask('$B$ の $x$ 座標は、どれ？', `$${nMx(q)}$`, [[`$${nMx(qneg(q))}$`, '$C$ は $A$ と $B$ の間。$B$ は、$A$ と反対側にあるよ'], [`$${nMx(qneg(qdiv(qmul(p, m), n)))}$`, '比の順番に気をつけよう。$A$ のほうが $' + nMx(m) + '$ だよ'], [`$${nMx(n)}$`, 'それは比の数。$A$ のほうの距離と、くらべよう']]),
     });
     cx.del('t1', 't2', 'k1', 'k2').put('xs', xMarks(cx, [['A', p], ['B', q]]));
     yHand(b, cx, a, [{ n: 'A', x: p }, { n: 'B', x: q }], { quiz: false });
@@ -424,9 +424,9 @@ export const minMod: Mod<MinP> = {
     b.add(ctr(s.opp ? 'AP+PB≧AB' : 'AP+PB=A′P+PB≧A′B'), {
       label: 'まっすぐに結ぶ',
       goal: 'いちばん短くなるときの、P の場所を決める',
-      desc: s.opp ? '$A$ と $B$ は、$y$ 軸の反対がわ。そのまままっすぐ結べば、とちゅうで $y$ 軸を通る' : `$A′$、$P$、$B$ が一直線にならぶとき、いちばん短い。直線 $A′B$ と $${ax}$ 軸の交点が $P$`,
+      desc: s.opp ? '$A$ と $B$ は、$y$ 軸の反対側。そのまままっすぐ結べば、途中で $y$ 軸を通る' : `$A′$、$P$、$B$ が一直線にならぶとき、いちばん短い。直線 $A′B$ と $${ax}$ 軸の交点が $P$`,
       ...mo,
-      why: why('なぜ、まっすぐがいちばん短いの？', '2つの点を結ぶ線のうち、**いちばん短いのは、まっすぐな線分**。とちゅうで曲がると、かならず遠回りになる。', [{ play: [g, midQ(g, s.P), s.P].map((P) => cx.fig('折れ線が、まっすぐに近づく', [bd.seg('st', s.A2, B, { pen: 'g', w: 1.6, dash: true }), bd.seg('u1', s.A2, P, { pen: 'd', w: 3 }), bd.seg('u2', P, B, { pen: 'e', w: 3 }), ...bd.dot('P', P, { v: 'P', pen: 'c' })])), ms: 1200, note: `$P$ が、点線（$${nA}B$）に近づくほど、道が短くなる` }]),
+      why: why('なぜ、まっすぐがいちばん短いの？', '2つの点を結ぶ線のうち、**いちばん短いのは、まっすぐな線分**。途中で曲がると、かならず遠回りになる。', [{ play: [g, midQ(g, s.P), s.P].map((P) => cx.fig('折れ線が、まっすぐに近づく', [bd.seg('st', s.A2, B, { pen: 'g', w: 1.6, dash: true }), bd.seg('u1', s.A2, P, { pen: 'd', w: 3 }), bd.seg('u2', P, B, { pen: 'e', w: 3 }), ...bd.dot('P', P, { v: 'P', pen: 'c' })])), ms: 1200, note: `$P$ が、点線（$${nA}B$）に近づくほど、道が短くなる` }]),
       fresh: true,
       quiz: askW('$AP+PB$ がいちばん短くなるのは、いつ？', `$${nA}$、$P$、$B$ が一直線にならぶとき`, [!level && ['$AP=PB$ になるとき', '長さが等しくても、曲がっていれば遠回りだよ'], s.P[0].n || s.P[1].n ? ['$P$ が原点にあるとき', '$A$ と $B$ の場所によって、$P$ の場所も変わるよ'] : null, ['$P$ がどこにあっても、長さは同じ', '$P$ を遠くに動かした図を、思いうかべてみよう']].filter((x) => !!x) as [string, string][]),
     });
@@ -495,7 +495,7 @@ export const revMod: Mod<RevP> = {
   },
   read(v: Vals) {
     const t: RevP = { k: 'rev', ...rAB(v, '立体ができません'), tri: rOpt(v, 0, ['obc', 'oac', 'oab']) };
-    if (t.tri === 'oab' && t.p.n > 0 === t.q.n > 0) throw new UserError('△OAB を回転するときは、A と B が y 軸の両がわにある場合を解きます。x 座標を、負の数と正の数にしてください');
+    if (t.tri === 'oab' && t.p.n > 0 === t.q.n > 0) throw new UserError('△OAB を回転するときは、A と B が y 軸の両側にある場合を解きます。x 座標を、負の数と正の数にしてください');
     if (t.tri === 'oab') {
       const l = through(onP(t.a, t.p), onP(t.a, t.q));
       if (l.a.n) tooBig([cross(l, XAX)!], '直線 AB と x 軸の交点');
@@ -606,12 +606,12 @@ function revX(b: Builder, cx: Cx, t: RevP, A: Pt, B: Pt): KitSolution {
   b.add(ctr(`"立体："${flat ? '"円柱 − 円錐2つ"' : '"円錐台 − 円錐2つ"'}`), {
     label: '回転した形を見る',
     goal: 'x 軸のまわりに回して、どんな立体になるかを見る',
-    desc: `外がわは${flat ? '円柱' : '、円錐の先を切った形（円錐台）'}。左右から、円錐の形にへこんでいる`,
+    desc: `外側は${flat ? '円柱' : '、円錐の先を切った形（円錐台）'}。左右から、円錐の形にへこんでいる`,
     ...morph(cx, 'x 軸のまわりに1回転した', (u) => [bd.fill('mv', [O, spin(bd, 'x', qnum(A[0]), qnum(A[1]), u * Math.PI * 2), spin(bd, 'x', qnum(B[0]), qnum(B[1]), u * Math.PI * 2)], { pen: 'e', fill: 0.22, line: true, w: 2 }), ...rings(u)], 0.02, 1),
     ms: 2200,
     fresh: true,
     why: why('なぜ、円錐をひくの？', '$△OAB$ は、$x$ 軸にくっついているのが $O$ だけ。**左右の直角三角形の分は、中身がない**ので、へこんだ形になる。', [{ play: [cx.fig('x 軸までの台形', [bd.fill('z', [A, B, [B[0], Q0], [A[0], Q0]], { pen: 'd', fill: 0.26, line: true }), ...rings(1)]), cx.fig('左右の直角三角形の分は、へこむ', [bd.fill('z1', [O, A, [A[0], Q0]], { pen: 'e', fill: 0.3, line: true }), bd.fill('z2', [O, B, [B[0], Q0]], { pen: 'e', fill: 0.3, line: true }), ...rings(1)])], ms: 1500, note: '全体の立体から、$O$ が頂点の円錐を2つとりのぞく' }]),
-    quiz: askW('どんな立体になる？', flat ? '円柱から、円錐を2つくりぬいた形' : '円錐台から、円錐を2つくりぬいた形', [['円錐を2つ合わせた形', '$AB$ は、$x$ 軸からはなれているよ。回すと、外がわの面になる'], [flat ? '円柱' : '円錐台', '$O$ から $A$、$B$ までの、三角形の外の部分には、中身がないよ'], ['球', '半円を回すと、球になるよ']]),
+    quiz: askW('どんな立体になる？', flat ? '円柱から、円錐を2つくりぬいた形' : '円錐台から、円錐を2つくりぬいた形', [['円錐を2つ合わせた形', '$AB$ は、$x$ 軸からはなれているよ。回すと、外側の面になる'], [flat ? '円柱' : '円錐台', '$O$ から $A$、$B$ までの、三角形の外の部分には、中身がないよ'], ['球', '半円を回すと、球になるよ']]),
   });
   cx.put('ov', rings(1)).put('rA', bd.bar('rA', [A[0], Q0], A, nMx(rA2), { pen: 'b', w: 3.2 })).put('rB', bd.bar('rB', [B[0], Q0], B, nMx(rB), { pen: 'b', w: 3.2 }));
   let out: Rat;
@@ -684,7 +684,7 @@ export const rngMod: Mod<RngP> = {
     return { k: 'rng', a, s, e, sg: rOpt(v, 0, ['pos', 'neg', 'both']) };
   },
   text: (t) => `${tPa(t.a)}（${tx(t.s)}≦x≦${tx(t.e)}）と変域が同じ一次関数`,
-  ask: (t) => ({ text: `$x$ の変域が $${rgMx(t.s, t.e, 'x')}$ のとき、2つの関数 $${paMx(t.a)}$ と $y=ax+b$ の、$y$ の変域が同じになる。${t.sg === 'both' ? '$a$、$b$ の値を、ぜんぶ求めよう。' : `$${t.sg === 'pos' ? 'a>0' : 'a<0'}$ のとき、$a$、$b$ の値を求めよう。`}` }),
+  ask: (t) => ({ text: `$x$ の変域が $${rgMx(t.s, t.e, 'x')}$ のとき、2つの関数 $${paMx(t.a)}$ と $y=ax+b$ の、$y$ の変域が同じになる。${t.sg === 'both' ? '$a$、$b$ の値を、全部求めよう。' : `$${t.sg === 'pos' ? 'a>0' : 'a<0'}$ のとき、$a$、$b$ の値を求めよう。`}` }),
   start: () => 'y の変域が同じになる a、b を求める',
   fig0: (t) => {
     const cx = rngCx(t);

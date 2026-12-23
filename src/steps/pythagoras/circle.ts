@@ -46,24 +46,24 @@ function chordJob(t: 'ab' | 'oh', r: Len, x: Len): Job {
         goal: '半径を斜辺とする直角三角形を作る',
         desc: `円周の点と中心を結ぶと、長さ $${r.s}$ の半径がひける。$△OAH$ は直角三角形`,
         quiz: quiz('直角三角形を作るには、どの線がいる？', ab ? '半径 $OA$' : '半径 $OA$ と、$O$ から弦への垂線', [['$A$ を通る直径', '弦と直径だけでは、中心からの距離が辺になる三角形ができないよ'], ['点 $A$ での円の接線', '弦の問題では、中心と弦のはしを結んでみよう']]),
-        why: why('なぜ、半径をひくの？', 'わかっている「半径」は、図にかいて、はじめて使える。円の問題では、**中心と円周の点を結ぶ**。', [{ fig: f.at({ fills: [{ p: 'OAH', pen: 'b' }] }), note: '半径 $OA$ が、直角三角形の斜辺になる' }], '直径ではなく、半径を使うこと。'),
+        why: why('なぜ、半径をひくの？', '分かっている「半径」は、図にかいて、はじめて使える。円の問題では、**中心と円周の点を結ぶ**。', [{ fig: f.at({ fills: [{ p: 'OAH', pen: 'b' }] }), note: '半径 $OA$ が、直角三角形の斜辺になる' }], '直径ではなく、半径を使うこと。'),
         fig: f.at({ fills: [{ p: 'OAH', pen: 'b' }] }),
       });
-      const whyMid = why('なぜ、弦の真ん中になるの？', '$OA$ と $OB$ はどちらも半径なので、$△OAB$ は**二等辺三角形**。頂点からの垂線は、底辺を2等分する。', [{ fig: f.at({ ...both(), tick: { AH: 1, HB: 1 } }), note: '左右の直角三角形は合同なので、$AH=BH$' }]);
+      const whyMid = why('なぜ、弦のまん中になるの？', '$OA$ と $OB$ はどちらも半径なので、$△OAB$ は**二等辺三角形**。頂点からの垂線は、底辺を2等分する。', [{ fig: f.at({ ...both(), tick: { AH: 1, HB: 1 } }), note: '左右の直角三角形は合同なので、$AH=BH$' }]);
       if (ab) {
         const ah = tri(b, f, { legs: ['OH', 'AH'], hyp: 'OA', v: { OH: x, OA: r }, label: '三平方の定理でAH', goal: '直角三角形 $OAH$ で、$AH$ を求める' });
         const c = dbl(ah);
         f.look = f.mix({ tick: { AH: 1, HB: 1 } });
         b.add(eq('AB', `2×${ah.s}=${c.s}`), {
           label: '2倍して弦にする',
-          goal: '弦ぜんたいの長さにする',
-          desc: '$H$ は弦 $AB$ の真ん中なので、$AB$ は $AH$ の2倍',
+          goal: '弦全体の長さにする',
+          desc: '$H$ は弦 $AB$ のまん中なので、$AB$ は $AH$ の2倍',
           quiz: chooseVal('弦 $AB$ の長さは、どれ？', M(c.s), [[M(ah.s), 'それは、弦の半分 $AH$ の長さだよ'], [M(lenOf(rmul(ah.v, rq(4))).s), '$AH$ の、ちょうど2つ分だよ'], [M(dbl(r).s), 'それは直径。弦は中心を通っていないよ']]),
           why: whyMid,
           fig: f.at({ names: 'OAB', more: [{ s: 'AB', pen: 'e', w: 3.6 }], labs: { AB: { v: c.s, pen: 'e', dim: chordDim(D) }, AH: null } }),
           fresh: true,
         });
-        return b.done({ answer: `$AB=${c.s}'cm'$`, check: `弦は、直径より短いはず。弦は${ap(N(c), 2 * N(r))}、直径は${ap(2 * N(r), N(c))}なので、合っている。${tripleNote(x, ah, r) ? '\n' + tripleNote(x, ah, r) + '。' : ''}`, doneGoal: '弦の長さがわかった！' });
+        return b.done({ answer: `$AB=${c.s}'cm'$`, check: `弦は、直径より短いはず。弦は${ap(N(c), 2 * N(r))}、直径は${ap(2 * N(r), N(c))}なので、合っている。${tripleNote(x, ah, r) ? '\n' + tripleNote(x, ah, r) + '。' : ''}`, doneGoal: '弦の長さが分かった！' });
       }
       const h = half(x);
       f.look = f.mix({ tick: { AH: 1, HB: 1 }, labs: { AB: null, AH: h.s } });
@@ -71,13 +71,13 @@ function chordJob(t: 'ab' | 'oh', r: Len, x: Len): Job {
         label: '弦を半分にする',
         goal: '直角三角形の、もう1つの辺を求める',
         desc: '中心からの垂線は、弦を2等分する',
-        quiz: chooseVal('$AH$ の長さは、どれ？', M(h.s), [[M(x.s), 'それは弦ぜんたいの長さだよ'], [M(r.s), 'それは半径の長さだよ'], [M(half(h).s), '弦の半分だよ']]),
+        quiz: chooseVal('$AH$ の長さは、どれ？', M(h.s), [[M(x.s), 'それは弦全体の長さだよ'], [M(r.s), 'それは半径の長さだよ'], [M(half(h).s), '弦の半分だよ']]),
         why: whyMid,
         fig: f.at(both()),
         fresh: true,
       });
       const oh = tri(b, f, { legs: ['AH', 'OH'], hyp: 'OA', v: { AH: h, OA: r }, label: '三平方の定理でOH', goal: '直角三角形 $OAH$ で、$OH$ を求める' });
-      return b.done({ answer: `$${oh.s}'cm'$`, check: `中心からの距離は、半径より短いはず。距離は${ap(N(oh), N(r))}、半径は${ap(N(r), N(oh))}なので、合っている。`, doneGoal: '中心から弦までの距離がわかった！' });
+      return b.done({ answer: `$${oh.s}'cm'$`, check: `中心からの距離は、半径より短いはず。距離は${ap(N(oh), N(r))}、半径は${ap(N(r), N(oh))}なので、合っている。`, doneGoal: '中心から弦までの距離が分かった！' });
     },
   };
 }
@@ -112,14 +112,14 @@ function chordR(c: Len, x: Len): Job {
         label: '弦を半分にする',
         goal: '直角三角形の、もう1つの辺を求める',
         desc: '中心からの垂線は、弦を2等分する',
-        quiz: chooseVal('$AH$ の長さは、どれ？', M(h.s), [[M(c.s), 'それは弦ぜんたいの長さだよ'], [M(half(h).s), '弦の半分だよ'], [M(dbl(c).s), '$H$ は、弦 $AB$ の真ん中にあるよ']]),
-        why: why('なぜ、弦の真ん中になるの？', '$OA$ と $OB$ はどちらも半径なので、$△OAB$ は**二等辺三角形**。頂点からの垂線は、底辺を2等分する。', [{ fig: f.at({ more: [{ s: 'OB', pen: 'b', dash: true, w: 2 }], fills: [{ p: 'OAH', pen: 'a' }, { p: 'OBH', pen: 'c' }] }), note: '左右の直角三角形は合同なので、$AH=BH$' }]),
+        quiz: chooseVal('$AH$ の長さは、どれ？', M(h.s), [[M(c.s), 'それは弦全体の長さだよ'], [M(half(h).s), '弦の半分だよ'], [M(dbl(c).s), '$H$ は、弦 $AB$ のまん中にあるよ']]),
+        why: why('なぜ、弦のまん中になるの？', '$OA$ と $OB$ はどちらも半径なので、$△OAB$ は**二等辺三角形**。頂点からの垂線は、底辺を2等分する。', [{ fig: f.at({ more: [{ s: 'OB', pen: 'b', dash: true, w: 2 }], fills: [{ p: 'OAH', pen: 'a' }, { p: 'OBH', pen: 'c' }] }), note: '左右の直角三角形は合同なので、$AH=BH$' }]),
         fig: f.at({ fills: [{ p: 'OAH', pen: 'b' }] }),
         fresh: true,
       });
       const oa = tri(b, f, { legs: ['AH', 'OH'], hyp: 'OA', v: { AH: h, OH: x }, label: '三平方の定理でOA', goal: '直角三角形 $OAH$ で、斜辺 $OA$ を求める' });
       const nt = tripleNote(h, x, oa);
-      return b.done({ answer: `半径 $${oa.s}'cm'$`, check: `半径は斜辺なので、中心からの距離より長いはず。半径は${ap(N(oa), N(x))}、距離は${ap(N(x), N(oa))}なので、合っている。${nt ? `\n${nt}。` : ''}`, doneGoal: '円の半径がわかった！' });
+      return b.done({ answer: `半径 $${oa.s}'cm'$`, check: `半径は斜辺なので、中心からの距離より長いはず。半径は${ap(N(oa), N(x))}、距離は${ap(N(x), N(oa))}なので、合っている。${nt ? `\n${nt}。` : ''}`, doneGoal: '円の半径が分かった！' });
     },
   };
 }
@@ -128,7 +128,7 @@ const chord: Part1 = {
     k: 'chord', name: '弦の長さ', group: G, sub: '半径・弦・中心からの距離',
     form: '円の {a} が、\n順に {0} cm、{1} cm のとき',
     f: [LF('1つめの長さ'), LF('2つめの長さ')],
-    o: [{ name: 'わかっているもの', items: [{ v: 'ab', t: '半径と、中心から弦までの距離' }, { v: 'oh', t: '半径と、弦の長さ' }, { v: 'r', t: '弦の長さと、中心からの距離' }] }],
+    o: [{ name: '分かっているもの', items: [{ v: 'ab', t: '半径と、中心から弦までの距離' }, { v: 'oh', t: '半径と、弦の長さ' }, { v: 'r', t: '弦の長さと、中心からの距離' }] }],
     ex: [vals('chord', [5, 3], ['ab']), vals('chord', [6, 8], ['oh']), vals('chord', [8, 3], ['r'])],
     note: '残りの1つを求める',
     preview: (v) => chord.read(v).pic!(),
@@ -170,8 +170,8 @@ function tanJob(t: 'pa' | 'op', r: Len, x: Len): Job {
       });
       const z = tri(b, f, { legs: ['OA', 'PA'], hyp: 'OP', v: pa ? { OA: r, OP: x } : { OA: r, PA: x }, label: `三平方の定理で${pa ? 'PA' : 'OP'}`, goal: `直角三角形 $OAP$ で、$${pa ? 'PA' : 'OP'}$ を求める`, desc: pa ? '斜辺は、直角の向かいの $OP$' : '求める $OP$ が斜辺' });
       const P2n: P2 = [A[0], -A[1]];
-      b.add(eq(pa ? 'PA' : 'OP', z.s), { label: '図にもどす', goal: '求めた長さを、もとの図でたしかめる', desc: pa ? '反対がわにひいた接線 $PB$ も、同じ長さになる' : '$OP$ は、中心から点 $P$ までの距離', why: why('接線は、もう1本ひけるの？', '円の外の点からは、接線が**2本**ひける。長さは等しい。', [{ fig: new Fig({ ...g, P: { ...g.P, B: P2n }, segs: ['PA', 'PB', 'OP'], names: 'OPAB' }, { ...f.look, more: [{ s: 'OB', pen: 'b', dash: true }], tick: { PA: 2, PB: 2 }, labs: {}, angs: [{ a: 'OAP', right: true }, { a: 'OBP', right: true }] }).at({}), note: '斜辺 $OP$ が共通で、半径が等しいので、2つの直角三角形は合同' }]), fig: f.at({ more: [{ s: pa ? 'PA' : 'OP', pen: 'e', w: 3.6 }] }), fresh: true });
-      return b.done({ answer: `$${pa ? 'PA' : 'OP'}=${z.s}'cm'$`, check: `斜辺 $OP$ がいちばん長いはず。$OP$ は${ap(op, N(r), pa ? N(z) : N(x))}で、半径の${ap(N(r), op)}と、接線の${ap(pa ? N(z) : N(x), op)}の、どちらよりも長い。${tripleNote(r, pa ? z : x, pa ? x : z) ? '\n' + tripleNote(r, pa ? z : x, pa ? x : z) + '。' : ''}`, doneGoal: '長さがわかった！' });
+      b.add(eq(pa ? 'PA' : 'OP', z.s), { label: '図にもどす', goal: '求めた長さを、もとの図で確かめる', desc: pa ? '反対側にひいた接線 $PB$ も、同じ長さになる' : '$OP$ は、中心から点 $P$ までの距離', why: why('接線は、もう1本ひけるの？', '円の外の点からは、接線が**2本**ひける。長さは等しい。', [{ fig: new Fig({ ...g, P: { ...g.P, B: P2n }, segs: ['PA', 'PB', 'OP'], names: 'OPAB' }, { ...f.look, more: [{ s: 'OB', pen: 'b', dash: true }], tick: { PA: 2, PB: 2 }, labs: {}, angs: [{ a: 'OAP', right: true }, { a: 'OBP', right: true }] }).at({}), note: '斜辺 $OP$ が共通で、半径が等しいので、2つの直角三角形は合同' }]), fig: f.at({ more: [{ s: pa ? 'PA' : 'OP', pen: 'e', w: 3.6 }] }), fresh: true });
+      return b.done({ answer: `$${pa ? 'PA' : 'OP'}=${z.s}'cm'$`, check: `斜辺 $OP$ がいちばん長いはず。$OP$ は${ap(op, N(r), pa ? N(z) : N(x))}で、半径の${ap(N(r), op)}と、接線の${ap(pa ? N(z) : N(x), op)}の、どちらよりも長い。${tripleNote(r, pa ? z : x, pa ? x : z) ? '\n' + tripleNote(r, pa ? z : x, pa ? x : z) + '。' : ''}`, doneGoal: '長さが分かった！' });
     },
   };
 }
@@ -180,7 +180,7 @@ const tan: Part1 = {
     k: 'tan', name: '接線の長さ', group: G, sub: '円の外の点からひいた接線',
     form: '半径 {0} cm の円 O と、円の外の点 P。\n{a} が\n{1} cm のとき',
     f: [LF('半径'), LF('長さ')],
-    o: [{ name: 'わかっているもの', items: [{ v: 'pa', t: 'OP（接線を求める）' }, { v: 'op', t: '接線PA（OPを求める）' }] }],
+    o: [{ name: '分かっているもの', items: [{ v: 'pa', t: 'OP（接線を求める）' }, { v: 'op', t: '接線PA（OPを求める）' }] }],
     ex: [vals('tan', [5, 13], ['pa']), vals('tan', [3, 6], ['pa']), vals('tan', [6, 8], ['op'])],
     preview: (v) => tan.read(v).pic!(),
   },
@@ -221,13 +221,13 @@ function ctanJob(t: 'ext' | 'int', a: Len, b0: Len, d: Len): Job {
         label: '接点に半径をひく',
         goal: '直角を図に書きこむ',
         desc: '接線は、接点を通る半径に垂直。だから $OA⊥AB$、$O′B⊥AB$',
-        quiz: quiz('$OA$ と $O′B$ は、どんな関係？', '平行', [['垂直', 'どちらも、$AB$ と $90°$ で交わっているよ'], ['長さが等しい', '2つの円の半径を、たしかめよう']].filter((x) => !(same && x[0] === '長さが等しい')) as [string, string][]),
+        quiz: quiz('$OA$ と $O′B$ は、どんな関係？', '平行', [['垂直', 'どちらも、$AB$ と $90°$ で交わっているよ'], ['長さが等しい', '2つの円の半径を、確かめよう']].filter((x) => !(same && x[0] === '長さが等しい')) as [string, string][]),
         why: why('なぜ、平行になるの？', '同じ直線 $AB$ に、どちらも垂直だから。同位角（または錯角）が $90°$ で等しい。', [{ fig: f.at({}), note: '台形のような形が、かくれている' }]),
         fig: f.at({}),
       });
       if (same) {
         b.add(eq('AB', `OO′=${d.s}`), { label: '長方形になっている', goal: '四角形 $OABO′$ の形を調べる', desc: '半径が等しいので、四角形 $OABO′$ は長方形。向かい合う辺は等しい', why: why('なぜ、長方形と言えるの？', '$OA$ と $O′B$ は、平行で長さも等しい。しかも、角が $90°$。', [{ fig: f.at({ tick: { OA: 1, O2B: 1 }, fills: [{ p: 'OABO2', pen: 'b' }] }), note: '向かい合う1組の辺が、平行で等しい四角形' }]), quiz: quiz('四角形 $OABO′$ は、どんな形？', '長方形', [['ひし形', '角は $90°$ だよ'], ['正三角形', '頂点の数を、数えてみよう']]), fig: f.set({ labs: { AB: d.s }, fills: [{ p: 'OABO2', pen: 'b' }] }), fresh: true });
-        return b.done({ answer: `$AB=${d.s}'cm'$`, check: '半径の差が $0$ なので、直角三角形は、つぶれて1本の線になる。中心の距離と、接線の長さが同じになる。', doneGoal: '接線の長さがわかった！' });
+        return b.done({ answer: `$AB=${d.s}'cm'$`, check: '半径の差が $0$ なので、直角三角形は、つぶれて1本の線になる。中心の距離と、接線の長さが同じになる。', doneGoal: '接線の長さが分かった！' });
       }
       f.look = f.mix({ help: ext ? ['O2H'] : ['O2H', 'AH'], names: 'OABHO2', angs: [{ a: 'O2HO', right: true }] });
       const fl = [{ p: ext ? 'HABO2' : 'AHO2B', pen: 'g' as const }, { p: 'OHO2', pen: 'b' as const }];
@@ -244,7 +244,7 @@ function ctanJob(t: 'ext' | 'int', a: Len, b0: Len, d: Len): Job {
       f.look = f.mix({ labs: { OH: E.s } });
       const x = tri(b, f, { legs: ['OH', 'O2H'], hyp: 'OO2', v: { OH: E, OO2: d }, name: nm, label: '三平方の定理を使う', goal: '直角三角形 $OHO′$ で、$O′H$ を求める' });
       b.add(eq('AB', `O′H=${x.s}`), { label: '長方形にもどす', goal: '求めた長さを、$AB$ に写す', desc: '長方形の向かい合う辺は等しい', fig: f.at({ labs: { AB: { v: x.s, pen: 'e' }, OH: null, OA: null, O2B: null }, more: [{ s: 'AB', pen: 'e', w: 3.6 }], fills: fl }), fresh: true, why: why('なぜ、同じ長さなの？', '$HABO′$ は、4つの角が $90°$ の長方形。長方形の向かい合う辺は等しい。', [{ fig: f.at({ labs: { AB: { v: x.s, pen: 'e' }, OH: null, OA: null, O2B: null }, more: [{ s: 'AB', pen: 'e', w: 3.6 }], fills: fl }), note: '$AB$ と、向かい合う $O′H$ が同じ長さ' }]) });
-      return b.done({ answer: `$AB=${x.s}'cm'$`, check: `$AB$ は、中心の距離より短いはず。$AB$ は${ap(N(L), N(d))}、中心の距離は${ap(N(d), N(L))}なので、合っている。`, doneGoal: '共通な接線の長さがわかった！' });
+      return b.done({ answer: `$AB=${x.s}'cm'$`, check: `$AB$ は、中心の距離より短いはず。$AB$ は${ap(N(L), N(d))}、中心の距離は${ap(N(d), N(L))}なので、合っている。`, doneGoal: '共通な接線の長さが分かった！' });
     },
   };
 }
@@ -253,7 +253,7 @@ const ctan: Part1 = {
     k: 'ctan', name: '共通接線', group: G, sub: '2つの円の両方に接する線',
     form: '半径 {0} cm と {1} cm の円。\n中心の距離が {2} cm のとき、\n{a} の長さは？',
     f: [{ ...LF('1つめの半径'), keys: ['frac'] }, { ...LF('2つめの半径'), keys: ['frac'] }, LF('中心の距離')],
-    o: [{ name: '接線の種類', items: [{ v: 'ext', t: '外がわの共通接線' }, { v: 'int', t: '間を通る共通接線' }] }],
+    o: [{ name: '接線の種類', items: [{ v: 'ext', t: '外側の共通接線' }, { v: 'int', t: '間を通る共通接線' }] }],
     ex: [vals('ctan', [8, 3, 13], ['ext']), vals('ctan', [5, 2, 9], ['ext']), vals('ctan', [4, 2, 10], ['int']), vals('ctan', [3, 3, 8], ['ext'])],
     preview: (v) => ctan.read(v).pic!(),
   },
@@ -288,7 +288,7 @@ function semiJob(d: Len, a: Len): Job {
         goal: '直角の場所を見つける',
         desc: '半円の弧に対する円周角は $90°$',
         quiz: quiz('$90°$ になるのは、どの角？', '$∠ACB$', [['$∠BAC$', '直径の両はしと、円周上の点を結んだ角をさがそう'], ['$∠ABC$', '直径の両はしと、円周上の点を結んだ角をさがそう'], ['直角は無い', '$AB$ が直径であることに注目しよう']]),
-        why: why('なぜ、直角になるの？', '直径に対する中心角は $180°$。円周角はその半分なので $90°$。', [{ fig: f.at({ more: [{ s: 'OC', pen: 'b', dash: true }], tick: { OC: 1 }, names: 'ABCO' }), note: '$OA=OC=OB$ なので、2つの二等辺三角形に分けて考えてもわかる' }], '円の中の三角形が、どれも直角三角形というわけではない。1辺が**直径**のときだけ。'),
+        why: why('なぜ、直角になるの？', '直径に対する中心角は $180°$。円周角はその半分なので $90°$。', [{ fig: f.at({ more: [{ s: 'OC', pen: 'b', dash: true }], tick: { OC: 1 }, names: 'ABCO' }), note: '$OA=OC=OB$ なので、2つの二等辺三角形に分けて考えても分かる' }], '円の中の三角形が、どれも直角三角形というわけではない。1辺が**直径**のときだけ。'),
         fig: f.at({ fills: [{ p: 'ABC', pen: 'b' }] }),
       });
       const x = tri(b, f, { legs: ['AC', 'BC'], hyp: 'AB', v: { AC: a, AB: d }, label: '三平方の定理でBC', goal: '直角三角形 $ABC$ で、$BC$ を求める', desc: '斜辺は、直径 $AB$' });
@@ -300,7 +300,7 @@ function semiJob(d: Len, a: Len): Job {
         why: why('底辺が下でなくてもいいの？', '底辺は、どの辺でもよい。**垂直な2辺**が、底辺と高さになる。', [{ fig: f.at({ more: [{ s: 'AC', pen: 'a', w: 3.6 }, { s: 'BC', pen: 'c', w: 3.6 }] }), note: '$AC$ と $BC$ が、直角で交わっている' }]),
       });
       const hh = (2 * N(s)) / N(d);
-      return b.done({ answer: `$BC=${x.s}'cm'$、面積 $${s.s}'cm'^2$`, check: `$AB$ を底辺と見ると、高さは${ap(hh, N(d) / 2)}。半径の${ap(N(d) / 2, hh)}をこえないので、円の中に入っている。`, doneGoal: '長さと面積がわかった！' });
+      return b.done({ answer: `$BC=${x.s}'cm'$、面積 $${s.s}'cm'^2$`, check: `$AB$ を底辺と見ると、高さは${ap(hh, N(d) / 2)}。半径の${ap(N(d) / 2, hh)}をこえないので、円の中に入っている。`, doneGoal: '長さと面積が分かった！' });
     },
   };
 }
@@ -331,8 +331,8 @@ function bowJob(r: Len, deg: 60 | 90 | 120): Job {
       const f = base(),
         b = steps();
       b.start([], { label: '問題の図', desc: '弧と弦に囲まれた、弓のような形', goal: '#e{赤い部分}の面積を求める', fig: f.at({}) });
-      b.add(say('#e{赤い部分} ＝ #c{おうぎ形} − 三角形'), { label: '求め方を決める', goal: '面積の求められる形に、分けて考える', desc: 'おうぎ形から、三角形をひいた残りが、赤い部分', quiz: quiz('赤い部分の面積は、どう求める？', 'おうぎ形から $△OAB$ をひく', [['円の面積から $△OAB$ をひく', '円ぜんたいではなく、中心角のある所だけだよ'], ['おうぎ形と $△OAB$ をたす', '赤い部分は、おうぎ形より小さいよ']]), why: why('なぜ、ひき算で求めるの？', '赤い部分を、直接求める公式は無い。**公式のある形**の差で表す。', [{ play: [f.at({ extra: ex('pie') }), f.at({ extra: ex('bow') })], note: 'おうぎ形から、三角形をとりのぞく' }]), fig: f.at({ extra: ex('pie') }) });
-      b.group({ label: 'おうぎ形の面積', goal: '円の面積の、何分のいくつかを考える', desc: `おうぎ形の面積は $${sec}'cm'^2$`, quiz: chooseVal('おうぎ形の面積は、どれ？', M(sec), [[M(piMx(R2)), 'それは、円ぜんたいの面積だよ'], [M(piMx(qmul(c, Q(2)))), `中心角は、$360°$ のうちの $${deg}°$ だよ`], [M(piMx(qdiv(c, Q(2)))), `中心角は、$360°$ のうちの $${deg}°$ だよ`]]) });
+      b.add(say('#e{赤い部分} ＝ #c{おうぎ形} − 三角形'), { label: '求め方を決める', goal: '面積の求められる形に、分けて考える', desc: 'おうぎ形から、三角形をひいた残りが、赤い部分', quiz: quiz('赤い部分の面積は、どう求める？', 'おうぎ形から $△OAB$ をひく', [['円の面積から $△OAB$ をひく', '円全体ではなく、中心角のある所だけだよ'], ['おうぎ形と $△OAB$ をたす', '赤い部分は、おうぎ形より小さいよ']]), why: why('なぜ、ひき算で求めるの？', '赤い部分を、直接求める公式は無い。**公式のある形**の差で表す。', [{ play: [f.at({ extra: ex('pie') }), f.at({ extra: ex('bow') })], note: 'おうぎ形から、三角形をとりのぞく' }]), fig: f.at({ extra: ex('pie') }) });
+      b.group({ label: 'おうぎ形の面積', goal: '円の面積の、何分のいくつかを考える', desc: `おうぎ形の面積は $${sec}'cm'^2$`, quiz: chooseVal('おうぎ形の面積は、どれ？', M(sec), [[M(piMx(R2)), 'それは、円全体の面積だよ'], [M(piMx(qmul(c, Q(2)))), `中心角は、$360°$ のうちの $${deg}°$ だよ`], [M(piMx(qdiv(c, Q(2)))), `中心角は、$360°$ のうちの $${deg}°$ だよ`]]) });
       b.step(calc0(`π×${powMx(r.s)}×[${deg}/360]`), { label: '式を立てる', desc: `円の面積の $[${deg}/360]$`, fresh: true });
       b.step(calc(`π×${nMx(R2)}×[1/${360 / deg}]`), { label: '2乗と約分をする', desc: `$${powMx(r.s)}=${nMx(R2)}$、$[${deg}/360]=[1/${360 / deg}]$` });
       b.step(calc(`#c{${sec}}`), { label: 'かける', desc: `$${nMx(R2)}×[1/${360 / deg}]=${nMx(c)}$。π をつけて書く` });
@@ -343,7 +343,7 @@ function bowJob(r: Len, deg: 60 | 90 | 120): Job {
       } else {
         f.look = f.mix({ help: ['OH'], names: 'OABH', angs: [{ a: 'OHA', right: true }, { a: 'AOB' }, { a: 'AOH', v: `${deg / 2}°` }] });
         f.look.angs = (f.look.angs ?? []).filter((x) => x.a !== 'AOB');
-        b.add(say('$O$ から弦 $AB$ に、垂線 $OH$ をひく'), { label: '三角形を半分に分ける', goal: '特別な直角三角形を作る', desc: `二等辺三角形なので、中心角も半分の $${deg / 2}°$ になる。$H$ は $AB$ の真ん中`, why: why('なぜ、角も半分になるの？', '$OA=OB$ の二等辺三角形では、頂点からの垂線が、角も底辺も2等分する。', [{ fig: f.at({ tick: { AH: 1, HB: 1 }, fills: [{ p: 'OAH', pen: 'a' }, { p: 'OBH', pen: 'c' }] }), note: '左右の直角三角形は合同' }]), fig: f.at({ fills: [{ p: 'OAH', pen: 'b' }] }) });
+        b.add(say('$O$ から弦 $AB$ に、垂線 $OH$ をひく'), { label: '三角形を半分に分ける', goal: '特別な直角三角形を作る', desc: `二等辺三角形なので、中心角も半分の $${deg / 2}°$ になる。$H$ は $AB$ のまん中`, why: why('なぜ、角も半分になるの？', '$OA=OB$ の二等辺三角形では、頂点からの垂線が、角も底辺も2等分する。', [{ fig: f.at({ tick: { AH: 1, HB: 1 }, fills: [{ p: 'OAH', pen: 'a' }, { p: 'OBH', pen: 'c' }] }), note: '左右の直角三角形は合同' }]), fig: f.at({ fills: [{ p: 'OAH', pen: 'b' }] }) });
         const sides: [string, string, string] = deg === 60 ? ['AH', 'OH', 'OA'] : ['OH', 'AH', 'OA'];
         const oh = ratio(b, f, { t: '30', sides, known: 'OA', v: r, want: 'OH', label: '高さOHを求める', goal: '$△OAH$ の比を使って、$OH$ を求める', why: whySpecial('30') });
         const ah = ratio(b, f, { t: '30', sides, known: 'OA', v: r, want: 'AH', label: '底辺の半分AHを求める', goal: '$△OAH$ の比を使って、$AH$ を求める', why: null });
@@ -352,7 +352,7 @@ function bowJob(r: Len, deg: 60 | 90 | 120): Job {
       const sM = (x: Len): string => x.s;
       b.add(ctr(`#c{${sec}}-${sM(S)}`), { label: 'おうぎ形からひく', goal: '赤い部分の面積を求める', desc: 'π のついた数と、ついていない数は、まとめられない。この形が答え', why: why('これ以上、計算できないの？', 'π は、文字と同じようにあつかう。$2x-3$ が1つにまとまらないのと同じ。', [{ text: `およその数にすると、$${cut(Math.PI * (c.n / c.d))}-${cut(N(S))}$ で、およそ $${tidy(cut(Math.PI * (c.n / c.d)) - cut(N(S)))}'cm'^2$。` }]), fig: base().at({}), fresh: true });
       const v = Math.PI * (c.n / c.d) - N(S);
-      return b.done({ answer: `$(${sec}-${sM(S)})'cm'^2$`, check: `およその数にすると、おうぎ形が $${cut(v + N(S))}'cm'^2$、三角形が $${cut(N(S))}'cm'^2$。赤い部分は、その差になる。図でも、赤い部分は${v < N(S) ? '三角形より小さい' : '三角形より大きい'}。`, doneGoal: '弓の形の面積がわかった！' });
+      return b.done({ answer: `$(${sec}-${sM(S)})'cm'^2$`, check: `およその数にすると、おうぎ形が $${cut(v + N(S))}'cm'^2$、三角形が $${cut(N(S))}'cm'^2$。赤い部分は、その差になる。図でも、赤い部分は${v < N(S) ? '三角形より小さい' : '三角形より大きい'}。`, doneGoal: '弓の形の面積が分かった！' });
     },
   };
 }
@@ -370,19 +370,19 @@ function incJob(a: Len, b0: Len): Job {
   const P: Record<string, P2> = { C: [0, 0], B: [x, 0], A: [0, y], I: [r, r], D: [r, 0], E: [0, r] };
   P.F = foot([r, r], P.A, P.B);
   const g: Geo = { P, segs: ['AB', 'BC', 'CA'], circs: [{ c: 'I', r }], h: 224, fit: [P.A, P.B, P.C], names: 'ABC', box: { y0: 30 + tall(a.s), y1: 22 } };
-  const base = (): Fig => new Fig(g, { labs: { BC: a.s, CA: b0.s }, angs: [{ a: 'ACB', right: true }], alt: `角 C が直角で、BC が ${T(a)}cm、CA が ${T(b0)}cm の直角三角形と、3辺に内がわで接する円` });
+  const base = (): Fig => new Fig(g, { labs: { BC: a.s, CA: b0.s }, angs: [{ a: 'ACB', right: true }], alt: `角 C が直角で、BC が ${T(a)}cm、CA が ${T(b0)}cm の直角三角形と、3辺に内側で接する円` });
   const rv = rmul(rsub(radd(a.v, b0.v), c.v), rq(Q(1, 2)));
   const ans = lenOf(rv);
   return {
     text: `直角をはさむ2辺が${T(a)}cm、${T(b0)}cmの直角三角形の内接円の半径`,
-    ask: { text: `$∠C=90°$、$BC=${a.s}'cm'$、$CA=${b0.s}'cm'$ の直角三角形 $ABC$ の3辺に、内がわで接する円がある。この円の半径 $r'cm'$ を求めよう。` },
-    start: '内がわで接する円の、半径 $r$ を求める',
+    ask: { text: `$∠C=90°$、$BC=${a.s}'cm'$、$CA=${b0.s}'cm'$ の直角三角形 $ABC$ の3辺に、内側で接する円がある。この円の半径 $r'cm'$ を求めよう。` },
+    start: '内側で接する円の、半径 $r$ を求める',
     pic: () => base().at({}),
     solve() {
       const f = base(),
         b = steps();
-      b.start([], { label: '問題の図', desc: 'まず、残りの辺 $AB$ から求める', goal: '内がわで接する円の、半径 $r$ を求める', fig: f.at({}) });
-      tri(b, f, { legs: ['BC', 'CA'], hyp: 'AB', v: { BC: a, CA: b0 }, label: '斜辺ABを求める', goal: '3辺の長さを、ぜんぶそろえる' });
+      b.start([], { label: '問題の図', desc: 'まず、残りの辺 $AB$ から求める', goal: '内側で接する円の、半径 $r$ を求める', fig: f.at({}) });
+      tri(b, f, { legs: ['BC', 'CA'], hyp: 'AB', v: { BC: a, CA: b0 }, label: '斜辺ABを求める', goal: '3辺の長さを、全部そろえる' });
       f.look = f.mix({ help: ['ID', 'IE'], names: 'ABCDEI', angs: [{ a: 'IDB', right: true }, { a: 'IEA', right: true }], labs: { BC: null, CA: null } });
       b.add(say('接点への半径をひくと、$C$ の角に**正方形**ができる'), {
         label: '接点に半径をひく', goal: '半径 $r$ を、図の中に書きこむ', desc: '接線と半径は垂直。3つの角が $90°$ で、となり合う辺がどちらも $r$ なので、1辺 $r$ の正方形',
@@ -405,8 +405,8 @@ function incJob(a: Len, b0: Len): Job {
       b.step(eq('2r', `${sum.s}-${c.s}`), { label: '移項する', desc: `$-2r$ を右辺へ、$${c.s}$ を左辺へ移して、左右を入れかえる` });
       const two = rMx(rsub(sum.v, c.v));
       if (two !== `${sum.s}-${c.s}`) b.step(eq('2r', two), { label: '計算する', desc: `$${sum.s}-${c.s}=${two}$` });
-      b.step(eq('r', ans.s), { label: '両辺を2でわる', desc: '半径がわかった', fig: f.set({ labs: { CD: { v: 'r', pen: 'e' } } }) });
-          return b.done({ answer: `$r=${ans.s}$（$'cm'$）`, check: `円の中心と3つの頂点を結ぶと、高さが $r$ の三角形3つに分かれる。面積の合計は $[1/2]×r×(${b0.s}+${a.s}+${c.s})$ で、${ap((r * (x + y + z)) / 2)}。もとの三角形の面積 $[1/2]×${a.s}×${b0.s}$ と同じになる。`, doneGoal: '内がわの円の半径がわかった！' });
+      b.step(eq('r', ans.s), { label: '両辺を2でわる', desc: '半径が分かった', fig: f.set({ labs: { CD: { v: 'r', pen: 'e' } } }) });
+          return b.done({ answer: `$r=${ans.s}$（$'cm'$）`, check: `円の中心と3つの頂点を結ぶと、高さが $r$ の三角形3つに分かれる。面積の合計は $[1/2]×r×(${b0.s}+${a.s}+${c.s})$ で、${ap((r * (x + y + z)) / 2)}。もとの三角形の面積 $[1/2]×${a.s}×${b0.s}$ と同じになる。`, doneGoal: '内側の円の半径が分かった！' });
     },
   };
 }
@@ -429,13 +429,13 @@ function coneJob(a: Len, h: Len): Job {
     ans = num(rq0);
   return {
     text: `底面の半径${T(a)}cm、高さ${T(h)}cmの円錐にちょうど入る球の半径`,
-    ask: { text: `底面の半径 ${cm(a.s)}、高さ ${cm(h.s)} の円錐に、球がちょうど入っている（底面と側面に接する）。球の半径 $r'cm'$ を求めよう。図は、頂点を通る真ん中の切り口。` },
+    ask: { text: `底面の半径 ${cm(a.s)}、高さ ${cm(h.s)} の円錐に、球がちょうど入っている（底面と側面に接する）。球の半径 $r'cm'$ を求めよう。図は、頂点を通るまん中の切り口。` },
     start: '切り口の図で、球の半径 $r$ を求める',
     pic: () => base().at({}),
     solve() {
       const f = base(),
         b = steps();
-      b.start([], { label: '真ん中の切り口', desc: '円錐の切り口は二等辺三角形、球の切り口は円になる', goal: '切り口の図で、球の半径 $r$ を求める', fig: f.at({}) });
+      b.start([], { label: 'まん中の切り口', desc: '円錐の切り口は二等辺三角形、球の切り口は円になる', goal: '切り口の図で、球の半径 $r$ を求める', fig: f.at({}) });
       tri(b, f, { legs: ['HC', 'AH'], hyp: 'CA', v: { HC: a, AH: h }, name: { CA: 'AC' }, label: '母線ACを求める', goal: '切り口の三角形の、3辺をそろえる' });
       f.look = f.mix({ labs: { AB: l.s, AH: null, HC: null, BC: { v: nMx(qmul(A, Q(2))), dim: 22 } }, hide: ['AH'], names: 'ABC' });
       b.add(eq('\\S', `[1/2]×${nMx(qmul(A, Q(2)))}×${h.s}=${Sm}`), {
@@ -449,12 +449,12 @@ function coneJob(a: Len, h: Len): Job {
       b.step(eq(`[1/2]×${nMx(per)}×r`, Sm), { label: '等しいとおく', desc: `周の長さは $${nMx(per)}$`, fresh: true });
       b.step(eq(`${nMx(qdiv(per, Q(2)))}r`, Sm), { label: '左辺を計算する', desc: `$[1/2]×${nMx(per)}=${nMx(qdiv(per, Q(2)))}$` });
       b.step(eq('r', ans.s), { label: '係数でわる', desc: `両辺を $${nMx(qdiv(per, Q(2)))}$ でわる`, fig: f.at({}) });
-      return b.done({ answer: `$r=${ans.s}$（$'cm'$）`, check: `球の直径 $${nMx(qmul(rq0, Q(2)))}$ は、円錐の高さ $${h.s}$ より短い。半径も、底面の半径 $${a.s}$ より短いので、ちゃんと中に入る。`, doneGoal: 'ちょうど入る球の半径がわかった！' });
+      return b.done({ answer: `$r=${ans.s}$（$'cm'$）`, check: `球の直径 $${nMx(qmul(rq0, Q(2)))}$ は、円錐の高さ $${h.s}$ より短い。半径も、底面の半径 $${a.s}$ より短いので、ちゃんと中に入る。`, doneGoal: 'ちょうど入る球の半径が分かった！' });
     },
   };
 }
 const inc: Part1 = {
-  kind: { k: 'inc', name: '内がわで接する円', group: G, sub: '直角三角形・円錐に入る球', form: '{a} が\n{0} cm と {1} cm のとき、\nちょうど入る円（球）の半径は？', f: [LF('1つめの長さ'), LF('2つめの長さ')], o: [{ name: '図の形', items: [{ v: 'tri', t: '直角三角形の、直角をはさむ2辺' }, { v: 'cone', t: '円錐の、底面の半径と高さ' }] }], ex: [vals('inc', [5, 12], ['tri']), vals('inc', [3, 4], ['cone']), vals('inc', [4, 4], ['tri'])], preview: (v) => inc.read(v).pic!() },
+  kind: { k: 'inc', name: '内側で接する円', group: G, sub: '直角三角形・円錐に入る球', form: '{a} が\n{0} cm と {1} cm のとき、\nちょうど入る円（球）の半径は？', f: [LF('1つめの長さ'), LF('2つめの長さ')], o: [{ name: '図の形', items: [{ v: 'tri', t: '直角三角形の、直角をはさむ2辺' }, { v: 'cone', t: '円錐の、底面の半径と高さ' }] }], ex: [vals('inc', [5, 12], ['tri']), vals('inc', [3, 4], ['cone']), vals('inc', [4, 4], ['tri'])], preview: (v) => inc.read(v).pic!() },
   read: (v) => {
     const a = rLen(v, 0, '1つめの長さ', { max: 300 }),
       b = rLen(v, 1, '2つめの長さ', { max: 300 });

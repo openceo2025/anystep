@@ -23,7 +23,7 @@ const CHIPS: [string, string, 'i' | 'f' | 'x'][] = [
 const chips = (k: number): Chip[] => CHIPS.map(([id, t, to], i) => ({ id, t: i < k && t === '√9' ? '√9=3' : t, to: i < k ? to : 'w', hot: i === k - 1 || i === k - 2 }));
 const C12: Cyc = { int: '0', pre: '', cyc: '12', neg: false, q: { n: 4, d: 33 } };
 
-/** 3＜√n＜4 の数直線。0 √n だけ、1 2乗して n の線へ、2 あてはまる自然数 */
+/** 3＜√n＜4 の数直線。0 √n だけ、1 2乗して n の線へ、2 当てはまる自然数 */
 const RANGE = (st: 0 | 1 | 2): ReturnType<typeof twoLineFig> =>
   twoLineFig({ v: 3, t: '3', eq: false, ...(st ? { sq: '9' } : {}) }, { v: 4, t: '4', eq: false, ...(st ? { sq: '16' } : {}) }, { ints: st === 2 ? [10, 11, 12, 13, 14, 15] : [], alt: ['√n が 3 と 4 の間にある数直線', '両はしを2乗して、n の数直線へうつした図', 'n は 10 から 15 まで'][st] });
 
@@ -71,7 +71,7 @@ export const points: Point[] = [
     ex: vals('cmp', ['4,√{15}']),
   },
   {
-    title: '√ の範囲は、ぜんぶ2乗する',
+    title: '√ の範囲は、全部2乗する',
     text: '$3<√{n}<4$ のような式は、**3つとも2乗**すると、√が消える。$9<n<16$ だから、$n$ は $10$ から $15$ までの6個。',
     lines: [ctr('3<√{n}<4'), ctr('3^2<n<4^2'), ctr('9<n<16')],
     play: [RANGE(0), RANGE(1), RANGE(2)],

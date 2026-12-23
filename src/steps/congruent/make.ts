@@ -2,7 +2,7 @@
  *
  * レベル1：合同な図形（対応する辺と角）　レベル2：合同条件
  * レベル3：証明のしくみ（仮定と結論・根拠）　レベル4：いろいろな証明
- * 証明の問題は、「仮定がぜんぶ使われて、三角形の合同で証明できる組み合わせ」だけを、下の表から出す
+ * 証明の問題は、「仮定が全部使われて、三角形の合同で証明できる組み合わせ」だけを、下の表から出す
  * （証明できない組み合わせは、「自分の問題」で入力したときだけ出る）。 */
 import { UserError } from '../../core/step.ts';
 import { until, type Tools } from '../../kit/rng.ts';
@@ -178,7 +178,7 @@ const pairs: Mk = (t) => {
   const [p, q] = t.chance(0.6) ? [y, x] : [x, y];
   if (r < 0.72) return vals('pairs', [x, y, w, p, q, w], ['bb', 'ee', turn(t)]);
   if (r < 0.8) return vals('pairs', [x, y, w, p, q, w + t.pick([-10, 10])], ['bb', 'ee', turn(t)]);
-  /* 数は同じでも、角が間にない（かけないときは、作りなおす） */
+  /* 数は同じでも、角が間にない（かけないときは、作り直す） */
   if (r < 0.92) return vals('pairs', [x, y, w, p, q, w], ['bb', t.pick(['dd', 'ff']), turn(t)]);
   const [big, small] = [Math.max(x, y), Math.min(x, y)],
     u = t.pick([30, 35, 40, 45, 50]);
@@ -187,7 +187,7 @@ const pairs: Mk = (t) => {
 
 /* ---- レベル3・4：証明 ---- */
 
-/** 図ごとの、出題する組み合わせ（仮定>結論）。仮定がぜんぶ使われて、三角形の合同で証明できるもの */
+/** 図ごとの、出題する組み合わせ（仮定>結論）。仮定が全部使われて、三角形の合同で証明できるもの */
 const EASY: Record<string, string[]> = {
   cross: ['ao.co>sd', 'ao.co>aa', 'ao.co>ac', 'ao.aa>sd', 'ao.aa>co', 'ao.pr>sd', 'ao.pr>co', 'co.pr>sd', 'co.pr>ao', 'co.ac>sd', 'co.ac>ao', 'pr.sd>ao', 'pr.sd>co'],
   kite: ['ab.cb>bd', 'ab.cb>aa', 'ab.cb>ac', 'ab.aa>bd', 'ab.aa>ac', 'ab.aa>cb', 'cb.ac>bd', 'cb.ac>aa', 'cb.ac>ab', 'aa.ac>ab', 'aa.ac>cb'],
@@ -221,7 +221,7 @@ const fromForm =
   (t) =>
     vals(p.kind.k, [], p.kind.o!.map((o) => t.pick(o.items).v));
 
-/** はかれないきょり：場面ごとに、ありそうな長さ */
+/** はかれない距離：場面ごとに、ありそうな長さ */
 const far: Mk = (t) => {
   const where = t.pick(['pond', 'river', 'ship']);
   const [p, q] = until(() => {
@@ -262,7 +262,7 @@ export function makeVals(lv: number, t: Tools, part: (k: string) => Part): Vals 
     4: [...Object.keys(HARD).map((k): [number, Mk] => [WEIGHT[k] ?? 6, proof(HARD, k)]), [13, form('con')], [11, far]],
   };
   const list = T[lv] ?? T[1];
-  /* 図がかけない数の組み合わせになったら、作りなおす */
+  /* 図がかけない数の組み合わせになったら、作り直す */
   return until(() => {
     const v = choose(t, list)(t);
     try {

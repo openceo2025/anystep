@@ -80,7 +80,7 @@ function solveJudge(p: Judge): ReturnType<Mod<Judge>['solve']> {
     if (o.line && rel === 'inv') els.push(...g.hyper('f', qnum(a)));
     if (o.line && rel === 'prop') els.push(...g.line('f', qnum(a), 0));
     if (o.line) els.push(...ghost());
-    /* 点は、表の y のますの中で待っていて、そこから落ちる */
+    /* 点は、表の y のマスの中で待っていて、そこから落ちる */
     const dots = pts.map((q, i): El => (o.dots ? dotp(`jd${i}`, B.at(q), { pen: rel === 'none' ? 'e' : 'a', r: 4.8 }) : dotp(`jd${i}`, [T.mid(1, i + 1)[0], -T.mid(1, i + 1)[1]], { pen: 'a', r: 4.8, o: 0, enter: 'none' })));
     return paper(clearScale([...B.base(), ...B.put(els), ...T.els.filter((e) => e.k !== 'txt' || e.v), ...dots]), H, o.alt, isScaleNum);
   };
@@ -95,7 +95,7 @@ function solveJudge(p: Judge): ReturnType<Mod<Judge>['solve']> {
   b.add(two.map((i) => ctr(show(i))), {
     label: '積 x×y を調べる',
     goal: '反比例かどうかを、$x×y$ で調べる',
-    desc: badP < 0 ? `ほかの列も、ぜんぶ $#d{${N(prod[0])}}$。積が**いつも同じ**` : `$${N(prod[0])}$ と $${N(prod[badP])}$ がある。積は**同じにならない** → 反比例ではない`,
+    desc: badP < 0 ? `ほかの列も、全部 $#d{${N(prod[0])}}$。積が**いつも同じ**` : `$${N(prod[0])}$ と $${N(prod[badP])}$ がある。積は**同じにならない** → 反比例ではない`,
     fig: fig({ prod: true, alt: `x×y は ${prod.map((q) => alt(N(q))).join('、')}` }),
     fresh: true,
     why: whyNotSum(),
@@ -111,7 +111,7 @@ function solveJudge(p: Judge): ReturnType<Mod<Judge>['solve']> {
     b.add(t2.map((i) => ctr(`#c{${P(ys[i])}}÷#b{${P(xs[i])}}=${N(quo[i]!)}`)), {
       label: '商 y÷x を調べる',
       goal: '比例かどうかを、$y÷x$ で調べる',
-      desc: badQ < 0 ? `ほかの列も、ぜんぶ $#d{${N(a)}}$。商が**いつも同じ**${quo.includes(null) ? '（$x=0$ の列は、$y$ も $0$ なのでよい）' : ''}` : quo[badQ] ? `$${N(quo[t2[0]]!)}$ と $${N(quo[badQ]!)}$ がある。商も**同じにならない** → 比例でもない` : '商は同じでも、$x=0$ のときに $y$ が $0$ でない → 比例でもない',
+      desc: badQ < 0 ? `ほかの列も、全部 $#d{${N(a)}}$。商が**いつも同じ**${quo.includes(null) ? '（$x=0$ の列は、$y$ も $0$ なのでよい）' : ''}` : quo[badQ] ? `$${N(quo[t2[0]]!)}$ と $${N(quo[badQ]!)}$ がある。商も**同じにならない** → 比例でもない` : '商は同じでも、$x=0$ のときに $y$ が $0$ でない → 比例でもない',
       fig: fig({ prod: true, quo: true, alt: `y÷x は ${quo.map((q) => (q ? alt(N(q)) : 'なし')).join('、')}` }),
       fresh: true,
       why: whyQuo(),
@@ -135,8 +135,8 @@ function solveJudge(p: Judge): ReturnType<Mod<Judge>['solve']> {
   if (rel === 'prop') b.add(eq('y', qeq(a, Q(1)) ? 'x' : `#d{${coefMx(a, '', true, dec) || N(a)}}x`), { label: '式に書く', goal: '比例定数を、式に入れる', desc: `$a=#d{${N(a)}}$ を $y=ax$ に入れる`, fresh: true, quiz: chooseVal('$y$ を $x$ の式で表すと、どれ？', `$y=${form}$`, [[`$y=${invMx(inv(a, dec))}$`, 'それは反比例の式だよ'], [`$y=x${a.n < 0 ? N(a) : `+${N(a)}`}$`, 'たすのではなく、かける形にするよ'], a.n !== a.d && [`$y=[x/${N(a)}]$`, '$y÷x$ が $a$ だから、$y$ は $x$ の $a$ 倍だよ']]) });
   b.add(say(rel === 'inv' ? '点は、**双曲線**の上にならぶ' : rel === 'prop' ? '点は、**原点を通る直線**の上にならぶ' : '点は、双曲線の上にも、原点を通る直線の上にも**ならばない**'), {
     label: 'グラフでも見る',
-    goal: '見分けた答えを、点のならび方でたしかめる',
-    desc: rel === 'none' ? i1 < 0 ? '表の列を点にした。どちらのグラフの形でもない' : `灰色は、点 $${ptMx(xs[i1], ys[i1], dec)}$ を通る比例と反比例のグラフ。ぜんぶの点を通るものは無い` : '表の列を点にして、式のグラフを重ねた',
+    goal: '見分けた答えを、点のならび方で確かめる',
+    desc: rel === 'none' ? i1 < 0 ? '表の列を点にした。どちらのグラフの形でもない' : `灰色は、点 $${ptMx(xs[i1], ys[i1], dec)}$ を通る比例と反比例のグラフ。全部の点を通るものは無い` : '表の列を点にして、式のグラフを重ねた',
     fig: fig({ prod: true, quo: rel !== 'inv', dots: true, line: true, alt: rel === 'inv' ? '点が、双曲線の上にならんでいる' : rel === 'prop' ? '点が、原点を通る直線の上にならんでいる' : '点は、原点を通る直線にも双曲線にもならない' }),
     fresh: true,
     why: rel === 'inv' ? whySmooth(inv(a, dec)) : whyCompare(),
@@ -175,7 +175,7 @@ export const judgeMod: Mod<Judge> = {
   read(v) {
     const { xs, ys } = readRows(v.f[0], v.f[1], 3),
       dec = isDec(v.f[0], v.f[1]);
-    if (ys.every((y) => !y.n)) throw new UserError('y がぜんぶ 0 です。0 でない数を入れてください');
+    if (ys.every((y) => !y.n)) throw new UserError('y が全部 0 です。0 でない数を入れてください');
     if (xs.filter((x) => x.n).length < 2) throw new UserError('x に、0 でない数を2つ以上入れてください');
     const ps = xs.map((x, i) => qmul(x, ys[i])),
       i0 = xs.findIndex((x) => x.n !== 0),

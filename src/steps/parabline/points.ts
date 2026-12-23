@@ -114,7 +114,7 @@ export const points: Point[] = [
       tB.scene([...base3, ...tB.line('g', parallel(TL, O), { pen: 'e', dash: true })], 'O を通り、AB に平行な直線'),
       tB.scene([...base3.filter((e) => !e || e.id !== 't'), ...tB.line('g', parallel(TL, O), { pen: 'e', dash: true }), tB.fill('t', [TP, TA, TB], { pen: 'e', fill: 0.22, line: true }), ...tB.dot('P', TP, { v: 'P', pen: 'e' })], '頂点が、平行線の上を O から P まで動いた'),
     ],
-    warn: '「すべて求めよ」のときは、$AB$ の**反対がわ**の平行線も考える。',
+    warn: '「すべて求めよ」のときは、$AB$ の**反対側**の平行線も考える。',
     ex: vals('eqa', ['[1/2]', -2, 4], ['p']),
   },
   {
@@ -146,7 +146,7 @@ export const points: Point[] = [
     title: 'いちばん短い道は、折り返してまっすぐ',
     text: '$AP+PB$ がいちばん短くなる点は、軸について $A$ と対称な点 $A′$ をとり、**$A′$ と $B$ をまっすぐ結ぶ**と見つかる。',
     fig: mB.scene([...mB.para('f', H), mB.seg('f1', minA, mP, { pen: 'd', w: 2.8 }), mB.seg('f2', mP, minB, { pen: 'e', w: 2.8 }), mB.seg('f3', mA2, mP, { pen: 'd', w: 2.4, dash: true }), ...mB.dot('A', minA, { v: 'A' }), ...mB.dot('B', minB, { v: 'B' }), ...mB.dot('A′', mA2, { v: 'A′', pen: 'd' }), ...mB.dot('P', mP, { v: 'P', pen: 'c' })], 'A と対称な点 A′ と B を結ぶ直線が、x 軸と交わる点 P'),
-    warn: '$y$ 軸の上の $P$ で、$A$ と $B$ が $y$ 軸の両がわにあるときは、折り返さずに、そのまま結べばよい。',
+    warn: '$y$ 軸の上の $P$ で、$A$ と $B$ が $y$ 軸の両側にあるときは、折り返さずに、そのまま結べばよい。',
     ex: vals('min', ['[1/2]', -2, 4], ['x']),
   },
 ];

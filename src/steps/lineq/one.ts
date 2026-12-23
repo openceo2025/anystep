@@ -79,7 +79,7 @@ export const spMod: Mod<Sp> = {
       },
     ],
     ex: [vals('sp', [3, 2, 5], ['s']), vals('sp', ['-2', '-1', 7], ['r']), vals('sp', ['[2/3]', 6, 1], ['s']), vals('sp', ['-[1/2]', 4, 0], ['s'])],
-    note: '分数も入れられる。小数は、分数になおして解く',
+    note: '分数も入れられる。小数は、分数に直して解く',
     preview: (v) => {
       const p = tryPt(v.f[1], v.f[2]);
       return p ? new Cvs({ pts: { P: { p } } }).scene(new Cvs({ pts: { P: { p } } }).dot('P'), `点 ${alt(pMxy(p))}`) : null;
@@ -117,7 +117,7 @@ export const spMod: Mod<Sp> = {
     return b.done({ answer: `$${lnMx(l)}$`, check: a.n ? checkP(l, p) : `$x$ が $${nMx(p[0])}$ のときも $y=${nMx(p[1])}$。点 $${pMxy(p)}$ を、ちゃんと通っている！`, doneGoal: '直線の式が求められた！' });
   },
 };
-/** 打っているとちゅうの点（読めなければ null） */
+/** 打っている途中の点（読めなければ null） */
 export function tryPt(x: Parameters<typeof rQ>[0], y: Parameters<typeof rQ>[0]): Pt | null {
   try {
     return [rQ(x, 'x'), rQ(y, 'y')];

@@ -1,4 +1,4 @@
-/* 予想は正しい？（no・nos・pr）。例で調べる → 反例をさがす → 正しい予想になおす（正しければ、文字で説明する）。 */
+/* 予想は正しい？（no・nos・pr）。例で調べる → 反例をさがす → 正しい予想に直す（正しければ、文字で説明する）。 */
 import { UserError } from '../../core/step.ts';
 import { choose, steps, why, type Ng } from '../../kit/build.ts';
 import { calc0, say, type Line } from '../../kit/line.ts';
@@ -17,7 +17,7 @@ const exTab = (head: string[], rows: Row[], alt: string): Scene =>
   tab([head, ...rows.map((r) => [...r.c.map((v) => (r.ok === null ? null : { v, bold: r.ok === false })), r.ok === null ? null : { v: r.ok ? '○' : '×', pen: (r.ok ? 'c' : 'e') as Pen, fill: (r.ok ? 'c' : 'e') as Pen, bold: true }])], alt, { rowH: 34 });
 
 const whyCounter = (bad: string): Why =>
-  why('なぜ、1つの例で「正しくない」といえるの？', '「いつでも」は、例外が1つもない、という意味。あてはまらない例（**反例**）が1つあれば、その予想は正しくない。', [
+  why('なぜ、1つの例で「正しくない」といえるの？', '「いつでも」は、例外が1つもない、という意味。当てはまらない例（**反例**）が1つあれば、その予想は正しくない。', [
     { text: `見つけた反例：${bad}` },
     { text: '反対に、「正しい」と示すには、合う例をいくつならべても足りない。文字の式で説明しよう。' },
   ], '反例は、予想の**条件に合う数**の中からさがす。条件に合わない数は、反例にならない。');
@@ -48,7 +48,7 @@ function pairFigs(A: Qr, B: Qr, op: Op, K: number): { fig?: Scene; figEnd?: Scen
   const g = (sg: number, c: number): string => mxOf(pol({ m: A.q / K, n: (sg * B.q) / K, '': c }));
   if (op === 'sub') return { fig, figEnd: blocks(K, ns(false), 'dif', 'ひいた残りの、組と余りの図', { left: g(-1, A.r < B.r ? -1 : 0) }) };
   const figK = blocks(K, ns(false), 'sum', '全部の組を、1つのまとまりとして見た図', { join: g(1, A.r + B.r >= K ? 1 : 0) });
-  /* 組の数が 2n などのときは、とちゅうの字（22n）が読めないので、まとめた図だけを使う */
+  /* 組の数が 2n などのときは、途中の字（22n）が読めないので、まとめた図だけを使う */
   return { fig, figEnd: ca === 'm' && cb === 'n' ? blocks(K, ns(false), 'sum', '2つの数を合わせて、組と余りをまとめた図') : figK, figK };
 }
 function noJob(ia: CId, ib: CId, op: Op, it: TId): Job {
@@ -81,7 +81,7 @@ function noJob(ia: CId, ib: CId, op: Op, it: TId): Job {
   const out: [number, number] = [A.r ? 4 : 3, bad ? bad[1] : gs[0][1]];
   return {
     text: `予想：${who}の${on}は${X.t}`,
-    ask: { text: `次の予想は、正しいか。\n「**${claim}**」\n正しければ、文字で説明しよう。正しくなければ、反例をあげて、正しい予想になおそう。` },
+    ask: { text: `次の予想は、正しいか。\n「**${claim}**」\n正しければ、文字で説明しよう。正しくなければ、反例をあげて、正しい予想に直そう。` },
     start: '予想が、いつでも成り立つかを調べる',
     solve() {
       const b = steps(),
@@ -91,7 +91,7 @@ function noJob(ia: CId, ib: CId, op: Op, it: TId): Job {
       if (!none) b.add(gs.map((p) => calc0(show(p))), {
         label: '例で調べる', goal: '条件に合う数を入れて、調べる',
         desc: `$${gs.map(val).join('$、$')}$ は${X.t}。ここまでは、予想に合っている${ok ? '' : `。でも、例はまだ${gs.length}つだけ`}`,
-        quiz: choose(`この予想の条件に合う、2つの数は？`, `$${p0[0]}$ と $${p0[1]}$`, [[`$${out[0]}$ と $${p0[1]}$`, `$${out[0]}$ は${A.t}かな？ 条件を読みなおそう`], [`$${p0[0]}$ と $${B.r ? p0[1] + 1 : p0[1] + 1}$`, `$${p0[1] + 1}$ は${B.t}かな？ 条件を読みなおそう`]]),
+        quiz: choose(`この予想の条件に合う、2つの数は？`, `$${p0[0]}$ と $${p0[1]}$`, [[`$${out[0]}$ と $${p0[1]}$`, `$${out[0]}$ は${A.t}かな？ 条件を読み直そう`], [`$${p0[0]}$ と $${B.r ? p0[1] + 1 : p0[1] + 1}$`, `$${p0[1] + 1}$ は${B.t}かな？ 条件を読み直そう`]]),
         fig: fig(gs.length), why: whyExample(), fresh: true,
       });
       const kd = kindOf(polyOf(A, B, op));
@@ -126,7 +126,7 @@ function noJob(ia: CId, ib: CId, op: Op, it: TId): Job {
       const r = pairFlow(S, A, B, op, { ...F, head: `この2つの数の${on}は、`, goal: `${on}が本当はどんな数になるか、計算する` });
       S.conclude({ inner: r.inner, k: r.k, rest: r.rest, is: r.is, what: `${who}の${on}`, ends: `いつでも${r.is}になる`, full: r.full, mid: '正しくは' });
       S.sheet({ what: `${who}の${on}`, ends: `いつでも${r.is}になる`, wrong: [[`${who}の${on}は、いつでも${X.t}になる`, '反例が見つかった、もとの予想だよ']] });
-      return b.done({ answer: `正しくない（反例 $${show(bad)}$）。\n正しくは「いつでも${r.is}」`, check: `調べた例の${on}は $${seen.map(val).join('$、$')}$。どれも${r.is}になっている。`, doneGoal: '予想を、正しくなおせた！' });
+      return b.done({ answer: `正しくない（反例 $${show(bad)}$）。\n正しくは「いつでも${r.is}」`, check: `調べた例の${on}は $${seen.map(val).join('$、$')}$。どれも${r.is}になっている。`, doneGoal: '予想を、正しく直せた！' });
     },
   };
 }
@@ -166,7 +166,7 @@ function nosJob(k: number, c: ClsId, Q: number): Job {
   };
   return {
     text: `予想：${what}は${Q}の倍数`,
-    ask: { text: `次の予想は、正しいか。\n「**${claim}**」\n正しければ、文字で説明しよう。正しくなければ、反例をあげて、正しい予想になおそう。` },
+    ask: { text: `次の予想は、正しいか。\n「**${claim}**」\n正しければ、文字で説明しよう。正しくなければ、反例をあげて、正しい予想に直そう。` },
     start: '予想が、いつでも成り立つかを調べる',
     solve() {
       const b = steps(),
@@ -176,7 +176,7 @@ function nosJob(k: number, c: ClsId, Q: number): Job {
       if (!none) b.add(gs.map((n) => calc0(show(n))), {
         label: '例で調べる', goal: '条件に合う数を入れて、調べる',
         desc: `$${gs.map(sum).join('$、$')}$ は${Q}の倍数。ここまでは、予想に合っている${ok ? '' : `。でも、例はまだ${gs.length}つだけ`}`,
-        quiz: choose(`この予想の条件に合うのは？`, `$${short(n0)}$`, [[`$${es.slice(0, Math.min(k, 4)).map((_, i) => val(n0, 0) + (q === 1 ? 2 : 1) * i).join(', ')}$${k > 4 ? ' と続く数' : ''}`, `連続する${name}は、$${q}$ ずつ大きくなるよ`], [`$${es.slice(0, Math.min(k, 4)).map((_, i) => val(n0, 0) * (i + 1)).join(', ')}$${k > 4 ? ' と続く数' : ''}`, 'となりどうしの差を、たしかめよう']]),
+        quiz: choose(`この予想の条件に合うのは？`, `$${short(n0)}$`, [[`$${es.slice(0, Math.min(k, 4)).map((_, i) => val(n0, 0) + (q === 1 ? 2 : 1) * i).join(', ')}$${k > 4 ? ' と続く数' : ''}`, `連続する${name}は、$${q}$ ずつ大きくなるよ`], [`$${es.slice(0, Math.min(k, 4)).map((_, i) => val(n0, 0) * (i + 1)).join(', ')}$${k > 4 ? ' と続く数' : ''}`, 'となりどうしの差を、確かめよう']]),
         fig: fig(gs.length), why: whyExample(), fresh: true,
       });
       if (!ok) {
@@ -200,7 +200,7 @@ function nosJob(k: number, c: ClsId, Q: number): Job {
         return b.done({ answer: '予想は、正しい', check: `ほかの数でも試そう。$${show(20)}$ で、$${sum(20)}=${Q}×${sum(20) / Q}$。たしかに${Q}の倍数。`, doneGoal: '正しいと、説明できた！' });
       }
       S.sheet({ what, ends: `いつでも${is}になる`, wrong: [[`${what}は、いつでも${Q}の倍数になる`, '反例が見つかった、もとの予想だよ']] });
-      return b.done({ answer: `正しくない（反例 $${k <= 4 ? show(bad) : `${val(bad, 0)}+${val(bad, 1)}+"…"+${val(bad, k - 1)}=${sum(bad)}`}$）。\n正しくは「いつでも${is}」`, check: `調べた例の和は $${seen.map(sum).join('$、$')}$。どれも${is}になっている。`, doneGoal: '予想を、正しくなおせた！' });
+      return b.done({ answer: `正しくない（反例 $${k <= 4 ? show(bad) : `${val(bad, 0)}+${val(bad, 1)}+"…"+${val(bad, k - 1)}=${sum(bad)}`}$）。\n正しくは「いつでも${is}」`, check: `調べた例の和は $${seen.map(sum).join('$、$')}$。どれも${is}になっている。`, doneGoal: '予想を、正しく直せた！' });
     },
   };
 }
@@ -259,8 +259,8 @@ const PR = {
   dbl: {
     t: '整数を2倍した数は、もとの数より大きい', head: ['整数', '"2倍"', '"大きい？"'], good: [['3', '6'], ['10', '20']], bad: ['-4', '-8'], badMx: '(-4)×2=-8', badT: '$-8$ は、$-4$ より小さい。', goodMx: ['3×2=6', '10×2=20'],
     off: ['$0.5×2=1$', '0.5 は整数ではないし、2倍したほうが大きいよ'],
-    cause: { q: '2倍しても変わらない整数は？', ok: '$0$', ng: [['$1$', '$1×2$ は、いくつ？'], ['$-1$', '$(-1)×2$ は、いくつ？']], t: '負の数を2倍すると、0 から、もっと左へはなれる。0 は変わらない', why: why('なぜ、負の数では小さくなるの？', '2倍すると、0 からのきょりが2倍になる。負の数では、左へ遠ざかるので、小さくなる。', [{ lines: [calc0('(-4)×2=-8'), calc0('0×2=0')], note: '$-8<-4$。0 は、2倍しても 0 のまま' }], '予想を調べるときは、0 と負の数も、かならず試そう。') },
-    fix: '**正の**整数を2倍した数は、もとの数より大きい', fixQ: [['負の整数を2倍した数は、もとの数より大きい', '$-4$ で、もう一度たしかめよう'], ['整数を2倍した数は、もとの数より小さい', '$3$ で、たしかめよう']],
+    cause: { q: '2倍しても変わらない整数は？', ok: '$0$', ng: [['$1$', '$1×2$ は、いくつ？'], ['$-1$', '$(-1)×2$ は、いくつ？']], t: '負の数を2倍すると、0 から、もっと左へはなれる。0 は変わらない', why: why('なぜ、負の数では小さくなるの？', '2倍すると、0 からの距離が2倍になる。負の数では、左へ遠ざかるので、小さくなる。', [{ lines: [calc0('(-4)×2=-8'), calc0('0×2=0')], note: '$-8<-4$。0 は、2倍しても 0 のまま' }], '予想を調べるときは、0 と負の数も、かならず試そう。') },
+    fix: '**正の**整数を2倍した数は、もとの数より大きい', fixQ: [['負の整数を2倍した数は、もとの数より大きい', '$-4$ で、もう一度確かめよう'], ['整数を2倍した数は、もとの数より小さい', '$3$ で、確かめよう']],
     proof: [say('正の整数を $n$ とすると、2倍した数は $2n$。'), calc0('2n-n=n'), say('$n$ は正の数だから、$2n$ は $n$ より $n$ だけ大きい。')], check: '$1×2=2$、$100×2=200$。正の整数なら、たしかに大きくなる。',
   },
 } satisfies Record<string, Pr>;
@@ -272,7 +272,7 @@ function prJob(id: PrId): Job {
   const fig = (n: number): Scene => exTab(D.head, rows.map((c, i) => ({ c, ok: i < n ? i < 2 : null })), '予想に合うかどうかを、例で調べる表');
   return {
     text: `予想：${D.t}`,
-    ask: { text: `次の予想は、正しいか。\n「**${D.t}**」\n正しくなければ、反例をあげて、正しい予想になおそう。` },
+    ask: { text: `次の予想は、正しいか。\n「**${D.t}**」\n正しくなければ、反例をあげて、正しい予想に直そう。` },
     start: '予想が、いつでも成り立つかを調べる',
     solve() {
       const b = steps();
@@ -280,10 +280,10 @@ function prJob(id: PrId): Job {
       b.add(D.goodMx.map((x) => calc0(x)), { label: '例で調べる', goal: '条件に合う数を入れて、調べる', desc: 'この2つは、予想に合っている。でも、ほかの数はどうだろう', fig: fig(2), why: whyExample(), fresh: true });
       b.add([calc0(D.badMx), say(D.badT)], { label: '反例を見つける', goal: '予想がくずれる例を、さがす', desc: '条件に合うのに、予想の通りにならない。これが反例', quiz: choose('この予想の反例は、どれ？', `$${D.badMx}$`, [[`$${D.goodMx[0]}$`, 'これは、予想に合っている例だよ'], D.off, [`$${D.goodMx[1]}$`, 'これは、予想に合っている例だよ']]), fig: fig(3), why: whyCounter(`$${D.badMx}$`), fresh: true });
       b.add(say('だから、この予想は**正しくない**。'), { label: '予想を判断する', goal: '予想が正しいかを、答える', desc: '反例が1つでもあれば、「いつでも」とはいえない', quiz: choose('この予想は？', '正しくない', [['正しい', '反例が1つ見つかったよ。「いつでも」といえるかな？'], ['だいたい正しい', '数学では、例外が1つでもあれば「正しい」とはいわないよ']]), fresh: true });
-      b.add(say(`${D.cause.t}。`), { label: 'くずれたわけを考える', goal: 'どんな数のときに、くずれるか調べる', desc: '反例をよく見ると、予想のなおし方が分かる', quiz: choose(D.cause.q, D.cause.ok, D.cause.ng), why: D.cause.why, fresh: true });
-      b.add(say(`正しくは「${D.fix}」。`), { label: '予想をなおす', goal: '条件や結論を変えて、正しい文にする', desc: 'くずれた場合を、のぞいたり、言い方を変えたりする', quiz: choose('正しくなおした文は、どれ？', D.fix, D.fixQ), fresh: true });
-      b.add(D.proof, { label: '正しいわけを書く', goal: 'なおした予想が、正しいことを示す', desc: D.proofT ?? '今度は、どんな数でもいえる理由になっている', why: why('なおした予想も、説明がいるの？', 'なおした文も、まだ「予想」。理由を書いて、はじめて「いつでも正しい」といえる。', [{ text: '「予想 → 反例 → なおす → 説明する」。この順番で、正しいことだけが残っていくよ。' }]), fresh: true });
-      return b.done({ answer: `正しくない（反例 $${D.badMx}$）`, check: `なおした文「${D.fix}」を、別の数でもたしかめた。${D.check}`, doneGoal: '予想を、正しくなおせた！' });
+      b.add(say(`${D.cause.t}。`), { label: 'くずれたわけを考える', goal: 'どんな数のときに、くずれるか調べる', desc: '反例をよく見ると、予想の直し方が分かる', quiz: choose(D.cause.q, D.cause.ok, D.cause.ng), why: D.cause.why, fresh: true });
+      b.add(say(`正しくは「${D.fix}」。`), { label: '予想を直す', goal: '条件や結論を変えて、正しい文にする', desc: 'くずれた場合を、のぞいたり、言い方を変えたりする', quiz: choose('正しく直した文は、どれ？', D.fix, D.fixQ), fresh: true });
+      b.add(D.proof, { label: '正しいわけを書く', goal: '直した予想が、正しいことを示す', desc: D.proofT ?? '今度は、どんな数でもいえる理由になっている', why: why('直した予想も、説明がいるの？', '直した文も、まだ「予想」。理由を書いて、はじめて「いつでも正しい」といえる。', [{ text: '「予想 → 反例 → 直す → 説明する」。この順番で、正しいことだけが残っていくよ。' }]), fresh: true });
+      return b.done({ answer: `正しくない（反例 $${D.badMx}$）`, check: `直した文「${D.fix}」を、別の数でも確かめた。${D.check}`, doneGoal: '予想を、正しく直せた！' });
     },
   };
 }

@@ -69,7 +69,7 @@ const tie = (s: string): string =>
   s.replace(/([（「]?)\$([^$]+)\$([、。」）]*)/g, (all, a: string, x: string, b: string) => (a || b ? `$${a && `"${a}"`}${x}${b && `"${b}"`}$` : all));
 /* 図と式の中身には、文が無い */
 const SKIP = new Set(['hint', 'fig', 'tween', 'lines', 'play', 'scene', 'preview', 'ex', 'f', 'o']);
-/** 中にある文を、ぜんぶ tie に通す（もとの物は変えない） */
+/** 中にある文を、全部 tie に通す（もとの物は変えない） */
 export function tied<T>(x: T): T {
   if (typeof x === 'string') return (x.includes('$') ? tie(x) : x) as T;
   /* まとめの「動かして確かめる図」の文は、値といっしょに変わる関数 */

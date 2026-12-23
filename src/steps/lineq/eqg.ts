@@ -38,7 +38,7 @@ export function straight(b: Builder, e: Eqn, C: Cvs, keys: readonly string[], ba
     fresh: true,
     quiz: choose(`$${lnMx(l)}$ のグラフの上にある点は、どれ？`, `$${pMxy(C.o.pts![keys[keys.length - 1]].p)}$`, [
       [`$${pMxy([C.o.pts![keys[keys.length - 1]].p[1], C.o.pts![keys[keys.length - 1]].p[0]])}$`, `$${v}$ 座標が $${nMx(k)}$ になっているかな`],
-      [`$${pMxy([qadd(C.o.pts![keys[0]].p[0], Q1), qadd(C.o.pts![keys[0]].p[1], Q1)])}$`, `$${v}$ 座標を、たしかめよう`],
+      [`$${pMxy([qadd(C.o.pts![keys[0]].p[0], Q1), qadd(C.o.pts![keys[0]].p[1], Q1)])}$`, `$${v}$ 座標を、確かめよう`],
     ]),
   });
   b.add(ctr(lnMx(l)), {
@@ -97,7 +97,7 @@ function byForm(b: Builder, e: Eqn, C: Cvs): void {
     quiz: choose('はじめに点を打つのに、よい所は？', `$${pMxy(p)}$`, [
       l.b.n !== 0 && onCut && [`$${pMxy([l.b, Q0])}$`, 'それは $x$ 軸の上の点。切片は、$y$ 軸の上だよ'],
       !onCut && [`$${pMxy(pt(0, l.b))}$`, 'この点は通るけれど、目もりの間で、正しく打ちにくいよ'],
-      [`$${pMxy(pt(p[0], qadd(p[1], Q1)))}$`, `$x=${nMx(p[0])}$ を式に入れて、$y$ をたしかめよう`],
+      [`$${pMxy(pt(p[0], qadd(p[1], Q1)))}$`, `$x=${nMx(p[0])}$ を式に入れて、$y$ を確かめよう`],
       !qeq(p[0], p[1]) && !(l.b.n !== 0 && onCut) && [`$${pMxy([p[1], p[0]])}$`, '先に書くのが $x$ 座標だよ'],
     ]),
   });
@@ -217,9 +217,9 @@ export const eqgMod: Mod<Eqg> = {
     b.start(ctr(eqMx(e)), {
       label: '問題の方程式',
       goal: '方程式のグラフをかく',
-      desc: flat ? '文字が1つしかない方程式。これも、座標平面では直線になる' : how === 'form' ? '$y=ax+b$ の形になおせば、傾きと切片でかける' : '直線は、2つの点が分かればかける。$x$ 軸、$y$ 軸と交わる点を求めよう',
+      desc: flat ? '文字が1つしかない方程式。これも、座標平面では直線になる' : how === 'form' ? '$y=ax+b$ の形に直せば、傾きと切片でかける' : '直線は、2つの点が分かればかける。$x$ 軸、$y$ 軸と交わる点を求めよう',
       fig: C.scene([], 'まだ何もかいていない座標平面'),
-      why: why('方程式のグラフって、何？', `$${eqMx(e)}$ に合う $x$ と $y$ の組は、たくさんある。それを点にして、**ぜんぶ集めたもの**が、方程式のグラフ。`, [{ text: `連立方程式で習ったように、文字が2つの方程式の解は、1つには決まらない。その解を、図で見えるようにしたもの。` }]),
+      why: why('方程式のグラフって、何？', `$${eqMx(e)}$ に合う $x$ と $y$ の組は、たくさんある。それを点にして、**全部集めたもの**が、方程式のグラフ。`, [{ text: `連立方程式で習ったように、文字が2つの方程式の解は、1つには決まらない。その解を、図で見えるようにしたもの。` }]),
     });
     if (flat) straight(b, e, C, ['q0', 'q1', 'q2']);
     else if (how === 'form') byForm(b, e, C);
@@ -281,7 +281,7 @@ export function axisSteps(b: Builder, e: Eqn, w: 'x' | 'y', C: Cvs, base: () => 
   const flat = (s: string): string => s.replace(/&[a-z]?@?[\w-]*\{([^{}]*)\}/g, '$1').replace(/#[a-g]\{([^{}]*)\}/g, '$1');
   if (ready) {
     const two = flat(zeroed()) !== `${w}=${nMx(val)}`;
-    b.group({ label: `${o} に 0 を入れる`, goal: `${o}＝0 を入れて、${w} の値を求める`, desc: `$${o}$ の項が消えて、$${w}=${nMx(val)}$。${w === 'y' ? '切片と同じ数' : ''}`.replace(/。$/, ''), quiz: choose(`$${o}=0$ を入れると、$${w}$ は？`, `$${w}=${nMx(val)}$`, [[`$${w}=${nMx(qneg(val))}$`, '符号を、たしかめよう'], [`$${w}=0$`, `$0$ なのは $${o}$ のほうだよ`], [`$${w}=${nMx(qadd(val, l.h ? Q1 : l.a))}$`, `$${o}$ に $0$ を入れて、計算しよう`]]) });
+    b.group({ label: `${o} に 0 を入れる`, goal: `${o}＝0 を入れて、${w} の値を求める`, desc: `$${o}$ の項が消えて、$${w}=${nMx(val)}$。${w === 'y' ? '切片と同じ数' : ''}`.replace(/。$/, ''), quiz: choose(`$${o}=0$ を入れると、$${w}$ は？`, `$${w}=${nMx(val)}$`, [[`$${w}=${nMx(qneg(val))}$`, '符号を、確かめよう'], [`$${w}=0$`, `$0$ なのは $${o}$ のほうだよ`], [`$${w}=${nMx(qadd(val, l.h ? Q1 : l.a))}$`, `$${o}$ に $0$ を入れて、計算しよう`]]) });
     if (two) b.step(ctr(zeroed()), { label: '代入する', desc: `$${o}$ の所に $0$ を入れる`, why: whyBoth(w, o, e), fresh: true });
     b.step(eq(w, nMx(val)), { label: two ? '0 の項をなくす' : `${o} に 0 を入れる`, desc: `$${o}$ の項が消えて、$${w}=${nMx(val)}$。${w === 'y' ? '切片と同じ数' : ''}`.replace(/。$/, ''), fig, fresh: true, ...(two ? {} : { why: whyBoth(w, o, e) }) });
   } else {
@@ -353,7 +353,7 @@ export const axisMod: Mod<Axis> = {
       fresh: true,
       quiz: choose('交点の座標は、どれ？', `$${pMxy(p)}$`, [
         val.n !== 0 && [`$${pMxy([p[1], p[0]])}$`, `それは $${o}$ 軸の上の点だよ`],
-        val.n !== 0 && [`$${pMxy([qneg(p[0]), qneg(p[1])])}$`, '符号を、たしかめよう'],
+        val.n !== 0 && [`$${pMxy([qneg(p[0]), qneg(p[1])])}$`, '符号を、確かめよう'],
         [`$${pMxy(w === 'x' ? [p[0], Q1] : [Q1, p[1]])}$`, `$${w}$ 軸の上なら、$${o}$ 座標はいくつかな`],
       ]),
     });
@@ -582,7 +582,7 @@ export function solveA(b: Builder, L: Poly, R: Poly, p: Pt, o: { fig0?: ReturnTy
     quiz: choose('点の座標を代入した式は、どれ？', ok, [
       /* 解がたまたま同じになるものは、まちがいとは言えないので出さない */
       !qeq(p[0], p[1]) && !alike(rev, L, R) && [`$${plugA(L, rev, false)}=${plugA(R, rev, false)}$`, '$x$ と $y$ が逆になっていないかな'],
-      !alike(p, minus(L), minus(R)) && [`$${plugA(minus(L), p, false)}=${plugA(minus(R), p, false)}$`, '$a$ のつく項の符号を、たしかめよう'],
+      !alike(p, minus(L), minus(R)) && [`$${plugA(minus(L), p, false)}=${plugA(minus(R), p, false)}$`, '$a$ のつく項の符号を、確かめよう'],
     ]),
   });
   /* a×1＋0＝1 のように、計算しただけで「a＝1」になるときは、方程式を解く手が無い。その行で終わりの図を見せる */

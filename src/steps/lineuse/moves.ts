@@ -3,7 +3,7 @@
  *   lineThrough … 傾きと、通る1点から、その区間の式をつくる（y＝ax＋b に点を入れて b を出す）
  *   useAt       … x の値から y を求める（どの式を使うかきめる → 代入する）
  *   useWhen     … y の値から x を求める（グラフの高さで、何回あるかを見る → 1つずつ解く）
- * とちゅうで変わる関数は、どの場面でも、この3つの組み合わせで解ける。 */
+ * 途中で変わる関数は、どの場面でも、この3つの組み合わせで解ける。 */
 import { stairsOn } from '../../figure/funcfig.ts';
 import { niceStep } from '../../figure/numline.ts';
 import type { El } from '../../figure/scene.ts';
@@ -81,7 +81,7 @@ export function whyPieces(c: Ctx, o: { hide?: boolean; title?: string; rule: str
     o.warn,
   );
 }
-/** 「b は、とちゅうの点の y の値」ではないわけ。区間の線を、x＝0 までのばして見せる */
+/** 「b は、途中の点の y の値」ではないわけ。区間の線を、x＝0 までのばして見せる */
 export function whyB(c: Ctx, i: number): Why {
   const p = c.pcs[i],
     y0 = yAt(p, p.x0);
@@ -214,9 +214,9 @@ export function useAt(c: Ctx, x: Rat, o: { goal: string; keep?: Partial<Look>; l
     desc: `$y=${lin(p.a, p.b)}$ に $x=${N(x)}$ を入れると、$y=${N(y)}$`,
     quiz: chooseVal(`$x=${N(x)}$ のとき、$y$ はいくつ？`, `$y=${N(y)}$`, [
       p.b.n !== 0 ? [`$y=${N(m)}$`, '切片をたす（ひく）のを、わすれていないかな'] : null,
-      p.b.n !== 0 ? [`$y=${N(qsub(m, p.b))}$`, '切片の符号を、たしかめよう'] : null,
+      p.b.n !== 0 ? [`$y=${N(qsub(m, p.b))}$`, '切片の符号を、確かめよう'] : null,
       [`$y=${N(qadd(qadd(p.a, x), p.b))}$`, `$${lin(p.a, Q(0))}$ は、$${N(p.a)}×x$ のことだよ`],
-      [`$y=${N(qadd(y, p.a))}$`, '1つ分ずれているよ。かけ算をたしかめよう'],
+      [`$y=${N(qadd(y, p.a))}$`, '1つ分ずれているよ。かけ算を確かめよう'],
     ]),
   });
   c.b.step([ctr(`y=${lin(p.a, p.b)}`)], { label: '使う式', desc: `$x$ に $${N(x)}$ を入れる`, fig: c.D.at({ ...base(qnum(x), mk(x, y, { yt: '"？"', noDot: true })) }), fresh: true, mid: true });
@@ -290,7 +290,7 @@ export function useWhen(c: Ctx, y: Rat, o: { goal: string; keep?: Partial<Look>;
     const ok = flat ? `$${dom(flat)}$ の間、ずっと` : cnt ? `${cnt} 回` : '1 回もない';
     c.b.add([ctr(`y=#c{${N(y)}}`)], {
       label: 'グラフの高さで見る',
-      goal: `グラフの高さが $${N(y)}$ になる所を、ぜんぶさがす`,
+      goal: `グラフの高さが $${N(y)}$ になる所を、全部さがす`,
       desc: flat
         ? `水平な所が、ちょうど $y=${N(y)}$。$${dom(flat)}$ の間、ずっと $${N(y)}$ になっている`
         : cnt > 1
@@ -299,7 +299,7 @@ export function useWhen(c: Ctx, y: Rat, o: { goal: string; keep?: Partial<Look>;
             ? `$y=${N(y)}$ の高さで線をひくと、「${c.names[hs[0].i]}」で交わる`
             : `$y=${N(y)}$ の高さで線をひいても、グラフと交わらない`,
       quiz: choose(`$y=${N(y)}$ になるのは、何回ある？`, ok, [
-        flat ? ['1 回だけ', '水平な所では、同じ値が続いているよ'] : cnt === 1 ? ['2 回', 'グラフの高さが同じ所を、左から順に見ていこう'] : ['1 回', '左から右まで、グラフをぜんぶ見よう。まだほかにもあるかな'],
+        flat ? ['1 回だけ', '水平な所では、同じ値が続いているよ'] : cnt === 1 ? ['2 回', 'グラフの高さが同じ所を、左から順に見ていこう'] : ['1 回', '左から右まで、グラフを全部見よう。まだほかにもあるかな'],
         cnt === 3 ? ['2 回', 'もう1か所、かくれていないかな'] : ['3 回', '線とグラフが交わる所を、数えてみよう'],
         cnt ? ['1 回もない', `グラフの高さが $${N(y)}$ になる所を、さがしてみよう`] : null,
       ]),
@@ -326,8 +326,8 @@ export function useWhen(c: Ctx, y: Rat, o: { goal: string; keep?: Partial<Look>;
         [`$y=${pMx(p.a, true)}×${N(y)}${p.b.n ? (p.b.n > 0 ? '+' : '-') + N(Q(Math.abs(p.b.n), p.b.d)) : ''}$`, `$${N(y)}$ は $x$ ではなく、$y$ の値だよ`],
         ...c.pcs.map((q, j): Ng | null => (o.build || j === h.i || q.a.n === 0 ? null : [`$${lin(q.a, q.b)}=${N(y)}$`, `それは「${c.names[j]}」の式だよ`])),
         p.b.n !== 0 ? [`$${lin(p.a, Q(0))}=${N(y)}$`, '切片をわすれていないかな'] : null,
-        p.b.n !== 0 ? [`$${lin(p.a, qneg(p.b))}=${N(y)}$`, '切片の符号を、たしかめよう'] : null,
-        [`$${lin(qneg(p.a), p.b)}=${N(y)}$`, '傾きの符号を、たしかめよう'],
+        p.b.n !== 0 ? [`$${lin(p.a, qneg(p.b))}=${N(y)}$`, '切片の符号を、確かめよう'] : null,
+        [`$${lin(qneg(p.a), p.b)}=${N(y)}$`, '傾きの符号を、確かめよう'],
       ]),
       fig: p.b.n === 0 && qeq(p.a, Q(1)) ? done : fig,
       why: whyBack(c, h.i, y, h.x),
@@ -361,11 +361,11 @@ export function solveX(b: Builder, E: LinEq, o: { label: string; goal: string; d
   /* はじめから x＝○ の形なら、解く手はいらない */
   if (/^x=/.test(E.text())) return r;
   E.solve(b, { fold: o.label, goal: o.goal, ...(o.quiz === false ? { quiz: false } : {}), fig: (d) => (d ? { fig: o.done } : null) });
-  /* 図や答えは小数で書くので、分数で出た解を小数になおしておく */
-  if (r.d > 1 && !N(r).includes('[')) b.step([ctr(`x=[${r.n}/${r.d}]=${N(r)}`)], { label: '小数になおす', desc: `$${r.n}÷${r.d}=${N(r)}$`, fig: o.done });
+  /* 図や答えは小数で書くので、分数で出た解を小数に直しておく */
+  if (r.d > 1 && !N(r).includes('[')) b.step([ctr(`x=[${r.n}/${r.d}]=${N(r)}`)], { label: '小数に直す', desc: `$${r.n}÷${r.d}=${N(r)}$`, fig: o.done });
   return r;
 }
-/** 折れ目から数えなおす、べつの確かめ方 */
+/** 折れ目から数え直す、べつの確かめ方 */
 export function checkFrom(c: Ctx, x: Rat): string {
   const i = pieceAt(c.pcs, x),
     p = c.pcs[i],

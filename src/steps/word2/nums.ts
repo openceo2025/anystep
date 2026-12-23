@@ -1,6 +1,6 @@
 /* 数の問題。
  *   two 2つの数の和と差   mul 一方がもう一方の何倍と少し   div わり算の商とあまり
- *   dig 2けたの自然数     dig3 3けたの自然数               grid ます目 */
+ *   dig 2けたの自然数     dig3 3けたの自然数               grid マス目 */
 import { UserError } from '../../core/step.ts';
 import { PW, at, bars, boxAt, sheet, type BarPart, type Block } from '../../figure/story.ts';
 import { seg, txt, type El, type Pen, type Scene } from '../../figure/scene.ts';
@@ -678,7 +678,7 @@ export const dig3: Word<Dig3P> = {
   },
 };
 
-/* ---- grid：ます目 ---- */
+/* ---- grid：マス目 ---- */
 
 interface GridP {
   a: number;
@@ -691,13 +691,13 @@ const addAll = (...ts: (string | number)[]): string => ts.map((t, i) => (typeof 
 export const grid: Word<GridP> = {
   kind: {
     k: 'grid',
-    name: 'ます目に数を入れる',
+    name: 'マス目に数を入れる',
     group: '数の問題',
-    sub: 'たして同じになるます目',
-    form: 'たて3、よこ3のます目がある。\n上の行は、左から x、{0}、y。\n下の行は、左から {1}、{2}、{3}。\n上の行・下の行・ななめ2本の\n3つの数の和が、どれも等しい',
+    sub: 'たして同じになるマス目',
+    form: 'たて3、よこ3のマス目がある。\n上の行は、左から x、{0}、y。\n下の行は、左から {1}、{2}、{3}。\n上の行・下の行・ななめ2本の\n3つの数の和が、どれも等しい',
     f: ['上の行のまん中', '下の行の左', '下の行のまん中', '下の行の右'].map((n) => ({ name: n, ops: '-', size: 's' as const })),
     ex: [vals('grid', [9, 2, 1, 6]), vals('grid', [-2, 3, 4, -5]), vals('grid', [7, 8, 3, 4])],
-    note: 'x、y にあてはまる数を求める',
+    note: 'x、y に当てはまる数を求める',
   },
   make: (t) =>
     until(() => {
@@ -714,9 +714,9 @@ export const grid: Word<GridP> = {
     const [a, c, f, d] = v.f.map((x, i) => rInt(x, grid.kind.f[i].name, { min: -999, max: 999 }));
     return { a, c, f, d };
   },
-  text: (p) => `ます目：上の行 x、${td(p.a)}、y、下の行 ${td(p.c)}、${td(p.f)}、${td(p.d)}`,
-  ask: (p) => `図のようなます目に、数を1つずつ入れる。**上の行・下の行・ななめの2本**の、3つの数の和がどれも等しくなるようにする。上の行は左から $x$、$${p.a}$、$y$、下の行は左から $${p.c}$、$${p.f}$、$${p.d}$。$x$ と $y$ を求めよう。`,
-  start: () => 'x と y にあてはまる数を求める',
+  text: (p) => `マス目：上の行 x、${td(p.a)}、y、下の行 ${td(p.c)}、${td(p.f)}、${td(p.d)}`,
+  ask: (p) => `図のようなマス目に、数を1つずつ入れる。**上の行・下の行・ななめの2本**の、3つの数の和がどれも等しくなるようにする。上の行は左から $x$、$${p.a}$、$y$、下の行は左から $${p.c}$、$${p.f}$、$${p.d}$。$x$ と $y$ を求めよう。`,
+  start: () => 'x と y に当てはまる数を求める',
   solve(p) {
     const { a, c, f: b, d } = p,
       S = c + b + d;
@@ -753,19 +753,19 @@ export const grid: Word<GridP> = {
       if (k < 2) els.push(...['上の行', '下の行', 'ななめの2本', '和が、どれも等しい'].map((t, i) => txt(`w${i}`, at(262, 30 + i * 30), t, { size: i < 3 ? 14 : 13.5, bold: true, ...(i < 3 ? { pen: 'g' as Pen } : {}) })));
       else say.forEach(([t, e, pen], i) => els.push(txt(`s${i}`, at(262, 24 + i * 72), t, { size: 13, bold: true, pen }), txt(`s${i}e`, at(262, 46 + i * 72), e, { size: 15, bold: true })));
       if (k >= 2) els.push(txt('se', at(262, 71), '"＝"', { size: 16, bold: true, pen: 'g' }));
-      return sheet(`3×3のます目。上の行 ${v.x ? td(v.x) : 'x'}、${td(a)}、${v.y ? td(v.y) : 'y'}。下の行 ${td(c)}、${td(b)}、${td(d)}`, [() => ({ els, h: 154 })]);
+      return sheet(`3×3のマス目。上の行 ${v.x ? td(v.x) : 'x'}、${td(a)}、${v.y ? td(v.y) : 'y'}。下の行 ${td(c)}、${td(b)}、${td(d)}`, [() => ({ els, h: 154 })]);
     };
     f.draw({ fig: fig(0), desc: '和が等しいのは、上の行・下の行・ななめの2本' });
     f.put(ctr(`#a{x}+${sgn(a)}+#c{y}=${addAll(c, b, d)}`), {
       label: '行の和をくらべる',
       goal: '上の行と下の行から、等しい関係を見つける',
-      desc: '上の行の和と、下の行の和が等しい。下の行は、数がぜんぶ分かっている',
+      desc: '上の行の和と、下の行の和が等しい。下の行は、数が全部分かっている',
       fig: fig(2),
-      quiz: askT('$x$ と $y$ が両方入った上の行を、どことくらべる？', '数がぜんぶ分かっている、下の行', [
+      quiz: askT('$x$ と $y$ が両方入った上の行を、どことくらべる？', '数が全部分かっている、下の行', [
         ['まん中の行', 'まん中の行の和は、等しいとは書いていないよ'],
         ['まん中の、たての列', 'たての列の和は、等しいとは書いていないよ'],
       ]),
-      why: why('なぜ、下の行とくらべるの？', '下の行は、3つの数が**ぜんぶ分かっている**。だから、和が何になるかが分かる。', [{ lines: ctr(`${addAll(c, b, d)}=${S}`), note: `上の行も、ななめの2本も、和は $${S}$ になる` }]),
+      why: why('なぜ、下の行とくらべるの？', '下の行は、3つの数が**全部分かっている**。だから、和が何になるかが分かる。', [{ lines: ctr(`${addAll(c, b, d)}=${S}`), note: `上の行も、ななめの2本も、和は $${S}$ になる` }]),
     });
     f.put(ctr(a ? `#a{x}+${sgn(a)}+#c{y}=${S}` : `#a{x}+0+#c{y}=${S}`), {
       label: '下の行の和を計算する',
@@ -823,13 +823,13 @@ export const grid: Word<GridP> = {
     f.check([name('上の行', `${nd(x)}+${sgn(a)}+${pd(y)}=${S}`), name('左上からのななめ', `${nd(x)}+${pd(mid)}+${sgn(d)}=${S}`), name('右上からのななめ', `${nd(y)}+${pd(mid)}+${sgn(c)}=${S}`)], {
       fig: fig(6, r),
       desc: `まん中の数は $${nd(mid)}$ になる。上の行もななめの2本も、和は下の行と同じ $${S}$`,
-      why: whyFit('この問題の数は、負の数や分数でもよい。だから、**和がぜんぶ等しくなるか**を確かめる。', '上の行だけでなく、ななめの2本も計算しておくと、写しまちがいに気づける。'),
+      why: whyFit('この問題の数は、負の数や分数でもよい。だから、**和が全部等しくなるか**を確かめる。', '上の行だけでなく、ななめの2本も計算しておくと、写しまちがいに気づける。'),
     });
     f.answer(`$x=${nd(x)}$、$y=${nd(y)}$`, {
-      goal: 'x と y にあてはまる数を答える',
-      desc: '$x$、$y$ にあてはまる数がきかれているので、このまま答える',
+      goal: 'x と y に当てはまる数を答える',
+      desc: '$x$、$y$ に当てはまる数がきかれているので、このまま答える',
       quiz: askAns(`$x=${nd(x)}$、$y=${nd(y)}$`, [
-        !(x.n === y.n && x.d === y.d) && [`$x=${nd(y)}$、$y=${nd(x)}$`, '$x$ は、左上のますの数だよ'],
+        !(x.n === y.n && x.d === y.d) && [`$x=${nd(y)}$、$y=${nd(x)}$`, '$x$ は、左上のマスの数だよ'],
         [`$x+y=${S - a}$`, '$x$ と $y$ を、1つずつ答えよう'],
       ]),
     });

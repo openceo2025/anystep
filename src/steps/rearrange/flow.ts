@@ -136,7 +136,7 @@ function whyPut(L: Side, R: Side, ans: Side, v: string, env: PEnv): Why {
   const nums = Object.fromEntries(Object.entries(env).map(([k, q]) => [k, q.length ? q[0].c.n : 0]));
   const a = flat ? eqMx(putS(L, nums), putS(R, nums)) : `${plugKeep(L, env, v)}=${plugKeep(R, env, v)}`;
   return why('先に変形すると、何がいいの？', `先に $${v}=…$ の形にしておけば、数が変わっても、**数を入れて計算するだけ**ですむ。`, [
-    { lines: ctr(a), note: `変形せずに数を入れると、$${v}$ の方程式になる。数が変わるたびに、解きなおすことになる` },
+    { lines: ctr(a), note: `変形せずに数を入れると、$${v}$ の方程式になる。数が変わるたびに、解き直すことになる` },
     { lines: ctr(`${v}=${plugS(ans, env)}`), note: `$${v}=…$ の式なら、数を入れたら、あとは計算だけ` },
     { text: `どちらのやり方でも、答えは同じ。何回も使うときは、先に変形しておくとはやい。` },
   ]);
@@ -161,9 +161,9 @@ function putValues(b: Builder, L: Side, R: Side, ans: Side, v: string, env: PEnv
     ...fig('put'),
     fresh: true,
     quiz: pick('数を入れた式は、どれ？', `$${v}=${rows[0].m}$`, [
-      !!swapEnv && !!sidePoly(ans, swapEnv) && [`$${v}=${plugS(ans, swapEnv)}$`, `どの文字に、どの数を入れるのかな。${say1.replace(/ に .*?(、|$)/g, '$1')}を、たしかめよう`],
+      !!swapEnv && !!sidePoly(ans, swapEnv) && [`$${v}=${plugS(ans, swapEnv)}$`, `どの文字に、どの数を入れるのかな。${say1.replace(/ に .*?(、|$)/g, '$1')}を、確かめよう`],
       !!glue && [`$${v}=${glue}$`, '数と文字の間には、× がかくれているよ。数をならべて書くと、ちがう数になる'],
-      signs && [`$${v}=${plugS(ans, neg)}$`, '入れる数の符号を、たしかめよう'],
+      signs && [`$${v}=${plugS(ans, neg)}$`, '入れる数の符号を、確かめよう'],
       ans.ts.length === 1 && !!ans.dn && [`$${v}=[${plugS({ ts: [tm(ans.dn.n, ans.dn.up)] }, env)}/${plugTs(ans.ts, env)}]$`, '分子と分母が、逆になっているよ'],
       ans.ts.length === 1 && !!ans.dn && [`$${v}=${plugTs(ans.ts, env)}×${/[-+]/.test(dnS) ? `(${dnS})` : dnS}$`, '分数の線は、わり算の印。かけ算になっていないかな'],
     ]),
@@ -191,20 +191,20 @@ function wrongVals(ans: Side, env: PEnv, val: Poly, v: string, unit: string, sig
     if (ans.ts.length > 1) {
       const first = divPoly(tmPoly(ans.ts[0], env)!, d);
       if (first) put(ans.ts.slice(1).reduce<Poly>((s, t) => norm2(s, tmPoly(t, env)!), first), '分母でわるのは、分子の全部だよ');
-      put(divPoly(norm2(tmPoly(ans.ts[0], env)!, ans.ts.slice(1).reduce<Poly>((s, t) => norm2(s, pscale(tmPoly(t, env)!, -1)), [])), d), '分子の、＋ と − をたしかめよう');
+      put(divPoly(norm2(tmPoly(ans.ts[0], env)!, ans.ts.slice(1).reduce<Poly>((s, t) => norm2(s, pscale(tmPoly(t, env)!, -1)), [])), d), '分子の、＋ と − を確かめよう');
     }
     put(top, 'わり算が、まだ残っているよ');
     if (ans.dn.n > 1) put(divPoly(top, mulPoly({ n: 1, up: ans.dn.up }, env)), `分母の $${ans.dn.n}$ でも、わったかな`);
   } else if (ans.ts.length > 1) {
-    put(norm2(tmPoly(ans.ts[0], env)!, ans.ts.slice(1).reduce<Poly>((s, t) => norm2(s, pscale(tmPoly(t, env)!, -1)), [])), '＋ と − を、たしかめよう');
+    put(norm2(tmPoly(ans.ts[0], env)!, ans.ts.slice(1).reduce<Poly>((s, t) => norm2(s, pscale(tmPoly(t, env)!, -1)), [])), '＋ と − を、確かめよう');
     put(tmPoly(ans.ts[0], env), `うしろの項を、わすれていないかな`);
   } else {
     const t = ans.ts[0];
     if (Math.abs(t.c.n) > 1) put(tmPoly({ ...t, c: Q(1, t.c.d) }, env), `$${Math.abs(t.c.n)}$ をかけるのを、わすれていないかな`);
     if (t.dn.length) put(tmPoly({ ...t, dn: [] }, env), 'わり算が、まだ残っているよ');
   }
-  if (signs) put(pscale(val, -1), '符号を、もう一度たしかめよう');
-  put(pscale(val, 2), 'もう一度、かけ算とわり算をたしかめよう');
+  if (signs) put(pscale(val, -1), '符号を、もう一度確かめよう');
+  put(pscale(val, 2), 'もう一度、かけ算とわり算を確かめよう');
   put(norm2(val, pc(1)), 'もう一度、ゆっくり計算してみよう');
   return out;
 }
@@ -228,7 +228,7 @@ const buyFig = (n: number, m: number, t: string): { fig: Scene } => {
   ];
   return {
     fig: paper(
-      [...row('ea', 14, t === 'a' ? 'a' : 'b', '鉛筆', '"1本 "a" 円"', `${n}本`), ...row('eb', 62, t === 'b' ? 'a' : 'b', 'ノート', '"1冊 "b" 円"', `${m}冊`), txt('sum', at(172, 124), '"ぜんぶで "c" 円"', { size: 15 })],
+      [...row('ea', 14, t === 'a' ? 'a' : 'b', '鉛筆', '"1本 "a" 円"', `${n}本`), ...row('eb', 62, t === 'b' ? 'a' : 'b', 'ノート', '"1冊 "b" 円"', `${m}冊`), txt('sum', at(172, 124), '"全部で "c" 円"', { size: 15 })],
       146,
       `鉛筆 ${n}本と、ノート ${m}冊。1つのねだんと、合計の代金`,
     ),
@@ -259,7 +259,7 @@ export function solveFor(p: PFor): KitSolution {
   const b = steps(),
     { L, R, v } = p,
     V = nm(v);
-  /* 値を求めるときは、できれば、その数の長さで帯をかく。さいごに「y の帯は 2」と読める */
+  /* 値を求めるときは、できれば、その数の長さで帯をかく。最後に「y の帯は 2」と読める */
   const real = p.put ? stripFor(L, R, v, {}, { [p.put.v]: p.put.n.n / p.put.n.d }) : null;
   const fig = real ?? figFor(L, R, v);
   const st = (ph: Stage['ph'], l: Side, r: Side): Shot => fig?.({ ph, L: l, R: r }) ?? NO_FIG;
@@ -416,7 +416,7 @@ export function solveSame(p: PSame): KitSolution {
       goal: 'x の項、数の項の順に書く',
       desc: `${parts.map(([s, t, n]) => `${n} は $${sideMx(s)}=${t}$`).join('、')}。項ごとに分けて、$x$ の項を先に書く`,
       fresh: true,
-      why: why('1つの分数を、分けて書いていいの？', '分子がたし算・ひき算のとき、**分子の項ごと**に、分母でわって書ける。', [{ lines: [ctr('[6+4/2]=[10/2]=5'), ctr('[6/2]+[4/2]=3+2=5')], note: '数でたしかめると、同じ $5$ になる' }]),
+      why: why('1つの分数を、分けて書いていいの？', '分子がたし算・ひき算のとき、**分子の項ごと**に、分母でわって書ける。', [{ lines: [ctr('[6+4/2]=[10/2]=5'), ctr('[6/2]+[4/2]=3+2=5')], note: '数で確かめると、同じ $5$ になる' }]),
     });
   b.add(two(), {
     label: 'くらべる',
@@ -444,10 +444,10 @@ function wrongSolve(ans: Side): Ng[] {
   const each = splitS(ans);
   const out: Ng[] = [];
   if (ans.ts.length > 1) {
-    out.push([`$y=${sideMx(neg(ans, 1))}$`, '移項したときの符号を、たしかめよう'], [`$y=${sideMx(neg(ans, 0))}$`, 'はじめの項の符号を、たしかめよう']);
+    out.push([`$y=${sideMx(neg(ans, 1))}$`, '移項したときの符号を、確かめよう'], [`$y=${sideMx(neg(ans, 0))}$`, 'はじめの項の符号を、確かめよう']);
     if (ans.dn) out.push([`$y=${tmMx(each[0])}${tmMx(ans.ts[1], false)}$`, 'わるときは、右辺の全部の項をわるよ']);
-  } else out.push([`$y=${sideMx(neg(ans, 0))}$`, '符号を、たしかめよう']);
-  out.push([`$y=${plainTs(ans.ts.map((t) => ({ ...t, c: qmul(t.c, Q(2)) })))}$`, '係数でわる所を、たしかめよう']);
+  } else out.push([`$y=${sideMx(neg(ans, 0))}$`, '符号を、確かめよう']);
+  out.push([`$y=${plainTs(ans.ts.map((t) => ({ ...t, c: qmul(t.c, Q(2)) })))}$`, '係数でわる所を、確かめよう']);
   return out;
 }
 
@@ -474,7 +474,7 @@ export function solveCmp(p: PCmp): KitSolution {
     goal: '体積を、文字の式で表す',
     desc: `体積は、底面積 × 高さ。新しい円柱の半径は $${rk}$`,
     ...pic({ hot: 'r', vA: 'πr^2h', vB: `π(${rk})^2x` }),
-    why: why('長さが分からないのに、式にできるの？', '文字を使えば、数が分からなくても、**関係**を式にできる。', [{ lines: ctr(`(${rk})^2=${rk}×${rk}=${kk}r^2`), note: `半径が $${k}$ 倍なら、底面積は $${k}×${k}=${kk}$ 倍` }, { text: 'さいごに $r$ が約分で消えるので、$r$ がいくつでも答えは同じになる。' }], `$(${rk})^2$ は $${k}r^2$ ではない。$${k}$ も2乗する。`),
+    why: why('長さが分からないのに、式にできるの？', '文字を使えば、数が分からなくても、**関係**を式にできる。', [{ lines: ctr(`(${rk})^2=${rk}×${rk}=${kk}r^2`), note: `半径が $${k}$ 倍なら、底面積は $${k}×${k}=${kk}$ 倍` }, { text: '最後に $r$ が約分で消えるので、$r$ がいくつでも答えは同じになる。' }], `$(${rk})^2$ は $${k}r^2$ ではない。$${k}$ も2乗する。`),
     quiz: pick('新しい円柱の体積を表す式は、どれ？', `$π×(${rk})^2×x$`, [
       [`$π×${k}r^2×x$`, `半径 $${rk}$ の全体を、2乗するよ`],
       [`$2π×${rk}×x$`, 'それは、側面の面積の式。体積は、底面積 × 高さだよ'],

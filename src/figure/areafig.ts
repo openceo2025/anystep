@@ -21,7 +21,7 @@
  *       const g = A.view({ swing: 1 });                          b.add(行, { …, fig: g, tween: A.swinging(g), ms: 1900 });   // (x+6)(x−6) → x²−36
  *     逆に使う（因数分解：ばらばらの長方形を、1つの長方形にする）ときは、t をひっくり返す：
  *       tween: (t) => A.view({ join: 1 - t })
- *     平方の形にする（x²+6x に、角の 9 をたす）ときは、ますを点線だけにする ghost を使う：
+ *     平方の形にする（x²+6x に、角の 9 をたす）ときは、マスを点線だけにする ghost を使う：
  *       A.view({ join: 1, ghost: (i, j) => i + j === 2 }) → A.view({ join: 0, ghost: 同じ }) → A.view()
  *     負の項は「欠けた長方形」になる：(x−3)² は、x² の正方形から、しま模様の帯 3x を2本ひき、2回ひいた角 9 をたしてもどす。
  *       peel() は、帯を1本ずつ外へ出して、角が足りないことを見せる図のならび（「なぜ？」の play に）。
@@ -30,16 +30,16 @@
  *     辺の文字だけを、いま変えたいとき（A を x+y にもどす、□ が 5 と分かった）は、view({ rowT: [null, 'x+y'], colT: … })。大きさと場所は変わらない。
  *     合わせる長方形の符号がちがう（3x と −2x）ときは、重ねて打ち消し、sum を書くと、重なった所が 0、残りが答えになる。
  *     文章題：「正方形の、たてを 3 長く、よこを 2 短く」は、A.changing(0, 0) → A.changing(1, 0) → A.changing(1, 1)。動きは tween: (t) => A.changing(1, t)。
- *     角のますに (y−3)² のような長い式を書くときは、作るときに { roomy: true }（2つめの長さを長めにかく）。holds(j, 式) で、よこ j 列めに式が入るかが分かる。
+ *     角のマスに (y−3)² のような長い式を書くときは、作るときに { roomy: true }（2つめの長さを長めにかく）。holds(j, 式) で、よこ j 列めに式が入るかが分かる。
  *     □ のような分からない長さの図は、{ noTiles: true } にする（うすい区切り線の数で、答えが分かってしまうため）。
  *   できること：2項×2項（はじめの項は正。2つめは負でもよい）、1項×何項か（正の項だけ、または2項で2つめが負）、正の項だけなら何項でも。
  *   できないこと：はじめの項が負、3項以上で負の項があるもの。fits(rows, cols) が false なら、BoxFig を使う。
  *
  * ■ BoxFig.view(…)
  *       const B = new BoxFig(T('x+2'), T('x-3y+1'));
- *       B.view({ show: 3, hot: 'last' })          はじめの3ますに積を書く
- *       B.view({ tray: T('x^2-3xy+3x-6y+2') })    表の下に、まとめた答えをならべる（同じ文字のますから、文字が落ちてくる：B.dropping(…)）
- *       B.view({ dim: (i, j) => … })              使わないますを、うすくする（x² の係数だけを求めるとき、など）
+ *       B.view({ show: 3, hot: 'last' })          はじめの3マスに積を書く
+ *       B.view({ tray: T('x^2-3xy+3x-6y+2') })    表の下に、まとめた答えをならべる（同じ文字のマスから、文字が落ちてくる：B.dropping(…)）
+ *       B.view({ dim: (i, j) => … })              使わないマスを、うすくする（x² の係数だけを求めるとき、など）
  *     わり算（面積と、たてが分かっていて、よこを求める）：new BoxFig(T('2x'), T('2x+3')).view({ heads: 1 }) は、よこの長さを1つめだけ書き、あとは「？」にする。
  *
  * ■ pairFig(T('x+3'), T('x+5'), 4)   弧を4本まで引いた図。下に、積が①②③④の順にならぶ
@@ -47,11 +47,11 @@
  *
  * ■ 色：文字の部分の種類ごとに決まる（pensOf）。札の色（algebra.ts・multi.ts）と同じになる。6種類めからは黒（multi.ts では、札にしないで書く）。
  *   たての2つめは緑、よこの2つめは紫で書く（公式の a と b の色）。変えたいときは rowPen・colPen。
- *   図の外の式に、図に無い種類の項があるときは（2a(3a−5b) の 3a など）、pens に pensOf(式ぜんぶの項) を渡すと、札と図の色がそろう。
+ *   図の外の式に、図に無い種類の項があるときは（2a(3a−5b) の 3a など）、pens に pensOf(式全部の項) を渡すと、札と図の色がそろう。
  *   A の中を開いた図（open）の色を、式の札と合わせたいときは、openPen に色の決めかたを渡す。
  * ■ 文字の大きさ：emWide(式) は、かっこの分もたした文字の幅（em）。fitSize(式, 幅px) は、その幅に入る文字の大きさ。自分で図をかくときにも使える。
- *   分数はたてに長いので、低いますに書くときは、5つめに使える高さも渡す：fitSize('[1/4]', 31, 16, 10.5, 31)。
- *   1つぶんの長さ・x 1つぶんの長さで、うすい線を入れる（5x は x の棒が5本、15 は 1 のますが 3×5、(2x)² は x² が4つ、と数えられる）。 */
+ *   分数はたてに長いので、低いマスに書くときは、5つめに使える高さも渡す：fitSize('[1/4]', 31, 16, 10.5, 31)。
+ *   1つぶんの長さ・x 1つぶんの長さで、うすい線を入れる（5x は x の棒が5本、15 は 1 のマスが 3×5、(2x)² は x² が4つ、と数えられる）。 */
 import { qabs, qadd, qeq, qmul, type Rat } from '../core/rational.ts';
 import { mHeight, mWidth, mx } from '../math/m.ts';
 import { monoDeg, monoKey, ptMx, type Mono, type PT } from '../math/poly.ts';
@@ -191,9 +191,9 @@ export interface AreaOpt {
   colT?: readonly (string | null | undefined)[];
   /** 分ける前の長方形の、辺の文字を変える */
   whole?: readonly [string | null, string | null];
-  /** ますに書く積を変える（'□x' など） */
+  /** マスに書く積を変える（'□x' など） */
   cellT?: (i: number, j: number) => string | null | undefined;
-  /** ますの色を変える */
+  /** マスの色を変える */
   cellPen?: (i: number, j: number) => Pen | null | undefined;
   /** 辺の文字の色。省くと、1つめは黒、2つめは たて 緑 c・よこ 紫 d（公式の a と b の色） */
   rowPen?: readonly Pen[];
@@ -204,24 +204,24 @@ export interface AreaOpt {
   noTiles?: boolean;
   /** 合わせる形（join）は使わない。その分の場所をあけず、大きくかく */
   noJoin?: boolean;
-  /** 2つめの長さを、長めにかく（角のますに (y−3)² のような、長い式を書くとき） */
+  /** 2つめの長さを、長めにかく（角のマスに (y−3)² のような、長い式を書くとき） */
   roomy?: boolean;
-  /** 種類ごとの色の決めかた（省くと、図の中のますだけを見て決める。式の札と合わせたいときに、pensOf(式ぜんぶの項) を渡す） */
+  /** 種類ごとの色の決めかた（省くと、図の中のマスだけを見て決める。式の札と合わせたいときに、pensOf(式全部の項) を渡す） */
   pens?: (m: Mono) => Pen;
   /** 合わせた所（view の sum）に、あとで書く、いちばん長い式（A をもどした '3(x-y)' など）。中に入らないときのために、右の場所をあけておく */
   sumMax?: string;
 }
 type Pick = (i: number, j: number) => boolean;
 export interface AreaView {
-  /** 分けた線：none 分ける前、row たての辺だけ分ける（横の線）、all ぜんぶ。省くと all */
+  /** 分けた線：none 分ける前、row たての辺だけ分ける（横の線）、all 全部。省くと all */
   cut?: 'none' | 'row' | 'all';
-  /** 積を書くますの数（左上から順）。省くと、ぜんぶ */
+  /** 積を書くマスの数（左上から順）。省くと、全部 */
   show?: number;
-  /** 光らせるます。'last' は、いま書いたます */
+  /** 光らせるマス。'last' は、いま書いたマス */
   hot?: 'last' | Pick;
-  /** うすくするます */
+  /** うすくするマス */
   dim?: Pick;
-  /** 点線のわくだけにするます（まだ無い所・欠けている所） */
+  /** 点線のわくだけにするマス（まだ無い所・欠けている所） */
   ghost?: Pick;
   /** 合わせる動き（0 分けたまま 〜 1 合わせた形）。canJoin のときだけ */
   join?: number;
@@ -231,7 +231,7 @@ export interface AreaView {
   sumLen?: string;
   /** 切って動かす（0 切る前 〜 1 はめた形）。和と差の積（isPM）のときだけ */
   swing?: number;
-  /** ますの積を、いまだけ変える（'3×5' など） */
+  /** マスの積を、いまだけ変える（'3×5' など） */
   cellT?: (i: number, j: number) => string | null | undefined;
   /** 辺の文字を、いまだけ変える（A を x+y にもどした所など。符号は書かない）。null の所は、そのまま */
   rowT?: readonly (string | null | undefined)[];
@@ -277,7 +277,7 @@ export class AreaFig {
   private readonly ox: number;
   private readonly oy: number;
   private readonly pens: (m: Mono) => Pen;
-  /** 辺から、1段目・2段目の文字までのきょり */
+  /** 辺から、1段目・2段目の文字までの距離 */
   private readonly top1: number;
   private readonly top2: number;
   private readonly left2: number;
@@ -334,8 +334,8 @@ export class AreaFig {
     /* 打ち消したあとの残りがせまくて、中に式が入らないときは、右の外に書く場所をとる */
     const left = mixed ? (o.sumMax ?? `-${areaMx({ c: qabs(qadd(rows[1].c, cols[1].c)), m: mulM(rows[1].m, cols[0].m), ...decOf(rows[1], cols[1]) })}`) : '';
     /* 重ねる長さ：short 短いほう、rest 残り、long 長いほう、の下限。
-       よこが短いほうになるときは、角のます（-18y^2 など）の文字が入る長さにする。その分、残りは、文字が入るだけにする */
-    /* 角の積が分数のときは、たてに長い文字が入るように、角のますを大きめにする */
+       よこが短いほうになるときは、角のマス（-18y^2 など）の文字が入る長さにする。その分、残りは、文字が入るだけにする */
+    /* 角の積が分数のときは、たてに長い文字が入るように、角のマスを大きめにする */
     const corner = two && mHeight(mx(this.product(1, 1))) > 1.5 ? 31 : 0;
     const small = (s: string): number => emWide(s) * 1.04 * 10.5,
       narrow = mixed && num(rows[1].c) > num(cols[1].c),
@@ -412,11 +412,11 @@ export class AreaFig {
     this.h = Math.round(this.oy + Math.max(high1, ...this.R.map((p) => p.b)) + 5);
   }
 
-  /** ますの色 */
+  /** マスの色 */
   pen(i: number, j: number): Pen {
     return this.o.cellPen?.(i, j) ?? this.pens(mulM(this.rows[i].m, this.cols[j].m));
   }
-  /** ますの積（符号つき） */
+  /** マスの積（符号つき） */
   product(i: number, j: number): string {
     return this.o.cellT?.(i, j) ?? areaMx(mulT(this.rows[i], this.cols[j]));
   }
@@ -450,7 +450,7 @@ export class AreaFig {
   private get gap(): number {
     return this.R[1].neg || this.C[1].neg ? GAP : 0;
   }
-  /** 合わせたあとの、ますの場所。x² は左上、x の長方形はその右にならべ、数の長方形はその下 */
+  /** 合わせたあとの、マスの場所。x² は左上、x の長方形はその右にならべ、数の長方形はその下 */
   private joined(i: number, j: number): Box {
     const X = this.C[0].len,
       a = this.R[1].len,
@@ -479,7 +479,7 @@ export class AreaFig {
   }
 
   /** もとの長方形（はじめの項どうし）の、たて・よこを変えていく図。「1辺 x cm の正方形の、たてを 3 cm 長く、よこを 2 cm 短く」のような文章題に使う。
-   *  r・c は、たて・よこの変わり具合（0 もとのまま 〜 1 変えたあと。とちゅうの数は、動きに）。変え終わった辺には、変えたあとの長さ（x+3）を書く。
+   *  r・c は、たて・よこの変わり具合（0 もとのまま 〜 1 変えたあと。途中の数は、動きに）。変え終わった辺には、変えたあとの長さ（x+3）を書く。
    *  大きさと場所は view(…) と同じなので、つづけて出せる。項は、たてもよこも2つまで */
   changing(r: number, c: number): Scene {
     const { R, C, ox, oy, o } = this,
@@ -536,7 +536,7 @@ export class AreaFig {
       }
       return this.paper([...els, ...this.edges('whole', 0, undefined, undefined, v.base)], v.alt ?? `たて ${this.o.whole?.[0] ? say(this.o.whole[0]) : this.words(R)}、よこ ${this.o.whole?.[1] ? say(this.o.whole[1]) : this.words(C)} の長方形${v.base ? `と、もとの、たて ${say(R[0].s)}、よこ ${say(C[0].s)} の長方形` : ''}`);
     }
-    /* ますを、たす所・ひく所の順にかく（ひく所が上にくるように） */
+    /* マスを、たす所・ひく所の順にかく（ひく所が上にくるように） */
     const order = [...Array(nr * nc).keys()].sort((p, q) => {
       const s = (k: number): number => (R[Math.floor(k / nc)].neg ? 1 : 0) + (C[k % nc].neg ? 1 : 0);
       return s(p) - s(q) || p - q;
@@ -583,7 +583,7 @@ export class AreaFig {
         const [p, room] = this.spot(i, j, b, join);
         /* 帯が2本ともまわっている間は、文字どうしが重なるので、書かない */
         if (join > 0 && join < 0.72 && R[1]?.neg && C[1]?.neg && i + j > 0) continue;
-        /* 分数は、たてに長い。下の段のますは低いので、高さにも合わせる。帯が起き上がるにつれて、ふつうの大きさにもどす */
+        /* 分数は、たてに長い。下の段のマスは低いので、高さにも合わせる。帯が起き上がるにつれて、ふつうの大きさにもどす */
         const tall = !i ? undefined : j ? b.h : R[i].len + join * 60;
         text(`t${i}${j}`, p, v.cellT?.(i, j) ?? this.product(i, j), room, { pen, ...(faint ? { o: 0.35 } : {}), ...(neg || (both && join < 1) ? { box: true } : {}) }, tall);
       }
@@ -678,7 +678,7 @@ export class AreaFig {
     b.x += up;
     b.y += up;
     const hole = boxOf(ox + X - a, oy + X - a, a, a);
-    /* 色は、ますの種類の色（(5+x)(5−x) では、25 が数の色、x² が2乗の色） */
+    /* 色は、マスの種類の色（(5+x)(5−x) では、25 が数の色、x² が2乗の色） */
     const pA = this.pen(0, 0),
       pB = this.pen(1, 1);
     const els: El[] = [poly('c00', box4(main), { pen: pA, fill: 0.22, w: 1.9, enter: 'fade' }), poly('c10', box4(b), { pen: done ? pA : 'a', fill: done ? 0.22 : 0.34, w: done ? 1.9 : 2.4, enter: 'fade' })];
@@ -727,10 +727,10 @@ export class AreaFig {
     ];
   }
 
-  /** ますの文字を書く場所と、使える幅。ひく帯と重なる所は、さけて書く */
+  /** マスの文字を書く場所と、使える幅。ひく帯と重なる所は、さけて書く */
   private spot(i: number, j: number, b: Box, join: number): [P2, number] {
     if (join > 0.5) {
-      /* 重ねて打ち消すときは、長いほうの文字を、重なっていない所（右がわ）に書く */
+      /* 重ねて打ち消すときは、長いほうの文字を、重なっていない所（右側）に書く */
       const lo = Math.min(this.R[1].len, this.C[1].len),
         long = !this.same && i + j === 1 && (this.C[1].len >= this.R[1].len ? j === 1 : j === 0),
         w = Math.abs(b.a) > 45 ? b.h : b.w;
@@ -855,23 +855,23 @@ export interface BoxOpt {
   cellPen?: (i: number, j: number) => Pen | null | undefined;
   rowPen?: readonly Pen[];
   colPen?: readonly Pen[];
-  /** ますの高さ（px）。省くと 40 */
+  /** マスの高さ（px）。省くと 40 */
   rowH?: number;
   /** 表の下に、答えをならべる場所をあける */
   tray?: boolean;
-  /** 左上のますの記号（省くと ×。わり算の図では '÷' など） */
+  /** 左上のマスの記号（省くと ×。わり算の図では '÷' など） */
   mark?: string;
-  /** 種類ごとの色の決めかた（省くと、表の中のますだけを見て決める） */
+  /** 種類ごとの色の決めかた（省くと、表の中のマスだけを見て決める） */
   pens?: (m: Mono) => Pen;
 }
 export interface BoxView {
-  /** 積を書くますの数（左上から順）。省くと、ぜんぶ */
+  /** 積を書くマスの数（左上から順）。省くと、全部 */
   show?: number;
-  /** ますごとに、書くかを決める（show より先に見る） */
+  /** マスごとに、書くかを決める（show より先に見る） */
   on?: Pick;
   hot?: 'last' | Pick;
   dim?: Pick;
-  /** 上の見出しを書く数（わり算のとき。あとは「？」）。省くと、ぜんぶ */
+  /** 上の見出しを書く数（わり算のとき。あとは「？」）。省くと、全部 */
   heads?: number;
   /** 見出しを光らせる */
   hotHead?: { row?: number; col?: number };
@@ -927,7 +927,7 @@ export class BoxFig {
   private mid(i: number, j: number): [number, number] {
     return [this.x0 + this.hw + (j + 0.5) * this.cw, 4 + this.hh + (i + 0.5) * this.rh];
   }
-  /** 答えが、ますから落ちてくる動き。end は view({ tray: … }) で作ったもの */
+  /** 答えが、マスから落ちてくる動き。end は view({ tray: … }) で作ったもの */
   dropping(end: Scene, v: BoxView): (t: number) => Scene {
     return (t) => (t >= 1 ? end : this.view({ ...v, t }));
   }
@@ -1000,7 +1000,7 @@ export class BoxFig {
           if (monoKey(mulM(r.m, c.m)) !== key || !isOn(i, j)) return;
           pen = this.pen(i, j);
           if (t >= 0.72) return;
-          /* ますの文字の写しが、答えの場所へ落ちる */
+          /* マスの文字の写しが、答えの場所へ落ちる */
           const [x, y0] = this.mid(i, j),
             s = v.cellT?.(i, j) ?? this.product(i, j);
           lab.push(txt(`m${i}${j}`, at(lerp(x, S[k].x, e), lerp(y0, y, e)), s, { pen, bold: true, size: fitSize(s, this.cw), enter: 'none' }));
@@ -1016,7 +1016,7 @@ export class BoxFig {
       C = this.cols
         .map((_, j) => (j < (v.heads ?? this.cols.length) ? say(this.colS(j)) : '？'))
         .join(v.heads !== undefined && v.heads < this.cols.length ? '、' : '');
-    return `かけ算の表。左が ${R}、上が ${C}。ますは ${all.join('、') || 'まだ空'}${v.tray ? `。まとめると ${say(v.tray.map((t, i) => areaMx(t, i === 0)).join(''))}` : ''}`;
+    return `かけ算の表。左が ${R}、上が ${C}。マスは ${all.join('、') || 'まだ空'}${v.tray ? `。まとめると ${say(v.tray.map((t, i) => areaMx(t, i === 0)).join(''))}` : ''}`;
   }
 }
 

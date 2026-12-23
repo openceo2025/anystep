@@ -10,8 +10,8 @@
  *       ])
  *   同じ id のものは、次の図へなめらかに動く。だから、手のたびに「このあと、こう見える」だけを書けばよい。
  *   手のたびに図の高さが変わると、下の式のカードが上下して読みにくい。sheet(…, { min: 180 }) で高さの下限をそろえられる。
- *   文字は、ぜんぶ数式の記法で書く。単位の英字は '…' で囲む（"300 'm'"）。囲まないと、文字式の m（斜体）になる。
- *   文字の幅は wOf(文字, 大きさ) で見積もれる。ただし、少しのずれはある。右や左の端にそろえるときは、見積もって真ん中を計算するより、
+ *   文字は、全部数式の記法で書く。単位の英字は '…' で囲む（"300 'm'"）。囲まないと、文字式の m（斜体）になる。
+ *   文字の幅は wOf(文字, 大きさ) で見積もれる。ただし、少しのずれはある。右や左の端にそろえるときは、見積もってまん中を計算するより、
  *   txt の anchor: 'r'（右そろえ）・'l'（左そろえ）を使うほうが、はみ出さない。
  *
  * ■ 帯（bars）… 量の大きさを、帯の長さで表す。テープ図・線分図
@@ -28,17 +28,17 @@
  *     ・返り値の X(i, 段) は、部分 i の左の端の位置（px）。i = 部分の数 なら、右の端。top(段) は、帯の上の端。
  *   波かっこだけを使いたいときは brace('id', 左, 右, y, 文字, { down: true })。ほかの線が文字の所を通るときは box: true（文字のうしろをぬる）。
  *
- * ■ 順に開く表（StepTable）… ますに順に式が入る。次に入るますには「？」を出す
+ * ■ 順に開く表（StepTable）… マスに順に式が入る。次に入るマスには「？」を出す
  *       const T = new StepTable('w', [
  *         ['',        'りんご',            'みかん',                 '合計'],
  *         ['個数',    { v: 'x', at: 1 },   { v: '10-x', at: 2 },     '10'],
  *         ['代金',    { v: '120x', at: 3 }, { v: '80(10-x)', at: 3 }, '960'],
  *       ], { head: 'both' });
- *       T.at(0) … はじめから分かっているますだけ（at を書かないます）。T.at(1) … x が入り（青くぬる）、次の「10−x」のますに「？」。
- *       T.at(3, { set: { '1-1': '4' } }) … 1行1列のますだけ、べつの中身にする（答えの数を入れて確かめるとき）
- *       T.at(3, { hot: ['2-1', '2-2', '2-3'], signs: { row: 2, v: ['+', '='] } }) … 「代金」の行を目立たせて、ますの境目に ＋ と ＝ をのせる
+ *       T.at(0) … はじめから分かっているマスだけ（at を書かないます）。T.at(1) … x が入り（青くぬる）、次の「10−x」のマスに「？」。
+ *       T.at(3, { set: { '1-1': '4' } }) … 1行1列のマスだけ、べつの中身にする（答えの数を入れて確かめるとき）
+ *       T.at(3, { hot: ['2-1', '2-2', '2-3'], signs: { row: 2, v: ['+', '='] } }) … 「代金」の行を目立たせて、マスの境目に ＋ と ＝ をのせる
  *         （表の横の1行が、そのまま方程式に見える。方程式をつくる手で使う）
- *     ・列の幅と行の高さは、ぜんぶ開いたときに合わせて先に決めるので、開いていくとちゅうで動かない。分数が入る表は、行が高くなる。
+ *     ・列の幅と行の高さは、全部開いたときに合わせて先に決めるので、開いていく途中で動かない。分数が入る表は、行が高くなる。
  *     ・ふつうの表でよければ、chart.ts の table を使う。
  *
  * ■ 道（Road）と、歩く人（walker）… 道のりの図。人・自転車・車が動く
@@ -50,8 +50,8 @@
  *       ])])
  *     ・レーンは上から 0, 1。追いつく問題は、2人を別のレーンにすると、進んだ道のりを見くらべられる。出会う問題は1つのレーンでよい。
  *     ・by は 'walk'（省くとこれ）・'bike'・'car'・'train'。dir: -1 で左向き。歩く人は、進むと足が動く。
- *       はばの広い乗り物は、道のはしでは、少し内がわに止まる（家や駅の絵に重ならないように）。
- *     ・places に { name: '橋', at: 500 } のように at を書くと、とちゅうの場所になる（絵は道の上に出る。その分、図が高くなる）。
+ *       はばの広い乗り物は、道のはしでは、少し内側に止まる（家や駅の絵に重ならないように）。
+ *     ・places に { name: '橋', at: 500 } のように at を書くと、途中の場所になる（絵は道の上に出る。その分、図が高くなる）。
  *     ・道のり → px は R.X(m)、レーンの地面の高さは R.Y(レーン)。道の下に矢印や波かっこを足すときに使う。
  *     ・同じ時間に同時に動かすときは、位置だけを変えた次の図を書けばよい（まっすぐ動く）。
  *       速さのちがいや、出発のずれを正しく見せたいときは tween: (t) => 時刻 t の図 を書く。最後の形は、その手の fig と同じにする。
@@ -61,7 +61,7 @@
  *       [...P.base(), ...P.path('a', 0, 0.6, { pen: 'c' }), ...P.token('A', 0.6, 'A', { pen: 'c' })]
  *     ・進んだ量は「何周ぶんか」で書く。正が時計まわり、負が反時計まわり。0 はいちばん上（スタート）。
  *     ・まわる動きは tween で書く（位置をまっすぐ動かすと、池の上を通ってしまう）。
- *     ・池の名前は base({ name: "1周\n1200 'm'" }) のように、\n で2行にできる。2人の線は、path の r（半径）を変えて、内がわと外がわに分ける。
+ *     ・池の名前は base({ name: "1周\n1200 'm'" }) のように、\n で2行にできる。2人の線は、path の r（半径）を変えて、内側と外側に分ける。
  *
  * ■ 食塩水（beaker・saltBar）
  *       beaker('a', { x: 20, y: 20, level: 0.6, dark: shade(8), inside: '8%', above: "300 'g'" })     濃いほど、水の色がこくなる（shade に百分率を渡す）
@@ -78,12 +78,12 @@
  *     ・salt.k は帯の長さの割合（いちばん長いものを 1）。split: [0.4, 0.6] と書くと、2色に分かれた帯になる（まぜた後の食塩の内わけ）。
  *       salt.ids で部品に名前をつけて、次の図で別の入れものの同じ名前にすると、食塩の帯がそこへ動いていく（「まぜる」が目で分かる）。
  *     ・flow: { dir: 'in', v: "毎分3 'L'" } で、水が入る矢印（'out' は、底から出ていく矢印）。'in' は入れものの上に出るので、weight とは重なる。
- *     ・食塩の文字が、手のとちゅうで分数に変わるときは、はじめから tall: true にする（図の高さが変わらない）。
+ *     ・食塩の文字が、手の途中で分数に変わるときは、はじめから tall: true にする（図の高さが変わらない）。
  *
  * ■ 過不足の図（deal）… 1人に a 個ずつ配る・c 個ずつ配るを、上下にならべる
  *       deal('d', [{ each: 4, over: 6 }, { each: 5, over: -3 }], { y, need: ['4x個', '5x個'], total: '全部の個数' })
  *     ・箱が1人分、丸が1個。余りは箱の外のだいだい、足りない分は赤い白ぬきの丸。全部の個数の所に、上下を通るたての点線が引かれる。
- *     ・人数が分かるまでは、とちゅうを「…」にする。people: 9 と書くと、ほんとうの人数の箱がならぶ（多すぎて入らないときは「…」のまま）。
+ *     ・人数が分かるまでは、途中を「…」にする。people: 9 と書くと、ほんとうの人数の箱がならぶ（多すぎて入らないときは「…」のまま）。
  *     ・数が大きくて丸がかけないときは、自動で、箱に数字を書き、余り・不足は帯にする（長さで大小をくらべる）。
  *     ・数え方は unit: '枚'。hot: 'over' | 'need' | 'total' で、余りと不足・配る個数・全部の個数の、どれかを目立たせる。
  *
@@ -119,7 +119,7 @@ export function sheet(alt: string, blocks: readonly ((y: number) => Block)[], o:
   return paper(els, Math.round(Math.max(y, o.min ?? 0)), alt);
 }
 
-/** 記法の文字の幅・高さ（px）。ますや右の端に合わせるときに、はみ出さないよう、かっこの分を少し足す */
+/** 記法の文字の幅・高さ（px）。マスや右の端に合わせるときに、はみ出さないよう、かっこの分を少し足す */
 export const wOf = (v: string, size: number): number => (mWidth(mx(v)) + 0.08 * (v.match(/[()]/g)?.length ?? 0)) * size;
 const hOf = (v: string, size: number): number => mHeight(mx(v)) * size * 1.2;
 /** 幅 w の文字が、紙からはみ出さない所まで寄せる */
@@ -191,7 +191,7 @@ export interface BarPart {
   id?: string;
 }
 export interface BarSpan {
-  /** 部分の番号。[0, 1] なら、0番目と1番目をあわせた長さ */
+  /** 部分の番号。[0, 1] なら、0番目と1番目を合わせた長さ */
   of: readonly [number, number];
   v: string;
   pen?: Pen;
@@ -322,7 +322,7 @@ export function bars(id: string, rows: readonly BarRow[], o: BarsOpt = {}): Bars
 /* ---- 順に開く表 ---- */
 
 export interface StepCell extends Cell {
-  /** 何番目に開くます か（1, 2, 3…）。省くと、はじめから見えている */
+  /** 何番目に開くマス か（1, 2, 3…）。省くと、はじめから見えている */
   at?: number;
 }
 export class StepTable {
@@ -342,11 +342,11 @@ export class StepTable {
     /* 余った幅は、見出しの列いがいに同じだけ配る */
     this.cols = o.cols ?? (total >= W ? need : need.map((w, i) => (i === 0 && o.head !== 'row' && o.head !== 'none' ? w : w + (W - total) / (n - (o.head !== 'row' && o.head !== 'none' ? 1 : 0)))));
   }
-  /** n 番目まで開いた表。n 番目のますは青くぬる。
-   *    ask  「？」を出すます。省くと、次（n+1 番目）のます。false なら出さない。['3-1', '3-2'] のように、行-列で選べる
-   *    set  べつの中身にするます（行-列 → 中身）
-   *    hot  だいだいで目立たせるます
-   *    signs  ますとますの境目に出す記号。{ row: 3, v: ['+', '='] } なら、3行目の1列目と2列目のあいだに +、その次に = */
+  /** n 番目まで開いた表。n 番目のマスは青くぬる。
+   *    ask  「？」を出すマス。省くと、次（n+1 番目）のマス。false なら出さない。['3-1', '3-2'] のように、行-列で選べる
+   *    set  べつの中身にするマス（行-列 → 中身）
+   *    hot  だいだいで目立たせるマス
+   *    signs  マスとマスの境目に出す記号。{ row: 3, v: ['+', '='] } なら、3行目の1列目と2列目のあいだに +、その次に = */
   at(n: number, o: { y?: number; ask?: boolean | readonly string[]; set?: Record<string, string | Cell>; hot?: readonly string[]; signs?: { row: number; v: readonly (string | null)[]; from?: number } } = {}): Block {
     const cells = this.rows.map((r, i) =>
       r.map((c, j): Cell | null => {
@@ -479,7 +479,7 @@ export class Road {
     this.lh = o.laneH ?? 58;
     this.side = o.side ?? 32;
     this.n = o.lanes ?? 1;
-    /* とちゅうの場所の絵は、人の名前より上に置く。その分だけ、上をあける */
+    /* 途中の場所の絵は、人の名前より上に置く。その分だけ、上をあける */
     this.mid = (o.places ?? []).some((p) => p.at !== undefined && p.at > 0 && p.at < o.len);
     this.y0 = (o.y ?? 0) + (this.mid ? 64 : 39);
     this.h = this.y0 + (this.n - 1) * this.lh + 21;
@@ -532,13 +532,13 @@ export class Road {
       x1 = this.X(b),
       size = o.size ?? 13.5;
     const els: El[] = [seg(id, at(x0, y), at(x1, y), { pen: o.pen ?? 'a', w: 4.6, enter: 'draw', ...(o.dash ? { dash: true } : {}), ...(o.hot ? { hot: true } : {}), ...(o.arrow && Math.abs(x1 - x0) > 14 ? { ends: '>' } : {}) })];
-    /* 短い道のりの文字が、左右のはしの場所の名前に重ならないように、道の内がわに寄せる */
+    /* 短い道のりの文字が、左右のはしの場所の名前に重ならないように、道の内側に寄せる */
     const w = wOf(v, size) / 2,
       [L, Rt] = this.edges;
     if (v) els.push(txt(`${id}-t`, at(Math.min(Rt - w - 7, Math.max(L + w + 7, (x0 + x1) / 2)), o.up ? y - 13 : y + 13), v, { size, pen: o.pen ?? 'a', bold: true }));
     return els;
   }
-  /** 道のり m の所にいる人・乗り物。自転車や車は、はばが広いので、道のはしでは少しだけ内がわに止める（家や駅の絵に重ならないように） */
+  /** 道のり m の所にいる人・乗り物。自転車や車は、はばが広いので、道のはしでは少しだけ内側に止める（家や駅の絵に重ならないように） */
   walk(key: string, m: number, lane: number, o: WalkerOpt = {}): El[] {
     const inner = this.side + Math.max(0, HALF[o.by ?? 'walk'] - 8);
     return walker(`${this.id}-${key}`, Math.min(PW - inner, Math.max(inner, this.X(m))), this.Y(lane) - 1, o);
@@ -591,12 +591,12 @@ export class Pond {
       circ(`${id}-w`, at(cx, cy), r - 9, { pen: 'a', fill: 0.13, line: false, enter: 'none' }),
       circ(`${id}-r`, at(cx, cy), r, { pen: 'g', w: 6, o: 0.3, enter: 'none' }),
       seg(`${id}-s`, at(s[0], s[1] - 7), at(s[0], s[1] + 7), { w: 2.4, pen: 'g', enter: 'none' }),
-      /* 名前は \n で2行に分けられる（内がわを回るこまと重ならないように） */
+      /* 名前は \n で2行に分けられる（内側を回るこまと重ならないように） */
       ...(o.name ?? '').split('\n').filter(Boolean).map((v, i, a) => txt(`${id}-n${i || ''}`, at(cx, cy + (i - (a.length - 1) / 2) * 17), v, { size: 13, enter: 'none' })),
       ...(o.start ? [txt(`${id}-sn`, at(s[0], s[1] + 15), o.start, { size: 11.5, pen: 'g', enter: 'none' })] : []),
     ];
   }
-  /** a 周 から b 周 までに進んだ道。1周をこえた分は、少し外がわにかく（3周分まで） */
+  /** a 周 から b 周 までに進んだ道。1周をこえた分は、少し外側にかく（3周分まで） */
   path(key: string, a: number, b: number, o: { pen?: Pen; hot?: boolean; r?: number } = {}): El[] {
     const { cx, cy, r } = this.o,
       R = o.r ?? r,
@@ -790,7 +790,7 @@ export interface DealOpt {
   hot?: 'over' | 'need' | 'total';
 }
 /** 1人分の箱に分けて配る図を、上下にならべる。かき方は3つあって、数の大きさで、自動でえらぶ。
- *  ① 人数が分かっていて、箱が細くなりすぎない：ほんとうの長さで、ぜんぶの箱をかく
+ *  ① 人数が分かっていて、箱が細くなりすぎない：ほんとうの長さで、全部の箱をかく
  *  ② 人数が分からない：左の箱 … 右の箱。余る・足りないは、丸の数もほんとうの数
  *  ③ 数が大きくて、丸がかけない：箱には数字。余る・足りないは帯にして、長さで大小をくらべる */
 export function deal(id: string, rows: readonly DealRow[], o: DealOpt = {}): Block {
@@ -802,7 +802,7 @@ export function deal(id: string, rows: readonly DealRow[], o: DealOpt = {}): Blo
   const lack = Math.max(...rows.map(neg)),
     most = Math.max(...rows.map((r) => r.each));
   const titles = rows.map((r) => r.title ?? `1人に ${r.each}${u1}ずつ`);
-  /* 右の端に、つづけてかく箱の数。足りない分がぜんぶ入るだけ、ならべる（足りない分は、かならず点線より右にある） */
+  /* 右の端に、つづけてかく箱の数。足りない分が全部入るだけ、ならべる（足りない分は、かならず点線より右にある） */
   const tail = rows.map((r) => Math.max(1, Math.ceil(neg(r) / r.each)));
   let u = 0,
     k = 3,
@@ -863,7 +863,7 @@ export function deal(id: string, rows: readonly DealRow[], o: DealOpt = {}): Blo
         }
         continue;
       }
-      /* 箱のとちゅうから足りないとき：ある分だけを、青くぬる（点線と重なるので、数字は書かない） */
+      /* 箱の途中から足りないとき：ある分だけを、青くぬる（点線と重なるので、数字は書かない） */
       const part = bad && x + 3 < end;
       if (part) els.push(boxAt(`${bid}-p`, x + 1, top, end - x - 1, h, { pen: 'a', fill: 0.14, w: 1.6 }));
       if (bw > 13 && !part) els.push(txt(`${bid}-t`, at(x + bw / 2, top + h / 2), String(r.each), { size: fit(String(r.each), 13, bw - 4, 8) }));

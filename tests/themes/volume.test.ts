@@ -2,7 +2,7 @@
  *
  *   まわしてできる立体 …… 断面の線を細かく切って、うすい円板（π×半径²×厚さ）と細い帯（円周×はば）を足し集める
  *   平らな面の立体     …… 頂点の座標から、面を1つずつ多角形として、体積と面の広さを出す
- *   逆に求める問題     …… 答えの長さで立体を作りなおして、問題の量にもどるかを見る
+ *   逆に求める問題     …… 答えの長さで立体を作り直して、問題の量にもどるかを見る
  *   途中の行           …… 書いてある式を別に計算して、行から行へ、値が変わっていないことを見る */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -147,7 +147,7 @@ function spin(line: V2[]): Size {
   }
   return { v, s };
 }
-/** 軸の上の点を中心とする円の、右がわの弧（角 a0 → a1 度） */
+/** 軸の上の点を中心とする円の、右側の弧（角 a0 → a1 度） */
 const bow = (z: number, r: number, a0: number, a1: number): V2[] =>
   Array.from({ length: 1201 }, (_, i) => {
     const t = ((a0 + ((a1 - a0) * i) / 1200) * Math.PI) / 180;
@@ -229,7 +229,7 @@ function pairs(p: P, got: number[]): [number, number][] {
     case 'tpyr': {
       const a = n(p.a);
       if (p.w === 'v') return pick(pyramid([[0, 0], [a, 0], [a / 3, n(p.h)]], [a / 3, 1, n(p.H)]), 'v');
-      /* 底面は正三角形。頂点は、その真ん中の真上 */
+      /* 底面は正三角形。頂点は、そのまん中の真上 */
       const k = (a * Math.sqrt(3)) / 2;
       return pick(pyramid([[0, 0], [a, 0], [a / 2, k]], [a / 2, k / 3, up(null, p.l, k / 3)]), p.w, (a * k) / 2);
     }
@@ -438,7 +438,7 @@ test('volume：答えが、立体を組み立ててはかった大きさと合�
     for (const [a, b] of pairs(p, got)) assert.ok(near(a, b, tol), `?q=${c}：${a} と ${b} が合わない（答え ${sol.answer}）`);
     seen.add(p.k);
   }
-  /* 問題の型を、ぜんぶ通ったか */
+  /* 問題の型を、全部通ったか */
   assert.equal(seen.size, 37, [...seen].join(' '));
 });
 
@@ -485,12 +485,12 @@ test('volume：途中のどの行も、書いてある計算が合っている',
       if (l.kind !== 'eq') continue;
       const R = sides(l.R);
       same([l.L, ...R], `?q=${c}`, x);
-      /* 「底面積 = 式」が続くあいだは、右がわの値が変わらない */
+      /* 「底面積 = 式」が続くあいだは、右側の値が変わらない */
       const name = mText(l.L);
       if (last && last.name === name) same([last.m, R[0]], `?q=${c}`, x);
       last = { name, m: R[R.length - 1] };
     }
-    /* 文の中の「9×8=72」も、ぜんぶ計算してみる */
+    /* 文の中の「9×8=72」も、全部計算してみる */
     const texts = [sol.check ?? '', ...sol.S.flatMap((s) => [s.desc ?? '', s.why?.rule ?? '', s.why?.warn ?? '', ...(s.why?.blocks ?? []).flatMap((b) => ('text' in b ? [b.text] : [b.note ?? '']))])];
     for (const t of texts) for (const m of mathIn(t)) same(sides(mx(m)), `?q=${c}「${t}」`, x);
     for (const s of sol.S)

@@ -59,7 +59,7 @@ export function openMix(g: number, touched: (id: string) => boolean): void {
         } else if (lv) level = Number(lv);
         else count = Number(n);
         paint();
-        /* 作りなおしたので、おしたボタンにフォーカスをもどす（キーボードで続けてえらべるように） */
+        /* 作り直したので、おしたボタンにフォーカスをもどす（キーボードで続けてえらべるように） */
         const sel = ch ? `[data-ch="${ch}"]` : lv ? `[data-lv="${lv}"]` : `[data-n="${n}"]`;
         d.querySelector<HTMLElement>(sel)?.focus();
       };
@@ -79,7 +79,7 @@ export function showMixResult(m: Mix): void {
   const ok = mixOk(m),
     n = m.list.length,
     miss = m.list.some((x) => x.r === 'x');
-  const say = ok === n ? 'ぜんぶできた！　この範囲は、ばっちりです。' : miss ? '△ の問題は、おすと解き方が見られます。まちがえた問題は、その単元のページで、もう一度解けます。' : 'とばした問題も、おすと解き方が見られます。';
+  const say = ok === n ? '全部できた！　この範囲は、ばっちりです。' : miss ? '△ の問題は、おすと解き方が見られます。まちがえた問題は、その単元のページで、もう一度解けます。' : 'とばした問題も、おすと解き方が見られます。';
   const d = box();
   d.innerHTML = `<h2 id="mix-t" tabindex="-1" autofocus>まぜて練習の結果</h2>
 <p class="mixs"><b${ok ? '' : ' class="z"'}>${ok}</b><span>／ ${n}問できた</span></p>
@@ -98,7 +98,7 @@ export function showMixResult(m: Mix): void {
   d.showModal();
 }
 
-/** とちゅうのもの（1問以上進んでいて、まだ終わっていない）。ホームの「つづきから」に出す */
+/** 途中のもの（1問以上進んでいて、まだ終わっていない）。ホームの「つづきから」に出す */
 export function mixLeft(ready: (id: string) => boolean): { href: string; id: string; at: string } | null {
   const m = loadMix();
   const it = m?.list[m.i];

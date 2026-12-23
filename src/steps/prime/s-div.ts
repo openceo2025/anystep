@@ -34,7 +34,7 @@ export function solveDivs(n: number, what: 'all' | 'cnt'): KitSolution {
     ds = divisors(n),
     pens = pensFor(f.map((x) => x[0]));
   const b = steps();
-  const goal = what === 'all' ? `${n} の約数を ぜんぶ見つける` : `${n} の約数の個数を求める`;
+  const goal = what === 'all' ? `${n} の約数を 全部見つける` : `${n} の約数の個数を求める`;
   if (n === 1) {
     b.start(ctr('1'), { label: '問題の数', desc: '$1$ をわりきる自然数を考える', goal, fig: pairsFig(1, [1]) });
     b.add(ctr('1=1×1'), { label: '約数を書き出す', goal: '1 をわりきる数をさがす', desc: '$1$ をわりきる自然数は、$1$ だけ', why: whyPairs(1), quiz: choose('$1$ の約数は？', '$1$ だけ', [['$1$ と $2$', '$1÷2$ は、わりきれないよ'], ['1つもない', '$1÷1=1$ で、わりきれるよ']]) });
@@ -75,7 +75,7 @@ export function solveDivs(n: number, what: 'all' | 'cnt'): KitSolution {
     });
     return b.done({ answer: `$${total}$ 個`, check: ds.length <= 14 ? `書き出してみると、${listMx(ds)}。たしかに $${total}$ 個ある。` : `小さいほうから $${ds.slice(0, 5).join('"、"')}"、"…$ と、かけて $${n}$ になる組にしていくと、$${total % 2 ? `${(total - 1) / 2}$ 組と1つ` : `${total / 2}$ 組`}できる。`, doneGoal: '約数の個数が分かった！' });
   }
-  /* 表で、ぜんぶの組み合わせを作る */
+  /* 表で、全部の組み合わせを作る */
   if (f.length > 1) {
     const { side, rest } = split(f);
     let top = powers(rest[0]);
@@ -84,9 +84,9 @@ export function solveDivs(n: number, what: 'all' | 'cnt'): KitSolution {
       b.group({
         label: `${rest.map((x) => x[0]).join(' と ')} で表を作る`,
         goal: '先に、2種類の素数を組み合わせる',
-        desc: `まず $${rest.map((x) => x[0]).join('$ と $')}$ だけで作れる約数を、ぜんぶ出す`,
+        desc: `まず $${rest.map((x) => x[0]).join('$ と $')}$ だけで作れる約数を、全部出す`,
         quiz: choose(`$${rest.map((x) => x[0]).join('$ と $')}$ だけで作れる約数は、いくつ？`, `$${product(rest.map((x) => x[1] + 1))}$ 個`, [
-          [`$${rest.reduce((s, x) => s + x[1] + 1, 0) === product(rest.map((x) => x[1] + 1)) ? rest.length : rest.reduce((s, x) => s + x[1] + 1, 0)}$ 個`, '表のますの数を考えよう。たて×よこだよ'],
+          [`$${rest.reduce((s, x) => s + x[1] + 1, 0) === product(rest.map((x) => x[1] + 1)) ? rest.length : rest.reduce((s, x) => s + x[1] + 1, 0)}$ 個`, '表のマスの数を考えよう。たて×よこだよ'],
           [`$${product(rest.map((x) => x[1] + 1)) - 1}$ 個`, 'どちらも使わないとき（$1$）も入れよう'],
         ]),
       });
@@ -104,20 +104,20 @@ export function solveDivs(n: number, what: 'all' | 'cnt'): KitSolution {
     b.group({
       label: 'かけ算の表をうめる',
       goal: '組み合わせを、もれなく作る',
-      desc: `たて $${s.length}$ とおり、よこ $${top.length}$ とおり。ますは $${s.length}×${top.length}=${total}$ 個`,
-      quiz: choose(`表のますは、いくつになる？`, `$${s.length}×${top.length}=${total}$（個）`, [
-        [`$${s.length}+${top.length}=${s.length + top.length}$（個）`, 'たてとよこの、どの組み合わせも1つのますになるよ'],
+      desc: `たて $${s.length}$ とおり、よこ $${top.length}$ とおり。マスは $${s.length}×${top.length}=${total}$ 個`,
+      quiz: choose(`表のマスは、いくつになる？`, `$${s.length}×${top.length}=${total}$（個）`, [
+        [`$${s.length}+${top.length}=${s.length + top.length}$（個）`, 'たてとよこの、どの組み合わせも1つのマスになるよ'],
         s.length > 1 && top.length > 1 ? [`$${s.length - 1}×${top.length - 1}=${(s.length - 1) * (top.length - 1)}$（個）`, '$1$ の行と、$1$ の列も数えよう'] : null,
       ]),
     });
     const inOne = s.length <= 5;
     if (inOne) s.forEach((v, i) => b.step(ctr(top.length <= 9 ? top.map((t) => v * t).join('"、"') : `${top.slice(0, 6).map((t) => v * t).join('"、"')}"、"…`), { label: i === 0 ? '1 をかける' : `${v} をかける`, desc: i === 0 ? `$${side[0]}$ を使わないとき。$1$ をかけるので、よこの数がそのままならぶ` : `$${side[0]}$ を $${i}$ 枚使うとき。よこの数に $${v}$ をかける`, fig: gridFig(s, top, i + 1, pn), ...(i === 1 ? { why: whyCount(f, pens) } : {}) }));
-    else b.step(ctr(`${s.length}×${top.length}=${total}`), { label: '表をうめる', desc: 'たての数と、よこの数をかけて、ますをうめる', fig: gridFig(s, top, s.length, pn, { all: true }), why: whyCount(f, pens) });
+    else b.step(ctr(`${s.length}×${top.length}=${total}`), { label: '表をうめる', desc: 'たての数と、よこの数をかけて、マスをうめる', fig: gridFig(s, top, s.length, pn, { all: true }), why: whyCount(f, pens) });
   }
   b.add(manyLine(ds), {
     label: '小さい順にならべる',
     goal: 'もれがないかを見ながら、答えを書く',
-    desc: ds.length === 2 ? `$${n}$ は素数だから、約数は $1$ と $${n}$ の2つだけ` : `$1$ と $${n}$ も入れて、ぜんぶで $${ds.length}$ 個`,
+    desc: ds.length === 2 ? `$${n}$ は素数だから、約数は $1$ と $${n}$ の2つだけ` : `$1$ と $${n}$ も入れて、全部で $${ds.length}$ 個`,
     fig: pairsFig(n, ds),
     why: whyPairs(n),
     quiz: choose(`$${n}$ の約数は、どれ？`, ds.length <= 9 ? listMx(ds) : `${listMx(ds.slice(0, 6))}、…、$${n}$`, [
@@ -127,7 +127,7 @@ export function solveDivs(n: number, what: 'all' | 'cnt'): KitSolution {
     ]),
   });
   const half = ds.slice(0, Math.ceil(ds.length / 2));
-  return b.done({ answer: listMx(ds), check: `両はしから組にすると、$${half.slice(0, 5).map((d) => `${d}×${n / d}`).join('$、$')}$${half.length > 5 ? ' …' : ''}。どれも $${n}$ になる。`, doneGoal: '約数がぜんぶ見つかった！' });
+  return b.done({ answer: listMx(ds), check: `両はしから組にすると、$${half.slice(0, 5).map((d) => `${d}×${n / d}`).join('$、$')}$${half.length > 5 ? ' …' : ''}。どれも $${n}$ になる。`, doneGoal: '約数が全部見つかった！' });
 }
 
 /* ---- はしご算（最大公約数・最小公倍数） ---- */
@@ -163,7 +163,7 @@ export function rungSteps(b: Builder, a: readonly number[], what: 'g' | 'l', o: 
     left = R.slice(0, n).map((r) => r.p!),
     low = R[n].a;
   const nm = name(what),
-    all = a.length > 2 ? 'ぜんぶ' : '両方';
+    all = a.length > 2 ? '全部' : '両方';
   const low1 = low.filter((x) => x > 1);
   /* わる回数がとても多いときは、左の数を指数でまとめて書く */
   const lx = left.length > 7 ? facMx(group(left)) : left.join('×');
@@ -175,7 +175,7 @@ export function rungSteps(b: Builder, a: readonly number[], what: 'g' | 'l', o: 
   const calcQuiz = (): Quiz[] =>
     choose(`${nm}は、どれ？`, `$${v}$`, [
       what === 'g' ? [`$${l}$`, '下の数までかけると、最小公倍数になるよ'] : [`$${g}$`, product(left) === g ? '左の数だけだと、最大公約数。下の数もかけよう' : 'それは最大公約数。どの数の倍数にもなる数をさがそう'],
-      what === 'g' && left.length > 1 ? [`$${left[0]}$`, '左の数は、ぜんぶかけるよ'] : null,
+      what === 'g' && left.length > 1 ? [`$${left[0]}$`, '左の数は、全部かけるよ'] : null,
       what === 'l' ? [`$${product(a)}$`, 'もとの数をそのままかけると、共通な素数を2回かけてしまうよ'] : [`$${left.reduce((x, y) => x + y, 0)}$`, '左の数は、たすのではなく、かけるよ'],
       [`$${v * 2}$`, what === 'g' ? 'もとの数を、わりきれるかな' : 'もっと小さい公倍数があるよ'],
     ]);
@@ -183,7 +183,7 @@ export function rungSteps(b: Builder, a: readonly number[], what: 'g' | 'l', o: 
     const two = (p: number): boolean => a.filter((x) => x % p === 0).length > 1;
     if (what === 'l' && a.length > 2 && first && !a.every((x) => x % first === 0))
       return choose('2つ以上の数を、わりきれる素数は？', `$${first}$`, [
-        ['ない', '3つぜんぶがわれなくても、2つがわれればよいよ'],
+        ['ない', '3つ全部がわれなくても、2つがわれればよいよ'],
         ...cand.filter((p) => !two(p)).map((p): Ng => [`$${p}$`, a.some((x) => x % p === 0) ? `$${p}$ でわれるのは、$${a.find((x) => x % p === 0)}$ だけだよ` : `どれも、$${p}$ ではわりきれないよ`]),
         ['$1$', '$1$ でわっても、数が変わらないよ。$1$ は素数でもないね'],
       ]);
@@ -218,7 +218,7 @@ export function rungSteps(b: Builder, a: readonly number[], what: 'g' | 'l', o: 
   }
   const last: Scene = rungFig(R, R.length, { mark: what === 'g' ? 'left' : 'both', res: `"${nm}："${expr && expr !== `${v}` ? `${expr}=` : ''}${v}` });
   const row = eq(`"${nm}"`, n || what === 'l' ? (expr && expr !== `${v}` ? `${expr}=#c{${v}}` : `#c{${v}}`) : '#c{1}');
-  const desc = what === 'g' ? (n ? `**左の数**をぜんぶかける。$${expr}${left.length > 1 ? `=${v}` : ''}$` : '共通な素数がないとき、公約数は $1$ だけ。だから最大公約数は $1$') : `**左と下の数**を、L字にぜんぶかける。${expr === `${v}` ? `$${v}$` : `$${expr}=${v}$`}`;
+  const desc = what === 'g' ? (n ? `**左の数**を全部かける。$${expr}${left.length > 1 ? `=${v}` : ''}$` : '共通な素数がないとき、公約数は $1$ だけ。だから最大公約数は $1$') : `**左と下の数**を、L字に全部かける。${expr === `${v}` ? `$${v}$` : `$${expr}=${v}$`}`;
   const lab = what === 'g' ? (n ? '左の数をかける' : '1 が答え') : '左と下をかける';
   const whyL = what === 'g' ? whyGcd(a, 'lad') : whyLcm(a, 'lad');
   if (o.fold) b.step(row, { label: lab, desc, fig: last, why: whyL });
@@ -265,7 +265,7 @@ export function solveGcm(a: readonly number[], what: 'g' | 'l', how: 'lad' | 'ex
       desc: what === 'g' ? `どの数にも入っている枚数（指数の**${small}**）だけをとる` : `どの数もふくむように、指数の**${large}**をとる`,
       quiz: choose(`${nm}に使うのは、指数の…？`, what === 'g' ? small : large, [
         what === 'g' ? [large, '少ないほうの数が、わりきれなくなってしまうよ'] : [small, '多いほうの数の倍数に、ならなくなってしまうよ'],
-        what === 'g' || share ? ['ぜんぶたしたもの', what === 'g' ? '少ないほうの数に、そんなに枚数が入っているかな' : 'たすと、同じ枚数を2回数えてしまうよ'] : null,
+        what === 'g' || share ? ['全部たしたもの', what === 'g' ? '少ないほうの数に、そんなに枚数が入っているかな' : 'たすと、同じ枚数を2回数えてしまうよ'] : null,
       ]),
     });
     ps.forEach((p, i) => {
@@ -284,7 +284,7 @@ export function solveGcm(a: readonly number[], what: 'g' | 'l', how: 'lad' | 'ex
     b.add(eq(`"${nm}"`, v === 1 ? '#c{1}' : facMx(rf, pens) === `#${pens(v)}{${v}}` ? `#c{${v}}` : `${facMx(rf, pens)}=#c{${v}}`), {
       label: 'えらんだ数をかける',
       goal: `${nm}を求める`,
-      desc: v === 1 ? '共通なカードが1枚もない。このとき、最大公約数は $1$' : `えらんだカードをぜんぶかけて、$${v}$`,
+      desc: v === 1 ? '共通なカードが1枚もない。このとき、最大公約数は $1$' : `えらんだカードを全部かけて、$${v}$`,
       fig: alignFig(rows, ps, pens, { src, pick: src, res: nm, done: `"${nm}："${v}` }),
       why: whyCheck(a, what),
       quiz: choose(`${nm}は、どれ？`, `$${v}$`, [
@@ -338,7 +338,7 @@ export function solveSq(n: number, op: 'x' | 'd', k: 2 | 3): KitSolution {
   const ex = need.length ? facMx(need, pens) : '1';
   b.add(need.length ? ctr(`(${facMx(f, pens)})${sg}${need.length > 1 || need[0][1] > 1 ? `(${ex})` : ex}`) : ctr(`${n}${sg}1`), {
     label: `${verb}数を決める`,
-    goal: `指数をぜんぶ ${cond}にする`,
+    goal: `指数を全部 ${cond}にする`,
     desc: need.length ? (op === 'x' ? `たりない ${need.map(([p, e]) => `$${p}$ を $${e}$ 枚`).join('、')} たす。かける数は $${m}$` : `はんぱな ${need.map(([p, e]) => `$${p}$ を $${e}$ 枚`).join('、')} 取りのぞく。わる数は $${m}$`) : `はじめから ${k}乗の形。${verb}数は $1$ でよい`,
     fig: pairFig(f, k, op, 'fix', pens),
     why: whyLeast(need.length ? need[0][0] : f[0][0], expOf(f, need.length ? need[0][0] : f[0][0]), k, op),
@@ -347,7 +347,7 @@ export function solveSq(n: number, op: 'x' | 'd', k: 2 | 3): KitSolution {
       need.length && m !== n ? [`$${n}$`, op === 'd' ? `$${n}÷${n}=1$ も $1$ の${k}乗だけれど、もっと小さい数があるよ` : `それでも${k}乗になる${k === 2 ? 'けれど、もっと小さい数があるよ' : 'かな。カードの枚数を見よう'}`] : null,
       need.length > 1 ? [`$${need[0][0] ** need[0][1]}$`, `まだ、指数が${condMx}でない素数があるよ`] : null,
       need.length ? [`$${need.reduce((s, [p, e]) => s + p * e, 0) === m ? m * 2 : need.reduce((s, [p, e]) => s + p * e, 0)}$`, 'カードの数は、たすのではなく、かけるよ'] : ['$2$', 'もう、そろっているよ'],
-      [`$${m * f[0][0]}$`, 'もう一度、指数を数えなおそう'],
+      [`$${m * f[0][0]}$`, 'もう一度、指数を数え直そう'],
     ]),
   });
   const one = v === 1;
@@ -363,7 +363,7 @@ export function solveSq(n: number, op: 'x' | 'd', k: 2 | 3): KitSolution {
       !one && v / k !== root ? [`$${k === 2 && v % 2 === 0 ? v / 2 : root + 1}$ の${k}乗`, `${k}乗は、同じ数を $${k}$ 回かけること。1段分のカードをかけよう`] : null,
     ]),
   });
-  b.step(eq(`${n}${sg}${m}`, one ? '1' : facMx(out.filter((x) => x[1] > 0), pens)), { label: `指数が ${cond}になる`, desc: one ? 'カードがぜんぶなくなり、$1$ になった' : `どの指数も${condMx}になった`, fig: pairFig(f, k, op, 'root', pens) });
+  b.step(eq(`${n}${sg}${m}`, one ? '1' : facMx(out.filter((x) => x[1] > 0), pens)), { label: `指数が ${cond}になる`, desc: one ? 'カードが全部なくなり、$1$ になった' : `どの指数も${condMx}になった`, fig: pairFig(f, k, op, 'root', pens) });
   if (!one && !already) b.step(eq(`${n}${sg}${m}`, `(${facMx(rf.filter((x) => x[1] > 0), pens)})^${k}`), { label: `${k}つの組に分ける`, desc: `指数を $${k}$ でわると、1段分になる`, why: whyHalf(k) });
   if (!already) b.step(eq(`${n}${sg}${m}`, `#c{${root}^${k}}`), { label: 'もとの数を計算する', desc: one ? `$1=1^${k}$` : `1段分をかけて、$${root}$`, ...(one ? { why: whyHalf(k) } : {}) });
   return b.done({
@@ -387,7 +387,7 @@ export function solveFact(n: number, p: number): KitSolution {
     blocks: [{ lines: [calc0(`${p}×1=#${pen}{${p}}×1`), calc0(`${p}×2=#${pen}{${p}}×2`), ...(p < 50 ? [calc0(`${p}×2+1=${2 * p + 1}`)] : [])], note: `$${2 * p + 1}$ のように、$${p}$ の倍数でない数の中に、$${p}$ は入っていない` }],
   };
   const b = steps();
-  b.start(ctr(`1×2×3×…×${n}`), { label: '問題の積', desc: `ぜんぶかけた数を作らなくても、$${p}$ のカードの枚数だけを数えればよい`, goal: `積の中に ${p} が何枚あるかを数える`, fig: stackFig(n, p, 0, pen) });
+  b.start(ctr(`1×2×3×…×${n}`), { label: '問題の積', desc: `全部かけた数を作らなくても、$${p}$ のカードの枚数だけを数えればよい`, goal: `積の中に ${p} が何枚あるかを数える`, fig: stackFig(n, p, 0, pen) });
   cs.forEach(({ q, c }, i) => {
     b.add(ctr(`${n}÷${q}=#${pen}{${c}}${n % q ? `" あまり "${n % q}` : ''}`), {
       label: i === 0 ? `${p} の倍数を数える` : `${q} の倍数を数える`,
@@ -403,9 +403,9 @@ export function solveFact(n: number, p: number): KitSolution {
   });
   const next = p ** (cs.length + 1);
   b.add(ctr(cs.length > 1 ? `${cs.map((x) => x.c).join('+')}=#${pen}{${sum}}` : `#${pen}{${sum}"枚"}`), {
-    label: 'ぜんぶの枚数をたす',
+    label: '全部の枚数をたす',
     goal: `${p} の指数を求める`,
-    desc: `次の $${next}$ は $${n}$ をこえるので、ここまで。積の中の $${p}$ は、ぜんぶで $${sum}$ 枚`,
+    desc: `次の $${next}$ は $${n}$ をこえるので、ここまで。積の中の $${p}$ は、全部で $${sum}$ 枚`,
     fig: stackFig(n, p, cs.length, pen),
     why: whySum(n, p),
     quiz: choose(`$${p}$ の指数は、いくつ？`, `$${sum}$`, [
@@ -417,7 +417,7 @@ export function solveFact(n: number, p: number): KitSolution {
   });
   return b.done({
     answer: `$${sum}$`,
-    check: m <= 12 ? `$${p}$ の倍数ごとに数えると、$${Array.from({ length: m }, (_, i) => expOf(factor(p * (i + 1)), p)).join('+')}=${sum}$。同じになる。` : `図の点を、下の段から $${cs.map((x) => x.c).join('$、$')}$ と数えて、ぜんぶで $${sum}$。`,
+    check: m <= 12 ? `$${p}$ の倍数ごとに数えると、$${Array.from({ length: m }, (_, i) => expOf(factor(p * (i + 1)), p)).join('+')}=${sum}$。同じになる。` : `図の点を、下の段から $${cs.map((x) => x.c).join('$、$')}$ と数えて、全部で $${sum}$。`,
     doneGoal: '指数が求められた！',
   });
 }

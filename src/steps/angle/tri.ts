@@ -176,7 +176,7 @@ function t2geo(p: T2): T2Fig {
   const t0 = p.k === 'f1' ? triFig(num(p.b), num(p.x), num(rest(p.a)), { ext: true, h: 200 }) : null;
   if (t0) return { t: t0, F: t0.B, toF: { id: 'bf', a: t0.B, b: t0.B }, outB: t0.wB };
   const t = triFig(num(p.x), num(rest(p.a)), num(rest(p.b)), { ext: true, h: 200 });
-  /* 左がわにも、のばす場所をあける */
+  /* 左側にも、のばす場所をあける */
   const ps = fitTo(t.ps, { x0: 88, y0: 34, x1: 254, y1: 172 }) as [P2, P2, P2];
   const [A, B, C] = ps,
     g = centroid(ps);
@@ -301,7 +301,7 @@ export const ext: Sub<T2> = {
           num(rest(p.a, p.b)) > 0 && [M(dg(rest(p.a, p.b))), `$${dg(p.a)}$ は**外角**だよ。内角の和の式に、そのまま入れてはいけないね`],
         ],
         end: bd.show(fig([A, B, an('x', t.wB, dg(p.x), 'e', { bold: true })], `∠B は ${dt(p.x)}`)),
-        why: why('内角の和で求めてはいけないの？', 'それでも求められる。ただし、外角を**内角になおしてから**使う。', [
+        why: why('内角の和で求めてはいけないの？', 'それでも求められる。ただし、外角を**内角に直してから**使う。', [
           { lines: [eq('∠C', `180°-${V}=${dg(rest(p.a))}`), eq(X, `180°-(${W}+${dg(rest(p.a))})`), eq('', dg(p.x))], note: '外角のきまりを使うと、ひき算1回ですむ' },
         ]),
       });
@@ -311,9 +311,9 @@ export const ext: Sub<T2> = {
       ic = rest(p.b);
     const IB = an('ib', t.wB, dg(ib), 'b'),
       IC = an('ic', t.wC, dg(ic), 'b');
-    b.start(eq(X, '"？"'), { label: '問題の図', goal: '∠x の大きさを求める', desc: `${M(V)} と ${M(W)} は、どちらも **外角**。まず、三角形の中の角になおそう${roughNote(t.exact)}`, ...bd.show(s0), why: whyOuter(p.x, rest(p.a), dg(p.b)) });
+    b.start(eq(X, '"？"'), { label: '問題の図', goal: '∠x の大きさを求める', desc: `${M(V)} と ${M(W)} は、どちらも **外角**。まず、三角形の中の角に直そう${roughNote(t.exact)}`, ...bd.show(s0), why: whyOuter(p.x, rest(p.a), dg(p.b)) });
     b.group({
-      label: '内角になおす',
+      label: '内角に直す',
       goal: '外角のとなりにある、内角を求める',
       desc: '外角と、となりの内角で**一直線**。どちらも $180°$ からひく',
       quiz: choose(`$${dg(p.a)}$ のとなりの内角は？`, M(dg(ib)), [
@@ -583,7 +583,7 @@ export const two: Sub<T4> = {
     const fig = (angs: AngSpec[], alt: string, o: (id: string) => number = () => 1): FigSpec => ({ ...s0, lines: s0.lines.map((l) => (o(l.id) < 1 ? { ...l, o: o(l.id) } : l)), angs, alt });
     const y = an('y', wy, 'y', 'b', { r: 28 }),
       ys = an('y', wy, 'y', 'b', { span: true, r: spanR([num(p.a), num(p.b)], 0.86 * Math.min(dist(g.O, g.A), dist(g.O, g.C))) });
-    /* ∠A は錯角の向き（半回転）、∠B は同位角の向きで、O の上がわに入る */
+    /* ∠A は錯角の向き（半回転）、∠B は同位角の向きで、O の上側に入る */
     const a2 = an('a2', turnW(slideW(A.w, g.O), 180), dg(p.a), 'a'),
       b2 = an('b2', slideW(B.w, g.O), dg(p.b), 'c');
     b.start(eq(X, '"？"'), { label: '問題の図', goal: '∠x の大きさを求める', desc: '三角形が2つ、点 $O$ でくっついている。2つの三角形を**つなぐ角**をさがそう', ...bd.show(s0) });
@@ -594,7 +594,7 @@ export const two: Sub<T4> = {
       ...bd.show(fig([A, B, C, x, hot(y)], '∠AOC を y とした図')),
       quiz: quiz('$∠AOC$ は、どんな角？', '左の三角形と右の三角形、どちらにとっても外角', [
         ['左の三角形の内角', '左の三角形の内角は、$∠A$・$∠B$・$∠AOB$。$∠AOC$ は、三角形の外にあるよ'],
-        ['$∠A$ の対頂角', '対頂角は、交わる点で向かいあう角。$∠A$ とは、場所がちがうよ'],
+        ['$∠A$ の対頂角', '対頂角は、交わる点で向かい合う角。$∠A$ とは、場所がちがうよ'],
       ]),
       why: why('なぜ、外角に目をつけるの？', `外角は、**2つの内角の和**。左の三角形でも、右の三角形でも、同じ $∠y$ が出てくるから、2つをつなげられる。`, [
         {
@@ -693,7 +693,7 @@ function t5geo(k: RK): T5Fig {
     return { t1: raw1, t2: raw2, X, a: an('a', wedge(O, raw1[1], raw1[2]), '45°', 'a'), b: an('b', wedge(O, raw2[1], raw2[2]), '60°', 'c'), x: wedge(raw2[1], X, raw1[1]), ans: 15 };
   }
   if (k === 'f2') {
-    /* 45° と 60° のとがった角を、直線の上の1点でつきあわせる */
+    /* 45° と 60° のとがった角を、直線の上の1点でつき合わせる */
     const P: P2 = [178, 30],
       L = 138,
       s = 92;
@@ -721,7 +721,7 @@ function t5fig(p: T5): FigSpec {
     back: [poly('p1', g.t1, { fill: 0.1, pen: 'a', line: false }), poly('p2', g.t2, { fill: 0.1, pen: 'c', line: false })] as El[],
     lines: [...(p.k === 'f2' ? [{ id: 'l', a: [18, 30] as P2, b: [326, 30] as P2 }] : []), ...side('u', g.t1, 'a'), ...side('v', g.t2, 'c')],
     angs: [g.a, g.b, an('x', g.x, 'x', 'e'), rightAt(g.t1, 'r1', 'a'), ...(p.k === 'f3' ? [] : [rightAt(g.t2, 'r2', 'c')])],
-    alt: p.k === 'f2' ? '1本の直線の上で、45° の三角定規（青）の角と、60° の三角定規（緑）の角をつきあわせた図。間の角が x' : '45° の三角定規（青）と、30° と 60° の三角定規（緑）を重ねた図。斜めの辺どうしが交わってできる角が x',
+    alt: p.k === 'f2' ? '1本の直線の上で、45° の三角定規（青）の角と、60° の三角定規（緑）の角をつき合わせた図。間の角が x' : '45° の三角定規（青）と、30° と 60° の三角定規（緑）を重ねた図。斜めの辺どうしが交わってできる角が x',
   };
 }
 export const ruler: Sub<T5> = {
@@ -822,8 +822,8 @@ export const ruler: Sub<T5> = {
         desc: `${M(V)}・${M(X)}・${M(W)} が、直線の上でならんでいる。3つで**一直線**（$180°$）`,
         ...bd.show({ ...base, angs: [flat('z', g.X, 0, 56), g.a, g.b, an('x', g.x, 'x', 'e'), ...RT], alt: '3つの角がならんで一直線' }),
         quiz: quiz('ならんだ3つの角の関係は？', 'たすと $180°$（一直線）', [
-          ['たすと $90°$（直角）', '直角の印は、三角定規の角にある。つきあわせた点の角ではないよ'],
-          ['たすと $360°$（1まわり）', '1まわりは、直線の下がわもふくむ。ここは、直線の上だけだよ'],
+          ['たすと $90°$（直角）', '直角の印は、三角定規の角にある。つき合わせた点の角ではないよ'],
+          ['たすと $360°$（1まわり）', '1まわりは、直線の下側もふくむ。ここは、直線の上だけだよ'],
         ]),
         why: whyLine(),
       });
@@ -877,7 +877,7 @@ function t6geo(p: Pick<T6, 'a' | 'b' | 'k' | 'x'>): T6Fig {
     const y0 = (h - H) / 2 - 2,
       y1 = y0 + H,
       width = H * (cot(a) + cot(b));
-    /* うつす角が B の左がわを通るので、左を広くあける */
+    /* うつす角が B の左側を通るので、左を広くあける */
     const bx = 178 - (H * (lo + hi)) / 2,
       B: P2 = [bx, y0],
       C: P2 = [bx + width, y0],
@@ -919,7 +919,7 @@ function t6geo(p: Pick<T6, 'a' | 'b' | 'k' | 'x'>): T6Fig {
       c: wedge(C, D, O),
     };
   }
-  /* f3：頂点 A が ℓ の上がわ。① は ℓ と AB の角（A がわ）、② は ∠C の外角 */
+  /* f3：頂点 A が ℓ の上側。① は ℓ と AB の角（A がわ）、② は ∠C の外角 */
   const H = Math.min(150, 200 / Math.max(0.8, Math.abs(cot(a)) + Math.abs(cot(180 - b)) || 0.8));
   const y0 = 34 + (150 - H) / 2,
     y1 = y0 + H * 0.46;

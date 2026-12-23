@@ -91,7 +91,7 @@ export function subMx(l: Lin, x: Rat | number, pen: Pen = 'b'): string {
 export const midMx = (l: Lin, x: Rat | number): string => `${nOf(l, qmul(l.a, toQ(x)))}${l.b.n ? sOf(l, l.b) : ''}`;
 /** 色の指定を取りのぞく（2つの式が、見た目として同じかをくらべるため） */
 export const noPen = (s: string): string => s.replace(/#[a-gk]\{((?:[^{}]|\{[^{}]*\})*)\}/g, '$1');
-/** 代入の計算を1行に書いたもの（2×3+1=6+1=7）。とちゅうの式が、前と同じ見た目になるときは省く */
+/** 代入の計算を1行に書いたもの（2×3+1=6+1=7）。途中の式が、前と同じ見た目になるときは省く */
 export function subLine(l: Lin, x: Rat | number, pen: Pen = 'b', out: Pen = 'c'): string {
   const a = subMx(l, x, pen),
     m = midMx(l, x),
@@ -112,7 +112,7 @@ export function subRows(l: Lin, xs: readonly (Rat | number)[]): Line[] {
   if (rows[0].kind === 'eq') return rows;
   return xs.flatMap((x, i) => {
     const one = rows[i];
-    /* けたの多い小数などで、1行に入りきらないときは、とちゅうで改行する */
+    /* けたの多い小数などで、1行に入りきらないときは、途中で改行する */
     return lineWidth(one) <= 23 ? [one] : [calc0(`y=${subMx(l, x)}`), calc(`${midMx(l, x)}=#c{${nOf(l, yAt(l, x))}}`)];
   });
 }
@@ -169,7 +169,7 @@ export function rLin(a: readonly EdNode[], name: string = '式'): Src {
   return { l, e, s, std: ZEN(s) === ZEN(linMx(l)) };
 }
 
-/** 問題の式を出し、y＝ax＋b の形でなければ、その形になおす手を足す */
+/** 問題の式を出し、y＝ax＋b の形でなければ、その形に直す手を足す */
 export class Given {
   readonly p: Src;
   private readonly its: Item[];
@@ -182,7 +182,7 @@ export class Given {
   line(): Line {
     return eq('y', this.p.std ? linPen(this.p.l) : cards(this.its));
   }
-  /** なおす手（要らなければ何もしない）。このあと、式は y＝ax＋b の形になっている */
+  /** 直す手（要らなければ何もしない）。このあと、式は y＝ax＋b の形になっている */
   tidy(b: Builder): void {
     const { l, std } = this.p;
     if (std) return;
@@ -214,7 +214,7 @@ export class Given {
 
 /* ---- 座標平面 ---- */
 
-/** 点がぜんぶ入る座標平面。小さい数のときは、方眼が正方形に近くなるようにする（傾きが、見た目どおりになるように）。
+/** 点が全部入る座標平面。小さい数のときは、方眼が正方形に近くなるようにする（傾きが、見た目どおりになるように）。
  *  tall は、分数の数（たてに長い）を下に書く点。図の下のふちで切れないように、その下をあける */
 export function fitPlane(pts: readonly P2[], o: { h?: number; least?: number; leastY?: number; tall?: readonly P2[] } = {}): Plane {
   let g = planeOf(pts, o);
@@ -321,7 +321,7 @@ function costs(g: Plane, t: Tag): { c: Spot; box: Box; cost: number }[] {
 /** 候補の中から、図のふち・ほかの部品（avoid）・軸に、いちばんかからない置き場所をえらぶ。候補は、使いたい順にならべる */
 export const spotAt = (g: Plane, p: P2, v: string, cands: readonly Spot[], avoid: readonly El[] = [], size: number = 14): Spot => costs(g, { p, v, cands, avoid, size }).reduce((a, b) => (b.cost < a.cost - 1e-9 ? b : a)).c;
 /** いくつかの名札の置き場所を、まとめて決める。1つずつ順に決めると、あとのものの場所が無くなることがあるので、
- *  ぜんぶの組み合わせの中から、たがいにもかさならないものをえらぶ */
+ *  全部の組み合わせの中から、たがいにもかさならないものをえらぶ */
 export function spotsAt(g: Plane, tags: readonly Tag[]): Spot[] {
   const all = tags.map((t) => costs(g, t));
   let best = all.map((a) => a[0].c),
@@ -369,14 +369,14 @@ export const offAxis = (els: readonly El[], k: { kx: number; ky: number }): El[]
     const end = Math.abs(s.b[0]) >= Math.abs(s.a[0]) ? s.b[0] : s.a[0];
     return { ...e, p: [Math.sign(end) * Math.min(Math.abs(end), Math.max(Math.abs(end) / 2, (half + 1) / k.kx)), e.p[1]] };
   });
-/** 階段の「＋○」が、軸の名前や点の名前にかさなるときは、矢印の反対がわや、矢印にそった別の所へ動かす。
+/** 階段の「＋○」が、軸の名前や点の名前にかさなるときは、矢印の反対側や、矢印にそった別の所へ動かす。
  *  make は、階段から図を作る関数。かさなりの無い置き方が見つかるまで、順にためす */
 export function neat(els: readonly El[], make: (els: El[]) => Scene): El[] {
   const hits = (q: readonly El[]): number => sceneProblems(make([...q])).filter((m) => /-[xy]t「/.test(m)).length;
   let best = [...els],
     m = hits(els);
   if (!m) return best;
-  /** 1つの文字の置き方：side は矢印の反対がわ、t は矢印にそった場所（0 が始まり、1 が先） */
+  /** 1つの文字の置き方：side は矢印の反対側、t は矢印にそった場所（0 が始まり、1 が先） */
   const put = (e: El, side: boolean, t: number | null): El => {
     const s = els.find((q) => q.id === e.id.slice(0, -1));
     if (e.k !== 'txt' || !s || s.k !== 'seg') return e;
@@ -539,9 +539,9 @@ export function whyStraight(l: Lin): Why {
     '$x$ を同じだけ増やすと、$y$ も**いつも同じだけ**変わる。だから、点が一直線にならぶ。',
     [
       { play: [dots(1), dots(2), dots(4), g.scene(g.line('f', qnum(l.a), qnum(l.b)), `${altLin(l)} の直線`)], note: '点を細かくとっていくと、すきまがうまって、1本の直線になる', ms: 900 },
-      { text: 'グラフは、式に合う点を**ぜんぶ**集めたもの。点と点の間にも、式に合う点がびっしりならんでいる。' },
+      { text: 'グラフは、式に合う点を**全部**集めたもの。点と点の間にも、式に合う点がびっしりならんでいる。' },
     ],
-    '点のところだけを残したり、とちゅうで線を止めたりしないこと。直線は、両方へ続く。',
+    '点のところだけを残したり、途中で線を止めたりしないこと。直線は、両方へ続く。',
   );
 }
 /** 傾きが分数のとき、分母だけ右へ・分子だけ上（下）へ進むわけ */

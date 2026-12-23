@@ -22,7 +22,7 @@ export function place(names: string, raw: readonly P2[], box: { x0: number; y0: 
   return Object.fromEntries([...names].map((n, i) => [n, q[i]]));
 }
 export const ln = (P: Record<string, P2>, ab: string, o: Partial<LineSpec> = {}): LineSpec => ({ id: ab.toLowerCase(), a: P[ab[0]], b: P[ab[1]], ...o });
-/** 名前。from は、反対がわに置きたい点 */
+/** 名前。from は、反対側に置きたい点 */
 export const nms = (P: Record<string, P2>, from: Record<string, P2>): Geo['names'] => Object.keys(P).filter((k) => from[k]).map((k) => ({ p: P[k], v: k, from: from[k] }));
 
 /** 図の1つ */
@@ -274,7 +274,7 @@ const CHAIN: Shape[] = [
         desc: `底角はどちらも ${M(dg(B))}。半分にすると、どちらも ${M(dg(h))}。だから $△DBC$ も**二等辺三角形**`,
         ...c.show(['DBC', 'DCB'], { tri: 'DBC' }),
         quiz: choose('$△DBC$ は、どんな三角形？', '$DB=DC$ の二等辺三角形', [
-          ['正三角形', '3つの角が、ぜんぶ $60°$ になるかな？'],
+          ['正三角形', '3つの角が、全部 $60°$ になるかな？'],
           ['直角三角形', '$90°$ の角があるとは、言えないよ。2つの底角の半分どうしを、くらべてみよう'],
           ['$DB=BC$ の二等辺三角形', '等しい角は $∠DBC$ と $∠DCB$。その向かいにある辺は、どれとどれかな'],
         ]),
@@ -402,7 +402,7 @@ export const gold: Sub<GoldP> = {
         ['$∠A$ を分度器ではかる', '図の角は、正確とはかぎらないよ。計算で求めよう'],
         [`$180°$ から${g ? '' : ` $${dg(p.d)}$ を`}ひく`, '$180°$ からひくには、三角形の残りの角が分かっていないといけないね'],
       ]),
-      why: why('なぜ、x とおくの？', '等しい角どうしを **同じ文字** で表せば、大きさが分からなくても式がつくれるから。', [{ text: '方程式と同じ考え方。分からない数を $x$ とおいて、「内角の和は $180°$」という式にあてはめる。' }]),
+      why: why('なぜ、x とおくの？', '等しい角どうしを **同じ文字** で表せば、大きさが分からなくても式がつくれるから。', [{ text: '方程式と同じ考え方。分からない数を $x$ とおいて、「内角の和は $180°$」という式に当てはめる。' }]),
     });
     b.add(eq('#e{∠ABD}', '#e{∠A}=#e{x°}'), {
       label: '△DAB の底角',
@@ -447,7 +447,7 @@ export const gold: Sub<GoldP> = {
         fig: goldFig(p, L, 'ABC', ['ABC', 'ACB']),
         quiz: choose('$AB=AC$ から、$∠C$ と等しい角は？', '$∠ABC$', [
           ['$∠A$', '$∠A$ は、$AB$ と $AC$ にはさまれた頂角だよ'],
-          ['$∠ABD$', '大きい三角形 $ABC$ の底角は、$∠B$ のぜんぶだよ'],
+          ['$∠ABD$', '大きい三角形 $ABC$ の底角は、$∠B$ の全部だよ'],
         ]),
       });
       E = new LinEq('x+2x+2x', '180');
@@ -462,7 +462,7 @@ export const gold: Sub<GoldP> = {
           [M('x°'), `$∠ABC$ には、${M(dg(p.d))} の部分もふくまれているよ`],
           [M(`(x-${dd})°`), '2つの角が合わさっているよ。たし算かな、ひき算かな'],
         ]),
-        why: why('なぜ、たし算なの？', '点 $B$ の角は、$BD$ で2つに分かれている。**合わせると**、$∠ABC$ ぜんたいになる。', [{ lines: [eq('∠ABC', '∠ABD+∠DBC')] }], '$∠B$ と書くと、どの角か分からない。3つの文字で書こう。'),
+        why: why('なぜ、たし算なの？', '点 $B$ の角は、$BD$ で2つに分かれている。**合わせると**、$∠ABC$ 全体になる。', [{ lines: [eq('∠ABC', '∠ABD+∠DBC')] }], '$∠B$ と書くと、どの角か分からない。3つの文字で書こう。'),
       });
       L = { BAC: ['x', 'e'], ABC: [`x+${dd}`, 'c'], ACB: [`x+${dd}`, 'c'] };
       b.add(eq('#c{∠C}', `#c{∠ABC}=#c{${s}}`), {
@@ -472,7 +472,7 @@ export const gold: Sub<GoldP> = {
         fig: goldFig(p, L, 'ABC', ['ABC', 'ACB']),
         quiz: choose('$AB=AC$ から、$∠C$ と等しい角は？', '$∠ABC$', [
           ['$∠A$', '$∠A$ は、$AB$ と $AC$ にはさまれた頂角だよ'],
-          ['$∠DBC$', '大きい三角形 $ABC$ の底角は、$∠B$ のぜんぶだよ'],
+          ['$∠DBC$', '大きい三角形 $ABC$ の底角は、$∠B$ の全部だよ'],
         ]),
       });
       E = new LinEq(`x+x+${dd}+x+${dd}`, '180');
@@ -485,7 +485,7 @@ export const gold: Sub<GoldP> = {
         ['$△DAB$', '$△DAB$ の3つめの角 $∠ADB$ は、まだ $x$ で表していないよ'],
         [g ? '四角形 $ABCD$' : '$△BCD$', g ? '$A$、$D$、$C$ は一直線の上にあるよ' : '$△BCD$ の $∠BDC$ は、まだ分かっていないよ'],
       ]),
-      why: why('なぜ、式が1つで解けるの？', '分からない数が $x$ の **1つだけ** だから。3つの角が、ぜんぶ $x$ で表せた。', [{ fig: goldFig(p, L) }]),
+      why: why('なぜ、式が1つで解けるの？', '分からない数が $x$ の **1つだけ** だから。3つの角が、全部 $x$ で表せた。', [{ fig: goldFig(p, L) }]),
     });
     E.solve(b, { fold: true, goal: 'x の値を求める' });
     b.add(eq('#e{∠A}', `#e{${dg(p.A)}}`), {
@@ -496,7 +496,7 @@ export const gold: Sub<GoldP> = {
       quiz: choose(`$∠A=${dg(p.A)}$ のとき、底角 $∠C$ の大きさは？`, M(dg(base)), ngv(base, [
         [dg(p.A), p.A, '頂角と底角は、等しいとはかぎらないよ'],
         [dg(rest(p.A)), rest(p.A), 'それは、底角2つ分だよ'],
-        [dg(qmul(base, Q(2))), twice(base), '$180°$ をこえないか、たしかめよう'],
+        [dg(qmul(base, Q(2))), twice(base), '$180°$ をこえないか、確かめよう'],
       ])),
     });
     return b.done({ answer: M(`∠A=${dg(p.A)}`), check: `$△ABC$ の内角の和は ${M(`${dg(p.A)}+${dg(base)}+${dg(base)}=180°`)}。$∠DBC=${dg(base)}-${dg(p.A)}=${dg(qsub(base, p.A))}$ にもなっている`, doneGoal: '∠A の大きさが分かった' });

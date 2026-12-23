@@ -235,7 +235,7 @@ function corrJob(v: Vals): Job {
           title: 'なぜ、対応する辺は等しいの？',
           rule: `合同な図形は、ぴったり重なる。辺 $${ask}$ と辺 $${given}$ は **同じ場所に重なる** から、長さも同じ。`,
           blocks: [{ play: [view(T, mark(false)), over(T)], note: `重ねると、$${nb[x]}$ は $${na[x]}$ に、$${nb[y]}$ は $${na[y]}$ に重なる` }],
-          warn: '図で「右がわにある辺どうし」のように、場所で決めない。右の三角形は、向きを変えてあるかもしれない。',
+          warn: '図で「右側にある辺どうし」のように、場所で決めない。右の三角形は、向きを変えてあるかもしれない。',
         },
       });
       b.add([left(`#e{${ask}}=${mate}=#e{${L[i]}'cm'}`)], {
@@ -341,7 +341,7 @@ function corraJob(v: Vals): Job {
           quiz: choose(`$∠${na[i]}$ は、どうやって求める？`, '$180°$ から、残りの2つの角をひく', [
             ['$360°$ から、残りの2つの角をひく', '$360°$ は、四角形の内角の和だよ。三角形はいくつかな？'],
             [`$∠A$ と同じにする`, `$∠A$ と $∠${na[i]}$ は、同じ三角形の、べつの角だよ`],
-            ['図にあてて、分度器ではかる', '図は、正確とはかぎらないよ。わかっている角から計算しよう'],
+            ['図にあてて、分度器ではかる', '図は、正確とはかぎらないよ。分かっている角から計算しよう'],
           ]),
         });
         b.step([left(`#e{∠${na[i]}}=180°-(${s[0]}°+${s[1]}°)`)], {
@@ -462,7 +462,7 @@ function quadJob(v: Vals): Job {
     start: side ? `辺 ${me} の長さを求める` : `${me} の大きさを求める`,
     solve() {
       const b = steps();
-      b.start([left('四角形 ABCD≡四角形 EFGH')], { label: '問題を読む', goal: side ? `辺 ${me} の長さを求める` : `${me} の大きさを求める`, desc: '合同な2つの四角形。わかっている長さや角が、**左と右に分かれて** 書いてある', fig: view(T, { n: 0 }) });
+      b.start([left('四角形 ABCD≡四角形 EFGH')], { label: '問題を読む', goal: side ? `辺 ${me} の長さを求める` : `${me} の大きさを求める`, desc: '合同な2つの四角形。分かっている長さや角が、**左と右に分かれて** 書いてある', fig: view(T, { n: 0 }) });
       readPairs(b, T, i);
       overlay(b, T);
       const inB = ask !== 'bc' && ask !== 'cc';
@@ -496,11 +496,11 @@ function quadJob(v: Vals): Job {
         b.group({
           label: '残りの角を求める',
           goal: '∠D の大きさを出す',
-          desc: '四角形の4つの角の和は $360°$。わかっている3つをひけばよい',
+          desc: '四角形の4つの角の和は $360°$。分かっている3つをひけばよい',
           quiz: choose('$∠D$ は、どうやって求める？', '$360°$ から、残りの3つの角をひく', [
             ['$180°$ から、残りの角をひく', '$180°$ は、三角形の内角の和だよ。四角形はいくつかな？'],
             ['$∠B$ と同じにする', '向かい合う角が等しいとは、かぎらないよ'],
-            ['図にあてて、分度器ではかる', '図は、正確とはかぎらないよ。わかっている角から計算しよう'],
+            ['図にあてて、分度器ではかる', '図は、正確とはかぎらないよ。分かっている角から計算しよう'],
           ]),
         });
         b.step([left(`∠C=∠G=${G[2]}°`)], {
@@ -598,7 +598,7 @@ function nameJob(v: Vals): Job {
     start: '合同を、対応する順に書く',
     solve() {
       const b = steps();
-      b.start(S.map((s, i) => left(`${s}=${mate[i]}`)), { label: '問題を読む', goal: '合同を、対応する順に書く', desc: '等しい辺が、3組わかっている。図には、まだ印がついていない', fig: fig(0) });
+      b.start(S.map((s, i) => left(`${s}=${mate[i]}`)), { label: '問題を読む', goal: '合同を、対応する順に書く', desc: '等しい辺が、3組分かっている。図には、まだ印がついていない', fig: fig(0) });
       b.group({ label: '等しい辺に印をつける', goal: '等しい辺を、図で見えるようにする', desc: '同じ数の印（‖）がついた辺どうしが等しい' });
       S.forEach((s, i) => b.step([left(`#c{${s}=${mate[i]}}`)], { label: `印を ${i + 1}本`, desc: `$${s}$ と $${mate[i]}$ に、印を ${i + 1}本ずつつける`, fig: fig(i + 1, i) }));
       b.group({
@@ -645,7 +645,7 @@ function nameJob(v: Vals): Job {
         goal: '同じ順番に、頂点をならべる',
         desc: `$A$、$B$、$C$ の順に、相手の $${nb[0]}$、$${nb[1]}$、$${nb[2]}$ をならべる`,
         fig: view(T, { sa: marks(3)[0], sb: marks(3)[1] }),
-        quiz: choose('合同を表す式は、どれ？', `$△ABC≡△${nb.join('')}$`, wrong.map((x): [string, string] => [`$△ABC≡△${x}$`, x === 'DEF' ? 'アルファベットの順ではなく、対応する順に書こう' : '左の1番目 $A$ の相手は、右の1番目に書く。順番をたしかめよう'])),
+        quiz: choose('合同を表す式は、どれ？', `$△ABC≡△${nb.join('')}$`, wrong.map((x): [string, string] => [`$△ABC≡△${x}$`, x === 'DEF' ? 'アルファベットの順ではなく、対応する順に書こう' : '左の1番目 $A$ の相手は、右の1番目に書く。順番を確かめよう'])),
         why: {
           title: 'なぜ、対応する順に書くの？',
           rule: '順がそろっていると、**図を見なくても**、どの辺・どの角が等しいかを、式から読みとれる。',
@@ -775,7 +775,7 @@ function sameJob(v: Vals): Job {
   const go = carryTo(D.B, goal);
   const move = (t: number): P2[] => go(ease(t));
   const end = centroid(area(goal) < area(D.A) ? goal : D.A);
-  /** イを重ねていくとちゅう（t：0〜1） */
+  /** イを重ねていく途中（t：0〜1） */
   const onWay = (t: number): Scene => D.fig({ B: move(t), k: ease(t), c: end });
   return {
     text: `直角をはさむ辺が ${a[0]}と${a[1]}、${c[0]}と${c[1]} の直角三角形は合同？`,
@@ -844,7 +844,7 @@ function sameJob(v: Vals): Job {
             : sameShape
               ? `形は同じだけれど、イの辺はアの $${nMx(Q(Math.max(...c), Math.max(...a)))}$ 倍。大きさがちがうので重ならない。`
               : `長いほうの辺は $${Math.max(...a)}$ と $${Math.max(...c)}$、短いほうの辺は $${Math.min(...a)}$ と $${Math.min(...c)}$。両方が同じでないと、重ならない。`,
-        doneGoal: '重ねて、たしかめられた！',
+        doneGoal: '重ねて、確かめられた！',
       });
     },
   };

@@ -5,7 +5,7 @@
  *   const ex = readMono('12x^2y÷(-4x)×3y');            // 読む（記法の文字列か、式の木 E）。だめな式は UserError
  *   const pic = monoPic(ex);                             // 図にできなければ null（文字や数が多すぎるとき）
  *   b.start(calc0(monoMx(ex)), { …, ...(pic ? { fig: pic.first } : {}) });   // はじめの行は、使う単元が出す
- *   const r = monoCalc(b, ex, { line: calc, pic });      // あとの行をぜんぶ足す
+ *   const r = monoCalc(b, ex, { line: calc, pic });      // あとの行を全部足す
  *   return b.done({ answer: `$${r.mx}$`, check: monoCheck(ex, r), … });       // r.mx は '-9xy^{2}'
  *
  * 出てくる行：
@@ -37,7 +37,7 @@
  * ---- できないこと ----
  *   ・たし算・ひき算のある式（多項式）、かっこの中のわり算、√。
  *   ・図は、カードが1列に入らないほど多いとき（x^9 など）には作れない（null を返す。式だけの手順になる）。
- *   ・小数の係数は、はじめに分数になおす。 */
+ *   ・小数の係数は、はじめに分数に直す。 */
 import { Q, Q1, gcd, qdiv, qeq, qmul, qneg, type Rat } from '../core/rational.ts';
 import { UserError } from '../core/step.ts';
 import { PW, at, boxAt, paper } from '../figure/chart.ts';
@@ -775,7 +775,7 @@ export function whyPow(f: MonoFac): Why {
     r = powed({ ...f, out: false, raw: undefined }),
     v = [...new Set(f.up.map((t) => t.v))];
   const small = n === 2 && f.d.v === 1 && f.n.v > 1 && f.n.v <= 5 && v.length === 1 && f.up.length === 1;
-  return why('かっこの2乗・3乗は、何をかけるの？'.replace('2乗・3乗', `${n}乗`), `指数の $${n}$ は、**かっこの中ぜんぶ**についている。$${wrap}$ を ${n} 回かける、という意味。`, [
+  return why('かっこの2乗・3乗は、何をかけるの？'.replace('2乗・3乗', `${n}乗`), `指数の $${n}$ は、**かっこの中全部**についている。$${wrap}$ を ${n} 回かける、という意味。`, [
     { lines: [calc0(`${wrap}^{${n}}`), calc(Array.from({ length: Math.min(n, 4) }, () => wrap).join('×')), calc(facMx(r, true))] },
     ...(small ? [{ play: areaPlay(f.n.v, f.n.v, v[0], v[0], ['a', 'a']), note: `1辺が $${f.n.v}${v[0]}$ の正方形。$${v[0]}^2$ の正方形が $${f.n.v}×${f.n.v}=${f.n.v ** 2}$ こ` }] : []),
     ...(f.neg ? [{ text: `$-$ も ${n} 回かける。負の数を${n % 2 ? '奇数' : '偶数'}回かけると、符号は $${n % 2 ? '-' : '+'}$ になるよ。` }] : []),
@@ -809,7 +809,7 @@ export function whyInv(f: MonoFac): Why {
   return why('なぜ、文字も分母に行くの？', `$${src}$ は $${over}$ のこと。文字は**分子にのっている**。だから、ひっくり返すと、文字は分母へ行く。`, [
     { lines: [calc0(src), calc(over)], note: `$${src}$ は「$${g.n.v === 1 ? '' : g.n.v}${lets(g.up, null)}$ を $${g.d.v}$ でわったもの」` },
     { lines: [calc0(`${over}×${inv}=1`)], note: 'かけて 1 になるから、これが正しい逆数' },
-    { text: `${[...new Set(g.up.map((t) => t.v))].map((x) => V(`${x}=${val}`)).join('、')} でたしかめよう。$${src}$ は $${nMx(e(src))}$。逆数の $${inv}$ は $${nMx(e(inv))}$ で、かけると 1。でも $${wrong}$ は $${nMx(e(wrong))}$ で、かけても 1 にならないよ。` },
+    { text: `${[...new Set(g.up.map((t) => t.v))].map((x) => V(`${x}=${val}`)).join('、')} で確かめよう。$${src}$ は $${nMx(e(src))}$。逆数の $${inv}$ は $${nMx(e(inv))}$ で、かけると 1。でも $${wrong}$ は $${nMx(e(wrong))}$ で、かけても 1 にならないよ。` },
   ], `$${wrong}$ は、とても多いまちがい。逆数にする前に、文字を分子にのせて書こう。`);
 }
 /** なぜ、わる式だけが分母に行くの？ */
@@ -840,7 +840,7 @@ export function whyExp(v: string, a: number, c: number): Why {
   const rep = (n: number): string => Array.from({ length: n }, () => v).join('×');
   const p = (n: number): string => (n === 1 ? v : `${v}^{${n}}`);
   const [m, n] = a + c <= 7 ? [a, c] : [2, 3];
-  return why('なぜ、文字の個数を数えるの？', `$${p(m)}$ は $${v}$ が $${m}$ こ、$${p(n)}$ は $${v}$ が $${n}$ こ。あわせて $${m + n}$ この $${v}$ をかけている。`, [{ lines: [calc0(`${p(m)}×${p(n)}`), calc(`${rep(m)}×${rep(n)}`), calc(p(m + n))] }, { text: `指数は、$${v}$ が**何こあるか**を表す数。だから、たした $${m + n}$ が新しい指数になるよ。` }], m * n !== m + n ? `指数どうしをかけて $${p(m * n)}$ としないように。` : undefined);
+  return why('なぜ、文字の個数を数えるの？', `$${p(m)}$ は $${v}$ が $${m}$ こ、$${p(n)}$ は $${v}$ が $${n}$ こ。合わせて $${m + n}$ この $${v}$ をかけている。`, [{ lines: [calc0(`${p(m)}×${p(n)}`), calc(`${rep(m)}×${rep(n)}`), calc(p(m + n))] }, { text: `指数は、$${v}$ が**何個あるか**を表す数。だから、たした $${m + n}$ が新しい指数になるよ。` }], m * n !== m + n ? `指数どうしをかけて $${p(m * n)}$ としないように。` : undefined);
 }
 
 /* ---- やってみるの問い ---- */
@@ -927,17 +927,17 @@ function quizEnd(r: MonoRes, prev: St, q: string): Quiz[] {
     if (v) {
       const k = prev.per.filter((g) => g[0].v === v).map((g) => g.length),
         p = k.reduce((a, b) => a * b, 1);
-      if (k.length > 1) ng.push([show({ up: { ...r.up, [v]: p === r.up[v] ? 1 : p } }), `$${v}$ は、ぜんぶで何こある？ 個数を数えよう`]);
+      if (k.length > 1) ng.push([show({ up: { ...r.up, [v]: p === r.up[v] ? 1 : p } }), `$${v}$ は、全部で何個ある？ 個数を数えよう`]);
     }
     /* −8×b のように、かける数が 1 だけのときは、たすまちがいは起きない */
     if (prev.ns.filter((n) => n.v !== 1).length > 1 && sum !== r.n) ng.push([show({ n: sum }), '数どうしは、たすのではなく、かけるよ']);
     ng.push([show({ neg: !r.neg }), 'マイナスの個数を、数えてみよう']);
     if (vs.length > 1) ng.push([show({ up: { [vs[0]]: 1 } }), '文字を、かき忘れていないかな']);
-    ng.push([show({ n: r.n + 1 }), '数のかけ算を、たしかめよう']);
+    ng.push([show({ n: r.n + 1 }), '数のかけ算を、確かめよう']);
   } else {
     const cut = prev.k === 'un' ? prev.tl.find((t) => t.cut) : undefined;
     if (cut) ng.push([show({ up: { ...r.up, [cut.v]: (r.up[cut.v] ?? 0) + 1 } }), `分母の $${cut.v}$ と、分子の $${cut.v}$ 1つが、ペアで消えるよ`]);
-    if (big) ng.push([show({ up: { ...r.up, [big]: r.up[big] - 1 } }), `消えずに残った $${big}$ は、何こある？`]);
+    if (big) ng.push([show({ up: { ...r.up, [big]: r.up[big] - 1 } }), `消えずに残った $${big}$ は、何個ある？`]);
     if (Object.keys(r.dn).length) ng.push([show({ up: { ...r.up, ...r.dn }, dn: {} }), '消えずに残った分母の文字は、分母のまま']);
     if (r.d > 1) ng.push([show({ n: r.n * r.d, d: 1 }), '分母に残った数も、わすれずに書こう']);
     ng.push([show({ neg: !r.neg }), r.neg ? '符号は $-$。書き忘れないように' : '答えの符号は、$+$ のままだよ']);
@@ -969,7 +969,7 @@ export function monoCalc(b: Builder, ex: MonoEx, o: MonoOpt): MonoRes {
     if (fits(m)) return o.line(m);
     /* x×x×x… が長いときは、x^3 の形のまま約分する */
     const f = stMx(s, p, true);
-    if (!fits(f)) throw err('とちゅうの式が長くなりすぎて、画面に入りません。式を2つに分けて入れてください');
+    if (!fits(f)) throw err('途中の式が長くなりすぎて、画面に入りません。式を2つに分けて入れてください');
     return o.line(f);
   };
   let shown = pic ? pic.first : null;
@@ -998,14 +998,14 @@ export function monoCalc(b: Builder, ex: MonoEx, o: MonoOpt): MonoRes {
       case 'tidy': {
         const dec = rowOf(before).some((f) => f.raw?.includes('.'));
         b.add(line(s), {
-          label: dec ? '小数を分数になおす' : '書き方をととのえる',
-          goal: '計算しやすい書き方になおす',
+          label: dec ? '小数を分数に直す' : '書き方をととのえる',
+          goal: '計算しやすい書き方に直す',
           desc: rowOf(before)
             .map((f, j) => (f.raw === undefined ? '' : `$${f.raw}$ は $${facMx(rowOf(s)[j], true)}$`))
             .filter(Boolean)
             .join('、'),
           ...shot(s),
-          ...w(dec ? why('なぜ、分数になおすの？', '分数にすると、わり算を逆数のかけ算になおせて、**約分**も使える。', [{ lines: calc0('0.5=[5/10]=[1/2]') }]) : why('なぜ、書き方をととのえるの？', '係数の 1 をはぶいたり、分数を約分したりしておくと、あとの計算がらくになる。', [{ lines: calc0('1a=a') }])),
+          ...w(dec ? why('なぜ、分数に直すの？', '分数にすると、わり算を逆数のかけ算に直せて、**約分**も使える。', [{ lines: calc0('0.5=[5/10]=[1/2]') }]) : why('なぜ、書き方をととのえるの？', '係数の 1 をはぶいたり、分数を約分したりしておくと、あとの計算がらくになる。', [{ lines: calc0('1a=a') }])),
         });
         break;
       }
@@ -1058,7 +1058,7 @@ export function monoCalc(b: Builder, ex: MonoEx, o: MonoOpt): MonoRes {
           main = divs.find((f) => f.d.v > 1 && f.up.length) ?? divs.find((f) => f.up.length) ?? divs[0];
         const inv = (f: MonoFac): string => facMx({ ...f, neg: false, par: false, n: f.d, d: f.n, up: f.dn, dn: f.up, over: true }, true);
         if (m === 'over' || !has('over')) {
-          b.group({ label: 'わる式を逆数にする', goal: 'わり算を、逆数のかけ算になおす', desc: divs.map((f) => `$÷${facMx({ ...f, par: false, neg: false }, true)}$ は $×${inv(f)}$`).join('、') });
+          b.group({ label: 'わる式を逆数にする', goal: 'わり算を、逆数のかけ算に直す', desc: divs.map((f) => `$÷${facMx({ ...f, par: false, neg: false }, true)}$ は $×${inv(f)}$`).join('、') });
           ask(quizInv(main));
         }
         if (m === 'over') b.step(line(s), { label: '文字を分子にのせる', desc: divs.filter((f) => f.d.v > 1 && f.up.length && !f.over).map((f) => `$${facMx({ ...f, neg: false, par: false }, true)}$ は $${facMx({ ...f, neg: false, par: false, over: true }, true)}$ と同じ`).join('、'), ...shot(s), ...w(whyInv(main)) });
@@ -1124,13 +1124,13 @@ export function monoCalc(b: Builder, ex: MonoEx, o: MonoOpt): MonoRes {
           ...shot(s),
           ...w(
             zero
-              ? why('なぜ、0 になるの？', '$0$ が何こあっても、あわせて $0$。だから、何をかけても $0$ になる。', [{ lines: calc0('0×5=0') }])
+              ? why('なぜ、0 になるの？', '$0$ が何個あっても、合わせて $0$。だから、何をかけても $0$ になる。', [{ lines: calc0('0×5=0') }])
               : dup && ks.length > 1
                 ? whyExp(dup, ks[0], ks[1])
                 : why('答えは、どんな順に書くの？', '**符号 → 数 → 文字（abc の順）** に書く。同じ文字がいくつもあるときは、指数で書く。', [{ lines: [calc0('b×3×a×(-1)×a'), calc('-3a^2b')] }, { text: `答えの $${r.mx}$ も、この順になっているよ。` }], '数が 1 のときは、1 を書かない。'),
           ),
         });
-        if (zero) ask(choose('この式の答えは、どれ？', '$0$', [['$1$', '0 をかけると、どうなるかな'], [D(ex.vars[0] ?? '-1'), '0 が何こあっても、あわせて 0 だよ']]));
+        if (zero) ask(choose('この式の答えは、どれ？', '$0$', [['$1$', '0 をかけると、どうなるかな'], [D(ex.vars[0] ?? '-1'), '0 が何個あっても、合わせて 0 だよ']]));
         else if (!cut) ask(quizEnd(r, before, '計算すると、どれ？'));
         break;
       }
@@ -1175,8 +1175,8 @@ function quizSplit(s: St, before: St, same: (a: string, b: string) => boolean): 
   const drop = (i: number): Extract<St, { k: 'mul' }> => ({ ...s, ls: s.ls.filter((_, j) => j !== i), per: s.per.map((g) => g.filter((t) => t.id !== s.ls[i]?.id)).filter((g) => g.length) });
   return choose('数と文字に分けると、どれ？', show(s), [
     k >= 0 && [show({ ...s, ns: s.ns.map((n, i) => (i === k ? { ...n, neg: false } : n)) }), '数についている $-$ も、いっしょに動かそう'],
-    dup > 0 && [show(drop(dup)), `$${s.ls[dup].v}$ が何こあるか、もう一度数えよう`],
-    s.ns.length > 1 && [D(show(s).replace(/\$/g, '').replace('×', '+')), '項はぜんぶ、かけ算でつながっているよ'],
+    dup > 0 && [show(drop(dup)), `$${s.ls[dup].v}$ が何個あるか、もう一度数えよう`],
+    s.ns.length > 1 && [D(show(s).replace(/\$/g, '').replace('×', '+')), '項は全部、かけ算でつながっているよ'],
     s.ls.length > 0 && [show(drop(s.ls.length - 1)), '文字が1つ、たりないよ'],
   ], undefined, same);
 }

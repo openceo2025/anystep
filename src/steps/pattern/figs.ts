@@ -13,7 +13,7 @@ export interface Item {
   id: string;
   /** seg 棒、dot 碁石・人・画びょう、cell 色つきタイル、back 数えないもの（紙・テーブル・白いタイル） */
   k: 'seg' | 'dot' | 'cell' | 'back';
-  /** 棒・紙は両はし（左上と右下）、碁石・タイルは真ん中。下へ行くほど y が大きい */
+  /** 棒・紙は両はし（左上と右下）、碁石・タイルはまん中。下へ行くほど y が大きい */
   p: XY;
   q?: XY;
   /** 0 はじめの分、1〜 何回目に増えた分か、−1 数えない */
@@ -147,7 +147,7 @@ export function itemsOf(g: Geo, n: number): { it: Item[]; w: number; h: number }
       }
       return { it, w: n + 2, h: n + 2 };
     case 'peri':
-      /* 1辺 1 cm の正方形の階段。中の線は数えず、外がわの辺だけを、右の列から順に「何回目に増えたか」で分ける */
+      /* 1辺 1 cm の正方形の階段。中の線は数えず、外側の辺だけを、右の列から順に「何回目に増えたか」で分ける */
       for (let c = 1; c <= n; c++) for (let r = 1; r <= c; r++) it.push({ id: `w${c}-${r}`, k: 'back', p: [c - 1, n - r], q: [c, n - r + 1], u: -1 });
       for (let i = 1; i <= n; i++) {
         sg(`u${i}a`, [i - 1, n - i], [i, n - i], i);
@@ -299,7 +299,7 @@ function armsOf(g: Geo, n: number): { p: XY; q: XY; j: number }[] {
   });
 }
 
-/** 階段の周り。stage 0 はそのまま、1 は上と左のでこぼこを外がわへずらして、正方形にしたもの。t は1辺の長さ */
+/** 階段の周り。stage 0 はそのまま、1 は上と左のでこぼこを外側へずらして、正方形にしたもの。t は1辺の長さ */
 export function periFig(k: number, stage: 0 | 1, t: string): Scene {
   const U = Math.min(30, 130 / k),
     x0 = (PW - k * U) / 2,
@@ -321,17 +321,17 @@ export function periFig(k: number, stage: 0 | 1, t: string): Scene {
     lab('pt', x0 + L / 2, y0 - 15);
     lab('pl', x0 - d, y0 + L / 2);
   }
-  return paper(els, y0 + L + 28, stage ? '階段の上と左のでこぼこを外がわへずらして、正方形にした図' : '正方形を階段の形にならべた図。外がわの辺に色がついている');
+  return paper(els, y0 + L + 28, stage ? '階段の上と左のでこぼこを外側へずらして、正方形にした図' : '正方形を階段の形にならべた図。外側の辺に色がついている');
 }
 
-/** n 番目の図。とちゅうを「…」で省き、まとまりごとに個数を書く。v は「n」や「20」 */
+/** n 番目の図。途中を「…」で省き、まとまりごとに個数を書く。v は「n」や「20」 */
 export function gen(g: Geo, name: string, mode: 'main' | 'alt', w: { base?: string; per: string; times: string; first?: string }): Scene {
   if (g === 'peri') return periFig(5, mode === 'main' ? 0 : 1, w.times);
   const els: El[] = [];
   if (isRow(g)) {
     const M = 5,
       f = itemsOf(g, M);
-    /* 「…」の場所。棒がななめの図・ますがせまい図は、さいごの1つを少しはなす */
+    /* 「…」の場所。棒がななめの図・マスがせまい図は、最後の1つを少しはなす */
     const sh = g === 'tri' ? 0.75 : g === 'two' ? 0.35 : 0;
     const U = Math.min(296 / (f.w + sh), 60 / f.h, 48);
     const x0 = (PW - (f.w + sh) * U) / 2,
@@ -386,7 +386,7 @@ export function gen(g: Geo, name: string, mode: 'main' | 'alt', w: { base?: stri
       B = T(b);
     const pen: Pen = full ? 'c' : g === 'tile' && mode === 'alt' ? 'c' : 'b';
     els.push(capsule(`cap${j}`, A, B, r + (full ? 2.5 : 0), pen));
-    /* わくの外がわ（十字は、わくの横）に個数 */
+    /* わくの外側（十字は、わくの横）に個数 */
     let mx = (A[0] + B[0]) / 2,
       my = (A[1] + B[1]) / 2;
     const L = Math.hypot(B[0] - A[0], B[1] - A[1]);

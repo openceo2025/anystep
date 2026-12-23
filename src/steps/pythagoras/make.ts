@@ -201,7 +201,7 @@ const xeq: Mk = (t) => {
     return vals('xeq', t.shuffle(o).map((q) => `${q}-x`), ['max']);
   }
   if (t.chance(0.5)) {
-    /* 斜辺の長さと、残りの2辺の差（または和）がわかっている問題 */
+    /* 斜辺の長さと、残りの2辺の差（または和）が分かっている問題 */
     const [a, b, c] = t.pick(TR.slice(0, 6));
     return vals('xeq', ['x', t.chance(0.6) ? t.pick([`x+${b - a}`, `x-${b - a}`]) : `${a + b}-x`, c], ['third']);
   }

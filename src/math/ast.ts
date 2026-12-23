@@ -129,7 +129,7 @@ export function parseE(arr: readonly EdNode[], o: ReadOpt = {}): E {
     const p = peek();
     if (!p) return false;
     if (p.ty === 'n') throw err('文字やかっこのあとに数が続いています。× を入れるか、数を前に書いてください');
-    if (p.ty === 'f' && last.k === 'n') throw err('数と分数がならんでいます。帯分数は、仮分数になおして入れてください');
+    if (p.ty === 'f' && last.k === 'n') throw err('数と分数がならんでいます。帯分数は、仮分数に直して入れてください');
     return p.ty === 'v' || p.ty === '(' || p.ty === 'f' || p.ty === 'r';
   }
   /** ÷ のうしろ。× を省いてつながっているもの（3xy、2√3）は、1つのまとまりとしてわる。
@@ -223,7 +223,7 @@ export function qpow(b: Rat, n: number): Rat {
 }
 const LIM = 1e12;
 const guard = (q: Rat): Rat => {
-  if (!Number.isFinite(q.n) || !Number.isFinite(q.d) || Math.abs(q.n) > LIM || q.d > LIM) throw err('計算のとちゅうの数が、大きくなりすぎます。もう少し小さい数か、小数のけたの少ない数にしてください');
+  if (!Number.isFinite(q.n) || !Number.isFinite(q.d) || Math.abs(q.n) > LIM || q.d > LIM) throw err('計算の途中の数が、大きくなりすぎます。もう少し小さい数か、小数のけたの少ない数にしてください');
   return q;
 };
 /** 値（有理数）。文字は env から。√ は、ちょうど開けるときだけ */

@@ -63,8 +63,8 @@ export function ringFig(o: RingOpt): Scene {
       ex = 74;
     const strip = (id: string, x0: number, y: number, w: number, pen: Pen, hot = false): El => poly(id, [at(x0, y), at(x0 + w, y), at(x0 + w, y + 20), at(x0, y + 20)], { pen, fill: hot ? 0.4 : 0.22, w: 1.6, ...(hot ? { hot: true } : {}) });
     els.push(strip('s1', x, y1, base, 'a'), strip('s2', x, y2, base, 'b'), strip('s3', x + base, y2, ex, 'e', s === 3));
-    els.push(txt('t1', at(x + base + 8, y1 + 10), o.l1 ?? '"内がわの1周"', { pen: 'a', size: 13, bold: true, anchor: 'l' }));
-    els.push(txt('t2', at(x + base / 2, y2 + 10), o.l2 ?? '"外がわの1周"', { pen: 'b', size: 13, bold: true }));
+    els.push(txt('t1', at(x + base + 8, y1 + 10), o.l1 ?? '"内側の1周"', { pen: 'a', size: 13, bold: true, anchor: 'l' }));
+    els.push(txt('t2', at(x + base / 2, y2 + 10), o.l2 ?? '"外側の1周"', { pen: 'b', size: 13, bold: true }));
     els.push(txt('t3', at(x + base + ex / 2, y2 + 10), s === 3 && o.diff ? o.diff : '"差"', { pen: 'e', size: 13, bold: true }));
     h = 204;
   }

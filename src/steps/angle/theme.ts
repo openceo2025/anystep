@@ -50,7 +50,7 @@ function preview(s: Any, v: Vals): Scene | null {
   } catch (e) {
     if (!(e instanceof UserError)) throw e;
     if (v.f.some((x) => x.length)) {
-      /* 打ちかけの間は、前の図を残す。ただし、欄がぜんぶうまっているのに読めないときは、図を変えない */
+      /* 打ちかけの間は、前の図を残す。ただし、欄が全部うまっているのに読めないときは、図を変えない */
       if (v.f.every((x) => x.length)) return null;
     }
     /* 同じ選択の例があれば、それを先に */

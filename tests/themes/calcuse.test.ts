@@ -1,4 +1,4 @@
-/* 式の利用：答えと途中の式を、解き方とは別の方法（数を入れて計算する・ぜんぶ数える・図形の公式）で確かめる。 */
+/* 式の利用：答えと途中の式を、解き方とは別の方法（数を入れて計算する・全部数える・図形の公式）で確かめる。 */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { lineText } from '../../src/kit/line.ts';
@@ -47,7 +47,7 @@ const num = (s: string): number => {
   return v;
 };
 
-/** 「=」でつながった行の値が、全部同じか。たしかめた行の数を返す。env があるときは、その値で計算する */
+/** 「=」でつながった行の値が、全部同じか。確かめた行の数を返す。env があるときは、その値で計算する */
 function chain(sol: KitSolution, code: string, envs: Record<string, number>[], skipEq = false): number {
   let cur: string | null = null,
     n = 0;
@@ -62,7 +62,7 @@ function chain(sol: KitSolution, code: string, envs: Record<string, number>[], s
       last = l.kind;
     }
     for (const r of runs) {
-      /* 「S＝…」「n＝2026 とおくと」の行は、＝の右がわから つながりを見る */
+      /* 「S＝…」「n＝2026 とおくと」の行は、＝の右が分から つながりを見る */
       const body = r.s.includes('=') ? r.s.slice(r.s.lastIndexOf('=') + 1) : r.s;
       if (r.eq && cur !== null)
         for (const e of envs) {
@@ -84,7 +84,7 @@ function chain(sol: KitSolution, code: string, envs: Record<string, number>[], s
 
 const NS = range(1, 30);
 const CLS: Record<string, (n: number) => number> = { int: (n) => n, even: (n) => 2 * n, odd: (n) => 2 * n + 1 };
-/** 結論の文が、組（使った数たち xs と、その答え v）のぜんぶで正しいか */
+/** 結論の文が、組（使った数たち xs と、その答え v）の全部で正しいか */
 function holds(ends: string, rows: { xs: number[]; v: number }[]): boolean {
   const all = (f: (r: { xs: number[]; v: number }) => boolean): boolean => rows.every(f);
   const sum = (a: number[]): number => a.reduce((x, y) => x + y, 0);
@@ -152,7 +152,7 @@ function stones(k: string, n: number): number {
   else for (const i of range(1, n)) c += i + (i - 1);
   return c;
 }
-/** 道の面積：外がわの図形から内がわの図形をひく。[π のない部分、π の係数] */
+/** 道の面積：外側の図形から内側の図形をひく。[π のない部分、π の係数] */
 function band(v: Vals): [number, number] {
   const f = v.f.map((x) => Number(nodesStr(x)));
   if (v.k === 'rroad') return [(f[0] + 2 * f[2]) * (f[1] + 2 * f[2]) - f[0] * f[1], 0];
@@ -224,7 +224,7 @@ function wrong(v: Vals, sol: KitSolution, shown: string[]): string | null {
         rec: [a * b, am ** 2 - mp ** 2],
       };
       const t = T[v.o[0]];
-      if (t) return near(...t) && sol.check!.includes(`$${t[0]}$`) ? null : `両がわの値がちがう：${sol.check}`;
+      if (t) return near(...t) && sol.check!.includes(`$${t[0]}$`) ? null : `両側の値がちがう：${sol.check}`;
       /* ナイフの形：大きい半円から、2つの半円を…と、式どおりに計算して くらべる */
       const got = ev(ms[0], { a: a, b: b })!;
       const R = a + b;
@@ -275,11 +275,11 @@ for (const lv of [1, 2, 3, 4])
           assert.ok(q.ng.length && q.ng.every((x) => x.why), `?q=${code}：一言が無い（${q.q}）`);
         }
     }
-    assert.ok(lines > PER, `「=」のつながりを ${lines} 行しか、たしかめていない`);
+    assert.ok(lines > PER, `「=」のつながりを ${lines} 行しか、確かめていない`);
     assert.ok(kinds.size >= (lv === 1 ? 2 : 4), `型が少ない：${[...kinds]}`);
   });
 
-test('式の利用：えらべる組み合わせは、ぜんぶ正しく解ける', () => {
+test('式の利用：えらべる組み合わせは、全部正しく解ける', () => {
   const F: Record<string, (string | number)[]> = { four: [8], pat: [17], chg: [4], facn: [-12], dsq: [21], road: [9, 3], rroad: [7, 11, 3], track: [30, 12, 4], fan: [9, 3, 120], geo: [9, 5], pmv: ['2.5', '-4'], sym: [-7, 10] };
   let n = 0;
   for (const kd of theme.kinds) {
@@ -298,7 +298,7 @@ test('式の利用：えらべる組み合わせは、ぜんぶ正しく解け�
   assert.ok(n > 40, String(n));
 });
 
-test('式の利用：2けたの速算は、使える組ぜんぶで、途中の式まで正しい', () => {
+test('式の利用：2けたの速算は、使える組全部で、途中の式まで正しい', () => {
   let n = 0;
   for (const x of range(11, 99))
     for (const y of range(11, 99)) {

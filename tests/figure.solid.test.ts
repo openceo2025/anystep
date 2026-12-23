@@ -37,7 +37,7 @@ test('L字形の柱は、手前の面にかくれる所だけが点線になる'
     assert.ok(flat.every((e) => !e.dash));
     assert.equal(flat.length, all.filter((e) => !e.dash).length);
   }
-  assert.ok(split >= 3, `かくれ方がとちゅうで変わる向きが ${split} しかない`);
+  assert.ok(split >= 3, `かくれ方が途中で変わる向きが ${split} しかない`);
 });
 
 test('円柱・円錐：とじている間は左右の輪郭の線があり、ひらくと消える', () => {

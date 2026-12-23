@@ -50,7 +50,7 @@ const arcRule: Rule = ({ d, know, say: tell }) => {
     const on = names(x.on);
     const arcs: string[] = [];
     for (let i = 0; i < on.length; i++) for (let j = i + 1; j < on.length; j++) if (arcOf(d, on[i] + on[j])) arcs.push(on[i] + on[j]);
-    /* 弧 ab を見る角の頂点（弧の反対がわにある点） */
+    /* 弧 ab を見る角の頂点（弧の反対側にある点） */
     const see = (ab: string): string[] => {
       const [a, b] = names(ab);
       return on.filter((p) => p !== a && p !== b && d.drawn(p, a) && d.drawn(p, b));
@@ -343,9 +343,9 @@ const whyOf = (m: Move): Why | null => (m.r === 'insc' ? whySame(Q(40), true) : 
 function proved(s: Setup, p: Proof): KitSolution {
   const b = steps(),
     F = new ProofFig(s.d);
-  /* 「まだ言えない」まちがいの候補に、二等辺三角形の底角など、本当は言えるものを出さないように、習ったきまりをぜんぶ使って判定する */
+  /* 「まだ言えない」まちがいの候補に、二等辺三角形の底角など、本当は言えるものを出さないように、習ったきまりを全部使って判定する */
   const W = new ProofWriter(b, { ...p, packs: [...new Set([...p.packs, ISO])] }, F, { alt: altBase(s), other: s.f.other, overlap: s.f.overlap && p.moves.some((m) => m.k === 'cong'), why: whyOf });
-  b.start([say(sentence(s))], { label: '問題を読む', goal: '何を証明するのかを、つかむ', desc: s.givens.length ? '「〜ならば…」の形の文。わかっていることと、示すことが、どちらも書いてある' : '図の中の **円** が、大事な手がかり。円周角の定理が使える', fig: F.scene(W.look([])) });
+  b.start([say(sentence(s))], { label: '問題を読む', goal: '何を証明するのかを、つかむ', desc: s.givens.length ? '「〜ならば…」の形の文。分かっていることと、示すことが、どちらも書いてある' : '図の中の **円** が、大事な手がかり。円周角の定理が使える', fig: F.scene(W.look([])) });
   W.all();
   const sol = b.done({ answer: `${goalText(s)} が証明できた`, check: checkText(p) + (s.f.after ?? ''), doneGoal: '仮定から結論まで、つながった！' });
   /* 共通の部品の説明は、角の名前の文字から弧の名前を作るので、辺の途中に点があると、ちがう弧になる（∠PAC なら ⌒PC）。

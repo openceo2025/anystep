@@ -1,5 +1,5 @@
 /* 線分 AB と交わる直線の、傾きの範囲（rnga）・切片の範囲（rngb）。
- * どちらも「両はしの点を通るとき」を求めて、その間（または外がわ）を答える。 */
+ * どちらも「両はしの点を通るとき」を求めて、その間（または外側）を答える。 */
 import { Q, Q0, Q1, qadd, qdiv, qeq, qmul, qneg, qsub, type Rat } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
 import type { Scene } from '../../figure/scene.ts';
@@ -19,7 +19,7 @@ interface RngP {
   A: Pt;
   B: Pt;
 }
-/** 範囲。ge なら v 以上、le なら v 以下。in は間、out は外がわ */
+/** 範囲。ge なら v 以上、le なら v 以下。in は間、out は外側 */
 type Range = { w: 'in'; lo: Rat; hi: Rat } | { w: 'out'; lo: Rat; hi: Rat } | { w: 'ge' | 'le'; v: Rat };
 const rMx = (r: Range, v: 'a' | 'b'): string => (r.w === 'in' ? `${nMx(r.lo)}≦${v}≦${nMx(r.hi)}` : r.w === 'out' ? `${v}≦${nMx(r.lo)}"、"${nMx(r.hi)}≦${v}` : r.w === 'ge' ? `${v}≧${nMx(r.v)}` : `${v}≦${nMx(r.v)}`);
 /** その点を通るときの傾き */
@@ -97,11 +97,11 @@ function endHand(b: Builder, cx: Cx, t: RngP, n: 'A' | 'B', first: boolean): Rat
       p[1].n !== 0 && a && [`$${nMx(qdiv(qsub(p[0], c), p[1]))}$`, '$x$ と $y$ を、逆に入れていないかな'],
       !a && [`$${nMx(qsub(p[0], qmul(c, p[1])))}$`, '$x$ と $y$ を、逆に入れていないかな'],
       a && c.n !== 0 && [`$${nMx(qdiv(p[1], p[0]))}$`, `切片の $${nMx(c)}$ をわすれていないかな`],
-      !a && [`$${nMx(qadd(p[1], ax))}$`, '移項するときの、符号をたしかめよう'],
-      a && c.n !== 0 && [`$${nMx(qdiv(qadd(p[1], c), p[0]))}$`, '移項するときの、符号をたしかめよう'],
+      !a && [`$${nMx(qadd(p[1], ax))}$`, '移項するときの、符号を確かめよう'],
+      a && c.n !== 0 && [`$${nMx(qdiv(qadd(p[1], c), p[0]))}$`, '移項するときの、符号を確かめよう'],
       (a ? other[0].n !== 0 : true) && [`$${nMx(valOf(t, other))}$`, `それは、点 $${n === 'A' ? 'B' : 'A'}$ を通るときの値だよ`],
-      [`$${nMx(qneg(val))}$`, '符号を、たしかめよう'],
-      [`$${nMx(qadd(val, Q1))}$`, '計算を、もう一度たしかめよう'],
+      [`$${nMx(qneg(val))}$`, '符号を、確かめよう'],
+      [`$${nMx(qadd(val, Q1))}$`, '計算を、もう一度確かめよう'],
     ]),
   });
   const f1 = cx.fig(`点 ${n} を通る直線`, bd.line(`e${n}`, lineAt(t, val), { pen, w: 2.8, hot: true }));
@@ -157,7 +157,7 @@ function solveRng(t: RngP, goal0: string, line: string): KitSolution {
   if (r.w === 'in')
     ng.push([`$${nMx(r.lo)}<${v}<${nMx(r.hi)}$`, 'はしの点を通るときも、線分と交わっているよ。等号はいるかな'], [`$${v}≦${nMx(r.lo)}"、"${nMx(r.hi)}≦${v}$`, '間の直線を1本ひいて、交わるかを見てみよう'], [`$${v}≧${nMx(r.lo)}$`, 'もう片方のはしも、境目になっているよ']);
   else if (r.w === 'out') ng.push([`$${nMx(r.lo)}≦${v}≦${nMx(r.hi)}$`, `間の${w}の直線を1本ひいてみよう。線分と交わるかな`], [`$${v}<${nMx(r.lo)}"、"${nMx(r.hi)}<${v}$`, 'はしの点を通るときも、線分と交わっているよ'], [`$${v}≧${nMx(r.hi)}$`, '反対の向きにかたむけた直線も、見てみよう']);
-  else ng.push([`$${v}${r.w === 'ge' ? '≦' : '≧'}${nMx(r.v)}$`, 'もう少しかたむけた直線をひいて、たしかめよう'], [`$${v}${r.w === 'ge' ? '>' : '<'}${nMx(r.v)}$`, 'はしの点を通るときも、交わっているよ']);
+  else ng.push([`$${v}${r.w === 'ge' ? '≦' : '≧'}${nMx(r.v)}$`, 'もう少しかたむけた直線をひいて、確かめよう'], [`$${v}${r.w === 'ge' ? '>' : '<'}${nMx(r.v)}$`, 'はしの点を通るときも、交わっているよ']);
   const sweep = (u: number): Scene => cx.fig(`直線が動く間、線分 AB と交わりつづける`, bd.line('mv', lineAt(t, qadd(full[0], qmul(Q(Math.round(u * 40), 40), qsub(full[1], full[0])))), { pen: 'a', w: 3 }));
   /* 1本の直線を動かして見せる図（交わるなら青、はずれるなら灰色） */
   const show = (u: Rat, on: boolean): Scene => bd.scene(cx.parts(bd.line('mv', lineAt(t, u), { pen: on ? 'a' : 'g', w: 3 })), `直線は、線分 AB と${on ? '交わる' : '交わらない'}`);
@@ -167,7 +167,7 @@ function solveRng(t: RngP, goal0: string, line: string): KitSolution {
   b.add(ctr(ok), {
     label: '範囲を答える',
     goal: `境目の値から、${v} の範囲を決める`,
-    desc: r.w === 'in' ? `$A$ を通る直線と $B$ を通る直線の**間**にあれば、線分と交わる。はしを通るときもふくむので、記号は $≦$` : r.w === 'out' ? '$A$ と $B$ は、$y$ 軸の左右に分かれている。このときは、2つの境目の**間ではなく、外がわ**の傾きで交わる' : `点 $${onY === t.A ? 'A' : 'B'}$ のほうへ、いくら急にかたむけても、線分と交わりつづける。だから、範囲の境目は1つ`,
+    desc: r.w === 'in' ? `$A$ を通る直線と $B$ を通る直線の**間**にあれば、線分と交わる。はしを通るときもふくむので、記号は $≦$` : r.w === 'out' ? '$A$ と $B$ は、$y$ 軸の左右に分かれている。このときは、2つの境目の**間ではなく、外側**の傾きで交わる' : `点 $${onY === t.A ? 'A' : 'B'}$ のほうへ、いくら急にかたむけても、線分と交わりつづける。だから、範囲の境目は1つ`,
     fig: end,
     tween: (u) => (u >= 0.999 ? end : sweep(u)),
     ms: 1800,
@@ -175,7 +175,7 @@ function solveRng(t: RngP, goal0: string, line: string): KitSolution {
       r.w === 'in'
         ? why('大小の向きは、どう決めるの？', `数直線で考える。小さいほうの $${nMx(r.lo)}$ を左、大きいほうの $${nMx(r.hi)}$ を右に書く。$${v}$ は、その間。`, [{ lines: ctr(`${nMx(r.lo)}≦${v}≦${nMx(r.hi)}`), note: `たとえば $${v}=${nMx(inside!)}$ は、間の数。${a ? `点 $(0," "${nMx(t.c)})$ を通って` : ''}線分 $AB$ の中を通る` }], '$A$ を通る値が、小さいほうとはかぎらない。2つの値の大きさをくらべてから書こう。')
         : r.w === 'out'
-          ? why('なぜ、間ではなくて外がわなの？', `間の数で、ためしてみよう。$a=${nMx(mid!)}$ の直線は、線分 $AB$ に**とどかず、はずれる**。反対に、$y$ 軸に近い急な直線は、右上がりでも右下がりでも、線分と交わる。`, [{ play: [show(mid!, false), show(r.hi, true), show(go(r.hi, 3), true), show(r.lo, true), show(qadd(r.lo, Q(-3)), true)], ms: 1100, note: '灰色が、間の傾きの直線。青は、外がわの傾きの直線' }])
+          ? why('なぜ、間ではなくて外側なの？', `間の数で、ためしてみよう。$a=${nMx(mid!)}$ の直線は、線分 $AB$ に**とどかず、はずれる**。反対に、$y$ 軸に近い急な直線は、右上がりでも右下がりでも、線分と交わる。`, [{ play: [show(mid!, false), show(r.hi, true), show(go(r.hi, 3), true), show(r.lo, true), show(qadd(r.lo, Q(-3)), true)], ms: 1100, note: '灰色が、間の傾きの直線。青は、外側の傾きの直線' }])
           : why('なぜ、境目が1つだけなの？', `片方のはしが、**$y$ 軸の上**にあるから。どんなに急にかたむけても、ななめの直線は $y$ 軸に重ならない。だから、交わらなくなる所が、もう出てこない。`, [{ play: [show(go(r.v, -1), false), show(r.v, true), show(go(r.v, 2), true), show(go(r.v, 8), true)], ms: 1100, note: '灰色の直線は、はずれている。境目をこえると、ずっと交わっている' }]),
     fresh: true,
     quiz: ask(`${v} の範囲は、どれ？`, `$${ok}$`, ng),
@@ -192,7 +192,7 @@ function testOne(t: RngP, r: Range, v: string): string {
       const y = yAt(l, p[0]);
       return `$x=${nMx(p[0])}$ のとき $y=${nMx(y)}$ で、$${isSame(p, t.A) ? 'A' : 'B'}$ より${lt(y, p[1]) ? '下' : '上'}`;
     });
-  return `$${v}=${nMx(u)}$ でたしかめる。直線は ${s.join('、')}。両はしで上下が入れかわるので、とちゅうで交わっている！`;
+  return `$${v}=${nMx(u)}$ で確かめる。直線は ${s.join('、')}。両はしで上下が入れかわるので、途中で交わっている！`;
 }
 const isSame = (p: Pt, q: Pt): boolean => qeq(p[0], q[0]) && qeq(p[1], q[1]);
 const aLine = (c: Rat): string => `y=ax${c.n ? sMx(c) : ''}`;

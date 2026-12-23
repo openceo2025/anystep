@@ -130,7 +130,7 @@ function make2(t: Tools): Vals {
   });
 }
 
-/** 比の数が、ぜんぶ 0 より大きいときは帯の図、そうでないときは、数を入れたカードの図 */
+/** 比の数が、全部 0 より大きいときは帯の図、そうでないときは、数を入れたカードの図 */
 function doneFig(p: Prop, x: Rat): Scene {
   const q = p.map((l) => valAt(l, x));
   const hot = p.flatMap((l, i) => (isNum(l) ? [] : [[i >> 1, i & 1] as const]));
@@ -169,15 +169,15 @@ export const eqW: Word<EqP> = {
   },
   text: ({ typed }) => plain(`${typed[0]}:${typed[1]}=${typed[2]}:${typed[3]}`).replace(/ : /g, '：').replace(/ = /g, '＝'),
   ask: ({ typed }) => ({ text: '次の比例式を解こう', lines: [ctr(`${typed[0]}:${typed[1]}=${typed[2]}:${typed[3]}`)] }),
-  start: ({ p }) => `${p.find((l) => !isNum(l))!.v} にあてはまる数を求める`,
+  start: ({ p }) => `${p.find((l) => !isNum(l))!.v} に当てはまる数を求める`,
   solve({ p, typed, raw }) {
     const b = steps(),
       v = p.find((l) => !isNum(l))!.v;
     const same = typed.every((s, i) => s === show(p[i]));
     b.start(ctr(same ? propMx(p) : `${typed[0]}:${typed[1]}=${typed[2]}:${typed[3]}`), {
       label: '問題の式',
-      desc: `左の比と右の比が等しい。このような式を**比例式**という。$${v}$ にあてはまる数をさがそう`,
-      goal: `${v} にあてはまる数を求める`,
+      desc: `左の比と右の比が等しい。このような式を**比例式**という。$${v}$ に当てはまる数をさがそう`,
+      goal: `${v} に当てはまる数を求める`,
       fig: chips(typed),
     });
     if (!same) {
@@ -201,9 +201,9 @@ export const eqW: Word<EqP> = {
         label: '比の数を確かめる',
         goal: `求めた ${v} を、もとの比に入れてみる`,
         desc: back ? '後ろの数が 0 の比は、比の値（前 ÷ 後ろ）が計算できない。だから、比として使えない' : '0 をふくむ比は、ふつうは使わない。ただ、どちらの比の値も 0 で、式としては成り立つ',
-        why: why('なぜ、0 だといけないの？', '比の値は、**前の数 ÷ 後ろの数**。0 でわることはできない。', [{ lines: ctr(`${q.slice(0, 2).map((r) => nMx(r)).join(':')}=${q.slice(2).map((r) => nMx(r)).join(':')}`), note: `$${v}=${nMx(x)}$ を入れた形` }, { text: '比は、2つの量の割合を表すもの。片方が 0 だと、何倍しても、もう片方と比べられない。' }]),
+        why: why('なぜ、0 だといけないの？', '比の値は、**前の数 ÷ 後ろの数**。0 でわることはできない。', [{ lines: ctr(`${q.slice(0, 2).map((r) => nMx(r)).join(':')}=${q.slice(2).map((r) => nMx(r)).join(':')}`), note: `$${v}=${nMx(x)}$ を入れた形` }, { text: '比は、2つの量の割合を表すもの。片方が 0 だと、何倍しても、もう片方とくらべられない。' }]),
       });
-      return b.done({ answer: back ? '**あてはまる数はない**' : `$${v}=${nMx(x)}$`, check: `$${v}=${nMx(x)}$ を入れると、比の数に $0$ が出てくる。式の数を見直してみよう`, doneGoal: '比になるかまで、確かめられた！' });
+      return b.done({ answer: back ? '**当てはまる数はない**' : `$${v}=${nMx(x)}$`, check: `$${v}=${nMx(x)}$ を入れると、比の数に $0$ が出てくる。式の数を見直してみよう`, doneGoal: '比になるかまで、確かめられた！' });
     }
     return b.done({ answer: `$${v}=${nMx(x, hasDot(p))}$`, check: checkProp(p, x), doneGoal: `${v} の値が求められた！` });
   },
@@ -228,10 +228,10 @@ function noRoot(b: Builder, p: Prop, v: string): KitSolution {
     label: '両辺をくらべる',
     goal: 'かっこをはずして、両辺をくらべる',
     desc: all ? `${v} がどんな数でも、両辺は等しい` : `$${v}$ の項は同じなのに、数の項がちがう`,
-    quiz: choose(`$${l}=${r}$ となる $${v}$ は？`, all ? 'どんな数でもよい' : '1つもない', [[all ? '1つもない' : 'どんな数でもよい', '左辺と右辺を、項ごとに見くらべてみよう'], [`$${v}=0$ だけ`, `$${v}$ に、ほかの数も入れて、たしかめてみよう`]]),
+    quiz: choose(`$${l}=${r}$ となる $${v}$ は？`, all ? 'どんな数でもよい' : '1つもない', [[all ? '1つもない' : 'どんな数でもよい', '左辺と右辺を、項ごとに見くらべてみよう'], [`$${v}=0$ だけ`, `$${v}$ に、ほかの数も入れて、確かめてみよう`]]),
     why: why(`${v} の値が決まらないの？`, all ? '左辺と右辺が同じ式なら、どんな数を入れても等しい。' : '同じ数に、ちがう数をたしたものは、等しくならない。', [{ lines: eqL(l, r) }, { text: all ? `$${v}=1$ でも $${v}=2$ でも、左辺と右辺は同じ数になる。` : `$${v}=1$ でも $${v}=2$ でも、左辺と右辺の差は、いつも同じだけある。` }]),
   });
-  return b.done({ answer: all ? '**どんな数でもよい**（比の数が 0 になるものはのぞく）' : '**あてはまる数はない**', check: all ? '左の比と右の比は、もともと同じ割合の比になっている' : '左の比と右の比は、どんな数を入れても、等しくならない', doneGoal: '式の意味まで、考えられた！' });
+  return b.done({ answer: all ? '**どんな数でもよい**（比の数が 0 になるものはのぞく）' : '**当てはまる数はない**', check: all ? '左の比と右の比は、もともと同じ割合の比になっている' : '左の比と右の比は、どんな数を入れても、等しくならない', doneGoal: '式の意味まで、考えられた！' });
 }
 export { make1, make2 };
 
@@ -292,7 +292,7 @@ export const sameW: Word<SameP> = {
         fresh: true,
         fig: chips(s, { rel: '？', hot: [2 * i, 2 * i + 1], pens: i ? ['g', 'g', 'b', 'b'] : ['a', 'a', 'g', 'g'], alt: `${nm}の比 ${plain(s[2 * i])} 対 ${plain(s[2 * i + 1])} に注目` }),
         quiz: chooseVal(`$${s[2 * i]}:${s[2 * i + 1]}$ の比の値は？`, `$${val}$`, [
-          [`$${f(qdiv(c, a))}$`, '前の数を、後ろの数でわるよ。わる順番をたしかめよう'],
+          [`$${f(qdiv(c, a))}$`, '前の数を、後ろの数でわるよ。わる順番を確かめよう'],
           [`$${f(qmul(a, c))}$`, 'かけ算ではなく、わり算だよ'],
           [`$${f(qadd(a, c))}$`, 'たし算ではなく、わり算だよ'],
         ]),
@@ -388,7 +388,7 @@ export const whyW: Word<WhyP> = {
     B.start(ctr(`@w0{${a}}:@w1{${b}}=@w2{${c}}:@w3{${d}}`), { label: 'もとの比例式', desc: '2つの比が等しい。ここから出発する', goal: '2つの積が等しくなるわけを考える', fig: chips(s) });
     B.add(eqL(`[@w0{${a}}/@w1{${b}}]`, `[@w2{${c}}/@w3{${d}}]`), {
       label: '比の値で書く',
-      goal: '比の等式を、分数の等式になおす',
+      goal: '比の等式を、分数の等式に直す',
       desc: '等しい比は、比の値も等しい。比の値は、前の数を後ろの数でわったもの',
       fig: fracCards(s, false),
       quiz: choose('比の値を使って書くと、どれ？', `$[${a}/${b}]=[${c}/${d}]$`, [
@@ -473,15 +473,15 @@ export const simpW: Word<SimpP> = {
     return { a, b, fa: fr[0], fb: fr[1], want: rOpt(v, 0, ['r', 'v']) };
   },
   text: ({ a, b, fa, fb, want }) => `${plain(nMx(a, !fa))}：${plain(nMx(b, !fb))} ${want === 'r' ? 'を簡単な整数の比にする' : 'の比の値'}`,
-  ask: ({ a, b, fa, fb, want }) => ({ text: want === 'r' ? '次の比を、いちばん簡単な整数の比になおそう' : '次の比の、比の値を求めよう', lines: [ctr(`${nMx(a, !fa)}:${nMx(b, !fb)}`)] }),
-  start: ({ want }) => (want === 'r' ? 'いちばん簡単な整数の比になおす' : '比の値を求める'),
+  ask: ({ a, b, fa, fb, want }) => ({ text: want === 'r' ? '次の比を、いちばん簡単な整数の比に直そう' : '次の比の、比の値を求めよう', lines: [ctr(`${nMx(a, !fa)}:${nMx(b, !fb)}`)] }),
+  start: ({ want }) => (want === 'r' ? 'いちばん簡単な整数の比に直す' : '比の値を求める'),
   solve({ a, b, fa, fb, want }) {
     const B = steps();
     const [na, nb] = [num(a), num(b)];
     let s: [string, string] = [nMx(a, !fa), nMx(b, !fb)];
     const [ea, eb] = simplest([a, b]);
     const kinds = fa || fb ? '分母をはらう' : '小数をなくす';
-    B.start(ctr(`${s[0]}:${s[1]}`), { label: '問題の比', desc: '帯は、この比の割合で分けたもの。青が前の数、だいだいが後ろの数', goal: want === 'r' ? 'いちばん簡単な整数の比になおす' : '比の値を求める', fig: oneTape(na, nb, s[0], s[1]) });
+    B.start(ctr(`${s[0]}:${s[1]}`), { label: '問題の比', desc: '帯は、この比の割合で分けたもの。青が前の数、だいだいが後ろの数', goal: want === 'r' ? 'いちばん簡単な整数の比に直す' : '比の値を求める', fig: oneTape(na, nb, s[0], s[1]) });
     const k = toIntBy([a, b], fa || fb);
     const u = [qmul(a, Q(k)), qmul(b, Q(k))];
     const g = gcd(u[0].n, u[1].n);
@@ -516,7 +516,7 @@ export const simpW: Word<SimpP> = {
           half !== undefined && [opt(Q(u[0].n / half), Q(u[1].n / half)), 'まだ両方をわり切れる数があるよ'],
           ea !== eb && [`$${eb}:${ea}$`, '比は、順番も大切。前の数は前のままにしよう'],
           ea !== eb && [opt(Q(ea), u[1]), '片方だけでなく、両方を同じ数でわろう'],
-          [opt(Q(ea + 1), Q(eb)), 'わり算を、もう一度たしかめよう'],
+          [opt(Q(ea + 1), Q(eb)), 'わり算を、もう一度確かめよう'],
         ], undefined, eqRatio),
       });
       B.step(ctr(`${s[0]}÷#e{${g}}:${s[1]}÷#e{${g}}`), { label: '最大公約数でわる', desc: `$${s[0]}$ も $${s[1]}$ も、$${g}$ でわり切れる`, fig: oneTape(na, nb, s[0], s[1], { mark: `÷${g}` }), why: whyScale(u[0], u[1], g, false) });
@@ -534,7 +534,7 @@ export const simpW: Word<SimpP> = {
           why: why('どこまで小さくすればいいの？', '両方の数をわり切れる数が **1 だけ**になったら、いちばん簡単な整数の比。', [{ text: `$${ea}$ と $${eb}$ の最大公約数は $1$。だから、これ以上は小さくならない。` }]),
         });
       const did = k > 1 && g > 1 ? '同じ数をかけて、同じ数でわった' : k > 1 ? `両方に $${k}$ をかけた` : `両方を $${g}$ でわった`;
-      return B.done({ answer: `$${ea}:${eb}$`, check: k === 1 && g === 1 ? `比の値は $${nMx(qdiv(a, b))}$。もう約分できない分数だから、これがいちばん簡単な比` : `比の値でたしかめると、もとの比も $${ea}:${eb}$ も、$${nMx(qdiv(a, b))}$ で同じ。${did}だけだから、割合は変わっていない！`, doneGoal: '簡単な整数の比になった！' });
+      return B.done({ answer: `$${ea}:${eb}$`, check: k === 1 && g === 1 ? `比の値は $${nMx(qdiv(a, b))}$。もう約分できない分数だから、これがいちばん簡単な比` : `比の値で確かめると、もとの比も $${ea}:${eb}$ も、$${nMx(qdiv(a, b))}$ で同じ。${did}だけだから、割合は変わっていない！`, doneGoal: '簡単な整数の比になった！' });
     }
     const r = qdiv(a, b),
       rs = nMx(r);

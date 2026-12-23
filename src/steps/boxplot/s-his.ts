@@ -45,7 +45,7 @@ function candEls(cs: readonly Cand[], x: (v: number) => number, y0: number, dy: 
       off = s.off?.includes(c.name),
       win = s.win === c.name,
       pen: Pen = win ? 'e' : 'k',
-      /* 消す印は、名前にかからないように、箱の真ん中にかく */
+      /* 消す印は、名前にかからないように、箱のまん中にかく */
       mx = (x(V(c.f[1])) + x(V(c.f[3]))) / 2;
     return [
       ...bx(`c${i}`, c.f, x, y, 9, { pen: win ? 'a' : 'g', o: off ? 0.25 : 1, hot: win ? 'box' : undefined }),
@@ -98,8 +98,8 @@ function hisFig(p: PHis, s: HS, note: string): Scene {
 /* ---- なぜ？ ---- */
 
 const whyCum = (p: PHis): Why =>
-  why('なぜ、左から度数をたすの？', '左から順にたした数（累積度数）を見ると、**何番目までが、どの階級か** がわかる。', [
-    { play: [hisFig(p, {}, '累積度数はまだ書いていない'), hisFig(p, { cum: 1 }, '1つめの累積度数'), hisFig(p, { cum: p.freq.length }, '累積度数をぜんぶ書いた')] },
+  why('なぜ、左から度数をたすの？', '左から順にたした数（累積度数）を見ると、**何番目までが、どの階級か** が分かる。', [
+    { play: [hisFig(p, {}, '累積度数はまだ書いていない'), hisFig(p, { cum: 1 }, '1つめの累積度数'), hisFig(p, { cum: p.freq.length }, '累積度数を全部書いた')] },
     { text: `${p.freq
         .slice(0, 3)
         .map((_, i) => `${clsT(p, i)}の終わりまでで $${p.cut.cum[i]}$番目`)
@@ -107,9 +107,9 @@ const whyCum = (p: PHis): Why =>
   ]);
 const whyClass = (p: PHis, k: number): Why => {
   const { a, b } = p.cut.cls[k];
-  return why('四分位数の値は、求められないの？', '度数だけでは、1つずつの値がわからない。わかるのは **どの階級に入るか** まで。', [
+  return why('四分位数の値は、求められないの？', '度数だけでは、1つずつの値が分からない。分かるのは **どの階級に入るか** まで。', [
     { fig: hisFig(p, { cum: p.freq.length, ks: [k] }, `${NAME5[k]}の階級に色がついている`) },
-    { text: a === b ? `${clsT(p, a)}の階級には $${p.freq[a]}$個ある。どれも、この階級の中のどこかの値。だから、箱ひげ図の線も、この階級の中にあるはず。` : `平均する2つの値が、となりどうしの別の階級にある。だから、${NAME5[k]}は、この2つの階級にまたがる所のどこか、とだけわかる。` },
+    { text: a === b ? `${clsT(p, a)}の階級には $${p.freq[a]}$個ある。どれも、この階級の中のどこかの値。だから、箱ひげ図の線も、この階級の中にあるはず。` : `平均する2つの値が、となりどうしの別の階級にある。だから、${NAME5[k]}は、この2つの階級にまたがる所のどこか、とだけ分かる。` },
   ]);
 };
 const whyShape = (p: PHis): Why =>
@@ -138,19 +138,19 @@ export function solveHis(p: PHis): KitSolution {
   b.add(calc0(`${freq.join('+')}=${n}`), {
     label: '全部の個数を求める',
     goal: '何個を4つに分けるのかを調べる',
-    desc: `度数をぜんぶたすと $${n}$個`,
+    desc: `度数を全部たすと $${n}$個`,
     fig: hisFig(p, { cum: 0 }, ''),
-    why: why('なぜ、はじめに個数を数えるの？', '四分位数の場所は、データの **個数だけ** で決まるから。', [{ fig: posFig(n, 1, [], `${n}個を1列にならべた図`) }, { text: `$${n}$個を小さい順に1列にならべたと考えて、真ん中をさがす。` }]),
+    why: why('なぜ、はじめに個数を数えるの？', '四分位数の場所は、データの **個数だけ** で決まるから。', [{ fig: posFig(n, 1, [], `${n}個を1列にならべた図`) }, { text: `$${n}$個を小さい順に1列にならべたと考えて、まん中をさがす。` }]),
   });
   b.add([1, 2, 3].map((k) => say(`${N5(k)}：${posT2(P[k])}`)), {
     label: '何番目かを調べる',
     goal: '四分位数が、小さいほうから何番目かを求める',
     desc: `$${n}$個を半分に、また半分に分けると、切れ目は ${[1, 2, 3].map((k) => posT(P[k])).join('、')}`,
     fig: hisFig(p, { cum: 0 }, ''),
-    why: why(`$${n}$個のとき、どうやって4つに分けるの？`, c.C.odd ? `真ん中の $${P[2].a}$番目をのぞいて、$${c.C.h}$個ずつ。それぞれの真ん中が、第1・第3四分位数。` : `$${c.C.h}$個ずつに分ける。それぞれの真ん中が、第1・第3四分位数。`, [{ play: [posFig(n, 1, [2], '真ん中の場所'), posFig(n, 2, [2, 1], '前半の真ん中の場所'), posFig(n, 3, [2, 1, 3], '4つに分けた場所')] }]),
+    why: why(`$${n}$個のとき、どうやって4つに分けるの？`, c.C.odd ? `まん中の $${P[2].a}$番目をのぞいて、$${c.C.h}$個ずつ。それぞれのまん中が、第1・第3四分位数。` : `$${c.C.h}$個ずつに分ける。それぞれのまん中が、第1・第3四分位数。`, [{ play: [posFig(n, 1, [2], 'まん中の場所'), posFig(n, 2, [2, 1], '前半のまん中の場所'), posFig(n, 3, [2, 1, 3], '4つに分けた場所')] }]),
     quiz: chooseVal2(`$${n}$個のデータの第1四分位数は、何番目？`, posT2(P[1]), [
       [one(P[1]) ? `$${P[1].a}$番目と $${P[1].a + 1}$番目の平均` : `$${P[1].a}$番目`, '前半の個数は、奇数か偶数かを確かめよう'],
-      [posT2(P[2]), 'それは中央値の場所。前半だけの真ん中をさがそう'],
+      [posT2(P[2]), 'それは中央値の場所。前半だけのまん中をさがそう'],
       [one(P[1]) ? `$${P[1].a + 1}$番目` : `$${P[1].b}$番目`, '前半の両はしから、同じ個数ずつ数えてみよう'],
     ]),
   });
@@ -180,7 +180,7 @@ export function solveHis(p: PHis): KitSolution {
         k === 2 || a !== z
           ? chooseVal2(`${posT(P[k])}が入る階級は？`, okT, [
               ...(a !== z ? [[clsT(p, a), `$${P[k].b}$番目も、その階級に入るかな`] as [string, string], [clsT(p, z), `$${P[k].a}$番目も、その階級に入るかな`] as [string, string]] : []),
-              ...[peak(freq), a + 1, a - 1].filter((i) => i >= 0 && i < m && i !== a && i !== z).map((i): [string, string] => [clsT(p, i), i === peak(freq) ? '柱がいちばん高い所が、真ん中とはかぎらないよ。累積度数で数えよう' : '累積度数で、何番目までがその階級かを確かめよう']),
+              ...[peak(freq), a + 1, a - 1].filter((i) => i >= 0 && i < m && i !== a && i !== z).map((i): [string, string] => [clsT(p, i), i === peak(freq) ? '柱がいちばん高い所が、まん中とはかぎらないよ。累積度数で数えよう' : '累積度数で、何番目までがその階級かを確かめよう']),
             ])
           : undefined,
     });
@@ -189,7 +189,7 @@ export function solveHis(p: PHis): KitSolution {
     return b.done({
       answer: [1, 2, 3].map((k) => `${NAME5[k]}は ${c.cls[k].a === c.cls[k].b ? `${clsT(p, c.cls[k].a)}の階級` : `${clsT(p, c.cls[k].a)}の階級と、次の階級にまたがる所`}`).join('、'),
       check: `右から数えても確かめられる。第3四分位数は右から ${posT(P[1])}。右から度数をたすと、${c.cls[3].a === c.cls[3].b ? '同じ階級' : '同じ2つの階級'}に入る。`,
-      doneGoal: '四分位数の階級がわかった',
+      doneGoal: '四分位数の階級が分かった',
     });
 
   const inK = (f: Five, k: number): boolean => {
@@ -274,7 +274,7 @@ export function solveMatch(p: PMatch): KitSolution {
     const pk = peak(p.freqs[i]),
       lo = V(f[2]) - V(f[0]),
       hi = V(f[4]) - V(f[2]),
-      shape = lo < hi * 0.8 ? '左' : hi < lo * 0.8 ? '右' : '真ん中';
+      shape = lo < hi * 0.8 ? '左' : hi < lo * 0.8 ? '右' : 'まん中';
     b.group({
       label: `${NA[i]}に合う図をさがす`,
       goal: `${NA[i]}の四分位数の階級を調べて、箱とくらべる`,
@@ -291,9 +291,9 @@ export function solveMatch(p: PMatch): KitSolution {
         fig: matchFig(p, { done: [...done], now: i, ks: true }, `${NA[i]}の四分位数の階級に色がついている`),
         why:
           i === 0
-            ? why('山の形から、箱の形がわかるの？', '山の高い所はデータが集まっているので、箱やひげが **短く** なる。低く広がった所は **長く** なる。', [
+            ? why('山の形から、箱の形が分かるの？', '山の高い所はデータが集まっているので、箱やひげが **短く** なる。低く広がった所は **長く** なる。', [
                 { fig: matchFig(p, { done: [...done], now: i, ks: true }, `${NA[i]}を調べている所`) },
-                { text: `${NA[i]}は、${clsT(p, pk)}の柱がいちばん高い。データは${shape === '真ん中' ? '真ん中に集まり、左右に同じくらい広がっている。だから、箱は真ん中あたりにくる' : `${shape}によっている。だから、箱も${shape}にくる`}。` },
+                { text: `${NA[i]}は、${clsT(p, pk)}の柱がいちばん高い。データは${shape === 'まん中' ? 'まん中に集まり、左右に同じくらい広がっている。だから、箱はまん中あたりにくる' : `${shape}によっている。だから、箱も${shape}にくる`}。` },
               ])
             : i === 1
               ? why('箱の長い所に、データが多いの？', 'ちがう。箱の左と右、2つのひげには、どれも **同じくらいの個数** が入る。長いのは、散らばっているから。', [{ text: `${NA[i]}では、4つの部分に約 $25$%ずつ、およそ $${Math.round(c.n / 4)}$個ずつ入っている。せまい所にまとまれば短く、広い所に散らばれば長くなる。` }, { fig: posFig(c.n, 3, [1, 2, 3], `${c.n}個を4つに分けた列`) }])
@@ -309,9 +309,9 @@ export function solveMatch(p: PMatch): KitSolution {
       .map((i) => {
         const f = p.boxes[i],
           u = (V(f[2]) - V(p.from)) / (V(p.step) * p.freqs[0].length);
-        return `${NA[i]}の中央値は全体の${u < 0.4 ? '左より' : u > 0.6 ? '右より' : '真ん中あたり'}`;
+        return `${NA[i]}の中央値は全体の${u < 0.4 ? '左より' : u > 0.6 ? '右より' : 'まん中あたり'}`;
       })
       .join('、')}で、箱の中の線の場所と同じ。`,
-    doneGoal: '組み合わせがわかった',
+    doneGoal: '組み合わせが分かった',
   });
 }

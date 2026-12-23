@@ -1,7 +1,7 @@
 /* 式を読む型：項と係数を答える（terms）、一次式を選ぶ（pick）。画面には依存しない。
  *
  * どちらも、× をはぶく前の形（3x ＝ 3×x、x² ＝ x×x）にもどして見せる。係数も、一次かどうかも、そこを見れば分かるから。
- * 図は表。1手ごとに、ますが1つずつうまっていく。 */
+ * 図は表。1手ごとに、マスが1つずつうまっていく。 */
 import { Q, Q1, qabs, qeq, type Rat } from '../../core/rational.ts';
 import { UserError, type EdNode } from '../../core/step.ts';
 import { PW, at } from '../../figure/chart.ts';
@@ -46,7 +46,7 @@ export interface PTerms {
   e: E;
   ts: Tm[];
   vars: string[];
-  /** 書き方をなおした項（1x → x） */
+  /** 書き方を直した項（1x → x） */
   raw: { from: string; to: string }[];
 }
 export function readTerms(a: readonly EdNode[], s: string): PTerms {
@@ -82,7 +82,7 @@ export function solveTerms(p: PTerms): KitSolution {
     b = steps();
   const letters = ts.filter((t) => monoDeg(t.m));
   const deg = Math.max(...ts.map((t) => monoDeg(t.m)));
-  /* 表：項 → × を使った形 → 係数。at は、ますが開く順番 */
+  /* 表：項 → × を使った形 → 係数。at は、マスが開く順番 */
   const A = 1;
   let n = A;
   const at2 = new Map(letters.map((t) => [t.id, ++n]));
@@ -107,7 +107,7 @@ export function solveTerms(p: PTerms): KitSolution {
     fig: fig(0),
   });
   if (p.raw.length) {
-    b.group({ label: '書き方をととのえる', goal: 'いつもの書き方になおしてから考える', desc: p.raw.map((r) => `$${r.from}$ は $${r.to}$`).join('、') });
+    b.group({ label: '書き方をととのえる', goal: 'いつもの書き方に直してから考える', desc: p.raw.map((r) => `$${r.from}$ は $${r.to}$`).join('、') });
     b.step(calc(ts.map((t) => `&${look(t.m)}@${t.id}{${termMx(t)}}`).join('')), { why: whyTidy(p.raw.map((r) => ({ ...r, why: '係数の $1$ は、書かずにはぶく' }))) });
   }
   const neg = ts.slice(1).some((t) => t.c.n < 0);
@@ -117,12 +117,12 @@ export function solveTerms(p: PTerms): KitSolution {
     const bad = ts.map((t, i) => (i ? '+' : '') + termMx(i && t.c.n < 0 ? { ...t, c: qabs(t.c) } : t)).join('');
     const bad2 = ts.map((t, i) => (i ? '+' : '') + (i && t.c.n < 0 ? `(${termMx(t)})` : t.c.n > 0 ? `(-${termMx(t)})` : termMx(t))).join('');
     b.group({
-      label: 'たし算の形になおす',
-      goal: 'ひき算をたし算になおして、項を見つけやすくする',
+      label: 'たし算の形に直す',
+      goal: 'ひき算をたし算に直して、項を見つけやすくする',
       desc: '$-$ は「負の数をたす」と考える',
       quiz: [
         {
-          q: 'たし算だけの式になおすと、どれ？',
+          q: 'たし算だけの式に直すと、どれ？',
           ok: `$${plus}$`,
           ng: [
             { a: `$${bad}$`, why: '$-$ を、ただ $+$ に変えると、ちがう式になるよ' },
@@ -183,7 +183,7 @@ export function solveTerms(p: PTerms): KitSolution {
   const back = sum === src ? `${ts.map((t) => `$${termMx(t)}$`).join(' と ')} をたすと $${src}$` : `$${sum}=${src}$`;
   return b.done({
     answer: `項は ${ts.map((t) => `$${termMx(t)}$`).join('、')}\n${coefs}\n${deg === 1 ? '一次式である' : '一次式ではない'}`,
-    check: ts.length > 1 ? `項を全部たして、もとにもどるか、たしかめよう。\n${back} で、もとの式と同じ！` : `係数と文字をかけて、もとにもどるか、たしかめよう。\n$${longMx(ts[0], true)}=${src}$ で、同じ！`,
+    check: ts.length > 1 ? `項を全部たして、もとにもどるか、確かめよう。\n${back} で、もとの式と同じ！` : `係数と文字をかけて、もとにもどるか、確かめよう。\n$${longMx(ts[0], true)}=${src}$ で、同じ！`,
     doneGoal: '項と係数が、全部分かった！',
   });
 }

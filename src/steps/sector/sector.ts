@@ -171,7 +171,7 @@ interface Arc {
 }
 const AN = { arc: '弧の長さ', area: '面積', per: '周の長さ' } as const;
 const arcBase = (d: Arc, ids?: boolean): SecO => ({ a: qnum(d.a), rl: d.f.n(d.r) + CM, al: `${d.f.n(d.a)}°`, ...(ids ? { ids: { r: 'i0', a: 'i1' } } : {}) });
-/** 弧の長さを求める行（割合がわかったあと） */
+/** 弧の長さを求める行（割合が分かったあと） */
 export function arcRows(b: Builder, r: Rat, s: Rat, f: Fm, base: SecO, o: { L?: string; end?: boolean } = {}): Rat {
   const at = f.n(r),
     S = frMx(s),
@@ -197,7 +197,7 @@ export function arcRows(b: Builder, r: Rat, s: Rat, f: Fm, base: SecO, o: { L?: 
     quiz: ask('計算すると、どれ？', f.pi(l), [
       [f.n(l), 'π をつけ忘れているよ'],
       [f.pi(half(l)), '$2π$ の 2 も、かけたかな？'],
-      [f.pi(qmul(l, Q(2))), '約分を、もう一度たしかめよう'],
+      [f.pi(qmul(l, Q(2))), '約分を、もう一度確かめよう'],
     ]),
   });
   const lab = f.pi(l) + CM;
@@ -206,7 +206,7 @@ export function arcRows(b: Builder, r: Rat, s: Rat, f: Fm, base: SecO, o: { L?: 
   });
   return l;
 }
-/** おうぎ形の面積を求める行（割合がわかったあと） */
+/** おうぎ形の面積を求める行（割合が分かったあと） */
 export function secRows(b: Builder, r: Rat, s: Rat, f: Fm, base: SecO, o: { L?: string } = {}): Rat {
   const at = f.n(r),
     S = frMx(s),
@@ -233,7 +233,7 @@ export function secRows(b: Builder, r: Rat, s: Rat, f: Fm, base: SecO, o: { L?: 
     quiz: ask('計算すると、どれ？', f.pi(v), [
       [f.pi(qmul(dbl(r), s)), `$${f.sq(r)}$ は $${at}×${at}$。2倍ではないよ`],
       [f.n(v), 'π をつけ忘れているよ'],
-      [f.pi(qmul(v, Q(2))), '約分を、もう一度たしかめよう'],
+      [f.pi(qmul(v, Q(2))), '約分を、もう一度確かめよう'],
     ]),
   });
   b.step(eq(L, `π×#a{${f.n(r2)}}×#e{${S}}`), { label: '2乗を計算する', desc: `$#a{${f.sq(r)}}=${at}×${at}=#a{${f.n(r2)}}$` });
@@ -329,7 +329,7 @@ interface Prop {
 }
 /** 量の書き方。π をつけずに打たれた数（弧の長さ 6cm など）は、π をつけずに書く */
 const piOf = (d: Prop) => (x: Rat): string => (d.pi ? d.f.pi(x) : d.f.n(x));
-/** 2つのおうぎ形をならべた図。左がわかっているほう */
+/** 2つのおうぎ形をならべた図。左が分かっているほう */
 const propFig = (d: Prop, o: { ans?: string; copies?: boolean; hot?: boolean } = {}): Scene => {
   const P = piOf(d);
   const R = 60,

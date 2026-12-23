@@ -53,7 +53,7 @@ export const tan: Sub<Tan> = {
     w.group('OP をのばす', '垂線をかくために、半径を外へのばす', '半直線 $OP$ を引く', choose('接線をかくには、どの線をかけばよい？', '$P$ を通る、$OP$ の垂線', [
       ['$OP$ の垂直二等分線', 'それだと、$OP$ のまん中を通る線になる。$P$ を通りたいね'],
       ['円にさわるように、目で見て引いた線', '目分量では、円と2点で交わったり、はなれたりしてしまうよ'],
-      ['$P$ を通って、$OP$ に重なる線', 'それは円の中を通る線。接線は、円の外がわで1点だけくっつくよ'],
+      ['$P$ を通って、$OP$ に重なる線', 'それは円の中を通る線。接線は、円の外側で1点だけくっつくよ'],
     ]));
     w.hand('半直線 $OP$ を引く', w.act([rule('op', O, at(P, u, room(P, u, h, 8)), 'k', 'line')]), { label: 'OP をのばす', desc: '**接線は、接点を通る半径に垂直**。$P$ で垂線をかけるように、半径を円の外までのばす', why: Y.tangent() });
     doOn(w, np('P', P), u, up, {
@@ -70,9 +70,9 @@ export const tan: Sub<Tan> = {
         ['のばした線の、右のはし', '線のはしは、紙に合わせてかいてあるだけ。意味のある点を使おう'],
       ]),
     });
-    w.group('垂直をたしかめる', '接線になっているか、たしかめる', '接線と半径は垂直', choose('できた線と円は、何か所でくっついている？', '1か所（点 $P$ だけ）', [['2か所', '$OP$ に垂直な線なら、$P$ のほかの点は、$O$ からもっと遠いよ'], ['1か所もくっついていない', '点 $P$ を通るようにかいたね']]));
-    w.note([ctr('OP⊥"接線"')], w.show({ add: [square('s', O, P, at(P, up, 20)), ln('rr', O, P, { pen: 'b', w: 2.8, role: 'mark' })], alt: '半径OPと接線は垂直' }), { label: '垂直をたしかめる', desc: '点 $P$ を **接点** という。$OP$ は、この円の半径', why: Y.reach() });
-    return w.done({ answer: '点 $P$ を通る、半直線 $OP$ の垂線が、円 $O$ の **接線**', check: `$O$ から接線までのきょりは、$OP$、つまり半径と同じ ${M(cm(p.r))}。だから、円はちょうど接線にとどく。`, doneGoal: '接線がかけた！' });
+    w.group('垂直を確かめる', '接線になっているか、確かめる', '接線と半径は垂直', choose('できた線と円は、何か所でくっついている？', '1か所（点 $P$ だけ）', [['2か所', '$OP$ に垂直な線なら、$P$ のほかの点は、$O$ からもっと遠いよ'], ['1か所もくっついていない', '点 $P$ を通るようにかいたね']]));
+    w.note([ctr('OP⊥"接線"')], w.show({ add: [square('s', O, P, at(P, up, 20)), ln('rr', O, P, { pen: 'b', w: 2.8, role: 'mark' })], alt: '半径OPと接線は垂直' }), { label: '垂直を確かめる', desc: '点 $P$ を **接点** という。$OP$ は、この円の半径', why: Y.reach() });
+    return w.done({ answer: '点 $P$ を通る、半直線 $OP$ の垂線が、円 $O$ の **接線**', check: `$O$ から接線までの距離は、$OP$、つまり半径と同じ ${M(cm(p.r))}。だから、円はちょうど接線にとどく。`, doneGoal: '接線がかけた！' });
   },
   make: (t) => vals('tan', [t.ri(2, 9), t.pick([0, 20, 30, 45, 60, 90, 120, 135, 150, 180, 200, 225, 315, 330])]),
 };
@@ -116,7 +116,7 @@ export const tp: Sub<Tp> = {
     const { P, A, h } = tpPts(p),
       a: P2 = [8, P[1]],
       b: P2 = [335, P[1]];
-    return new Pad(h, [ln('l', a, b), nameAt('ℓ', ellAt(a, b)), pt('P', P, { dir: 230, r: 4.4 }), pt('A', A, { r: 4.4, dir: p.x < 0 ? 180 : 0 })], '直線ℓ と、その上の点P、ℓ の上がわの点A');
+    return new Pad(h, [ln('l', a, b), nameAt('ℓ', ellAt(a, b)), pt('P', P, { dir: 230, r: 4.4 }), pt('A', A, { r: 4.4, dir: p.x < 0 ? 180 : 0 })], '直線ℓ と、その上の点P、ℓ の上側の点A');
   },
   text: () => '点P で直線ℓ に接し、点A を通る円の作図',
   ask: () => ({ text: '点 $P$ で直線 $ℓ$ に **接し**、点 $A$ を **通る** 円を作図しよう。' }),
@@ -140,9 +140,9 @@ export const tp: Sub<Tp> = {
       ]),
       why: Y.onRadius(),
     });
-    w.group('条件②の線をかく', 'P と A から等しいきょりの線をかく', '線分 $PA$ の垂直二等分線をかく', choose('円が $P$ と $A$ を通る。中心は、どの線の上？', NAMES.pb('P', 'A'), [
+    w.group('条件②の線をかく', 'P と A から等しい距離の線をかく', '線分 $PA$ の垂直二等分線をかく', choose('円が $P$ と $A$ を通る。中心は、どの線の上？', NAMES.pb('P', 'A'), [
       p.x !== 0 && ['直線 $PA$', '中心が $PA$ の上にあるのは、$PA$ が直径のときだけだよ'],
-      p.x === 0 && ['$P$ から上へ引いた、すきな長さの線', '$A$ からのきょりも、そろえたいね'],
+      p.x === 0 && ['$P$ から上へ引いた、すきな長さの線', '$A$ からの距離も、そろえたいね'],
       ['$PA$ と $ℓ$ がつくる角の二等分線', '角の二等分線は「2つの **辺** から等しい」とき。ここは「2つの **点**」だね'],
     ]));
     w.hand('線分 $PA$ を引く', w.act([rule('pa', P, A, 'k', 'line')]), { label: 'P と A を結ぶ', desc: 'この線分の垂直二等分線をかく' });
@@ -150,7 +150,7 @@ export const tp: Sub<Tp> = {
     w.group('中心と半径を決める', '2本の線の交点を中心に、円をかく', '交点 $O$ を中心に、$OP$ を半径とする円をかく', choose('円の半径は、どの長さ？', '$OP$', [['$PA$', '$PA$ は、円の上の2点を結ぶ線。中心から始まる長さは？'], p.x !== 0 && ['$PA$ の半分', '$PA$ が直径とはかぎらないね']]));
     w.hand('2本の線の交点を $O$ とする', w.show({ add: [pt('O', O, { pen: 'e', r: 5.2, dir: p.x < 0 ? 0 : 180 })], alt: '2本の線の交点O が、円の中心' }), { label: '中心を決める', desc: 'どちらの条件にも合う点は、ここだけ', why: Y.bothLines() });
     w.hand('$O$ を中心、半径 $OP$ の円をかく', w.act([round('ans', O, P, 'e', true)]), { label: '円をかく', desc: '$P$ で $ℓ$ に接して、$A$ も通る' });
-    w.note([ctr('OP=OA, OP⊥ℓ')], w.show({ add: [eqs('e1', O, P, 1, 'b'), eqs('e2', O, A, 1, 'b'), square('s', [335, P[1]], P, O, 'b')], alt: 'OP と OA は半径。OP は直線ℓ と垂直' }), { label: '条件をたしかめる', desc: '$OP$ と $OA$ は、どちらも半径。$OP$ は $ℓ$ に垂直' });
+    w.note([ctr('OP=OA, OP⊥ℓ')], w.show({ add: [eqs('e1', O, P, 1, 'b'), eqs('e2', O, A, 1, 'b'), square('s', [335, P[1]], P, O, 'b')], alt: 'OP と OA は半径。OP は直線ℓ と垂直' }), { label: '条件を確かめる', desc: '$OP$ と $OA$ は、どちらも半径。$OP$ は $ℓ$ に垂直' });
     return w.done({ answer: '$P$ を通る $ℓ$ の垂線と、$PA$ の垂直二等分線の交点 $O$ を中心とする、半径 $OP$ の円', check: '$OA$ の長さを、コンパスで $OP$ とくらべてみよう。同じ長さだから、円は $A$ もちょうど通る。', doneGoal: '条件に合う円がかけた！' });
   },
   make: (t) =>
@@ -176,7 +176,7 @@ function pbIn(w: Work, A: P2, B: P2, id: string, pen: 'a' | 'c', avoid: P2): voi
   const X = at(m, n, s),
     Z = at(m, n2, s);
   w.hand('$P$、$A$ を中心に、同じ幅の弧をかく', w.act([cut(`${id}A`, A, [X, Z], pen), cut(`${id}B`, B, [X, Z], pen)], { add: [pt('', X, { id: `${id}x`, r: 3, pen }), pt('', Z, { id: `${id}z`, r: 3, pen })] }), { label: '両はしから同じ幅の弧', desc: '幅は $PA$ の半分より広くして、変えない' });
-  w.hand('2つの交点を結ぶ', w.act([rule(id, at(m, n, Math.max(s, room(m, n, h, 8))), at(m, n2, Math.max(s, room(m, n2, h, 8))), pen, 'line')]), { label: '交点を結ぶ', desc: 'この線の上の点は、$P$ と $A$ から同じきょりにある', why: Y.pbDist({ n: 'P', p: A }, { n: 'A', p: B }, X, Z) });
+  w.hand('2つの交点を結ぶ', w.act([rule(id, at(m, n, Math.max(s, room(m, n, h, 8))), at(m, n2, Math.max(s, room(m, n2, h, 8))), pen, 'line')]), { label: '交点を結ぶ', desc: 'この線の上の点は、$P$ と $A$ から同じ距離にある', why: Y.pbDist({ n: 'P', p: A }, { n: 'A', p: B }, X, Z) });
 }
 
 interface Tc {
@@ -200,10 +200,10 @@ export const tc: Sub<Tc> = {
     group: '接線と円',
     sub: '点O を中心に、直線に接する円',
     form: '直線ℓ から {0} cm はなれた点O を中心として、\nℓ に接する円（ℓ のかたむき {1}°）',
-    f: [numField('O と ℓ のきょり'), numField('ℓ のかたむき')],
+    f: [numField('O と ℓ の距離'), numField('ℓ のかたむき')],
     ex: [vals('tc', [4, 0]), vals('tc', [5, 25]), vals('tc', [3, 160])],
   },
-  read: (v) => ({ d: num(v, 0, 'O と ℓ のきょり', 0.5, 100, 'cm', '紙に図をかける長さにするため'), tilt: num(v, 1, 'ℓ のかたむき', 0, 180, '°', '180° で、もとの向きにもどるため') }),
+  read: (v) => ({ d: num(v, 0, 'O と ℓ の距離', 0.5, 100, 'cm', '紙に図をかける長さにするため'), tilt: num(v, 1, 'ℓ のかたむき', 0, 180, '°', '180° で、もとの向きにもどるため') }),
   pad(p) {
     const { O, a, b, h } = tcPts(p);
     return new Pad(h, [ln('l', a, b), nameAt('ℓ', ellAt(a, b)), pt('O', O, { r: 4.4 })], '直線ℓ と、その外の点O');
@@ -231,8 +231,8 @@ export const tc: Sub<Tc> = {
     });
     w.group('円をかく', '半径 OH の円をかく', '$O$ を中心に、$OH$ を半径とする円をかく', choose('円の半径は、どの長さ？', '$OH$', [['はじめの弧の幅', 'その弧は、$ℓ$ と2点で交わっていたね。接するのは1点だけだよ'], ['$OH$ の2倍', 'それだと、$ℓ$ を通りこしてしまうよ']]));
     w.hand('$O$ を中心、半径 $OH$ の円をかく', w.act([round('ans', O, H, 'e', true)]), { label: '円をかく', desc: '$H$ が **接点**。$ℓ$ は、この円の接線', why: Y.tangent() });
-    w.note([eq('OH', cm(p.d)), ctr('OH⊥ℓ')], w.show({ add: [ln('r', O, H, { pen: 'b', w: 2.8, role: 'mark' })], alt: '半径OHは、直線ℓ と垂直' }), { label: '接点をたしかめる', desc: '接点を通る半径と、接線は垂直', why: Y.radius('O', 'なぜ、H は円の上にあるの？', '$OH$ を半径にしたから、$H$ は円の上の点。') });
-    return w.done({ answer: '$O$ を中心とする、半径 $OH$ の円（$H$ は $O$ から $ℓ$ に下ろした垂線との交点）', check: `円の半径は、$O$ と $ℓ$ のきょりと同じ ${M(cm(p.d))}。$ℓ$ の上のほかの点は、$O$ からもっと遠いので、円とは $H$ だけでくっつく。`, doneGoal: '直線に接する円がかけた！' });
+    w.note([eq('OH', cm(p.d)), ctr('OH⊥ℓ')], w.show({ add: [ln('r', O, H, { pen: 'b', w: 2.8, role: 'mark' })], alt: '半径OHは、直線ℓ と垂直' }), { label: '接点を確かめる', desc: '接点を通る半径と、接線は垂直', why: Y.radius('O', 'なぜ、H は円の上にあるの？', '$OH$ を半径にしたから、$H$ は円の上の点。') });
+    return w.done({ answer: '$O$ を中心とする、半径 $OH$ の円（$H$ は $O$ から $ℓ$ に下ろした垂線との交点）', check: `円の半径は、$O$ と $ℓ$ の距離と同じ ${M(cm(p.d))}。$ℓ$ の上のほかの点は、$O$ からもっと遠いので、円とは $H$ だけでくっつく。`, doneGoal: '直線に接する円がかけた！' });
   },
   make: (t) => vals('tc', [t.ri(2, 9), t.pick([0, 0, 10, 15, 20, 30, 150, 160, 165, 170])]),
 };
@@ -273,7 +273,7 @@ export const ta: Sub<Ta> = {
   solve(p) {
     const w = new Work(this.pad(p)),
       q = taPts(p);
-    w.start([say('中心の条件は2つ'), say('① 2辺から等しいきょり'), say('② $P$ が接点')], { label: '条件を分ける', desc: '条件を1つずつ「線」になおして、その交点を中心にする', goal: this.start(p) });
+    w.start([say('中心の条件は2つ'), say('① 2辺から等しい距離'), say('② $P$ が接点')], { label: '条件を分ける', desc: '条件を1つずつ「線」に直して、その交点を中心にする', goal: this.start(p) });
     doAB(w, np('O', q.O), np('X', q.X), np('Y', q.Z), {
       id: 'k1',
       pen: 'a',
@@ -281,7 +281,7 @@ export const ta: Sub<Ta> = {
       name: 'XOY',
       r: 46,
       label: '条件①の線をかく',
-      goal: '2辺から等しいきょりの線をかく',
+      goal: '2辺から等しい距離の線をかく',
       quiz: choose('$OX$ と $OY$ の両方に接する円の中心は、どの線の上？', NAMES.ab('XOY'), [
         ['線分 $XY$ の垂直二等分線', '垂直二等分線は「2つの **点** から等しい」とき。ここは「2つの **辺**」だね'],
         ['$P$ を通る、$OY$ の垂線', '$OY$ のほうの接点は、まだ分からないよ'],
@@ -306,7 +306,7 @@ export const ta: Sub<Ta> = {
     w.group('円をかく', '中心と半径を決めて、円をかく', '交点 $C$ を中心に、$CP$ を半径とする円をかく', choose('円の半径は、どの長さ？', '$CP$', [['$CO$', '$CO$ は、角の頂点までの長さ。円は頂点を通らないよ'], ['$OP$', '$OP$ は、辺の上の長さ。中心から接点までの長さは？']]));
     w.hand('2本の線の交点を $C$ とする', w.show({ add: [pt('C', q.I, { pen: 'e', r: 5.2 })], alt: '2本の線の交点C が、円の中心' }), { label: '中心を決める', desc: 'どちらの条件にも合う点は、ここだけ', why: Y.bothLines() });
     w.hand('$C$ を中心、半径 $CP$ の円をかく', w.act([round('ans', q.I, q.P, 'e', true)]), { label: '円をかく', desc: '中心だけでなく、**半径を決める** のをわすれずに' });
-    w.note([ctr('CP⊥OX')], w.show({ add: [ln('r', q.I, q.P, { pen: 'b', w: 2.6, role: 'mark' }), ln('r2', q.I, q.Q, { pen: 'b', w: 2.6, role: 'mark' }), square('s', q.X, q.P, q.I, 'b'), square('s2', q.Z, q.Q, q.I, 'b')], alt: '中心から2つの辺へ下ろした垂線は、どちらも半径' }), { label: '2辺をたしかめる', desc: '$C$ から $OY$ までのきょりも、$CP$ と等しい。だから $OY$ にも接する' });
+    w.note([ctr('CP⊥OX')], w.show({ add: [ln('r', q.I, q.P, { pen: 'b', w: 2.6, role: 'mark' }), ln('r2', q.I, q.Q, { pen: 'b', w: 2.6, role: 'mark' }), square('s', q.X, q.P, q.I, 'b'), square('s2', q.Z, q.Q, q.I, 'b')], alt: '中心から2つの辺へ下ろした垂線は、どちらも半径' }), { label: '2辺を確かめる', desc: '$C$ から $OY$ までの距離も、$CP$ と等しい。だから $OY$ にも接する' });
     return w.done({ answer: '$∠XOY$ の二等分線と、$P$ を通る $OX$ の垂線の交点 $C$ を中心とする、半径 $CP$ の円', check: '紙を、二等分線で折ってみよう。$OX$ と $OY$ が重なって、円も自分自身に重なる。だから、$OY$ にも同じように接している。', doneGoal: '2辺に接する円がかけた！' });
   },
   make: (t) => vals('ta', [t.pick([40, 45, 50, 60, 60, 70, 75, 80, 90]), t.ri(3, 9)]),
@@ -383,7 +383,7 @@ export const tq: Sub<Tq> = {
     w.group('半径をかく', '接線と半径の、直角を見つける', '$O$ と、接点 $A$、$B$ を結ぶ', choose('$∠OAP$ の大きさは？', '$90°$', [[M(dg(p.x)), `${M(dg(p.x))} は ${M(AN[p.g])} の大きさ。接線と、接点を通る半径の間の角は？`], ['$60°$', '接線と半径の関係を思い出そう'], ['分からない', '$PA$ は接線、$OA$ は半径だね']]));
     w.note([ctr('∠OAP=∠OBP=90°')], w.show({ add: [ln('oa', q.O, q.A, { pen: 'b', w: 2.4, role: 'mark' }), ln('ob', q.O, q.B, { pen: 'b', w: 2.4, role: 'mark' }), square('sa', q.O, q.A, q.P, 'b'), square('sb', q.O, q.B, q.P, 'b'), mark(p.g, dg(p.x), 'a')], alt: `半径と接線は垂直。${AN[p.g]} は ${p.x}度` }), { label: '半径をかく', desc: '接線は、接点を通る半径に **垂直**', why: Y.tangent() });
     let cur = p.g;
-    /* 直線 OP をかくと、大きい角の数字に線がかかる。はじめの角の数字は、線のあとで置きなおす */
+    /* 直線 OP をかくと、大きい角の数字に線がかかる。はじめの角の数字は、線のあとで置き直す */
     const again = (now: AK): It[][] => (now === p.g ? [] : [mark(p.g, dg(p.x), 'a')]);
     const toHalf = (k: AK): void => {
       /* 半分の角と、全体の角をつなぐ */

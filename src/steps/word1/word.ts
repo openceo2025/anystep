@@ -44,7 +44,7 @@ export const pd = (q: Rat): string => (q.n < 0 ? `(${nd(q)})` : nd(q));
 export const nx = (n: number | string, v: string = 'x'): string => (`${n}` === '1' ? v : `${n}` === '-1' ? `-${v}` : `${n}${v}`);
 /** ことばの中に置く式。たし算・ひき算が入っているときだけ、かっこをつける（「$(1200+500x)$ 円」「$500x$ 円」） */
 export const inP = (e: string): string => (/[+-]/.test(e.slice(1)) ? `(${e})` : e);
-/** 0 でない項だけを + でつなぐ（ぜんぶ 0 なら '0'）。「0+x」「3000+0」のような書き方にしないため */
+/** 0 でない項だけを + でつなぐ（全部 0 なら '0'）。「0+x」「3000+0」のような書き方にしないため */
 export const sumE = (...ts: (number | string | false)[]): string => ts.filter((t) => t && `${t}` !== '0').join('+') || '0';
 /** 式を k 倍した形。たし算・ひき算が入っていればかっこをつけ、数で始まる項なら × を書く（「2(x+5)」「2×300x」「2x」） */
 export const timesE = (k: number | string, e: string): string => (/[+-]/.test(e.slice(1)) ? `${k}(${e})` : /^[\d[]/.test(e) ? `${k}×${e}` : `${k}${e}`);
@@ -98,7 +98,7 @@ const glueWhy = (w: Why): Why => ({
   blocks: w.blocks.map((b) => ('text' in b ? { text: glue(b.text) } : b.note ? { ...b, note: glue(b.note) } : b)),
 });
 const glueQuiz = (q: Quiz): Quiz => ({ ...q, ...(q.q ? { q: glue(q.q) } : {}), ok: glue(q.ok), ng: q.ng.map((n) => ({ a: glue(n.a), why: glue(n.why) })), ...(q.good ? { good: glue(q.good) } : {}) });
-/** 1問の中の文を、ぜんぶ glue にとおす */
+/** 1問の中の文を、全部 glue にとおす */
 export const glueAll = (s: KitSolution): KitSolution => ({
   ...s,
   S: s.S.map((r) => ({ ...r, lines: r.lines.map((l) => (l.kind === 'text' ? { ...l, t: r.label === '答える' ? tiePair(glue(l.t), 17) : glue(l.t) } : l)), desc: glue(r.desc), ...(r.why ? { why: glueWhy(r.why) } : {}) })),

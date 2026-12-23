@@ -1,5 +1,5 @@
 /* 「解」そのものをあつかう型。画面には依存しない。
- *   one 二元一次方程式の解をさがす（自然数の解をぜんぶ・0以上の整数の解をぜんぶ・表をつくる）
+ *   one 二元一次方程式の解をさがす（自然数の解を全部・0以上の整数の解を全部・表をつくる）
  *   tbl 2つの式の解の表から、共通の組をさがす
  *   chk 組が、連立方程式の解かどうかを確かめる
  *   sel ア・イ・ウの組から、解をえらぶ */
@@ -110,7 +110,7 @@ function oneFigs(p: OneP, plan: Plan): { start: Scene; at: (i: number) => Return
     (k: number, end: boolean) =>
     (y: number): ReturnType<typeof solTable> => {
       const cols = plan.tries.map((t, i) => ({ ...col(t, i < k), ...(end && (t.ok || p.how === 'tab') ? { fill: 'c' as const } : {}) }));
-      /* ふえていく分のますは、調べるまで空けておく */
+      /* ふえていく分のマスは、調べるまで空けておく */
       const shown = p.how === 'tab' ? cols : cols.map((c, i) => (i <= k - 1 || (k === 0 && i === 0) ? c : { x: '', y: null }));
       return solTable(
         shown.map((c) => ({ ...c, y: c.y === null ? '' : c.y })),
@@ -134,15 +134,15 @@ export const one: Sub<OneP> = {
     k: 'one',
     name: '式1つの解',
     group: '解をさがす・確かめる',
-    sub: '自然数の解をぜんぶ・解の表',
+    sub: '自然数の解を全部・解の表',
     form: '{0} の\n{a}',
     f: [eqField('式')],
     o: [
       {
         name: '求めるもの',
         items: [
-          { v: 'nat', t: '自然数の解をぜんぶ' },
-          { v: 'zero', t: '0以上の整数の解をぜんぶ' },
+          { v: 'nat', t: '自然数の解を全部' },
+          { v: 'zero', t: '0以上の整数の解を全部' },
           { v: 'tab', t: 'x が 0〜5 のときの表' },
         ],
       },
@@ -166,7 +166,7 @@ export const one: Sub<OneP> = {
     text: p.how === 'tab' ? '$x$ の値が $0$、$1$、$2$、$3$、$4$、$5$ のとき、次の二元一次方程式を成り立たせる $y$ の値を求めて、解の表をつくろう。' : `次の二元一次方程式の解のうち、$x$ も $y$ も**${NAME[p.how]}**であるものを、すべて求めよう。`,
     lines: [ctr(srcOf(p.e))],
   }),
-  start: (p) => (p.how === 'tab' ? '式を成り立たせる x と y の組を、表にする' : `${NAME[p.how]}の解を、ぜんぶ見つける`),
+  start: (p) => (p.how === 'tab' ? '式を成り立たせる x と y の組を、表にする' : `${NAME[p.how]}の解を、全部見つける`),
   solve: (p) => {
     const b = steps(),
       { s, how } = p;
@@ -184,7 +184,7 @@ export const one: Sub<OneP> = {
       lo = how === 'nat' ? 1 : 0;
     b.start(ctr(typed), {
       label: '問題',
-      goal: how === 'tab' ? '式を成り立たせる x と y の組を、表にする' : `${nat}の解を、ぜんぶ見つける`,
+      goal: how === 'tab' ? '式を成り立たせる x と y の組を、表にする' : `${nat}の解を、全部見つける`,
       desc: `文字が2つある**二元一次方程式**。成り立たせる $x$ と $y$ の**組**が、解`,
       fig: F.start,
       why: why('「解」が、2つの数の組になるの？', '文字が2つあるので、$x$ と $y$ の**両方の値**がそろって、はじめて式が成り立つかどうかが決まる。', [
@@ -352,15 +352,15 @@ export const one: Sub<OneP> = {
         ? why('なぜ、いくらでもあるの？', `$${plainMx(L)}$ は、ひき算の形。$${u}$ をふやしても、$${w}$ もふやせば、$${nMx(s[2])}$ のままにできる。`, [
             { lines: pairLines(ps), note: `$x$ も $y$ も、同じ調子でふえていく。終わりは来ない` },
           ])
-        : why('二元一次方程式の解は、1組ではないの？', '1つの式だけでは、答えは1組に決まらない。合う組は**ぜんぶ**解。', [
-            { play: [dotsFig(s, asRat, { alt: '解の組を、点でとったグラフ', h: 210, names: ps.length <= 4 }), dotsFig(s, asRat, { line: true, alt: '点が、1つの直線の上にならぶグラフ', h: 210, names: ps.length <= 4 })], note: `$x$ や $y$ が${nat}でなくてよければ、直線の上の点はぜんぶ解。${nat}の組は、その中の ${ps.length} 組` },
+        : why('二元一次方程式の解は、1組ではないの？', '1つの式だけでは、答えは1組に決まらない。合う組は**全部**解。', [
+            { play: [dotsFig(s, asRat, { alt: '解の組を、点でとったグラフ', h: 210, names: ps.length <= 4 }), dotsFig(s, asRat, { line: true, alt: '点が、1つの直線の上にならぶグラフ', h: 210, names: ps.length <= 4 })], note: `$x$ や $y$ が${nat}でなくてよければ、直線の上の点は全部解。${nat}の組は、その中の ${ps.length} 組` },
           ]),
     });
     const [cx, cy] = asRat[0];
     return b.done({
       answer: `${ps.map((q) => `$${q}$`).join('、')}${many ? ' など、いくらでもある' : ''}`,
       check: `たとえば $x=${nMx(cx)}$、$y=${nMx(cy)}$ を入れると、$${plugMx(L, { x: cx, y: cy })}=${nMx(s[2])}$。たしかに合う。${many ? '' : 'ほかの組も、同じように確かめよう。'}`,
-      doneGoal: `${nat}の解が、ぜんぶ見つかった`,
+      doneGoal: `${nat}の解が、全部見つかった`,
     });
   },
 };
@@ -384,7 +384,7 @@ function whyStop(plan: Plan, s: Tri, nat: string): ReturnType<typeof why> {
   const d = Q(ku.n, kw.n);
   const T = plan.tries.slice(-3);
   return why('なぜ、ここで終わっていいの？', `$${u}$ が 1 ふえるたびに、$${w}$ は $${nMx(d)}$ ずつ**へっていく**。だから、ここからは小さくなるだけ。`, [
-    { lines: T.map((t) => ctr(`${u}=${t.u}"　→　"${w}=${nMx(t.w)}`)), note: `ここからの $${w}$ は、もう${nat}にならない。ぜんぶ調べ終わった` },
+    { lines: T.map((t) => ctr(`${u}=${t.u}"　→　"${w}=${nMx(t.w)}`)), note: `ここからの $${w}$ は、もう${nat}にならない。全部調べ終わった` },
   ]);
 }
 const whyNoneText = (s: Tri, nat: boolean): string => {
@@ -534,7 +534,7 @@ export const tbl: Sub<TblP> = {
       desc: none ? `どの $x$ でも、①と②の $y$ は $${nMx(gap.n < 0 ? { n: -gap.n, d: gap.d } : gap)}$ ちがう。どこまで調べても、同じにはならない` : 'どの $x$ でも、①と②の $y$ が同じ。表のどの組も、連立方程式の解になる',
       fig: all,
       quiz: choose('連立方程式の解は？', none ? '解はない' : '解は無数にある', none ? [['表のどの組も解', '①と②で、$y$ の値をたてに見くらべよう'], ['解は $x=0$、$y=0$', '$(0, 0)$ は、どちらの表にもあるかな']] : [['解はない', '①と②で、$y$ の値をたてに見くらべよう'], ['1組だけ', 'どちらの表にもある組は、1つだけかな']]),
-      why: why(none ? '解がないことも、あるの？' : '解が無数にあることも、あるの？', none ? '2つの式を**どちらも**成り立たせる組がなければ、「解はない」が答え。' : '①と②は、形を整えると**同じ式**。だから、①の解は、ぜんぶ②の解になる。', [{ fig: S.graph({ h: 210 }), note: none ? '2つの直線は平行。どこまでのばしても、交わらない' : '2つの直線は、ぴったり重なっている' }]),
+      why: why(none ? '解がないことも、あるの？' : '解が無数にあることも、あるの？', none ? '2つの式を**どちらも**成り立たせる組がなければ、「解はない」が答え。' : '①と②は、形を整えると**同じ式**。だから、①の解は、全部②の解になる。', [{ fig: S.graph({ h: 210 }), note: none ? '2つの直線は平行。どこまでのばしても、交わらない' : '2つの直線は、ぴったり重なっている' }]),
     });
     return b.done({ answer: S.answer(), check: S.check(), doneGoal: none ? '共通の組が無いことが分かった' : '2つの式が、同じ式だと分かった' });
   },
@@ -565,7 +565,7 @@ function test(e: SimEq, k: Record<string, Rat>): Res {
 type Side = readonly [string, Rat?];
 function twoSides(l: Side, r: Side | null, o: { tag?: string } = {}): Line {
   const pen = l[1] && r?.[1] ? (qeq(l[1], r[1]) ? 'c' : 'e') : '';
-  /* ますの中の札は、そのままだと「+5」と出るので、先頭のしるしを前に置く */
+  /* マスの中の札は、そのままだと「+5」と出るので、先頭のしるしを前に置く */
   const cell = (s: string): M => row([sym('', 'u'), mx(s)]);
   const line = (name: string, [s, v]: Side): (M | string | null)[] => {
     if (!v) return [name, '=', cell(s)];

@@ -66,7 +66,7 @@ export const letters = (name: string, upTo: string, o: boolean = false): OptDef 
 /** えらんだ文字（大文字にする） */
 export function rLet(v: Vals, i: number): string {
   const s = v.o[i];
-  if (!/^[a-o]$/.test(s ?? '')) throw new UserError('点の名前を、えらびなおしてください');
+  if (!/^[a-o]$/.test(s ?? '')) throw new UserError('点の名前を、えらび直してください');
   return s.toUpperCase();
 }
 export const opt = (name: string, items: Record<string, string>): OptDef => ({ name, items: Object.entries(items).map(([v, t]) => ({ v, t })) });

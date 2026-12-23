@@ -33,7 +33,7 @@ export const root2 = (t: Tools, lo: number = -4, hi: number = 6): [number, numbe
   });
 /** 2つの式の係数の組が、答えの1つに決まる組か（0 の係数もさける） */
 export const okPair = (a: number, b: number, p: number, q: number): boolean => a * q !== b * p && !!a && !!b && !!p && !!q;
-/** 右辺が大きすぎない。2x−4y＝6 のように、ぜんぶの数が同じ数でわりきれる式もさける（先にわるほうが早いので、例題には向かない） */
+/** 右辺が大きすぎない。2x−4y＝6 のように、全部の数が同じ数でわりきれる式もさける（先にわるほうが早いので、例題には向かない） */
 export const mild = (s: string, m: number = 40): boolean => {
   const c = Math.abs(Number(s.split('=')[1].replace('−', '-')));
   const ks = [...s.split('=')[0].matchAll(/(\d*)[xy]/g)].map((q) => Number(q[1] || 1));
@@ -152,7 +152,7 @@ function plugWhole(t: Tools): Vals {
       c = t.pick([2, 3, 3, 5]),
       k = t.nz(-4, 5),
       m = c * y - k * x;
-    /* ぜんぶ c でわれる式は、y＝… にできてしまう */
+    /* 全部 c でわれる式は、y＝… にできてしまう */
     if (Math.abs(m) > 15 || (k % c === 0 && m % c === 0)) return null;
     const a = t.pick([1, 2, 3, 4, 5]),
       s = t.chance(0.5) ? 1 : -1;

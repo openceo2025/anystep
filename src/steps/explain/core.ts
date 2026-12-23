@@ -247,7 +247,7 @@ export class Shiki {
         neg = a.startsWith('-');
       return `${neg ? '-' : i ? '+' : ''}#c{${k}}×${neg ? a.slice(1) : a}`;
     });
-    if (!one) b.step(wrap([...cells, tail], calc), { label: 'かけ算の形に分ける', desc: `それぞれの項を、$${k}×$□ の形に書きなおす`, fig: o.figm });
+    if (!one) b.step(wrap([...cells, tail], calc), { label: 'かけ算の形に分ける', desc: `それぞれの項を、$${k}×$□ の形に書き直す`, fig: o.figm });
     b.step(calc(one ? `#c{${k}}×${par(ins)}${tail}` : `#c{${k}}(${ins})${tail}`), {
       label: one ? 'かけ算の形にする' : 'かっこの外に出す',
       desc: rest ? `共通の $${k}$ を外に出す。残りは $${rest}$` : one ? `$${k}×$（整数）の形になった` : `共通の $${k}$ を、かっこの外に出す`,
@@ -269,7 +269,7 @@ export class Shiki {
       goal: `${o.is}といえる理由を、言葉で書く`,
       desc: o.rest ? `$${o.k}×$（整数）より $${o.rest}$ 大きい数、という意味` : /[+-]/.test(o.inner) ? `かっこの中が**整数**だから、${o.is}といえる` : `$${o.k}$ に**整数**をかけた数だから、${o.is}といえる`,
       quiz: choose(`${o.is}といえるのは、なぜ？`, `$${o.inner}$ が整数だから`, [
-        ['いくつかの例で、たしかめたから', '例は、いくつ調べても「たまたま」かもしれないよ。式の形から考えよう'],
+        ['いくつかの例で、確かめたから', '例は、いくつ調べても「たまたま」かもしれないよ。式の形から考えよう'],
         bad ? [bad, `うしろに $+${o.rest}$ があるよ。${multi(o.k)}より、少し大きい数だね`] : [`$${o.inner}$ が${multi(o.k)}だから`, `$${o.inner}$ は、ただの整数。${o.k}の倍数なのは、${o.k} をかけた全体だよ`],
         ['式に文字が入っているから', '文字があるだけでは、理由にならないよ。何をかけた形かな？'],
       ]),
@@ -320,16 +320,16 @@ function calcNg(bs: readonly Bit[], p: Poly): (Ng | null)[] {
     const s = ls[0].c.n + c;
     if (s > 1) out.push([`$${s}${v}$`, `$${mxOf(ls)}$ と $${Math.abs(c)}$ は、種類がちがう項。1つにはまとめられないよ`]);
     out.push([`$${mxOf(norm([...ls, { c: Q(c + 1), m: {} }]))}$`, '数の項を、もう一度たしてみよう']);
-    out.push([`$${mxOf(norm([{ c: Q(ls[0].c.n + 1), m: ls[0].m }, { c: Q(c), m: {} }]))}$`, `$${v}$ が何個あるか、数えなおそう`]);
+    out.push([`$${mxOf(norm([{ c: Q(ls[0].c.n + 1), m: ls[0].m }, { c: Q(c), m: {} }]))}$`, `$${v}$ が何個あるか、数え直そう`]);
   } else if (ls.length > 1) {
     const s = ls.reduce((a, t) => a + t.c.n, 0);
     const nm = ls.map((t) => mxOf([{ c: Q(1), m: t.m }])).join('');
     if (s > 1) out.push([`$${s}${nm}${c ? `+${c}` : ''}$`, '文字がちがう項は、1つにまとめられないよ']);
-    out.push([`$${mxOf(norm([...ls.map((t, i) => (i ? t : { c: Q(t.c.n + 1), m: t.m })), { c: Q(c), m: {} }]))}$`, `$${Object.keys(ls[0].m).join('')}$ の項の係数を、もう一度たしかめよう`]);
-    out.push([`$${mxOf(norm([...ls.map((t, i) => (i ? { c: qneg(t.c), m: t.m } : t)), { c: Q(c), m: {} }]))}$`, '項の符号を、1つずつ見なおそう']);
+    out.push([`$${mxOf(norm([...ls.map((t, i) => (i ? t : { c: Q(t.c.n + 1), m: t.m })), { c: Q(c), m: {} }]))}$`, `$${Object.keys(ls[0].m).join('')}$ の項の係数を、もう一度確かめよう`]);
+    out.push([`$${mxOf(norm([...ls.map((t, i) => (i ? { c: qneg(t.c), m: t.m } : t)), { c: Q(c), m: {} }]))}$`, '項の符号を、1つずつ見直そう']);
   } else if (ls.length === 1) {
     const v = mxOf([{ c: Q(1), m: ls[0].m }]);
-    out.push([`$${ls[0].c.n}${v}+1$`, '数の項どうしを、もう一度たしてみよう'], [`$${ls[0].c.n + 1}${v}$`, `$${v}$ が何個あるか、数えなおそう`]);
+    out.push([`$${ls[0].c.n}${v}+1$`, '数の項どうしを、もう一度たしてみよう'], [`$${ls[0].c.n + 1}${v}$`, `$${v}$ が何個あるか、数え直そう`]);
   }
   return out;
 }
@@ -342,8 +342,8 @@ function factorNg(p: Poly, k: number, rest: number): (Ng | null)[] {
     const c = inn[0].c.n,
       v = mxOf([{ c: Q(1), m: inn[0].m }]);
     return [
-      c < 0 ? [`$${k}×${mxOf([{ c: qneg(inn[0].c), m: inn[0].m }])}${t}$`, 'もとの式の $-$ は、どこへいったかな？'] : [`$${k}×${c + 1}${v}${t}$`, 'かけ算をして、もとの式にもどるか、たしかめよう'],
-      [`$${k + 1}×${par(mxOf(inn))}${t}$`, 'かけ算をして、もとの式にもどるか、たしかめよう'],
+      c < 0 ? [`$${k}×${mxOf([{ c: qneg(inn[0].c), m: inn[0].m }])}${t}$`, 'もとの式の $-$ は、どこへいったかな？'] : [`$${k}×${c + 1}${v}${t}$`, 'かけ算をして、もとの式にもどるか、確かめよう'],
+      [`$${k + 1}×${par(mxOf(inn))}${t}$`, 'かけ算をして、もとの式にもどるか、確かめよう'],
     ];
   }
   const last = [...inn.slice(0, -1), src[src.length - 1]];
@@ -352,7 +352,7 @@ function factorNg(p: Poly, k: number, rest: number): (Ng | null)[] {
   return [
     [`$${k}(${mxOf(last)})${t}$`, `うしろの項も、$${k}$ でわってから書こう`],
     [`$${k}(${mxOf(first)})${t}$`, `はじめの項も、$${k}$ でわってから書こう`],
-    [`$${k}(${mxOf(off)})${t}$`, '分配法則でもどして、たしかめよう'],
+    [`$${k}(${mxOf(off)})${t}$`, '分配法則でもどして、確かめよう'],
   ];
 }
 

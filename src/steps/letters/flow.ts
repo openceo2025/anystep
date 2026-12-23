@@ -1,6 +1,6 @@
 /* 数量を文字の式で表す問題の、解き方の流れ。どの場面（代金・速さ・割合…）でも、同じ順番・同じ言葉で出す。画面には依存しない。
  *
- *   図に整理する →（単位や割合をなおす）→ ことばの式 → 数と文字をあてはめる → 文字式のきまりで書く → 単位をつけて答える
+ *   図に整理する →（単位や割合を直す）→ ことばの式 → 数と文字を当てはめる → 文字式のきまりで書く → 単位をつけて答える
  *   等式・不等式は、ことばの式のかわりに「どちらがどれだけ大きいか」を先に決めて、最後に左右をつなぐ。 */
 import type { Tools } from '../../kit/rng.ts';
 import type { EdNode } from '../../core/step.ts';
@@ -79,7 +79,7 @@ export const letter = (t: Tools): string => t.pick(['x', 'a', 'x', 'n', 'y', 'b'
 
 const dcm = (env: Env): Look['sub'] => Object.fromEntries(Object.entries(env).map(([k, v]) => [k, { v, dec: v.d !== 1 }]));
 export const exprE = (s: string): E => readE(vals('x', [s]).f[0], '式');
-/** 式に数を入れた形（× はぜんぶ書く） */
+/** 式に数を入れた形（× は全部書く） */
 export const subst = (s: string, env: Env): string => sumMx(explicit(treeOf(exprE(s)), [bMul]), { pen: false, sub: dcm(env) });
 export const evalAt = (s: string, env: Env): Rat => evalQ(exprE(s), env);
 export const envText = (env: Env): string =>
@@ -121,10 +121,10 @@ export interface Pre {
 export interface Qty {
   /** 求める量の名前（代金） */
   what: string;
-  /** 図。0 はじめ、1 ことばの式、2 あてはめた、3 答え */
+  /** 図。0 はじめ、1 ことばの式、2 当てはめた、3 答え */
   fig: (stage: number) => Scene;
   look: string;
-  /** 単位や割合を、先になおす手 */
+  /** 単位や割合を、先に直す手 */
   pre?: Pre[];
   words: string;
   wordsDesc: string;
@@ -167,19 +167,19 @@ export const sameVal =
 export function pres(b: Builder, pre: Pre[] | undefined, fig: Scene): void {
   for (const p of pre ?? []) b.add(p.lines, { label: p.label, goal: p.goal, desc: p.desc, quiz: p.quiz, why: p.why, fig, fresh: true });
 }
-/** 式をあてはめて、文字式のきまりで書く所まで。できた式の木を返す */
+/** 式を当てはめて、文字式のきまりで書く所まで。できた式の木を返す */
 export function writeOut(b: Builder, q: { what: string; expr: string; env: Env; exprDesc: string; exprNg: [string, string][]; exprWhy?: Why; collect?: boolean; again?: boolean }, f2: Scene, f3: Scene): string {
   const tree = treeOf(exprE(q.expr));
   const L = name(q.what);
   b.add(eq(L, sumMx(tree, PEN)), {
-    label: '数と文字をあてはめる',
+    label: '数と文字を当てはめる',
     goal: 'ことばの所に、数や文字を入れる',
     desc: q.exprDesc,
     quiz: choose(`${q.what}を表す式は、どれ？`, `$${q.expr}$`, dollar(q.exprNg), undefined, sameVal(q.env)),
     why: q.again ? undefined : (q.exprWhy ?? wLetter(q.expr)),
     fig: f2,
   });
-  const w = new Writer(b, tree, { line: (m) => eq(L, m), collect: q.collect !== false, ...(q.again ? { seen: new Set([wOmit.title, wFront.title]) } : {}), fold: { goal: '文字式のきまりどおりに、すっきり書く', desc: '× や ÷ を使わない形になおす' } });
+  const w = new Writer(b, tree, { line: (m) => eq(L, m), collect: q.collect !== false, ...(q.again ? { seen: new Set([wOmit.title, wFront.title]) } : {}), fold: { goal: '文字式のきまりどおりに、すっきり書く', desc: '× や ÷ を使わない形に直す' } });
   const from = b.done({ answer: '' }).S.length;
   w.run();
   b.done({ answer: '' })
@@ -240,7 +240,7 @@ const sumMxOf = (s: string, par: boolean): string => {
 /* ---- 等式・不等式 ---- */
 
 export interface RelQ {
-  /** 比べる量（左辺） */
+  /** くらべる量（左辺） */
   what: string;
   /** 左辺の × ÷ の式 */
   expr: string;
@@ -275,7 +275,7 @@ export const wRel = (r: Rel): Why =>
         '等号 ＝ は、左と右が**等しい**ことを表す。＝ を使った式を**等式**という。',
         [
           { lines: [ctr('3+4=7'), ctr('7=3+4'), ctr('3+4=9-2')], note: 'どれも正しい等式。左と右が、同じ大きさなら使える' },
-          { text: '＝ の左がわの式を**左辺**、右がわの式を**右辺**、合わせて**両辺**という。左辺と右辺を入れかえても、等式は正しい。' },
+          { text: '＝ の左側の式を**左辺**、右側の式を**右辺**、合わせて**両辺**という。左辺と右辺を入れかえても、等式は正しい。' },
         ],
         '両辺の単位は、そろえておこう。',
       )
@@ -379,7 +379,7 @@ export function solveRel(q: RelQ): KitSolution {
   b.add(eq(paint(L), paint(R), s), {
     label: q.rel === 'eq' ? '等式にする' : '不等式にする',
     goal: '左と右の式を、記号でつなぐ',
-    desc: `左がわ（左辺）は${q.what}、右がわ（右辺）は $${q.rightExpr ? q.rightExpr.what : q.rightT}$。${q.rel === 'eq' ? '＝' : '不等号'}でつなぐ。単位は書かない`,
+    desc: `左側（左辺）は${q.what}、右側（右辺）は $${q.rightExpr ? q.rightExpr.what : q.rightT}$。${q.rel === 'eq' ? '＝' : '不等号'}でつなぐ。単位は書かない`,
     quiz: choose(q.rel === 'eq' ? '等式で表すと、どれ？' : '不等式で表すと、どれ？', `$${L}${s}${R}$`, [...(mash !== L ? ([[`$${mash}${s}${R}$`, '文字のある項と、数だけの項は、まとめられないよ']] as [string, string][]) : []), ...relNg(q.rel, L, R)]),
     why: whyRead(q),
     fig: q.fig(4),
@@ -411,7 +411,7 @@ function whyRead(q: RelQ): Why {
     [
       { lines: [ctr(`x${REL[q.rel].s}10`), ctr(`10${REL[flipRel(q.rel)].s}x`)], note: '左右を入れかえるときは、記号の向きも変える。大きいほうへ口が開いているのは同じ' },
     ],
-    '不等号の向きは、「大きいほうに口を開く」でたしかめよう。',
+    '不等号の向きは、「大きいほうに口を開く」で確かめよう。',
   );
 }
 export const flipRel = (r: Rel): Rel => ({ eq: 'eq', ge: 'le', le: 'ge', gt: 'lt', lt: 'gt' })[r] as Rel;

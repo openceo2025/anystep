@@ -1,6 +1,6 @@
 /* 「なぜ？」の説明。どれも、その問題の数を使って書く。画面には依存しない。
  *
- * 組み立ては、いつも同じ：図（長さ・面積・タイル）で意味を見せる → 式でたしかめる → 数を入れて、まちがいの式と比べる。
+ * 組み立ては、いつも同じ：図（長さ・面積・タイル）で意味を見せる → 式で確かめる → 数を入れて、まちがいの式とくらべる。
  * 「きまりだから」で終わらせない。数を入れて値がちがえば、まちがいだと自分でも気づける。 */
 import { Q, Q1, qabs, qadd, qdiv, qeq, qmul, qneg, type Rat } from '../../core/rational.ts';
 import { coefSum, plainMx, termMx, type Term } from '../../kit/algebra.ts';
@@ -21,7 +21,7 @@ const scale = (ts: readonly Term[], k: Rat): Term[] => ts.map((t) => ({ ...t, c:
 const isI = (r: Rat): boolean => r.d === 1;
 const short = (ls: Line[]): boolean => ls.every((l) => lineWidth(l) <= 22);
 
-/** 文字に数を入れて、正しい式とまちがいの式を比べる文。値がどれも整数で、まちがいだけがちがう値になる数を選ぶ */
+/** 文字に数を入れて、正しい式とまちがいの式をくらべる文。値がどれも整数で、まちがいだけがちがう値になる数を選ぶ */
 export function compareText(from: { mx: string; p: Poly }, ok: string, bad?: { mx: string; p: Poly }): string | null {
   const vs = [...new Set([...pvars(from.p), ...(bad ? pvars(bad.p) : [])])];
   if (!vs.length) return null;
@@ -34,7 +34,7 @@ export function compareText(from: { mx: string; p: Poly }, ok: string, bad?: { m
   /* 条件に合わない数は、目印の値（1/997）にして、えらばれないようにする */
   const r = pickEnv(vs, (e) => (good(e) ? pval(from.p, e) : Q(1, 997)), (v) => v.d !== 997);
   if (!r) return null;
-  const head = `${r.text} を入れて、たしかめよう。\n`;
+  const head = `${r.text} を入れて、確かめよう。\n`;
   const a = `$${from.mx}$ は $${nMx(r.v)}$、$${ok}$ も $${nMx(r.v)}$ で同じ。`;
   if (!bad) return head + a;
   return `${head}${a}でも $${bad.mx}$ は $${nMx(pval(bad.p, r.env))}$ で、ちがう値になる。`;
@@ -74,11 +74,11 @@ export function whyLike(g: readonly Term[], r: Term): Why {
     out = termMx(r);
   const rule = two
     ? b.c.n > 0
-      ? `$${termMx(a)}$ は $${l}$ が${n(a)}、$${termMx(b)}$ は $${l}$ が${n(b)}。あわせると、$${l}$ が **${n(r)}**。`
+      ? `$${termMx(a)}$ は $${l}$ が${n(a)}、$${termMx(b)}$ は $${l}$ が${n(b)}。合わせると、$${l}$ が **${n(r)}**。`
       : `$${termMx(a)}$ は $${l}$ が${n(a)}。そこから${n(b)}をひくと、${r.c.n > 0 ? `残りは **${n(r)}**` : r.c.n === 0 ? '**1個も残らない**' : `**${n(r)}足りない**`}。`
     : ints
       ? b.c.n < 0
-        ? `$${termMx(a)}$ は $-${l}$ が${n(a)}、$${termMx(b)}$ は $-${l}$ が${n(b)}。あわせると、$-${l}$ が **${n(r)}**。`
+        ? `$${termMx(a)}$ は $-${l}$ が${n(a)}、$${termMx(b)}$ は $-${l}$ が${n(b)}。合わせると、$-${l}$ が **${n(r)}**。`
         : `$-${l}$ が${n(a)}と、$${l}$ が${n(b)}。1個ずつ打ち消し合うので、${r.c.n === 0 ? '**1個も残らない**' : `残りは $${r.c.n < 0 ? '-' : ''}${l}$ が **${n(r)}**`}。`
       : `数えているのは「$${l}$ が何個分か」。だから、**係数どうし**を計算して、$${l}$ はそのまま残す。`;
   /* 正の項から始まるときは、長さの分かる帯で。そのほかは、正負のタイルで見せる */
@@ -207,9 +207,9 @@ export function whyDist(k: Rat, ts: readonly Term[], o: { post?: boolean; dec?: 
       ? `$${src}$ は「$${plainMx(ts)}$ が **${tsu(ka)}分**」。だから、${ts.map((t) => `$${termMx(t)}$`).join(' も ')} も、${tsu(ka)}分になる。`
       : k.n < 0
         ? `$${kk}$ は、かっこの中の ${list} にもかかる。負の数をかけるので、**符号も全部変わる**。`
-        : `かっこの中の式**ぜんたい**を $${kk}$ 倍する。だから、${ts.map((t) => `$${termMx(t)}$`).join(' も ')} も、それぞれ $${kk}$ 倍になる。`;
+        : `かっこの中の式**全体**を $${kk}$ 倍する。だから、${ts.map((t) => `$${termMx(t)}$`).join(' も ')} も、それぞれ $${kk}$ 倍になる。`;
   /* 項が多くて長くなるときは、項の名前を書かない */
-  const rule = [...plain2(rule0)].length <= 92 ? rule0 : `かっこの中の式**ぜんたい**を $${kk}$ 倍する。だから、どの項も、それぞれ $${kk}$ 倍になる。`;
+  const rule = [...plain2(rule0)].length <= 92 ? rule0 : `かっこの中の式**全体**を $${kk}$ 倍する。だから、どの項も、それぞれ $${kk}$ 倍になる。`;
   const row = ts.map((t, i) => `${i ? '+' : ''}${o.post ? `${parT(t)}×#e{${K}}` : `#e{${K}}×${parT(t)}`}`).join('');
   const ls = [calc0(src), calc(row), calc(plainMx(out))];
   return why(
@@ -302,7 +302,7 @@ export function whyFirst(src: string, r: Term): Why {
     `$${src}$ は、**ひとかたまり**の数。かたまりの大きさを先に決めてから、ほかの項とまとめる。`,
     [
       { lines: [calc0(src), calc(termMx(r))], note: '数だけなので、ふつうの正負の数の計算' },
-      { text: 'たとえば「$2$ 円のあめ1こと、$3$ 円のあめ4個」の代金は $2+3×4$ 円。$3×4$ を先に計算して $14$ 円。前から順に計算すると $20$ 円になって、合わない。' },
+      { text: 'たとえば「$2$ 円のあめ1個と、$3$ 円のあめ4個」の代金は $2+3×4$ 円。$3×4$ を先に計算して $14$ 円。前から順に計算すると $20$ 円になって、合わない。' },
     ],
     '$+$ や $-$ がまざっているときは、前から順に計算しないこと。',
   );
@@ -320,14 +320,14 @@ export function whyShort(src: string, r: Term): Why {
 
 export function whyTidy(items: readonly { from: string; to: string; why: string }[]): Why {
   return why(
-    'なぜ、書きなおすの？',
-    '同じ式でも、書き方がちがうと、**まとめられる項**を見落としやすい。先に、いつもの形になおしておく。',
+    'なぜ、書き直すの？',
+    '同じ式でも、書き方がちがうと、**まとめられる項**を見落としやすい。先に、いつもの形に直しておく。',
     items.slice(0, 3).map((x) => ({ lines: [calc0(x.from), calc(x.to)], note: x.why })),
   );
 }
 export function whyDec(list: readonly { from: string; to: string }[]): Why {
   return why(
-    'なぜ、小数を分数になおすの？',
+    'なぜ、小数を分数に直すの？',
     '小数と分数がまざっていると、そのままでは計算できない。**分数にそろえる**と、通分して計算できる。',
     [{ lines: [...list.slice(0, 3).map((x) => ctr(`${x.from}=${x.to}`))], note: '$0.1$ は $[1/10]$、$0.5$ は $[5/10]=[1/2]$' }],
   );
@@ -369,7 +369,7 @@ export function whyTerms(ts: readonly Term[]): Why {
     );
   return why(
     'なぜ、符号の前で切るの？',
-    'ひき算は、**負の数をたす**のと同じ。たし算だけの式になおすと、$+$ でつながれた1つ1つが項になる。',
+    'ひき算は、**負の数をたす**のと同じ。たし算だけの式に直すと、$+$ でつながれた1つ1つが項になる。',
     [{ lines: [calc0(plainMx(ts)), calc(add)], note: '$+$ の所で切ると、項が見える' }],
     '$-$ を切りはなして、数だけを項としないこと。符号も、項の一部。',
   );

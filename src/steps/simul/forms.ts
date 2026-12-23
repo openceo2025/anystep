@@ -1,6 +1,6 @@
 /* 形が少しちがう連立方程式。どれも、①と②の2つの式に直してから、いつもの手で解く。画面には依存しない。
  *   abc   A＝B＝C の形（2つの組に分ける）
- *   ratio 比例式と、もう1つの式（外がわどうし・内がわどうしをかけて、等式に直す）
+ *   ratio 比例式と、もう1つの式（外側どうし・内側どうしをかけて、等式に直す）
  *   recip 分母に文字がある式（1/x＝X、1/y＝Y とおく） */
 import { Q0, Q1, qabs, qadd, qdiv, qeq, qmul, qneg, type Rat } from '../../core/rational.ts';
 import { UserError, type EdNode } from '../../core/step.ts';
@@ -106,7 +106,7 @@ export const abc: Sub<AbcP> = {
     b.start(ctr(three.map((q) => cards(q, S.look)).join('=')), {
       label: '問題',
       goal: '3つの式が等しくなる x と y を求める',
-      desc: '3つの式が、ぜんぶ等しい $A=B=C$ の形。**2つの式に分ける**と、いつもの形になる',
+      desc: '3つの式が、全部等しい $A=B=C$ の形。**2つの式に分ける**と、いつもの形になる',
       fig: threeBars(v3, { alt }),
       why: why('A＝B＝C は、どういう意味？', '3つとも**同じ大きさ**、という意味。だから、どの2つを取り出しても「＝」で結べる。', [
         { fig: threeBars(v3, { alt }), note: `上から $A$、$B$、$C$。どの帯も、同じ長さ` },
@@ -198,7 +198,7 @@ export const ratio: Sub<RatioP> = {
       if (q.every((t) => t.c.n === 0)) throw new UserError(`比に 0 は使えません。${RN[i]}を、0 でない数か式にしてください`);
     });
     const has = r.map((q) => varsOfItems(q).length > 0);
-    if ((has[0] && has[3]) || (has[1] && has[2])) throw new UserError('等式に直すと、文字どうしのかけ算が出てしまいます。外がわの2つ・内がわの2つは、それぞれ一方を数にしてください');
+    if ((has[0] && has[3]) || (has[1] && has[2])) throw new UserError('等式に直すと、文字どうしのかけ算が出てしまいます。外側の2つ・内側の2つは、それぞれ一方を数にしてください');
     const S = new Simul([times(r[0], r[3]).its, times(r[1], r[2]).its], eqOf(v.f[4], '②の式'));
     S.std.forEach((s, n) => s.forEach((q) => small(q, `${S.tags[n]}の式`)));
     if (S.root && r.some((q) => valOf(q, S.root!).n === 0)) throw new UserError('解くと、比の中に 0 が出てしまいます。式の数を変えてください');
@@ -235,18 +235,18 @@ export const ratio: Sub<RatioP> = {
     const mixed = [r[0], r[2]].filter((q) => varsOfItems(q).length).length === 2 || [r[1], r[3]].filter((q) => varsOfItems(q).length).length === 2;
     b.group({
       label: '比例式を等式に直す',
-      goal: '外がわどうし・内がわどうしをかけて、等式にする',
-      desc: `外がわどうしの積と、内がわどうしの積は等しい。$${good}$`,
+      goal: '外側どうし・内側どうしをかけて、等式にする',
+      desc: `外側どうしの積と、内側どうしの積は等しい。$${good}$`,
       quiz: choose(`$${v4[0]}:${v4[1]}=${v4[2]}:${v4[3]}$ を、等式に直すと？`, `$${good}$`, [
-        !mixed && [`$${plainMx(swap[0].its)}=${plainMx(swap[1].its)}$`, `かけるのは、いちばん外がわの2つと、内がわの2つ。$${v4[0]}$ にかけるのは、どれかな`],
+        !mixed && [`$${plainMx(swap[0].its)}=${plainMx(swap[1].its)}$`, `かけるのは、いちばん外側の2つと、内側の2つ。$${v4[0]}$ にかけるのは、どれかな`],
         [`$${sumMx(r[0], r[3])}=${sumMx(r[1], r[2])}$`, 'たすのではなく、かけるよ'],
         [`$${v4[0]}=${v4[2]}$、$${v4[1]}=${v4[3]}$`, '比が同じでも、数まで同じとは限らないよ。$6:4$ と $3:2$ は、同じ比だね'],
       ]),
     });
     b.step([eq(`${part(r[0], S.look)}×${part(r[3], S.look)}`, `${part(r[1], S.look)}×${part(r[2], S.look)}`, '=', { tag: '①' }), two], {
       label: '外と内をかける',
-      desc: `外がわの $${v4[0]}$ と $${v4[3]}$、内がわの $${v4[1]}$ と $${v4[2]}$ を、それぞれかける`,
-      fig: ratioFig(v4, { arcs: true, alt: `${alt}。外がわどうし、内がわどうしが、弓でむすばれている` }),
+      desc: `外側の $${v4[0]}$ と $${v4[3]}$、内側の $${v4[1]}$ と $${v4[2]}$ を、それぞれかける`,
+      fig: ratioFig(v4, { arcs: true, alt: `${alt}。外側どうし、内側どうしが、弓でむすばれている` }),
       merge: {},
       why: whyRatio(v4, pure, good),
     });
@@ -275,7 +275,7 @@ function whyRatio(v: Four<string>, pure: [number, number] | null, good: string):
   if (pure) {
     const [m, n] = pure;
     return why(T, R, [
-      { play: [ratioBars(m, n, { alt: `x の帯は${m}ます、y の帯は${n}ますの図` }), ratioBars(m, n, { both: true, alt: `x の帯${n}本と、y の帯${m}本が、どちらも${m * n}ますで、同じ長さの図` })], ms: 1700, note: `$x$ が${m}ます、$y$ が${n}ますの長さ。$x$ を${n}本、$y$ を${m}本ならべると、どちらも${m * n}ますで同じ長さ。だから $${good}$` },
+      { play: [ratioBars(m, n, { alt: `x の帯は${m}マス、y の帯は${n}マスの図` }), ratioBars(m, n, { both: true, alt: `x の帯${n}本と、y の帯${m}本が、どちらも${m * n}マスで、同じ長さの図` })], ms: 1700, note: `$x$ が${m}マス、$y$ が${n}マスの長さ。$x$ を${n}本、$y$ を${m}本ならべると、どちらも${m * n}マスで同じ長さ。だから $${good}$` },
     ], W);
   }
   return why(T, R, [
@@ -456,7 +456,7 @@ export const recip: Sub<RecipP> = {
       ]),
       why: why('別の文字に置きかえていいの？', '$\\X$ は、$[1/x]$ に**つけた名前**。名前を変えただけなので、式の意味は変わらない。', [
         { lines: [rLine(e[0]), S.lineOf(S.eqs[0])], note: '同じ場所にある札が、名前だけ変わった' },
-        { text: '求めるのは $x$ と $y$。$\\X$ と $\\Y$ が分かったら、さいごに**もとにもどす**のを忘れないように。' },
+        { text: '求めるのは $x$ と $y$。$\\X$ と $\\Y$ が分かったら、最後に**もとにもどす**のを忘れないように。' },
       ]),
     });
     S.solve(b, { fig: T.fig });
@@ -494,7 +494,7 @@ export const recip: Sub<RecipP> = {
     });
     b.step(new Simul(['x', nMx(x)], ['y', nMx(y)]).pair(), {
       label: '逆数にして x と y を出す',
-      desc: `$[1/x]=${nMx(X)}$ の両がわを逆数にすると、$x=${nMx(x)}$。$y$ も同じように $y=${nMx(y)}$`,
+      desc: `$[1/x]=${nMx(X)}$ の両側を逆数にすると、$x=${nMx(x)}$。$y$ も同じように $y=${nMx(y)}$`,
       ...T.tiles.next(back(true)),
       merge: {},
       why: why('なぜ、逆数にすると x が出るの？', '等しい数は、**逆数にしても等しい**。$[1/x]$ の逆数は $x$。', [

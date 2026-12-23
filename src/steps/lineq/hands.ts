@@ -2,7 +2,7 @@
  *   findB    傾きが分かっている → 点を代入して、切片を求める
  *   findA    切片が分かっている → 点を代入して、傾きを求める
  *   findSlope 2点から傾きを求める
- *   toY      方程式を y＝ax＋b の形になおす
+ *   toY      方程式を y＝ax＋b の形に直す
  *   drawIt   傾きと切片から、グラフをかく
  *   quickLn  2点を通る直線の式を、1まとまりで求める（応用問題の中で使う） */
 import { Q, Q0, Q1, lcm, qadd, qdiv, qeq, qmul, qneg, qsub, type Rat } from '../../core/rational.ts';
@@ -15,7 +15,7 @@ import { coefMx, nMx, pMx, qnum, sMx } from '../../math/num.ts';
 import { Cvs, abMx, abPen, along, alt, axAt, axPen, eqMx, lnMx, pMxy, pt, updn, yAt, type Eqn, type Ln, type Pt } from './base.ts';
 import { whyFan, whyForm, whyHoriz, whySlope, whySub, whyVert } from './whys.ts';
 
-/** 1文字の方程式を、1まとまりで解く。さいごの行で、図を fig に変える。mk は、同じ方程式をもう1つ作る関数（何手かかるかを、先に数えるため） */
+/** 1文字の方程式を、1まとまりで解く。最後の行で、図を fig に変える。mk は、同じ方程式をもう1つ作る関数（何手かかるかを、先に数えるため） */
 /** その方程式を解くのに、手がいくつあるか（もう「a＝数」の形なら 0） */
 export function countSteps(E: LinEq): number {
   const count = steps().start(ctr('0'));
@@ -112,7 +112,7 @@ export interface FindOpt {
   word?: string;
   /** y＝3x＋b とおく手のまとまりで、問いを出すか */
   askForm?: boolean;
-  /** さいごの行の図に足す部品 */
+  /** 最後の行の図に足す部品 */
   after?: () => El[];
   /** はじめの式（y＝3x＋b）につける「なぜ？」 */
   whyForm?: Why;
@@ -171,7 +171,7 @@ export function findB(b: Builder, l: Ln, key: string, C: Cvs, o: FindOpt = {}): 
         !qeq(p[0], p[1]) && !qeq(l.a, Q(-1)) && [`$${px}=${k(axAt(l.a, p[1]))}+b$`, '$x$ と $y$ が逆になっていないかな。先に書いてあるのが $x$ 座標'],
         [`$${py}=${coefMx(l.a, 'x')}${sMx(p[0])}$`, `$${px}$ は $x$ の値。$b$ の場所ではないよ`],
         !qeq(l.a, Q1) && !qeq(l.a, Q(-1)) && !qeq(qadd(l.a, p[0]), ax) && [`$${py}=${nMx(l.a)}${sMx(p[0])}+b$`, `$${axPen(l.a).replace('#c', '#k')}$ は、$${pMx(l.a)}×x$ のことだよ`],
-        [`$${nMx(qneg(p[1]))}=${k(axAt(l.a, p[0]))}+b$`, '$y$ 座標の符号を、たしかめよう'],
+        [`$${nMx(qneg(p[1]))}=${k(axAt(l.a, p[0]))}+b$`, '$y$ 座標の符号を、確かめよう'],
       ]),
     });
     const fig = C.scene([...base(), ...pars, ...C.guide(key), ...C.dot(key, { hot: true })], `点 ${alt(pMxy(p))}。x は ${alt(px)}、y は ${alt(py)}`);
@@ -208,8 +208,8 @@ export function writeLn(b: Builder, l: Ln, fig: Scene, p?: Pt): void {
     fresh: true,
     quiz: choose(`傾き $${A}$、切片 $${B}$ の直線の式は？`, `$y=${abMx(l)}$`, [
       l.b.n !== 0 && !zero && [`$y=${abMx({ a: l.b, b: l.a })}$`, '$x$ の前に書くのは、傾きだよ'],
-      l.b.n !== 0 && [`$y=${abMx({ a: l.a, b: qneg(l.b) })}$`, '切片の符号を、たしかめよう'],
-      [`$y=${abMx({ a: qneg(l.a), b: l.b })}$`, '傾きの符号を、たしかめよう'],
+      l.b.n !== 0 && [`$y=${abMx({ a: l.a, b: qneg(l.b) })}$`, '切片の符号を、確かめよう'],
+      [`$y=${abMx({ a: qneg(l.a), b: l.b })}$`, '傾きの符号を、確かめよう'],
       !!p && [`$y=${abMx({ a: l.a, b: p[1] })}$`, `$${p ? nMx(p[1]) : ''}$ は、点の $y$ 座標。切片は、いま求めた $b$ だよ`],
       l.b.n === 0 && [`$y=${abMx({ a: l.a, b: Q1 })}$`, '切片は $0$ だよ'],
     ]),
@@ -330,7 +330,7 @@ export interface ToYOpt {
   fig?: Scene;
   quiz?: boolean;
 }
-/** 方程式を、y＝ax＋b の形になおす。もうその形なら、何もしない。y の項が無い式は渡さない */
+/** 方程式を、y＝ax＋b の形に直す。もうその形なら、何もしない。y の項が無い式は渡さない */
 export function toY(b: Builder, e: Eqn, o: ToYOpt = {}): void {
   if (e.form === 'y') return;
   const l = e.ln,
@@ -359,7 +359,7 @@ export function toY(b: Builder, e: Eqn, o: ToYOpt = {}): void {
             !qeq(B, Q1) && !qeq(B, Q(-1)) && l.b.n !== 0 && [`$y=${abMx({ a: l.a, b: qmul(l.b, B.n < 0 ? qneg(B) : B) })}$`, `$x$ の項だけでなく、数の項も $${nMx(B.n < 0 ? qneg(B) : B)}$ でわろう`],
             [`$y=${abMx({ a: qneg(l.a), b: l.b })}$`, B.n < 0 ? '$y$ の前が − のときは、両辺のすべての符号が変わるよ' : '$x$ の項を移項したら、符号が変わるよ'],
             !qeq(B, Q1) && !qeq(B, Q(-1)) && [`$y=${abMx({ a: qmul(l.a, B), b: l.b })}$`, `$x$ の項も $${nMx(B)}$ でわろう`],
-            l.b.n !== 0 && [`$y=${abMx({ a: l.a, b: qneg(l.b) })}$`, '数の項の符号を、たしかめよう'],
+            l.b.n !== 0 && [`$y=${abMx({ a: l.a, b: qneg(l.b) })}$`, '数の項の符号を、確かめよう'],
             l.b.n === 0 && [`$y=${abMx({ a: qdiv(Q1, l.a), b: Q0 })}$`, 'どの数で、どの数をわるのかな'],
           ]),
         }),
@@ -423,11 +423,11 @@ export function toY(b: Builder, e: Eqn, o: ToYOpt = {}): void {
     if (!neg) {
       const over = (t: Term): string => `${t.c.n < 0 ? '-' : '+'}[${Math.abs(t.c.n) === 1 && 'x' in t.m ? 'x' : `${Math.abs(t.c.n)}${'x' in t.m ? 'x' : ''}`}/${nMx(k)}]`;
       const rs = R.map(over).join('').replace(/^\+/, '');
-      b.step(eq(`[${nMx(k)}y/${nMx(k)}]`, rs, '=', tag), { label: `両辺を${k.n < 0 ? `−${-k.n}` : k.n}でわる`, desc: `$x$ の項も、数の項も、**どちらも** $${nMx(k)}$ でわる`, why: why(`なぜ、どの項も ${k.n < 0 ? `−${-k.n}` : k.n} でわるの？`, `両辺を同じ数でわっても、等しいまま。右辺の**ぜんぶ**をわるので、どの項も $${nMx(k)}$ でわる。`, [{ lines: [ctr(p), eq('y', `[${plainMx(R)}/${nMx(k)}]`)], note: '右辺の全体が、分数の上にのっている' }], '$x$ の項だけをわって、数の項をそのままにするまちがいが多い。') });
+      b.step(eq(`[${nMx(k)}y/${nMx(k)}]`, rs, '=', tag), { label: `両辺を${k.n < 0 ? `−${-k.n}` : k.n}でわる`, desc: `$x$ の項も、数の項も、**どちらも** $${nMx(k)}$ でわる`, why: why(`なぜ、どの項も ${k.n < 0 ? `−${-k.n}` : k.n} でわるの？`, `両辺を同じ数でわっても、等しいまま。右辺の**全部**をわるので、どの項も $${nMx(k)}$ でわる。`, [{ lines: [ctr(p), eq('y', `[${plainMx(R)}/${nMx(k)}]`)], note: '右辺の全体が、分数の上にのっている' }], '$x$ の項だけをわって、数の項をそのままにするまちがいが多い。') });
     }
     L = [{ ...L[0], c: Q1 }];
     R = R.map((t) => ({ ...t, c: qdiv(t.c, k), over: false }));
-    if (neg) put('両辺に−1をかける', '両辺の、すべての項の符号を変える', { why: why('なぜ、符号がぜんぶ変わるの？', '$-y$ ではなく $y$ を知りたい。両辺に $-1$ をかけると、**すべての項**の符号が変わる。', [{ lines: [ctr(p), ctr(txt())] }], '$x$ の項だけ変えて、数の項をそのままにしないこと。') }, true);
+    if (neg) put('両辺に−1をかける', '両辺の、すべての項の符号を変える', { why: why('なぜ、符号が全部変わるの？', '$-y$ ではなく $y$ を知りたい。両辺に $-1$ をかけると、**すべての項**の符号が変わる。', [{ lines: [ctr(p), ctr(txt())] }], '$x$ の項だけ変えて、数の項をそのままにしないこと。') }, true);
     else put('約分して整理する', `傾きは $#c{${nMx(l.a)}}$、切片は $#d{${nMx(l.b)}}$`, {}, true);
   }
   /* y＝3−2x のように、数が先に書いてあるとき */
@@ -483,7 +483,7 @@ export function quickLn(b: Builder, l: Ln, C: Cvs, o: QuickOpt): void {
     quiz: choose(`${o.who}の式は、どれ？`, ok, [
       !l.h && l.a.n !== 0 && [`$${lnMx({ a: qneg(l.a), b: l.b })}$`, '右上がりか、右下がりか、図で見てみよう'],
       !l.h && l.a.n !== 0 && Math.abs(l.a.n) !== l.a.d && [`$${lnMx({ a: qdiv(Q1, l.a), b: l.b })}$`, '傾きは、$y$ の増加量 ÷ $x$ の増加量 だよ'],
-      !l.h && l.b.n !== 0 && [`$${lnMx({ a: l.a, b: qneg(l.b) })}$`, '切片の符号を、たしかめよう'],
+      !l.h && l.b.n !== 0 && [`$${lnMx({ a: l.a, b: qneg(l.b) })}$`, '切片の符号を、確かめよう'],
       !!l.h && [`$y=${nMx(l.h ?? Q0)}$`, '$x$ 座標が、どちらの点も同じだよ'],
       !l.h && !l.a.n && [`$x=${nMx(l.b)}$`, '$y$ 座標が、どちらの点も同じだよ'],
     ]),

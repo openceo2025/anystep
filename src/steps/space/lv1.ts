@@ -31,7 +31,7 @@ function grow(n: number): Scene[] {
   return [0.02, 0.35, 0.7, 1].map((t) => lab(plainEls('s', prism(regular(n, 2), 2.9 * t), { f: { 0: 'c', 1: 'c' } }, camOf(n)), `底面の${gon(n)}を、まっすぐ上に動かしているところ`)).concat([1, 0.6, 0.3, 0.02].map((k) => lab(plainEls('s', { v: [...regular(n, 2).map((p): P3 => [p[0], p[1], 0]), ...regular(n, 2).map((p): P3 => [p[0] * k, p[1] * k, 2.9])], f: pillar(n).f }, { f: { 0: 'c' } }, camOf(n)), '上の面が、だんだん小さくなって1点に集まるところ')));
 }
 const whyPillar = (n: number): Why =>
-  why('角柱と角錐は、どこがちがうの？', '**角柱**は、同じ形の底面が**2つ**ある。**角錐**は、底面が**1つ**で、反対がわは1つの頂点に集まる。', [{ play: grow(n), note: '底面を上へ動かすと角柱。上の面を1点にちぢめると角錐になる' }], '角錐の側面は**三角形**、角柱の側面は**長方形**。側面が正三角形とはかぎらない。');
+  why('角柱と角錐は、どこがちがうの？', '**角柱**は、同じ形の底面が**2つ**ある。**角錐**は、底面が**1つ**で、反対側は1つの頂点に集まる。', [{ play: grow(n), note: '底面を上へ動かすと角柱。上の面を1点にちぢめると角錐になる' }], '角錐の側面は**三角形**、角柱の側面は**長方形**。側面が正三角形とはかぎらない。');
 const whyFlat: Why = why(
   '多面体って、何のこと？',
   '**平らな面だけ**でかこまれた立体を**多面体**という。面の数で、四面体、五面体、… とよぶ。',
@@ -93,7 +93,7 @@ const sort: Sub<S1> = {
     const q1 = flat
       ? quiz('この立体の面は、どうなっている？', '平らな面だけ', [['曲がった面がある', '指でなぞるつもりで見てみよう。どの面も、机にぴったり置けるかな？']])
       : quiz('この立体の面は、どうなっている？', '曲がった面がある', [['平らな面だけ', '横を手でさわると、どんな感じかな？ まるくなっている所はない？']]);
-    b.add(say(flat ? '面は、ぜんぶ**平ら** → **多面体**' : `#e{曲がった面}がある → 多面体では**ない**`), {
+    b.add(say(flat ? '面は、全部**平ら** → **多面体**' : `#e{曲がった面}がある → 多面体では**ない**`), {
       label: '面を調べる',
       goal: '平らな面だけでできているかを調べる',
       desc: flat ? 'どの面も平らなので、**多面体**の仲間' : p.t === 'ball' ? '球は、どこも曲がった面でできている' : '底面は平らな円。でも、側面が曲がっている',
@@ -104,7 +104,7 @@ const sort: Sub<S1> = {
     const ng = (['三角柱', '三角錐', '四角錐', '五角柱', '円柱', '円錐', '球', '六角錐'] as const).filter((x) => x !== name);
     const near = p.t === 'p' ? [SORT[`y${p.n}`], `${kanji(p.n + 2)}角柱`] : p.t === 'y' ? [SORT[`p${p.n}`], `${kanji(p.n + 1)}角錐`] : p.t === 'ball' ? ['円', '円柱'] : p.t === 'cyl' ? ['円錐', '四角柱'] : ['円柱', '三角錐'];
     const say1 = p.t === 'ball' ? 'どこから見ても円に見えるのは？ 平らな図形の名前ではなく、立体の名前で答えよう' : p.t === 'p' || p.t === 'cyl' ? '同じ形の底面が、上と下に2つあるよ。底面の形も見よう' : 'とがった頂点が1つあるよ。底面の形も見よう';
-    b.add(say(p.t === 'ball' ? '底面がなく、どこから見ても円 → #c{**球**}' : flat ? `底面は#c{${gon(p.n)}}が${p.t === 'p' ? '2つ → **柱**' : '1つ、反対がわは頂点 → **錐**'}` : p.t === 'cyl' ? '底面は#c{円}が2つ → **柱**' : '底面は#c{円}が1つ、反対がわは頂点 → **錐**'), {
+    b.add(say(p.t === 'ball' ? '底面がなく、どこから見ても円 → #c{**球**}' : flat ? `底面は#c{${gon(p.n)}}が${p.t === 'p' ? '2つ → **柱**' : '1つ、反対側は頂点 → **錐**'}` : p.t === 'cyl' ? '底面は#c{円}が2つ → **柱**' : '底面は#c{円}が1つ、反対側は頂点 → **錐**'), {
       label: '底面を見る',
       goal: '底面の形と数から、名前を決める',
       desc: p.t === 'ball' ? '底面も頂点もない。だから、柱でも錐でもなく**球**' : `底面が${flat ? gon(p.n) : '円'}で、${p.t === 'p' || p.t === 'cyl' ? '柱' : '錐'}の形。だから**${name}**`,
@@ -213,12 +213,12 @@ function countEdges(b: Builder, n: number, py: boolean): void {
   });
   if (py) {
     b.step(eq('底面のまわり', `#c{${n}}`), { label: '底面のまわり', desc: `底面の${gon(n)}に、辺が #c{${n}本}`, fig: cntFig(n, py, { e: ['low'] }, `${N}の底面の辺に色をつけた図`) });
-    b.step(eq('頂点に集まる辺', `#b{${n}}`), { label: '頂点に集まる辺', desc: `底面の ${n}個の角から、上の頂点へ1本ずつ。#b{${n}本}`, fig: cntFig(n, py, { e: ['low', 'side'] }, `${N}の辺ぜんぶに色をつけた図`), why: whyEdge(n, py) });
+    b.step(eq('頂点に集まる辺', `#b{${n}}`), { label: '頂点に集まる辺', desc: `底面の ${n}個の角から、上の頂点へ1本ずつ。#b{${n}本}`, fig: cntFig(n, py, { e: ['low', 'side'] }, `${N}の辺全部に色をつけた図`), why: whyEdge(n, py) });
     b.step(eq('辺', `#c{${n}}+#b{${n}}=${E}`), { label: 'たす', desc: `辺は、${n}本が2組で ${E}本` });
     return;
   }
   b.step(eq('上と下の底面', `#c{${n}}+#a{${n}}`), { label: '底面のまわり', desc: `${gon(n)}が2つあるので、#c{下に ${n}本}、#a{上に ${n}本}`, fig: cntFig(n, py, { e: ['low', 'up'] }, `${N}の上と下の底面の辺に色をつけた図`) });
-  b.step(eq('たての辺', `#b{${n}}`), { label: 'たての辺', desc: `上と下の角を、1つずつ結ぶ。#b{${n}本}`, fig: cntFig(n, py, { e: ['low', 'up', 'side'] }, `${N}の辺ぜんぶに色をつけた図`), why: whyEdge(n, py) });
+  b.step(eq('たての辺', `#b{${n}}`), { label: 'たての辺', desc: `上と下の角を、1つずつ結ぶ。#b{${n}本}`, fig: cntFig(n, py, { e: ['low', 'up', 'side'] }, `${N}の辺全部に色をつけた図`), why: whyEdge(n, py) });
   b.step(eq('辺', `#c{${n}}+#a{${n}}+#b{${n}}=${E}`), { label: 'たす', desc: `辺は、${n}本が3組で ${E}本` });
 }
 function countVerts(b: Builder, n: number, py: boolean): void {
@@ -235,7 +235,7 @@ function countVerts(b: Builder, n: number, py: boolean): void {
     ]),
   });
   b.step(eq('下の底面', `#c{${n}}`), { label: '下の底面の頂点', desc: `底面の${gon(n)}に、頂点が#c{${tsu(n)}}`, fig: cntFig(n, py, { v: ['low'] }, `${N}の下の底面の頂点に印をつけた図`) });
-  b.step(eq('頂点', py ? `#c{${n}}+#a{1}=${V}` : `#c{${n}}+#a{${n}}=${V}`), { label: 'ぜんぶの頂点', desc: py ? `とがった先に#a{1つ}。合わせて ${tsu(V)}` : `上の底面にも#a{${tsu(n)}}。合わせて ${tsu(V)}`, fig: cntFig(n, py, { v: ['low', 'up'] }, `${N}の頂点ぜんぶに印をつけた図`), why: whyVert(n, py) });
+  b.step(eq('頂点', py ? `#c{${n}}+#a{1}=${V}` : `#c{${n}}+#a{${n}}=${V}`), { label: '全部の頂点', desc: py ? `とがった先に#a{1つ}。合わせて ${tsu(V)}` : `上の底面にも#a{${tsu(n)}}。合わせて ${tsu(V)}`, fig: cntFig(n, py, { v: ['low', 'up'] }, `${N}の頂点全部に印をつけた図`), why: whyVert(n, py) });
 }
 const whyEdge = (n: number, py: boolean): Why => {
   const m = Math.min(n, DRAW);
@@ -243,7 +243,7 @@ const whyEdge = (n: number, py: boolean): Why => {
 };
 const whyVert = (n: number, py: boolean): Why => {
   const m = Math.min(n, DRAW);
-  return why('頂点は、底面だけ見ればいいの？', py ? '角錐の頂点は、**底面の角**と、**とがった先の1つ**。' : '角柱の頂点は、ぜんぶ**2つの底面の角**にある。側面の途中には、頂点はない。', [{ play: [{}, { v: ['low'] }, { v: ['low', 'up'] }].map((c) => cntFig(m, py, c as CountShow, `${nameOf(m, py)}の頂点を数えているところ`)), note: py ? `下に ${tsu(m)}、上に 1つ` : `下に ${tsu(m)}、上に ${tsu(m)}` }]);
+  return why('頂点は、底面だけ見ればいいの？', py ? '角錐の頂点は、**底面の角**と、**とがった先の1つ**。' : '角柱の頂点は、全部**2つの底面の角**にある。側面の途中には、頂点はない。', [{ play: [{}, { v: ['low'] }, { v: ['low', 'up'] }].map((c) => cntFig(m, py, c as CountShow, `${nameOf(m, py)}の頂点を数えているところ`)), note: py ? `下に ${tsu(m)}、上に 1つ` : `下に ${tsu(m)}、上に ${tsu(m)}` }]);
 };
 const ASKED: Record<Asked, string> = { all: '面・辺・頂点の数', f: '面の数', e: '辺の数', v: '頂点の数' };
 const cnt: Sub<C1> = {
@@ -369,7 +369,7 @@ const back: Sub<B1> = {
       fig: cntFig(n, py, show, `${nameOf(n, py)}の${w}に色をつけた図`),
       quiz: choose('この立体の名前は？', nameOf(n, py), [
         N <= 100 && [nameOf(N, py), `${N} は${w}の数。底面の角の数ではないよ`],
-        mul ? n * mul + 0 > 0 && n > 5 && [nameOf(n - 2, py), 'わり算を、もう一度たしかめよう'] : [nameOf(N + add, py), '移項すると、符号が変わるよ'],
+        mul ? n * mul + 0 > 0 && n > 5 && [nameOf(n - 2, py), 'わり算を、もう一度確かめよう'] : [nameOf(N + add, py), '移項すると、符号が変わるよ'],
         a === 'f' && [nameOf(py ? N - 2 : N - 1, py), `角${nm}の底面は、いくつあるかな？`],
         a !== 'f' && mul === 3 && N % 2 === 0 && N / 2 <= 100 && [nameOf(N / 2, py), '辺は、上・下・たての**3組**あるよ'],
         mul === 2 && N % 3 === 0 && N / 3 >= 3 && [nameOf(N / 3, py), '組の数を、もう一度数えよう'],
@@ -462,7 +462,7 @@ const poly5: Sub<R1> = {
     b.start([], { label: '問題の図', goal: this.start(p), desc: '**正多面体**は、どの面も合同な正多角形で、どの頂点にも同じ数の面が集まる立体（へこみのないもの）', ...spin('s', s, ballFit(s, 200, RCAM), {}, `${r.name}の見取図`, RCAM), why: whyFive });
     b.add([eq('面の形', `#b{"${sh}"}`), eq('面の数', `${r.F}`)], {
       label: '面の形と数を見る',
-      goal: '面の形と、面の数をたしかめる',
+      goal: '面の形と、面の数を確かめる',
       desc: `名前のとおり、面は ${tsu(r.F)}。1つの面は#b{${sh}}`,
       fig: regFig(p.k, { f: { [ff]: 'b' }, ff: 0.4 }, `${r.name}の1つの面に色をつけた図`),
       quiz: choose(`${N}の、1つの面の形は？`, sh, [
@@ -475,7 +475,7 @@ const poly5: Sub<R1> = {
     if (p.a !== 'v') {
       b.group({
         label: '辺の数を求める',
-        goal: 'ばらばらの面で数えてから、重なりをなおす',
+        goal: 'ばらばらの面で数えてから、重なりを直す',
         desc: `${M(`${r.side}×${r.F}÷2=${r.E}`)}。辺は ${r.E}本`,
         quiz: chooseVal(`${N}の辺の数は？`, `$${r.E}$`, [
           [`$${all}$`, '1本の辺を、2つの面がいっしょに使っているよ。2回数えていないかな？'],
@@ -484,7 +484,7 @@ const poly5: Sub<R1> = {
         ]),
       });
       b.step(eq('ばらばらの面の辺', `#b{${r.side}}×${r.F}=${all}`), { label: 'ばらばらで数える', desc: `1つの面に、辺は #b{${r.side}本}。面が ${tsu(r.F)}あるので ${all}本`, fig: regFig(p.k, { f: { [ff]: 'b' }, e: paintE(fe, 'b') }, `${r.name}の1つの面の辺に色をつけた図`) });
-      /* 両がわの面が、どちらも手前によく見える辺をえらぶ */
+      /* 両側の面が、どちらも手前によく見える辺をえらぶ */
       const sides = (e: string): number[] => s.f.map((_, i) => i).filter((i) => faceEdges(s, i).includes(e));
       const show = (e: string): number => Math.min(...sides(e).map((i) => seeArea(s, i)));
       const e0 = [...new Set(s.f.flatMap((_, i) => faceEdges(s, i)))].reduce((x, e) => (show(e) > show(x) + 1e-6 ? e : x), fe[0]),
@@ -519,7 +519,7 @@ const poly5: Sub<R1> = {
       b.step(eq('頂点', `${all}÷#e{${r.per}}=${r.V}`), {
         label: `${r.per} でわる`,
         desc: `ばらばらの角が ${tsu(r.per)}ずつ重なって、1つの頂点になる。頂点は ${tsu(r.V)}`,
-        fig: regFig(p.k, { v: paint(range(r.V), 'e') }, `${r.name}の頂点ぜんぶに印をつけた図`),
+        fig: regFig(p.k, { v: paint(range(r.V), 'e') }, `${r.name}の頂点全部に印をつけた図`),
         /* 辺は 2 でわり、頂点は集まる面の数でわる。ここを取りちがえやすいので、角が重なるようすを見せる */
         why: why(`なぜ、${r.per} でわるの？`, `1つの頂点には、面の角が ${tsu(r.per)}集まっている。面ごとに数えると、同じ頂点を **${r.per}回**数えたことになる。`, [
           { play: fs.map((_, i) => regFig(p.k, { f: Object.fromEntries(fs.slice(0, i + 1).map((g) => [g, mix[g]])) as Record<number, Pen>, v: { [vis]: 'e' }, ff: 0.3 }, `${r.name}の1つの頂点に集まる面を、${i + 1}つめまで数えた図`)), note: `面を1つずつ数えても、頂点は、いつも同じ #e{赤い点}`, ms: 700 },
@@ -563,7 +563,7 @@ const isreg: Sub<{ k: string }> = {
     k: 'isreg',
     name: '正多面体といえる？',
     group: '正多面体',
-    sub: '2つの条件で、たしかめる',
+    sub: '2つの条件で、確かめる',
     form: '{a}は、\n正多面体といえる？',
     f: [],
     o: [opt('立体', Object.fromEntries(Object.entries(ISREG).map(([k, x]) => [k, x.name])))],
@@ -590,7 +590,7 @@ const isreg: Sub<{ k: string }> = {
       ex2 = [...new Set(vCount(exB.s))].sort((x, y) => x - y);
     const whyBoth = why(
       'なぜ、2つの条件がいるの？',
-      '面がぜんぶ同じ正多角形でも、**頂点によって集まる面の数がちがう**立体があるから。',
+      '面が全部同じ正多角形でも、**頂点によって集まる面の数がちがう**立体があるから。',
       [
         {
           play: ex2.map((n, q) => {
@@ -600,13 +600,13 @@ const isreg: Sub<{ k: string }> = {
           note: `${exB.name}。面が#a{${tsu(ex2[0])}}集まる頂点と、#b{${tsu(ex2[1])}}集まる頂点がある`,
         },
       ],
-      '「面がぜんぶ同じ」だけで、正多面体と決めない。',
+      '「面が全部同じ」だけで、正多面体と決めない。',
     );
-    b.add(say(r.same ? `① 面は、ぜんぶ合同な${r.face} → ○` : `① 面が、${r.face}の2種類 → #e{×}`), {
+    b.add(say(r.same ? `① 面は、全部合同な${r.face} → ○` : `① 面が、${r.face}の2種類 → #e{×}`), {
       label: '面の形を調べる',
       goal: 'どの面も合同な正多角形かを調べる',
       desc: r.same ? `どの面も、同じ大きさの${r.face}` : `${r.face}がまざっているので、面が合同でない`,
-      fig: irFig(r, r.same ? { f: paint(range(r.s.f.length), 'a'), ff: 0.18 } : { f: { ...paint(range(r.s.f.length), 'a'), ...paint(r.odd, 'b') }, ff: 0.24 }, r.same ? '面にぜんぶ同じ色をつけた図' : '形のちがう面に、ちがう色をつけた図'),
+      fig: irFig(r, r.same ? { f: paint(range(r.s.f.length), 'a'), ff: 0.18 } : { f: { ...paint(range(r.s.f.length), 'a'), ...paint(r.odd, 'b') }, ff: 0.24 }, r.same ? '面に全部同じ色をつけた図' : '形のちがう面に、ちがう色をつけた図'),
       quiz: r.same
         ? quiz('①の条件は、成り立つ？', '成り立つ', [['成り立たない', '面の形を、1つずつ見くらべよう。ちがう形の面はあるかな？']])
         : quiz('①の条件は、成り立つ？', '成り立たない', [['成り立つ', '底面と側面の形を、見くらべてみよう']]),
@@ -633,7 +633,7 @@ const isreg: Sub<{ k: string }> = {
       fig: irFig(r, {}, `${r.name}の見取図`),
       why: whyFive,
     });
-    return b.done({ answer: ok ? `いえる（**${nm}**）` : r.same ? `いえない（頂点に集まる面の数が、${c0} の所と ${c1} の所がある）` : `いえない（面が、${r.face}の2種類）`, check: ok ? '正多面体は、正四面体・正六面体・正八面体・正十二面体・正二十面体の5種類。その中の1つ' : `正多面体で面が ${r.s.f.length} のもの${r.s.f.length === 6 ? 'は、立方体だけ。この立体とはちがう' : 'は、5種類の中にない'}`, doneGoal: '正多面体かどうか、たしかめられた' });
+    return b.done({ answer: ok ? `いえる（**${nm}**）` : r.same ? `いえない（頂点に集まる面の数が、${c0} の所と ${c1} の所がある）` : `いえない（面が、${r.face}の2種類）`, check: ok ? '正多面体は、正四面体・正六面体・正八面体・正十二面体・正二十面体の5種類。その中の1つ' : `正多面体で面が ${r.s.f.length} のもの${r.s.f.length === 6 ? 'は、立方体だけ。この立体とはちがう' : 'は、5種類の中にない'}`, doneGoal: '正多面体かどうか、確かめられた' });
   },
   make: (t) => vals('isreg', [], [t.pick(Object.keys(ISREG))]),
 };
@@ -725,9 +725,9 @@ const corner: Sub<{ n: number; k: number }> = {
         [`$${360 / n}°$`, '360° をわっていないかな？ 三角形に分けて、角の和から考えよう'],
         n !== 4 && ['$90°$', '直角なのは、正方形のときだよ'],
         [`$${n === 3 ? 120 : n === 4 ? 60 : 60}°$`, n > 3 ? '$60°$ は、正三角形の角だよ' : '3つの角をたすと、$180°$ になるはずだよ'],
-        [`$${180 * (n - 2)}°$`, 'それは、ぜんぶの角の和だよ'],
+        [`$${180 * (n - 2)}°$`, 'それは、全部の角の和だよ'],
       ]),
-      why: why(`${R}の角は、どう求めるの？`, n === 3 ? '三角形の3つの角をたすと、いつも $180°$。正三角形は3つの角が等しいので、$3$ でわればよい。' : '対角線で三角形に分けると、角の和が分かる。正多角形は、角がぜんぶ等しいので、角の数でわればよい。', [{ fig: triFan(n), note: n === 3 ? '三角形1つ分で、$180°$' : `三角形が ${tsu(n - 2)}で、${M(`180°×${n - 2}=${180 * (n - 2)}°`)}` }]),
+      why: why(`${R}の角は、どう求めるの？`, n === 3 ? '三角形の3つの角をたすと、いつも $180°$。正三角形は3つの角が等しいので、$3$ でわればよい。' : '対角線で三角形に分けると、角の和が分かる。正多角形は、角が全部等しいので、角の数でわればよい。', [{ fig: triFan(n), note: n === 3 ? '三角形1つ分で、$180°$' : `三角形が ${tsu(n - 2)}で、${M(`180°×${n - 2}=${180 * (n - 2)}°`)}` }]),
     });
     b.add(eq('集まる角の和', `${al}°×${k}=${sum}°`), {
       label: '角の和を求める',
@@ -756,7 +756,7 @@ const corner: Sub<{ n: number; k: number }> = {
     b.add(say(can ? `${R}を ${k}枚ずつ → **${res}**` : `${R}を ${k}枚ずつでは、正多面体は**作れない**`), {
       label: '正多面体を答える',
       goal: 'できる正多面体の名前を答える',
-      desc: can ? `どの頂点にも ${k}枚ずつ集めていくと、${res}ができる` : '正多面体は、ぜんぶで5種類だけ',
+      desc: can ? `どの頂点にも ${k}枚ずつ集めていくと、${res}ができる` : '正多面体は、全部で5種類だけ',
       ...(can ? { fig: put(ballFit(REG[RK.find((x) => regName(REG[x]) === res)!].s, 200, RCAM), plainEls('s', REG[RK.find((x) => regName(REG[x]) === res)!].s, {}, RCAM), `${res}の見取図`) } : {}),
       ...(can ? { quiz: choose(`${R}を ${k}枚ずつ集めた正多面体は？`, res, (n === 3 ? ['正四面体', '正八面体', '正二十面体', '正六面体'] : ['正四面体', '正六面体', '正八面体', '正十二面体']).map((x) => [x, '面の形と、1つの頂点に集まる枚数を思い出そう'] as [string, string])) } : {}),
       why: whyFive,
@@ -804,7 +804,7 @@ const dual: Sub<{ k: RegK }> = {
     const v0 = r.s.v.map((v, i) => ({ i, z: view3(v, RCAM)[1] * 0.4 + (v[0] * 0.3 - v[1]) })).sort((x, y) => y.z - x.z)[0].i;
     const near = r.s.f.map((f, i) => (f.includes(v0) ? i : -1)).filter((i) => i >= 0);
     const df = d.f.findIndex((f) => f.length === near.length && f.every((x) => near.includes(x)));
-    b.start([], { label: '問題の図', goal: '中にできる立体の名前を答える', desc: `${N}の、それぞれの面の**真ん中**に点をとって、となりどうしを線で結ぶ`, ...spin('s', r.s, fit, {}, `${N}の見取図`, RCAM, 60) });
+    b.start([], { label: '問題の図', goal: '中にできる立体の名前を答える', desc: `${N}の、それぞれの面の**まん中**に点をとって、となりどうしを線で結ぶ`, ...spin('s', r.s, fit, {}, `${N}の見取図`, RCAM, 60) });
     b.add(eq('頂点の数', `${r.F}`), {
       label: '面の中心に点をとる',
       goal: 'できる立体の、頂点の数を調べる',

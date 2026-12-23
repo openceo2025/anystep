@@ -73,7 +73,7 @@ const val = (s: string, x: number): number => {
   return (m[1] === '' ? 1 : m[1] === '-' ? -1 : Number(m[1])) * x + Number(m[2] ?? 0);
 };
 
-/** 答えのわかっている、かるい連立方程式を1組 */
+/** 答えの分かっている、かるい連立方程式を1組 */
 function pairOf(t: Tools, x: number, y: number): [string, string] {
   return until(() => {
     const [a, b] = near(t, -3, 3),

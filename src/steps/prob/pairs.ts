@@ -14,7 +14,7 @@ export interface PairU {
   items: Look[];
   mode: Mode;
   hit: (i: number, j: number) => boolean;
-  /** ますや枝の先に書くもの（和など） */
+  /** マスや枝の先に書くもの（和など） */
   val?: (i: number, j: number) => string;
   /** 1つめ・2つめの名前（表の見出し。3字まで） */
   rn: string;
@@ -61,7 +61,7 @@ export function whyOrder(u: PairU): Why {
   return why(
     'なぜ、順番を区別するの？',
     `「${u.rn}」と「${u.cn}」は、ちがうことがら。だから、入れかわったものは **別の1通り** に数える。`,
-    [{ fig: gridFig(gridOf(g), { foot: keep ? `${n}×${n - 1}=${all}"（通り）"` : `${n}×${n}=${n * n}"（通り）"` }), note: keep ? '同じものは2回えらべないので、ななめのますは無い' : 'もどすので、同じものをもう一度とることもある' }],
+    [{ fig: gridFig(gridOf(g), { foot: keep ? `${n}×${n - 1}=${all}"（通り）"` : `${n}×${n}=${n * n}"（通り）"` }), note: keep ? '同じものは2回えらべないので、ななめのマスは無い' : 'もどすので、同じものをもう一度とることもある' }],
     keep ? '1つめをえらぶと、2つめのえらび方は1つへる。' : '「もどす」ときは、2つめも、はじめと同じ数だけある。',
   );
 }
@@ -93,11 +93,11 @@ export function growPairs(b: Builder, u: PairU, o: { goal: string; first: string
   if (useTree(u)) {
     b.group({ label: '樹形図をかく', goal: o.goal, desc: `枝の先は #a{$${tot}$ 本}。全部で #a{$${tot}$ 通り}`, quiz: q });
     b.step([ctr(`${n - 1}"（通り）"`)], { label: '1つめを決める', desc: `${o.first}、${o.other}は $${n - 1}$ 通り`, fig: pairFig(U, { r: 1 }), fresh: true });
-    b.step([ctr(`${range(n - 1).map((i) => n - 1 - i).join('+')}${n > 2 ? `=#a{${tot}}` : ''}"（通り）"`), pEq(null, S(tot))], { label: 'のこりの枝をかく', desc: 'もう出た組は、くり返して書かない。枝は1本ずつへっていく', fig: pairFig(U), why: whyOrder(u) });
+    b.step([ctr(`${range(n - 1).map((i) => n - 1 - i).join('+')}${n > 2 ? `=#a{${tot}}` : ''}"（通り）"`), pEq(null, S(tot))], { label: '残りの枝をかく', desc: 'もう出た組は、くり返して書かない。枝は1本ずつへっていく', fig: pairFig(U), why: whyOrder(u) });
     return;
   }
   const m = u.mode === 'back' ? n : n - 1;
-  b.group({ label: '表をつくる', goal: o.goal, desc: u.mode === 'same' ? `同じ組を1回だけ数えると、全部で #a{$${tot}$ 通り}` : `表のます1つが1通り。全部で #a{$${tot}$ 通り}`, quiz: q });
+  b.group({ label: '表をつくる', goal: o.goal, desc: u.mode === 'same' ? `同じ組を1回だけ数えると、全部で #a{$${tot}$ 通り}` : `表のマス1つが1通り。全部で #a{$${tot}$ 通り}`, quiz: q });
   b.step([ctr(`${m}"（通り）"`)], { label: '1行だけ考える', desc: `${o.first}、${o.other}は $${m}$ 通り`, fig: pairFig(U, { r: 1 }), fresh: true });
   if (u.mode === 'same') {
     b.step([ctr(`${n}×${m}=${n * m}"（通り）"`)], { label: '全部の行を考える', desc: `どの行にも $${m}$ 通りずつ。同じ${u.it}は2回えらべないので、ななめは無い`, fig: pairFig(U) });
@@ -110,8 +110,8 @@ export function hitPairs(b: Builder, u: PairU, o: { ev: string; quiz: Quiz[]; wh
     hit = hs.length,
     tot = totOf(u),
     tr = useTree(u);
-  b.group({ label: tr ? '当てはまる枝を数える' : '当てはまるますを数える', goal: `「${o.ev}」のは、何通りか数える`, desc: o.desc ?? `${o.ev}のは #b{$${hit}$ 通り}`, quiz: o.quiz });
-  if (u.val) b.step([pEq(null, S(tot))], { label: tr ? '枝の先に書く' : 'ますに書く', desc: o.noteDesc ?? '', fig: pairFig(u, { vals: true, dup: true }) });
+  b.group({ label: tr ? '当てはまる枝を数える' : '当てはまるマスを数える', goal: `「${o.ev}」のは、何通りか数える`, desc: o.desc ?? `${o.ev}のは #b{$${hit}$ 通り}`, quiz: o.quiz });
+  if (u.val) b.step([pEq(null, S(tot))], { label: tr ? '枝の先に書く' : 'マスに書く', desc: o.noteDesc ?? '', fig: pairFig(u, { vals: true, dup: true }) });
   const sl = o.lines ?? [rowsLine(u, hs)].filter((x): x is Line => !!x);
   b.step(sl.length ? sl : [cntLine(hit)], { label: '色をつけて数える', desc: hit ? `${o.ev}のは #b{$${hit}$ 通り}` : `${o.ev}場合は、1つもない`, fig: pairFig(u, { vals: !!u.val, hits: true, dup: true }), ...(o.why ? { why: o.why } : {}) });
   return hit;

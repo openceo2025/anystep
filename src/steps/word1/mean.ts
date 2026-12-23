@@ -388,7 +388,7 @@ export const avgv: Word<AvgV> = {
       W = qmul(d, Q(2)),
       x = qdiv(W, T),
       half = qdiv(Q(v1 + v2), Q(2));
-    /* 片方だけが分数だと見くらべにくいので、どれかが割り切れなければ、ぜんぶ分数で書く */
+    /* 片方だけが分数だと見くらべにくいので、どれかが割り切れなければ、全部分数で書く */
     const frac = [t1, t2, T].some((q) => nd(q).includes('[')),
       tf = (q: Rat): string => (frac ? nMx(q) : nd(q));
     const ex = T.n === T.d ? 'x' : nx(tf(T));
@@ -476,7 +476,7 @@ export const avgv: Word<AvgV> = {
     s.b.step([name('時間の合計', `${tf(t1)}+${tf(t2)}=${tf(T)}`), name('道のりの合計', `${nd(d)}×2=${nd(W)}`)], { label: '合計を出す', desc: `往復で $${nd(W)}$ ${su} を、$${tf(T)}$ ${TU}で進んだ`, fig: fig(C) });
 
     const E = new LinEq(ex, nd(W));
-    /* 1時間（1分）ごとのますで見せられるのは、時間が整数で、数が少ないときだけ */
+    /* 1時間（1分）ごとのマスで見せられるのは、時間が整数で、数が少ないときだけ */
     const cells = t1.d === 1 && t2.d === 1 && T.n <= 12;
     s.equate(E.line(), {
       same: '往復の道のり',
@@ -496,11 +496,11 @@ export const avgv: Word<AvgV> = {
       why: why('速さをたして、2でわってはだめ？', 'だめ。**おそい速さで進む時間のほうが、長い**から。平均の速さは、おそいほうに近づく。', [
         cells
           ? {
-              fig: sheet(`1${TU}ごとに進む道のりを、ますに書いた帯`, [
+              fig: sheet(`1${TU}ごとに進む道のりを、マスに書いた帯`, [
                 (y) =>
                   bars('hc', [{ parts: Array.from({ length: T.n }, (_, i) => ({ n: 1, v: String(i < t1.n ? v1 : v2), pen: (i < t1.n ? 'c' : 'd') as Pen, id: `p${i}` })), up: [{ of: [0, t1.n - 1], v: `行き ${t1.n}${TU}`, pen: 'c' }, { of: [t1.n, T.n - 1], v: `帰り ${t2.n}${TU}`, pen: 'd' }], down: [{ of: [0, T.n - 1], v: `合わせて ${nd(W)} '${su}'` }] }], { y }),
               ]),
-              note: `ます1つが、1${TU}に進む道のり。$${v1}$ が $${t1.n}$ つ、$${v2}$ が $${t2.n}$ つで、同じ数ではない`,
+              note: `マス1つが、1${TU}に進む道のり。$${v1}$ が $${t1.n}$ つ、$${v2}$ が $${t2.n}$ つで、同じ数ではない`,
             }
           : {
               fig: sheet('行きと帰りの時間をくらべる帯', [(y) => bars('hb', [{ parts: [{ n: val(t1), v: `"${V}" ${v1} '${su}'`, pen: 'c' }, { n: val(t2), v: `"${V}" ${v2} '${su}'`, pen: 'd' }], up: [{ of: [0, 0], v: '行きの時間', pen: 'c' }, { of: [1, 1], v: '帰りの時間', pen: 'd' }] }], { y })]),

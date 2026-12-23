@@ -29,7 +29,7 @@ const defOf = (k: string): Def => {
   if (!d) throw no('この問題は読めませんでした');
   return d;
 };
-/** 入力中の図。空の欄は、例の数でかいた図に「？」を書いて見せる（どこの長さを打つのかが、打つ前からわかるように） */
+/** 入力中の図。空の欄は、例の数でかいた図に「？」を書いて見せる（どこの長さを打つのかが、打つ前から分かるように） */
 function preview(d: Def, v: Vals): Scene | null {
   const empty = v.f.map((a) => !a.length);
   try {

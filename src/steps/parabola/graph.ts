@@ -28,7 +28,7 @@ interface GraphP {
   k: 'graph';
   q: Sq;
 }
-/** 表の x の間かくと、片がわの数。y がなるべく整数になるように決める */
+/** 表の x の間かくと、片側の数。y がなるべく整数になるように決める */
 function tableOf(q: Sq): { k: number; n: number } {
   let k = 1;
   if (!q.dec) for (let i = 1; i <= 6; i++) if (qmul(q.a, Q(i * i)).d === 1) { k = i; break; }
@@ -185,7 +185,7 @@ function solveWhich(p: WhichP): ReturnType<Mod<WhichP>['solve']> {
       fig: fig('上に開く放物線と、下に開く放物線を、色で分けた図', { col: true }),
       fresh: true,
       why: whyOpen(ups[0].q),
-      quiz: choose('下に開くグラフの式は、どれ？', other.join('、'), [[some.join('、'), '$x^2$ は 0 以上。$a$ が正なら、$y$ はどんな数になる？'], ['どの式でもない', '$a$ が負の数のものは、あるかな'], ['ぜんぶ', '$a$ の符号は、ぜんぶ同じかな']]),
+      quiz: choose('下に開くグラフの式は、どれ？', other.join('、'), [[some.join('、'), '$x^2$ は 0 以上。$a$ が正なら、$y$ はどんな数になる？'], ['どの式でもない', '$a$ が負の数のものは、あるかな'], ['全部', '$a$ の符号は、全部同じかな']]),
     });
   }
   const one = (l: typeof cur, up: boolean): void => {
@@ -223,7 +223,7 @@ function solveWhich(p: WhichP): ReturnType<Mod<WhichP>['solve']> {
   one(ups, true);
   one(downs, false);
   const w = cur[0];
-  return b.done({ answer: ask.map(({ q, i }) => `$${E(q)}$ は **${nameOf(i)}**`).join('、'), check: `たとえば ${w.name}：$x=1$ のときの高さが $${nMx(w.q.a, w.q.dec)}$ で、式の $a$ と同じになっている。`, doneGoal: 'グラフと式が、ぜんぶ組になった！' });
+  return b.done({ answer: ask.map(({ q, i }) => `$${E(q)}$ は **${nameOf(i)}**`).join('、'), check: `たとえば ${w.name}：$x=1$ のときの高さが $${nMx(w.q.a, w.q.dec)}$ で、式の $a$ と同じになっている。`, doneGoal: 'グラフと式が、全部組になった！' });
 }
 /** a の絶対値と開き方 */
 export const whyWide = (): Why => {
@@ -408,7 +408,7 @@ function solveMono(p: MonoP): ReturnType<Mod<MonoP>['solve']> {
     why: why(`なぜ、最${up ? '大' : '小'}値はないの？`, `$x$ を大きくすれば、$y$ はどこまでも${up ? '大きく' : '小さく'}なる。「これがいちばん」という数が無い。`, [{ lines: [10, 100].map((x) => eq('y', subLine(q, x, 'k', 'k'))), note: `$x$ をもっと大きくすれば、もっと${up ? '大きい' : '小さい'}数になる` }], `$x$ の変域が決まっているときは、最${up ? '大' : '小'}値もあるよ。`),
     quiz: choose('$x$ がどんな数でもよいとき、正しいのは？', up ? '最小値は $0$、最大値はない' : '最大値は $0$、最小値はない', [[up ? '最大値は $0$、最小値はない' : '最小値は $0$、最大値はない', '原点は、グラフのいちばん高い所？ 低い所？'], ['最大値も最小値も $0$', '$x=1$ を入れたときの $y$ も、見てみよう'], ['最大値も最小値もない', '頂点の所を見てみよう']]),
   });
-  return b.done({ answer: `$${rng}$ のとき、$x$ が増加すると $y$ は**${inc ? '増加' : '減少'}する**。最${up ? '小' : '大'}値は $0$（$x=0$）、最${up ? '大' : '小'}値はない`, check: `反対がわの $${neg ? 'x>0' : 'x<0'}$ では、$y$ は${inc ? '減少' : '増加'}する。左右の形が同じなので、増減は反対になる。`, doneGoal: '増えるか減るかが、グラフで分かった！' });
+  return b.done({ answer: `$${rng}$ のとき、$x$ が増加すると $y$ は**${inc ? '増加' : '減少'}する**。最${up ? '小' : '大'}値は $0$（$x=0$）、最${up ? '大' : '小'}値はない`, check: `反対側の $${neg ? 'x>0' : 'x<0'}$ では、$y$ は${inc ? '減少' : '増加'}する。左右の形が同じなので、増減は反対になる。`, doneGoal: '増えるか減るかが、グラフで分かった！' });
 }
 export const monoMod: Mod<MonoP> = {
   kind: {
@@ -459,8 +459,8 @@ const CONDS: Cond[] = [
   { v: 'org', t: 'グラフが原点を通る', ok: (f) => f.fam === 'sq' || f.fam === 'pro', say: (f) => (f.fam === 'inv' ? '$x=0$ のときの $y$ が無い' : f.fam === 'lin' ? `$x=0$ のとき $y=${nMx(f.b, f.dec)}$` : '$x=0$ のとき $y=0$') },
   { v: 'sym', t: 'グラフがy軸について対称', ok: (f) => f.fam === 'sq', say: (f) => (f.fam === 'sq' ? '$x=1$ と $x=-1$ で、$y$ が同じ' : '$x=1$ と $x=-1$ で、$y$ がちがう') },
   { v: 'con', t: '変化の割合が一定', ok: (f) => f.fam === 'lin' || f.fam === 'pro', say: (f) => (f.fam === 'lin' || f.fam === 'pro' ? '直線なので、いつも同じ傾き' : '曲線なので、場所によって変わる') },
-  { v: 'dec', t: 'x＞0 で、xが増えるとyは減る', ok: (f) => (f.fam === 'inv' ? f.a.n > 0 : f.a.n < 0), say: (f) => ((f.fam === 'inv' ? f.a.n > 0 : f.a.n < 0) ? '$y$ 軸の右がわで、下がっていく' : '$y$ 軸の右がわで、上がっていく') },
-  { v: 'inc', t: 'x＞0 で、xが増えるとyも増える', ok: (f) => (f.fam === 'inv' ? f.a.n < 0 : f.a.n > 0), say: (f) => ((f.fam === 'inv' ? f.a.n < 0 : f.a.n > 0) ? '$y$ 軸の右がわで、上がっていく' : '$y$ 軸の右がわで、下がっていく') },
+  { v: 'dec', t: 'x＞0 で、xが増えるとyは減る', ok: (f) => (f.fam === 'inv' ? f.a.n > 0 : f.a.n < 0), say: (f) => ((f.fam === 'inv' ? f.a.n > 0 : f.a.n < 0) ? '$y$ 軸の右側で、下がっていく' : '$y$ 軸の右側で、上がっていく') },
+  { v: 'inc', t: 'x＞0 で、xが増えるとyも増える', ok: (f) => (f.fam === 'inv' ? f.a.n < 0 : f.a.n > 0), say: (f) => ((f.fam === 'inv' ? f.a.n < 0 : f.a.n > 0) ? '$y$ 軸の右側で、上がっていく' : '$y$ 軸の右側で、下がっていく') },
 ];
 /** 性質の文を、式の記法をつけて書く（x＞0 → $x>0$） */
 const condMx = (c: Cond): string => c.t.replace(/x＞0 |x|y/g, (s) => (s === 'x＞0 ' ? '$x>0$ ' : `$${s}$`)).replace(/([^、「])(\$[xy]\$)/g, '$1 $2').replace(/(\$[xy]\$)(?=[^ ])/g, '$1 ');
@@ -521,7 +521,7 @@ function solveSel(p: SelP): ReturnType<Mod<SelP>['solve']> {
     goal: `「${condMx(c)}」に合うかを、1つずつ見る`,
     desc: '図の ○ が、当てはまるもの',
     quiz: choose('当てはまるのは、どれ？', oks.some(Boolean) ? names(fs.map((_, i) => i).filter((i) => oks[i])) : '1つも無い', [
-      ...(oks.some(Boolean) ? [[names(fs.map((_, i) => i).filter((i) => !oks[i])), '性質を、グラフの形でたしかめてみよう'] as [string, string]] : []),
+      ...(oks.some(Boolean) ? [[names(fs.map((_, i) => i).filter((i) => !oks[i])), '性質を、グラフの形で確かめてみよう'] as [string, string]] : []),
       ...fs.map((_, i): [string, string] => { const s = oks.map((z, j) => (j === i ? !z : z)); const l = fs.map((_g, j) => j).filter((j) => s[j]); return [l.length ? names(l) : '1つも無い', `${KANA[i]} を、もう一度見てみよう`]; }),
     ].filter(([s]) => s)),
   });
@@ -580,7 +580,7 @@ export const selMod: Mod<SelP> = {
   },
   text: (p) => `「${p.c.t}」関数をえらぶ`,
   ask: (p) => ({ text: `次のア〜エの関数のうち、「${condMx(p.c)}」ものを、すべてえらぼう。`, lines: [ctr(`"ア  "y=${fnMx(p.fs[0])}"    イ  "y=${fnMx(p.fs[1])}`), ctr(`"ウ  "y=${fnMx(p.fs[2])}"    エ  "y=${fnMx(p.fs[3])}`)] }),
-  start: () => '性質に合う関数を、ぜんぶえらぶ',
+  start: () => '性質に合う関数を、全部えらぶ',
   solve: solveSel,
 };
 const plainLen = (s: string): number => alt(s).length;

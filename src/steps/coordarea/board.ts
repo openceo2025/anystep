@@ -175,7 +175,7 @@ export class Board {
       return l && labelRect(l);
     };
     const fixed = [...els, ...this.g.base().filter((e) => e.id === 'axxn' || e.id === 'axyn')].map(rectOf).filter((q) => !!q);
-    /* 先に置いた文字のせいで、あとの文字の場所が無くなることがある。重なったら、その文字を先に置いて、やりなおす */
+    /* 先に置いた文字のせいで、あとの文字の場所が無くなることがある。重なったら、その文字を先に置いて、やり直す */
     let order = reqs,
       done: { put: El[]; cost: number; pick: [string, number][] } | null = null;
     for (let turn = 0; turn < 5; turn++) {

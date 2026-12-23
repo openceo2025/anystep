@@ -28,7 +28,7 @@ export function Q(n: number, d: number = 1): Rat {
     n = -n;
     d = -d;
   }
-  if (Math.abs(n) > Number.MAX_SAFE_INTEGER || d > Number.MAX_SAFE_INTEGER) throw new UserError('計算のとちゅうの数が、大きくなりすぎます。もう少し小さい数か、小数のけたの少ない数にしてください');
+  if (Math.abs(n) > Number.MAX_SAFE_INTEGER || d > Number.MAX_SAFE_INTEGER) throw new UserError('計算の途中の数が、大きくなりすぎます。もう少し小さい数か、小数のけたの少ない数にしてください');
   const g = gcd(n, d);
   return { n: n / g, d: d / g };
 }

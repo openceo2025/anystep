@@ -80,7 +80,7 @@ function paintAgain(t: ThemeInfo, r: ReturnType<typeof loadRec>): void {
     const x = themeOf(id)!;
     return `<a class="ag ${cls}" href="${href}" style="${cardOf.get(id)!.getAttribute('style')}"><span class="agart">${artOf(id)}</span><span class="agt"><small>${top}</small><b>${x.name}</b><span>${sub}</span></span><i data-ic="right"></i></a>`;
   };
-  /* まぜて練習のとちゅうなら、そのつづき */
+  /* まぜて練習の途中なら、そのつづき */
   const mx = mixLeft((id) => cardOf.has(id));
   /* まちがえた問題がたまっている単元（いちばん前にまちがえたもの）を1つ */
   const m = missed(loadMiss(), (id) => cardOf.has(id));

@@ -145,10 +145,10 @@ function halfC(b: Builder, cx: Cx, t: HalfP, A: Pt, B: Pt): KitSolution {
     label: '足りない面積を求める',
     goal: `△OAB の半分になるには、あとどれだけ必要かを求める`,
     desc: `半分は $${nMx(half)}$。$△O${small}C$ は $${nMx(Ss)}$ なので、あと $${nMx(rest)}$`,
-    quiz: askN(`$C$ を通る直線の片がわを $${nMx(half)}$ にするには、$△O${small}C$ に、あとどれだけたす？`, rest, [
+    quiz: askN(`$C$ を通る直線の片側を $${nMx(half)}$ にするには、$△O${small}C$ に、あとどれだけたす？`, rest, [
       [half, `$△O${small}C$ の面積 $${nMx(Ss)}$ は、もう入っているよ`],
       [qsub(areaQ(O, G, C), half), '左右のどちらの面積を使ったか、見直そう'],
-      [qsub(areaQ(O, G, C), Ss), '左右の差を、ぜんぶ動かすと、こんどは反対がわが小さくなるよ'],
+      [qsub(areaQ(O, G, C), Ss), '左右の差を、全部動かすと、こんどは反対側が小さくなるよ'],
     ]),
   });
   b.step(ctr(`${nMx(S)}÷2=${nMx(half)}"、"${nMx(half)}-${nMx(Ss)}=${nMx(rest)}`), { label: '半分との差', desc: `$△O${small}C$（$${nMx(Ss)}$）に、$${nMx(rest)}$ をたすと、ちょうど半分の $${nMx(half)}$`, fig: cx.fig(`△O${small}C に、少したして半分にする`, [cx.bd.fill('u1', [O, C, D], { pen: 'c', fill: 0.4, line: true, hot: true })]), fresh: true, why: why('なぜ、面積をたして考えるの？', `$y$ 軸で分けると、$△O${small}C$ のほうが小さい。だから、直線を**大きいほうへかたむけて**、足りない分をうめる。`, [{ play: [cx.fig('y 軸で分けたとき', cx.bd.line('ans', vert(0), { pen: 'e', w: 2.4 })), cx.fig('直線をかたむけて、足りない分をうめる', [cx.bd.fill('u1', [O, C, D], { pen: 'c', fill: 0.4, line: true }), cx.bd.seg('ans2', C, D, { pen: 'e', w: 3 })])], ms: 1300, note: '#c{緑}の三角形が、足りない分。$OC$ が底辺になっている' }]) });
@@ -171,7 +171,7 @@ interface EqaP {
   q: Rat;
   on: 'p' | 'all' | 'y' | 'x';
 }
-/** O の反対がわの平行線（切片は 2倍） */
+/** O の反対側の平行線（切片は 2倍） */
 const farLn = (l: Ln, k: Rat = Q1): Ln => ({ a: l.a, b: qmul(l.b, qadd(Q1, k)) });
 /** 平行線と放物線の交点（√ のときもふくむ） */
 const farXs = (a: Rat, l: Ln): number[] => rootsOf(quadOf(a, qneg(l.a), qneg(l.b))).map(suN);
@@ -185,7 +185,7 @@ const eqaCx = (t: EqaP): Cx => {
   const bd = cxOf(t.a, [['A', t.p], ['B', t.q]], { see: [...xs, [Q0, f.b], onP(t.a, qadd(t.p, t.q))], later: (g) => [...g.line('_', l), ...g.line('_2', f)] });
   return bd.put('tri', triLook(bd, [O, ...ptsOf(t)])).put('dO', bd.bd.dot('O', O, { v: '' }));
 };
-/** 「AB から O と同じだけはなれた、反対がわの線」のわけ。y 軸の上で考える */
+/** 「AB から O と同じだけはなれた、反対側の線」のわけ。y 軸の上で考える */
 function whyFar(l: Ln, A: Pt, B: Pt, k: Rat): Why {
   const C: Pt = [Q0, l.b],
     E: Pt = [Q0, farLn(l, k).b],
@@ -195,13 +195,13 @@ function whyFar(l: Ln, A: Pt, B: Pt, k: Rat): Why {
   const f1 = bd.scene([bd.fill('t', [O, A, B], { pen: 'a', fill: 0.26, line: true }), bd.seg('v1', O, C, { pen: 'c', w: 4 }), ...dots], '三角形 OAB。y 軸の上の OC が底辺'),
     f2 = bd.scene([bd.fill('t', [E, A, B], { pen: 'e', fill: 0.24, line: true }), bd.seg('v1', C, E, { pen: 'c', w: 4 }), ...dots], '三角形 EAB。y 軸の上の CE が底辺');
   return why(
-    one ? 'なぜ、反対がわにもあるの？' : `なぜ、y 軸の上で ${tx(k)} 倍するの？`,
+    one ? 'なぜ、反対側にもあるの？' : `なぜ、y 軸の上で ${tx(k)} 倍するの？`,
     `$y$ 軸で分けて考える。$△EAB$ の底辺は $CE$、$△OAB$ の底辺は $OC$。**高さはどちらも同じ**なので、面積の比は $CE:OC$。`,
     [{ play: [f1, f2, f1, f2], ms: 1200, note: one ? '$CE=OC$ なら、底辺も高さも同じ。だから、面積も同じ' : `$CE$ を $OC$ の $${nMx(k)}$ 倍にすれば、面積も $${nMx(k)}$ 倍` }],
     '$E$ の $y$ 座標は、$CE$ の長さそのものではないよ。$C$ から進んだ先の座標を求めよう。',
   );
 }
-/** y 軸の上の点 E（C から、O と反対がわへ OC の k 倍）と、E を通る平行線 */
+/** y 軸の上の点 E（C から、O と反対側へ OC の k 倍）と、E を通る平行線 */
 function farHand(b: Builder, cx: Cx, l: Ln, A: Pt, B: Pt, k: Rat, o: { line: boolean; nE: string }): Ln {
   const { bd } = cx,
     C: Pt = [Q0, l.b],
@@ -213,11 +213,11 @@ function farHand(b: Builder, cx: Cx, l: Ln, A: Pt, B: Pt, k: Rat, o: { line: boo
     n = o.nE;
   b.group({
     label: `y 軸の上の点 ${n} を求める`,
-    goal: one ? `AB の反対がわで、面積が同じになる点を y 軸の上に見つける` : `AB の反対がわで、面積が ${tx(k)} 倍になる点を y 軸の上に見つける`,
+    goal: one ? `AB の反対側で、面積が同じになる点を y 軸の上に見つける` : `AB の反対側で、面積が ${tx(k)} 倍になる点を y 軸の上に見つける`,
     desc: `$C${n}=${one ? 'OC' : `${nMx(k)}×OC`}=${nMx(ce)}$ となるように、$${n}$ をとる。$${nP(n, E)}$`,
     quiz: askP(`点 $${n}$ の座標は、どれ？`, E, [
       !one && [[Q0, qmul(l.b, k)], `$C$ から $${nMx(ce)}$ だけ進んだ所だよ。$O$ から数えていないかな`],
-      [[Q0, qmul(l.b, qsub(Q1, k))], '$AB$ をはさんで、$O$ と反対がわに進もう'],
+      [[Q0, qmul(l.b, qsub(Q1, k))], '$AB$ をはさんで、$O$ と反対側に進もう'],
       [[f.b, Q0], '$y$ 軸の上の点は、$x$ 座標が $0$ だよ'],
       one && [[Q0, l.b], 'それは $C$。$△CAB$ は、つぶれてしまうよ'],
     ]),
@@ -244,7 +244,7 @@ export const eqaMod: Mod<EqaP> = {
         name: '点 P のある所',
         items: [
           { v: 'p', t: '放物線の上（O と同じがわ）' },
-          { v: 'all', t: '放物線の上（ぜんぶ）' },
+          { v: 'all', t: '放物線の上（全部）' },
           { v: 'y', t: 'y軸の上' },
           { v: 'x', t: 'x軸の上' },
         ],
@@ -262,21 +262,21 @@ export const eqaMod: Mod<EqaP> = {
     differ(p, q, 'A', 'B');
     const l = through(onP(a, p), onP(a, q)),
       f = farLn(l);
-    if (!l.a.n && on === 'p') throw new UserError('AB が x 軸に平行なので、O を通る平行線は x 軸になります。放物線とは原点でふれるだけなので、P がありません。x 座標を変えるか、「放物線の上（ぜんぶ）」をえらんでください');
+    if (!l.a.n && on === 'p') throw new UserError('AB が x 軸に平行なので、O を通る平行線は x 軸になります。放物線とは原点でふれるだけなので、P がありません。x 座標を変えるか、「放物線の上（全部）」をえらんでください');
     if (!l.a.n && on === 'x') throw new UserError('AB が x 軸に平行なので、平行線と x 軸の交点が1つに決まりません。x 座標を変えるか、「y軸の上」をえらんでください');
     if (on === 'x') tooBig([cross(f, { a: Q0, b: Q0 })!], '点 P');
     if (on === 'p' || on === 'all') tooBig([onP(a, qadd(p, q))], '点 P');
     if (on === 'all') {
       const r = rootsOf(quadOf(a, qneg(f.a), qneg(f.b)));
       if (!r.length && !l.a.n) throw new UserError('条件に合う点 P がありません。A と B の x 座標を、負の数と正の数にしてください');
-      if (l.a.n && r.some((x) => x.c.n)) throw new UserError('AB の反対がわの点の座標に √ が出て、とても長い計算になります。点 P のある所を「放物線の上（O と同じがわ）」にするか、y＝x² で A が −2、B が 3 のような数にしてください');
+      if (l.a.n && r.some((x) => x.c.n)) throw new UserError('AB の反対側の点の座標に √ が出て、とても長い計算になります。点 P のある所を「放物線の上（O と同じがわ）」にするか、y＝x² で A が −2、B が 3 のような数にしてください');
       if (r.some((x) => Math.abs(suN(x)) > 40 || x.p.d > 40 || x.c.d > 40 || Math.abs(qnum(a)) * suN(x) ** 2 > 250)) throw new UserError('点 P が、原点からとても遠くなります。もう少し小さい数にしてください');
     }
     return { k: 'eqa', a, p, q, on };
   },
   text: (t) => `${tPa(t.a)}（x＝${tx(t.p)}、${tx(t.q)}）で△PAB＝△OAB、P は${t.on === 'x' ? 'x軸' : t.on === 'y' ? 'y軸' : '放物線'}上`,
   ask: (t) => ({
-    text: `${head(t)}${{ p: `直線 $AB$ について $O$ と同じがわの、放物線の上に`, all: '放物線の上に', y: '$y$ 軸の上に', x: '$x$ 軸の上に' }[t.on]}点 $P$ をとって、$△PAB$ の面積を $△OAB$ と等しくする。$P$ の座標を${t.on === 'all' ? '、ぜんぶ' : ''}求めよう。ただし、$P$ は原点 $O$ とはちがう点とする。`,
+    text: `${head(t)}${{ p: `直線 $AB$ について $O$ と同じがわの、放物線の上に`, all: '放物線の上に', y: '$y$ 軸の上に', x: '$x$ 軸の上に' }[t.on]}点 $P$ をとって、$△PAB$ の面積を $△OAB$ と等しくする。$P$ の座標を${t.on === 'all' ? '、全部' : ''}求めよう。ただし、$P$ は原点 $O$ とはちがう点とする。`,
   }),
   start: () => '△OAB と面積が等しくなる点 P を求める',
   fig0: (t) => {
@@ -343,7 +343,7 @@ export const eqaMod: Mod<EqaP> = {
           const ns = same ? ['Q', 'R'] : ['P', 'Q'];
           const s = crossHand(b, cx, { a, l: f, names: ns, nl: '平行線', goal: '平行線と放物線の交点を求める', label: same ? '2つめの方程式を解く' : undefined, quiz: !same, why: !same, pen: 'e' });
           s.forEach((z) => list.push(suP('', z)));
-          b.add(ctr(list.map((x) => `P${x}`).join('"、"')), { label: '答えをまとめる', goal: '条件に合う点を、ぜんぶ答える', desc: `$P$ になる点は、${same ? '$O$ と同じがわに1つ、' : ''}反対がわに${s.length}つ`, fig: cx.fig('条件に合う点を、ぜんぶ見る'), fresh: true });
+          b.add(ctr(list.map((x) => `P${x}`).join('"、"')), { label: '答えをまとめる', goal: '条件に合う点を、全部答える', desc: `$P$ になる点は、${same ? '$O$ と同じがわに1つ、' : ''}反対側に${s.length}つ`, fig: cx.fig('条件に合う点を、全部見る'), fresh: true });
         }
       }
     }
@@ -397,7 +397,7 @@ export const twiceMod: Mod<TwP> = {
       },
     ],
     ex: [vals('twice', [1, -1, 3, '[1/2]'], ['ocp']), vals('twice', [1, -1, 2, 2], ['pab']), vals('twice', ['[1/2]', -2, 4, 2], ['yp'])],
-    note: '△PAB のときの P は、AB について O と反対がわにとる',
+    note: '△PAB のときの P は、AB について O と反対側にとる',
   },
   read(v: Vals) {
     const a = rA(v, 0),
@@ -408,7 +408,7 @@ export const twiceMod: Mod<TwP> = {
     notO(q, 'B', '三角形ができません');
     differ(p, q, 'A', 'B');
     if (n.n <= 0) throw new UserError('倍の数は、0 より大きい数にしてください');
-    if (p.n > 0 === q.n > 0) throw new UserError('この型では、A と B が y 軸の両がわにある場合を解きます。A と B の x 座標を、負の数と正の数にしてください');
+    if (p.n > 0 === q.n > 0) throw new UserError('この型では、A と B が y 軸の両側にある場合を解きます。A と B の x 座標を、負の数と正の数にしてください');
     const t: TwP = { k: 'twice', a, p, q, n, on },
       { h, f } = twNeed(t);
     if (on === 'ocp') tooBig([onP(a, h)], '点 P');
@@ -418,7 +418,7 @@ export const twiceMod: Mod<TwP> = {
     return t;
   },
   text: (t) => `${tPa(t.a)}（x＝${tx(t.p)}、${tx(t.q)}）で△${t.on === 'ocp' ? 'OCP' : 'PAB'}${qeq(t.n, Q1) ? '＝△OAB' : `が△OABの${tx(t.n)}倍`}`,
-  ask: (t) => ({ text: `${head(t)}直線 $AB$ と $y$ 軸の交点を $C$ とする。${t.on === 'yp' ? '$y$ 軸' : '放物線'}の上に${t.on === 'ocp' ? '' : '、直線 $AB$ について $O$ と反対がわの'}点 $P$ をとる。$△${t.on === 'ocp' ? 'OCP' : 'PAB'}$ の面積が $△OAB$ ${qeq(t.n, Q1) ? 'と等しくなる' : `の $${nMx(t.n)}$ 倍になる`}とき、$P$ の座標を${t.on === 'yp' ? '' : '、ぜんぶ'}求めよう。` }),
+  ask: (t) => ({ text: `${head(t)}直線 $AB$ と $y$ 軸の交点を $C$ とする。${t.on === 'yp' ? '$y$ 軸' : '放物線'}の上に${t.on === 'ocp' ? '' : '、直線 $AB$ について $O$ と反対側の'}点 $P$ をとる。$△${t.on === 'ocp' ? 'OCP' : 'PAB'}$ の面積が $△OAB$ ${qeq(t.n, Q1) ? 'と等しくなる' : `の $${nMx(t.n)}$ 倍になる`}とき、$P$ の座標を${t.on === 'yp' ? '' : '、全部'}求めよう。` }),
   start: (t) => (t.on === 'ocp' ? '△OCP の面積の条件から、点 P を求める' : '△PAB の面積の条件から、点 P を求める'),
   fig0: (t) => {
     const cx = twCx(t),
@@ -430,7 +430,7 @@ export const twiceMod: Mod<TwP> = {
       cx = twCx(t),
       { bd } = cx,
       { a, n, on } = t;
-    b.start(startLine(t), { label: '図を見る', goal: this.start(t), desc: on === 'ocp' ? '$△OCP$ の底辺は、$y$ 軸の上の $OC$。どちらの三角形も、$OC$ を使って面積を考えよう' : '$△OAB$ と $△PAB$ は、底辺 $AB$ が共通。$P$ は、$AB$ をはさんで $O$ の反対がわ', fig: this.fig0(t) });
+    b.start(startLine(t), { label: '図を見る', goal: this.start(t), desc: on === 'ocp' ? '$△OCP$ の底辺は、$y$ 軸の上の $OC$。どちらの三角形も、$OC$ を使って面積を考えよう' : '$△OAB$ と $△PAB$ は、底辺 $AB$ が共通。$P$ は、$AB$ をはさんで $O$ の反対側', fig: this.fig0(t) });
     const [A, B] = goAB(b, cx, t),
       l = abLine(b, cx, a, A, B);
     if (on !== 'ocp') {
@@ -442,7 +442,7 @@ export const twiceMod: Mod<TwP> = {
       const s = crossHand(b, cx, { a, l: f, names: ['P', 'Q'], nl: '平行線', goal: '平行線と放物線の交点を求める', pen: 'e' });
       cx.put('n1', bd.fill('n1', [A, B, [suN(s[0][0]), suN(s[0][1])] as never], { pen: 'e', fill: 0.14, line: true, w: 1.6 })).put('n2', bd.fill('n2', [A, B, [suN(s[1][0]), suN(s[1][1])] as never], { pen: 'd', fill: 0.12, line: true, w: 1.6 }));
       /* √ が入ると1行に入りきらないので、2行に分ける */
-      b.add(s[0][0].n === 1 || !s[0][0].c.n ? ctr(s.map((z) => suP('P', z)).join('"、"')) : s.map((z) => ctr(suP('P', z))), { label: '答えをまとめる', goal: '条件に合う点を、ぜんぶ答える', desc: '図の $P$ と $Q$ の、どちらも条件に合う。点 $P$ になる場所は2つ', fig: cx.fig('面積が同じ、2つの三角形'), fresh: true });
+      b.add(s[0][0].n === 1 || !s[0][0].c.n ? ctr(s.map((z) => suP('P', z)).join('"、"')) : s.map((z) => ctr(suP('P', z))), { label: '答えをまとめる', goal: '条件に合う点を、全部答える', desc: '図の $P$ と $Q$ の、どちらも条件に合う。点 $P$ になる場所は2つ', fig: cx.fig('面積が同じ、2つの三角形'), fresh: true });
       return finish(b, cx, { answer: s.map((z) => `$${suP('P', z)}$`).join('、'), check: `平行線は、$y$ 軸の上で $C$ から $${nMx(qabs(qsub(f.b, l.b)))}$ はなれている。$[1/2]×${nMx(qabs(qsub(f.b, l.b)))}×${nMx(qabs(qsub(t.q, t.p)))}=${nMx(ST)}$ で、$△OAB$ の面積 $${nMx(S)}$ ${qeq(n, Q1) ? 'と同じ' : `の $${nMx(n)}$ 倍`}！`, doneGoal: '条件に合う点 P が求められた！' });
     }
     const S = oabArea(b, cx, A, B, l, { short: true }),
@@ -458,7 +458,7 @@ export const twiceMod: Mod<TwP> = {
       goal: '△OCP の高さを求めて、x 座標に直す',
       desc: `高さは $${nMx(h)}$。$y$ 軸の右と左の両方にあるので、$x=${nMx(qneg(h))}$、$x=${nMx(h)}$`,
       quiz: ask('$P$ の $x$ 座標は、どれ？', `$x=${nMx(qneg(h))}$ と $x=${nMx(h)}$`, [
-        [`$x=${nMx(h)}$ だけ`, '高さが同じになる点は、$y$ 軸の反対がわにもないかな'],
+        [`$x=${nMx(h)}$ だけ`, '高さが同じになる点は、$y$ 軸の反対側にもないかな'],
         [`$x=${nMx(qneg(qmul(HALF, h)))}$ と $x=${nMx(qmul(HALF, h))}$`, '三角形の面積の $[1/2]$ を、わすれていないかな'],
         !qeq(oc, h) && [`$x=${nMx(qneg(oc))}$ と $x=${nMx(oc)}$`, 'それは、底辺 $OC$ の長さだよ'],
       ]),
@@ -474,7 +474,7 @@ export const twiceMod: Mod<TwP> = {
     b.step(ctr(`x=${nMx(qneg(h))}"、"x=${nMx(h)}`), { label: '右と左の両方を考える', desc: `$y$ 軸から $${nMx(h)}$ はなれた所は、右にも左にもある`, fig: cx.fig('y 軸の右と左に、1つずつ', strip(h, 's1'), strip(qneg(h), 's2')), fresh: true });
     yHand(b, cx, a, [{ n: 'P', x: qneg(h), pen: 'e' }, { n: 'Q', x: h, pen: 'e' }], { why: false, quiz: false, goal: '放物線の式に入れて、y 座標を求める', label: '2つの点の y 座標' });
     cx.put('n1', bd.fill('n1', [O, [Q0, l.b], P2], { pen: 'e', fill: 0.2, line: true, w: 1.6 })).put('n2', bd.fill('n2', [O, [Q0, l.b], P1], { pen: 'd', fill: 0.18, line: true, w: 1.6 }));
-    b.add(ctr(`${nP('P', P2)}"、"${nP('P', P1)}`), { label: '答えをまとめる', goal: '条件に合う点を、ぜんぶ答える', desc: '図の $P$ と $Q$ の、どちらも条件に合う。点 $P$ になる場所は2つ', fig: cx.fig('面積が同じ、2つの三角形'), fresh: true });
+    b.add(ctr(`${nP('P', P2)}"、"${nP('P', P1)}`), { label: '答えをまとめる', goal: '条件に合う点を、全部答える', desc: '図の $P$ と $Q$ の、どちらも条件に合う。点 $P$ になる場所は2つ', fig: cx.fig('面積が同じ、2つの三角形'), fresh: true });
     return finish(b, cx, { answer: `$${nP('P', P2)}$、$${nP('P', P1)}$`, check: `$△OCP$ は $[1/2]×${nMx(oc)}×${nMx(h)}=${nMx(T)}$、$△OAB$ は $${nMx(S)}$。${qeq(n, Q1) ? '同じ面積' : `たしかに $${nMx(n)}$ 倍`}になっている！`, doneGoal: '条件に合う点 P が、2つとも求められた！' });
   },
 };

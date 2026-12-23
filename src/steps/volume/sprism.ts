@@ -244,8 +244,8 @@ export function setOf(p: PriP, f: Fm): PriSet {
             [`$(${f.n(p.a)}+${f.n(p.h)})×2$`, 'それは長さの計算だよ。面積は、かけ算で求める'],
           ],
           why: rh
-            ? why('ひし形の面積は、なぜ半分にするの？', 'ひし形は、2本の対角線がたてと横になる長方形の、ちょうど半分だから。', [{ play: rhombHalf((a / Math.max(a, h)) * 6, (h / Math.max(a, h)) * 6, u(p.a), u(p.h)), note: `長方形は $${f.n(p.a)}×${f.n(p.h)}=${f.n(qmul(p.a, p.h))}$。外がわの4つの直角三角形は、中の4つと同じ形` }], '対角線は、向かい合う頂点をむすんだ線。辺の長さとまちがえないように。')
-            : why('平行四辺形は、なぜ底辺×高さなの？', '三角形の部分を切って反対がわへ動かすと、たてと横が同じ長方形になるから。', [{ play: paraCut((a / Math.max(a, h)) * 6, (h / Math.max(a, h)) * 6, (x / Math.max(a, h)) * 6, u(p.a), u(p.h)), note: `長方形の面積は $${f.n(p.a)}×${f.n(p.h)}=${f.u(S, 'cm2')}$` }], '高さは、底辺に**垂直**な長さ。ななめの辺は使わない。'),
+            ? why('ひし形の面積は、なぜ半分にするの？', 'ひし形は、2本の対角線がたてと横になる長方形の、ちょうど半分だから。', [{ play: rhombHalf((a / Math.max(a, h)) * 6, (h / Math.max(a, h)) * 6, u(p.a), u(p.h)), note: `長方形は $${f.n(p.a)}×${f.n(p.h)}=${f.n(qmul(p.a, p.h))}$。外側の4つの直角三角形は、中の4つと同じ形` }], '対角線は、向かい合う頂点をむすんだ線。辺の長さとまちがえないように。')
+            : why('平行四辺形は、なぜ底辺×高さなの？', '三角形の部分を切って反対側へ動かすと、たてと横が同じ長方形になるから。', [{ play: paraCut((a / Math.max(a, h)) * 6, (h / Math.max(a, h)) * 6, (x / Math.max(a, h)) * 6, u(p.a), u(p.h)), note: `長方形の面積は $${f.n(p.a)}×${f.n(p.h)}=${f.u(S, 'cm2')}$` }], '高さは、底辺に**垂直**な長さ。ななめの辺は使わない。'),
         },
         edges: null,
         around: null,
@@ -292,7 +292,7 @@ export function setOf(p: PriP, f: Fm): PriSet {
           why: why('L字の形の面積は、どう考えるの？', '長方形ではない形は、長方形をたしたり、ひいたりして考える。', [
             { play: ellParts(W, T, a, h, { all: `${f.n(p.W)}×${f.n(p.T)}`, cut: `${f.n(p.a)}×${f.n(p.h)}` }), note: `$${f.n(A)}-${f.n(B)}=${f.u(S, 'cm2')}$` },
             { text: `2つの長方形に分けてたしても、$${f.n(p.W)}×${f.n(qsub(p.T, p.h))}+${f.n(qsub(p.W, p.a))}×${f.n(p.h)}=${f.n(S)}$ で、同じ答えになる。` },
-          ], 'どの辺がどの長さか、図でたしかめてから式を書こう。'),
+          ], 'どの辺がどの長さか、図で確かめてから式を書こう。'),
         },
         edges: [p.W, qsub(p.T, p.h), p.a, p.h, qsub(p.W, p.a), p.T],
         around: { m: `(${f.n(p.W)}+${f.n(p.T)})×2`, v: dbl(qadd(p.W, p.T)), dent: dents(W, T, [[W, T - h], [W - a, T - h], [W - a, T]]) },
@@ -325,7 +325,7 @@ export function setOf(p: PriP, f: Fm): PriSet {
           rows: [
             { m: cols.map((_, i) => `${f.n(wr)}×${f.n(qmul(tr, Q(n - i)))}`).join('+'), label: '底面積の式を書く', desc: `たてに切って、${n} つの長方形に分ける。どれも横は $${f.n(wr)}$ cm` },
             { m: cols.map((v) => f.n(v)).join('+'), label: 'かけ算を先に', desc: `1つずつの長方形の面積を求める` },
-            { m: f.n(S), label: 'ぜんぶたす', desc: `$${cols.map((v) => f.n(v)).join('+')}=${f.n(S)}$` },
+            { m: f.n(S), label: '全部たす', desc: `$${cols.map((v) => f.n(v)).join('+')}=${f.n(S)}$` },
           ],
           S: qt(S),
           q: '階段の形の面積の式は、どれ？',
@@ -344,7 +344,7 @@ export function setOf(p: PriP, f: Fm): PriSet {
     }
   }
 }
-/** へこんだ所の辺を、外がわへ動かす図 */
+/** へこんだ所の辺を、外側へ動かす図 */
 function dents(W: number, T: number, mid: readonly P2[]): Scene[] {
   const base: P2[] = [[0, 0], [W, 0], ...mid, [0, T]];
   const f = frameOf([[poly('_', [[0, 0], [W, T]], { open: true }), dim('_1', [0, T], [0, 0], '1', { off: 14 })]], { maxH: 170 });
@@ -362,7 +362,7 @@ function dents(W: number, T: number, mid: readonly P2[]): Scene[] {
           return seg(`k${i}`, m(p), m(q), { pen: hor ? 'b' : 'c', w: 3 });
         }),
       ],
-      'へこんだ所の辺を外がわへ動かすと、長方形のまわりと同じ長さになる図',
+      'へこんだ所の辺を外側へ動かすと、長方形のまわりと同じ長さになる図',
     );
   return [at(0), at(1)];
 }
@@ -562,7 +562,7 @@ export function priSurface(b: Builder, f: Fm, set: PriSet, fig: PrismFig, want: 
       ['柱の高さと同じ', '高さは、長方形のたての長さになるよ'],
     ]),
   });
-  b.step(eq('横', P.m), { label: 'まわりの長さの式', desc: P.dent ? 'へこんだ所の辺を外へ動かして考えると、大きい長方形のまわりと同じ長さ' : `底面の辺が、順にならんでいる。ぜんぶたすと横の長さ`, fig: fig.net({ hi: 'edge', edges: lab, S: s2 }), why: P.dent ? whyDent(P.dent, f, ...denOf(set)) : whyEdge([...opens].reverse(), `${P.m}=${f.n(P.v)}`, n) });
+  b.step(eq('横', P.m), { label: 'まわりの長さの式', desc: P.dent ? 'へこんだ所の辺を外へ動かして考えると、大きい長方形のまわりと同じ長さ' : `底面の辺が、順にならんでいる。全部たすと横の長さ`, fig: fig.net({ hi: 'edge', edges: lab, S: s2 }), why: P.dent ? whyDent(P.dent, f, ...denOf(set)) : whyEdge([...opens].reverse(), `${P.m}=${f.n(P.v)}`, n) });
   b.step(eq('横', f.u(P.v)), { label: '横の長さを計算する', desc: /^\(.*\)×2$/.test(P.m) ? `$${P.m.slice(1, -3)}=${f.n(half(P.v))}$ だから、$${f.n(half(P.v))}×2=${f.n(P.v)}$` : `$${P.m}=${f.n(P.v)}$`, fig: fig.net({ hi: 'edge', sum: f.u(P.v), S: s2 }) });
   b.group({
     label: '側面積を求める',
@@ -594,8 +594,8 @@ function whyEach(f: Fm, set: PriSet): Why {
   const list = parts.length > 5 ? null : parts.join('+');
   return why('側面を1まいずつ計算しても、同じになる？', '同じになる。たてがどれも柱の高さだから、横だけ先にたしてもよい。', [
     list
-      ? { lines: [eq('1まいずつ', list), eq('合わせて', `${f.n(H)}×${f.n(sum)}=${f.n(qmul(sum, H))}`)], note: `$${e.map((v) => `${f.n(v)}×${f.n(H)}`).join('$、$')}$ を、ぜんぶたしている` }
-      : { text: `側面は ${parts.length} まい。1まいずつの面積をぜんぶたしても、$${f.n(qmul(sum, H))}$ になる。まとめて計算すると、数えわすれがない。` },
+      ? { lines: [eq('1まいずつ', list), eq('合わせて', `${f.n(H)}×${f.n(sum)}=${f.n(qmul(sum, H))}`)], note: `$${e.map((v) => `${f.n(v)}×${f.n(H)}`).join('$、$')}$ を、全部たしている` }
+      : { text: `側面は ${parts.length} まい。1まいずつの面積を全部たしても、$${f.n(qmul(sum, H))}$ になる。まとめて計算すると、数えわすれがない。` },
   ], '1まいずつ計算するときは、面の数をわすれないように、図に印をつけよう。');
 }
 const surfaceQuiz = (name: string): Quiz[] =>
@@ -615,7 +615,7 @@ export function sumFaces(b: Builder, f: Fm, S: Qt, A: Qt, note: string, w?: Why)
   const D = tMul(S, Q(2)),
     T = tAdd(D, A);
   b.group({
-    label: 'ぜんぶの面をたす',
+    label: '全部の面をたす',
     goal: '底面2つと側面をたして、表面積を求める',
     desc: `$${f.q(D)}+${f.q(A)}=${f.q(T)}$。面積だから、単位は cm²`,
     quiz: choose('表面積の式に数を入れると、どれ？', `$${f.q(S)}×2+${f.q(A)}$`, [

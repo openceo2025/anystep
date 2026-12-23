@@ -164,18 +164,18 @@ const lot = kd<Lot>({
       m = p.mode === 'keep' ? p.n - 1 : p.n;
     const fairWhy = why(
       'あとの人は、不利じゃないの？',
-      `不利ではない。A と B を入れかえた表を考えると、**当たりのますの数は同じ** になる。`,
-      [{ play: [pairFig(U('first'), { hits: true, foot: `"A が当たる："${hitsOf(U('first')).length}"通り"` }), pairFig(U('second'), { hits: true, foot: `"B が当たる："${hitsOf(U('second')).length}"通り"` })], ms: 1200, note: 'A の当たりは「行」、B の当たりは「列」。ますの数は同じ' }],
+      `不利ではない。A と B を入れかえた表を考えると、**当たりのマスの数は同じ** になる。`,
+      [{ play: [pairFig(U('first'), { hits: true, foot: `"A が当たる："${hitsOf(U('first')).length}"通り"` }), pairFig(U('second'), { hits: true, foot: `"B が当たる："${hitsOf(U('second')).length}"通り"` })], ms: 1200, note: 'A の当たりは「行」、B の当たりは「列」。マスの数は同じ' }],
       'A が当たると B は当たりにくく、A がはずれると B は当たりやすい。合わせると、同じになる。',
     );
     const hq = (k: Exclude<LK, 'fair'>): Quiz[] => {
       const h = hitsOf(U(k)).length;
-      return askN(`${LEV[k]}のは、何通り？`, h, [k === 'second' && p.mode === 'keep' ? [p.w * p.w, 'A がはずれをひいたあとに、B が当たる場合もあるよ'] : k === 'first' ? [p.w, 'B が何をひいたかも、区別して数えよう'] : k === 'both' ? [p.w * p.w, p.mode === 'keep' ? '同じくじは、2回ひけないよ' : '表のますを、数えてみよう'] : null, [p.w * m, '表の行と列を、もう一度見よう'], [tot - h, 'それは、当てはまらないほうの数だよ']]);
+      return askN(`${LEV[k]}のは、何通り？`, h, [k === 'second' && p.mode === 'keep' ? [p.w * p.w, 'A がはずれをひいたあとに、B が当たる場合もあるよ'] : k === 'first' ? [p.w, 'B が何をひいたかも、区別して数えよう'] : k === 'both' ? [p.w * p.w, p.mode === 'keep' ? '同じくじは、2回ひけないよ' : '表のマスを、数えてみよう'] : null, [p.w * m, '表の行と列を、もう一度見よう'], [tot - h, 'それは、当てはまらないほうの数だよ']]);
     };
     const lines = (k: Exclude<LK, 'fair'>): string => ({ first: `${p.w}×${m}`, second: `${p.w}×${m}`, both: `${p.w}×${p.mode === 'keep' ? p.w - 1 : p.w}`, none: `${L}×${p.mode === 'keep' ? L - 1 : L}`, one: '' })[k];
     const dsc: Record<Exclude<LK, 'fair'>, string> = { first: `A が当たりをひく $${p.w}$ 行に、色がつく。B は何をひいてもよい`, second: `B が当たりをひく $${p.w}$ 列に、色がつく。A は何をひいてもよい`, both: '行も列も、当たりのところ', none: '行も列も、はずれのところ', one: '' };
     const whyK = (k: Exclude<LK, 'fair'>): Why =>
-      k === 'second' ? fairWhy : why(`どのますを、見ればいいの？`, k === 'first' ? 'A だけを見る。**当たりの行** は、B が何であっても当てはまる。' : k === 'both' ? '**当たりの行と、当たりの列が重なる所**。' : '**はずれの行と、はずれの列が重なる所**。', [{ fig: pairFig(U(k), { hits: true }), note: dsc[k] }], p.mode === 'keep' ? 'もどさないので、2人が同じくじをひくことはない。' : 'もどすので、2人が同じくじをひくこともある。');
+      k === 'second' ? fairWhy : why(`どのマスを、見ればいいの？`, k === 'first' ? 'A だけを見る。**当たりの行** は、B が何であっても当てはまる。' : k === 'both' ? '**当たりの行と、当たりの列が重なる所**。' : '**はずれの行と、はずれの列が重なる所**。', [{ fig: pairFig(U(k), { hits: true }), note: dsc[k] }], p.mode === 'keep' ? 'もどさないので、2人が同じくじをひくことはない。' : 'もどすので、2人が同じくじをひくこともある。');
     if (p.to === 'fair') {
       const X = hitsOf(U('first')).length,
         Y = hitsOf(U('second')).length;
@@ -276,7 +276,7 @@ const pair = kd<Cards>({
         hit = hs.length;
       hitPairs(b, u, {
         ev,
-        noteDesc: `2つの数の${nm}を、${useTree(u) ? '枝の先' : 'ます'}に書く。たとえば $${p.c[0]}${o}${p.c[1]}=${f([p.c[0], p.c[1]])}$`,
+        noteDesc: `2つの数の${nm}を、${useTree(u) ? '枝の先' : 'マス'}に書く。たとえば $${p.c[0]}${o}${p.c[1]}=${f([p.c[0], p.c[1]])}$`,
         why: why(`${nm}は、全部書くの？`, `全部書いてしまえば、あとは条件に合うものを見つけるだけ。${condHint(p.cond, zero)}。`, [{ fig: pairFig(u, { vals: true, dup: true }) }], p.cond.c === 'even' || p.cond.c === 'odd' ? (p.op === 'sum' ? '偶数＋偶数、奇数＋奇数は偶数。偶数＋奇数は奇数になる。' : '積は、1つでも偶数があれば偶数になる。') : undefined),
         quiz: askN(`${ev}のは、何通り？`, hit, [[tot - hit, 'それは、当てはまらないほうの数だよ'], p.mode === 'same' ? [2 * hit, '順番だけがちがう組を、2回数えていないかな？'] : [Math.ceil(hit / 2), '順番がちがうものも、別に数えよう']]),
       });
@@ -358,7 +358,7 @@ const pick = kd<Pick>({
     hitPairs(b, u, {
       ev,
       quiz: askN(`${ev}のは、何通り？`, hit, [p.to === 'a' && p.yaku ? [p.n - 1, '副委員長になる場合も「えらばれる」に入るよ'] : p.to === 'a' ? [1, 'もう1人が、だれでもよいよ'] : p.to === 'ab' && p.yaku ? [1, '委員長と副委員長が、入れかわる場合もあるよ'] : p.to === 'ab' ? [2, '係は、順番を区別しないよ'] : null, [tot - hit, 'それは、当てはまらないほうの数だよ']]),
-      why: why('どこを見れば、数えられる？', p.to === 'a' ? `A の相手は、A 以外の $${p.n - 1}$ 人。${p.yaku ? 'A が委員長のときと、副委員長のときの、両方がある。' : 'だれと組んでも、A はえらばれている。'}` : p.to === 'ac' ? `A が委員長なら、副委員長はのこりの $${p.n - 1}$ 人の、だれでもよい。` : p.yaku && p.to === 'ab' ? '「A が委員長で B が副」と「B が委員長で A が副」の $2$ 通り。' : '2人が決まっているので、当てはまるのは1つだけ。', [{ fig: pairFig(u, { hits: true, dup: true }) }]),
+      why: why('どこを見れば、数えられる？', p.to === 'a' ? `A の相手は、A 以外の $${p.n - 1}$ 人。${p.yaku ? 'A が委員長のときと、副委員長のときの、両方がある。' : 'だれと組んでも、A はえらばれている。'}` : p.to === 'ac' ? `A が委員長なら、副委員長は残りの $${p.n - 1}$ 人の、だれでもよい。` : p.yaku && p.to === 'ab' ? '「A が委員長で B が副」と「B が委員長で A が副」の $2$ 通り。' : '2人が決まっているので、当てはまるのは1つだけ。', [{ fig: pairFig(u, { hits: true, dup: true }) }]),
     });
     const a = finish(b, hit, tot);
     return b.done({ answer: `$${a}$`, check: chk(hit, tot, p.to === 'a' ? `$${p.n}$ 人から $2$ 人だから、えらばれる確率はだれでも $[2/${p.n}]$ と考えても、合っている。\n` : p.to === 'ac' ? `委員長になる確率は、$${p.n}$ 人の、だれでも同じ $[1/${p.n}]$ と考えても、合っている。\n` : ''), doneGoal: '区別のしかたをそろえて、数えられた！' });
@@ -470,7 +470,7 @@ const match = kd<Match>({
       all = p.n * (p.n - 1),
       grid = (dup: boolean, foot?: string): Scene => gridAll(p.n, dup, foot);
     b.start([ctr(`${p.n}${p.hand ? '"人"' : '"チーム"'}`)], { label: p.hand ? '握手をする人' : '試合をするチーム', desc: `「A と B」と「B と A」は、同じ1${un}`, goal: p.hand ? '握手の組を、もれなく書き出す' : '試合の組を、もれなく書き出す', fig: showFig(range(p.n).map((i) => ({ L: { t: 'word', v: AZ[i] } })), u.alt, { s: 40 }) });
-    b.add([ctr(`${p.n}×${p.n - 1}=${all}`)], { label: '表にして、ますを数える', goal: '相手の組み合わせを、表に整理する', desc: `どの行にも、自分以外の $${p.n - 1}$ ますずつ`, fig: grid(false), fresh: true, why: why('なぜ、ななめのますは無いの？', `自分と自分では、${p.hand ? '握手' : '試合'}をしないから。`, [{ fig: grid(false), note: `$${p.n}$ 行のどれも、ますが $${p.n - 1}$ 個` }]), quiz: choose('1つの行に、ますはいくつある？', `$${p.n - 1}$ 個`, [[`$${p.n}$ 個`, `自分とは、${p.hand ? '握手' : '試合'}をしないよ`], [`$${p.n - 2}$ 個`, 'のぞくのは、自分の1つだけだよ']]) });
+    b.add([ctr(`${p.n}×${p.n - 1}=${all}`)], { label: '表にして、マスを数える', goal: '相手の組み合わせを、表に整理する', desc: `どの行にも、自分以外の $${p.n - 1}$ マスずつ`, fig: grid(false), fresh: true, why: why('なぜ、ななめのマスは無いの？', `自分と自分では、${p.hand ? '握手' : '試合'}をしないから。`, [{ fig: grid(false), note: `$${p.n}$ 行のどれも、マスが $${p.n - 1}$ 個` }]), quiz: choose('1つの行に、マスはいくつある？', `$${p.n - 1}$ 個`, [[`$${p.n}$ 個`, `自分とは、${p.hand ? '握手' : '試合'}をしないよ`], [`$${p.n - 2}$ 個`, 'のぞくのは、自分の1つだけだよ']]) });
     b.add([ctr(`${all}÷2=#b{${tot}}`)], {
       label: '同じ組を1回だけ数える',
       goal: '2回ずつ数えている分を、半分にする',
@@ -480,7 +480,7 @@ const match = kd<Match>({
       quiz: askN(`全部で、何${un}？`, tot, [[all, '「A と B」と「B と A」を、両方数えていないかな？'], [p.n * p.n, `自分とは、${p.hand ? '握手' : '試合'}をしないよ`]], un),
     });
     const ks = range(p.n - 1).map((i) => p.n - 1 - i);
-    b.add([ctr(`${ks.join('+')}=#b{${tot}}`)], { label: '行ごとにたしかめる', goal: '別の数え方で、同じになるかを見る', desc: `A の相手は $${p.n - 1}$、B の新しい相手は $${p.n - 2}$、… と1つずつへる`, fig: pairFig(u, { hits: true, dup: true }), fresh: true });
+    b.add([ctr(`${ks.join('+')}=#b{${tot}}`)], { label: '行ごとに確かめる', goal: '別の数え方で、同じになるかを見る', desc: `A の相手は $${p.n - 1}$、B の新しい相手は $${p.n - 2}$、… と1つずつへる`, fig: pairFig(u, { hits: true, dup: true }), fresh: true });
     return b.done({ answer: `$${tot}$ ${un}`, check: `$${ks.join('+')}=${tot}$ と、$${all}÷2=${tot}$。2つの数え方で、同じ数になった。`, doneGoal: '組の数が分かった！' });
   },
 });

@@ -158,7 +158,7 @@ export function putN(b: Builder, a: number, c: number, n: number, unit: string, 
     goal: `できた式の n に、${n} を入れる`,
     desc: `$${f}$ の $n$ に $${n}$ を入れると、$${v}$${u}`,
     quiz: askNum(`$${f}$ を使うと、${thT(n)}の${what}は？`, v, unit, [
-      c !== 0 && [a * n, `$${a}×${n}$ のあとに、まだ計算がのこっているよ`],
+      c !== 0 && [a * n, `$${a}×${n}$ のあとに、まだ計算が残っているよ`],
       [a * (n - 1) + c, `$n$ に入れる数は、$${n}$ でよいかな`],
       [a + n + c, `$${a}n$ は $${a}×n$。たし算ではないよ`],
       [(a + c) * n, `$${lin(a, 0)}$ と $${Math.abs(c)}$ は、先にまとめられないよ。かけ算から計算しよう`],
@@ -226,6 +226,6 @@ export function solveRevFig(g: Geo, T: number): KitSolution {
         : s.g === 'peri'
           ? `${thT(r.lo)}は $${countOf(g, r.lo)}$${u}、${thT(r.lo + 1)}は $${countOf(g, r.lo + 1)}$${u}。$${T}$${u}は、そのあいだ`
           : `$${T}$${u}で作れるいちばん大きい図は ${thT(r.lo)}。$${countOf(g, r.lo)}$${u}使って、$${T - countOf(g, r.lo)}$${u}あまる`,
-    doneGoal: '作れないことがわかった！',
+    doneGoal: '作れないことが分かった！',
   });
 }

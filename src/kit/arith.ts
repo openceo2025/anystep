@@ -2,7 +2,7 @@
  *
  *   const a = new Arith(b, 読んだ式, { fig: true, quiz: true });
  *   b.start(a.line(), {…});      // はじめの行は、使う単元が出す
- *   const v = a.run();           // あとの行をぜんぶ作り、答えを返す
+ *   const v = a.run();           // あとの行を全部作り、答えを返す
  *
  * 計算の順序は教科書と同じ：累乗・かっこの中 → かけ算・わり算 → たし算・ひき算。
  * 「ふつう」では同じ段の手を1行にまとめ、「こまかく」では1つずつ見せる。
@@ -192,7 +192,7 @@ function whySum(a: Rat, b: Rat, dec: boolean): Why {
             : `右と左に進むので、進んだ長さは打ち消し合う。長く進んだほう（$${sMx(big, dec)}$）の向きに、差の分だけ残るよ。`,
       },
     ],
-    '絶対値は、数直線の上での **0 からのきょり**。符号をとった数と同じ。',
+    '絶対値は、数直線の上での **0 からの距離**。符号をとった数と同じ。',
   );
 }
 const WHY_RECIP: Why = why(
@@ -263,7 +263,7 @@ export const WHY_ORDER: Why = why(
   '**累乗・かっこの中 → かけ算・わり算 → たし算・ひき算** の順に計算する。',
   [
     { lines: [calc0('4-3×2^{2}'), calc('4-3×#b{4}'), calc('4-#b{12}'), calc('-8')], note: '左からではなく、強いつながりから先に' },
-    { text: 'かけ算・わり算は「ひとかたまりの項」。項がぜんぶ1つの数になってから、最後にたし算・ひき算をするよ。' },
+    { text: 'かけ算・わり算は「ひとかたまりの項」。項が全部1つの数になってから、最後にたし算・ひき算をするよ。' },
   ],
   '左から順に計算してしまうのが、いちばん多いまちがい。まず、＋と−の所で項に分けて見よう。',
 );
@@ -287,7 +287,7 @@ function ctrM(s: string): import('../math/m.ts').M {
 
 /* ---- 計算 ---- */
 
-/** 式をかっこに入れる。中にもかっこがあるときは、外がわを中かっこにする（4×{3−(5−7)}。教科書と同じ） */
+/** 式をかっこに入れる。中にもかっこがあるときは、外側を中かっこにする（4×{3−(5−7)}。教科書と同じ） */
 const wrap = (inner: string): string => (inner.includes('(') ? `\\{${inner}\\}` : `(${inner})`);
 
 export class Arith {
@@ -456,7 +456,7 @@ export class Arith {
   /* ---- 1行出す ---- */
   private emit(o: { label: string; desc: string; why?: Why; merge?: Record<string, string[]>; flip?: string[]; fig?: Scene }): void {
     const line = this.line(false);
-    /* かけ算や累乗の中の数は、項ぜんぶで1つの札になっている（3−2×(4−(−1)) の −(−1) など）。その数だけをひっくり返す動きは、つけられない */
+    /* かけ算や累乗の中の数は、項全部で1つの札になっている（3−2×(4−(−1)) の −(−1) など）。その数だけをひっくり返す動きは、つけられない */
     const ids = o.flip && new Set(leafIds(partsOf(line))),
       flip = o.flip?.filter((id) => ids?.has(id));
     this.b.step(line, { ...o, flip, fig: o.fig ?? (this.range && this.root.a.every((t) => isNum(t.e)) ? this.fig() : undefined) });
@@ -486,7 +486,7 @@ export class Arith {
     return [...new Set(this.used)].join(' → ');
   }
 
-  /** 式の中の数をぜんぶ集める */
+  /** 式の中の数を全部集める */
   private nums(n: Node = this.root): Num[] {
     switch (n.k) {
       case 'n':
@@ -501,16 +501,16 @@ export class Arith {
         return [];
     }
   }
-  /** 小数と分数がまじっていたら、小数を分数になおす */
+  /** 小数と分数がまじっていたら、小数を分数に直す */
   private toFrac(): void {
     const a = this.nums();
     const dec = a.filter((n) => n.f === 'd' && n.v.d !== 1);
     if (!dec.length || !a.some((n) => n.f === 'f')) return;
-    this.group(0, '小数を分数になおす', '分数にそろえる', '小数と分数がまじっているので、分数にそろえる');
+    this.group(0, '小数を分数に直す', '分数にそろえる', '小数と分数がまじっているので、分数にそろえる');
     dec.forEach((n) => {
       n.f = 'f';
     });
-    this.emit({ label: '小数を分数になおす', desc: '小数と分数がまじっているので、分数にそろえる', why: WHY_DEC });
+    this.emit({ label: '小数を分数に直す', desc: '小数と分数がまじっているので、分数にそろえる', why: WHY_DEC });
   }
 
   /** そのまとまりを、1つの数になるまで計算する。depth が 0 より大きければ、かっこの中 */
@@ -691,8 +691,8 @@ export class Arith {
     const direct = divs.length === 1 && F.length === 2 && (allInt || (dec && F.every((f) => f.e.f !== 'f' || f.e.v.d === 1)));
     if (divs.length && !direct) {
       const label = 'わり算をかけ算に',
-        desc = 'わる数を逆数にして、かけ算になおす（符号は変えない）';
-      this.group(depth, label, 'わり算を、かけ算になおす', desc);
+        desc = 'わる数を逆数にして、かけ算に直す（符号は変えない）';
+      this.group(depth, label, 'わり算を、かけ算に直す', desc);
       const old = structuredClone(this.root);
       divs.forEach((f) => {
         f.o = '*';
@@ -714,7 +714,7 @@ export class Arith {
         };
         const neg = divs.some((f) => f.e.v.n < 0);
         this.ask(0, [
-          ...choose('わり算をかけ算になおすと、どれ？', `$${this.bare()}$`, [
+          ...choose('わり算をかけ算に直すと、どれ？', `$${this.bare()}$`, [
             neg && [
               alt((x) => {
                 x.v = qneg(x.v);
@@ -798,17 +798,17 @@ export class Arith {
       if (!neg && allInt) wrong.push({ id: n.id, v: qneg(signed), why: '正の数だけのかけ算・わり算だから、答えは正の数だよ' });
       if (F.length > 2 && allInt) {
         const w = abs.slice(0, 2).reduce((a, f) => qmul(a, f.v), Q1);
-        if (!qeq(w, v)) wrong.push({ id: n.id, v: sg < 0 ? qneg(w) : w, why: 'まだかけていない数が残っているよ。ぜんぶの数を計算しよう' });
+        if (!qeq(w, v)) wrong.push({ id: n.id, v: sg < 0 ? qneg(w) : w, why: 'まだかけていない数が残っているよ。全部の数を計算しよう' });
       }
       if (direct && v.d === 1 && allInt) {
         const w = qadd(v, Q1);
-        wrong.push({ id: n.id, v: sg < 0 ? qneg(w) : w, why: 'わり算の答えを、かけ算でたしかめてみよう' });
+        wrong.push({ id: n.id, v: sg < 0 ? qneg(w) : w, why: 'わり算の答えを、かけ算で確かめてみよう' });
       }
       if (v.d !== 1 && fmt !== 'd') wrong.push({ id: n.id, v: sg < 0 ? qneg(qdiv(Q1, v)) : qdiv(Q1, v), why: '分子と分母が、逆になっているよ' });
       /* 小数のかけ算・わり算でいちばん多いのは、小数点の場所のまちがい */
       if (fmt === 'd' && F.some((f) => f.e.v.d !== 1)) {
         const w = qmul(v, Q(10));
-        wrong.push({ id: n.id, v: sg < 0 ? qneg(w) : w, why: '数字のならびは合っているよ。小数点の場所を、もう一度たしかめよう' });
+        wrong.push({ id: n.id, v: sg < 0 ? qneg(w) : w, why: '数字のならびは合っているよ。小数点の場所を、もう一度確かめよう' });
       }
     }
     if (only) this.ask(depth, choose('計算すると、どれ？', `$${this.bare()}$`, wrong.map((w): [string, string] => [`$${nMx(w.v, fmt === 'd')}$`, w.why])));
@@ -838,7 +838,7 @@ export class Arith {
         first = val(s.a[0]);
       const label = 'ひき算をたし算に',
         desc = `ひく数 $${sMx(old, true)}$ の符号を変えて、たし算にする`;
-      this.group(0, label, 'ひき算を、たし算になおす', desc);
+      this.group(0, label, 'ひき算を、たし算に直す', desc);
       const p0 = N(s.a[0]).par ? `(${this.numIn(N(s.a[0]), false)})` : nMx(first, true);
       a1.s = 1;
       N(a1).v = qneg(old);
@@ -847,7 +847,7 @@ export class Arith {
       const flipP = `(${sMx(qneg(first), true)})`;
       this.ask(
         0,
-        choose('たし算になおすと、どれ？', `$${this.bare()}$`, [
+        choose('たし算に直すと、どれ？', `$${this.bare()}$`, [
           [`$${p0}+(${sMx(old, true)})$`, `＋ に変えるときは、ひく数の符号も変えるよ。$${sMx(old, true)}$ は $${sMx(qneg(old), true)}$ になる`],
           [`$${flipP}+(${sMx(qneg(old), true)})$`, '符号を変えるのは、ひく数だけ。前の数は、そのままだよ'],
           [`$${p0}-(${sMx(qneg(old), true)})$`, 'ひく数の符号を変えたら、− も ＋ に変えるよ'],
@@ -872,7 +872,7 @@ export class Arith {
             flips.push(N(t).id);
           }
         });
-        this.emit({ label: 'ひき算をたし算に', desc: 'ひく数の符号を変えて、ぜんぶたし算にする', why: whyToAdd(Q(5), Q(-3)), flip: flips });
+        this.emit({ label: 'ひき算をたし算に', desc: 'ひく数の符号を変えて、全部たし算にする', why: whyToAdd(Q(5), Q(-3)), flip: flips });
       }
       const flips: string[] = [];
       s.a.forEach((t, i) => {

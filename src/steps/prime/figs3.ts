@@ -33,7 +33,7 @@ export function chipFig(a: readonly number[], cut: ReadonlyMap<number, number>, 
 /* ---- わる数とあまり ---- */
 
 export interface BarRow {
-  /** 左に書く、帯ぜんぶの長さ */
+  /** 左に書く、帯全部の長さ */
   name: string;
   /** 1つ分に書く数 */
   unit: string;

@@ -124,7 +124,7 @@ export function group(ps: readonly number[]): [number, number][] {
   }
   return out;
 }
-/** はしご算の図（1つの数）。枝分かれの図と同じ id なので、続けて出すと、枝がまっすぐにならびなおす */
+/** はしご算の図（1つの数）。枝分かれの図と同じ id なので、続けて出すと、枝がまっすぐにならび直す */
 export function ladder1(n: number, ps: readonly number[], pens: Pens): Scene {
   const N = ps.length,
     h = Math.min(31, 240 / N),
@@ -334,7 +334,7 @@ function packed(id: string, ps: readonly number[], cx: number, cy: number, pens:
     return [boxAt(`${id}${k}`, cx - 24, y - 12, 48, 24, { pen: pens(p), fill: 0.08, w: 2, ...ox }), txt(`${id}${k}t`, at(cx, y), powMx(p, e), { size: 14, bold: true, pen: pens(p), ...ox })];
   });
 }
-/** 2つの数の素因数を、2つの輪に入れた図。重なりが最大公約数、ぜんぶで最小公倍数 */
+/** 2つの数の素因数を、2つの輪に入れた図。重なりが最大公約数、全部で最小公倍数 */
 export function vennFig(o: VennOpt, pens: Pens): Scene {
   const cy = 98,
     ry = 74,
@@ -352,7 +352,7 @@ export function vennFig(o: VennOpt, pens: Pens): Scene {
     txt('nb', at(PW - 62, 11), o.names[1], { size: 17, bold: true, pen: 'b' }),
   ];
   if (o.hot === 'mid') {
-    /* 重なりの形（左の輪の右がわと、右の輪の左がわ） */
+    /* 重なりの形（左の輪の右側と、右の輪の左側） */
     const k = Math.acos((x2 - x1) / 2 / rx),
       n = 14;
     const arc = (cx: number, from: number, to: number): (readonly [number, number])[] => Array.from({ length: n + 1 }, (_, i) => at(cx + rx * Math.cos(from + ((to - from) * i) / n), cy + ry * Math.sin(from + ((to - from) * i) / n)));

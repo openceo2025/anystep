@@ -109,7 +109,7 @@ export function rSq(a: readonly EdNode[], name: string = '式'): Sq {
 }
 /** 答えや途中の数が、読める大きさか */
 export function okNum(...qs: Rat[]): void {
-  for (const q of qs) if (Math.abs(qnum(q)) > 99999 || (q.d > 400 && 10000 % q.d)) throw new UserError('とちゅうの数が、大きすぎるか、こまかい分数になります。もう少し、きりのよい数にしてください');
+  for (const q of qs) if (Math.abs(qnum(q)) > 99999 || (q.d > 400 && 10000 % q.d)) throw new UserError('途中の数が、大きすぎるか、こまかい分数になります。もう少し、きりのよい数にしてください');
 }
 
 /* ---- y＝ax² のグラフの図 ---- */
@@ -125,7 +125,7 @@ export class GFig {
     this.q = q;
     this.N = num(q.dec);
     const f = fOf(q);
-    /* 放物線らしい形が見えるように、左右の両がわを入れる */
+    /* 放物線らしい形が見えるように、左右の両側を入れる */
     const X = Math.max(...xs.map((x) => Math.abs(qnum(toQ(x)))), 0.5);
     this.g = fitPlane([[X, f(X)], [-X, f(X)], ...xs.map((x): P2 => [qnum(toQ(x)), f(qnum(toQ(x)))]), ...(o.extra ?? [])], { h: o.h ?? 236, least: 8, leastY: 7 });
   }
@@ -181,7 +181,7 @@ export function tilesFig(show: 1 | 2 | 3, o: { labels?: boolean } = {}): Scene {
       L = x0[k - 1];
     for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) els.push(box(`t${k}-${i}-${j}`, L + i * u, base - (j + 1) * u, u, u, { pen: 'a', fill: 0.16, w: 1.6 }));
     els.push(txt(`tx${k}`, at(L + s / 2, base + 13), k === 1 ? 'もとの辺' : `辺 #b{${k}"倍"}`, { size: 13 }));
-    if (o.labels !== false) els.push(txt(`ty${k}`, at(L + s / 2, base + 32), k === 1 ? '面積 1こ分' : `面積 #c{${k * k}"倍"}`, { size: 13, bold: k > 1 }));
+    if (o.labels !== false) els.push(txt(`ty${k}`, at(L + s / 2, base + 32), k === 1 ? '面積 1個分' : `面積 #c{${k * k}"倍"}`, { size: 13, bold: k > 1 }));
   }
   return paper(els, 124, `正方形の辺を ${show} 倍まで大きくした図。面積は、${show * show} 倍`);
 }
@@ -205,8 +205,8 @@ export function whyPowFirst(q: Sq, x: Rat): Why {
     A = nMx(q.a, q.dec);
   const small = (o: number): El[] => [0, 1].flatMap((i) => [0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => box(`s${i}-${r}-${c}`, 14 + i * 62 + c * 17, 22 + r * 17, 17, 17, { pen: 'a', fill: 0.16, o }))));
   const big = [0, 1, 2, 3, 4, 5].flatMap((r) => [0, 1, 2, 3, 4, 5].map((c) => box(`b${r}-${c}`, 190 + c * 17, 4 + r * 17, 17, 17, { pen: 'e', fill: 0.12 })));
-  const f1 = paper([...small(1), txt('n1', at(70, 92), '2×3^2=2×9=18', { size: 14, pen: 'a' })], 134, '1辺が3の正方形が2まい。ますは18こ');
-  const f2 = paper([...small(1), txt('n1', at(70, 92), '2×3^2=2×9=18', { size: 14, pen: 'a' }), ...big, txt('n2', at(241, 122), '(2×3)^2=6^2=36', { size: 14, pen: 'e' })], 134, '1辺が3の正方形が2まいで18こ。1辺が6の正方形は36こで、ちがう');
+  const f1 = paper([...small(1), txt('n1', at(70, 92), '2×3^2=2×9=18', { size: 14, pen: 'a' })], 134, '1辺が3の正方形が2まい。マスは18個');
+  const f2 = paper([...small(1), txt('n1', at(70, 92), '2×3^2=2×9=18', { size: 14, pen: 'a' }), ...big, txt('n2', at(241, 122), '(2×3)^2=6^2=36', { size: 14, pen: 'e' })], 134, '1辺が3の正方形が2まいで18個。1辺が6の正方形は36個で、ちがう');
   return why('どうして、2乗を先に計算するの？', '右上の小さい $2$ は、すぐ左の**1つの数だけ**につく。かけ算より先に計算する。', [{ play: [f1, f2], note: '小さい数の例。$2×3^2$ は、1辺が 3 の正方形が 2 まい。$(2×3)^2$ とは、ちがう数になる' }, { text: `だから $${noPen(subMx(q, x))}$ も、先に $${noPen(powMx(x, q.dec))}$ を計算してから、$${A}$ をかける。` }], `$${A}$ と $${X}$ を先にかけてしまうまちがいが多いよ。`);
 }
 /** 「2乗に比例する」の意味 */
@@ -225,10 +225,10 @@ export function yNg(q: Sq, x: Rat): [string, string][] {
   const out: [string, string][] = [];
   if (x.n < 0) out.push([`$${N(qneg(y))}$`, '負の数を2乗すると、符号はどうなるかな']);
   out.push([`$${N(qmul(q.a, x))}$`, '$x$ を2乗するのを、わすれていないかな'], [`$${N(qmul(q.a, qmul(x, Q(2))))}$`, '$x^2$ は、$x×2$ ではなく $x×x$ だよ'], [`$${N(qmul(qmul(q.a, x), qmul(q.a, x)))}$`, '2乗するのは $x$ だけ。先に $x^2$ を計算しよう']);
-  if (x.n >= 0) out.push([`$${N(qneg(y))}$`, '符号を、もう一度たしかめよう']);
+  if (x.n >= 0) out.push([`$${N(qneg(y))}$`, '符号を、もう一度確かめよう']);
   return out;
 }
-/** x² は「x を2回かける」こと（a が 1 や −1 で、とちゅうの行が無いとき） */
+/** x² は「x を2回かける」こと（a が 1 や −1 で、途中の行が無いとき） */
 const whyTwice = (q: Sq, x: Rat): Why => {
   const N = num(q.dec),
     n = N(x);
@@ -289,7 +289,7 @@ export function findA(b: Builder, o: FindA): void {
       x.n < 0 && [`$a=${N(qneg(q.a))}$`, '負の数を2乗すると、正の数になるよ'],
       !qeq(x2, Q1) && [`$a=${N(qdiv(x2, y))}$`, 'わる数と、わられる数が、逆になっているよ'],
       [`$a=${N(qdiv(y, qmul(x, Q(2))))}$`, '2乗は、2をかけることではないよ'],
-      [`$a=${N(qneg(q.a))}$`, '符号を、もう一度たしかめよう'],
+      [`$a=${N(qneg(q.a))}$`, '符号を、もう一度確かめよう'],
     ]),
   });
   if (qeq(x2, Q1)) {

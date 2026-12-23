@@ -225,7 +225,7 @@ export class Chase {
     this.b.add(o.line ?? say(`$${a}${x}=${a}${y}$ だから、$△${T}$ は **二等辺三角形**`), {
       label: o.label ?? '二等辺三角形を見つける',
       goal: o.goal ?? '等しい2つの辺をさがす',
-      desc: o.desc ?? `太い線が、等しい2つの辺。その間の角 ${M(this.t(x + a + y))} が **頂角**、のこりの2つが **底角**`,
+      desc: o.desc ?? `太い線が、等しい2つの辺。その間の角 ${M(this.t(x + a + y))} が **頂角**、残りの2つが **底角**`,
       ...this.show([], { tri: T }),
       quiz: o.quiz ?? this.askBase(T, `$△${T}$ の **底角** は、どれ？`),
       ...(o.why ? { why: o.why } : {}),
@@ -396,7 +396,7 @@ export class Chase {
       why('なぜ、180° からひくの？', `${M(this.t(K))} と ${M(this.t(p))} を合わせると、**まっすぐな線** になる。一直線の角は、半回転ぶんの $180°$。`, [
         { fig: this.scene([K, p]), note: '2つの角が、まっすぐな線の上にすきまなくならんでいる' },
         { lines: [eq(`${this.t(p)}+${this.t(K)}`, '180°'), eq(this.t(K), `180°-${dg(this.q(p))}`)] },
-      ], '外角は、三角形の外がわぜんぶの角ではない。となりの内角とたして $180°$ になる角。'));
+      ], '外角は、三角形の外側全部の角ではない。となりの内角とたして $180°$ になる角。'));
     this.minus(K, null, [p], { ...w, label: '一直線からひく', goal: '一直線の 180° から、となりの角をひく', desc: `${M(this.t(K))} と ${M(this.t(p))} は、一直線の上でとなり合う。たすと $180°$`, ...o }, rest(this.q(p)));
   }
   /** 全体の角 − 一部の角 */
@@ -553,7 +553,7 @@ export class Chase {
   }
 }
 
-/** 辺の長さの文字（図の外がわに置く） */
+/** 辺の長さの文字（図の外側に置く） */
 export const lenTxt = (id: string, a: P2, b: P2, v: string, from: P2, pen?: Pen, d: number = 14): El => sideTxt(id, a, b, v, from, { d, size: 15, ...(pen ? { pen } : {}) });
 export { dist, seg };
 export type { Ng };

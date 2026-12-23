@@ -1,4 +1,4 @@
-/* 因数分解STEP：この単元だけで使う図。和と積の穴うめ・2乗の穴うめ・□ をぜんぶさがす表・答えくらべの表・見分け方の流れ・タイルの動き。
+/* 因数分解STEP：この単元だけで使う図。和と積の穴うめ・2乗の穴うめ・□ を全部さがす表・答えくらべの表・見分け方の流れ・タイルの動き。
  * 「かけて・たして」の表やタイルなど、ほかの単元でも使う図は src/kit/factors.ts。 */
 import { fitSize } from '../../figure/areafig.ts';
 import { at, boxAt, paper, table, type Cell } from '../../figure/chart.ts';
@@ -67,7 +67,7 @@ export function sqHoleFig(h: SqTxt): Scene {
   return paper(els, 168, 'はじめとおわりが、何の2乗か。まん中が、その2つの積の2倍かを見る図');
 }
 
-/* ==== □ をぜんぶさがす表 ==== */
+/* ==== □ を全部さがす表 ==== */
 
 /** かけて c になる組を、符号のちがう2つの列にならべる。n1・n2：左・右の列に書く組の数、s：和も書く */
 export function cntFig(c: number, pairs: readonly [number, number][], n1: number, n2: number, s: number): Scene {
@@ -154,5 +154,5 @@ export function tileMove(p: number, q: number, t: number): Scene {
     if (e.k === 'txt' && f.k === 'txt') return [txt(e.id, [e.p[0] + (f.p[0] - e.p[0]) * k, e.p[1] + (f.p[1] - e.p[1]) * k], e.v, { pen: e.pen, size: e.size, bold: e.bold })];
     return [];
   });
-  return { ...A, els, alt: 'タイルが、長方形になるように動いているとちゅうの図' };
+  return { ...A, els, alt: 'タイルが、長方形になるように動いている途中の図' };
 }

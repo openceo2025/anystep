@@ -1,4 +1,4 @@
-/* 作図：かいた図の座標を取り出して、作図の手順とは別の方法（垂直・きょり・角度・総当たり）で、答えが正しいかを確かめる。 */
+/* 作図：かいた図の座標を取り出して、作図の手順とは別の方法（垂直・距離・角度・総当たり）で、答えが正しいかを確かめる。 */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { lintVals } from '../../src/kit/lint.ts';
@@ -21,7 +21,7 @@ interface E {
   a0: number;
   a1: number;
 }
-/** とちゅうで消えた部品もふくめて、図に出てきた部品を id で引けるようにする（あとから出たものを残す） */
+/** 途中で消えた部品もふくめて、図に出てきた部品を id で引けるようにする（あとから出たものを残す） */
 function parts(sol: KitSolution): Map<string, E> {
   const m = new Map<string, E>();
   for (const s of sol.S) for (const e of ((s.fig as unknown as { els?: E[] } | undefined)?.els ?? []) as E[]) m.set(e.id, e);
@@ -32,7 +32,7 @@ const sub = (a: P2, b: P2): P2 => [a[0] - b[0], a[1] - b[1]];
 const D = (a: P2, b: P2): number => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const dot = (a: P2, b: P2): number => a[0] * b[0] + a[1] * b[1];
 const cross = (a: P2, b: P2): number => a[0] * b[1] - a[1] * b[0];
-/** 点と直線のきょり */
+/** 点と直線の距離 */
 const toLine = (p: P2, a: P2, b: P2): number => Math.abs(cross(sub(b, a), sub(p, a))) / D(a, b);
 /** 角 a-o-b（度） */
 const angle = (a: P2, o: P2, b: P2): number => (Math.abs(Math.atan2(cross(sub(a, o), sub(b, o)), dot(sub(a, o), sub(b, o)))) * 180) / Math.PI;
@@ -153,7 +153,7 @@ function check(v: Vals, sol: KitSolution, code: string): void {
         [A, B, P] = [dotOf('A'), dotOf('B'), dotOf('P')];
       near(D(A, P), D(B, P), 'AP=BP');
       near(toLine(P, l.a, l.b), 0, 'P は ℓ の上');
-      near(toLine(A, l.a, l.b) / toLine(B, l.a, l.b), Math.abs(n(v, 0) / n(v, 1)), 'ℓ までのきょりの比', 1e-6);
+      near(toLine(A, l.a, l.b) / toLine(B, l.a, l.b), Math.abs(n(v, 0) / n(v, 1)), 'ℓ までの距離の比', 1e-6);
       break;
     }
     case 'pt': {
@@ -170,7 +170,7 @@ function check(v: Vals, sol: KitSolution, code: string): void {
           if (c[0] === 'p') right(i, P, x, y, `条件 ${c}`);
           else {
             near(toLine(P, i, x), toLine(P, i, y), `条件 ${c}`);
-            near(angle(x, i, P) + angle(P, i, y), angle(x, i, y), `条件 ${c}：角の内がわ`);
+            near(angle(x, i, P) + angle(P, i, y), angle(x, i, y), `条件 ${c}：角の内側`);
           }
         }
       }
@@ -207,7 +207,7 @@ function check(v: Vals, sol: KitSolution, code: string): void {
     case 'tan': {
       const s = has('ans'),
         c = has('c');
-      near(toLine(c.c, s.a, s.b), c.r, '中心から接線までのきょりは半径');
+      near(toLine(c.c, s.a, s.b), c.r, '中心から接線までの距離は半径');
       near(toLine(dotOf('P'), s.a, s.b), 0, 'P を通る');
       near(D(turn([c.c[0] + c.r, c.c[1]], c.c, n(v, 1)), dotOf('P')), 0, 'P の向き');
       break;
@@ -230,7 +230,7 @@ function check(v: Vals, sol: KitSolution, code: string): void {
       break;
     }
     case 'far': {
-      /* 円周の点を1°ずつぜんぶ調べて、いちばん遠い（近い）点が P と同じか、きょりの数も合うか */
+      /* 円周の点を1°ずつ全部調べて、いちばん遠い（近い）点が P と同じか、距離の数も合うか */
       const l = has('l'),
         c = has('c'),
         P = dotOf('P');
@@ -381,7 +381,7 @@ test('construct：線が重なる特別な形では、正しい線を「まち�
   /* 正方形では、対角線が、折り目そのものになる */
   assert.ok(!ngs('fold', ['7', '7'], ['ac']).some((x) => x.includes('$BD$')));
   assert.ok(!ngs('fold', ['7', '7'], ['e1']).some((x) => x.includes('$BD$') || x.includes('線分 $AC$')));
-  /* A と B が ℓ から同じきょりなら、垂直二等分線でも同じ点になる */
+  /* A と B が ℓ から同じ距離なら、垂直二等分線でも同じ点になる */
   assert.ok(!ngs('short', ['4', '4', '6'], []).some((x) => x.includes('垂直二等分線')));
   /* 直角三角形では、直角と向かい合う辺が、3点を通る円の直径になる */
   assert.ok(!ngs('c3', ['50', '90'], ['out']).includes('$AB$ の半分'));

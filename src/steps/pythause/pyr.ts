@@ -64,13 +64,13 @@ function halfDiag(b: Builder, f: Fig, w: Len, d: Len, un: string, sq: boolean): 
   b.add(eq('AH', `[${ac.s}/2]=${ah.s}`), {
     label: '対角線を半分にする',
     goal: '$AC$ の半分の、$AH$ の長さを求める',
-    desc: '対角線は、真ん中の $H$ で2等分される',
+    desc: '対角線は、まん中の $H$ で2等分される',
     fresh: true,
     fig: f.set({ labs: { AH: { v: ah.s, pen: 'a' } } }).solo({ lines: { AH: { pen: 'a', w: 3.4, hot: true } } }),
     quiz: chooseVal('$AH$ の長さは、どれ？', M(ah.s), [
-      [M(ac.s), 'それは対角線 $AC$ ぜんぶの長さ。$H$ は真ん中の点だよ'],
+      [M(ac.s), 'それは対角線 $AC$ 全部の長さ。$H$ はまん中の点だよ'],
       [M(halfOf(w).s), 'それは底面の辺の半分。$AH$ は、対角線の半分だよ'],
-      [M(fin(`${ac.s}×2`).s), '$H$ は $AC$ の真ん中。長くなるかな、短くなるかな'],
+      [M(fin(`${ac.s}×2`).s), '$H$ は $AC$ のまん中。長くなるかな、短くなるかな'],
     ]),
   });
   return ah;
@@ -114,7 +114,7 @@ function surface(b: Builder, f: Fig, a: Len, om: Len, n: number): { S: Len; side
   const side = fin(mulS(one.s, String(n)));
   const src = `${side.s}+${base.s}`;
   b.add(eq('"側面積"', `${one.s}×${n}=${side.s}`), {
-    label: '側面をぜんぶたす',
+    label: '側面を全部たす',
     goal: '同じ三角形が、いくつあるかを数える',
     desc: `合同な三角形が、ぐるっと4つある`,
     fresh: true,
@@ -149,7 +149,7 @@ function sideCheck(a: Len, om: Len, S: Len): string {
 const checkH = (l: Len, h: Len, a: Len): string => {
   const q = halfOf(a);
   const z = nMx(sqOf(legOf(l, q)));
-  return `辺 $BC$ の真ん中を $M$ として、$OM^2$ を2通りで出す。側面で $${powMx(l.s)}-${powMx(q.s)}=${z}$、立体の中で $${powMx(h.s)}+${powMx(q.s)}=${z}$。同じになる！`;
+  return `辺 $BC$ のまん中を $M$ として、$OM^2$ を2通りで出す。側面で $${powMx(l.s)}-${powMx(q.s)}=${z}$、立体の中で $${powMx(h.s)}+${powMx(q.s)}=${z}$。同じになる！`;
 };
 const PW = { h: '高さ', v: '体積', s: '表面積', e: 'OA の長さ' } as const;
 
@@ -162,7 +162,7 @@ const pyr: Part1 = {
     form: '底面の1辺が {0} cm、\n{a}が {1} cm の正四角錐の{b}は？',
     f: [F1('底面の1辺'), F1('2つめの長さ')],
     o: [
-      { name: 'わかっているもの', items: [{ v: 'edge', t: 'ほかの辺' }, { v: 'high', t: '高さ' }] },
+      { name: '分かっているもの', items: [{ v: 'edge', t: 'ほかの辺' }, { v: 'high', t: '高さ' }] },
       { name: '求めるもの', items: [{ v: 'h', t: '高さ' }, { v: 'v', t: '体積' }, { v: 's', t: '表面積' }, { v: 'e', t: 'ほかの辺の長さ' }] },
     ],
     ex: [vals('pyr', [6, 9], ['edge', 'h']), vals('pyr', [4, 6], ['edge', 'v']), vals('pyr', [6, 5], ['edge', 's']), vals('pyr', [6, 4], ['high', 's']), vals('pyr', [8, 7], ['high', 'e'])],
@@ -207,7 +207,7 @@ const pyr: Part1 = {
               hyp: 'OB',
               v: { BM: m, OB: l0 },
               goal: '側面の三角形の高さ $OM$ を求める',
-              desc: `側面は二等辺三角形。$M$ は $BC$ の真ん中なので、$BM=${m.s}$`,
+              desc: `側面は二等辺三角形。$M$ は $BC$ のまん中なので、$BM=${m.s}$`,
               say: '側面の $△OBC$ の高さを $OM$ とする。$△OMB$ は、$∠M=90°$ の直角三角形',
               why: whySlant('OH', 'OM'),
               quiz: askTri('OM', 'OMB', [
@@ -222,7 +222,7 @@ const pyr: Part1 = {
               hyp: 'OM',
               v: { HM: m, OH: l0 },
               goal: '側面の三角形の高さ $OM$ を求める',
-              desc: `$M$ は $BC$ の真ん中。$H$ は正方形の真ん中なので、$HM$ は1辺の半分で $${m.s}$`,
+              desc: `$M$ は $BC$ のまん中。$H$ は正方形のまん中なので、$HM$ は1辺の半分で $${m.s}$`,
               say: '$OH$ は底面に垂直。$△OHM$ は、$∠H=90°$ の直角三角形',
               why: whySlant('OH', 'OM'),
               quiz: askTri('OM', 'OHM', [
@@ -302,7 +302,7 @@ function checkR(l: Len, h: Len, w: Len, d: Len): string {
   const bm = halfOf(d),
     hm = halfOf(w);
   const z = nMx(sqOf(legOf(l, bm)));
-  return `辺 $BC$ の真ん中を $M$ として、$OM^2$ を2通りで出す。側面で $${powMx(l.s)}-${powMx(bm.s)}=${z}$、立体の中で $${powMx(h.s)}+${powMx(hm.s)}=${z}$。同じになる！`;
+  return `辺 $BC$ のまん中を $M$ として、$OM^2$ を2通りで出す。側面で $${powMx(l.s)}-${powMx(bm.s)}=${z}$、立体の中で $${powMx(h.s)}+${powMx(hm.s)}=${z}$。同じになる！`;
 }
 
 /* ---- 正三角錐・正四面体 ---- */
@@ -318,15 +318,15 @@ function triFig(a: number, h: number, look: Look, name: string): Fig {
   const cam = { yaw: -14, pitch: 24 };
   return new Fig(solidPane(p, cam, solidEls('s', s, { cam, fill: 0.05 }), `${name} ABCD の見取図`), { names: 'ABCD', ...look });
 }
-const why30: Why = why('なぜ、角 HBM は 30° なの？', '$H$ は正三角形の真ん中。$BH$ は、$60°$ の角 $B$ を**ちょうど半分**に分けている。', [
+const why30: Why = why('なぜ、角 HBM は 30° なの？', '$H$ は正三角形のまん中。$BH$ は、$60°$ の角 $B$ を**ちょうど半分**に分けている。', [
   {
-    fig: new Fig({ id: 's', p: { B: [0, 0], C: [2, 0], D: [1, Math.sqrt(3)], H: [1, Math.sqrt(3) / 3], M: [1, 0] }, body: [], alt: '真上から見た底面の正三角形。真ん中の H と、3つの頂点を結んだ図' }, {}, { h: 176 }).solo({
+    fig: new Fig({ id: 's', p: { B: [0, 0], C: [2, 0], D: [1, Math.sqrt(3)], H: [1, Math.sqrt(3) / 3], M: [1, 0] }, body: [], alt: '真上から見た底面の正三角形。まん中の H と、3つの頂点を結んだ図' }, {}, { h: 176 }).solo({
       fills: [{ id: 'a', p: 'B C D', pen: 'g', fill: 0.08 }],
       lines: { HC: { w: 1.6 }, HD: { w: 1.6 } },
       tri: { id: 't', legs: ['BM', 'HM'], hyp: 'BH' },
       angs: [{ a: 'HBM', v: '30°', r: 22 }],
     }),
-    note: '真ん中と頂点を結ぶと、同じ形の三角形が3つ。左右も対称',
+    note: 'まん中と頂点を結ぶと、同じ形の三角形が3つ。左右も対称',
   },
   { text: '$∠M=90°$、$∠B=30°$ なので、$△HBM$ は $30°$・$60°$・$90°$ の三角形。3辺の比 $1:2:√{3}$ が使える。' },
 ]);
@@ -340,7 +340,7 @@ function solveTri(b: Builder, f: Fig, a: Len, l: Len, want: 'h' | 'v'): { h: Len
     want: 'BH',
     ratio: { t: '30', part: ['√3', '1', '2'], why: whySpecial('30') },
     goal: '底面の線 $BH$ を辺にもつ、直角三角形を見つける',
-    desc: `$H$ は底面の真ん中、$M$ は $BC$ の真ん中。$BM=${m.s}$`,
+    desc: `$H$ は底面のまん中、$M$ は $BC$ のまん中。$BM=${m.s}$`,
     say: '$△HBM$ は、$∠M=90°$、$∠B=30°$ の直角三角形',
     why: why30,
     quiz: choose('$AH$ のために、先に求める長さは？', '底面の上の $BH$', [
@@ -426,9 +426,9 @@ const tet: Part1 = {
             hyp: 'AB',
             v: { BM: m, AB: a },
             goal: '面の正三角形の高さ $AM$ を求める',
-            desc: `$M$ は $BC$ の真ん中。$BM=${m.s}$`,
+            desc: `$M$ は $BC$ のまん中。$BM=${m.s}$`,
             say: '$△AMB$ は、$∠M=90°$ の直角三角形',
-            why: why('なぜ、M は BC の真ん中なの？', '正三角形を高さ $AM$ で切ると、**合同な直角三角形が2つ**できる。だから、底辺はちょうど半分になる。', [{ lines: [ctr(`BM=CM=${m.s}`)], note: '$AB=AC$、$AM$ は共通、$∠M=90°$ なので、2つの直角三角形は合同' }]),
+            why: why('なぜ、M は BC のまん中なの？', '正三角形を高さ $AM$ で切ると、**合同な直角三角形が2つ**できる。だから、底辺はちょうど半分になる。', [{ lines: [ctr(`BM=CM=${m.s}`)], note: '$AB=AC$、$AM$ は共通、$∠M=90°$ なので、2つの直角三角形は合同' }]),
             quiz: askTri('AM', 'AMB', [
               ['ABC', '$ABC$ は正三角形。直角は無いよ。高さで半分に分けてみよう'],
               ['BCD', '$BCD$ は底面の正三角形。$AM$ が入っていないよ'],
@@ -471,7 +471,7 @@ const tpyr: Part1 = {
       solve() {
         const b = steps(),
           f = mk();
-        b.start(ctr(`BC=${a.s}," "AB=${l.s}`), { label: '問題の図', goal: `正三角錐の${PW[w]}を求める`, desc: '高さは、頂点 $A$ から底面に垂直に下ろした $AH$。$H$ は底面の真ん中', fig: f.solo({ names: 'ABCDH', lines: { AH: { pen: 'c', w: 3 } } }) });
+        b.start(ctr(`BC=${a.s}," "AB=${l.s}`), { label: '問題の図', goal: `正三角錐の${PW[w]}を求める`, desc: '高さは、頂点 $A$ から底面に垂直に下ろした $AH$。$H$ は底面のまん中', fig: f.solo({ names: 'ABCDH', lines: { AH: { pen: 'c', w: 3 } } }) });
         f.set({ labs: { BC: null } });
         const r = solveTri(b, f, a, l, w);
         return fits(b.done(w === 'h' ? { answer: cm(r.h.s), check: triCheckH(a, l, r.h), doneGoal: '高さが求まった！' } : { answer: cm3(r.V!.s), check: triCheckV(r.V!, r.S!, r.h), doneGoal: '体積が求まった！' }));

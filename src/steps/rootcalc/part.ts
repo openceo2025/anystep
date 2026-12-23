@@ -38,7 +38,7 @@ export function readLen(a: readonly EdNode[], name: string, o: { two?: boolean; 
   if (x <= 0) throw new UserError(`${name}は、0 より大きい数にしてください`);
   if (v.length > (o.two ? 2 : 1)) throw new UserError(`${name}は、${o.two ? '2√3 や √3＋1' : '3 や 2√3'} のような形で入れてください`);
   if (v.some((t) => t.n > 1000 || Math.abs(t.c.n) > 1000 || t.c.d > 100) || x > (o.max ?? 1000)) throw new UserError(`${name}の数が大きすぎます。もう少し小さい数にしてください`);
-  /* 1+2 や √2+√8（1つの長さとして使う所）は、計算した形になおしてから使う */
+  /* 1+2 や √2+√8（1つの長さとして使う所）は、計算した形に直してから使う */
   const one = /^(\d+(\.\d+)?|\d*√\{\d+\}|\[(\d+|\d*√\{\d+\})\/\d+\])$/.test(s);
   /* √5−0 のような 0 の項も、とりのぞく（計算する所が無くなって、途中の式が作れない） */
   if (!one && (!o.two || /[×÷()^]/.test(s) || /(^|[+-])0+(\.0*)?($|[+-])/.test(s))) return { s: rMx(v), v, x };

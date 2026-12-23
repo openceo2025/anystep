@@ -116,7 +116,7 @@ function sideO<T>(x: T, on: boolean): T {
   return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, sideO(v, on)])) as T;
 }
 
-/** まん中で交わる2本の対角線に「？」をつけると、同じ所で重なる。1つずつ、上のほうへずらす（図の中の図も、ぜんぶ直す） */
+/** まん中で交わる2本の対角線に「？」をつけると、同じ所で重なる。1つずつ、上のほうへずらす（図の中の図も、全部直す） */
 function apartQ<T>(x: T): T {
   if (Array.isArray(x)) return x.map(apartQ) as T;
   if (!x || typeof x !== 'object') return x;
@@ -156,7 +156,7 @@ function proved(s: Setup, p: Proof): KitSolution {
   const b = steps(),
     F = new ProofFig(s.d);
   const W = new ProofWriter(b, p, F, { alt: altBase(s), other: s.f.other, overlap: s.f.overlap && p.moves.some((m) => m.k === 'cong') });
-  b.start([say(sentence(s))], { label: '問題を読む', goal: '何を証明するのかを、つかむ', desc: '「〜ならば…」の形の文。わかっていることと、示すことが、どちらも書いてある', fig: F.scene(W.look([])) });
+  b.start([say(sentence(s))], { label: '問題を読む', goal: '何を証明するのかを、つかむ', desc: '「〜ならば…」の形の文。分かっていることと、示すことが、どちらも書いてある', fig: F.scene(W.look([])) });
   W.all();
   const idle = p.unused.filter((i) => i >= s.givens.length - s.hyps.length).map((i) => s.givens[i].t);
   return b.done({

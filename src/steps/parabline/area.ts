@@ -235,7 +235,7 @@ export const pabMod: Mod<PabP> = {
     form: '放物線 $y=$ {0} $x^2$ の上の3点\nA（x 座標 {1}）\nB（x 座標 {2}）\nP（x 座標 {3}）\nの △PAB の面積',
     f: [AF, { name: 'A の x 座標', ...NUM }, { name: 'B の x 座標', ...NUM }, { name: 'P の x 座標', ...NUM }],
     ex: [vals('pab', [1, -2, 3, 1]), vals('pab', ['[1/2]', -4, 2, -2]), vals('pab', [1, -1, 2, 3])],
-    note: 'P は、A と B の間でも、外がわでもよい',
+    note: 'P は、A と B の間でも、外側でもよい',
   },
   read(v: Vals) {
     const a = rA(v, 0),
@@ -346,7 +346,7 @@ export const arsMod: Mod<ArsP> = {
     b.start(ctr(`y=ax^2"、"△OAB=${nMx(S)}`), { label: '図を見る', goal: this.start(t), desc: '$a$ が分からないので、座標も面積も、**$a$ の式**で表す。グラフの目もりは、まだ決まらない', fig: this.fig0(t) });
     b.group({ label: 'A、B の座標を a で表す', goal: 'y 座標を、a の式で表す', desc: `$A${pair(nMx(p), inA(pp))}$、$B${pair(nMx(q), inA(qq))}$`, quiz: ask('$A$ の $y$ 座標を $a$ で表すと、どれ？', `$${inA(pp)}$`, [[`$${inA(qmul(Q(2), p))}$`, '2乗は、2倍とはちがうよ'], p.n < 0 && [`$${inA(qneg(pp))}$`, '負の数の2乗は、正の数だよ'], [`$${inA(p)}$`, '$x$ 座標を2乗するのを、わすれていないかな'], [`$a+${nMx(pp)}$`, '$ax^2$ は、$a$ と $x^2$ を**かけた**ものだよ']]) });
     for (const [n, x, y, P] of [['A', p, pp, A], ['B', q, qq, B]] as const) b.step(ctr(`y=a×#b{${nMx(x).startsWith('-') || x.d > 1 ? `(${nMx(x)})` : nMx(x)}}^2=${inA(y)}"、"${n}${pair(nMx(x), inA(y))}`), { label: `${n} の座標`, desc: `$y=ax^2$ の $x$ に $${nMx(x)}$ を入れる`, fig: cx.put(`d${n}`, cx.bd.dot(n, P, { v: `${n}${pair(nMx(x), inA(y))}` })).fig(`点 ${n} の y 座標を a で表した`, cx.bd.dot(n, P, { v: `${n}${pair(nMx(x), inA(y))}`, hot: true })), fresh: true });
-    b.group({ label: '直線 AB の式を a で表す', goal: '底辺になる切片を、a の式で表す', desc: `傾きは $${sum.n ? inA(sum) : '0'}$、切片は $${inA(c)}$`, quiz: ask('直線 $AB$ の切片を $a$ で表すと、どれ？', `$${inA(c)}$`, [[`$${inA(qneg(c))}$`, '切片の符号を、図でたしかめよう'], sum.n !== 0 && [`$${inA(sum)}$`, 'それは傾き。$A$ の座標を入れて、切片を求めよう'], [`$${inA(qadd(c, pp))}$`, '$A$ の座標を入れたあとの計算を、見直そう']]) });
+    b.group({ label: '直線 AB の式を a で表す', goal: '底辺になる切片を、a の式で表す', desc: `傾きは $${sum.n ? inA(sum) : '0'}$、切片は $${inA(c)}$`, quiz: ask('直線 $AB$ の切片を $a$ で表すと、どれ？', `$${inA(c)}$`, [[`$${inA(qneg(c))}$`, '切片の符号を、図で確かめよう'], sum.n !== 0 && [`$${inA(sum)}$`, 'それは傾き。$A$ の座標を入れて、切片を求めよう'], [`$${inA(qadd(c, pp))}$`, '$A$ の座標を入れたあとの計算を、見直そう']]) });
     const [L, R] = lt(p, q) ? [p, q] : [q, p];
     b.step(eq('"傾き"', `[${inA(qmul(R, R))}-${inA(qmul(L, L))}/${nMx(R)}-${pMx(L)}]=${sum.n ? inA(sum) : '0'}`), {
       label: '傾きを a で表す',
@@ -449,7 +449,7 @@ export const two2Mod: Mod<Two2P> = {
     const l = lineHand(b, cx, { P: A, Q: B, nP: 'A', nQ: 'B', name: '直線 AB', id: 'ab', pen: 'g' });
     if (t.want === 'line') return finish(b, cx, { answer: `$${lnMx(l)}$`, check: `$A$ の $x=${nMx(p)}$ を入れると $y=${nMx(yAt(l, p))}$、$B$ の $x=${nMx(q)}$ を入れると $y=${nMx(yAt(l, q))}$。どちらの点も通っている！`, doneGoal: '直線 AB の式が求められた！' });
     const S = l.a.n ? oabArea(b, cx, A, B, l) : baseArea(b, cx, { A: O, B: lt(p, q) ? A : B, C: lt(p, q) ? B : A, n: ['O', lt(p, q) ? 'A' : 'B', lt(p, q) ? 'B' : 'A'], left: '△OAB', pick: true });
-    /* 靴ひもの式は習わないので、まとめて計算する形でたしかめる */
+    /* 靴ひもの式は習わないので、まとめて計算する形で確かめる */
     const w = qabs(qsub(p, q)),
       oc = qabs(l.b);
     return finish(b, cx, { answer: `$${nMx(S)}$`, check: l.a.n ? `まとめて計算してもよい。$OC=${nMx(oc)}$、$A$ と $B$ の $x$ 座標の差は $${nMx(w)}$ なので、$[1/2]×${nMx(oc)}×${nMx(w)}=${nMx(sHalf(oc, w))}$。同じ面積になった！` : boxCheck(A, B, 'A', 'B'), doneGoal: '△OAB の面積が求められた！' });

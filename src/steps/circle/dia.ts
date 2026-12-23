@@ -48,7 +48,7 @@ interface D2 {
 }
 const d2Job = (p: D2): AngJob => {
   const a = p.w === 'a' ? num(p.q) : p.w === 'b' ? 90 - num(p.q) : 90 - num(p.q);
-  const g = ring({ A: 180, B: 0, C: 2 * a, D: 180 + Math.min(110, Math.max(70, 60 + a)) }, p.w === 'b' ? 'AB AC BC CD AD' : 'AB AC CD AD', { O: true, alt: 'AB を直径とする円 O。点 C は AB の上がわ、点 D は下がわの円の周の上にある' });
+  const g = ring({ A: 180, B: 0, C: 2 * a, D: 180 + Math.min(110, Math.max(70, 60 + a)) }, p.w === 'b' ? 'AB AC BC CD AD' : 'AB AC CD AD', { O: true, alt: 'AB を直径とする円 O。点 C は AB の上側、点 D は下側の円の周の上にある' });
   return p.w === 'd' ? { g, x: 'BAC', given: [['ADC', p.q]] } : { g, x: 'ADC', given: [[p.w === 'a' ? 'BAC' : 'ABC', p.q]] };
 };
 export const dia2: Sub<D2> = {
@@ -57,7 +57,7 @@ export const dia2: Sub<D2> = {
     name: '直径と4つの点',
     group: G_DIA,
     sub: '補助線をひいて 90° を作る',
-    form: 'AB は円 O の直径。C は上がわ、D は下がわの\n円の上の点。{0}°（{a}）',
+    form: 'AB は円 O の直径。C は上側、D は下側の\n円の上の点。{0}°（{a}）',
     f: [numField('角の大きさ')],
     o: [{ name: '分かっている角 → 求める角', items: [{ v: 'a', t: '∠BAC から ∠ADC' }, { v: 'd', t: '∠ADC から ∠BAC' }] }],
     ex: [vals('dia2', [35], ['a']), vals('dia2', [62], ['d']), vals('dia2', [24], ['a'])],

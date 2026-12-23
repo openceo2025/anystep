@@ -223,7 +223,7 @@ export const facTxt = (f: Fac): string => facMx(f, PLAIN, false, false);
 
 /* ---- 調べる ---- */
 
-/** 木の中の項を、内がわ（かっこの中）から順に。first は「その式の先頭の項か」、only は「その式の、ただ1つの項か」 */
+/** 木の中の項を、内側（かっこの中）から順に。first は「その式の先頭の項か」、only は「その式の、ただ1つの項か」 */
 export interface At {
   t: Term;
   first: boolean;

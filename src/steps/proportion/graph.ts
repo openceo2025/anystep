@@ -15,7 +15,7 @@ import { rList, rNum, vals } from '../../kit/vals.ts';
 import { nMx, pMx, qnum } from '../../math/num.ts';
 import { alt, altPro, around, checkSize, fitPlane, flat, flatPro, isDec, labelAt, nameLine, neat, nOf, offAxis, pro, proMx, proPen, ptMx, px, rCoef, scaleOf, sOf, spotAt, stairsFig, subLine, whyDown, whyStraight, yAt, type Mod, type Pro } from './core.ts';
 
-/** 小数の比例定数は、分数になおしたときの分母だけ進むと、整数の点に来る */
+/** 小数の比例定数は、分数に直したときの分母だけ進むと、整数の点に来る */
 const stepOf = (l: Pro): number => l.a.d;
 
 /* ================ graph ================ */
@@ -64,7 +64,7 @@ function solveGraph(p: Gr): ReturnType<Mod<Gr>['solve']> {
   });
   b.step([3, 4].map((i) => eq('y', subLine(l, xs[i]))), { label: 'xが正の数のとき', desc: `$x=${N(xs[3])}$、$x=${N(xs[4])}$ を入れる`, fig: F.scene({ y: [3, 4], dots: 'none', pick: { 3: 'c', 4: 'c' }, alt: '表の右の2つの列がうまった' }), fresh: true, ...(d > 1 ? { why: whyStep(l) } : {}) });
   b.step(eq('y', `#d{${qeq(l.a, Q1) ? '1' : qeq(l.a, Q(-1)) ? '-1' : N(l.a)}}×#b{0}=#c{0}`), { label: 'xが 0 のとき', desc: 'どんな数に $0$ をかけても $0$', fig: F.scene({ y: [2, 3, 4], dots: 'none', pick: { 2: 'c' }, alt: 'x＝0 のとき y＝0' }), fresh: true });
-  b.step([1, 0].map((i) => eq('y', subLine(l, xs[i]))), { label: 'xが負の数のとき', desc: `$x=${N(xs[1])}$、$x=${N(xs[0])}$ を入れる。符号に気をつける`, fig: F.scene({ y: 'all', dots: 'none', pick: { 0: 'c', 1: 'c' }, alt: '表がぜんぶうまった' }), fresh: true });
+  b.step([1, 0].map((i) => eq('y', subLine(l, xs[i]))), { label: 'xが負の数のとき', desc: `$x=${N(xs[1])}$、$x=${N(xs[0])}$ を入れる。符号に気をつける`, fig: F.scene({ y: 'all', dots: 'none', pick: { 0: 'c', 1: 'c' }, alt: '表が全部うまった' }), fresh: true });
   b.add(ctr(xs.slice(0, 3).map((x, i) => ptMx(x, ys[i], l.dec, true)).join('"　"')), {
     label: '点をとる',
     goal: '表の列を、1つずつ点にする',
@@ -184,7 +184,7 @@ function solveOnp(p: Onp): ReturnType<Mod<Onp>['solve']> {
     fresh: true,
     why: why('なぜ、式に入れると分かるの？', 'グラフは、$y=ax$ を成り立たせる点 $(x," "y)$ の**集まり**。だから、式が成り立つ点だけが、グラフの上にある。', [{ fig: stairsFig(l, { dx: l.a.d, x0: 0, n: 3 }), note: 'グラフの上のどの点も、$y÷x$ が比例定数と同じ' }]),
     quiz: choose(`$x=${N(x)}$ のとき、$y$ の値は？`, `$y=${N(r)}$`, [
-      r.n !== 0 && [`$y=${N(qneg(r))}$`, '符号のきまりを、たしかめよう'],
+      r.n !== 0 && [`$y=${N(qneg(r))}$`, '符号のきまりを、確かめよう'],
       !yes && [`$y=${N(y)}$`, 'それは点 P の $y$ 座標。グラフの上の $y$ を、式で計算しよう'],
       [`$y=${nMx(Q(l.a.n * x.d + x.n * l.a.d, l.a.d * x.d), l.dec)}$`, 'たすのではなく、かけるよ'],
     ]),
@@ -248,7 +248,7 @@ interface Match {
 }
 const mg = new Plane({ x: [-6, 6], y: [-4.3, 4.3], sx: 1, sy: 1, nx: 2, ny: 2, h: 252 });
 /** 名前（ア・イ…）を書く所：直線の先の、すぐ横。直線の上に書くと線が切れて見えるので、よこへずらす。
- *  先は2つ（右・左）、ずらす向きも2つ（線の両がわ）あるので、ほかの線・ほかの名前・軸から、いちばんはなれる組み合わせをえらぶ */
+ *  先は2つ（右・左）、ずらす向きも2つ（線の両側）あるので、ほかの線・ほかの名前・軸から、いちばんはなれる組み合わせをえらぶ */
 function letters(ls: readonly Pro[], who: readonly number[]): El[] {
   const T = px(mg),
     O: P2 = [T.x([0, 0]), T.y([0, 0])];
@@ -264,7 +264,7 @@ function letters(ls: readonly Pro[], who: readonly number[]): El[] {
   const cand = ls.map((l, k) => {
     const a = qnum(l.a),
       x = Math.min(5.4, 3.7 / Math.abs(a));
-    /* 先のほうが見分けやすい。じゃまな物があるときだけ、少し内がわ（0.6 の所）に書く */
+    /* 先のほうが見分けやすい。じゃまな物があるときだけ、少し内側（0.6 の所）に書く */
     return [1, -1, 0.6, -0.6].flatMap((e) =>
       [1, -1].map((s) => {
         const p: P2 = [e * x, e * a * x],
@@ -332,7 +332,7 @@ function solveMatch(p: Match): ReturnType<Mod<Match>['solve']> {
       fig: matchFig(p, { pens }),
       fresh: true,
       why: whyDown(ls[neg[0]]),
-      quiz: choose('グラフが**右下がり**になる式は、どれ？', neg.map((i) => `$${form(i)}$`).join('、'), [[pos.map((i) => `$${form(i)}$`).join('、'), '比例定数の符号を見よう'], [ls.map((_, i) => i).filter((i) => i !== neg[0]).map((i) => `$${form(i)}$`).join('、'), '1つずつ、比例定数の符号をたしかめよう'], ls.some((l) => l.a.d > 1) && [ls.map((l, i) => (l.a.d > 1 ? `$${form(i)}$` : '')).filter(Boolean).join('、'), '分数かどうかは、向きに関係ないよ']]),
+      quiz: choose('グラフが**右下がり**になる式は、どれ？', neg.map((i) => `$${form(i)}$`).join('、'), [[pos.map((i) => `$${form(i)}$`).join('、'), '比例定数の符号を見よう'], [ls.map((_, i) => i).filter((i) => i !== neg[0]).map((i) => `$${form(i)}$`).join('、'), '1つずつ、比例定数の符号を確かめよう'], ls.some((l) => l.a.d > 1) && [ls.map((l, i) => (l.a.d > 1 ? `$${form(i)}$` : '')).filter(Boolean).join('、'), '分数かどうかは、向きに関係ないよ']]),
     });
   const order = [...pos, ...neg];
   order.forEach((i, j) => {

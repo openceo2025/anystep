@@ -17,7 +17,7 @@ const mix =
   (t) => {
     let r = t.rng() * list.reduce((s, [w]) => s + w, 0);
     const g = (list.find(([w]) => (r -= w) < 0) ?? list[list.length - 1])[1];
-    /* 条件に合わなかったときは、同じ型で作りなおす（型の割合が、くずれないように） */
+    /* 条件に合わなかったときは、同じ型で作り直す（型の割合が、くずれないように） */
     return until(() => g(t));
   };
 const N = (q: Rat | number): string => nMx(q);
@@ -252,7 +252,7 @@ const ctxr: Gen = (t) => {
   }
   const n = B / R;
   if (Math.abs(n - Math.round(n)) > 1e-9 || n < 3) return null;
-  /* 無くなるまでが多い。ときどき、とちゅうまで（すぐに終わってしまう問題には、しない） */
+  /* 無くなるまでが多い。ときどき、途中まで（すぐに終わってしまう問題には、しない） */
   const stop = n >= 5 && t.chance(0.3) ? Math.round(n) - t.ri(1, 2) : Math.round(n);
   const e = Math.round((B - R * stop) * 100) / 100;
   return Number.isInteger(e) ? vals('ctxr', [b, r, e], [v]) : null;
@@ -262,7 +262,7 @@ const ctxr: Gen = (t) => {
 
 const graphF: Gen = (t) => {
   const a = slopeF(t, 5);
-  /* 小数で書かれた式も、ときどき出す（分数になおしてからかく） */
+  /* 小数で書かれた式も、ときどき出す（分数に直してからかく） */
   if (t.chance(0.14)) return vals('graph', [t.pick(['0.5x+2', '-0.5x+1', '1.5x-2', '-1.5x+3', '0.5x-3', '0.4x+1', '-0.2x+3', '0.6x-2'])]);
   return vals('graph', [linMx({ a, b: Q(t.chance(0.1) ? 0 : t.nz(-4, 4)), dec: false })]);
 };

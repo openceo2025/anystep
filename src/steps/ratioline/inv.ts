@@ -1,4 +1,4 @@
-/* 平行線を2回使う図（nest）と、長さから平行かどうかをたしかめる問題（定理の逆：inv・inv3）。 */
+/* 平行線を2回使う図（nest）と、長さから平行かどうかを確かめる問題（定理の逆：inv・inv3）。 */
 import { UserError } from '../../core/step.ts';
 import { dist, lerpP, polar, type P2 } from '../../figure/geom.ts';
 import { arc } from '../../figure/scene.ts';
@@ -111,7 +111,7 @@ const nest: Part = {
   },
 };
 
-/* ==== 平行かどうかをたしかめる ==== */
+/* ==== 平行かどうかを確かめる ==== */
 
 /** 「AD:AB=DE:BC だけでは平行と言えない」ことを、同じ長さの DE が2か所にとれる図で見せる。
  * n は、頂点・左下・右下・左の辺の点・右の辺の点の名前（ほかの頂点から見るときに、その問題の文字に合わせる） */
@@ -126,7 +126,7 @@ export function whyInv(n: string = 'ABCDE'): Why {
   const D0 = lerpP(A0, B0, 0.6),
     E0 = lerpP(A0, C0, 0.6);
   const h = 6 * Math.cos((a * Math.PI) / 180),
-    e2 = 2 * h - 0.6 * 6.6; // 垂線の足の反対がわ
+    e2 = 2 * h - 0.6 * 6.6; // 垂線の足の反対側
   const G0 = lerpP(A0, C0, e2 / 6.6);
   const P: Record<string, P2> = place({ [a1]: A0, [b1]: B0, [c1]: C0, [d1]: D0, [e1]: E0, G: G0 }, { x0: 60, y0: 26, x1: 283, y1: 196 }, 0.01);
   const p = new Pic({ P, h: 220, edges: [a1 + b1, a1 + c1, bc], later: 'G', auxs: [de, d1 + 'G'], mute: 'G', alt: `三角形 ABC で、点 ${d1} から同じ長さの線分を、辺 ${a1 + c1} の2か所にひける図` });
@@ -269,7 +269,7 @@ const inv: Part = {
 /* ==== 3つの線分から、平行なものを選ぶ ==== */
 
 const F6 = ['AD', 'DB', 'BE', 'EC', 'CF', 'FA'];
-/** 線分・平行な相手の辺・頂点・比べる2組 */
+/** 線分・平行な相手の辺・頂点・くらべる2組 */
 const TRY = [
   { s: 'DE', o: 'AC', v: 'B', l: ['DB', 'AD'], r: ['BE', 'EC'] },
   { s: 'EF', o: 'AB', v: 'C', l: ['EC', 'BE'], r: ['CF', 'FA'] },

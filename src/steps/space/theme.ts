@@ -43,7 +43,7 @@ function preview(s: Any, v: Vals): Scene | null {
   } catch (e) {
     if (!(e instanceof UserError)) throw e;
     if (s.blank) return s.blank(v);
-    /* 欄がぜんぶうまっているのに読めないときは、前の図のまま */
+    /* 欄が全部うまっているのに読めないときは、前の図のまま */
     if (v.f.length && v.f.every((f) => f.length)) return null;
     for (const ex of s.kind.ex) {
       try {

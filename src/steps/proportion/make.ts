@@ -17,7 +17,7 @@ const mix =
   (t) => {
     let r = t.rng() * list.reduce((s, [w]) => s + w, 0);
     const g = (list.find(([w]) => (r -= w) < 0) ?? list[list.length - 1])[1];
-    /* 条件に合わなかったときは、同じ型で作りなおす（型の割合が、くずれないように） */
+    /* 条件に合わなかったときは、同じ型で作り直す（型の割合が、くずれないように） */
     return until(() => g(t));
   };
 const N = (q: Rat | number): string => nMx(q);

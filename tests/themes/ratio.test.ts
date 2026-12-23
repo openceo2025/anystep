@@ -138,10 +138,10 @@ test('ratio：いろいろな形の比例式が解ける', () => {
 });
 
 test('ratio：答えが1つに決まらない比例式・比の数が 0 になる比例式', () => {
-  assert.match(solveOf(theme, 'eq', ['x+1', 2, 'x+3', 2]).answer, /あてはまる数はない/);
+  assert.match(solveOf(theme, 'eq', ['x+1', 2, 'x+3', 2]).answer, /当てはまる数はない/);
   assert.match(solveOf(theme, 'eq', ['x', 2, '2x', 4]).answer, /どんな数でもよい/);
-  assert.match(solveOf(theme, 'eq', [3, 'x-1', 5, '2x-2']).answer, /あてはまる数はない/);
-  assert.match(solveOf(theme, 'eq', ['x', 'x', 2, 3]).answer, /あてはまる数はない/);
+  assert.match(solveOf(theme, 'eq', [3, 'x-1', 5, '2x-2']).answer, /当てはまる数はない/);
+  assert.match(solveOf(theme, 'eq', ['x', 'x', 2, 3]).answer, /当てはまる数はない/);
 });
 
 test('ratio：x が両方の積にあるとき、x の係数が負にならない', () => {
@@ -202,7 +202,7 @@ test('ratio：解けない入力は、画面に出せる文で断る', () => {
   throwsUser(theme, 'chain', ['0.5', '3', '6', '5'], [], '整数');
 });
 
-/** 画面に出る文を、ぜんぶつなげたもの（なぜ？・問いもふくむ。図の座標の数はのぞく） */
+/** 画面に出る文を、全部つなげたもの（なぜ？・問いもふくむ。図の座標の数はのぞく） */
 const allText = (sol: unknown): string => JSON.stringify(sol, (_, x: unknown) => (typeof x === 'number' ? undefined : x));
 
 test('ratio：答えが整数にならないときの、数のよび方', () => {
@@ -223,12 +223,12 @@ test('ratio：同じ数がある比例式でも、「なぜ？」の注意が、
   }
 });
 
-test('ratio：文章題の答えが小数のとき、式の値も小数になおしてから答える', () => {
+test('ratio：文章題の答えが小数のとき、式の値も小数に直してから答える', () => {
   const s = solveOf(theme, 'shade', ['1.5', '1.8', 33], ['bldg']);
   assert.match(s.answer, /27\.5 m/);
-  assert.ok(s.S.some((x) => x.label === '小数になおす'));
+  assert.ok(s.S.some((x) => x.label === '小数に直す'));
   assert.ok(s.G.some((g) => g.desc === '$x=[55/2]=27.5$'));
-  assert.ok(!solveOf(theme, 'shade', ['1.5', '1.2', 8], ['tree']).S.some((x) => x.label === '小数になおす'));
+  assert.ok(!solveOf(theme, 'shade', ['1.5', '1.2', 8], ['tree']).S.some((x) => x.label === '小数に直す'));
 });
 
 test('ratio：文章題は、カードの図のあと、その問題の図にもどって終わる', () => {

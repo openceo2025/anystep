@@ -55,7 +55,7 @@ function onPath(g: Pic, s: number): { p: XY; i: number } {
   }
   return { p: g.V[g.path[0]], i: 0 };
 }
-/** 辺の外がわに置く文字 */
+/** 辺の外側に置く文字 */
 function outer(g: Pic, id: string, a: XY, b: XY, v: string, o: { pen?: 'b' | 'c' | 'k'; bold?: boolean } = {}): El {
   const [cx, cy] = center(g),
     m = lerp(a, b, 0.5);
@@ -168,10 +168,10 @@ function turnSteps(b: Builder, F: DotFig, g: Pic, v: Rat, ts: Rat[], lens: Rat[]
     goal: 'P がどの辺の上にいるかで、場合を分ける',
     desc: `時間 ＝ 道のり ÷ 速さ。P が ${g.path.slice(1, -1).join('・')} で曲がると、△${tri} の変わり方も変わる`,
     quiz: chooseVal(`P が ${name[ask]} に着くのは、何秒後？`, `$${N(ts[ask])}$ 秒後`, [
-      ask > 0 ? [`$${N(qdiv(lens[ask], v))}$ 秒後`, `${g.path[0]} から ${name[ask]} まで、進んだ道のりをぜんぶたそう`] : null,
+      ask > 0 ? [`$${N(qdiv(lens[ask], v))}$ 秒後`, `${g.path[0]} から ${name[ask]} まで、進んだ道のりを全部たそう`] : null,
       [`$${N(sums[ask].reduce((s, q) => qadd(s, q), Q(0)))}$ 秒後`, `それは道のり（cm）だよ。1秒に $${N(v)}$ cm 進むよ`],
       [`$${N(qmul(v, sums[ask].reduce((s, q) => qadd(s, q), Q(0))))}$ 秒後`, '時間は、道のりを速さで「わる」と出るよ'],
-      [`$${N(qadd(ts[ask], Q(1)))}$ 秒後`, '道のりを、もう一度たしかめよう'],
+      [`$${N(qadd(ts[ask], Q(1)))}$ 秒後`, '道のりを、もう一度確かめよう'],
     ]),
     why: why('なぜ、辺ごとに分けるの？', `P がいる辺が変わると、三角形の変わり方が変わるから。グラフも、そこで折れ曲がる。`, [{ play: lens.map((_, i) => F.D.at(F.look((i ? qnum(ts[i - 1]) : 0) * 0.5 + qnum(ts[i]) * 0.5, { upto: { f: -1 } }))), ms: 1200, note: `P が ${g.path.slice(0, -1).map((n, i) => `辺 $${n}${g.path[i + 1]}$`).join(' → ')} の上にいるとき` }], '1つの式だけで、全部を表すことはできない。'),
     ...F.D.run(0, qnum(ts[ts.length - 1]), (t) => F.look(t, { upto: { f: -1 } }), 3200),
@@ -291,7 +291,7 @@ function finishExpr(c: Ctx): ReturnType<Mod['solve']> {
     E = qnum(ps[n - 1].x1);
   const fx = (p: Pc): string => `y=${lin(p.a, p.b)}`;
   const folds = ps.slice(0, -1).map((p, i) => mk(p.x1, yAt(p, p.x1), { id: `v${i}` }));
-  /* さいごの区間のまん中の時間で、どの式を使うかをきく */
+  /* 最後の区間のまん中の時間で、どの式を使うかをきく */
   const last = ps[n - 1],
     m0 = qmul(half, qadd(last.x0, last.x1)),
     m = le(Q(Math.floor(qnum(m0))), last.x0) ? m0 : Q(Math.floor(qnum(m0)));
@@ -494,7 +494,7 @@ export const dotrMod: Mod<DotR> = {
 /* ---- dotx：変域ごとに、式で表す ---- */
 
 type ExprP = { tri: true; p: DotR } | { tri: false; p: Dot };
-/** 解き方は dot・dotr と同じ。さいごに「式と変域」をまとめる */
+/** 解き方は dot・dotr と同じ。最後に「式と変域」をまとめる */
 export const dotxMod: Mod<ExprP> = {
   kind: {
     k: 'dotx',
@@ -632,7 +632,7 @@ export const dot2Mod: Mod<Dot2> = {
         [`$y=${lin(qmul(pc.a, Q(2)), qmul(pc.b, Q(2)))}$`, '台形の面積は、$[1/2]$ をかけるよ'],
         opp ? [`$y=${lin(qmul(m, qadd(p, q)), pc.b)}$`, `$BQ$ は ${ln(bq)}。Q の分は、ひき算になるよ`] : [`$y=${lin(qmul(m, p), Q(0))}$`, '$BQ$ の分も、入れよう'],
         [`$y=${lin(qneg(pc.a), pc.b)}$`, '面積は、ふえていくかな、へっていくかな'],
-        [`$y=${lin(pc.a, qadd(pc.b, a))}$`, '$x=0$ のときの面積を、たしかめよう'],
+        [`$y=${lin(pc.a, qadd(pc.b, a))}$`, '$x=0$ のときの面積を、確かめよう'],
       ]),
     });
     bd.step([ctr(`y=[1/2]×(${ap}+${bq})×${N(a)}`)], { label: '公式に入れる', desc: '台形の面積 ＝ $[1/2]$ ×（上底＋下底）× 高さ', fresh: true, fig: D.at(look(E * 0.6, { upto: { f: -1 }, xv: null }, 3)), why: why('なぜ、これも一次関数になるの？', '高さ $AB$ は変わらない。上底と下底の和が、いつも同じ速さで変わるから。', [{ lines: [ctr(`${ap}+${bq}=${lin(k, sum0)}`)], note: `上底と下底の和は、1秒に $${N(k)}$ cm ずつ変わる` }]) });
@@ -703,7 +703,7 @@ export const ovlMod: Mod<Ovl> = {
       t3 = qdiv(all, v);
     const eqW = qeq(w1, w2);
     const pcs = eqW ? [pcOf(Q(0), Q(0), t1, S), pcOf(t1, S, t3, Q(0))] : [pcOf(Q(0), Q(0), t1, S), pcOf(t1, S, t2, S), pcOf(t2, S, t3, Q(0))];
-    const names = eqW ? ['重なりがふえる間', '重なりがへる間'] : ['重なりがふえる間', 'ぜんぶ重なっている間', '重なりがへる間'];
+    const names = eqW ? ['重なりがふえる間', '重なりがへる間'] : ['重なりがふえる間', '全部重なっている間', '重なりがへる間'];
     /* 絵：アは左から右へ。通りぬけるまで入るように縮める */
     const [H1, W1, H2, W2, V] = [h1, w1, h2, w2, v].map(qnum);
     const k = Math.min(186 / (2 * W1 + W2), 56 / Math.max(H1, H2)),
@@ -751,7 +751,7 @@ export const ovlMod: Mod<Ovl> = {
         [`$${N(small)}$ 秒後`, `それは長さ（cm）だよ。1秒に $${N(v)}$ cm 動くよ`],
         [`$${N(qdiv(h, v))}$ 秒後`, 'たてではなく、よこの長さで考えよう'],
       ]),
-      why: why('なぜ、とちゅうで変わり方が変わるの？', '重なりは、せまいほうがすっかり入ると、もうふえない。出はじめると、へっていく。', [{ play: (eqW ? [0.5, 1, 1.5] : [0.5, (1 + qnum(t2) / qnum(t1)) / 2, (qnum(t2) + E) / 2 / qnum(t1)]).map((j) => D.at(look(qnum(t1) * j, { upto: { f: -1 } }))), ms: 1200, note: eqW ? 'ふえる → ぴったり重なる → へる' : 'ふえる → 同じまま → へる' }]),
+      why: why('なぜ、途中で変わり方が変わるの？', '重なりは、せまいほうがすっかり入ると、もうふえない。出はじめると、へっていく。', [{ play: (eqW ? [0.5, 1, 1.5] : [0.5, (1 + qnum(t2) / qnum(t1)) / 2, (qnum(t2) + E) / 2 / qnum(t1)]).map((j) => D.at(look(qnum(t1) * j, { upto: { f: -1 } }))), ms: 1200, note: eqW ? 'ふえる → ぴったり重なる → へる' : 'ふえる → 同じまま → へる' }]),
       ...D.run(0, E, (t) => look(t, { upto: { f: -1 } }), 3200),
     });
     const p0 = pcs[0];
@@ -770,7 +770,7 @@ export const ovlMod: Mod<Ovl> = {
     bd.step([ctr(`y=${N(h)}×${vx}=#a{${lin(p0.a, Q(0))}}`)], { label: '面積の式にする', desc: `長方形の面積 ＝ たて × よこ。$${dom(p0)}$`, ...D.run(0, qnum(t1), (t) => look(t, { upto: { f: t }, now: ['f'] })), fresh: true });
     if (!eqW)
       bd.add([ctr(`y=${N(h)}×${N(small)}=#a{${N(S)}}`)], {
-        label: 'ぜんぶ重なる間の式',
+        label: '全部重なる間の式',
         goal: `$${dom(pcs[1])}$ の間の面積を求める`,
         desc: `よこのせまい${lt(w1, w2) ? 'ア' : 'イ'}が、すっかり重なっている。面積は ${cm2(S)} のまま`,
         quiz: chooseVal(`$${dom(pcs[1])}$ の間の式は、どれ？`, `$y=${N(S)}$`, [
@@ -795,7 +795,7 @@ export const ovlMod: Mod<Ovl> = {
         [ln(lin(v, qneg(all))), 'ひく順が逆だよ'],
       ]),
     });
-    bd.step([eq('"よこ"', ex)], { label: '残りのよこを表す', desc: `ぜんぶ出るまでに $${N(w1)}+${N(w2)}=${N(all)}$ cm 動く。残りは ${ln(ex)}`, fig: D.at(look((qnum(pz.x0) + E) / 2, { upto: { f: qnum(pz.x0) }, xv: null, lab: 'よこ' })), fresh: true, why: why('なぜ、2つのよこをたすの？', 'アの左はしが、イの右はしまで来ると、重なりがなくなる。それまでに動く道のりが、2つのよこの和。', [{ play: [0, (qnum(pz.x0) + E) / 2, E].map((t) => D.at(look(t, {}))), ms: 1200, note: `$${N(w1)}+${N(w2)}=${N(all)}$ cm 動くと、ちょうど出る` }]) });
+    bd.step([eq('"よこ"', ex)], { label: '残りのよこを表す', desc: `全部出るまでに $${N(w1)}+${N(w2)}=${N(all)}$ cm 動く。残りは ${ln(ex)}`, fig: D.at(look((qnum(pz.x0) + E) / 2, { upto: { f: qnum(pz.x0) }, xv: null, lab: 'よこ' })), fresh: true, why: why('なぜ、2つのよこをたすの？', 'アの左はしが、イの右はしまで来ると、重なりがなくなる。それまでに動く道のりが、2つのよこの和。', [{ play: [0, (qnum(pz.x0) + E) / 2, E].map((t) => D.at(look(t, {}))), ms: 1200, note: `$${N(w1)}+${N(w2)}=${N(all)}$ cm 動くと、ちょうど出る` }]) });
     bd.step([ctr(`y=${N(h)}(${ex})`)], { label: '面積の式に入れる', desc: 'たて × よこ', fresh: true });
     bd.step([ctr(`y=#a{${lin(pz.a, pz.b)}}\u3000(${dom(pz)})`)], { label: 'かっこをはずす', desc: `$${N(h)}$ を、かっこの中のどちらにもかける`, ...D.run(qnum(pz.x0), E, (t) => look(t, { upto: { f: t }, now: ['f'] })) });
     return finishDot(c, q, askX, false, '重なりのたてもよこも');
@@ -862,7 +862,7 @@ export const dreadMod: Mod<DRead> = {
     const ab0 = know === 'ab' ? `${N(a)}'cm'` : '"？"';
     const s0 = { AB: ab0, BC: '"？"' };
     const run = (from: number, to: number, l: (t: number) => Partial<Look>, side: Record<string, string>, ms = 2000) => ({ fig: view(to, l(to), side), tween: (j: number) => view(from + (to - from) * j, l(from + (to - from) * j), side), ms });
-    bd.start([], { label: '問題のグラフ', goal: 'グラフの折れ目を、たしかめる', desc: `$x=${N(x1)}$ と $x=${N(x2)}$ で、変わり方が変わっている`, fig: view(0, { marks: [M1, M2], xv: Q(0) }, s0) });
+    bd.start([], { label: '問題のグラフ', goal: 'グラフの折れ目を、確かめる', desc: `$x=${N(x1)}$ と $x=${N(x2)}$ で、変わり方が変わっている`, fig: view(0, { marks: [M1, M2], xv: Q(0) }, s0) });
     bd.add([say(`$x=${N(x1)}$ で **B**、$x=${N(x2)}$ で **C** に着く`)], {
       label: '折れ目の意味を読む',
       goal: '折れ目の時に、P がどこにいるかを考える',

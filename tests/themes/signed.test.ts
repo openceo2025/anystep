@@ -88,7 +88,7 @@ test('signed：かっこが2重の式が解ける', () => {
     assert.deepEqual(mathIn(solveOf(theme, 'calc', [s]).answer), [a], s);
     assert.deepEqual(lintVals(theme, vals('calc', [s])).problems, [], s);
   }
-  /* 外がわは、教科書と同じ中かっこで書く */
+  /* 外側は、教科書と同じ中かっこで書く */
   assert.match(plain(solveOf(theme, 'calc', ['4×(3-(5-7))']).S[0].lines.map((l) => (l.kind === 'text' ? '' : l.R)).filter((m) => m !== '')[0] as M), /^4 × \{3 − \(5 − 7\)\}$/);
 });
 

@@ -27,7 +27,7 @@ interface Place {
   /** y のよび方・単位 */
   y: string;
   u: string;
-  /** ことばの式 と、文字をあてはめた式（右辺） */
+  /** ことばの式 と、文字を当てはめた式（右辺） */
   word: string;
   raw: (h: string) => string;
   /** ことばの式の、よくあるまちがい */
@@ -114,7 +114,7 @@ function solveCtx(p: CtxP): ReturnType<Mod<CtxP>['solve']> {
     return paper(els, 152, a);
   };
   const isSq = pl.pow === 2;
-  b.start(eq('y', '？'), { label: '図に x を書く', goal: `${pl.y} $y$ を、$x$ の式で表す`, desc: '変わる量に $x$ と $y$ をあてはめて、図で見る', fig: scene(0, `${pl.t}の図。長さに x と書いてある`) });
+  b.start(eq('y', '？'), { label: '図に x を書く', goal: `${pl.y} $y$ を、$x$ の式で表す`, desc: '変わる量に $x$ と $y$ を当てはめて、図で見る', fig: scene(0, `${pl.t}の図。長さに x と書いてある`) });
   b.add(ctr(`y=${pl.word}`), {
     label: 'ことばの式にする',
     goal: `${pl.y}を求める式を、思い出す`,
@@ -122,7 +122,7 @@ function solveCtx(p: CtxP): ReturnType<Mod<CtxP>['solve']> {
     fresh: true,
     quiz: choose(`${pl.y}を求める式は、どれ？`, `$${pl.word}$`, pl.wordNg.map(([a, w]): [string, string] => [`$${a}$`, w])),
   });
-  b.add(eq('y', pl.raw(h)), { label: '文字と数をあてはめる', goal: 'ことばの所を、$x$ と数にかえる', desc: '図に書いた $x$ と数を、そのまま入れる', fig: scene(1, `${pl.t}の図と、式`), fresh: true, why: why('$y$ と $x$ の式に、なぜするの？'.replace(/\$/g, ''), '式にすると、$x$ がどんな数でも、$y$ がすぐに求められる。変わり方の**きまり**も見える。', [{ lines: [eq('y', pl.word), eq('y', pl.raw(h))], note: '長さの所を $x$ にかえただけ' }]) });
+  b.add(eq('y', pl.raw(h)), { label: '文字と数を当てはめる', goal: 'ことばの所を、$x$ と数にかえる', desc: '図に書いた $x$ と数を、そのまま入れる', fig: scene(1, `${pl.t}の図と、式`), fresh: true, why: why('$y$ と $x$ の式に、なぜするの？'.replace(/\$/g, ''), '式にすると、$x$ がどんな数でも、$y$ がすぐに求められる。変わり方の**きまり**も見える。', [{ lines: [eq('y', pl.word), eq('y', pl.raw(h))], note: '長さの所を $x$ にかえただけ' }]) });
   b.add(eq('y', rightPen), {
     label: '式を整理する',
     goal: '文字と数をまとめて、短く書く',
@@ -273,7 +273,7 @@ function solveLaw(p: LawP): ReturnType<Mod<LawP>['solve']> {
   } else {
     b.group({ label: 'x の値を求める', goal: `式に $y=${n}$ を入れて、$x$ を求める`, desc: `2乗して $${N(x2)}$ になる数を考える`, quiz: xQuiz(q, v) });
     putY(b, q, v);
-    b.add(ctr(`x=${r}`), { label: 'あてはまる方をえらぶ', goal: '時間として、意味のある答えをえらぶ', desc: '時間は 0 より大きい数。だから、正のほうだけが答え', fig: F.scene({ now: X, on: ray, ghosts }, `高さ ${alt(n)} の所の x は、${alt(r)}`), ...rise, fresh: true, why: why('なぜ、答えが1つになるの？', '方程式の答えは2つでも、**場面に合うのは1つ**だけ。はじまる前の時間（負の数）は、考えない。', [{ fig: F.scene({ now: X, on: ray }, 'グラフは x が 0 以上の所だけ'), note: 'この場面のグラフは、$x≧0$ の右半分だけ' }]), quiz: choose('答えになるのは、どれ？', `$x=${r}$`, [[`$x=-${r}$`, '時間が負の数になることは、あるかな'], [`$x=${r}$ と $x=-${r}$ の両方`, '「何秒かかるか」に合う数は、どれかな']]) });
+    b.add(ctr(`x=${r}`), { label: '当てはまる方をえらぶ', goal: '時間として、意味のある答えをえらぶ', desc: '時間は 0 より大きい数。だから、正のほうだけが答え', fig: F.scene({ now: X, on: ray, ghosts }, `高さ ${alt(n)} の所の x は、${alt(r)}`), ...rise, fresh: true, why: why('なぜ、答えが1つになるの？', '方程式の答えは2つでも、**場面に合うのは1つ**だけ。はじまる前の時間（負の数）は、考えない。', [{ fig: F.scene({ now: X, on: ray }, 'グラフは x が 0 以上の所だけ'), note: 'この場面のグラフは、$x≧0$ の右半分だけ' }]), quiz: choose('答えになるのは、どれ？', `$x=${r}$`, [[`$x=-${r}$`, '時間が負の数になることは、あるかな'], [`$x=${r}$ と $x=-${r}$ の両方`, '「何秒かかるか」に合う数は、どれかな']]) });
   }
   return b.done({
     answer: toY ? `$${y}'m'$` : `$${unitX}$`,

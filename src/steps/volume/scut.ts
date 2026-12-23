@@ -1,6 +1,6 @@
 /* 立体を切る・紙を折る・面のまん中を結ぶ問題の途中式。
  *
- * どれも「切ったあとの立体を、向きを変えて置きなおす」と、底面と高さが見つかる。
+ * どれも「切ったあとの立体を、向きを変えて置き直す」と、底面と高さが見つかる。
  * 図では、切り取った立体をくるっと回して、直角三角形を下にして置いて見せる。 */
 import { byLabel, choose, dbl, eq, half, pi, Q, qadd, qdiv, qeq, qmul, qnum, qsub, qt, seedOf, sq, THIRD, tMul, type Builder, type Fm, type Of, type Qt, type Rat } from './base.ts';
 import { CutFig, FoldFig, OctaFig, SlantFig, WedgeFig } from './fcut.ts';
@@ -13,7 +13,7 @@ import { thirdOf, whyCircle, whyReduce, whyTrap } from './whys.ts';
 
 const cm3 = (f: Fm, v: Rat | Qt): string => `$${f.u(v, 'cm3')}$`;
 
-/** 錐の体積の行（[1/3]×底面積×高さ → 約分 → 答え）。last は、さいごの行の書き方と図 */
+/** 錐の体積の行（[1/3]×底面積×高さ → 約分 → 答え）。last は、最後の行の書き方と図 */
 function tipRows(b: Builder, f: Fm, L: string, S: Rat, h: Rat, o: { fig: Scene; last: Scene; ans: boolean; ng: ([string, string] | null)[]; title: string; pen: 'd' | 'e' }): Rat {
   const V = qmul(qmul(S, h), THIRD);
   b.group({
@@ -84,7 +84,7 @@ export function solveCut(b: Builder, p: Of<'cut'>, f: Fm): Out {
     });
   const tet = fig.tet;
   b.add(eq('三角錐', '[1/3]×#b{底面積}×#c{高さ}'), {
-    label: '三角錐を置きなおす',
+    label: '三角錐を置き直す',
     goal: '切り取った立体の、底面と高さを見つける',
     desc: '直角三角形の面を下にして置くと、底面と高さが見つかる',
     quiz: choose('この三角錐の#b{底面}を、どの面にすると計算しやすい？', '直角三角形の面', [
@@ -166,7 +166,7 @@ export function solveWedge(b: Builder, p: Of<'wedge'>, f: Fm): Out {
     goal: '切り取った下の立体の、底面と高さを見つける',
     desc: `頂点が A、底面が#b{${kind} ${base}} の四角錐。高さは#c{辺 AB}`,
     quiz: choose(`#b{面 ${base}} を底面とみると、#c{高さ}はどの辺？`, '辺 AB', [
-      [full ? '辺 BE' : '辺 BE の長さ', 'BE は、三角柱の高さだよ。いまの底面は右がわに立っている面。それに垂直な辺をさがそう'],
+      [full ? '辺 BE' : '辺 BE の長さ', 'BE は、三角柱の高さだよ。いまの底面は右側に立っている面。それに垂直な辺をさがそう'],
       ['辺 AC', 'AC は、底面にななめにつながっているよ。垂直な辺は？'],
       ['辺 BC', 'BC は、底面の中にある辺だよ'],
     ]),
@@ -238,7 +238,7 @@ export function solveSlant(b: Builder, p: Of<'slant'>, f: Fm): Out {
       ['円錐', '切り口どうしが、ぴったり合わさるよ。上の面はどうなるかな'],
     ]),
     ...two,
-    why: why('なぜ、2つ合わせるといいの？', 'ななめに切った立体には、公式がない。でも、同じものを2つ合わせると、公式が使える円柱になる。', [{ play: [0.12, 0.3, 0.38, 0.46, 0.54, 0.63, 0.8].map((q) => still(two.tween, q)).concat(two.fig), note: `どこではかっても、高さの合計は $${f.n(a)}+${f.n(B)}=${f.n(ab)}$ cm` }], '三角形の面積を、2つ合わせて平行四辺形にして考えたのと同じ。さいごに**半分にする**のをわすれないように。'),
+    why: why('なぜ、2つ合わせるといいの？', 'ななめに切った立体には、公式がない。でも、同じものを2つ合わせると、公式が使える円柱になる。', [{ play: [0.12, 0.3, 0.38, 0.46, 0.54, 0.63, 0.8].map((q) => still(two.tween, q)).concat(two.fig), note: `どこではかっても、高さの合計は $${f.n(a)}+${f.n(B)}=${f.n(ab)}$ cm` }], '三角形の面積を、2つ合わせて平行四辺形にして考えたのと同じ。最後に**半分にする**のをわすれないように。'),
   });
   b.group({
     label: '底面積を求める',
@@ -269,7 +269,7 @@ export function solveSlant(b: Builder, p: Of<'slant'>, f: Fm): Out {
   b.step(eq('体積', `#e{${f.u(V, 'cm3')}}`), { label: '計算して単位をつける', desc: `$${f.n(D.c)}÷2=${f.n(V.c)}$ だから、$${f.q(V)}$`, fig: fig.total(f.u(V, 'cm3'), true) });
   const lo = tMul(S, a),
     hi = tMul(S, B);
-  return { answer: cm3(f, V), check: `円柱の体積は、高さ $${f.n(a)}$ cm なら $${f.q(lo)}$ で、高さ $${f.n(B)}$ cm なら $${f.q(hi)}$ になる。答えの $${f.q(V)}$ は、そのちょうど真ん中になっている`, doneGoal: '体積が求められた！' };
+  return { answer: cm3(f, V), check: `円柱の体積は、高さ $${f.n(a)}$ cm なら $${f.q(lo)}$ で、高さ $${f.n(B)}$ cm なら $${f.q(hi)}$ になる。答えの $${f.q(V)}$ は、そのちょうどまん中になっている`, doneGoal: '体積が求められた！' };
 }
 
 /* ---- 正方形の紙を折って、三角錐をつくる ---- */
@@ -282,7 +282,7 @@ export function solveFold(b: Builder, p: Of<'fold'>, f: Fm): Out {
   const S = half(sq(m)),
     V = qmul(qmul(S, a), THIRD),
     F = sq(a);
-  b.start([], { label: '問題の図', desc: `1辺 $${f.n(a)}$ cm の正方形の紙。E・F は、辺 BC・CD の真ん中の点`, goal: w === 'v' ? '折ってできる三角錐の体積を求める' : w === 's' ? '折ってできる三角錐の表面積を求める' : '三角形 AEF を底面としたときの高さを求める', fig: fig.start() });
+  b.start([], { label: '問題の図', desc: `1辺 $${f.n(a)}$ cm の正方形の紙。E・F は、辺 BC・CD のまん中の点`, goal: w === 'v' ? '折ってできる三角錐の体積を求める' : w === 's' ? '折ってできる三角錐の表面積を求める' : '三角形 AEF を底面としたときの高さを求める', fig: fig.start() });
   const fold = fig.fold(b.figure!);
   const whyFold: Why = why('どの辺が、高さになるの？', '正方形の角はどれも直角。折ると、B・C・D の3つの直角が、1つの点に集まる。', [
     { play: [fig.start(), ...[0.17, 0.27, 0.45, 0.62, 0.75].map((q) => still(fold.tween, q)), fold.fig], note: `集まった点から出る3つの辺は、$${f.n(m)}$ cm・$${f.n(m)}$ cm・$${f.n(a)}$ cm。どれも、たがいに垂直` },
@@ -301,7 +301,7 @@ export function solveFold(b: Builder, p: Of<'fold'>, f: Fm): Out {
       ms: fold.ms,
       why: why('面を1つずつ計算しなくていいの？', '三角錐の面をひらくと、もとの正方形にもどる。だから、正方形の面積を求めればいい。', [
         { play: [...[0.45, 0.27, 0.17].map((q) => still(fold.tween, q)), fig.start()], note: '4つの面が、すきまなく正方形にもどる' },
-        { lines: [eq('三角形 ABE', `[1/2]×${f.n(a)}×${f.n(m)}=${f.n(half(qmul(a, m)))}`), eq('三角形 ADF', `[1/2]×${f.n(a)}×${f.n(m)}=${f.n(half(qmul(a, m)))}`), eq('三角形 CEF', `[1/2]×${f.n(m)}×${f.n(m)}=${f.n(S)}`), eq('三角形 AEF', f.n(qsub(F, qadd(qmul(a, m), S))))], note: `ぜんぶたすと $${f.n(F)}$` },
+        { lines: [eq('三角形 ABE', `[1/2]×${f.n(a)}×${f.n(m)}=${f.n(half(qmul(a, m)))}`), eq('三角形 ADF', `[1/2]×${f.n(a)}×${f.n(m)}=${f.n(half(qmul(a, m)))}`), eq('三角形 CEF', `[1/2]×${f.n(m)}×${f.n(m)}=${f.n(S)}`), eq('三角形 AEF', f.n(qsub(F, qadd(qmul(a, m), S))))], note: `全部たすと $${f.n(F)}$` },
       ], '体積と表面積は、別の量。折っても表面積（紙の広さ）は変わらない。'),
     });
     b.group({ label: '面積を計算する', goal: '正方形の面積を求める', desc: `$${f.n(a)}×${f.n(a)}=${f.n(F)}$。単位は cm²`, quiz: choose('表面積は、どれ？', `$${f.u(F, 'cm2')}$`, [[`$${f.u(F, 'cm3')}$`, 'cm³ は体積の単位だよ'], [`$${f.u(qmul(a, Q(4)), 'cm2')}$`, 'それは、正方形のまわりの長さの計算だよ'], [`$${f.u(half(F), 'cm2')}$`, '紙は、重なっていないよ']]) });
@@ -317,7 +317,7 @@ export function solveFold(b: Builder, p: Of<'fold'>, f: Fm): Out {
     desc: `B・C・D が1つの点に集まる。直角三角形を#b{底面}にすると、#c{高さ}は紙の1辺の $${f.n(a)}$ cm`,
     quiz: choose('折ると、点 B・C・D はどうなる？', '1つの点に集まる', [
       ['三角形の頂点になって、はなれている', 'BE と CE は同じ長さ。E で折ると、B と C はどうなるかな'],
-      ['A と重なる', 'A からのきょりは、折っても変わらないよ'],
+      ['A と重なる', 'A からの距離は、折っても変わらないよ'],
     ]),
     ...fold,
     why: whyFold,
@@ -329,10 +329,10 @@ export function solveFold(b: Builder, p: Of<'fold'>, f: Fm): Out {
     quiz: choose('#b{底面積}を求める式は、どれ？', `$[1/2]×${f.n(m)}×${f.n(m)}$`, [
       [`$[1/2]×${f.n(a)}×${f.n(m)}$`, 'それは三角形 ABE の面積だよ。いま下になっている面の、2つの辺を見よう'],
       [`$${f.n(m)}×${f.n(m)}$`, 'それは正方形の面積だよ。三角形は、その半分'],
-      [`$[1/2]×${f.n(a)}×${f.n(a)}$`, `E・F は真ん中の点だから、辺の長さは $${f.n(a)}$ cm の半分だよ`],
+      [`$[1/2]×${f.n(a)}×${f.n(a)}$`, `E・F はまん中の点だから、辺の長さは $${f.n(a)}$ cm の半分だよ`],
     ]),
   });
-  b.step(eq('#b{底面積}', `[1/2]×${f.n(m)}×${f.n(m)}`), { label: '底面積の式を書く', desc: `辺の真ん中で折るから、直角をはさむ2辺は $${f.n(a)}÷2=${f.n(m)}$ cm`, fig: tet.face() });
+  b.step(eq('#b{底面積}', `[1/2]×${f.n(m)}×${f.n(m)}`), { label: '底面積の式を書く', desc: `辺のまん中で折るから、直角をはさむ2辺は $${f.n(a)}÷2=${f.n(m)}$ cm`, fig: tet.face() });
   b.step(eq('#b{底面積}', `#b{${f.n(S)}}`), { label: '底面積を計算する', desc: `$${f.n(m)}×${f.n(m)}=${f.n(sq(m))}$ の半分で、$${f.n(S)}$`, fig: tet.face({ S: f.u(S, 'cm2') }) });
   tipRows(b, f, '体積', S, a, { fig: tet.stand({ S: f.u(S, 'cm2') }), last: tet.stand({ V: f.u(V, 'cm3') }), ans: true, title: '三角錐', pen: w === 'v' ? 'e' : 'd', ng: [[`$[1/3]×${f.n(S)}×${f.n(m)}$`, `底面に垂直な辺は、紙の1辺がそのまま立ったものだよ`]] });
   if (w === 'v') return { answer: cm3(f, V), check: `たて $${f.n(m)}$ cm、横 $${f.n(m)}$ cm、高さ $${f.n(a)}$ cm の直方体の、ちょうど $[1/6]$ になる。$${f.n(m)}×${f.n(m)}×${f.n(a)}×[1/6]=${f.n(V)}$ で、同じになった`, doneGoal: '三角錐の体積が求められた！' };
@@ -395,7 +395,7 @@ export function solveOcta(b: Builder, p: Of<'octa'>, f: Fm): Out {
       ['同じ大きさの立方体 2 つ', 'まん中の正方形で、上下に分けてみよう'],
     ]),
     ...split,
-    why: why('なぜ、2つに分けるの？', '正八面体には、すぐ使える公式がない。まん中で切ると、公式が使える正四角錐になる。', [{ play: [split.tween!(0.2), split.fig], note: '上と下は、同じ形・同じ大きさ' }], '「2つ分」にするのを、さいごにわすれないように。'),
+    why: why('なぜ、2つに分けるの？', '正八面体には、すぐ使える公式がない。まん中で切ると、公式が使える正四角錐になる。', [{ play: [split.tween!(0.2), split.fig], note: '上と下は、同じ形・同じ大きさ' }], '「2つ分」にするのを、最後にわすれないように。'),
   });
   b.group({
     label: '底面積を求める',
@@ -415,7 +415,7 @@ export function solveOcta(b: Builder, p: Of<'octa'>, f: Fm): Out {
     desc: `上の面からまん中までだから、立方体の1辺の半分で $${f.n(m)}$ cm`,
     quiz: choose('四角錐1つの#c{高さ}は、どれ？', `$${f.u(m)}$`, [
       [`$${f.u(a)}$`, 'それは、上のはしから下のはしまでの長さだよ。1つ分は、その半分'],
-      [`$${f.u(qmul(a, THIRD))}$`, 'まん中の正方形は、上と下のちょうど真ん中にあるよ'],
+      [`$${f.u(qmul(a, THIRD))}$`, 'まん中の正方形は、上と下のちょうどまん中にあるよ'],
     ]),
     fig: fig.half(),
   });

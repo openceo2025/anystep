@@ -54,7 +54,7 @@ export function whyBase(t: Tri): Why {
           bd.scene([...triOf(bd, t), ...bd.bar('s', t.B, t.C, nMx(L), { pen: h ? 'b' : 'c', hot: true }), ...names(bd, t)], `辺 ${s} は方眼にそっているので、長さは ${nMx(L)} と分かる`),
         ],
         ms: 1300,
-        note: slant ? `ななめの $${sl}$ は、方眼のます目で長さを数えられない。$${s}$ なら、数えて $${nMx(L)}$` : `$${s}$ は方眼の線にそっているので、数えて $${nMx(L)}$`,
+        note: slant ? `ななめの $${sl}$ は、方眼のマス目で長さを数えられない。$${s}$ なら、数えて $${nMx(L)}$` : `$${s}$ は方眼の線にそっているので、数えて $${nMx(L)}$`,
       },
     ],
     'どの辺を底辺にしても、面積は同じ。だから、**長さがすぐ分かる辺**をえらべばいい。',
@@ -80,7 +80,7 @@ export function whyLen(P: Pt, C: Pt, n: string): Why {
     `なぜ、大きいほうから小さいほうをひくの？`,
     `長さは「どれだけはなれているか」。**大きい $${w}$ 座標 − 小さい $${w}$ 座標** で、いつも正の数になる。`,
     [
-      { fig: f1, note: over ? `$0$ までが $${nMx(qneg(a))}$、$0$ から先が $${nMx(c)}$。合わせて $${nMx(L)}$` : `方眼のます目を数えても、$${nMx(L)}$` },
+      { fig: f1, note: over ? `$0$ までが $${nMx(qneg(a))}$、$0$ から先が $${nMx(c)}$。合わせて $${nMx(L)}$` : `方眼のマス目を数えても、$${nMx(L)}$` },
       { lines: calc0(`${minus(c, a)}=${nMx(L)}`), note: over ? '負の数をひくと、たし算になる。だから、合わせた長さと同じ' : 'ひき算でも、同じ数になる' },
     ],
     a.n < 0 ? `$${nMx(a)}$ の $-$ を落として、$${nMx(c)}-${nMx(qneg(a))}$ としないように。` : '小さいほうから大きいほうをひくと、負の数になる。長さは、かならず正の数。',
@@ -125,7 +125,7 @@ export function whyAxis(ax: 'x' | 'y', l: Ln, P: Pt): Why {
   return why(
     `なぜ、${o} に 0 を入れるの？`,
     `$${ax}$ 軸の上の点は、どこでも $${o}$ 座標が **0**。直線の式で $${o}=0$ とすると、$${ax}$ 軸と交わる所が分かる。`,
-    [{ play: [bd.scene([bd.seg('ax', ax === 'x' ? [bd.g.x0, 0] : [0, bd.g.y0], ax === 'x' ? [bd.g.x1, 0] : [0, bd.g.y1], { pen: 'b', w: 3.4 }), ...s.flatMap((q, i) => bd.dot(`q${i}`, q, { v: i % 2 ? '' : pMxy(q), pen: 'b' }))], `${ax} 軸の上の点は、どれも ${o} 座標が 0`), bd.scene([bd.seg('ax', ax === 'x' ? [bd.g.x0, 0] : [0, bd.g.y0], ax === 'x' ? [bd.g.x1, 0] : [0, bd.g.y1], { pen: 'b', w: 3.4 }), ...bd.line('l', l, { pen: 'd' }), ...bd.dot('X', P, { v: pMxy(P), pen: 'e', hot: true })], `直線が ${ax} 軸と交わる点`)], ms: 1400, note: `$${ax}$ 軸の上の点は、$${o}$ 座標がぜんぶ $0$。直線 $${lnMx(l)}$ とは $${pMxy(P)}$ で交わる` }],
+    [{ play: [bd.scene([bd.seg('ax', ax === 'x' ? [bd.g.x0, 0] : [0, bd.g.y0], ax === 'x' ? [bd.g.x1, 0] : [0, bd.g.y1], { pen: 'b', w: 3.4 }), ...s.flatMap((q, i) => bd.dot(`q${i}`, q, { v: i % 2 ? '' : pMxy(q), pen: 'b' }))], `${ax} 軸の上の点は、どれも ${o} 座標が 0`), bd.scene([bd.seg('ax', ax === 'x' ? [bd.g.x0, 0] : [0, bd.g.y0], ax === 'x' ? [bd.g.x1, 0] : [0, bd.g.y1], { pen: 'b', w: 3.4 }), ...bd.line('l', l, { pen: 'd' }), ...bd.dot('X', P, { v: pMxy(P), pen: 'e', hot: true })], `直線が ${ax} 軸と交わる点`)], ms: 1400, note: `$${ax}$ 軸の上の点は、$${o}$ 座標が全部 $0$。直線 $${lnMx(l)}$ とは $${pMxy(P)}$ で交わる` }],
     ax === 'x' ? '**切片**は、$y$ 軸と交わる所の $y$ 座標。$x$ 軸と交わる点とは、とりちがえないように。' : undefined,
   );
 }

@@ -54,7 +54,7 @@ const revlen: Mk = (t) => {
   return V('revlen', [a * a * k, b * b * k, a * u]);
 };
 const CUTS: [number, number][] = [[1, 1], [1, 2], [2, 1], [2, 3], [3, 2], [3, 1], [1, 3]];
-/** 長さの比の、あたえ方（AD:DB、AD:AB、DE:BC）。並べた数だけ、出やすい */
+/** 長さの比の、あたえ方（AD:DB、AD:AB、DE:BC）。ならべた数だけ、出やすい */
 const cutBy = (t: Tools, [a, c]: readonly [number, number], ms: readonly string[]): [number[], string] => {
   const m = t.pick(ms);
   return [raw(t, m === 'db' ? [a, c] : [a, a + c], m === 'db' ? 0.2 : 0.5, 15), m];
@@ -301,7 +301,7 @@ export function make(lv: number, t: Tools): Vals {
   for (const [f, w] of ks) {
     r -= w;
     if (r <= 0) {
-      /* 同じ図形を2回えらんだときは、作りなおす */
+      /* 同じ図形を2回えらんだときは、作り直す */
       return until(() => {
         const v = f(t);
         return !(v.k === 'cutv' && v.o[0] === v.o[1]) && v;

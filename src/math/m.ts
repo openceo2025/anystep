@@ -85,7 +85,7 @@ export interface MCut {
   memo?: M;
   id?: string;
 }
-/** たてよこに並べた式（連立方程式・筆算）。brace は左の大きな中かっこ、rules は横線を引く行（その行の上） */
+/** たてよこにならべた式（連立方程式・筆算）。brace は左の大きな中かっこ、rules は横線を引く行（その行の上） */
 export interface MGrid {
   k: 'g';
   rows: (M | null)[][];
@@ -291,7 +291,7 @@ function parse(src: string): M {
       if (!m) return fail('@id{…} の形でない');
       i += m[0].length - 1;
       const r = braced();
-      /* 中身が1つだけなら、その部品に id をつける（外がわに箱を作らない） */
+      /* 中身が1つだけなら、その部品に id をつける（外側に箱を作らない） */
       if (r.a.length === 1 && !r.a[0].id) {
         r.a[0].id = m[1];
         return r.a[0];
@@ -460,7 +460,7 @@ export function mHTML(m: M, lead: boolean = true): string {
       const nc = Math.max(...m.rows.map((r) => r.length));
       const al = m.align ?? 'c'.repeat(nc);
       const rules = new Set(m.rules ?? []);
-      /* 横線は、列ごとではなく、行ぜんたいで1本にする（列の間で切れたり、ずれたりしないように） */
+      /* 横線は、列ごとではなく、行全体で1本にする（列の間で切れたり、ずれたりしないように） */
       const cells = m.rows
         .map(
           (r, ri) =>
@@ -757,7 +757,7 @@ export function linkM(prev: readonly M[] | null, next: readonly M[]): Record<str
   return mergesOf(A, B);
 }
 
-/** 対応しなかった部品のうち、両がわを同じ部品にはさまれた所を「まとまる動き」にする */
+/** 対応しなかった部品のうち、両側を同じ部品にはさまれた所を「まとまる動き」にする */
 function mergesOf(A: readonly Leaf[], B: readonly Leaf[]): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   if (!A.length) return out;
@@ -863,7 +863,7 @@ const headEq = (c: M): boolean => {
   const h = c.k === 'r' ? c.a[0] : c;
   return h?.k === 's' && h.f === 'e';
 };
-/** 太字 **…** と色ペン #a{…} を、1文字の印に変える（中に式 $…$ があってもよいように、文ぜんたいを通して見る）。
+/** 太字 **…** と色ペン #a{…} を、1文字の印に変える（中に式 $…$ があってもよいように、文全体を通して見る）。
  *  印は、ふつうの文には出てこない文字（私用領域）：太字の始まり・終わり、ペンの終わり、ペンの始まり（色ごと） */
 const BO = '\ue000',
   BC = '\ue001',
@@ -890,7 +890,7 @@ function marks(parts: string[], text: string): void {
   if (pens) throw new MxError(`色ペンの } が無い：${text}`);
 }
 const WITH_UNIT = new RegExp(`(\\d) (?=(?:cm|mm|km|m|kg|g|mL|dL|L|℃)(?![a-z])|(?:${UNITS}))`, 'g');
-/** 文の中の「-3」の、半角のマイナスを、全角の − になおす（式の外に数を書いたとき。名前の「A-1」などは、そのまま） */
+/** 文の中の「-3」の、半角のマイナスを、全角の − に直す（式の外に数を書いたとき。名前の「A-1」などは、そのまま） */
 const minus = (s: string): string => s.replace(/(^|[^A-Za-z0-9])-(?=\d)/g, `$1${MINUS}`);
 function richPlain(s: string): string {
   let h = esc(minus(s)).replace(/[\ue000-\ue002\ue010-\ue016]/g, (c) => (c === BO ? '<b>' : c === BC ? '</b>' : c === PC ? '</span>' : `<span class="pen-${PENS[c.charCodeAt(0) - PO]}">`));

@@ -1,4 +1,4 @@
-/* 絶対値と大小：絶対値、絶対値から数を見つける、範囲に入る整数、数の大小、2点のきょりとまん中。 */
+/* 絶対値と大小：絶対値、絶対値から数を見つける、範囲に入る整数、数の大小、2点の距離とまん中。 */
 import { lcm, qadd, qdecPlaces, qdiv, qneg, qsub } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
 import { dotp, seg, txt, type El, type Pen, type Scene } from '../../figure/scene.ts';
@@ -15,7 +15,7 @@ const G = '絶対値と大小';
 
 /* ---- なぜ？ ---- */
 
-/** 原点からのきょりを、左右で見くらべる図 */
+/** 原点からの距離を、左右で見くらべる図 */
 function twin(n: number, s: string): Scene {
   const L = new NLine([-n, n], { rows: 1.7, below: 46 });
   return L.scene([...L.arrow('al', 0, -n, 0, s, 'c'), ...L.arrow('ar', 0, n, 0, s, 'c'), dotp('l', [-n, 0], { pen: 'e', r: 6 }), dotp('r', [n, 0], { pen: 'a', r: 6 }), L.under('tl', -n, `-${s}`, 'e'), L.under('tr', n, `+${s}`, 'a'), dotp('o', [0, 0], { r: 4.5 })], `0 から左右に ${T(s)} ずつはなれた2つの点`);
@@ -23,10 +23,10 @@ function twin(n: number, s: string): Scene {
 const whyNoMinus = (s: string): Why =>
   why(
     '絶対値に、なぜマイナスがつかないの？',
-    '絶対値は、**0 からのきょり（長さ）**。長さに、マイナスはない。',
+    '絶対値は、**0 からの距離（長さ）**。長さに、マイナスはない。',
     [
-      { fig: twin(4, '4'), note: '$-4$ も $+4$ も、$0$ からのきょりは $4$' },
-      { text: `家から東へ 4 m 歩いても、西へ 4 m 歩いても、歩いた長さは同じ 4 m。「$-4$ m 歩いた長さ」とは言わないね。$${s}$ の絶対値も、きょりだけを答える。` },
+      { fig: twin(4, '4'), note: '$-4$ も $+4$ も、$0$ からの距離は $4$' },
+      { text: `家から東へ 4 m 歩いても、西へ 4 m 歩いても、歩いた長さは同じ 4 m。「$-4$ m 歩いた長さ」とは言わないね。$${s}$ の絶対値も、距離だけを答える。` },
     ],
     '絶対値は、その数から **符号をとった数** と同じになる。',
   );
@@ -43,7 +43,7 @@ export const WHY_NEG: Why = why(
       ].map(([a, b]) => new Vert('temp', [-5, 2], 2).scene([{ id: 'a', name: 'A市', v: a, s: a ? `${a}"℃"` : null }, { id: 'b', name: 'B市', v: b, s: b === -1 ? null : `${b}"℃"`, hot: b === -5 }], `A市 ${T(String(a))}℃、B市 ${T(String(b))}℃ の温度計`)),
       note: '$-3"℃"$ から、さらに寒くなると $-5"℃"$。$-5"℃"$ のほうが、低い気温',
     },
-    { fig: ((L) => L.scene([...L.flag('a'), ...L.flag('b')], '数直線の上の −5 と −3'))(new NLine([-5, -3, 2], { flags: [{ id: 'a', v: -5, s: '-5' }, { id: 'b', v: -3, s: '-3' }] })), note: '数直線でも、$-5$ は $-3$ の左がわ。左にあるほうが小さい' },
+    { fig: ((L) => L.scene([...L.flag('a'), ...L.flag('b')], '数直線の上の −5 と −3'))(new NLine([-5, -3, 2], { flags: [{ id: 'a', v: -5, s: '-5' }, { id: 'b', v: -3, s: '-3' }] })), note: '数直線でも、$-5$ は $-3$ の左側。左にあるほうが小さい' },
   ],
   '$5>3$ だからといって、$-5>-3$ としないように。負の数では、大小が**逆**になる。',
 );
@@ -55,7 +55,7 @@ export const abs: Sub<{ ns: Num[] }> = {
     k: 'abs',
     name: '絶対値を求める',
     group: G,
-    sub: '0 からのきょりを答える',
+    sub: '0 からの距離を答える',
     form: '次の数の絶対値を求める\n{0}',
     f: [{ name: '数', keys: ['frac', ','], ops: '+-.', size: 'full' }],
     ex: [vals('abs', ['-5']), vals('abs', ['-7,4,-2.5']), vals('abs', ['-[2/3],0,+6'])],
@@ -68,7 +68,7 @@ export const abs: Sub<{ ns: Num[] }> = {
   },
   text: ({ ns }) => clip(`${ns.map((n) => T(n.s)).join('、')} の絶対値`),
   ask: ({ ns }) => ({ text: '次の数の絶対値を答えよう。', lines: [ctr(ns.map((n) => n.s).join('、'))] }),
-  start: () => '0 からのきょりを求める',
+  start: () => '0 からの距離を求める',
   make: (t) => {
     const one = (): string | number => weigh<string | number>(t, [[5, t.nz(-15, 12)], [2, `-${dMx(t.ri(1, 79) / 10)}`], [1.5, `-[${t.pick(['1/2', '2/3', '3/4', '5/2', '7/3', '2/5'])}]`], [0.8, 0], [1, `+${t.ri(2, 12)}`]]);
     return until(() => {
@@ -103,7 +103,7 @@ export const abs: Sub<{ ns: Num[] }> = {
       );
     b.start(ctr(ns.map((n) => cN(n.v, n.s)).join('、')), {
       label: '問題',
-      desc: '**絶対値**は、数直線で $0$ からその数までの**きょり**のこと',
+      desc: '**絶対値**は、数直線で $0$ からその数までの**距離**のこと',
       goal: '0 からどれだけはなれているかを見る',
       why: whyNoMinus(ns.find((n) => n.v < 0)?.s ?? ns[0].s),
       fig: fig(0),
@@ -112,26 +112,26 @@ export const abs: Sub<{ ns: Num[] }> = {
       const a = abS(n.s);
       b.add(ctr(`${cN(n.v, n.s)}"の絶対値は"#c{${a}}`), {
         label: `${T(n.s)} の絶対値`,
-        goal: `0 から ${T(n.s)} までのきょりを求める`,
-        desc: n.v === 0 ? '$0$ から $0$ までのきょりは $0$' : `$0$ から${n.v < 0 ? '左' : '右'}へ $${a}$ だけはなれている。きょりは $${a}$`,
+        goal: `0 から ${T(n.s)} までの距離を求める`,
+        desc: n.v === 0 ? '$0$ から $0$ までの距離は $0$' : `$0$ から${n.v < 0 ? '左' : '右'}へ $${a}$ だけはなれている。距離は $${a}$`,
         why:
           n.v === 0
-            ? why('$0$ にも、絶対値はあるの？', '$0$ は、ちょうど $0$ の所にある。だから、きょりは $0$。**0 の絶対値は 0**。', [{ text: '絶対値が $0$ になる数は、$0$ だけだよ。' }])
+            ? why('$0$ にも、絶対値はあるの？', '$0$ は、ちょうど $0$ の所にある。だから、距離は $0$。**0 の絶対値は 0**。', [{ text: '絶対値が $0$ になる数は、$0$ だけだよ。' }])
             : i === 1
               ? why('絶対値が大きいと、数も大きい？', '**正の数なら、そのとおり**。負の数では、反対に、**絶対値が大きいほど小さい**。', [{ lines: ctr('#e{-9}<#e{-2}'), note: '絶対値は $9$ のほうが大きい。でも、$-9$ は $0$ から左へ遠いので、小さい' }], '「絶対値の大小」と「数の大小」を、取りちがえないように。')
               : i === 2
-                ? why('絶対値が同じ数は、ほかにもある？', '$0$ でない数には、$0$** の反対がわに、もう1つ**ある。', [{ fig: twin(3, '3'), note: '$-3$ と $+3$ は、$0$ からのきょりが同じ' }])
+                ? why('絶対値が同じ数は、ほかにもある？', '$0$ でない数には、$0$** の反対側に、もう1つ**ある。', [{ fig: twin(3, '3'), note: '$-3$ と $+3$ は、$0$ からの距離が同じ' }])
                 : i > 2 && i % 2
                   ? undefined
                   : i === 0
-              ? why('符号は、どうして消えるの？', '符号は「どちらがわか」、絶対値は「どれだけはなれているか」。**きょりには、向きがいらない**。', [{ lines: ctr(`${n.v < 0 ? '#e{-}' : '#a{+}'}#c{${a}}`), note: `${n.v < 0 ? '−' : '＋'} は、$0$ の${n.v < 0 ? '左がわ' : '右がわ'}という印。$${a}$ は、$0$ からのきょり` }, { fig: twin(3, '3'), note: '反対がわにある $-3$ と $+3$ は、絶対値が同じ' }])
+              ? why('符号は、どうして消えるの？', '符号は「どちらがわか」、絶対値は「どれだけはなれているか」。**距離には、向きがいらない**。', [{ lines: ctr(`${n.v < 0 ? '#e{-}' : '#a{+}'}#c{${a}}`), note: `${n.v < 0 ? '−' : '＋'} は、$0$ の${n.v < 0 ? '左側' : '右側'}という印。$${a}$ は、$0$ からの距離` }, { fig: twin(3, '3'), note: '反対側にある $-3$ と $+3$ は、絶対値が同じ' }])
               : whyNoMinus(n.s),
         quiz:
           n.v === 0
-            ? choose('$0$ の絶対値は？', '$0$', [['ない', '$0$ から $0$ までのきょりを考えてみよう'], ['$1$', '$0$ は、$0$ からはなれているかな']])
+            ? choose('$0$ の絶対値は？', '$0$', [['ない', '$0$ から $0$ までの距離を考えてみよう'], ['$1$', '$0$ は、$0$ からはなれているかな']])
             : choose(`$${n.s}$ の絶対値は？`, M(a), [
-                n.v < 0 ? [M(n.s), 'きょりは、マイナスにならないよ'] : [M(`-${a}`), 'きょりは、マイナスにならないよ'],
-                [`$${a}$ と $-${a}$`, `$0$ から $${n.s}$ までの、きょりを1つ答えよう`],
+                n.v < 0 ? [M(n.s), '距離は、マイナスにならないよ'] : [M(`-${a}`), '距離は、マイナスにならないよ'],
+                [`$${a}$ と $-${a}$`, `$0$ から $${n.s}$ までの、距離を1つ答えよう`],
                 n.q.d !== 1 && n.s.includes('[') ? [M(`[${n.q.d}/${Math.abs(n.q.n)}]`), '分母と分子は、そのままでいいよ。符号だけを見よう'] : ['$0$', `$0$ と $${n.s}$ は、はなれているよ`],
               ]),
         fig: fig(i + 1),
@@ -148,14 +148,14 @@ export const absn: Sub<{ n: Num }> = {
     k: 'absn',
     name: '絶対値が □ になる数',
     group: G,
-    sub: 'あてはまる数をすべて答える',
+    sub: '当てはまる数をすべて答える',
     form: '絶対値が {0} になる数',
     f: [{ name: '絶対値', keys: ['frac'], ops: '-.', size: 's' }],
     ex: [vals('absn', [4]), vals('absn', ['2.5']), vals('absn', ['[3/5]']), vals('absn', [0])],
   },
   read(v) {
     const n = rN(v.f[0], '絶対値', { min: -10000, max: 10000 });
-    if (n.v < 0) throw new UserError('絶対値は 0 からのきょりなので、負の数にはなりません。0 以上の数にしてください');
+    if (n.v < 0) throw new UserError('絶対値は 0 からの距離なので、負の数にはなりません。0 以上の数にしてください');
     fine([n], '絶対値');
     return { n };
   },
@@ -168,9 +168,9 @@ export const absn: Sub<{ n: Num }> = {
     if (n.v === 0) {
       const L = new NLine([0], { below: 46 });
       const f = (k: number): Scene => L.scene([dotp('o', [0, 0], { r: 6, hot: true, pen: k ? 'c' : 'k' }), k ? L.under('a', 0, '0', 'c') : null], '数直線の 0 の点');
-      b.start(ctr('"絶対値が"0'), { label: '問題', desc: '$0$ からのきょりが $0$ の数を考える', goal: '0 からのきょりで考える', fig: f(0) });
-      b.add(ctr('#c{0}"だけ"'), { label: '0 からのきょりが 0', goal: 'あてはまる数を見つける', desc: '$0$ からのきょりが $0$ なのは、$0$ だけ', why: why('なぜ、1つしかないの？', '$0$ から少しでも動くと、きょりは $0$ より大きくなる。', [{ fig: twin(1, '1'), note: '$-1$ も $+1$ も、もうきょりは $1$。動いていない $0$ だけが、きょり $0$' }]), quiz: choose('絶対値が $0$ の数は、いくつある？', '1つだけ', [['2つ', '$+0$ と $-0$ は、同じ $0$ だよ'], ['ない', '$0$ から $0$ までの、きょりを考えてみよう']]), fig: f(1) });
-      return b.done({ answer: '$0$', check: '$0$ の絶対値は $0$。ほかの数は、どれも絶対値が $0$ より大きい', doneGoal: 'あてはまる数が見つかった！' });
+      b.start(ctr('"絶対値が"0'), { label: '問題', desc: '$0$ からの距離が $0$ の数を考える', goal: '0 からの距離で考える', fig: f(0) });
+      b.add(ctr('#c{0}"だけ"'), { label: '0 からの距離が 0', goal: '当てはまる数を見つける', desc: '$0$ からの距離が $0$ なのは、$0$ だけ', why: why('なぜ、1つしかないの？', '$0$ から少しでも動くと、距離は $0$ より大きくなる。', [{ fig: twin(1, '1'), note: '$-1$ も $+1$ も、もう距離は $1$。動いていない $0$ だけが、距離 $0$' }]), quiz: choose('絶対値が $0$ の数は、いくつある？', '1つだけ', [['2つ', '$+0$ と $-0$ は、同じ $0$ だよ'], ['ない', '$0$ から $0$ までの、距離を考えてみよう']]), fig: f(1) });
+      return b.done({ answer: '$0$', check: '$0$ の絶対値は $0$。ほかの数は、どれも絶対値が $0$ より大きい', doneGoal: '当てはまる数が見つかった！' });
     }
     const L = new NLine([-n.v, n.v], { rows: n.s.includes('[') ? 1.4 : 1.7, below: n.s.includes('[') ? 62 : 46, tall: n.s.includes('[') });
     const lab = L.unit * n.v > 20 ? n.s : '';
@@ -184,24 +184,24 @@ export const absn: Sub<{ n: Num }> = {
         ],
         k < 2 ? '0 から左右に進もうとしている数直線' : `0 から${k >= 3 ? '左右' : '右'}に ${T(n.s)} はなれた点`,
       );
-    b.start(ctr(`"絶対値が"#c{${n.s}}`), { label: '問題', desc: '絶対値は、$0$ からのきょり', goal: '0 からのきょりとして読みかえる', fig: fig(0) });
-    b.add(ctr(`"0からのきょりが"#c{${n.s}}`), {
-      label: 'きょりに読みかえる',
-      goal: '「絶対値」を「0 からのきょり」と読む',
+    b.start(ctr(`"絶対値が"#c{${n.s}}`), { label: '問題', desc: '絶対値は、$0$ からの距離', goal: '0 からの距離として読みかえる', fig: fig(0) });
+    b.add(ctr(`"0からの距離が"#c{${n.s}}`), {
+      label: '距離に読みかえる',
+      goal: '「絶対値」を「0 からの距離」と読む',
       desc: `$0$ から $${n.s}$ はなれた所は、右と左の両方にある`,
       why: whyNoMinus(`-${n.s}`),
-      quiz: choose(`絶対値が $${n.s}$ とは、どういうこと？`, `$0$ からのきょりが $${n.s}$`, [[`$${n.s}$ より小さい`, 'ちょうど、その大きさになる数だよ'], n.q.d === 1 && n.v > 3 ? [`$${n.s}$ の約数`, '約数は、わりきる数のこと。絶対値とは、ちがうよ'] : null, [`$${n.s}$ の何倍か`, '倍数ではなくて、$0$ からの長さを考えよう']]),
+      quiz: choose(`絶対値が $${n.s}$ とは、どういうこと？`, `$0$ からの距離が $${n.s}$`, [[`$${n.s}$ より小さい`, 'ちょうど、その大きさになる数だよ'], n.q.d === 1 && n.v > 3 ? [`$${n.s}$ の約数`, '約数は、わりきる数のこと。絶対値とは、ちがうよ'] : null, [`$${n.s}$ の何倍か`, '倍数ではなくて、$0$ からの長さを考えよう']]),
       fig: fig(1),
     });
     b.group({
       label: '右と左の点を見つける',
-      goal: '0 の右がわと左がわの、両方をさがす',
+      goal: '0 の右側と左側の、両方をさがす',
       desc: `右に $+${n.s}$、左に $-${n.s}$ がある`,
-      quiz: choose(`絶対値が $${n.s}$ になる数は？`, `$+${n.s}$ と $-${n.s}$`, [[`$+${n.s}$ だけ`, '$0$ の左がわにも、同じきょりの点がないかな'], [`$-${n.s}$ だけ`, '$0$ の右がわも見てみよう'], [`$0$ と $${n.s}$`, '$0$ の絶対値は $0$ だよ']]),
+      quiz: choose(`絶対値が $${n.s}$ になる数は？`, `$+${n.s}$ と $-${n.s}$`, [[`$+${n.s}$ だけ`, '$0$ の左側にも、同じ距離の点がないかな'], [`$-${n.s}$ だけ`, '$0$ の右側も見てみよう'], [`$0$ と $${n.s}$`, '$0$ の絶対値は $0$ だよ']]),
     });
     b.step(ctr(`"右へ"${n.s}→#a{+${n.s}}`), { label: `右へ ${T(n.s)} 進む`, desc: `$0$ から右へ $${n.s}$ の所は、$+${n.s}$`, fig: fig(2) });
-    b.step([ctr(`"右へ"${n.s}→#a{+${n.s}}`), ctr(`"左へ"${n.s}→#e{-${n.s}}`)], { label: `左へ ${T(n.s)} 進む`, desc: `$0$ から左へ $${n.s}$ の所は、$-${n.s}$。これも、きょりは $${n.s}$`, why: why('なぜ、答えが2つもあるの？', '$0$ から同じきょりの点は、**右と左に1つずつ**ある。', [{ fig: twin(4, '4'), note: 'きょりだけでは、右か左かが決まらない。だから、両方が答えになる' }], '正の数だけを答えて、負の数をわすれることが多い。'), fig: fig(3) });
-    return b.done({ answer: `$+${n.s}$ と $-${n.s}$`, check: `$+${n.s}$ の絶対値は $${n.s}$、$-${n.s}$ の絶対値も $${n.s}$。両方ともあてはまる`, doneGoal: 'あてはまる数が、ぜんぶ見つかった！' });
+    b.step([ctr(`"右へ"${n.s}→#a{+${n.s}}`), ctr(`"左へ"${n.s}→#e{-${n.s}}`)], { label: `左へ ${T(n.s)} 進む`, desc: `$0$ から左へ $${n.s}$ の所は、$-${n.s}$。これも、距離は $${n.s}$`, why: why('なぜ、答えが2つもあるの？', '$0$ から同じ距離の点は、**右と左に1つずつ**ある。', [{ fig: twin(4, '4'), note: '距離だけでは、右か左かが決まらない。だから、両方が答えになる' }], '正の数だけを答えて、負の数をわすれることが多い。'), fig: fig(3) });
+    return b.done({ answer: `$+${n.s}$ と $-${n.s}$`, check: `$+${n.s}$ の絶対値は $${n.s}$、$-${n.s}$ の絶対値も $${n.s}$。両方とも当てはまる`, doneGoal: '当てはまる数が、全部見つかった！' });
   },
 };
 
@@ -223,7 +223,7 @@ const intsIn = (g: Seg): number[] => {
   }
   return out;
 };
-/** 長い列は「−20、−19、…、19、20」と、とちゅうを省く */
+/** 長い列は「−20、−19、…、19、20」と、途中を省く */
 const short = (xs: readonly number[]): string[] => (xs.length > 15 ? [...xs.slice(0, 2).map(String), '…', ...xs.slice(-2).map(String)] : xs.map(String));
 const listLines = (xs: readonly number[]): Line[] => {
   const s = short(xs),
@@ -290,17 +290,17 @@ function rangeSolve(o: { q: string; segs: Seg[]; read: { line: string; label: st
     fig: fig(2),
   });
   if (!all.length) {
-    b.add(ctr('"整数はない"'), { label: '整数をさがす', goal: '範囲の中の整数をさがす', desc: 'ぬった所に、整数の目もりが1つも入っていない', why: why('整数がないことも、あるの？', '整数は、1 おきにならんでいる。**範囲がせまい**と、間に1つも入らないことがある。', [{ fig: fig(2), note: 'ぬった所には、整数の目もりが入っていない' }]), quiz: choose('あてはまる整数は？', '1つもない', [['1つある', 'ぬった所に、整数の目もりはあるかな']]), fig: fig(3) });
-    return b.done({ answer: 'あてはまる整数はない', check: '範囲の両どなりの整数は、どちらも範囲の外にある', doneGoal: '調べ終わった！' });
+    b.add(ctr('"整数はない"'), { label: '整数をさがす', goal: '範囲の中の整数をさがす', desc: 'ぬった所に、整数の目もりが1つも入っていない', why: why('整数がないことも、あるの？', '整数は、1 おきにならんでいる。**範囲がせまい**と、間に1つも入らないことがある。', [{ fig: fig(2), note: 'ぬった所には、整数の目もりが入っていない' }]), quiz: choose('当てはまる整数は？', '1つもない', [['1つある', 'ぬった所に、整数の目もりはあるかな']]), fig: fig(3) });
+    return b.done({ answer: '当てはまる整数はない', check: '範囲の両どなりの整数は、どちらも範囲の外にある', doneGoal: '調べ終わった！' });
   }
   b.add(listLines(all), {
     label: '整数をひろう',
-    goal: '範囲の中の整数を、ぜんぶ書き出す',
+    goal: '範囲の中の整数を、全部書き出す',
     desc: `ぬった所の整数を、左から順に書く${all.includes(0) ? '。$0$ もわすれずに' : ''}`,
     why: all.includes(0)
-      ? why('$0$ も、整数に入れるの？', '**0 も整数**。整数は、負の整数・0・正の整数（自然数）を合わせたもの。', [{ fig: fig(3), note: 'ぬった所に、$0$ の目もりも入っている' }, ...(o.read ? [{ text: '$0$ の絶対値は $0$。絶対値で範囲を決めるときも、$0$ があてはまるかを確かめよう。' }] : [])], '書き出すときは、$0$ と負の整数をわすれやすい。左はしから順に書くと、もれがない。')
+      ? why('$0$ も、整数に入れるの？', '**0 も整数**。整数は、負の整数・0・正の整数（自然数）を合わせたもの。', [{ fig: fig(3), note: 'ぬった所に、$0$ の目もりも入っている' }, ...(o.read ? [{ text: '$0$ の絶対値は $0$。絶対値で範囲を決めるときも、$0$ が当てはまるかを確かめよう。' }] : [])], '書き出すときは、$0$ と負の整数をわすれやすい。左はしから順に書くと、もれがない。')
       : why('もれなく書くには、どうするの？', '数直線の**左はしから順に**、整数の目もりを1つずつひろう。', [{ fig: fig(3), note: '左から右へ、目もりを1つずつ見ていく' }]),
-    quiz: choose('あてはまる整数は、どれ？', listAns(all), o.lacks(all)),
+    quiz: choose('当てはまる整数は、どれ？', listAns(all), o.lacks(all)),
     fig: fig(3),
   });
   const neg = all.filter((v) => v < 0).length,
@@ -311,10 +311,10 @@ function rangeSolve(o: { q: string; segs: Seg[]; read: { line: string; label: st
     label: '個数を数える',
     goal: '負・0・正に分けて数える',
     desc: `${[neg ? `負の整数が ${neg} 個` : '', zero ? '$0$ が 1 個' : '', pos ? `正の整数が ${pos} 個` : ''].filter(Boolean).join('、')}`,
-    quiz: zero && all.length > 1 ? choose('ぜんぶで何個？', `$${all.length}$ 個`, [[`$${all.length - 1}$ 個`, '$0$ も数えたかな'], [`$${all.length + 2}$ 個`, 'さかいめの数を、ふくむかどうかを見直そう'], [`$${Math.max(neg, pos)}$ 個`, '負の整数も、正の整数も数えよう']]) : [],
+    quiz: zero && all.length > 1 ? choose('全部で何個？', `$${all.length}$ 個`, [[`$${all.length - 1}$ 個`, '$0$ も数えたかな'], [`$${all.length + 2}$ 個`, 'さかいめの数を、ふくむかどうかを見直そう'], [`$${Math.max(neg, pos)}$ 個`, '負の整数も、正の整数も数えよう']]) : [],
     fig: fig(3),
   });
-  return b.done({ answer: `${listAns(all)}（$${all.length}$ 個）`, check: all.length > 1 ? `両はしで確かめる。$${all[0]}$ と $${all[all.length - 1]}$ は範囲に入り、その1つ外がわの $${all[0] - 1}$ と $${all[all.length - 1] + 1}$ は入らない` : `$${all[0]}$ は範囲に入り、両どなりの $${all[0] - 1}$ と $${all[0] + 1}$ は入らない`, doneGoal: 'あてはまる整数が、ぜんぶ見つかった！' });
+  return b.done({ answer: `${listAns(all)}（$${all.length}$ 個）`, check: all.length > 1 ? `両はしで確かめる。$${all[0]}$ と $${all[all.length - 1]}$ は範囲に入り、その1つ外側の $${all[0] - 1}$ と $${all[all.length - 1] + 1}$ は入らない` : `$${all[0]}$ は範囲に入り、両どなりの $${all[0] - 1}$ と $${all[0] + 1}$ は入らない`, doneGoal: '当てはまる整数が、全部見つかった！' });
 }
 const col3 = (p: 'a' | 'e', n: number): string => `#${p}{${n}}`;
 
@@ -344,7 +344,7 @@ export const absr: Sub<AbsR> = {
   },
   text: ({ n, w }) => `絶対値が ${T(n.s)} ${LESS[w]}${w === 'lt' ? '' : 'の'}整数`,
   ask: ({ n, w }) => ({ text: `絶対値が $${n.s}$ ${LESS[w]}${w === 'lt' ? '' : 'の'}整数を、すべて答えよう。また、その個数も答えよう。` }),
-  start: () => 'あてはまる整数を、すべて見つける',
+  start: () => '当てはまる整数を、すべて見つける',
   make: (t) => vals('absr', [weigh<string | number>(t, [[6, t.ri(2, 7)], [3, dMx(t.ri(1, 5) + t.pick([0.5, 0.2, 0.8, 0.3]))], [1, t.pick(['[7/2]', '[5/2]', '[10/3]', '[9/4]'])]])], [t.pick(['le', 'lt', 'lt', 'un'])]),
   solve({ n, inc, w }) {
     const neg: Num = { q: qneg(n.q), v: -n.v, s: `-${n.s}` };
@@ -352,23 +352,23 @@ export const absr: Sub<AbsR> = {
     const lt = inc ? '≦' : '<';
     return rangeSolve({
       q: `"絶対値が"${n.s}"${LESS[w]}"`,
-      start: '絶対値は、$0$ からのきょり',
+      start: '絶対値は、$0$ からの距離',
       segs: [g],
       ends: [n],
       read: {
-        line: `"0からのきょりが"${n.s}"${LESS[w]}"`,
-        label: 'きょりに読みかえる',
-        goal: '「絶対値」を「0 からのきょり」と読む',
-        desc: `$0$ の左がわにも右がわにも、$${n.s}$ のきょりまで広がる`,
-        why: why('なぜ、負の数も入るの？', '絶対値は、$0$ からのきょり。**左がわの数も、近ければ絶対値は小さい**。', [{ fig: twin(2, '2'), note: '$-2$ の絶対値は $2$。$+2$ と同じだけ、$0$ に近い' }], '正の数だけをさがすと、左がわの整数をわすれてしまう。'),
-        quiz: choose('どんな数をさがせばいい？', `$0$ から左右に $${n.s}$ までの所にある数`, [[`$${n.s}$ ${w === 'lt' ? 'より小さい' : LESS[w] + 'の'}数ぜんぶ`, `$-100$ は $${n.s}$ より小さいけれど、絶対値は $100$ だよ`], [`$0$ から $${n.s}$ までの、正の数だけ`, '負の数にも、絶対値があるよ']]),
+        line: `"0からの距離が"${n.s}"${LESS[w]}"`,
+        label: '距離に読みかえる',
+        goal: '「絶対値」を「0 からの距離」と読む',
+        desc: `$0$ の左側にも右側にも、$${n.s}$ の距離まで広がる`,
+        why: why('なぜ、負の数も入るの？', '絶対値は、$0$ からの距離。**左側の数も、近ければ絶対値は小さい**。', [{ fig: twin(2, '2'), note: '$-2$ の絶対値は $2$。$+2$ と同じだけ、$0$ に近い' }], '正の数だけをさがすと、左側の整数をわすれてしまう。'),
+        quiz: choose('どんな数をさがせばいい？', `$0$ から左右に $${n.s}$ までの所にある数`, [[`$${n.s}$ ${w === 'lt' ? 'より小さい' : LESS[w] + 'の'}数全部`, `$-100$ は $${n.s}$ より小さいけれど、絶対値は $100$ だよ`], [`$0$ から $${n.s}$ までの、正の数だけ`, '負の数にも、絶対値があるよ']]),
       },
       w: LESS[w],
       ineq: [`-${n.s}${lt}"整数"${lt}${n.s}`],
       lacks: (all) => {
         const mx = Math.floor(n.v);
         const other = intsIn({ ...g, loIn: !inc, hiIn: !inc });
-        return [n.q.d === 1 ? [listAns(other), `「${LESS[w]}」は、$${n.s}$ をふくむかな`] : [listAns([-mx - 1, ...all, mx + 1]), `$${mx + 1}$ の絶対値は、$${n.s}$ より大きいよ`], [listAns(all.filter((v) => v > 0)) || '$1$', '$0$ の左がわにも、あてはまる数があるよ'], all.length > 1 ? [listAns(all.filter((v) => v !== 0)), '$0$ の絶対値は、いくつかな'] : null];
+        return [n.q.d === 1 ? [listAns(other), `「${LESS[w]}」は、$${n.s}$ をふくむかな`] : [listAns([-mx - 1, ...all, mx + 1]), `$${mx + 1}$ の絶対値は、$${n.s}$ より大きいよ`], [listAns(all.filter((v) => v > 0)) || '$1$', '$0$ の左側にも、当てはまる数があるよ'], all.length > 1 ? [listAns(all.filter((v) => v !== 0)), '$0$ の絶対値は、いくつかな'] : null];
       },
     });
   },
@@ -404,7 +404,7 @@ export const absb: Sub<AbsB> = {
   },
   text: ({ a, b, ai, bi }) => `絶対値が ${T(a.s)} ${ai ? '以上' : 'より大きく'}、${T(b.s)} ${bi ? '以下の' : 'より小さい'}整数`,
   ask: ({ a, b, ai, bi }) => ({ text: `絶対値が $${a.s}$ ${ai ? '以上' : 'より大きく'}、$${b.s}$ ${bi ? '以下の' : 'より小さい'}整数を、すべて答えよう。` }),
-  start: () => 'あてはまる整数を、すべて見つける',
+  start: () => '当てはまる整数を、すべて見つける',
   make: (t) => {
     const a = t.ri(1, 4),
       half = t.chance(0.25);
@@ -420,21 +420,21 @@ export const absb: Sub<AbsB> = {
       l2 = bi ? '≦' : '<';
     return rangeSolve({
       q: `"絶対値が"${a.s}"${ai ? '以上' : 'より大きく'}"、${c.s}"${bi ? '以下' : 'より小さい'}"`,
-      start: '絶対値は、$0$ からのきょり',
+      start: '絶対値は、$0$ からの距離',
       segs,
       ends: [c],
       read: {
-        line: `${a.s}${l1}"0からのきょり"${l2}${c.s}`,
-        label: 'きょりに読みかえる',
-        goal: '「絶対値」を「0 からのきょり」と読む',
-        desc: `$0$ に近すぎる所（きょりが $${a.s}$ ${ai ? 'より小さい所' : '以下の所'}）は、入らない`,
-        why: why('なぜ、範囲が2つに分かれるの？', '$0$ からのきょりで決めた範囲は、**右と左に1つずつ**できる。', [{ fig: twin(3, '3'), note: 'きょりが $3$ の数は、$-3$ と $+3$ の2つ。どのきょりでも、左右に1つずつある' }]),
-        quiz: choose('数直線のどのあたりを、さがせばいい？', '$0$ の右がわと左がわの、両方', [['$0$ の右がわだけ', '負の数の絶対値も考えよう'], ['$0$ のまわりぜんぶ', `$0$ に近すぎる数は、絶対値が $${a.s}$ に足りないよ`]]),
+        line: `${a.s}${l1}"0からの距離"${l2}${c.s}`,
+        label: '距離に読みかえる',
+        goal: '「絶対値」を「0 からの距離」と読む',
+        desc: `$0$ に近すぎる所（距離が $${a.s}$ ${ai ? 'より小さい所' : '以下の所'}）は、入らない`,
+        why: why('なぜ、範囲が2つに分かれるの？', '$0$ からの距離で決めた範囲は、**右と左に1つずつ**できる。', [{ fig: twin(3, '3'), note: '距離が $3$ の数は、$-3$ と $+3$ の2つ。どの距離でも、左右に1つずつある' }]),
+        quiz: choose('数直線のどのあたりを、さがせばいい？', '$0$ の右側と左側の、両方', [['$0$ の右側だけ', '負の数の絶対値も考えよう'], ['$0$ のまわり全部', `$0$ に近すぎる数は、絶対値が $${a.s}$ に足りないよ`]]),
       },
       ineq: [`-${c.s}${l2}"整数"${l1}-${a.s}`, `${a.s}${l1}"整数"${l2}${c.s}`],
       lacks: (all) => {
         const sw = segs.map((g) => ({ ...g, loIn: !g.loIn, hiIn: !g.hiIn })).flatMap(intsIn);
-        return [[listAns(all.filter((v) => v > 0)), '$0$ の左がわにも、あてはまる数があるよ'], sw.length ? [listAns(sw), 'さかいめの数を、ふくむかどうかを見直そう'] : null, [listAns(intsIn({ ...segs[0], hi: segs[1].hi, hiIn: segs[1].hiIn })), `$0$ に近い数の絶対値は、$${a.s}$ とくらべてどうかな`]];
+        return [[listAns(all.filter((v) => v > 0)), '$0$ の左側にも、当てはまる数があるよ'], sw.length ? [listAns(sw), 'さかいめの数を、ふくむかどうかを見直そう'] : null, [listAns(intsIn({ ...segs[0], hi: segs[1].hi, hiIn: segs[1].hiIn })), `$0$ に近い数の絶対値は、$${a.s}$ とくらべてどうかな`]];
       },
     });
   },
@@ -460,7 +460,7 @@ export const betw: Sub<AbsB> = {
   },
   text: ({ a, b, ai, bi }) => `${T(a.s)} ${ai ? '以上' : 'より大きく'}、${T(b.s)} ${bi ? '以下の' : 'より小さい'}整数`,
   ask: ({ a, b, ai, bi }) => ({ text: `$${a.s}$ ${ai ? '以上' : 'より大きく'}、$${b.s}$ ${bi ? '以下の' : 'より小さい'}整数を、すべて答えよう。` }),
-  start: () => 'あてはまる整数を、すべて見つける',
+  start: () => '当てはまる整数を、すべて見つける',
   make: (t) => {
     const lo = t.pick<string | number>([-t.ri(2, 5), '-2.5', '-3.5', '-1.5', '-4.2', '-[7/3]', '-[5/2]', '-[10/3]']),
       hi = t.pick<string | number>([t.ri(0, 4), '1.5', '2.5', '0.8', '3.2', '[5/3]', '[7/2]', -1]);
@@ -529,7 +529,7 @@ export const comp: Sub<Comp> = {
   },
   text: ({ ns, ord }) => clip(ns.length === 2 && ord !== 'ab' ? `${T(ns[0].s)} と ${T(ns[1].s)} の大小` : `${ord === 'sm' ? '小さい順' : ord === 'bg' ? '大きい順' : '絶対値の小さい順'}：${ns.map((n) => T(n.s)).join('、')}`),
   ask: ({ ns, ord }) => ({ text: ord === 'ab' ? '次の数を、絶対値の小さい順にならべよう。' : ns.length === 2 ? '次の2つの数の大小を、不等号を使って表そう。' : `次の数を${ord === 'sm' ? '小さい' : '大きい'}順にならべて、不等号を使って表そう。`, lines: [ctr(ns.map((n) => n.s).join('、'))] }),
-  start: ({ ord }) => (ord === 'ab' ? '0 からのきょりが近い順にならべる' : '数直線で、右にあるほど大きい'),
+  start: ({ ord }) => (ord === 'ab' ? '0 からの距離が近い順にならべる' : '数直線で、右にあるほど大きい'),
   make: (t, lv) => vals('comp', [csv(randNums(t, t.pick([2, 3, 3, 4, 4]), lv))], [weigh(t, [[6, 'sm'], [1.6, 'bg'], [2, 'ab']])]),
   solve({ ns, ord }) {
     const b = steps();
@@ -543,7 +543,7 @@ export const comp: Sub<Comp> = {
     const L = new NLine(ns.map((n) => n.v), { ...LO, ...(neg.length > 1 ? { rows: neg.length + 0.5, pad: 34 } : {}) });
     const fig = (show: readonly number[], hot: readonly number[], bands: boolean): Scene =>
       L.scene([...(bands ? [L.band('bm', 0, L.min, 'e', 0.3), L.band('bp', 0, L.max, 'a', 0.3)] : []), ...(ns.some((n) => n.v === 0) && show.length ? [] : [dotp('o', [0, 0], { r: 4 })]), ...ns.flatMap((_, i) => (show.includes(i) ? L.flag(`p${i}`, { hot: hot.includes(i), ...(hot.length && !hot.includes(i) ? { o: 0.35 } : {}) }) : []))], show.length ? `数直線の上の ${show.map((i) => T(ns[i].s)).join('、')} の点` : '目もりのついた数直線');
-    /** 負の数の絶対値（0 からのきょり）を、矢印の長さでくらべる。遠いものほど上の段 */
+    /** 負の数の絶対値（0 からの距離）を、矢印の長さでくらべる。遠いものほど上の段 */
     const figAbs = (): Scene =>
       L.scene([L.band('bm', 0, L.min, 'e', 0.3), dotp('o', [0, 0], { r: 4 }), ...neg.flatMap((i, k): El[] => {
         const n = ns[i],
@@ -594,7 +594,7 @@ export const comp: Sub<Comp> = {
         label: '負の数どうしをくらべる',
         goal: '負の数は、絶対値で大小をくらべる',
         desc: '負の数は、絶対値が大きいほど小さい（左にある）',
-        quiz: choose(`$${ns[far].s}$ と $${ns[nr].s}$ では、どちらが小さい？`, M(ns[far].s), ns[far].v === ns[nr].v ? [[M(ns[nr].s), '同じ大きさだよ']] : [[M(ns[nr].s), '数直線では、どちらが左にあるかな'], ['同じ', '$0$ からのきょりを、くらべてみよう']]),
+        quiz: choose(`$${ns[far].s}$ と $${ns[nr].s}$ では、どちらが小さい？`, M(ns[far].s), ns[far].v === ns[nr].v ? [[M(ns[nr].s), '同じ大きさだよ']] : [[M(ns[nr].s), '数直線では、どちらが左にあるかな'], ['同じ', '$0$ からの距離を、くらべてみよう']]),
       });
       b.step(ctr(absOrder.map((i, k) => (k ? (ns[i].v === ns[absOrder[k - 1]].v ? '=' : '<') : '') + aS(i)).join('')), { label: '絶対値をくらべる', desc: `$0$ からの矢印の長さが絶対値。いちばん長いのは $${ns[far].s}$`, fig: figAbs() });
       b.step(ctr(joinC(neg, '<')), { label: '負の数では逆になる', desc: `絶対値が大きい $${ns[far].s}$ ほど、$0$ から左へ遠い。だから小さい`, why: WHY_NEG, fig: fig(neg, neg, false) });
@@ -622,14 +622,14 @@ export const comp: Sub<Comp> = {
       goal: '数直線のならび方のとおりに書く',
       desc: ord === 'sm' ? '数直線の左から順に書いて、$<$ でつなぐ' : '数直線の右から順に書いて、$>$ でつなぐ',
       why: why('不等号は、どちらに開くの？', '**大きいほうに口が開く**。$<$ は「左が小さく、右が大きい」。', [{ lines: [ctr(join(byV, '<')), ctr(join([...byV].reverse(), '>'))], note: 'どちらの書き方でも、口は大きいほうに開いている' }], ns.length > 2 ? '3つ以上の数をならべるときは、不等号の向きを**そろえて**書く。' : '読み方は、$<$ が「小なり」、$>$ が「大なり」。'),
-      quiz: uniq ? choose('大小を正しく表しているのは、どれ？', M(join(order, sgn)), ng) : choose('大小の表し方で、正しいのは？', M(join(order, sgn)), [[M(join([...order].reverse(), sgn)), '数直線で、右にあるのはどちらかな'], [M(join(order, '=')), 'ぜんぶが同じ大きさかな']]),
+      quiz: uniq ? choose('大小を正しく表しているのは、どれ？', M(join(order, sgn)), ng) : choose('大小の表し方で、正しいのは？', M(join(order, sgn)), [[M(join([...order].reverse(), sgn)), '数直線で、右にあるのはどちらかな'], [M(join(order, '=')), '全部が同じ大きさかな']]),
       fig: fig([...ns.keys()], [], false),
     });
     if (!b.asked) b.ask(choose('いちばん小さいのは？', M(ns[byV[0]].s), [[M(ns[byV[byV.length - 1]].s), '数直線の左を見よう'], ['決まらない', '数直線にとってみよう']]));
     return b.done({ answer: M(join(order, sgn)), check: `数直線にとると、${ord === 'sm' ? '左から' : '右から'}順に ${listT(order.map((i) => ns[i].s))} とならんでいる`, doneGoal: '大小がくらべられた！' });
   },
 };
-/** 0 からの矢印と、その長さ（絶対値）。矢印が短くて上に書けないときは、0 をはさんだ反対がわに書く */
+/** 0 からの矢印と、その長さ（絶対値）。矢印が短くて上に書けないときは、0 をはさんだ反対側に書く */
 function absArrow(L: NLine, id: string, v: number, row: number, s: string, pen: Pen): El[] {
   if (L.unit * Math.abs(v) > Math.max(28, 24 + 7 * (s.includes('[') ? 2 : s.length))) return L.arrow(id, 0, v, row, s, pen);
   return [...L.arrow(id, 0, v, row, '', pen), txt(`${id}-s`, [0, row + 0.9], s, { pen, size: 13.5, bold: true, dx: v < 0 ? 8 : -8, anchor: v < 0 ? 'l' : 'r' })];
@@ -653,28 +653,28 @@ function compAbs(b: ReturnType<typeof steps>, ns: Num[], conv: () => void, same:
       arrows ? `0 からの矢印。${sorted ? '短い順に上から' : '上から'} ${rowOf.map((i) => T(names ? ns[i].s : abS(ns[i].s))).join('、')}` : '数直線の上の点',
     );
   const id = [...ns.keys()];
-  b.start(ctr(ns.map((n) => cN(n.v, n.s)).join('、')), { label: '問題', desc: '絶対値は、$0$ からのきょり。きょりの短い順にならべる', goal: '符号をとって、きょりだけを見る', fig: fig(id, false, false) });
-  b.add(ctr(ns.map((n) => `#c{${abS(n.s)}}`).join('、')), { label: '絶対値を求める', goal: '0 からのきょりを、1つずつ出す', desc: `それぞれの絶対値は、${listT(ns.map((n) => abS(n.s)))}`, why: whyNoMinus(ns.find((n) => n.v < 0)?.s ?? ns[0].s), fig: fig(id, true, false) });
+  b.start(ctr(ns.map((n) => cN(n.v, n.s)).join('、')), { label: '問題', desc: '絶対値は、$0$ からの距離。距離の短い順にならべる', goal: '符号をとって、距離だけを見る', fig: fig(id, false, false) });
+  b.add(ctr(ns.map((n) => `#c{${abS(n.s)}}`).join('、')), { label: '絶対値を求める', goal: '0 からの距離を、1つずつ出す', desc: `それぞれの絶対値は、${listT(ns.map((n) => abS(n.s)))}`, why: whyNoMinus(ns.find((n) => n.v < 0)?.s ?? ns[0].s), fig: fig(id, true, false) });
   conv();
   const byV = [...id].sort((x, y) => ns[x].v - ns[y].v);
   const tie = order.some((i, k) => k > 0 && Math.abs(ns[i].v) === Math.abs(ns[order[k - 1]].v));
-  b.add(ctr(order.map((i, k) => (k ? (Math.abs(ns[i].v) === Math.abs(ns[order[k - 1]].v) ? '=' : '<') : '') + abS(hasFrac(ns) ? same(ns[i]) : ns[i].s)).join('')), { label: '絶対値をくらべる', goal: '矢印の長さをくらべる', desc: '矢印の短い順にならべかえる', why: why('符号は、見なくていいの？', '「絶対値の小さい順」は、**0 に近い順**。右がわでも左がわでも、近いほうが先になる。', [{ text: 'もとの数の大小（数直線の右・左）とは、ちがうならび方になる。問題文の「絶対値の」を見落とさないようにしよう。' }]), quiz: choose('矢印がいちばん短いのは、どの数？', M(ns[order[0]].s), [byV, [...order].reverse()].map((ix, j): [string, string] | null => (Math.abs(ns[ix[0]].v) === Math.abs(ns[order[0]].v) ? null : [M(ns[ix[0]].s), j ? '$0$ から、いちばん遠い数だよ' : 'いちばん小さい数と、矢印がいちばん短い数は、ちがうよ']))), fig: fig(order, true, true, false) });
+  b.add(ctr(order.map((i, k) => (k ? (Math.abs(ns[i].v) === Math.abs(ns[order[k - 1]].v) ? '=' : '<') : '') + abS(hasFrac(ns) ? same(ns[i]) : ns[i].s)).join('')), { label: '絶対値をくらべる', goal: '矢印の長さをくらべる', desc: '矢印の短い順にならべかえる', why: why('符号は、見なくていいの？', '「絶対値の小さい順」は、**0 に近い順**。右側でも左側でも、近いほうが先になる。', [{ text: 'もとの数の大小（数直線の右・左）とは、ちがうならび方になる。問題文の「絶対値の」を見落とさないようにしよう。' }]), quiz: choose('矢印がいちばん短いのは、どの数？', M(ns[order[0]].s), [byV, [...order].reverse()].map((ix, j): [string, string] | null => (Math.abs(ns[ix[0]].v) === Math.abs(ns[order[0]].v) ? null : [M(ns[ix[0]].s), j ? '$0$ から、いちばん遠い数だよ' : 'いちばん小さい数と、矢印がいちばん短い数は、ちがうよ']))), fig: fig(order, true, true, false) });
   const list = (ix: readonly number[]): string => listT(ix.map((i) => ns[i].s));
-  /** 同じきょりの数は、どちらが先でも正しい。まちがいの選択肢に入れないように見分ける */
+  /** 同じ距離の数は、どちらが先でも正しい。まちがいの選択肢に入れないように見分ける */
   const okOrder = (ix: readonly number[]): boolean => ix.every((i, k) => !k || Math.abs(ns[ix[k - 1]].v) <= Math.abs(ns[i].v));
   b.add(ctr(order.map((i) => cN(ns[i].v, ns[i].s)).join('、')), {
     label: 'もとの数にもどす',
     goal: '符号をもどして、答えを書く',
     desc: '絶対値の順のまま、もとの数を書く。符号をわすれずに',
     why: why('なぜ、もとの数にもどすの？', '聞かれているのは「**もとの数**を、絶対値の順に」だから。', [{ lines: ctr([...order].sort((i, j) => ns[i].v - ns[j].v).map((i) => `${abS(ns[i].s)}→${ns[i].s}`).slice(0, 2).join('、')), note: '絶対値のままで答えると、どの数だったのかが分からなくなる' }]),
-    quiz: choose('絶対値の小さい順は、どれ？', list(order), [okOrder(byV) ? null : [list(byV), 'それは、数の小さい順だよ。いまは $0$ からのきょりでくらべよう'], [listT(order.map((i) => abS(ns[i].s))), 'もとの数を答えよう。符号はあったかな'], okOrder([...order].reverse()) ? null : [list([...order].reverse()), '$0$ に近い数が、先だよ']]),
+    quiz: choose('絶対値の小さい順は、どれ？', list(order), [okOrder(byV) ? null : [list(byV), 'それは、数の小さい順だよ。いまは $0$ からの距離でくらべよう'], [listT(order.map((i) => abS(ns[i].s))), 'もとの数を答えよう。符号はあったかな'], okOrder([...order].reverse()) ? null : [list([...order].reverse()), '$0$ に近い数が、先だよ']]),
     fig: fig(order, true, true),
   });
-  if (!b.asked) b.ask(choose('絶対値が $0$ からのきょりなのは、本当？', '本当', [['ちがう', '数直線で、絶対値の意味を思い出そう']]));
-  return b.done({ answer: list(order), check: `$0$ からのきょりは、順に ${listT(order.map((i) => abS(ns[i].s)))}。だんだん長くなっている${tie ? '（同じきょりのものは、順番が入れかわってもよい）' : ''}`, doneGoal: '絶対値の順にならべられた！' });
+  if (!b.asked) b.ask(choose('絶対値が $0$ からの距離なのは、本当？', '本当', [['ちがう', '数直線で、絶対値の意味を思い出そう']]));
+  return b.done({ answer: list(order), check: `$0$ からの距離は、順に ${listT(order.map((i) => abS(ns[i].s)))}。だんだん長くなっている${tie ? '（同じ距離のものは、順番が入れかわってもよい）' : ''}`, doneGoal: '絶対値の順にならべられた！' });
 }
 
-/* ---- dist：2点のきょり・まん中の数 ---- */
+/* ---- dist：2点の距離・まん中の数 ---- */
 
 interface Dist {
   a: Num;
@@ -684,12 +684,12 @@ interface Dist {
 export const dist: Sub<Dist> = {
   kind: {
     k: 'dist',
-    name: '2点のきょり・まん中',
+    name: '2点の距離・まん中',
     group: G,
     sub: '数直線の2つの点から',
     form: '数直線の上の、\n{0} と {1} の {a}',
     f: [{ name: '1つめの数', keys: ['frac'], ops: '-.', size: 's' }, { name: '2つめの数', keys: ['frac'], ops: '-.', size: 's' }],
-    o: [{ name: '求めるもの', items: [{ v: 'dist', t: '間のきょり' }, { v: 'mid', t: 'ちょうどまん中の数' }] }],
+    o: [{ name: '求めるもの', items: [{ v: 'dist', t: '間の距離' }, { v: 'mid', t: 'ちょうどまん中の数' }] }],
     ex: [vals('dist', [-3, 5], ['dist']), vals('dist', [-7, 3], ['mid']), vals('dist', [-8, -3], ['dist']), vals('dist', ['-2.5', 4], ['mid'])],
   },
   read(v) {
@@ -699,9 +699,9 @@ export const dist: Sub<Dist> = {
     if (a.v === b.v) throw new UserError('2つの点が重なっています。ちがう数にしてください');
     return { a, b, mid: rOpt(v, 0, ['dist', 'mid']) === 'mid' };
   },
-  text: ({ a, b, mid }) => `${T(a.s)} と ${T(b.s)} の${mid ? 'まん中の数' : '間のきょり'}`,
-  ask: ({ a, b, mid }) => ({ text: `数直線の上に、$${a.s}$ を表す点と $${b.s}$ を表す点がある。${mid ? 'この2つの点の、ちょうどまん中の点が表す数を求めよう。' : 'この2つの点の間のきょりを求めよう。'}` }),
-  start: ({ mid }) => (mid ? '2点のまん中の数を求める' : '2点の間のきょりを求める'),
+  text: ({ a, b, mid }) => `${T(a.s)} と ${T(b.s)} の${mid ? 'まん中の数' : '間の距離'}`,
+  ask: ({ a, b, mid }) => ({ text: `数直線の上に、$${a.s}$ を表す点と $${b.s}$ を表す点がある。${mid ? 'この2つの点の、ちょうどまん中の点が表す数を求めよう。' : 'この2つの点の間の距離を求めよう。'}` }),
+  start: ({ mid }) => (mid ? '2点のまん中の数を求める' : '2点の間の距離を求める'),
   make: (t) => {
     const mid = t.chance(0.5);
     return until(() => {
@@ -739,32 +739,32 @@ export const dist: Sub<Dist> = {
       if (k !== 4 || Math.abs(L.px(m.v) - L.px(lo.v)) > 34) els.push(L.under('ln', lo.v, lo.s, penOf(lo.v)), L.under('hn', hi.v, hi.s, penOf(hi.v)));
       return L.scene(els, `数直線の上の ${T(lo.s)} と ${T(hi.s)}${k >= 2 ? `。間は ${T(S(d))}` : ''}${k >= 4 ? `、まん中は ${T(S(m))}` : ''}`);
     };
-    b.start(ctr(`${x.s}"と"${y.s}`), { label: '問題', desc: '2つの点を、数直線にとる', goal: '0 をもとにして、きょりを考える', fig: fig(0) });
+    b.start(ctr(`${x.s}"と"${y.s}`), { label: '問題', desc: '2つの点を、数直線にとる', goal: '0 をもとにして、距離を考える', fig: fig(0) });
     const parts = cross ? `#e{${abS(lo.s)}}"と"#a{${abS(hi.s)}}` : `${abS(lo.s)}"と"${abS(hi.s)}`;
-    b.add(ctr(`"0からのきょり"→${parts}`), {
-      label: '0 からのきょりを見る',
-      goal: 'それぞれの点の、0 からのきょりを出す',
+    b.add(ctr(`"0からの距離"→${parts}`), {
+      label: '0 からの距離を見る',
+      goal: 'それぞれの点の、0 からの距離を出す',
       desc: `$${lo.s}$ は $0$ から $${abS(lo.s)}$、$${hi.s}$ は $0$ から $${abS(hi.s)}$ はなれている`,
       why: whyNoMinus(lo.v < 0 ? lo.s : '-3'),
-      quiz: choose(cross ? '2つの点は、$0$ のどちらがわ？' : '2つの点は、$0$ のどちらがわ？', cross ? '$0$ をはさんで、反対がわ' : '$0$ から見て、同じがわ', [[cross ? '$0$ から見て、同じがわ' : '$0$ をはさんで、反対がわ', '2つの数の符号を見よう']]),
+      quiz: choose(cross ? '2つの点は、$0$ のどちらがわ？' : '2つの点は、$0$ のどちらがわ？', cross ? '$0$ をはさんで、反対側' : '$0$ から見て、同じがわ', [[cross ? '$0$ から見て、同じがわ' : '$0$ をはさんで、反対側', '2つの数の符号を見よう']]),
       fig: fig(1),
     });
     const [far, nr] = Math.abs(lo.v) > Math.abs(hi.v) ? [lo, hi] : [hi, lo];
     const calcS = cross ? `${abS(lo.s)}+${abS(hi.s)}` : `${abS(far.s)}-${abS(nr.s)}`;
     b.add(ctr(`${calcS}=#c{${S(d)}}`), {
-      label: '間のきょりを求める',
-      goal: cross ? '2つのきょりをたす' : '長いほうから短いほうをひく',
-      desc: cross ? '$0$ をはさんでいるので、2つのきょりを**たす**' : '同じがわにあるので、重なっている分を**ひく**',
-      why: why(cross ? 'なぜ、たし算になるの？' : 'なぜ、ひき算になるの？', cross ? '$0$ まで行って、そこからまた進む。だから、**2つの長さを合わせる**。' : '$0$ からの長さには、**2つの点の外がわの分**も入っている。それをとりのぞく。', [{ fig: fig(1), note: cross ? '赤の長さと青の長さを合わせると、2つの点の間' : '長い矢印から、短い矢印の分をのぞくと、2つの点の間' }, { lines: ctr(`${hi.s}-${lo.v < 0 ? `(${lo.s})` : lo.s}=${S(d)}`), note: '計算で「大きい数 − 小さい数」としても、同じになる' }]),
-      quiz: choose('2つの点の間のきょりは？', M(S(d)), [[M(cross ? dMx(Math.abs(Math.abs(hi.v) - Math.abs(lo.v))) : dMx(Math.abs(hi.v) + Math.abs(lo.v))), cross ? '2つの点は、$0$ をはさんでいるよ。たすのかな、ひくのかな' : '2つの点は、同じがわにあるよ'], [M(`-${S(d)}`), 'きょりは、マイナスにならないよ'], [M(dMx(d.v + 1)), '目もりの間の数を数えよう。点の数ではないよ']]),
+      label: '間の距離を求める',
+      goal: cross ? '2つの距離をたす' : '長いほうから短いほうをひく',
+      desc: cross ? '$0$ をはさんでいるので、2つの距離を**たす**' : '同じがわにあるので、重なっている分を**ひく**',
+      why: why(cross ? 'なぜ、たし算になるの？' : 'なぜ、ひき算になるの？', cross ? '$0$ まで行って、そこからまた進む。だから、**2つの長さを合わせる**。' : '$0$ からの長さには、**2つの点の外側の分**も入っている。それをとりのぞく。', [{ fig: fig(1), note: cross ? '赤の長さと青の長さを合わせると、2つの点の間' : '長い矢印から、短い矢印の分をのぞくと、2つの点の間' }, { lines: ctr(`${hi.s}-${lo.v < 0 ? `(${lo.s})` : lo.s}=${S(d)}`), note: '計算で「大きい数 − 小さい数」としても、同じになる' }]),
+      quiz: choose('2つの点の間の距離は？', M(S(d)), [[M(cross ? dMx(Math.abs(Math.abs(hi.v) - Math.abs(lo.v))) : dMx(Math.abs(hi.v) + Math.abs(lo.v))), cross ? '2つの点は、$0$ をはさんでいるよ。たすのかな、ひくのかな' : '2つの点は、同じがわにあるよ'], [M(`-${S(d)}`), '距離は、マイナスにならないよ'], [M(dMx(d.v + 1)), '目もりの間の数を数えよう。点の数ではないよ']]),
       fig: fig(2),
     });
-    if (!mid) return b.done({ answer: M(S(d)), check: `$${lo.s}$ から右へ $${S(d)}$ 進むと、ちょうど $${hi.s}$ に着く`, doneGoal: '2点のきょりが求められた！' });
+    if (!mid) return b.done({ answer: M(S(d)), check: `$${lo.s}$ から右へ $${S(d)}$ 進むと、ちょうど $${hi.s}$ に着く`, doneGoal: '2点の距離が求められた！' });
     b.add(ctr(`${S(d)}÷2=#b{${S(h)}}`), {
-      label: 'きょりを半分にする',
-      goal: 'まん中までのきょりを出す',
-      desc: `まん中は、どちらの点からも同じきょり。だから半分の $${S(h)}$`,
-      why: why('なぜ、2でわるの？', 'まん中の点は、**両はしから同じだけはなれた点**。全体を半分ずつに分けた所にある。', [{ fig: fig(3), note: '左の点からも、右の点からも、同じきょり' }]),
+      label: '距離を半分にする',
+      goal: 'まん中までの距離を出す',
+      desc: `まん中は、どちらの点からも同じ距離。だから半分の $${S(h)}$`,
+      why: why('なぜ、2でわるの？', 'まん中の点は、**両はしから同じだけはなれた点**。全体を半分ずつに分けた所にある。', [{ fig: fig(3), note: '左の点からも、右の点からも、同じ距離' }]),
       fig: fig(3),
     });
     b.add(ctr(`${lo.s}"から右へ"#b{${S(h)}}→#c{${S(m)}}`), {
@@ -775,6 +775,6 @@ export const dist: Sub<Dist> = {
       quiz: choose('まん中の点が表す数は？', M(S(m)), [[M(S(h)), `それは、まん中までの長さ。$${lo.s}$ から進もう`], [M(nMx(qneg(m.q), !frac)), '$0$ のどちらがわにあるかを確かめよう'], ['$0$', '$0$ は、いつもまん中とはかぎらないよ'], [M(dMx(lo.v - h.v)), '左の点から、右へ進もう']]),
       fig: fig(4),
     });
-    return b.done({ answer: M(S(m)), check: `$${S(m)}$ から $${hi.s}$ までのきょりも $${S(h)}$。左右とも同じ`, doneGoal: 'まん中の数が求められた！' });
+    return b.done({ answer: M(S(m)), check: `$${S(m)}$ から $${hi.s}$ までの距離も $${S(h)}$。左右とも同じ`, doneGoal: 'まん中の数が求められた！' });
   },
 };

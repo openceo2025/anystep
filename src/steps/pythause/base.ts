@@ -81,7 +81,7 @@ export interface TakeOpt {
   /** 直角をはさむ2辺：[よこにおく辺, たてにおく辺] */
   legs: readonly [string, string];
   hyp: string;
-  /** わかっている辺（AB と BA は同じ） */
+  /** 分かっている辺（AB と BA は同じ） */
   v: Record<string, Len>;
   /** 「見つける」まとまり */
   goal?: string;
@@ -201,7 +201,7 @@ export function take(b: Builder, f: Fig, o: TakeOpt): Len {
   const kn = sides.map((s, i) => (L[i] ? `#${'acb'[i]}{${s}=${L[i]!.s}}` : '')).filter(Boolean);
   b.step(ctr(kn.join('," "')), {
     label: '三角形を取り出す',
-    desc: `平面の図にして、わかっている長さを書く。求めるのは $${un}$`,
+    desc: `平面の図にして、分かっている長さを書く。求めるのは $${un}$`,
     fig: show({ ...known(false), [un]: { v: '?', hot: true } }),
     ms: 1100,
     fresh: true,
@@ -277,12 +277,12 @@ export function quick(b: Builder, f: Fig, o: QuickOpt): Len {
       : {
           quiz: chooseVal(`$${un}$ の長さは、どれ？`, M(`${un}=${x.s}`), [
             wrong && [M(`${un}=${wrong.s}`), iu === 2 ? `$${un}$ は斜辺。2乗の和になるよ` : `$${un}$ は斜辺ではないよ。2乗の差になる`],
-            [M(`${un}=${x2}`), `$${x2}$ は、2乗したほうの数。長さになおそう`],
+            [M(`${un}=${x2}`), `$${x2}$ は、2乗したほうの数。長さに直そう`],
             [M(`${un}=${nMx(Q(sqOf(x).n, sqOf(x).d * 2))}`), '√ は、半分にすることではないよ'],
           ]),
         }),
   });
-  /* 2乗した数をとちゅうに書く（36−9＝27）。長くて1行に入らないときだけ、はぶく */
+  /* 2乗した数を途中に書く（36−9＝27）。長くて1行に入らないときだけ、はぶく */
   const [su, sw] = [u, w].map((i) => nMx(sqOf(L[i]!), /\d\.\d/.test(L[i]!.s)));
   const short = `${c(u)}${iu === 2 ? '+' : '-'}${c(w)}=${x2}`,
     long = `${c(u)}${iu === 2 ? '+' : '-'}${c(w)}=${su}${iu === 2 ? '+' : '-'}${sw}=${x2}`;
@@ -314,7 +314,7 @@ export interface CalcOpt {
   /** はじめの行の説明 */
   first: string;
   q?: string;
-  /** まちがいの式（記法。値になおして出す）と、一言 */
+  /** まちがいの式（記法。値に直して出す）と、一言 */
   ng?: readonly (readonly [string, string] | null | false)[];
   /** 式そのものを、えらばせる */
   asForm?: boolean;

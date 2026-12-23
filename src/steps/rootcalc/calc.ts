@@ -100,7 +100,7 @@ function lv2(t: Tools): string {
         b = t.pick([2, 3, 5, 6]);
       s = `${head(t.pick([1, 1, 1, 2, 3]), a)}÷${r(c)}×${r(b)}`;
     } else if (f < 0.8) {
-      /* 6√10÷2√5：÷2√5 は、2√5 ぜんぶでわる */
+      /* 6√10÷2√5：÷2√5 は、2√5 全部でわる */
       const d = t.ri(2, 4),
         n = t.pick([2, 3, 5]),
         q = t.pick([2, 3, 4, 5, 6]);
@@ -299,7 +299,7 @@ function lookOf(p: Calc, c: RootCalc, fig: boolean): Look {
   if (has(e, isPar))
     return {
       goal: 'かっこをはずして、√が同じ項をまとめる',
-      desc: fig ? '図は、かけ算の表。たてと横の数を、ますの中でかけていく' : 'かっこの中には、これ以上まとめられる項があるかな。まず、そこを見よう',
+      desc: fig ? '図は、かけ算の表。たてと横の数を、マスの中でかけていく' : 'かっこの中には、これ以上まとめられる項があるかな。まず、そこを見よう',
       ...(order ? { why: whyOrder(p.s) } : {}),
     };
   return {
@@ -342,7 +342,7 @@ export const calc: Part<Calc> = {
       vals('calc', ['√2(√6+3)']),
       vals('calc', ['√2+√3']),
     ],
-    note: '$÷2√3$ と打つと、$2√3$ ぜんぶでわる計算になる',
+    note: '$÷2√3$ と打つと、$2√3$ 全部でわる計算になる',
   },
   make: (t, lv) => vals('calc', [[lv1, lv2, lv3, lv4][lv - 1](t)]),
   read(v) {
@@ -363,7 +363,7 @@ export const calc: Part<Calc> = {
     const look = lookOf(p, c, !!fig);
     b.start(c.line(true), { label: '問題の式', desc: look.desc, goal: look.goal, ...(look.why ? { why: look.why } : {}), ...(fig ? { fig } : {}) });
     const v = c.run();
-    if (!b.asked) b.ask(choose('計算すると、どれ？', `$${c.answer}$`, [[`$${rMx(v.map((t) => ({ c: { n: -t.c.n, d: t.c.d }, n: t.n })))}$`, '符号を、もう一度たしかめよう'], ['$1$', '1つ前の行から、順に計算してみよう']], undefined, sameRoot));
+    if (!b.asked) b.ask(choose('計算すると、どれ？', `$${c.answer}$`, [[`$${rMx(v.map((t) => ({ c: { n: -t.c.n, d: t.c.d }, n: t.n })))}$`, '符号を、もう一度確かめよう'], ['$1$', '1つ前の行から、順に計算してみよう']], undefined, sameRoot));
     return b.done({ answer: `$${c.answer}$`, check: c.check(), doneGoal: endOf(v, c.solo) });
   },
 };
@@ -395,7 +395,7 @@ export const simp: Part<Simp> = {
     name: '√の中を簡単に',
     group: '√の計算',
     sub: '√72 を a√b の形にする',
-    form: '√の中の数 {0}\n√の外へ出せる数を、ぜんぶ出す',
+    form: '√の中の数 {0}\n√の外へ出せる数を、全部出す',
     f: [{ name: '√の中の数', keys: ['frac'], ops: '.', size: 'm' }],
     ex: [vals('simp', ['72']), vals('simp', ['[7/9]']), vals('simp', ['0.03']), vals('simp', ['180']), vals('simp', ['49']), vals('simp', ['30'])],
     note: '分数や小数でもよい（$√{[7/9]}$、$√{0.03}$ など）',
@@ -413,15 +413,15 @@ export const simp: Part<Simp> = {
   },
   text: (p) => `${plain(`√{${p.s}}`)} を簡単にする`,
   ask: (p) => ({ text: '√の中を、できるだけ小さい自然数にする。', lines: [ctr(`√{${p.s}}`)] }),
-  start: () => '√の外へ出せる数を、ぜんぶ外へ出す',
+  start: () => '√の外へ出せる数を、全部外へ出す',
   solve(p) {
     const b = steps();
     const c = new RootCalc(b, `√{${p.s}}`, { quiz: true, fig: true, detail: true });
     const fig = c.fig();
     b.start(c.line(true), {
       label: '問題の式',
-      desc: p.q.d > 1 ? `√の中が${p.s.includes('.') ? '小数。まず、分数になおす' : '分数。分母と分子に分けて、√をとっていく'}` : `√の中の $${p.s}$ を、かけ算に分けてみよう`,
-      goal: '√の外へ出せる数を、ぜんぶ外へ出す',
+      desc: p.q.d > 1 ? `√の中が${p.s.includes('.') ? '小数。まず、分数に直す' : '分数。分母と分子に分けて、√をとっていく'}` : `√の中の $${p.s}$ を、かけ算に分けてみよう`,
+      goal: '√の外へ出せる数を、全部外へ出す',
       why: why(
         '√の中を簡単にするって、どういうこと？',
         '同じ大きさのまま、√の中を**できるだけ小さい自然数**にすること。大きさをくらべたり、まとめたりしやすくなる。',

@@ -1,6 +1,6 @@
 /* 面積の問題①：土地の中の道のはば・写真のまわりのわく。
  *   見せ場は「道を、はしによせる」。分かれていた花だんが、すべって集まって、1つの長方形になる。
- *   色：道（わく）＝ x は青、花だん（のこり）は緑。文と式の色も、これに合わせる。 */
+ *   色：道（わく）＝ x は青、花だん（残り）は緑。文と式の色も、これに合わせる。 */
 import { type Rat, qadd, qmul, qsub, Q } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
 import type { El, Scene } from '../../figure/scene.ts';
@@ -32,7 +32,7 @@ interface Road {
   q: number;
   know: 'rest' | 'way';
 }
-/** st：0 はじめ、1 x、2 よこの道をよせた、3 たての道もよせた、4 のこりのたて、5 のこりのよこ、6 面積の式。r は、解を入れたとき */
+/** st：0 はじめ、1 x、2 よこの道をよせた、3 たての道もよせた、4 残りのたて、5 残りのよこ、6 面積の式。r は、解を入れたとき */
 function roadFig(R: Road, st: number, r?: Rt): Scene {
   const { a, b, p, q } = R,
     [W, H] = fitBox(num(a), num(b), 206, 108),
@@ -65,7 +65,7 @@ function roadFig(R: Road, st: number, r?: Rt): Scene {
   const rest = R.know === 'rest' || st >= 6 || r;
   els.push(lab('cap', 163, Y + H + 42, rest ? `花だん #c{${sq(R.know === 'rest' ? R.S : qsub(qmul(a, b), R.S), 'm')}}` : `道 #a{${sq(R.S, 'm')}}`, { size: 14.5, bold: true, enter: 'none' }));
   if (r) els.push(stamp(285, Y + H + 38, true));
-  return sheet(`たて${td(a)}m、よこ${td(b)}mの土地の図。よこの道が${p}本、たての道が${q}本${['。道のはばは分からない', '。道のはばは x', '。よこの道を上のはしによせた', '。道をぜんぶはしによせると、花だんが1つの長方形になる', '。花だんのたてが x の式で書いてある', '。花だんのたてとよこが x の式で書いてある', '。花だんの面積が分かっている'][Math.min(6, st)]}${r ? '。解を入れると、土地の中におさまる' : ''}`, [() => ({ els, h: Y + H + 52 })], { min: 176 });
+  return sheet(`たて${td(a)}m、よこ${td(b)}mの土地の図。よこの道が${p}本、たての道が${q}本${['。道のはばは分からない', '。道のはばは x', '。よこの道を上のはしによせた', '。道を全部はしによせると、花だんが1つの長方形になる', '。花だんのたてが x の式で書いてある', '。花だんのたてとよこが x の式で書いてある', '。花だんの面積が分かっている'][Math.min(6, st)]}${r ? '。解を入れると、土地の中におさまる' : ''}`, [() => ({ els, h: Y + H + 52 })], { min: 176 });
 }
 /** 合わない解：道のはば（本数ぶん）と、土地の長さを、帯でくらべる。[名前, 長さ, 図の文字] を2つ渡す */
 export function tooWide([landName, L, landTxt]: readonly [string, number, string], [what, v, txt]: readonly [string, number, string]): Scene {
@@ -122,11 +122,11 @@ export const road: Word<Road> = {
       b = rNum(v.f[1], '土地のよこ', { pos: true, max: 10000 }),
       S = rNum(v.f[2], '面積', { pos: true, max: 100000000 }),
       all = qmul(a, b);
-    if (num(S) >= num(all)) throw new UserError(`土地ぜんたいの面積は ${td(all)}m² です。面積は、それより小さい数にしてください`);
+    if (num(S) >= num(all)) throw new UserError(`土地全体の面積は ${td(all)}m² です。面積は、それより小さい数にしてください`);
     return { a, b, S, p: Number(rOpt(v, 0, ['1', '2', '3'] as const)), q: Number(rOpt(v, 1, ['1', '2', '3'] as const)), know: rOpt(v, 2, ['rest', 'way'] as const) };
   },
   text: (p) => `${td(p.a)}m×${td(p.b)}mの土地：${p.know === 'rest' ? '道をのぞいた' : '道の'}面積が${td(p.S)}m²`,
-  ask: ({ a, b, S, p, q, know }) => `たて $${nd(a)}$ m、よこ $${nd(b)}$ m の長方形の土地に、同じはばの道を、よこに $${p}$ 本、たてに $${q}$ 本つくり、のこりを花だんにした。${know === 'rest' ? '花だんの面積' : '道の面積'}は $${sq(S, 'm')}$ だった。道のはばを求めよう。`,
+  ask: ({ a, b, S, p, q, know }) => `たて $${nd(a)}$ m、よこ $${nd(b)}$ m の長方形の土地に、同じはばの道を、よこに $${p}$ 本、たてに $${q}$ 本つくり、残りを花だんにした。${know === 'rest' ? '花だんの面積' : '道の面積'}は $${sq(S, 'm')}$ だった。道のはばを求めよう。`,
   start: () => '道のはばを求める',
   solve(R) {
     const { a, b, S, p, q, know } = R,
@@ -187,12 +187,12 @@ export const road: Word<Road> = {
       s.b.add([name('土地の面積', `${nd(a)}×${nd(b)}=${nd(all)}`), name('花だんの面積', `${nd(all)}-${nd(S)}=${nd(rest)}`)], {
         label: '花だんの面積を求める',
         goal: '道の面積から、花だんの面積を出す',
-        desc: `土地ぜんたいの $${nd(all)}$ から、道の $${nd(S)}$ をひく`,
+        desc: `土地全体の $${nd(all)}$ から、道の $${nd(S)}$ をひく`,
         fig: F(6),
         quiz: askE('花だんの面積は、どれ？', `${nd(all)}-${nd(S)}`, [
           [nd(S), 'それは、道の面積だよ'],
           [`${nd(all)}+${nd(S)}`, '道は、土地の中にあるよ'],
-          [nd(all), 'それは、土地ぜんたいの面積だよ'],
+          [nd(all), 'それは、土地全体の面積だよ'],
         ]),
         why: why('道の面積から、直接式を作ってもいいの？', `作れる。ただし、道が**交わった所**を2回数えないように、気をつける。`, [{ lines: ctr(p === 1 && q === 1 ? `${nx(b)}+${nx(a)}-x^2=${nd(S)}` : `${nx(qmul(b, Q(p)))}+${nx(qmul(a, Q(q)))}-${nx(p * q, 'x^2')}=${nd(S)}`), note: `交わった所 $${nx(p * q, 'x^2')}$ を、1回分だけひいておく。花だんの面積にすれば、この心配がない` }]),
       });
@@ -203,7 +203,7 @@ export const road: Word<Road> = {
       desc: `花だんのたて×よこが、$${N}$ になる`,
       fig: F(6),
       quiz: askQ(`${L}=${N}`, [
-        know === 'way' ? [`${L}=${nd(S)}`, `$${nd(S)}$ は、道の面積だよ。左辺は、どこの面積かな？`] : [`${L}=${nd(all)}`, `$${nd(all)}$ は、土地ぜんたいの面積だよ`],
+        know === 'way' ? [`${L}=${nd(S)}`, `$${nd(S)}$ は、道の面積だよ。左辺は、どこの面積かな？`] : [`${L}=${nd(all)}`, `$${nd(all)}$ は、土地全体の面積だよ`],
         [`${nd(all)}-${nx(qadd(qmul(b, Q(p)), qmul(a, Q(q))))}=${N}`, '道が交わった所を、2回ひいてしまっているよ'],
         [`(${eA})+(${eB})=${N}`, '面積は、たて×よこ だよ'],
       ]),
@@ -264,7 +264,7 @@ function frameFig({ a, b, S }: Frame, st: number, r?: Rt, ok: boolean = true): S
     y0 = Y + 4;
   const els: El[] = [];
   if (r && !ok) {
-    /* 負のはば：わくが、写真の内がわに入ってしまう */
+    /* 負のはば：わくが、写真の内側に入ってしまう */
     const k = 16;
     els.push(boxAt('out', X + k, y0 + k, W - 2 * k, H - 2 * k, { pen: 'e', dash: true, w: 2.2, enter: 'none' }), boxAt('in', X, y0, W, H, { pen: 'c', fill: 0.2, enter: 'none' }), lab('mid', X + W / 2, y0 + H + 15, 'わくが、写真の中へ入ってしまう', { size: 13, pen: 'e', bold: true }));
   } else {
@@ -277,7 +277,7 @@ function frameFig({ a, b, S }: Frame, st: number, r?: Rt, ok: boolean = true): S
   }
   els.push(lab('cap', 150, 175, `わくもふくめた面積 #b{${sq(S, 'cm')}}`, { size: 14, bold: true, enter: 'none' }));
   if (r) els.push(stamp(288, 175, ok));
-  return sheet(`たて${td(a)}cm、よこ${td(b)}cmの写真のまわりに、同じはばのわくがある${['', '。わくのはばは x', '。ぜんたいのたてが x の式で書いてある', '。ぜんたいのたてとよこが x の式で書いてある', '。ぜんたいの面積が分かっている'][st]}${r ? (ok ? '。解を入れると合う' : '。負のはばだと、わくが写真の中に入ってしまう') : ''}`, [() => ({ els, h: 186 })]);
+  return sheet(`たて${td(a)}cm、よこ${td(b)}cmの写真のまわりに、同じはばのわくがある${['', '。わくのはばは x', '。全体のたてが x の式で書いてある', '。全体のたてとよこが x の式で書いてある', '。全体の面積が分かっている'][st]}${r ? (ok ? '。解を入れると合う' : '。負のはばだと、わくが写真の中に入ってしまう') : ''}`, [() => ({ els, h: 186 })]);
 }
 export const frame: Word<Frame> = {
   kind: {
@@ -289,7 +289,7 @@ export const frame: Word<Frame> = {
     f: [
       { name: '写真のたて', ops: '.', size: 's' },
       { name: '写真のよこ', ops: '.', size: 's' },
-      { name: 'ぜんたいの面積', ops: '.', size: 'm' },
+      { name: '全体の面積', ops: '.', size: 'm' },
     ],
     ex: [vals('frame', [10, 15, 234]), vals('frame', [8, 12, 192]), vals('frame', [9, 13, 221])],
   },
@@ -302,13 +302,13 @@ export const frame: Word<Frame> = {
   read: (v) => {
     const a = rNum(v.f[0], '写真のたて', { pos: true, max: 10000 }),
       b = rNum(v.f[1], '写真のよこ', { pos: true, max: 10000 }),
-      S = rNum(v.f[2], 'ぜんたいの面積', { pos: true, max: 100000000 }),
+      S = rNum(v.f[2], '全体の面積', { pos: true, max: 100000000 }),
       ab = qmul(a, b);
-    if (num(S) <= num(ab)) throw new UserError(`写真だけで ${td(ab)}cm² あります。ぜんたいの面積は、それより大きい数にしてください`);
+    if (num(S) <= num(ab)) throw new UserError(`写真だけで ${td(ab)}cm² あります。全体の面積は、それより大きい数にしてください`);
     return { a, b, S };
   },
   text: (p) => `${td(p.a)}cm×${td(p.b)}cmの写真とわくで、${td(p.S)}cm²`,
-  ask: ({ a, b, S }) => `たて $${nd(a)}$ cm、よこ $${nd(b)}$ cm の写真のまわりに、どこも同じはばのわくをつけた。わくもふくめたぜんたいの面積は $${sq(S, 'cm')}$ になった。わくのはばを求めよう。`,
+  ask: ({ a, b, S }) => `たて $${nd(a)}$ cm、よこ $${nd(b)}$ cm の写真のまわりに、どこも同じはばのわくをつけた。わくもふくめた全体の面積は $${sq(S, 'cm')}$ になった。わくのはばを求めよう。`,
   start: () => 'わくのはばを求める',
   solve(p) {
     const { a, b, S } = p,
@@ -322,13 +322,13 @@ export const frame: Word<Frame> = {
     s.let('わくのはば', 'cm', {
       fig: F(1),
       ng: [
-        ['ぜんたいの面積', `$${sq(S, 'cm')}$ と、もう分かっているよ`],
+        ['全体の面積', `$${sq(S, 'cm')}$ と、もう分かっているよ`],
         ['写真のたての長さ', `$${nd(a)}$ cm と、もう分かっているよ`],
         ['写真の面積', 'たてとよこが分かっているから、計算で出せるよ'],
       ],
     });
-    s.put(name('ぜんたいのたて', eA), {
-      label: 'ぜんたいのたてを表す',
+    s.put(name('全体のたて', eA), {
+      label: '全体のたてを表す',
       goal: 'わくもふくめた、たての長さを書く',
       desc: `写真のたて $${nd(a)}$ cm に、上のわく $x$ cm と、下のわく $x$ cm をたす`,
       fig: F(2),
@@ -339,8 +339,8 @@ export const frame: Word<Frame> = {
       ]),
       why: why('なぜ、2x をたすの？', 'わくは、**上と下の両方**にあるから。', [{ lines: ctr(`x+${nd(a)}+x=${eA}`), note: '上から順に、わく・写真・わく' }, { fig: F(2), note: '右はしの長さを、上から下へ見ていこう' }], '片方だけの $x$ をたすのが、いちばん多いまちがい。'),
     });
-    s.put([name('ぜんたいのたて', eA), name('ぜんたいのよこ', eB)], {
-      label: 'ぜんたいのよこを表す',
+    s.put([name('全体のたて', eA), name('全体のよこ', eB)], {
+      label: '全体のよこを表す',
       goal: 'わくもふくめた、よこの長さを書く',
       desc: `写真のよこ $${nd(b)}$ cm に、左と右のわくをたす`,
       fig: F(3),
@@ -352,41 +352,41 @@ export const frame: Word<Frame> = {
     });
     const L = `(${eA})(${eB})`;
     s.equate(eq(L, N), {
-      same: 'ぜんたいの面積',
-      desc: `ぜんたいのたて×よこが、$${N}$ になる`,
+      same: '全体の面積',
+      desc: `全体のたて×よこが、$${N}$ になる`,
       fig: F(4),
       quiz: askQ(`${L}=${N}`, [
-        [`(${nd(a)}+x)(${nd(b)}+x)=${N}`, 'わくは、両がわにあるよ'],
+        [`(${nd(a)}+x)(${nd(b)}+x)=${N}`, 'わくは、両側にあるよ'],
         [`${L}=${nd(ab)}`, `$${nd(ab)}$ は、写真だけの面積だよ`],
-        [`${nd(ab)}+4x=${N}`, 'わくの面積は、$4x$ では表せないよ。ぜんたいの長方形を考えよう'],
+        [`${nd(ab)}+4x=${N}`, 'わくの面積は、$4x$ では表せないよ。全体の長方形を考えよう'],
       ]),
-      why: why('わくの面積を、直接出さないの？', '4つの細長い部分と、四すみに分かれて、**計算がたいへん**だから。ぜんたいを1つの長方形とみる。', [{ lines: ctr(`2×${nd(a)}x+2×${nd(b)}x+4x^2`), note: 'わくだけの面積。四すみの正方形 $x^2$ が4つあるのを、わすれやすい' }]),
+      why: why('わくの面積を、直接出さないの？', '4つの細長い部分と、四すみに分かれて、**計算がたいへん**だから。全体を1つの長方形とみる。', [{ lines: ctr(`2×${nd(a)}x+2×${nd(b)}x+4x^2`), note: 'わくだけの面積。四すみの正方形 $x^2$ が4つあるのを、わすれやすい' }]),
     });
     const [g] = solvePick(s, new Quad(L, N), {
       what: 'わくのはば',
       judge: (r) => ({
         ok: r.v > 0,
-        say: r.v > 0 ? `$${r.mx}$ cm は正の数。${r.rat ? `ぜんたいは $${r.lin(2, a)}$ cm と $${r.lin(2, b)}$ cm になる` : '長さとして合う'}` : `$${r.mx}$ は負の数。長さが負のわくは作れない`,
+        say: r.v > 0 ? `$${r.mx}$ cm は正の数。${r.rat ? `全体は $${r.lin(2, a)}$ cm と $${r.lin(2, b)}$ cm になる` : '長さとして合う'}` : `$${r.mx}$ は負の数。長さが負のわくは作れない`,
         hint: 'その長さのわくを、写真のまわりにつけられるかな？',
         fig: F(3, r, r.v > 0),
         ...(r.v > 0 && r.rat ? { lines: [ctr(`${r.lin(2, a)}×${r.lin(2, b)}=${N}`)] } : {}),
       }),
-      why: whyPick('わくのはばは長さだから、**0 より大きい**。', [{ text: '負の数になった解は、「写真の内がわへ入りこむ」という、ありえない場面を表している。' }]),
+      why: whyPick('わくのはばは長さだから、**0 より大きい**。', [{ text: '負の数になった解は、「写真の内側へ入りこむ」という、ありえない場面を表している。' }]),
     });
     s.answer(`$${g.mx}'cm'$${approx(g.mx, g.v, 'cm')}`, {
       desc: '$x$ は、わくのはばだった',
       quiz: g.rat
         ? askAns(`$${g.mx}'cm'$`, [
-            [`$${g.lin(2, 0)}'cm'$`, 'それは、両がわを合わせた長さだよ'],
-            [`$${g.lin(2, a)}'cm'$`, 'それは、ぜんたいのたての長さだよ'],
+            [`$${g.lin(2, 0)}'cm'$`, 'それは、両側を合わせた長さだよ'],
+            [`$${g.lin(2, a)}'cm'$`, 'それは、全体のたての長さだよ'],
             [`$${g.mx}'cm'^2$`, 'きかれているのは、面積ではなく、はば（長さ）だよ'],
           ])
         : undefined,
     });
     return s.done({
       check: g.rat
-        ? `わくの面積でも確かめる。ぜんたいから写真をひくと $${N}-${nd(ab)}=${nd(qsub(S, ab))}$。細長い部分 $2×${nd(g.rat)}×(${nd(a)}+${nd(b)})$ と、四すみ $4×${nd(g.rat)}^2$ をたしても、$${nd(qadd(qmul(qmul(g.rat, Q(2)), qadd(a, b)), qmul(Q(4), qmul(g.rat, g.rat))))}$。`
-        : `およその数で確かめる。はばを $${r1(g.v)}$ cm とすると、ぜんたいは約 $${r1(num(a) + 2 * g.v)}$ cm と約 $${r1(num(b) + 2 * g.v)}$ cm。かけると、およそ $${N}$ cm²。`,
+        ? `わくの面積でも確かめる。全体から写真をひくと $${N}-${nd(ab)}=${nd(qsub(S, ab))}$。細長い部分 $2×${nd(g.rat)}×(${nd(a)}+${nd(b)})$ と、四すみ $4×${nd(g.rat)}^2$ をたしても、$${nd(qadd(qmul(qmul(g.rat, Q(2)), qadd(a, b)), qmul(Q(4), qmul(g.rat, g.rat))))}$。`
+        : `およその数で確かめる。はばを $${r1(g.v)}$ cm とすると、全体は約 $${r1(num(a) + 2 * g.v)}$ cm と約 $${r1(num(b) + 2 * g.v)}$ cm。かけると、およそ $${N}$ cm²。`,
     });
   },
 };

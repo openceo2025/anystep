@@ -98,8 +98,8 @@ function whySq(t: SqP, s: SqS): Why {
   return why(
     t.what === 'sq' ? 'なぜ、たて＝よこ の式をつくるの？' : 'なぜ、たてとよこの式をつくるの？',
     t.what === 'sq' ? '四角形 $PQRS$ は、いつも**長方形**。その中で、**たてとよこの長さが等しくなったとき**だけ、正方形になる。' : `四角形 $PQRS$ は、いつも**長方形**。$P$ が動くと形が変わるので、**${SQN[t.what].replace('の長方形', '')}になるとき**を、式で表す。`,
-    [{ play: [f(w(s.B, Q(3, 5))), f(w(s.B, Q(1, 5))), f(w(s.A, Q(1, 4))), f(w(s.A, Q(3, 5)))], ms: 1100, note: `$P$ が①の上を、三角形の頂点のほうへ動くと、たて（緑）は${'長く'}なり、よこ（だいだい）は短くなる。${t.what === 'sq' ? '同じ長さになる所が、とちゅうに1か所ある' : '条件に合う所が、とちゅうに1か所ある'}` }],
-    '図の見た目で「正方形になっている」と決めないこと。式でたしかめよう。',
+    [{ play: [f(w(s.B, Q(3, 5))), f(w(s.B, Q(1, 5))), f(w(s.A, Q(1, 4))), f(w(s.A, Q(3, 5)))], ms: 1100, note: `$P$ が①の上を、三角形の頂点のほうへ動くと、たて（緑）は${'長く'}なり、よこ（だいだい）は短くなる。${t.what === 'sq' ? '同じ長さになる所が、途中に1か所ある' : '条件に合う所が、途中に1か所ある'}` }],
+    '図の見た目で「正方形になっている」と決めないこと。式で確かめよう。',
   );
 }
 /** 長方形が、三角形の中にすっぽり入るか（2直線が同じ向きにかたむくと、x 軸の上の辺が、三角形の外に出る） */
@@ -165,7 +165,7 @@ export const sqMod: Mod<SqP> = {
       g = guess(s),
       R0 = rectAt(s, l, g);
     const now = (o: Parameters<typeof sqParts>[2]): Part[] => sqParts(bd, R0, o);
-    b.start(this.ask(t).lines!, { label: '図を見る', goal: this.start(t), desc: '$P$ が①の上を動くと、四角形 $PQRS$ の形も変わる。図は、とちゅうの1つの場面', fig: this.fig0(t) });
+    b.start(this.ask(t).lines!, { label: '図を見る', goal: this.start(t), desc: '$P$ が①の上を動くと、四角形 $PQRS$ の形も変わる。図は、途中の1つの場面', fig: this.fig0(t) });
     toY(b, t.e[0], '①', 'l1', 'd', cx);
     toY(b, t.e[1], '②', 'l2', 'e', cx);
     const pT = `P${pair('t', tMx({ a: l.a, b: l.b }))}`;
@@ -268,7 +268,7 @@ export const sqMod: Mod<SqP> = {
     });
   },
 };
-/** 動いているとちゅうの長方形（ふつうの数で計算する） */
+/** 動いている途中の長方形（ふつうの数で計算する） */
 function rectNum(s: SqS, l: Ln, v: number): P2[] {
   const y = qnum(l.a) * v + qnum(l.b),
     r = qnum(s.sx.a) * v + qnum(s.sx.b);
@@ -326,8 +326,8 @@ export const vsMod: Mod<VsP> = {
       {
         name: '交点のどちらがわか',
         items: [
-          { v: 'r', t: '右がわ' },
-          { v: 'l', t: '左がわ' },
+          { v: 'r', t: '右側' },
+          { v: 'l', t: '左側' },
         ],
       },
     ],
@@ -404,7 +404,7 @@ export const vsMod: Mod<VsP> = {
       fig: cx.fig('たての線分 PQ', bd.bar('pq', p0, q0, null, { pen: 'c', hot: true }), dots(p0, q0)),
       why: why('なぜ、上から下をひくの？', '**たての長さ＝上の $y$ 座標−下の $y$ 座標**。上の点のほうが $y$ 座標が大きいので、かならず正の数になる。', [
         { fig: cx.fig('上の点と下の点の y 座標', [bd.seg('gu', p0, [Q0, p0[1]], { pen: 'g', dash: true, w: 1.6 }), bd.seg('gd', q0, [Q0, q0[1]], { pen: 'g', dash: true, w: 1.6 }), bd.seg('pq', p0, q0, { pen: 'c', w: 4 })], dots(p0, q0)), note: `図では、$${nm[s.top]}$ が上、$${nm[1 - s.top]}$ が下にある` },
-      ], '下から上をひくと、負の数になる。どちらが上かを、図でたしかめてからひこう。'),
+      ], '下から上をひくと、負の数になる。どちらが上かを、図で確かめてからひこう。'),
       fresh: true,
     });
     b.step(eq('PQ', `#c{${tMx(s.len)}}`), { label: 'まとめる', desc: '$t$ の項どうし、数の項どうしをまとめる', fig: cx.fig('PQ の長さ', bd.bar('pq', p0, q0, tMx(s.len), { pen: 'c' }), dots(p0, q0)) });
@@ -493,7 +493,7 @@ export const parMod: Mod<ParP> = {
     return { k: 'par', ps, what: rOpt(v, 0, ['abcd', 'all']) };
   },
   text: (t) => `${t.ps.map(tPt).join('')}と平行四辺形をつくる点D`,
-  ask: (t) => ({ text: t.what === 'abcd' ? `3点 $${line3(t.ps)}$ がある。四角形 $ABCD$ が平行四辺形になるような、点 $D$ の座標を求めよう。` : `3点 $${line3(t.ps)}$ がある。4点 $A$、$B$、$C$、$D$ を頂点とする四角形が平行四辺形になるような点 $D$ の座標を、ぜんぶ求めよう。` }),
+  ask: (t) => ({ text: t.what === 'abcd' ? `3点 $${line3(t.ps)}$ がある。四角形 $ABCD$ が平行四辺形になるような、点 $D$ の座標を求めよう。` : `3点 $${line3(t.ps)}$ がある。4点 $A$、$B$、$C$、$D$ を頂点とする四角形が平行四辺形になるような点 $D$ の座標を、全部求めよう。` }),
   start: () => '平行四辺形の、4つ目の頂点を求める',
   fig0: (t) => parCx(t, false).fig('3点 A、B、C'),
   solve(t): KitSolution {
@@ -511,7 +511,7 @@ export const parMod: Mod<ParP> = {
         fig: cx.fig('3点を結んだ三角形', [bd.fill('t', ps, { fill: 0.12, line: true })]),
         why: why('なぜ、3通りあるの？', '平行四辺形は、同じ三角形を2つくっつけた形。**どの辺でくっつけるか**で、できる形がちがう。辺は3本なので、3通り。', [{ play: ks.map((k) => bd.scene([bd.fill('t', ps, { fill: 0.24, line: true }), bd.fill('q', quadOf(ps, k), { pen: 'd', fill: 0.14, line: true }), ...ps.flatMap((p, i) => bd.dot(N3[i], p, { v: N3[i] }))], `対角線が ${PARS[k].dg} の平行四辺形`)), ms: 1300, note: 'くっつけた辺が、平行四辺形の対角線になる' }]),
         fresh: true,
-        quiz: askW('点 D は、いくつある？', '3つ', [['1つ', '頂点の順が決まっていないよ。向かい合う点の組を、ぜんぶ考えよう'], ['2つ', '対角線になる辺は、$AB$、$BC$、$AC$ のどれでもいいね'], ['4つ', '同じ場所を、2回数えていないかな。対角線になる辺で考えよう']]),
+        quiz: askW('点 D は、いくつある？', '3つ', [['1つ', '頂点の順が決まっていないよ。向かい合う点の組を、全部考えよう'], ['2つ', '対角線になる辺は、$AB$、$BC$、$AC$ のどれでもいいね'], ['4つ', '同じ場所を、2回数えていないかな。対角線になる辺で考えよう']]),
       });
     const found: Pt[] = [];
     ks.forEach((k, idx) => {
@@ -526,7 +526,7 @@ export const parMod: Mod<ParP> = {
       const nD = t.what === 'all' ? `D${idx + 1}` : 'D';
       const others = [0, 1, 2].filter((j) => j !== k);
       const quiz = askP(`${t.what === 'all' ? `四角形 ${q} の` : '点'} D の座標は、どれ？`, D, [
-        ...others.map((j) => [dOf(ps, j), `それだと、四角形 $${PARS[j].q}$ の順になるよ。頂点の順を、図でたしかめよう`] as const),
+        ...others.map((j) => [dOf(ps, j), `それだと、四角形 $${PARS[j].q}$ の順になるよ。頂点の順を、図で確かめよう`] as const),
         [psb(ps[s], d), `$${nF}$ から $${nT}$ と、同じ向きに動かせているかな`],
       ]);
       const label = t.what === 'all' ? `対角線が ${dg} のとき` : 'D の座標を求める';
@@ -666,9 +666,9 @@ export const minMod: Mod<MinP> = {
     b.add(ctr(s.opp ? 'AP+PB≧AB' : 'AP+PB=A′P+PB≧A′B'), {
       label: 'まっすぐに結ぶ',
       goal: 'いちばん短くなるときの、P の場所を決める',
-      desc: s.opp ? `$A$ と $B$ は、$${t.ax}$ 軸の反対がわにある。だから、そのまままっすぐ結べば、とちゅうで $${t.ax}$ 軸を通る` : `$A′$、$P$、$B$ が一直線にならぶとき、いちばん短い。直線 $A′B$ と $${t.ax}$ 軸の交点が $P$`,
+      desc: s.opp ? `$A$ と $B$ は、$${t.ax}$ 軸の反対側にある。だから、そのまままっすぐ結べば、途中で $${t.ax}$ 軸を通る` : `$A′$、$P$、$B$ が一直線にならぶとき、いちばん短い。直線 $A′B$ と $${t.ax}$ 軸の交点が $P$`,
       fig: cx.fig(`${nA} と B をまっすぐ結ぶ`, s.opp ? [] : [bd.seg('f3', s.A2, s.P, { pen: 'd', w: 2.8, dash: true })], foldParts(bd, t.A, t.B, s.P)),
-      why: why('なぜ、まっすぐがいちばん短いの？', '2つの点を結ぶ線のうち、**いちばん短いのは、まっすぐな線分**。とちゅうで曲がると、かならず遠回りになる。', [
+      why: why('なぜ、まっすぐがいちばん短いの？', '2つの点を結ぶ線のうち、**いちばん短いのは、まっすぐな線分**。途中で曲がると、かならず遠回りになる。', [
         { play: [g, midQ(g, s.P), s.P].map((P) => bd.scene([bd.seg('st', s.A2, t.B, { pen: 'g', w: 1.6, dash: true }), bd.seg('u1', s.A2, P, { pen: 'd', w: 3 }), bd.seg('u2', P, t.B, { pen: 'e', w: 3 }), ...bd.dot(nA, s.A2, { v: nA, pen: 'd' }), ...bd.dot('B', t.B, { v: 'B' }), ...bd.dot('P', P, { v: 'P', pen: 'a' })], `${nA} から P、P から B の折れ線が、まっすぐに近づく`)), ms: 1200, note: `$P$ が、点線（$${nA}B$）に近づくほど、道が短くなる。一直線になったときが、いちばん短い` },
       ]),
       fresh: true,

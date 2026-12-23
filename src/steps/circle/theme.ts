@@ -51,7 +51,7 @@ function preview(s: Any, v: Vals): Scene | null {
     return s.fig(s.read(v));
   } catch (e) {
     if (!(e instanceof UserError)) throw e;
-    /* 欄がぜんぶうまっているのに読めないときは、前の図のまま */
+    /* 欄が全部うまっているのに読めないときは、前の図のまま */
     if (v.f.some((q) => q.length) && v.f.every((q) => q.length)) return null;
     const same = (q: Vals): number => Number(q.o.join() === v.o.join());
     for (const q of [...s.kind.ex].sort((a, b) => same(b) - same(a))) {

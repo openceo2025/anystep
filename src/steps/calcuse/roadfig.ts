@@ -6,14 +6,14 @@ import { at, paper, PW } from '../../figure/chart.ts';
 import { circ, curve, poly as polyEl, seg, txt, type El, type P2, type Scene } from '../../figure/scene.ts';
 import type { FigStep } from './core.ts';
 
-/** w・h は、内がわの たて よこ（円は半径 r、トラックは直線 w と半径 r）。x は中心角（度） */
+/** w・h は、内側の たて よこ（円は半径 r、トラックは直線 w と半径 r）。x は中心角（度） */
 export type Road = { t: 'rect'; w: number; h: number } | { t: 'circle'; r: number } | { t: 'track'; w: number; r: number } | { t: 'fan'; r: number; x: number };
 export interface RoadLab {
-  /** 内がわの長さ（よこ・半径）と、もう1つ（たて・直線） */
+  /** 内側の長さ（よこ・半径）と、もう1つ（たて・直線） */
   in?: string;
   in2?: string;
   a?: string;
-  /** 外がわの長さ */
+  /** 外側の長さ */
   out?: string;
   out2?: string;
   /** まん中の線の長さ */
@@ -21,11 +21,11 @@ export interface RoadLab {
   mid2?: string;
   /** ならべたときの、長さ */
   len?: string;
-  /** 内がわの名前（池・土地） */
+  /** 内側の名前（池・土地） */
   name?: string;
 }
 interface Bit {
-  /** 片の形（まん中が原点、外がわが上） */
+  /** 片の形（まん中が原点、外側が上） */
   p: [number, number][];
   /** まん中の線 */
   m: [number, number][];
@@ -102,7 +102,7 @@ function fit(g: Road, a: number): { g: Road; A: number } {
       s = q.x >= 180 ? 1 : Math.sin(rad(q.x / 2));
     return [2 * R * s, R + Math.max(0, -Math.cos(rad(q.x / 2)) * R)];
   };
-  /* 内がわと道の比を、見やすい範囲にそろえる */
+  /* 内側と道の比を、見やすい範囲にそろえる */
   const big = g.t === 'rect' ? Math.max(g.w, g.h) : g.r;
   const lo = g.t === 'rect' ? 0.26 : 0.38,
     hi = g.t === 'rect' ? 0.36 : 0.55;
@@ -149,7 +149,7 @@ export function roadFig(road: Road, a: number, st: RoadSt, L: RoadLab, alt: stri
   const scene = (t: number, end: boolean): Scene => {
     const els: (El | null)[] = [];
     const strip = st === 'strip';
-    /* 内がわ */
+    /* 内側 */
     const inner = (id: string, r: number, o: object): El[] => {
       if (g.t === 'rect') return [polyEl(id, [V(-g.w / 2 - r, -g.h / 2 - r), V(g.w / 2 + r, -g.h / 2 - r), V(g.w / 2 + r, g.h / 2 + r), V(-g.w / 2 - r, g.h / 2 + r)], o)];
       if (g.t === 'circle') return [circ(id, V(0, 0), g.r + r, o)];

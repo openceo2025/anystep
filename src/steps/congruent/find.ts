@@ -192,7 +192,7 @@ function cannot(b: ReturnType<typeof steps>, s: FindSetup, F: ProofFig, D: Dia[]
   const hid = known.filter((f) => !isGiven(f));
   b.add([left(`等しいと言えるのは`), ...known.map((f) => left(`#${isGiven(f) ? 'c' : 'd'}{${factMx(d, f)}}${isCommon(d, f) ? '　"（共通）"' : !isGiven(f) && f.k === 'ang' ? '　"（図から分かる）"' : ''}`))], {
     label: '等しいものを集める',
-    goal: '理由を言えるものを、ぜんぶ集める',
+    goal: '理由を言えるものを、全部集める',
     desc: `理由を言えるのは **${known.length}つ**（辺 ${nS}、角 ${nA}）。${hid.length ? 'かくれた材料（紫）も、わすれない' : ''}`,
     fig: F.scene(look(kn.map((m) => ({ ...m, hot: true })), pr)),
     quiz: choose(`辺や角で、等しいと言えるのは、いくつ？`, `$${known.length}$つ`, [

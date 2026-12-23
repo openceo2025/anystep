@@ -32,7 +32,7 @@ function ev(s: string, env: Record<string, number>): number | null {
 }
 const ENVS = [0, 1].map((k) => Object.fromEntries([...'abcdefghijklmnopqrstuvwxyz'].map((c, i) => [c, ((i * 7 + 3 * k) % 11) + 2])));
 
-/** 「=」でつながった行の値が、全部同じか。たしかめた行の数を返す */
+/** 「=」でつながった行の値が、全部同じか。確かめた行の数を返す */
 function chain(sol: KitSolution, code: string): number {
   let cur: string | null = null,
     n = 0;
@@ -211,7 +211,7 @@ test('explain：「=」でつながった行は、どれも同じ値', () => {
   let n = 0;
   for (const lv of [1, 2, 3, 4]) for (const { sol, code } of problems(theme, lv, 60, 'chain')) n += chain(sol, code);
   for (const k of theme.kinds) for (const v of k.ex) n += chain(theme.solve(theme.read(v)), k.k);
-  assert.ok(n > 1500, `たしかめた行が少ない（${n}）`);
+  assert.ok(n > 1500, `確かめた行が少ない（${n}）`);
 });
 
 test('explain：入力できる組み合わせを、広く調べても、答えが合う', () => {
@@ -249,7 +249,7 @@ test('explain：いろいろな予想の反例は、本当に合わない', () =
 });
 
 test('explain：解けない入力は、画面に出せる文で断る', () => {
-  throwsUser(theme, 'sum', ['4'], ['int', 'all', 'mid'], '真ん中');
+  throwsUser(theme, 'sum', ['4'], ['int', 'all', 'mid'], 'まん中');
   throwsUser(theme, 'sum', ['2'], ['int', 'ends', 'lo']);
   throwsUser(theme, 'gap', ['3'], ['even'], '偶数');
   throwsUser(theme, 'dig', ['35'], ['d2', 'rot', 'sub']);
@@ -284,7 +284,7 @@ test('explain：例は3つとも値がちがい、「例に出ていない数」
     assert.equal(ex.length, 3, id);
     if (v.k !== 'made') assert.equal(new Set(ex.map((t) => t.split('=')[1].split('→')[0])).size, 3, `${id}：同じ値の例がある ${ex.join(' / ')}`);
     const t = /例に出ていない \$(\d+)\$/.exec(sol.check ?? '')?.[1];
-    if (v.k === 'dig' || v.k === 'made') assert.ok(t && ex.every((l) => !l.startsWith(t)), `${id}：例に出ている数でたしかめている（${t}）`);
+    if (v.k === 'dig' || v.k === 'made') assert.ok(t && ex.every((l) => !l.startsWith(t)), `${id}：例に出ている数で確かめている（${t}）`);
   }
 });
 
@@ -304,7 +304,7 @@ test('explain：小数第2位までの長さは、どれも受けつける', () 
   for (const x of ['1.25', '0.75', '2.05', '0.5']) for (const [k, o] of [['road', 'pond'], ['rope', 'earth']] as const) assert.equal(wrong(vals(k, [x], [o]), solveOf(theme, k, [x], [o])), null, `${k} ${x}`);
 });
 
-test('explain：「式をえらぶ」の説明は、あてはまる数が本当にあるときだけ、そう言う', () => {
+test('explain：「式をえらぶ」の説明は、当てはまる数が本当にあるときだけ、そう言う', () => {
   for (const [a, c] of [[2, 1], [3, 1], [6, 5], [4, 2], [1, 3], [-2, 1], [2, 2]]) for (const [id, q] of [['m3', 3], ['m4', 4], ['m5', 5], ['m6', 6], ['even', 2]] as const) {
     const f = `${a === 1 ? '' : a}n+${c}`;
     const d = theme.solve(theme.read(vals('pick', [f, '2n', '3n'], [id]))).S[1].desc ?? '';

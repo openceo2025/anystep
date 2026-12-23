@@ -25,7 +25,7 @@ const five = (k: How): string => FIVE.find((x) => x.k === USE[k].cond)!.t;
 const geo = (z: number): Pg => pgAt([64, 78, 112][z], [128, 122, 126][z], [150, 176, 156][z], 48, [160, 164, 176][z]);
 const deg = (c: P2, p: P2): number => (Math.atan2(p[1] - c[1], p[0] - c[0]) * 180) / Math.PI;
 const far = (a: P2, b: P2): number => Math.hypot(a[0] - b[0], a[1] - b[1]);
-/** a と b を通る直線を、両がわに少しのばす */
+/** a と b を通る直線を、両側に少しのばす */
 const long = (id: string, a: P2, b: P2, k: number, o: Partial<LineSpec>): LineSpec => ({ id, a: lerpP(a, b, -0.12), b: lerpP(a, b, -0.12 + (1.26 + 0.12) * k), ...o });
 
 interface Opt {
@@ -52,7 +52,7 @@ function fig(g: Pg, o: Opt, prev?: Scene | null): Scene {
 }
 /** 中心 c から、D の前後にかく弧。k は、かけた割合 */
 const bow = (id: string, c: P2, d: P2, k: number, pen: Pen): El => arc(id, c, far(c, d), deg(c, d) - 16, deg(c, d) - 16 + 32 * k, { pen, w: 2.6 });
-const CIRCLE: Why = why('なぜ、コンパスで弧をかくの？', '弧の上の点は、**中心からのきょりが、どれも同じ**。だから、同じ長さの点を、ぜんぶさがせる。', [{ text: 'もとの辺にコンパスを合わせて、**開きを変えずに** 動かす。ものさしの目もりは、使わなくてよい。' }], '弧の1つの点だけを見て、「ここが $D$」と決めない。もう1つの手がかりがいる。');
+const CIRCLE: Why = why('なぜ、コンパスで弧をかくの？', '弧の上の点は、**中心からの距離が、どれも同じ**。だから、同じ長さの点を、全部さがせる。', [{ text: 'もとの辺にコンパスを合わせて、**開きを変えずに** 動かす。ものさしの目もりは、使わなくてよい。' }], '弧の1つの点だけを見て、「ここが $D$」と決めない。もう1つの手がかりがいる。');
 const RULER = (line: string): Why => why('なぜ、ずらすと平行になるの？', '三角定規をずらすと、**同位角がいつも同じ** 大きさになるから。', [{ text: `1まいの三角定規を $${line}$ に合わせ、もう1まいを固定して、それにそって **すべらせる**。` }, { lines: [say('同位角が等しい → 2直線は **平行**')] }], '目で見て「平行そう」にひくのではなく、定規をずらしてひく。');
 
 export const draw: Sub<DrawP> = {
@@ -86,7 +86,7 @@ export const draw: Sub<DrawP> = {
     const last = (add: LineSpec[], els: El[], ab: Partial<LineSpec>, bc: Partial<LineSpec>, prev: Scene, label: string, line: string, o: boolean = false): void => {
       b.add([say(line), say(`→ 四角形 $ABCD$ は **平行四辺形**`)], {
         label,
-        goal: '条件に当てはまることを、たしかめる',
+        goal: '条件に当てはまることを、確かめる',
         desc: `条件「${five(p.k)}」に当てはまる`,
         fig: fig(g, { ab, bc, add, els, d: true, o, alt: '平行四辺形 ABCD がかけた図' }, prev),
         quiz: choose(
@@ -103,7 +103,7 @@ export const draw: Sub<DrawP> = {
       const f1 = (k: number): Scene => fig(g, { bc: { pen: 'c', w: 4 }, els: [bow('ba', A, D, k, 'c')], alt: `${base}。A を中心に、半径が BC と同じ弧をかいた図` });
       b.add(say('$A$ を中心に、半径 $#c{BC}$ の弧をかく'), {
         label: '1つめの弧',
-        goal: 'AD＝BC となる点を、ぜんぶさがす',
+        goal: 'AD＝BC となる点を、全部さがす',
         desc: '$AD$ と向かい合う辺は $BC$。コンパスを $BC$ の長さに開いて、$A$ に針をさす',
         fig: f1(1),
         tween: f1,
@@ -114,8 +114,8 @@ export const draw: Sub<DrawP> = {
       const f2 = (k: number): Scene => fig(g, { ab: { pen: 'a', w: 4 }, bc: { pen: 'c' }, els: [bow('ba', A, D, 1, 'c'), bow('bc', C, D, k, 'a')], alt: `${base}。A と C を中心にした2つの弧が交わった図` });
       b.add(say('$C$ を中心に、半径 $#a{AB}$ の弧をかく'), {
         label: '2つめの弧',
-        goal: 'CD＝AB となる点を、ぜんぶさがす',
-        desc: '$CD$ と向かい合う辺は $AB$。コンパスを $AB$ の長さに開きなおして、$C$ に針をさす',
+        goal: 'CD＝AB となる点を、全部さがす',
+        desc: '$CD$ と向かい合う辺は $AB$。コンパスを $AB$ の長さに開き直して、$C$ に針をさす',
         fig: f2(1),
         tween: f2,
         ms: 1400,
@@ -174,7 +174,7 @@ export const draw: Sub<DrawP> = {
         tween: f2,
         ms: 1400,
         quiz: choose('この直線の上で、$D$ をどこにとる？', '$AD=BC$ となる所', [['$AD=AB$ となる所', 'それでは、向かい合う辺の長さが、そろわないね'], ['どこでもよい', '平行なだけだと、台形になることがあるよ']]),
-        why: why('なぜ、長さもそろえるの？', '1組の辺が平行な **だけ** では、**台形** のこともあるから。', [{ lines: [say('$AD//BC$ … 向きが同じ'), say('$AD=BC$ … 長さも同じ')], note: '同じ1組の辺で、両方そろえる' }], '$D$ を反対がわにとると、四角形 $ABCD$ の辺が交わってしまう。'),
+        why: why('なぜ、長さもそろえるの？', '1組の辺が平行な **だけ** では、**台形** のこともあるから。', [{ lines: [say('$AD//BC$ … 向きが同じ'), say('$AD=BC$ … 長さも同じ')], note: '同じ1組の辺で、両方そろえる' }], '$D$ を反対側にとると、四角形 $ABCD$ の辺が交わってしまう。'),
       });
       last([{ ...AD, pen: 'c', par: 1, tick: 1 }, CD], [], {}, { pen: 'c', w: 3, par: 1, tick: 1 }, f2(1), '結ぶ', '$C$ と $D$ を結ぶ');
     } else {
@@ -191,12 +191,12 @@ export const draw: Sub<DrawP> = {
       b.add(say('$BO$ をのばして、$#a{OD=OB}$ となる点 $#e{D}$ をとる'), {
         label: '同じ長さだけのばす',
         goal: 'O が、BD のまん中にもなるようにする',
-        desc: 'コンパスを $OB$ の長さに開いて、$O$ の向こうがわに、同じ長さをとる',
+        desc: 'コンパスを $OB$ の長さに開いて、$O$ の向こう側に、同じ長さをとる',
         fig: f2(1),
         tween: f2,
         ms: 1600,
         quiz: choose('$D$ は、どこにとる？', '$BO$ をのばした先で、$OD=OB$ の所', [['$BO$ をのばした先で、$OD=OA$ の所', '2本の対角線の長さは、等しいとはかぎらないよ'], ['$O$ から $AC$ に垂直な線の上', '垂直に交わるのは、ひし形のときだよ']]),
-        why: why('なぜ、同じ長さだけのばすの？', '$O$ のまわりに **半回転** させると、$B$ は、$O$ の向こうがわの **同じきょり** の所に行くから。', [{ lines: [eq('OA', 'OC'), eq('OB', 'OD')], note: '半回転で、A は C に、B は D に重なる' }], '長さをそろえるのは、$OB$ と $OD$。$OA$ と $OB$ ではない。'),
+        why: why('なぜ、同じ長さだけのばすの？', '$O$ のまわりに **半回転** させると、$B$ は、$O$ の向こう側の **同じ距離** の所に行くから。', [{ lines: [eq('OA', 'OC'), eq('OB', 'OD')], note: '半回転で、A は C に、B は D に重なる' }], '長さをそろえるのは、$OB$ と $OD$。$OA$ と $OB$ ではない。'),
       });
       last([...AC(true), { id: 'BO', a: B, b: O, pen: 'a', w: 2, tick: 2 }, { id: 'OD', a: O, b: D, pen: 'a', w: 2, tick: 2 }, AD, CD], [], { w: 3, pen: 'e' }, { w: 3, pen: 'e' }, f2(1), '結ぶ', '$A$ と $D$、$C$ と $D$ を結ぶ', true);
     }

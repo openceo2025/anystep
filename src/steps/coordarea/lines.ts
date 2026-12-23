@@ -238,7 +238,7 @@ function sum4(b: Builder, cx: Cx, t: Ln4P, s: Extract<Shape4, { way: 'sum' }>): 
     fig: cx.fig('対角線 OB で2つに分ける', [f1(false), f2(false), bd.seg('dg', O, B, { pen: 'a', w: 3, hot: true })]),
     why: why('なぜ、O と B を結ぶの？', '$O$ を通る線で分けると、**どちらの三角形にも、軸の上の辺**ができる。軸の上の辺なら、長さがすぐ分かる。', [{ play: [cx.fig('左の三角形の底辺は y 軸の上', [f1(true), bd.seg('ho', O, A, { pen: 'c', w: 4.5 })]), cx.fig('右の三角形の底辺は x 軸の上', [f2(true), bd.seg('ho', O, C, { pen: 'b', w: 4.5 })])], ms: 1300, note: '$OA$ は $y$ 軸の上、$OC$ は $x$ 軸の上。どちらも底辺に使える' }], '$A$ と $C$ を結ぶと、ななめの辺しかない三角形ができて、計算がたいへん。'),
     fresh: true,
-    quiz: askW('四角形を、どこで分けると計算しやすい？', '対角線 $OB$', [['対角線 $AC$', '$△ABC$ の辺が、ぜんぶななめになってしまうよ'], ['$B$ から $x$ 軸に平行な線', 'それでも求められるけれど、台形が残るよ。底辺が軸の上にくる三角形に分けよう']]),
+    quiz: askW('四角形を、どこで分けると計算しやすい？', '対角線 $OB$', [['対角線 $AC$', '$△ABC$ の辺が、全部ななめになってしまうよ'], ['$B$ から $x$ 軸に平行な線', 'それでも求められるけれど、台形が残るよ。底辺が軸の上にくる三角形に分けよう']]),
   });
   cx.put('dg', bd.seg('dg', O, B, { pen: 'g', w: 1.8 })).put('ta', f1(false)).put('tb', f2(false));
   const one = (nm: string, base: Rat, h: Rat, P: Pt, onY: boolean, first: boolean): Rat => {
@@ -286,7 +286,7 @@ function diff4(b: Builder, cx: Cx, t: Ln4P, s: Extract<Shape4, { way: 'diff' }>)
     fig: cx.fig('大きい三角形から、小さい三角形をひく', [big, small]),
     why: why('なぜ、ひき算にするの？', '四角形の辺 $AB$ と $CD$ はななめ。でも、**$O$ を頂点とする三角形**なら、底辺も高さも軸の上にある。', [{ play: [cx.fig('大きい三角形 OAB', [big]), cx.fig('小さい三角形 OCD をひく', [big, small])], ms: 1200, note: '$△OAB$ から $△OCD$ を切り取った残りが、四角形 $ABDC$' }]),
     fresh: true,
-    quiz: askW('この四角形の面積は、どう求める？', '$△OAB$ から $△OCD$ をひく', [['$△OAB$ と $△OCD$ をたす', '$△OCD$ は、四角形 $ABDC$ の外にあるよ'], ['$AB$ と $CD$ の長さを、方眼で数える', 'ななめの辺の長さは、ます目では数えられないよ']]),
+    quiz: askW('この四角形の面積は、どう求める？', '$△OAB$ から $△OCD$ をひく', [['$△OAB$ と $△OCD$ をたす', '$△OCD$ は、四角形 $ABDC$ の外にあるよ'], ['$AB$ と $CD$ の長さを、方眼で数える', 'ななめの辺の長さは、マス目では数えられないよ']]),
   });
   cx.put('ta', big).put('tb', small);
   const one = (nm: string, u: Pt, w: Pt, big2: boolean): Rat => {
@@ -437,7 +437,7 @@ export const arpMod: Mod<ArpP> = {
     return t;
   },
   text: (t) => `A${tPt(t.A)}B${tPt(t.B)}で△ABPの面積が${alt(nMx(t.S)).replace(/(\d+)分の(\d+)/, '$2/$1')}になる点P`,
-  ask: (t) => ({ text: `2点 $${nP('A', t.A)}$、$${nP('B', t.B)}$ と直線①${axOf(t.e.ln) ? `（$${axOf(t.e.ln)}$ 軸）` : ''}がある。①の上の点 $P$ で、$△ABP$ の面積が $${nMx(t.S)}$ になるものを、ぜんぶ求めよう。`, lines: [ctr(eqMx(t.e), { tag: '①' })] }),
+  ask: (t) => ({ text: `2点 $${nP('A', t.A)}$、$${nP('B', t.B)}$ と直線①${axOf(t.e.ln) ? `（$${axOf(t.e.ln)}$ 軸）` : ''}がある。①の上の点 $P$ で、$△ABP$ の面積が $${nMx(t.S)}$ になるものを、全部求めよう。`, lines: [ctr(eqMx(t.e), { tag: '①' })] }),
   start: () => '面積が決まった数になる点を求める',
   fig0: (t) => arpCx(t).fig('2点 A、B と直線①'),
   solve(t): KitSolution {
@@ -460,7 +460,7 @@ export const arpMod: Mod<ArpP> = {
       quiz: ask('高さは、いくつになればいい？', `$${nMx(h)}$`, [
         [`$${nMx(qdiv(t.S, base))}$`, '三角形の面積には、$[1/2]$ がついていたね'],
         [`$${nMx(qdiv(t.S, qmul(Q(2), base)))}$`, '$[1/2]$ をかけたあとの数が面積。もとにもどすには？'],
-        [`$${nMx(qadd(h, Q(1)))}$`, '底辺と高さで、面積をたしかめてみよう'],
+        [`$${nMx(qadd(h, Q(1)))}$`, '底辺と高さで、面積を確かめてみよう'],
       ]),
     });
     b.step(ctr(`[1/2]×${nMx(base)}×h=${nMx(t.S)}`), { label: '面積の式をつくる', desc: '高さを $h$ とおいて、三角形の面積の式にする', fresh: true, why: whyBack(base, t.S, h) });
@@ -473,9 +473,9 @@ export const arpMod: Mod<ArpP> = {
       goal: `AB から高さ ${alt(nMx(h))} だけはなれた所をさがす`,
       desc: `$AB$ から $${nMx(h)}$ はなれた所は、${f ? '上と下' : '右と左'}の**2か所**ある`,
       fig: cx.fig(`AB から ${alt(nMx(h))} はなれた、2本の平行線`, band(0, true), band(1, true), gap(0), gap(1)),
-      why: why('なぜ、2つあるの？', `高さは「底辺からどれだけはなれているか」。**底辺のどちらがわ**でも、同じだけはなれていれば、面積は同じ。`, [{ play: [cx.fig('一方のがわの三角形', band(0, false), band(1, false), [bd.fill('t', [t.A, t.B, ps[0]], { fill: 0.28, line: true })]), cx.fig('反対がわの三角形', band(0, false), band(1, false), [bd.fill('t', [t.A, t.B, ps[1]], { fill: 0.28, line: true })])], ms: 1300, note: `どちらの三角形も、底辺 $${nMx(base)}$、高さ $${nMx(h)}$` }], '片方だけ答えて、終わりにしないように。底辺の反対がわも見よう。'),
+      why: why('なぜ、2つあるの？', `高さは「底辺からどれだけはなれているか」。**底辺のどちらがわ**でも、同じだけはなれていれば、面積は同じ。`, [{ play: [cx.fig('一方のがわの三角形', band(0, false), band(1, false), [bd.fill('t', [t.A, t.B, ps[0]], { fill: 0.28, line: true })]), cx.fig('反対側の三角形', band(0, false), band(1, false), [bd.fill('t', [t.A, t.B, ps[1]], { fill: 0.28, line: true })])], ms: 1300, note: `どちらの三角形も、底辺 $${nMx(base)}$、高さ $${nMx(h)}$` }], '片方だけ答えて、終わりにしないように。底辺の反対側も見よう。'),
       fresh: true,
-      quiz: askW(`高さが $${nMx(h)}$ になる P は、どこにある？`, `$AB$ の${f ? '上と下' : '右と左'}の、両方`, [[`$AB$ より${f ? '上' : '右'}だけ`, '底辺の反対がわでも、同じ高さの三角形ができるよ'], [`$${w}$ 座標が $${nMx(h)}$ の所だけ`, h.n === at[0].n && h.d === at[0].d ? '底辺の反対がわも見てみよう' : `$${nMx(h)}$ は、$AB$ からのはなれ方だよ`]]),
+      quiz: askW(`高さが $${nMx(h)}$ になる P は、どこにある？`, `$AB$ の${f ? '上と下' : '右と左'}の、両方`, [[`$AB$ より${f ? '上' : '右'}だけ`, '底辺の反対側でも、同じ高さの三角形ができるよ'], [`$${w}$ 座標が $${nMx(h)}$ の所だけ`, h.n === at[0].n && h.d === at[0].d ? '底辺の反対側も見てみよう' : `$${nMx(h)}$ は、$AB$ からのはなれ方だよ`]]),
     });
     cx.put('band', [...band(0, false), ...band(1, false)]);
     const [n1, n2] = ['P', 'Q'];
@@ -520,7 +520,7 @@ function arpSlant(t: ArpP, s: Slant, fig0: Scene): KitSolution {
     if (ax) axisHand(b, cx, { l, tag: '直線 AB', ax, n: 'D', pen: 'a' });
     else meetHand(b, cx, { l, m: L, tl: '直線 AB', tm: '①', n: 'D', pen: 'a' });
   }
-  /* P の場所はまだ分からない。答えの場所にかくと、ます目から長さが読めてしまうので、仮の場所（目もりの間）に置く */
+  /* P の場所はまだ分からない。答えの場所にかくと、マス目から長さが読めてしまうので、仮の場所（目もりの間）に置く */
   const kari = qmul(pd, Q(7, 11)),
     P0: Pt = up ? [d[0], qadd(d[1], kari)] : [qadd(d[0], kari), d[1]],
     tri = (X: Pt, id: string = 't'): Part => bd.fill(id, [A, B, X], { fill: 0.16, line: true, w: 1.6 }),
@@ -560,7 +560,7 @@ function arpSlant(t: ArpP, s: Slant, fig0: Scene): KitSolution {
     quiz: ask(`$P${n}$ の長さは、いくつになればいい？`, `$${nMx(pd)}$`, [
       [`$${nMx(qdiv(S, w))}$`, '三角形の面積には、$[1/2]$ がついていたね'],
       [`$${nMx(qdiv(S, qmul(Q(2), w)))}$`, '$[1/2]$ をかけたあとの数が面積。もとにもどすには？'],
-      [`$${nMx(qadd(pd, Q(1)))}$`, '式に入れて、面積をたしかめてみよう'],
+      [`$${nMx(qadd(pd, Q(1)))}$`, '式に入れて、面積を確かめてみよう'],
     ]),
   });
   const show = cx.fig(`P${n} を求める`, [tri(P0)], cut(), pn, wide);
@@ -576,11 +576,11 @@ function arpSlant(t: ArpP, s: Slant, fig0: Scene): KitSolution {
     fig: cx.fig(`${n} から ${alt(nMx(pd))} はなれた、2つの点`, two),
     fresh: true,
     quiz: askW(`$P${n}=${nMx(pd)}$ になる P は、どこにある？`, `$${n}$ の${both[0]}の、両方`, [
-      [`$${n}$ より${both[1]}だけ`, `反対がわにも、$P${n}$ が同じ長さの点があるよ`],
+      [`$${n}$ より${both[1]}だけ`, `反対側にも、$P${n}$ が同じ長さの点があるよ`],
       !qeq(u0, pd) && !qeq(u1, pd) && [`$${k}$ 座標が $${nMx(pd)}$ の所だけ`, `$${nMx(pd)}$ は、$${n}$ からのはなれ方だよ`],
       ['原点の所', `$${n}$ から、$${nMx(pd)}$ だけはなれた所をさがそう`],
     ]),
-    why: why('なぜ、2つあるの？', `$P${n}$ の長さが同じなら、面積は同じ。$${n}$ の${both[0]}に、1つずつある。`, [{ play: ps.map((X, q) => cx.fig(q ? '反対がわの三角形' : '一方のがわの三角形', [tri(X), ...bd.dot('P', X, { v: 'P', pen: 'a' }), ...bd.bar('pd', d, X, nMx(pd), { pen: dp })])), ms: 1300, note: `どちらも $[1/2]×${nMx(pd)}×${nMx(w)}=${nMx(S)}$` }], '片方だけ答えて、終わりにしないように。'),
+    why: why('なぜ、2つあるの？', `$P${n}$ の長さが同じなら、面積は同じ。$${n}$ の${both[0]}に、1つずつある。`, [{ play: ps.map((X, q) => cx.fig(q ? '反対側の三角形' : '一方のがわの三角形', [tri(X), ...bd.dot('P', X, { v: 'P', pen: 'a' }), ...bd.bar('pd', d, X, nMx(pd), { pen: dp })])), ms: 1300, note: `どちらも $[1/2]×${nMx(pd)}×${nMx(w)}=${nMx(S)}$` }], '片方だけ答えて、終わりにしないように。'),
   });
   b.add(ctr(`P${ps.map((p) => pMxy(p)).join('"、"')}`), { label: '2つとも答える', goal: '見つけた2つの点を、答えにまとめる', desc: `${where}の上の点なので、$${v}$ 座標は $${nMx(d[i])}$`, fig: cx.fig('面積が同じ、2つの三角形', [bd.fill('t0', [A, B, ps[0]], { fill: 0.16, line: true, w: 1.4 }), bd.fill('t1', [A, B, ps[1]], { pen: 'd', fill: 0.16, line: true, w: 1.4 })], bd.dot('P', ps[0], { pen: 'a' }), bd.dot('Q', ps[1], { v: `P${pMxy(ps[1])}`, pen: 'a' })), fresh: true });
   return b.done({

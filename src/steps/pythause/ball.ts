@@ -141,7 +141,7 @@ const cubeball: Part1 = {
     sub: '対角線＝球の直径',
     form: '球の中に、頂点が8つともふれる立方体がある。\n{a}が {0} cm のとき、もう一方は？',
     f: [F1('長さ')],
-    o: [{ name: 'わかっているもの', items: [{ v: 'a', t: '立方体の1辺' }, { v: 'r', t: '球の半径' }] }],
+    o: [{ name: '分かっているもの', items: [{ v: 'a', t: '立方体の1辺' }, { v: 'r', t: '球の半径' }] }],
     ex: [vals('cubeball', [4], ['a']), vals('cubeball', [6], ['r']), vals('cubeball', ['3√3'], ['r'])],
     note: '1辺が分かっているときは球の半径を、球の半径が分かっているときは1辺を求める',
   },
@@ -171,7 +171,7 @@ const cubeball: Part1 = {
             ['面の対角線 $EG$', '$EG$ は、底の面の上の線。球の中心を通っているかな'],
             ['立方体の1辺 $AE$', '辺は、球の中心を通らないよ'],
           ]),
-          why: why('なぜ、AG は直径なの？', '立方体の真ん中の点は、8つの頂点から**同じ距離**にある。だから、そこが球の中心。', [
+          why: why('なぜ、AG は直径なの？', '立方体のまん中の点は、8つの頂点から**同じ距離**にある。だから、そこが球の中心。', [
             { fig: f.solo({ labs: { AG: null, AE: null }, lines: { OE: { pen: 'c', w: 2.2 }, AG: { pen: 'b', w: 3.4 } }, names: 'AEGO' }), note: '$OA$ も $OG$ も $OE$ も、球の半径。$A$・$O$・$G$ は一直線にならぶので、$AG$ は半径2つ分' },
           ], '面の対角線を直径と思ってしまう まちがいが多い。中心を通る線をえらぼう。'),
         });
@@ -184,7 +184,7 @@ const cubeball: Part1 = {
           const x = quick(b, fc, { legs: ['EG', 'AE'], hyp: 'AG', v: { EG: eg, AE: g }, label: '立方体の対角線を求める', goal: '$△AEG$ で、対角線 $AG$ を求める', desc: '$AE$ は底の面に垂直なので、$∠E=90°$', why: whyPerp('AE', 'E', 'EG') });
           const r = halfOf(x);
           b.add(eq('"半径"', `${x.s}÷2=${r.s}`), { label: '半分にして、半径にする', goal: '直径から、球の半径を求める', desc: '$AG$ は直径なので、その半分が半径', fresh: true, fig: fc.set({ lines: { EG: null }, labs: { EG: null, AE: null, AG: null, OG: { v: r.s, pen: 'b', hot: true } } }).solo(), quiz: chooseVal('球の半径は、どれ？', M(r.s), [[M(x.s), 'それは直径の長さ。半分にしよう'], [M(halfOf(eg).s), '面の対角線ではなく、立方体の対角線を使うよ'], [M(halfOf(g).s), 'それは、中心から面までの距離。頂点は、もっと遠くにあるよ']]) });
-          return fits(b.done({ answer: cm(r.s), check: `$O$ から面までは $${halfOf(g).s}$、面の真ん中から頂点までは、面の対角線の半分で $${halfOf(eg).s}$。$${powMx(halfOf(g).s)}+${powMx(halfOf(eg).s)}=${nMx(sqOf(r))}$ で、$${powMx(r.s)}$ と同じ！`, doneGoal: '球の半径が求まった！' }));
+          return fits(b.done({ answer: cm(r.s), check: `$O$ から面までは $${halfOf(g).s}$、面のまん中から頂点までは、面の対角線の半分で $${halfOf(eg).s}$。$${powMx(halfOf(g).s)}+${powMx(halfOf(eg).s)}=${nMx(sqOf(r))}$ で、$${powMx(r.s)}$ と同じ！`, doneGoal: '球の半径が求まった！' }));
         }
         const x = lenOf(fin(`${g.s}×2×[1/3]×√{3}`).v);
         const d2 = nMx(sqOf(ag!)),
@@ -198,7 +198,7 @@ const cubeball: Part1 = {
         const p2 = puller(f, { legs: ['EG', 'AE'], hyp: 'AG' }, Math.SQRT2, 1);
         b.step(eq('#b{AG^2}', '#a{2x^2}+#c{x^2}=3x^2'), { label: '立方体の対角線の2乗', desc: '$AE$ は底の面に垂直。$△AEG$ は、$∠E=90°$ の直角三角形', fresh: true, ms: 1000, fig: p2.show({ EG: { v: 'EG^2=2x^2', size: 13 }, AE: 'x', AG: { v: ag!.s, hot: true } }), why: whyPerp('AE', 'E', 'EG') });
         b.group({ label: '方程式を解く', goal: '$AG$ の長さから、$x$ を求める', desc: `$x=${x.s}$`, quiz: chooseVal('1辺 $x$ は、どれ？', M(x.s), [[M(fin(`${g.s}×√{2}`).s), '直径を、面の対角線の長さと思っていないかな'], [M(fin(`2×${g.s}×[1/3]`).s), '$3x^2$ の 3 は、$x$ の2乗にかかっているよ'], [M(fin(`[1/3]×${g.s}×√{3}`).s), 'それは、1辺の半分。半径のまま計算していないかな']]) });
-        b.step(eq('3x^2', `${powMx(ag!.s)}`), { label: '方程式を立てる', desc: `$AG=${ag!.s}$ を、2乗してあてはめる`, fresh: true, fig: p2.show({ EG: { v: 'EG^2=2x^2', size: 13 }, AE: 'x', AG: ag!.s }) });
+        b.step(eq('3x^2', `${powMx(ag!.s)}`), { label: '方程式を立てる', desc: `$AG=${ag!.s}$ を、2乗して当てはめる`, fresh: true, fig: p2.show({ EG: { v: 'EG^2=2x^2', size: 13 }, AE: 'x', AG: ag!.s }) });
         b.step(eq('x^2', `[${d2}/3]${`[${d2}/3]` === x2 ? '' : `=${x2}`}`), { label: '両辺を 3 でわる', desc: `$${powMx(ag!.s)}=${d2}$` });
         const raw = `√{${x2}}`;
         b.step(eq('x', raw === x.s || x2.includes('[') ? x.s : `${raw}=${x.s}`), { label: '正の平方根をとる', desc: x2.includes('[') ? `$x>0$。分母を有理化すると $${x.s}$` : '$x$ は長さなので、正の数だけ', fig: (f.set({ labs: { AE: { v: x.s, pen: 'c' }, AG: null } }), p2.show({ AE: { v: x.s, hot: true }, AG: ag!.s })) });
@@ -238,7 +238,7 @@ const insc: Part1 = {
     /* O から A（左のふち）への母線に、中心から下ろした足 */
     const L = N(l);
     const T0: P2 = [-(x * H) / L, c + (x * R) / L];
-    const pane = planePane('s', { O: [0, H], H: [0, 0], A: [-R, 0], B: [R, 0], P: [0, c], ...(inn ? { T: T0 } : {}) }, `円錐と球を、真ん中で切った断面（O は頂点、P は球の中心）`, {
+    const pane = planePane('s', { O: [0, H], H: [0, 0], A: [-R, 0], B: [R, 0], P: [0, c], ...(inn ? { T: T0 } : {}) }, `円錐と球を、まん中で切った断面（O は頂点、P は球の中心）`, {
       body: [circ('ball', [0, c], x, { pen: 'd', fill: 0.12, w: 2.4 }), poly('tri', [[0, H], [-R, 0], [R, 0]], { w: 2.4, pen: 'k', fill: 0.03 }), dotp('n-p', [0, c], { r: 3 })],
       ext: [[-x, c], [x, c], [0, c - x], [0, c + x]],
     });
@@ -262,8 +262,8 @@ const insc: Part1 = {
         const b = steps(),
           f = mk();
         b.start(ctr(`#a{AH=${r.s}}," "#c{OH=${h.s}}`), { label: '問題の図', goal: '球の半径を求める', desc: `${what}`, fig: sol() });
-        b.add(say(`真ん中で切ると、円錐は**二等辺三角形**、球は**円**に見える`), {
-          label: '真ん中で切る',
+        b.add(say(`まん中で切ると、円錐は**二等辺三角形**、球は**円**に見える`), {
+          label: 'まん中で切る',
           goal: '頂点と球の中心を通る平面で切って、平面の図にする',
           desc: '$P$ が球の中心。#d{円} の半径が、球の半径になる',
           fresh: true,
@@ -299,14 +299,14 @@ const insc: Part1 = {
         const p = puller(f, { legs: ['AH', 'PH'], hyp: 'PA' }, R, Math.abs(c));
         b.group({ label: '直角三角形を見つける', goal: '球の半径 $x$ を使って、直角三角形の3辺を表す', desc: `$PA=PO=x$、$PH=${ph}$`, quiz: chooseVal('球の半径を $x$ とすると、$PH$ の長さは？', M(ph), [[M('x'), '$PO$ の長さが $x$。$PH$ は、残りの部分だよ'], [M(`${h.s}+x`), '$O$・$P$・$H$ のならびを、図で見てみよう'], low ? [M(`${h.s}-x`), '図では、中心 $P$ は底面より下にあるよ。どちらが長いかな'] : [M(`x-${h.s}`), '図では、中心 $P$ は円錐の中にある。どちらが長いかな']]) });
         b.step(say('$△PAH$ は、$∠H=90°$ の直角三角形'), { label: '直角三角形を見つける', desc: `$PA$ と $PO$ は球の半径で $x$。$PH$ は、${low ? '$PO$ から高さをひいた長さ' : '高さから $PO$ をひいた長さ'}`, fresh: true, fig: p.find({ labs: { OP: { v: 'x', pen: 'b' } }, lines: { OP: { pen: 'b', w: 2.6 } } }), why: whyPerp('OH', 'H', 'AH') });
-        b.group({ label: '三平方の定理を使う', goal: '$x$ についての方程式を立てる', desc: `$x^2=(${phS})^2+${powMx(r.s)}$`, quiz: chooseVal('$x$ を求める方程式は、どれ？', M(`x^2=(${phS})^2+${powMx(r.s)}`), [[M(`x^2=${powMx(h.s)}+${powMx(r.s)}`), '$PH$ は、高さ $OH$ ぜんぶではないよ'], [M(`(${phS})^2=x^2+${powMx(r.s)}`), '斜辺は $PA$。$x$ が、いちばん長い辺だよ']]) });
+        b.group({ label: '三平方の定理を使う', goal: '$x$ についての方程式を立てる', desc: `$x^2=(${phS})^2+${powMx(r.s)}$`, quiz: chooseVal('$x$ を求める方程式は、どれ？', M(`x^2=(${phS})^2+${powMx(r.s)}`), [[M(`x^2=${powMx(h.s)}+${powMx(r.s)}`), '$PH$ は、高さ $OH$ 全部ではないよ'], [M(`(${phS})^2=x^2+${powMx(r.s)}`), '斜辺は $PA$。$x$ が、いちばん長い辺だよ']]) });
         b.step(eq('#b{x^2}', `#c{(${phS})^2}+#a{${powMx(r.s)}}`), { label: '方程式を立てる', desc: `斜辺は $PA=x$`, fresh: true, ms: 1000, fig: p.show({ AH: r.s, PH: phS, PA: { v: 'x', hot: true } }) });
         const h2 = nMx(sqOf(h)),
           r2 = nMx(sqOf(r)),
           t2 = fin(`2×${h.s}`).s,
           sum = fin(`${h2}+${r2}`).s;
         const ans = fin(`${sum}÷${t2}`);
-        b.group({ label: '方程式を解く', goal: 'かっこを開いて、$x$ を求める', desc: `$x=${ans.s}$`, quiz: chooseVal('球の半径 $x$ は、どれ？', M(ans.s), [[M(fin(`${sum}÷${h.s}`).s), '$2x$ のままになっていないかな。最後に半分にしよう'], [M(halfOf(h).s), '高さの真ん中に、中心があるとはかぎらないよ'], [M(fin(`${r2}÷${t2}`).s), `かっこを開いたときの $${h2}$ を、わすれていないかな`]]) });
+        b.group({ label: '方程式を解く', goal: 'かっこを開いて、$x$ を求める', desc: `$x=${ans.s}$`, quiz: chooseVal('球の半径 $x$ は、どれ？', M(ans.s), [[M(fin(`${sum}÷${h.s}`).s), '$2x$ のままになっていないかな。最後に半分にしよう'], [M(halfOf(h).s), '高さのまん中に、中心があるとはかぎらないよ'], [M(fin(`${r2}÷${t2}`).s), `かっこを開いたときの $${h2}$ を、わすれていないかな`]]) });
         b.step(eq('x^2', low ? `x^2-${t2}x+${h2}+${r2}` : `${h2}-${t2}x+x^2+${r2}`), { label: 'かっこを開く', desc: `$(a-b)^2=a^2-2ab+b^2$ を使う`, fresh: true });
         b.step(eq(`${t2}x`, sum), { label: '移項して整理する', desc: `両辺の $x^2$ は消える。$${h2}+${r2}=${sum}$` });
         b.step(eq('x', ans.s), { label: '両辺をわる', desc: `$${sum}÷${t2}=${ans.s}$`, fig: p.show({ AH: r.s, PH: fin(low ? `${ans.s}-${h.s}` : `${h.s}-${ans.s}`).s, PA: { v: ans.s, hot: true } }) });

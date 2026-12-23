@@ -89,7 +89,7 @@ interface SeqFig {
   /** 数ごとの色わけ（くり返す列） */
   cyc?: number;
   alt?: string;
-  /** さいごに書く「n 番目」の列。あるときは、はじめの3つだけにして、あいだを「…」にする */
+  /** 最後に書く「n 番目」の列。あるときは、はじめの3つだけにして、あいだを「…」にする */
   nth?: { n: string; v: string; base?: string; gap?: string };
   /** 1番目から n 番目までの、変わる回数（下に長いかっこで書く） */
   jump?: string;
@@ -100,7 +100,7 @@ export function seqFig(xs: readonly Rat[], o: SeqFig = {}): Scene {
     cw = o.nth ? 48 : (PW - X0 - 18) / m,
     nw = 78;
   const sz = (t: string): number => (t.length > 9 ? 12 : t.length > 7 ? 14 : 16);
-  /* n番目の列があるときは、さいごの列だけ広くする（−3n＋53 のような式が入る） */
+  /* n番目の列があるときは、最後の列だけ広くする（−3n＋53 のような式が入る） */
   const cx = (i: number): number => (o.nth && i > 2 ? (i === 3 ? X0 + 3 * cw + 16 : PW - 6 - nw / 2) : X0 + (i + 0.5) * cw);
   const els: El[] = [];
   const size = Math.max(...xs.slice(0, m).map((v) => D(v).length)) > 4 ? 13 : 16;
@@ -177,7 +177,7 @@ const whyDiff = (xs: readonly Rat[]): Why =>
   why('はじめに、差を見るのは、なぜ？', '差を見ると、列の**増え方のきまり**が分かるから。毎回同じなら「同じ数×番号」、ちがうなら別のくらべ方をする。', [
     { fig: seqFig(xs, { d: diffs(xs).map(S) }) },
     { text: `次の数から前の数をひくと、差になる。$${D(xs[1])}-${pMx(xs[0], true)}=${D(qsub(xs[1], xs[0]))}$` },
-  ], '1か所だけで決めないように。となりの差を、ぜんぶ調べよう。');
+  ], '1か所だけで決めないように。となりの差を、全部調べよう。');
 
 function linear(b: Builder, p: SeqP, r: { a: Rat; b: Rat }): KitSolution {
   const { xs } = p,
@@ -196,7 +196,7 @@ function linear(b: Builder, p: SeqP, r: { a: Rat; b: Rat }): KitSolution {
     why: whyDiff(xs),
     quiz: choose('この列は、どう変わっている？', `$${word}`, [
       xs[0].n > 0 && [`$${D(xs[0])}$ ずつ${down ? '減る' : '増える'}`, 'それは1番目の数。となりどうしの差を計算しよう'],
-      [`${down ? '減り' : '増え'}方が、だんだん大きくなる`, 'となりどうしの差を、ぜんぶ計算してくらべてみよう'],
+      [`${down ? '減り' : '増え'}方が、だんだん大きくなる`, 'となりどうしの差を、全部計算してくらべてみよう'],
       [`$${D(qadd(down ? qneg(a) : a, Q(1)))}$ ずつ${down ? '減る' : '増える'}`, '次の数から、前の数をひいてみよう'],
     ]),
   });
@@ -291,7 +291,7 @@ function linear(b: Builder, p: SeqP, r: { a: Rat; b: Rat }): KitSolution {
 }
 function whyFirstCheck(xs: readonly Rat[], f: string, a: Rat, c: Rat): Why {
   const at1 = (i: number): Line => eq(th(i), `${D(a)}×${i}${c.n ? S(c) : ''}=${D(xs[i - 1])}`);
-  return why('式が合っているか、どう確かめるの？', '$n$ に **$1$、$2$、$3$ を入れて**、もとの列と同じになるか見る。', [{ lines: [at1(1), at1(2), at1(3)], note: `$${f}$ に入れると、列の数と、ぜんぶ合う` }], '$n=1$ だけでなく、$n=2$ も確かめよう。2つ合えば、増え方も合っている。');
+  return why('式が合っているか、どう確かめるの？', '$n$ に **$1$、$2$、$3$ を入れて**、もとの列と同じになるか見る。', [{ lines: [at1(1), at1(2), at1(3)], note: `$${f}$ に入れると、列の数と、全部合う` }], '$n=1$ だけでなく、$n=2$ も確かめよう。2つ合えば、増え方も合っている。');
 }
 function foundAt(b: Builder, p: SeqP, f: string, n: number): KitSolution {
   const v = (k: number): string => D(valueAt(p.xs, p.rule, k));
@@ -302,7 +302,7 @@ function foundAt(b: Builder, p: SeqP, f: string, n: number): KitSolution {
   });
 }
 const notFound = (b: Builder, t: string, T: Rat): KitSolution =>
-  b.done({ answer: `$${D(T)}$ は、この列に出てこない`, check: `${t}、$${D(T)}$ にはならない`, doneGoal: '出てこないことがわかった！' });
+  b.done({ answer: `$${D(T)}$ は、この列に出てこない`, check: `${t}、$${D(T)}$ にはならない`, doneGoal: '出てこないことが分かった！' });
 
 /** 「n 番目」の列をつけた図をかくもの（番号・数・くらべた列の数） */
 type NthFig = (n: string, v: string, base: string) => Scene;
@@ -317,7 +317,7 @@ function put(b: Builder, p: SeqP, f: string, nf?: NthFig, base = ''): Rat {
   if (r.k === 'lin') {
     l1 = `${D(r.a)}×#b{${n}}${r.b.n ? S(r.b) : ''}`;
     l2 = r.b.n ? `${D(qmul(r.a, Q(n)))}${S(r.b)}` : '';
-    ng.push(r.b.n !== 0 && [`$${D(qmul(r.a, Q(n)))}$`, 'かけ算のあとに、まだ計算がのこっているよ']);
+    ng.push(r.b.n !== 0 && [`$${D(qmul(r.a, Q(n)))}$`, 'かけ算のあとに、まだ計算が残っているよ']);
     ng.push([`$${D(valueAt(p.xs, r, n - 1))}$`, `$n$ に入れる数は、$${n}$ でよいかな`]);
     ng.push([`$${D(qadd(p.xs[0], qmul(r.a, Q(n))))}$`, `1番目の数に、$${n}$ 回たしていないかな。式の $n$ に入れて計算しよう`]);
   } else if (r.k === 'quad') {
@@ -326,7 +326,7 @@ function put(b: Builder, p: SeqP, f: string, nf?: NthFig, base = ''): Rat {
     l1 = (r.tri ? `[${r.m === 1 ? '' : `${r.m}×`}#b{${n}}×${n + 1}/2]` : `${r.m === 1 ? '' : r.m === -1 ? '-' : `${r.m}×`}#b{${n}^2}`) + rest;
     l2 = r.a.n || r.b.n ? `${bv}${r.a.n ? S(qmul(r.a, Q(n))) : ''}${r.b.n ? S(r.b) : ''}` : '';
     ng.push([`$${D(qsub(v, Q(bv - (r.tri ? r.m * n * (n + 1) : r.m * 2 * n))))}$`, r.tri ? '$2$ でわるのを、わすれていないかな' : `$${n}^2$ は $${n}×${n}$。$${n}×2$ ではないよ`]);
-    ng.push((r.a.n !== 0 || r.b.n !== 0) && [`$${bv}$`, 'まだ、のこりの計算があるよ']);
+    ng.push((r.a.n !== 0 || r.b.n !== 0) && [`$${bv}$`, 'まだ、残りの計算があるよ']);
     ng.push([`$${D(valueAt(p.xs, r, n - 1))}$`, `$n$ に入れる数は、$${n}$ でよいかな`]);
   } else if (r.k === 'geo') {
     l1 = qeq(r.c, Q(r.r)) ? `${r.r}^{#b{${n}}}` : `${qeq(r.c, Q(1)) ? '' : `${D(r.c)}×`}${r.r}^{#b{${n}}-1}`;
@@ -365,7 +365,7 @@ function quad(b: Builder, p: SeqP, r: Extract<Rule, { k: 'quad' }>): KitSolution
     goal: '何ずつ変わっているかを調べる',
     desc: `差は $${d.slice(0, m - 1).map(D).join('$、$')}$。その差が、また $${step}$ ずつ変わる`,
     quiz: choose('この列の、差の変わり方は？', `差が $${step}$ ずつ変わっていく`, [
-      [`差は、いつも $${D(d[0])}$`, 'となりどうしの差を、ぜんぶ計算してみよう'],
+      [`差は、いつも $${D(d[0])}$`, 'となりどうしの差を、全部計算してみよう'],
       ['差に、きまりはない', '差をならべて、そのまた差も見てみよう'],
       [`数が $${D(d[0])}$ 倍になっていく`, '次の数から、前の数をひいてみよう'],
     ]),
@@ -403,7 +403,7 @@ function quad(b: Builder, p: SeqP, r: Extract<Rule, { k: 'quad' }>): KitSolution
     const g = lin(r.a, r.b, 'n', true);
     b.add([eq('"ちがい"', `#a{${g}}`)], {
       label: 'ちがいを n の式にする',
-      goal: 'のこった列の、n番目の式を作る',
+      goal: '残った列の、n番目の式を作る',
       desc: `$${D(r.a)}$ ずつ変わる列なので、$${D(r.a)}×n$ とくらべて $${g}$`,
       fresh: true,
       quiz: chooseVal(`ちがいの列 $${listOf(rest.slice(0, 4).map(D))}, "…"$ の $n$ 番目は？`, `$${g}$`, [
@@ -446,7 +446,7 @@ function quad(b: Builder, p: SeqP, r: Extract<Rule, { k: 'quad' }>): KitSolution
     const v = put(b, p, f, nf, `${r.tri ? (r.m * p.n * (p.n + 1)) / 2 : r.m * p.n * p.n}`);
     return b.done({
       answer: `$n$ 番目 $${f}$\n${thT(p.n)} $${D(v)}$`,
-      check: `できた式に $n=1$、$2$、$3$、$4$ を入れると、$${[1, 2, 3, 4].map((k) => D(valueAt(xs, r, k))).join('$、$')}$。もとの列と、ぜんぶ合う！${otherForm(xs, r)}`,
+      check: `できた式に $n=1$、$2$、$3$、$4$ を入れると、$${[1, 2, 3, 4].map((k) => D(valueAt(xs, r, k))).join('$、$')}$。もとの列と、全部合う！${otherForm(xs, r)}`,
       doneGoal: 'n番目の式ができた！',
     });
   }
@@ -587,19 +587,19 @@ export function repeat(b: Builder, p: SeqP, k: number, given = false): KitSoluti
     b.add([ctr(`${n}÷${k}=${q}${r ? `"あまり"#b{${r}}` : ''}`)], {
       label: `${k} でわる`,
       goal: `${n}番目までに、まとまりが何回入るかを調べる`,
-      desc: r ? `まとまり $${q}$ 回分のあと、#b{$${r}$ 個}進んだ所` : `ちょうど $${q}$ 回分なので、まとまりの さいごの数`.replace('の さいご', 'のさいご'),
+      desc: r ? `まとまり $${q}$ 回分のあと、#b{$${r}$ 個}進んだ所` : `ちょうど $${q}$ 回分なので、まとまりの 最後の数`.replace('の 最後', 'の最後'),
       fresh: true,
-      quiz: choose(`${thT(n)}は、まとまりの中の何番目？`, r ? `まとまりの $${r}$ 番目` : `まとまりのさいご（$${k}$ 番目）`, [
+      quiz: choose(`${thT(n)}は、まとまりの中の何番目？`, r ? `まとまりの $${r}$ 番目` : `まとまりの最後（$${k}$ 番目）`, [
         r > 0 && r !== k - 1 ? [`まとまりの $${r + 1}$ 番目`, 'あまりの数だけ、進んだ所だよ'] : null,
-        r ? [`まとまりのさいご`, 'わり切れたときが、さいごになるよ'] : ['まとまりの $1$ 番目', 'わり切れるのは、まとまりが終わった所だよ'],
+        r ? [`まとまりの最後`, 'わり切れたときが、最後になるよ'] : ['まとまりの $1$ 番目', 'わり切れるのは、まとまりが終わった所だよ'],
         r > 1 ? [`まとまりの $${r - 1}$ 番目`, 'あまりの数だけ、進んだ所だよ'] : r === 0 ? ['決められない', 'わり切れたときは、まとまりがちょうど終わった所だよ'] : null,
       ]),
-      why: why('あまりで、場所が分かるのは、なぜ？', `$${k}$ 個進むごとに、はじめにもどるから。**まとまりを取りのぞいた、のこり（あまり）**だけを見ればよい。`, [
+      why: why('あまりで、場所が分かるのは、なぜ？', `$${k}$ 個進むごとに、はじめにもどるから。**まとまりを取りのぞいた、残り（あまり）**だけを見ればよい。`, [
         { lines: [ctr(`${k}×${q}=${k * q}`)], note: `${thT(k * q)}までで、まとまりが $${q}$ 回分、ちょうど終わる` },
-      ], 'わり切れたときは、まとまりのさいごの数になる。1番目ではないよ。'),
+      ], 'わり切れたときは、まとまりの最後の数になる。1番目ではないよ。'),
     });
-    b.add([eq(th(n), v)], { label: '数を決める', goal: 'まとまりの中の場所から、数を読む', desc: `まとまりは $${one}$。その ${r ? `$${r}$ 番目` : 'さいご'}は $${v}$`, fresh: true, quiz: others.length ? choose(`${thT(n)}の数は？`, `$${v}$`, others.slice(0, 3).map((o): Ng => [`$${o}$`, 'まとまりの中の、何番目かを見直そう'])) : [] });
-    return b.done({ answer: `${thT(n)} $${v}$`, check: r ? `${thT(k * q + 1)}から、まとまりがまた始まる。${thT(n)}は、そこから $${r}$ 個め` : `次の ${thT(n + 1)}が、まとまりのはじめ。だから ${thT(n)}は、まとまりのさいご`, doneGoal: 'くり返しから、数がわかった！' });
+    b.add([eq(th(n), v)], { label: '数を決める', goal: 'まとまりの中の場所から、数を読む', desc: `まとまりは $${one}$。その ${r ? `$${r}$ 番目` : '最後'}は $${v}$`, fresh: true, quiz: others.length ? choose(`${thT(n)}の数は？`, `$${v}$`, others.slice(0, 3).map((o): Ng => [`$${o}$`, 'まとまりの中の、何番目かを見直そう'])) : [] });
+    return b.done({ answer: `${thT(n)} $${v}$`, check: r ? `${thT(k * q + 1)}から、まとまりがまた始まる。${thT(n)}は、そこから $${r}$ 個め` : `次の ${thT(n + 1)}が、まとまりのはじめ。だから ${thT(n)}は、まとまりの最後`, doneGoal: 'くり返しから、数が分かった！' });
   }
   const T = p.T!;
   const pos = xs.slice(0, k).map((x, i) => (qeq(x, T) ? i + 1 : 0)).filter((x) => x);
@@ -609,5 +609,5 @@ export function repeat(b: Builder, p: SeqP, k: number, given = false): KitSoluti
   }
   const all = [0, 1, 2].flatMap((c) => pos.map((x) => x + c * k)).slice(0, 4);
   b.add([ctr(`${all.join(', ')}, "…"`)], { label: '出てくる番号をならべる', goal: `${D(T).replace(/-/g, '−')} が出てくる番号を、順に書く`, desc: `まとまりの $${pos.join('$ 番目と $')}$ 番目。そのあとは、$${k}$ ずつ大きい番号に出てくる`, fresh: true });
-  return b.done({ answer: `$${all.join('$、$')}$、… 番目`, check: `$${k}$ でわったあまりが、${pos.map((x) => `$${x % k}$`).join('か')} になる番号に出てくる`, doneGoal: '出てくる番号がわかった！' });
+  return b.done({ answer: `$${all.join('$、$')}$、… 番目`, check: `$${k}$ でわったあまりが、${pos.map((x) => `$${x % k}$`).join('か')} になる番号に出てくる`, doneGoal: '出てくる番号が分かった！' });
 }

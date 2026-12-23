@@ -137,7 +137,7 @@ export function readOne(x0: Rat, y0: Rat, dec: boolean): Inv {
 }
 
 /* ================ 図：表の下に、同じ広さの長方形（Boxes） ================
- * 表の列の真下に、よこ x・たて y の長方形を置く。反比例なら、形は変わっても、どれも同じ広さ（同じ数のます）。
+ * 表の列の真下に、よこ x・たて y の長方形を置く。反比例なら、形は変わっても、どれも同じ広さ（同じ数のマス）。
  * 「x が 2倍なら y は半分」が、読まなくても見える。 */
 
 export interface BoxOpt {
@@ -213,7 +213,7 @@ export class Boxes {
           cx = F.cell(0, i)[0],
           pen: Pen = v.bad?.includes(i) ? 'e' : 'd';
         els.push(boxAt(`bx-${i}`, cx - w / 2, base - h, w, h, { pen, fill: 0.24, w: 1.7, enter: 'fade' }));
-        /* ますの線。整数で、細かすぎないときだけ（「どれも 12 ます」と数えられる） */
+        /* マスの線。整数で、細かすぎないときだけ（「どれも 12 マス」と数えられる） */
         if (Number.isInteger(x) && Number.isInteger(y) && x * y <= 60 && w / x >= 3.4 && h / y >= 3.4 && x * y > 1) els.push(tiles(`bt-${i}`, cx - w / 2, base - h, w, h, x, y, pen));
       }
     }
@@ -233,7 +233,7 @@ export class Boxes {
 }
 /** 分数を、横に長い「1/2」の形にする（せまい所に書くとき） */
 export const slash = (s: string): string => s.replace(/\[([^\][]+)\/([^\][]+)\]/g, '$1"/"$2');
-/** 長方形の中の、ますの線。1本の折れ線で書く（線が重なっても、こさが変わらないように、まわりのわくの上を通って進む） */
+/** 長方形の中の、マスの線。1本の折れ線で書く（線が重なっても、こさが変わらないように、まわりのわくの上を通って進む） */
 export function tiles(id: string, x: number, y: number, w: number, h: number, nx: number, ny: number, pen: Pen = 'd'): El {
   const p: P2[] = [at(x, y)];
   let up = true;
@@ -304,12 +304,12 @@ export function morphPlay(l0: Inv, xs?: readonly Rat[]): Scene[] {
 
 /* ================ 図：グラフ ================ */
 
-/** 反比例のグラフの座標平面。点と、そのちょうど反対がわの点が入る。原点をまん中に */
+/** 反比例のグラフの座標平面。点と、そのちょうど反対側の点が入る。原点をまん中に */
 export function invPlane(pts: readonly P2[], o: { h?: number; least?: number; leastY?: number } = {}): Plane {
   const all = pts.flatMap((p): P2[] => [p, [-p[0], -p[1]]]);
   return fitPlane(all, { h: o.h ?? 250, least: o.least ?? 12, leastY: o.leastY ?? 12 });
 }
-/** 原点と点 p を、向かいあうかどにする長方形（広さが |a|） */
+/** 原点と点 p を、向かい合うかどにする長方形（広さが |a|） */
 export function rectOn(g: Plane, id: string, p: P2, o: { v?: string; fill?: number; pen?: Pen } = {}): El[] {
   const [x, y] = p;
   const out: El[] = [g.region(id, [[0, 0], [x, 0], [x, y], [0, y]], { pen: o.pen ?? 'd', fill: o.fill ?? 0.2 })];
@@ -351,7 +351,7 @@ export const wrongA = (l: Inv, x0: Rat): ([string, string] | false)[] => {
     ok = (q: Rat): boolean => !qeq(q, l.a) && q.d <= 60;
   const cand: [Rat, string][] = [
     [qdiv(y0, x0), 'わり算で求めるのは、比例のとき。反比例では、何がいつも同じだったかな'],
-    [qneg(l.a), '符号をたしかめよう。同じ符号の積は ＋、ちがう符号の積は −'],
+    [qneg(l.a), '符号を確かめよう。同じ符号の積は ＋、ちがう符号の積は −'],
     [Q(x0.n * y0.d + y0.n * x0.d, x0.d * y0.d), '$x$ と $y$ をたすのではなく、かけるよ'],
     [qdiv(x0, y0), '$x÷y$ ではなく、$x$ と $y$ の積を求めよう'],
   ];
@@ -560,7 +560,7 @@ export function whyZero(l: Inv): Why {
     'なぜ、x＝0のときの値がないの？',
     `$y=${invMx(l)}$ で $x=0$ とすると、$${a}÷0$ になる。**どんな数も、$0$ でわることはできない**。`,
     [
-      { lines: ctr(`#b{0}×"□"=#d{${a}}`), note: `□ にどんな数を入れても、$0×□$ は $0$。$${a}$ にはならないので、あてはまる $y$ が無い` },
+      { lines: ctr(`#b{0}×"□"=#d{${a}}`), note: `□ にどんな数を入れても、$0×□$ は $0$。$${a}$ にはならないので、当てはまる $y$ が無い` },
       { text: `長方形で考えると、よこが $0$ では、広さを $${nOf(l, qabs(l.a))}$ にすることはできない。` },
     ],
     '「$x=0$ のとき $y=0$」は**比例**の話。反比例では、$x=0$ の所に $0$ と書かないようにしよう。',
@@ -660,7 +660,7 @@ export function whyNotSum(total: number = 12): Why {
       { fig: A.scene({ y: 'all', prod: [0, 1, 2, 3], alt: `y＝${total}÷x の表。x×y は、いつも ${total}` }), note: `$y=[${total}/x]$ … 積がどれも $${total}$。**反比例**` },
       { fig: B.scene({ y: 'all', prod: [0, 1, 2, 3], bad: [0, 1, 2, 3], alt: `y＝${total}−x の表。x×y は、同じにならない` }), note: `$y=${total}-x$ … 減っているけれど、積はばらばら。反比例**ではない**` },
     ],
-    '「増えるか減るか」だけで決めないで、積をたしかめよう。',
+    '「増えるか減るか」だけで決めないで、積を確かめよう。',
   );
 }
 export { HOP, HOP2, HOP_TALL, hop, qabs, qeq, qneg, type Hop };

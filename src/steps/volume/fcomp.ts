@@ -148,7 +148,7 @@ export class CompFig {
     }
   }
 
-  /** 立体の部品。sep は、上の立体をはなす割合。a・b は、下・上の立体のこさ */
+  /** 立体の部品。sep は、上の立体をはなす割合。a・b は、下・上の立体残さ */
   body(o: { paint?: Paint; sep?: number; a?: number; b?: number; penA?: Pen; penB?: Pen } = {}): El[] {
     const { form, R, r, h, k } = this;
     const p = o.paint ?? {},
@@ -462,7 +462,7 @@ export class CompFig {
 
   /* ---- 回転体 ---- */
 
-  /** まわす前の図形（軸からのきょり・高さ） */
+  /** まわす前の図形（軸からの距離・高さ） */
   get prof(): P2[] {
     const { form, R, r, h, k } = this;
     const arcP = (a0: number, a1: number, z: number): P2[] => Array.from({ length: 25 }, (_, i): P2 => [R * Math.cos(lerp(a0, a1, i / 24) * RAD), z + R * Math.sin(lerp(a0, a1, i / 24) * RAD)]);
@@ -539,7 +539,7 @@ export class CompFig {
         seg('ax', [0, z0 - 0.7], [0, z1 + 0.7], { pen: 'k', w: 1.8, dash: true }),
         txt('axt', [0, z1 + 0.7], 'ℓ', { dx: -11, dy: 2, size: 16 }),
         ...lab.flatMap((m) => [...(m.line ? [seg(`${m.id}l`, at(m.a), at(m.b), { pen: m.pen ?? 'b', w: 2.2, dash: m.pen === 'c' })] : []), beside(`${m.id}t`, at(m.a), at(m.b), m.v, m.d, { pen: m.pen ?? 'b' })]),
-        /* 軸の左がわにも、まわった先の形をうすく見せる場所をとる */
+        /* 軸の左側にも、まわった先の形をうすく見せる場所をとる */
         poly('_w', [[-this.R * 0.6, z0], [-this.R * 0.6, z1]], { line: false, open: true }),
       ],
       alt,

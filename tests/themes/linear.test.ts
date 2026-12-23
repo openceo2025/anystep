@@ -1,7 +1,7 @@
 /* 一次関数：答えを、エンジンとは別の計算（JavaScript の数）で確かめる。
  *   1 共通の約束（lint）
  *   2 どの型の答えも、別の計算と合う（出題された問題と、入力の画面の例）
- *   3 途中の行・説明・たしかめ・なぜ？・やってみる に出てくる「＝」と「≦」が、ぜんぶ正しい
+ *   3 途中の行・説明・たしかめ・なぜ？・やってみる に出てくる「＝」と「≦」が、全部正しい
  *   4 特別な場合　5 解けない入力　6 まとめの動かす図
  *   7 共通の部品 funcfig.ts の、先頭に書いた例 */
 import assert from 'node:assert/strict';
@@ -160,7 +160,7 @@ const CHECK: Record<string, Check> = {
     if (same) assert.ok(near(num(M1(a)), r[0]), a);
   },
   pick: ([r, ...f], _, a) => {
-    /* 表ごとに、どの2列をとっても変化の割合が r になるか（となりどうしだけでなく、ぜんぶの組で） */
+    /* 表ごとに、どの2列をとっても変化の割合が r になるか（となりどうしだけでなく、全部の組で） */
     const x0 = listOf(f[0]);
     const want = ['ア', 'イ', 'ウ'].filter((_name, i) => {
       if (!f[i * 2 + 1]) return false;
@@ -168,7 +168,7 @@ const CHECK: Record<string, Check> = {
         y = listOf(f[i * 2 + 1]);
       return x.every((p, m) => x.every((q, n) => m >= n || near((y[n] - y[m]) / (q - p), num(r))));
     });
-    assert.equal(a, want.length ? `**${want.join(' と ')}**` : 'あてはまる表は**無い**');
+    assert.equal(a, want.length ? `**${want.join(' と ')}**` : '当てはまる表は**無い**');
   },
   graph: ([s], _, a) => {
     const f = fn(s),
@@ -332,7 +332,7 @@ test('linear：入力の画面の例も、別の計算と合う', () => {
   for (const k of theme.kinds) for (const v of k.ex) verify(v, theme.solve(theme.read(v)).answer);
 });
 
-/* ---- 途中に出てくる「＝」「≦」が、ぜんぶ正しい ---- */
+/* ---- 途中に出てくる「＝」「≦」が、全部正しい ---- */
 
 /** じっさいにくらべた回数（何もくらべていないのに「正しい」としないように、数えておく） */
 let compared = 0;
@@ -400,7 +400,7 @@ test('linear：計算を調べる道具が、まちがいを見つけられる',
   assert.equal(wrongLines([calc0('2×3+1'), calc('6+1'), calc('7')]), null);
 });
 
-test('linear：途中の行・説明・たしかめ・なぜ？・やってみる に出てくる計算が、ぜんぶ正しい', () => {
+test('linear：途中の行・説明・たしかめ・なぜ？・やってみる に出てくる計算が、全部正しい', () => {
   const bad = new Map<string, string>();
   let looked = 0;
   const see = (where: string, w: string | null, code: string): void => {
@@ -580,7 +580,7 @@ test('linear：変域の特別な場合', () => {
 });
 
 test('linear：場面・表・式の、特別な場合', () => {
-  /* とちゅうで終わる・ちょうど無くなる・小数 */
+  /* 途中で終わる・ちょうど無くなる・小数 */
   has('ctxr', [14, '0.5', 4], ['inc'], '$0≦x≦20$');
   has('ctxr', [10, 4, 0], ['tout'], '$0≦x≦[5/2]$');
   has('ctxr', ['10.0', 4, 0], ['tout'], '$0≦x≦2.5$');
@@ -598,7 +598,7 @@ test('linear：場面・表・式の、特別な場合', () => {
 });
 
 test('linear：表をえらぶ、特別な場合', () => {
-  /* x の増え方がちがう・x が列によって不ぞろい・あてはまる表が2つ・1つも無い・表が2つだけ・小数 */
+  /* x の増え方がちがう・x が列によって不ぞろい・当てはまる表が2つ・1つも無い・表が2つだけ・小数 */
   has('pick', [2, '0,2,4,6', '1,3,5,7', '0,1,2,3', '1,3,5,7', '0,3,6,9', '2,4,6,8'], [], '**イ**');
   has('pick', [-1, '0,1,3,7', '5,4,2,-2', '', '1,2,4,8', '1,2,3', '0,-1,-3'], [], '**ア**');
   has('pick', [3, '1,2,3', '3,6,9', '0,2,4', '1,7,13', '0,1,2', '3,4,5'], [], '**ア と イ**');
@@ -708,7 +708,7 @@ test('linear：まとめの図は、つまみのどの組でも作れて、数�
 
 /* ---- 共通の部品 funcfig.ts：先頭の説明に書いた例が、そのまま動く ---- */
 
-/** 図に問題（はみ出し・かさなり・同じ id）が無く、つぎの図への動きのとちゅうも作れる */
+/** 図に問題（はみ出し・かさなり・同じ id）が無く、つぎの図への動きの途中も作れる */
 function fine(name: string, ...scenes: Scene[]): void {
   scenes.forEach((s, i) => {
     assert.deepEqual(sceneProblems(s), [], `${name} の ${i + 1}枚目`);
@@ -762,7 +762,7 @@ test('funcfig：3 変域の図', () => {
   fine('変域の4つの図', ...[1, 2, 3, 4].map((k) => g.scene([...base, ...R.at(k)], '…')), g.scene([...base, ...R.at(2, { yt: [true, false], rays: [true, false] })], '…'));
   assert.deepEqual([R.lo.y, R.lo.inc, R.hi.y, R.hi.inc], [-3, false, 5, true]);
   for (const t of [0, 0.3, 1]) fine('歩く点', g.scene([...base, ...R.walk(t)], '…'), g.scene([...base, ...R.walk(t, { yt: [true, true] })], '…'));
-  /* とちゅうで向きが変わる関数 */
+  /* 途中で向きが変わる関数 */
   const h = new Plane({ x: [-3, 3], y: [-1, 6] });
   const P = new RangeFig(h, { f: (x) => x * x, x: [-1, 2], turn: { x: 0, t: '0' } });
   fine('放物線の変域', ...[1, 2, 3, 4].map((k) => h.scene([h.parab('f', 1, { o: 0.4 }), ...P.at(k)], '…')));

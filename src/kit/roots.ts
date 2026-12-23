@@ -8,7 +8,7 @@
  *      const b = steps();
  *      const r = new RootCalc(b, '√{12}+√{27}', { quiz: true, fig: true });   // 式は、記法の文字列か、読んだ式（E）
  *      b.start(r.line(true), { label: '問題の式', desc: '…', goal: '…', fig: r.fig() });   // はじめの行は、使う単元が出す
- *      const v = r.run();                 // あとの行をぜんぶ足して、答え（Rad）を返す
+ *      const v = r.run();                 // あとの行を全部足して、答え（Rad）を返す
  *      return b.done({ answer: `$${r.answer}$`, check: r.check(), doneGoal: '…' });
  *    r.value（答えの値）は、作ったときから読める。r.answer と r.bare()（いまの式の記法）は、run() のあとに読む（前に読むと、はじめの式が返る）。
  *    答えの形を、解く前に使いたいときは finalMx('√{12}+√{27}')（→ '5√{3}'）。
@@ -31,7 +31,7 @@
  *      b.step(r.line(true), { label: '…', desc: '…' });
  *      r.run();
  *
- * 3) 解の公式の x=(p±√n)/d を整える（√の中を簡単に → 分子の項ぜんぶと分母を約分）
+ * 3) 解の公式の x=(p±√n)/d を整える（√の中を簡単に → 分子の項全部と分母を約分）
  *
  *      const r = pmRoot(b, { p: -4, n: 24, d: 2 }, { line: (m) => eq('x', m) });   // (−4±√24)/2 → (−4±2√6)/2 → −2±√6
  *      r.p, r.c, r.n   →  x = p ± c√n（p・c は有理数）。√ が消えるとき（n が 2乗の数）は r.n = 1 で返るので、2つの数に分けるのは使う単元で
@@ -126,7 +126,7 @@ export function squareFig(k: number, m: number, st: 0 | 1 | 2 = 2): Scene {
   const name = surdMx(1, m),
     fits = (v: string): boolean => mWidth(mx(v)) * 14 + 4 < u;
   const lab = u >= 24 && fits(String(m)),
-    /* 1ますのはばに √m が入らないときは、まとめて「√m×k」と書く */
+    /* 1マスのはばに √m が入らないときは、まとめて「√m×k」と書く */
     each = u >= 24 && fits(name);
   for (let r = 0; r < k; r++)
     for (let c = 0; c < k; c++) {
@@ -487,7 +487,7 @@ function buildBars(shots: readonly Shot<BSnap>[]): void {
     rh = tall ? 38 : 31,
     w = 343 - lab - 16,
     u = w / xm;
-  /* ますの中の「√3」や「1」は、同じ種類のますぜんぶに書けるときだけ書く（とちゅうのますから字が消えると、ちがう物に見えるので） */
+  /* マスの中の「√3」や「1」は、同じ種類のマス全部に書けるときだけ書く（途中のマスから字が消えると、ちがう物に見えるので） */
   const many = new Set(all.filter((b) => b.n > 12).map((b) => b.unit));
   for (const { scene, snap } of shots) {
     const els: El[] = [];
@@ -525,7 +525,7 @@ interface TSnap {
   cell: (Cell | null)[][];
   alt: string;
 }
-/** 長さに合わせて分ける。せますぎると字が入らないので、いちばん小さいものにも場所をのこす */
+/** 長さに合わせて分ける。せますぎると字が入らないので、いちばん小さいものにも場所を残す */
 function share(vs: readonly number[], total: number, least: number): number[] {
   const s = vs.reduce((a, b) => a + Math.abs(b), 0) || 1;
   const w = vs.map((v) => Math.max(least, (Math.abs(v) / s) * total));
@@ -548,7 +548,7 @@ function buildTables(shots: readonly Shot<TSnap>[]): void {
       snap.cols.forEach((c, j) => {
         const e = snap.cell[i]?.[j] ?? null;
         els.push(poly(`t${i}-${j}`, box(x, y - rh[i], x + cw[j], y), { pen: e ? e.pen : 'g', fill: e && !e.dim ? 0.17 : 0.03, w: 1.6, ...(e?.hot ? { hot: true } : {}), ...(e?.dim ? { o: 0.45 } : {}), enter: 'fade' }));
-        /* ますに入らない長さの式は、計算して短くなるまで書かない */
+        /* マスに入らない長さの式は、計算して短くなるまで書かない */
         const w = e ? mWidth(mx(e.t)) : 0,
           z = w * size <= cw[j] - 6 ? size : w * 11.5 <= cw[j] - 4 ? 11.5 : 0;
         if (e && z) els.push(txt(`e${i}-${j}`, [x + cw[j] / 2, y - rh[i] / 2], e.t, { pen: e.pen, size: z, bold: true, ...(e.dim ? { o: 0.55 } : {}) }));
@@ -600,7 +600,7 @@ export function whyTimes(a: number, b: number): Why {
       a === b
         ? { lines: ctr(`√{${a}}×√{${a}}=(√{${a}})^2=${a}`), note: `$√{${a}}$ は「2乗すると $${a}$ になる数」だから` }
         : { lines: [calc0(`(√{${a}}×√{${b}})^2`), calc(`(√{${a}})^2×(√{${b}})^2`), calc(`${a}×${b}=${a * b}`)], note: `2乗すると $${a * b}$ になる正の数だから、$√{${a}}×√{${b}}$ は $√{${a * b}}$` },
-      { lines: [ctr('√4×√9=2×3=6'), ctr('√{4×9}=√{36}=6')], note: '√がはずれる数で、たしかめても同じ' },
+      { lines: [ctr('√4×√9=2×3=6'), ctr('√{4×9}=√{36}=6')], note: '√がはずれる数で、確かめても同じ' },
     ],
     'これは、**かけ算だから**できること。$√2+√3$ を $√5$ にすることは、できないよ。',
   );
@@ -612,7 +612,7 @@ export function whyOver(a: number, b: number, split: boolean = false): Why {
     split ? '$a$、$b$ が正の数のとき、$√{[a/b]}=[√a/√b]$。√は、**分母と分子の両方**につく。' : '$a$、$b$ が正の数のとき、$√a÷√b=[√a/√b]=√{[a/b]}$。',
     [
       { lines: [calc0(`([√{${a}}/√{${b}}])^2`), calc(`[(√{${a}})^2/(√{${b}})^2]`), calc(`[${a}/${b}]`)], note: `2乗すると $[${a}/${b}]$ になる正の数だから、$√{[${a}/${b}]}$ と同じ` },
-      { lines: [ctr('√{36}÷√4=6÷2=3'), ctr('√{[36/4]}=√9=3')], note: '√がはずれる数で、たしかめても同じ' },
+      { lines: [ctr('√{36}÷√4=6÷2=3'), ctr('√{[36/4]}=√9=3')], note: '√がはずれる数で、確かめても同じ' },
     ],
     split ? `$[√{${a}}/${b}]$ や $[${a}/√{${b}}]$ ではないよ。√は、両方につける。` : 'わってよいのは、**√の中どうし**と、**外の数どうし**。√の中と外をまぜてわらないこと。',
   );
@@ -655,7 +655,7 @@ export function whyLike(n: number, cs: readonly number[]): Why {
       x += c;
       return b;
     });
-    s.snap.alt = st ? `${plain(r)} の帯が、あわせて ${sum}個` : `${plain(r)} の帯が ${cs[0]}個と、${cs[1]}個`;
+    s.snap.alt = st ? `${plain(r)} の帯が、合わせて ${sum}個` : `${plain(r)} の帯が ${cs[0]}個と、${cs[1]}個`;
     buildBars([s, { ...s, scene: { view: s.scene.view, els: [], alt: '' }, snap: { ...s.snap, bars: [{ id: 'z', row: 1, x0: 0, len: sum, n: 1, pen: 'a', neg: false, label: surdMx(sum, n), unit: '' }] } }]);
     return s.scene;
   };
@@ -713,7 +713,7 @@ interface Item {
   /** (2+3)√3 のように、外の数のたし算を見せる形 */
   bundle?: Item[];
   zero?: boolean;
-  /** 展開の表の、どのますか */
+  /** 展開の表の、どのマスか */
   cells?: [number, number][];
 }
 /** 表の見出し。name は、いまの式での書き方（√12 など）。無ければ、いちばん簡単な形 */
@@ -745,7 +745,7 @@ export interface RootOpt {
   pre?: string;
   /** 1つの √ を簡単にするとき、素因数分解からていねいに見せる（それが目当ての問題） */
   detail?: boolean;
-  /** ぜんぶの手を1まとまりにする（foldRoot が使う）。true なら、新しいまとまりを作らずに、いま開いているまとまりに続ける */
+  /** 全部の手を1まとまりにする（foldRoot が使う）。true なら、新しいまとまりを作らずに、いま開いているまとまりに続ける */
   fold?: GroupOpt | true;
 }
 interface PutOpt {
@@ -872,7 +872,7 @@ export class RootCalc {
     if (!x) this.ids.set(e, (x = this.nid('e')));
     return x;
   }
-  /** 式の一部を入れかえる。変わらなかった所は同じ物を使い、変わった所の外がわには同じ id を引きつぐ（動きがつながるように） */
+  /** 式の一部を入れかえる。変わらなかった所は同じ物を使い、変わった所の外側には同じ id を引きつぐ（動きがつながるように） */
   private mapE(e: E, f: (x: E) => E | null): E {
     const r = f(e);
     if (r) return r;
@@ -1018,7 +1018,7 @@ export class RootCalc {
     if (!done.length) return;
     this.chain.push({
       e,
-      label: '小数を分数になおす',
+      label: '小数を分数に直す',
       desc: list(done),
       link,
       why: inRoot
@@ -1028,7 +1028,7 @@ export class RootCalc {
             [{ lines: [calc0('√{0.03}'), calc('√{[3/100]}'), calc('[√3/√{100}]'), calc('[√3/10]')], note: '分母の√が、はずれた' }],
             '$√{0.03}$ を $[√3/100]$ としないこと。√の中の $100$ が外へ出ると、$10$ になる。',
           )
-        : why('小数は、分数になおすの？', '√のついた計算では、**分数のほうが約分しやすい**。', [{ lines: ctr('0.5=[5/10]=[1/2]') }]),
+        : why('小数は、分数に直すの？', '√のついた計算では、**分数のほうが約分しやすい**。', [{ lines: ctr('0.5=[5/10]=[1/2]') }]),
     });
   }
 
@@ -1353,7 +1353,7 @@ export class RootCalc {
     return !!it.one && it.up.length === 1 && it.dn.length === 1;
   }
 
-  /* ---- 項の形をしらべる ---- */
+  /* ---- 項の形を調べる ---- */
   private flat(it: Item): boolean {
     return [...it.up, ...it.dn].every((f) => f.k === 's');
   }
@@ -1369,7 +1369,7 @@ export class RootCalc {
   private dnIn(it: Item): number {
     return it.dn.reduce((p, f) => p * (f.k === 's' ? V(f.i) : 1), 1);
   }
-  /** これ以上なおす所の無い項か。loose なら、約分・通分のとちゅうの形もよい */
+  /** これ以上直す所の無い項か。loose なら、約分・通分の途中の形もよい */
   private simple(it: Item, loose: boolean = false): boolean {
     if (it.zero || it.bundle || it.one || it.neg || !this.flat(it)) return false;
     const up = (it.up as Surd[]).filter((s) => !blank(s)),
@@ -1610,7 +1610,7 @@ export class RootCalc {
       rows: rows.map(side),
       cols: cols.map(side),
       cell,
-      alt: `かけ算の表。たてに ${rows.map((r) => plain(head(r))).join('、')}、よこに ${cols.map((r) => plain(head(r))).join('、')}${done.length ? `。ますの中は ${done.map((c) => plain(c.t)).join('、')}` : ''}`,
+      alt: `かけ算の表。たてに ${rows.map((r) => plain(head(r))).join('、')}、よこに ${cols.map((r) => plain(head(r))).join('、')}${done.length ? `。マスの中は ${done.map((c) => plain(c.t)).join('、')}` : ''}`,
     };
   }
   /** ためておいた図を仕上げる */
@@ -1673,7 +1673,7 @@ export class RootCalc {
     if (this.opened && this.o.quiz && ask) this.b.ask(ask());
   }
 
-  /** あとの行をぜんぶ足して、答えを返す */
+  /** あとの行を全部足して、答えを返す */
   run(): Rad {
     if (this.o.fold === true) {
       this.locked = true;
@@ -1732,7 +1732,7 @@ export class RootCalc {
     this.settled(it);
     if (this.o.detail && !this.rows) this.noPair(it);
   }
-  /** もうこれ以上小さくできない √（√30・√7）を、たしかめて見せる */
+  /** もうこれ以上小さくできない √（√30・√7）を、確かめて見せる */
   private noPair(it: Item): void {
     const J = (it.up as Surd[]).find((s) => two(V(s.i)));
     if (!J || it.dn.some((f) => !blank(f as Surd))) return;
@@ -1762,7 +1762,7 @@ export class RootCalc {
         () =>
           choose('√の中に、同じ数の2つ組はある？', '1組も無い', [
             [`$${ps[0]}$ の組がある`, '同じ数が2つならんでいる所が、2つ組だよ'],
-            ['ぜんぶ組になっている', '同じ数が2つならんでいる所が、2つ組だよ'],
+            ['全部組になっている', '同じ数が2つならんでいる所が、2つ組だよ'],
           ]),
       );
       const m2: Rec = {},
@@ -1941,7 +1941,7 @@ export class RootCalc {
           [`$${sg}${oa.length ? oa.join('×') + '×' : ''}√{${ia.join('+')}}$`, '√の中の数も、かけ算だよ'],
           oa.length > 1 && [`$${sg}(${oa.join('+')})×√{${ia.join('×')}}$`, '外の数どうしも、かけ算だよ'],
           !same && [`$${sg}${[...oa, ...ia].join('×')}$`, '√の中の数は、√の中のまま。√を消してはいけないよ'],
-          [`$${sg}${oa.length ? oa.join('×') + '×' : ''}√{${ia[0]}}$`, '√の中の数も、ぜんぶかけるよ'],
+          [`$${sg}${oa.length ? oa.join('×') + '×' : ''}√{${ia[0]}}$`, '√の中の数も、全部かけるよ'],
         ], undefined, sameRoot),
     );
   }
@@ -2133,9 +2133,9 @@ export class RootCalc {
         }),
       () =>
         choose(`$${n}$ を素因数分解すると、どれ？`, `$${ps.join('×')}$`, [
-          [`$${drop(ps, 0).join('×')}$`, `かけ算をすると、$${n}$ にもどるかな。たしかめてみよう`],
+          [`$${drop(ps, 0).join('×')}$`, `かけ算をすると、$${n}$ にもどるかな。確かめてみよう`],
           k > 1 && m > 1 && [`$${k * k}×${m}$`, 'まだ、素数でない数があるよ。もっと分けよう'],
-          [`$${[...ps.slice(0, -1), ps[ps.length - 1] === 2 ? 3 : ps[ps.length - 1] === 3 ? 5 : 3].join('×')}$`, `かけ算をすると、$${n}$ にもどるかな。たしかめてみよう`],
+          [`$${[...ps.slice(0, -1), ps[ps.length - 1] === 2 ? 3 : ps[ps.length - 1] === 3 ? 5 : 3].join('×')}$`, `かけ算をすると、$${n}$ にもどるかな。確かめてみよう`],
         ]),
     );
     /* 2つ組をつくる */
@@ -2144,7 +2144,7 @@ export class RootCalc {
       left = J.i.filter((t) => !t.tw);
     const odd = left.find((t) => pr.some((p) => p.v === t.v));
     const cnt = uniq(pr.map((t) => t.v)).map((v) => `$${v}$ の組が ${pr.filter((t) => t.v === v).length}つ`);
-    const d2 = `${cnt.join('、')}。${left.length ? `${left.map((t) => `$${t.v}$`).join(' と ')} は、1つずつ残る`.replace('は、1つずつ残る', left.length > 1 ? 'は、1つずつ残る' : 'は、1つ残る') : 'ぜんぶ組になった'}`;
+    const d2 = `${cnt.join('、')}。${left.length ? `${left.map((t) => `$${t.v}$`).join(' と ')} は、1つずつ残る`.replace('は、1つずつ残る', left.length > 1 ? 'は、1つずつ残る' : 'は、1つ残る') : '全部組になった'}`;
     const pw = (a: readonly Tile[]): string => a.map((t) => (t.tw ? `${t.v}^2` : String(t.v))).join('×');
     this.group(
       { label: '2つ組をつくる', goal: '同じ数を、2つずつ組にする', desc: d2 },
@@ -2166,7 +2166,7 @@ export class RootCalc {
       () =>
         choose('√の外へ出せるのは、どの数？', pr.length === ps.length / 2 && pr.length === 1 ? `$${pr[0].v}$ の2つ組` : pr.map((t) => `$${t.v}$ の組`).join(' と '), [
           !!left.length && [`${left.map((t) => `1つだけの $${t.v}$`).join(' と ')}`, '1つだけでは、外へ出られないよ。2つ組をさがそう'],
-          ['ぜんぶの数', '2つ組になっていない数は、√の中に残るよ'],
+          ['全部の数', '2つ組になっていない数は、√の中に残るよ'],
           ['1つも無い', '同じ数が、2つならんでいる所をさがそう'],
         ].filter((_, i) => !(i === 1 && !left.length)) as [string, string][]),
     );
@@ -2234,10 +2234,10 @@ export class RootCalc {
         const N = up().map((s) => surdMx(V(s.o), V(s.i))),
           M = dn().map((s) => surdMx(V(s.o), V(s.i)));
         this.group(
-          { label: '分数の形になおす', goal: 'わる数を、分母にまわす', desc },
-          () => this.put('分数の形になおす', desc, { merge: {}, why: whyFrac(o ? surdMx(V(o.o), V(o.i)) : null, was, `[${N.join('×') || '1'}/${M.join('×')}]`) }),
+          { label: '分数の形に直す', goal: 'わる数を、分母にまわす', desc },
+          () => this.put('分数の形に直す', desc, { merge: {}, why: whyFrac(o ? surdMx(V(o.o), V(o.i)) : null, was, `[${N.join('×') || '1'}/${M.join('×')}]`) }),
           () =>
-            choose('分数の形になおすと、どれ？', `$${sg}[${N.join('×') || '1'}/${M.join('×')}]$`, [
+            choose('分数の形に直すと、どれ？', `$${sg}[${N.join('×') || '1'}/${M.join('×')}]$`, [
               N.length > 1 && [`$${sg}[${N.slice(0, -1).join('×')}/${[...M, N[N.length - 1]].join('×')}]$`, 'かける数は、分子に書くよ'],
               !!o && [`$${sg}[${[...N, `√{${V(o.i)}}`].join('×')}/${V(o.o)}]$`, `$${surdMx(V(o.o), V(o.i))}$ は、ひとまとまりのわる数。どちらも分母だよ`],
               [`$${sg}[${M.join('×')}/${N.join('×') || '1'}]$`, 'わる数が、分母になるよ'],
@@ -2597,7 +2597,7 @@ export class RootCalc {
         if (say.length) this.put('外の数をかける', list(say), { merge: m3 });
       },
       () => {
-        /* まちがい：2つ組をそのまま外へ（√12=4√3）、外と中が逆（√12=3√2）、とちゅうで止まる（√72=2√18） */
+        /* まちがい：2つ組をそのまま外へ（√12=4√3）、外と中が逆（√12=3√2）、途中で止まる（√72=2√18） */
         const n0 = ns.find((n) => !isSq(n)) ?? ns[0],
           { k, m } = simpRoot(n0);
         const ok = this.bare();
@@ -2731,7 +2731,7 @@ export class RootCalc {
     return true;
   }
   /** √8(√18+1) の √8 のように、かっこの前にある、まだ簡単にできる √。
-   *  √8(√2+√18)=4+12 のように、かけると √ がぜんぶ消えるときは、そのままのほうが早いので、さわらない */
+   *  √8(√2+√18)=4+12 のように、かけると √ が全部消えるときは、そのままのほうが早いので、さわらない */
   private lead(): Item[] {
     return this.every(this.items).filter((t) => {
       if (this.flat(t) || t.dn.length || t.zero || t.bundle) return false;
@@ -3018,7 +3018,7 @@ export class RootCalc {
 
   /* ---- 展開 ---- */
   private expandAll(): boolean {
-    /* いちばん内がわのかっこから */
+    /* いちばん内側のかっこから */
     const find = (a: Item[], up: Item[] | null): { a: Item[]; t: Item }[] =>
       a.flatMap((t) => {
         void up;
@@ -3118,13 +3118,13 @@ export class RootCalc {
         why: whySquareSum(this.rt(A), this.rt(B), minus),
         quiz: (ok) => [
           ...choose('どの公式が使える？', `$${fml}$`, [
-            [`$${minus ? '(a-b)^2=a^2-b^2' : '(a+b)^2=a^2+b^2'}$`, 'まん中の項が、ぬけているよ。表のますは4つあるね'],
+            [`$${minus ? '(a-b)^2=a^2-b^2' : '(a+b)^2=a^2+b^2'}$`, 'まん中の項が、ぬけているよ。表のマスは4つあるね'],
             [`$(a+b)(a-b)=a^2-b^2$`, '同じかっこの2乗だよ'],
             minus && ['$(a-b)^2=a^2-2ab-b^2$', '最後は、$-b$ を2乗するから ＋ になるよ'],
           ]),
           ...choose('展開すると、どれ？', `$${ok}$`, [
             alone(rest) && [`$(${a})^2${minus ? '-' : '+'}(${b})^2$`.replace(/\((\d+)\)\^2/g, '$1^2'), `まん中の $2ab$ を、わすれているよ`],
-            alone(rest) && [`$(${a})^2${minus ? '-' : '+'}${a}×${b}+(${b})^2$`.replace(/\((\d+)\)\^2/g, '$1^2'), 'まん中の項は、$2$ 倍だよ。同じますが2つあるからね'],
+            alone(rest) && [`$(${a})^2${minus ? '-' : '+'}${a}×${b}+(${b})^2$`.replace(/\((\d+)\)\^2/g, '$1^2'), 'まん中の項は、$2$ 倍だよ。同じマスが2つあるからね'],
             alone(rest) && [`$(${a})^2${minus ? '+' : '-'}2×${a}×${b}+(${b})^2$`.replace(/\((\d+)\)\^2/g, '$1^2'), minus ? '$(a-b)^2$ だから、まん中の項は $-$ だよ' : '$(a+b)^2$ だから、まん中の項は $+$ だよ'],
           ], undefined, sameRoot),
         ],
@@ -3172,7 +3172,7 @@ export class RootCalc {
                 why: whyConj(this.rt(X), this.rt(Y)),
                 quiz: (ok) => [
                   ...choose('どの公式が使える？', '$(a+b)(a-b)=a^2-b^2$', [
-                    ['$(a+b)(a-b)=a^2+b^2$', '$b×(-b)$ の符号を、たしかめよう'],
+                    ['$(a+b)(a-b)=a^2+b^2$', '$b×(-b)$ の符号を、確かめよう'],
                     ['$(a+b)^2=a^2+2ab+b^2$', '2つのかっこは、符号が1か所ちがうよ'],
                     ['$(a-b)^2=a^2-2ab+b^2$', '2つのかっこは、符号が1か所ちがうよ'],
                   ]),
@@ -3232,7 +3232,7 @@ export class RootCalc {
         why: whyFour(p.a.map((x) => this.rt(x)), q.a.map((x) => this.rt(x))),
         quiz: (ok) =>
           choose('展開すると、どれ？', `$${ok}$`, [
-            alone(rest) && items.length === 4 && [`$${this.sum([items[0], items[3]], BARE, false)}$`, '表のますは4つ。かけ算も4つあるよ'],
+            alone(rest) && items.length === 4 && [`$${this.sum([items[0], items[3]], BARE, false)}$`, '表のマスは4つ。かけ算も4つあるよ'],
             alone(rest) && [`$${this.sum(items.map((x, i) => (i === items.length - 1 ? { ...x, s: -x.s as 1 | -1 } : x)), BARE, false)}$`, p.a[p.a.length - 1].s === q.a[q.a.length - 1].s ? (p.a[p.a.length - 1].s < 0 ? '$-$ と $-$ をかけると、$+$ になるよ' : '$+$ どうしのかけ算は、$+$ になるよ') : '$+$ と $-$ をかけると、$-$ になるよ'],
             alone(rest) && items.length > 2 && [`$${this.sum(items.slice(0, -1), BARE, false)}$`, '最後の項どうしのかけ算が、ぬけているよ'],
           ], undefined, sameRoot),
@@ -3267,7 +3267,7 @@ export class RootCalc {
           !only && !t.dn.length && [`$${this.spliced(t, items, [items[0], ...p.a.slice(1).map((x) => ({ ...x, src: undefined, s: (t.s * x.s) as 1 | -1 }))])}$`, `$${cTxt}$ は、うしろの項にもかけるよ`],
           !only && !!t.dn.length && [`$${this.spliced(t, items, [items[0], ...p.a.slice(1).map((x) => ({ ...x, src: undefined }))])}$`, 'うしろの項も、分母でわるよ'],
           [`$${this.spliced(t, items, items.map((x, i) => (i ? { ...x, s: -x.s as 1 | -1 } : x)))}$`, t.s < 0 ? (p.a[1]?.s < 0 ? '$-$ と $-$ をかけると、$+$ になるよ' : 'うしろの項の符号も、変わるよ') : p.a[1]?.s < 0 ? 'うしろの $-$ は、そのまま残るよ' : 'うしろの項は $+$。符号は変わらないよ'],
-          only && t.s < 0 && [`$${this.spliced(t, items, items.map((x) => ({ ...x, s: -x.s as 1 | -1 })))}$`, 'かっこの前が $-$ だから、中の符号は、ぜんぶ変わるよ'],
+          only && t.s < 0 && [`$${this.spliced(t, items, items.map((x) => ({ ...x, s: -x.s as 1 | -1 })))}$`, 'かっこの前が $-$ だから、中の符号は、全部変わるよ'],
         ], undefined, sameRoot),
     };
   }
@@ -3424,7 +3424,7 @@ export class RootCalc {
       out.push(
         ...choose('まとめられるのは、どれとどれ？', g.map(T).join(' と '), [
           [`${T(g[0])} と ${T(other)}`, '√の中の数が、ちがっているよ'],
-          ['ぜんぶの項', '√の中がちがう項は、まとめられないよ'],
+          ['全部の項', '√の中がちがう項は、まとめられないよ'],
         ]),
       );
     }
@@ -3501,7 +3501,7 @@ export class RootCalc {
       () =>
         choose('この式は、もっとまとめられる？', 'まとめられない。このままが答え', [
           ts.length === 2 && [`まとめられる。$${rtMx(wrongAdd(ts[0], ts[1]))}$ になる`, num ? '数だけの項と、√のついた項は、まとめられないよ' : '√の中がちがう項は、たせないよ'],
-          ts.length > 2 && ['ぜんぶ、1つにまとめられる', '√の中の数を、くらべてみよう'],
+          ts.length > 2 && ['全部、1つにまとめられる', '√の中の数を、くらべてみよう'],
         ], undefined, sameRoot),
     );
   }
@@ -3528,7 +3528,7 @@ export class RootCalc {
       const y = strip(x);
       return y.k === 'n' || y.k === 'q' || (y.k === '*' && y.a.length === 2 && y.a.every((t) => t.o === '' && (t.e.k === 'n' || t.e.k === 'q')));
     };
-    /* まとめられない式：まちがえた形とは、ちがう大きさになることをたしかめる */
+    /* まとめられない式：まちがえた形とは、ちがう大きさになることを確かめる */
     if (plainE(e) === ans && e.k === '+' && e.a.length === 2 && e.a.every((t) => t.s > 0)) {
       const [x, y] = this.value;
       const bad = wrongAdd(x, y);
@@ -3540,7 +3540,7 @@ export class RootCalc {
       const each = ts.filter((t) => strip(t.e).k !== 'n').map((t) => `$${plainE(strip(t.e))}≒${cut(evalE(t.e), 3)}$`.replace(/≒(\d+)\$$/, '=$1$'));
       return `小数で見ると、${[...new Set(each)].join('、')} だから、もとの式は約 $${cut(v, 2)}$。${same}`;
     }
-    return `√を小数になおして計算すると、もとの式は約 $${cut(v, 2)}$。${same}`;
+    return `√を小数に直して計算すると、もとの式は約 $${cut(v, 2)}$。${same}`;
   }
 }
 interface Expand {
@@ -3666,7 +3666,7 @@ const whySearch = (ns: readonly number[], N: number): Why =>
     'なぜ、かけてしまわないの？',
     '√の中は、あとで2つ組をさがす。**かける前のほうが、組を見つけやすい**。',
     [
-      { lines: ctr(`√{${ns.join('×')}}=√{${N}}`), note: `かけてしまうと、$${N}$ をもう一度分けなおすことになる` },
+      { lines: ctr(`√{${ns.join('×')}}=√{${N}}`), note: `かけてしまうと、$${N}$ をもう一度分け直すことになる` },
       { lines: ctr(`√{${ns.map((n) => primes(n).join('×')).join('×')}}`), note: '分けてならべると、同じ数がすぐ見つかる' },
     ],
   );
@@ -3681,7 +3681,7 @@ const whyOutside = (a: readonly { c: number; n: number }[]): Why => {
   return why(
     ins.length > 1 ? 'どうして、外は外、中は中でかけるの？' : 'なぜ、外の数だけをかけるの？',
     `$${T.find((t) => t.c > 1 && t.n > 1) ? `${surdMx(T.find((t) => t.c > 1 && t.n > 1)!.c, T.find((t) => t.c > 1 && t.n > 1)!.n)}$ は $${T.find((t) => t.c > 1 && t.n > 1)!.c}×√{${T.find((t) => t.c > 1 && t.n > 1)!.n}}` : `2√3$ は $2×√3`}$ のこと。かけ算だけの式は、**順番を入れかえてもよい**。`,
-    [{ lines: [calc0(raw), ...(apart === raw ? [] : [calc(apart)]), calc(`${out > 1 || !ins.length ? out : ''}${ins.length ? `√{${ins.join('×')}}` : ''}`)], note: '#a{外の数}と #b{√の数}に分けて、ならべなおした' }],
+    [{ lines: [calc0(raw), ...(apart === raw ? [] : [calc(apart)]), calc(`${out > 1 || !ins.length ? out : ''}${ins.length ? `√{${ins.join('×')}}` : ''}`)], note: '#a{外の数}と #b{√の数}に分けて、ならべ直した' }],
     '外の数と√の中の数を、かけないこと。$2×√3$ は $√6$ ではないよ。',
   );
 };
@@ -3779,8 +3779,8 @@ const whyMinus = (s: 1 | -1, was: string, now: string): Why =>
         'かっこの前の − は、どうするの？',
         'かっこの前の $-$ は「$-1$ をかける」こと。中の**すべての項の符号が変わる**。',
         [
-          { lines: [calc0(was), calc(now)], note: '中の項の符号が、ぜんぶ変わった' },
-          { lines: [calc0('10-(5-2)=10-3=7'), calc0('10-5+2=7')], note: 'ふつうの数で、たしかめても同じ' },
+          { lines: [calc0(was), calc(now)], note: '中の項の符号が、全部変わった' },
+          { lines: [calc0('10-(5-2)=10-3=7'), calc0('10-5+2=7')], note: 'ふつうの数で、確かめても同じ' },
         ],
         'うしろの項の符号を、変えわすれないように。',
       )
@@ -3791,7 +3791,7 @@ const whyEach = (was: string, now: string): Why =>
     '分数の線は、かっこと同じはたらき。分子の**どの項も**、分母でわる。',
     [
       { lines: [calc0(was), calc(now)], note: '分子の項を、1つずつ分母でわった' },
-      { lines: [ctr('[6+4/2]=[10/2]=5'), ctr('[6/2]+[4/2]=3+2=5')], note: 'ふつうの数で、たしかめても同じ' },
+      { lines: [ctr('[6+4/2]=[10/2]=5'), ctr('[6/2]+[4/2]=3+2=5')], note: 'ふつうの数で、確かめても同じ' },
     ],
     '片方の項だけを、約分してはいけない。',
   );
@@ -3809,7 +3809,7 @@ function whyDist(c: string, ts: readonly string[], rs: readonly RT[], cr: RT | u
   blocks.push(L.every((l) => lineMinWidth(l) < LIM) ? { lines: L, note: `$${c}$ を、${ts.length > 2 ? 'どの項にも' : 'どちらの項にも'}かける` } : { lines: [calc0('√2(√5+√3-1)'), calc('#e{√2}×√5+#e{√2}×√3-#e{√2}×1')], note: '小さい例。前の数を、どの項にもかける' });
   return why(h.includes('√') ? 'かっこの前の√は、どこにかけるの？' : 'かっこの前の数は、どこにかけるの？', '分配法則：$a(b+c)=ab+ac$。√があっても、中の**すべての項**にかける。', blocks, 'うしろの項に、かけわすれないように。');
 }
-/** かけ算の表。(rows の和)×(cols の和) の展開で、かけ算が何組あるかを見せる。dim は、うすくするます（たすと消える組）の番号 */
+/** かけ算の表。(rows の和)×(cols の和) の展開で、かけ算が何組あるかを見せる。dim は、うすくするマス（たすと消える組）の番号 */
 export function productFig(rows: readonly RT[], cols: readonly RT[], dim: readonly [number, number][] = []): Scene {
   const s: Shot<TSnap> = {
     scene: { view: { x0: 0, x1: 1, y0: 0, y1: 1 }, els: [], alt: '' },
@@ -3839,13 +3839,13 @@ const whySquareSum = (A: RT, B: RT, minus: boolean): Why => {
     minus ? '$(a-b)^2=a^2-2ab+b^2$。同じかけ算が**2つ**あるので、$2ab$ になる。' : '$(a+b)^2=a^2+2ab+b^2$。同じかけ算が**2つ**あるので、$2ab$ になる。',
     [A, B],
     [A, B],
-    `かけ算は、ぜんぶで4つ。ななめの2つが同じなので、合わせて $${rMx(m)}$`,
+    `かけ算は、全部で4つ。ななめの2つが同じなので、合わせて $${rMx(m)}$`,
     [],
     `$${rMx(rmul([A], [A]))}$ と $${rMx(rmul([B], [B]))}$ だけをたして終わりにしないこと。`,
   );
 };
 const whyConj = (A: RT, B: RT): Why =>
-  whyTable('なぜ、まん中の項が消えるの？', '$(a+b)(a-b)=a^2-b^2$。$-ab$ と $+ab$ で、たすと $0$。**まん中が消える**。', [A, { c: qabs(B.c), n: B.n }], [A, { c: qneg(qabs(B.c)), n: B.n }], 'うすい2つのますは、符号だけがちがうので、たすと $0$', [
+  whyTable('なぜ、まん中の項が消えるの？', '$(a+b)(a-b)=a^2-b^2$。$-ab$ と $+ab$ で、たすと $0$。**まん中が消える**。', [A, { c: qabs(B.c), n: B.n }], [A, { c: qneg(qabs(B.c)), n: B.n }], 'うすい2つのマスは、符号だけがちがうので、たすと $0$', [
     [0, 1],
     [1, 0],
   ]);
@@ -3858,7 +3858,7 @@ const whyCommon = (n: number, a: number, b: number): Why =>
     `青いますの2つが、$√{${n}}$ の項。外の数をたすと、まん中の項になる`,
   );
 const whyFour = (p: readonly RT[], q: readonly RT[]): Why =>
-  whyTable('かけ算は、いくつあるの？', '前のかっこの**どの項も**、後ろのかっこの**どの項にも**かける。', p.slice(0, 3), q.slice(0, 3), `ますの数だけ、かけ算がある。${p.length}×${q.length} で ${p.length * q.length}つ`, [], 'かけわすれが無いか、ますの数でたしかめよう。');
+  whyTable('かけ算は、いくつあるの？', '前のかっこの**どの項も**、後ろのかっこの**どの項にも**かける。', p.slice(0, 3), q.slice(0, 3), `マスの数だけ、かけ算がある。${p.length}×${q.length} で ${p.length * q.length}つ`, [], 'かけわすれが無いか、マスの数で確かめよう。');
 
 /* ==== ほかの単元から、1まとまりで使う ==== */
 
@@ -3916,7 +3916,7 @@ function foldInfo(e: E, src: string, v: Rad): GroupOpt & { quiz: Quiz[] } {
           !!a[0].r && !!a[1].r && a[0].r.d === 1 && a[1].r.d === 1 && [`$${a[0].r.n + a[1].s * a[1].r.n}$`, '√の中を、先に1つの数にしよう。√ごとに分けることはできないよ'],
           N.d === 1 && !(t1 && t1.n === N.n) && [`$${N.n}$`, '√が、まだついているよ'],
           N.d === 1 && !!t1 && t1.n > 1 && t1.c.n > 1 && [raw(Q(t1.c.n ** 2), t1.n), '外へ出るのは、2つ組につき1つだけだよ'],
-          !!t1 && [f(qmul(t1.c, Q(2)), t1.n), '√の中の計算を、もう一度たしかめよう'],
+          !!t1 && [f(qmul(t1.c, Q(2)), t1.n), '√の中の計算を、もう一度確かめよう'],
         ], undefined, sameRoot),
       };
     }
@@ -3947,8 +3947,8 @@ function foldInfo(e: E, src: string, v: Rad): GroupOpt & { quiz: Quiz[] } {
     desc,
     quiz: choose('計算すると、どれ？', ok, [
       !!two && two[0].s > 0 && sq > 1 && [f(Q1, sq), '√の中どうしは、たしたりひいたりできないよ'],
-      !!t1 && t1.n > 1 && [raw(t1.c, t1.n * 2), '√の中の数を、もう一度たしかめよう'],
-      !!t1 && [raw(qmul(t1.c, Q(2)), t1.n), '外の数を、もう一度たしかめよう'],
+      !!t1 && t1.n > 1 && [raw(t1.c, t1.n * 2), '√の中の数を、もう一度確かめよう'],
+      !!t1 && [raw(qmul(t1.c, Q(2)), t1.n), '外の数を、もう一度確かめよう'],
       !!t1 && t1.n > 1 && [raw(t1.c, 1), '√は、消えずに残るよ'],
     ], undefined, sameRoot),
   };
@@ -3964,7 +3964,7 @@ export function foldRoot(b: Builder, src: E | string, o: FoldOpt = {}): Rad {
   return new RootCalc(b, e, { fold: G, ...(o.line ? { line: o.line } : {}), ...(o.pre ? { pre: o.pre } : {}), ...(o.fig ? { fig: o.fig } : {}) }).run();
 }
 
-/** 解の公式の x=(p±√n)/d を整える。√の中を簡単に → 分子の項ぜんぶと分母を約分。返すのは x = p ± c√n */
+/** 解の公式の x=(p±√n)/d を整える。√の中を簡単に → 分子の項全部と分母を約分。返すのは x = p ± c√n */
 export function pmRoot(b: Builder, q: { p: number; n: number; d: number }, o: { line: (mx: string) => Line; quiz?: boolean; pre?: string }): { p: Rat; c: Rat; n: number } {
   const pre = o.pre ?? `pm${turn(b)}`;
   const { k, m } = simpRoot(q.n);
@@ -4002,7 +4002,7 @@ export function pmRoot(b: Builder, q: { p: number; n: number; d: number }, o: { 
     const ok = show(P, surdMx(K, m), D);
     b.group({
       label: '約分する',
-      goal: '分子の項ぜんぶと分母を、同じ数でわる',
+      goal: '分子の項全部と分母を、同じ数でわる',
       desc: `${p ? `$${nMx(Q(p))}$ と ` : ''}$${k}$ と $${d}$ を、どれも $${g}$ でわる`,
       ...(o.quiz === false
         ? {}
@@ -4019,7 +4019,7 @@ export function pmRoot(b: Builder, q: { p: number; n: number; d: number }, o: { 
       label: '約分する',
       desc: `どれも $${g}$ でわる`,
       why: why(
-        'なぜ、ぜんぶの項をわるの？',
+        'なぜ、全部の項をわるの？',
         '分数の線は、かっこと同じはたらき。分子の**どの項も**、分母でわることになる。',
         [{ lines: ctr(`[${p ? nMx(Q(p)) : ''}±${surdMx(k, m)}/${d}]=${p ? `[${nMx(Q(p))}/${d}]` : ''}±[${surdMx(k, m)}/${d}]`), note: '分けて書くと、両方とも分母でわることが分かる' }],
         p ? '片方の項だけを約分すると、ちがう数になってしまう。' : undefined,

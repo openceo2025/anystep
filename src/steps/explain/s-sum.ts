@@ -92,8 +92,8 @@ function job(o: Seq): Job {
   const m = o.sel.length;
   const levelT = flat ? `でこぼこをならすと、$${avgE}$ が ${m} 本分になる` : m === 2 ? `2つを合わせると、$${pairE}$` : `小さい数と大きい数を組にすると、$${pairE}$ が ${m / 2} 組できる`;
   const midMul = flat && m % 2 === 1 && !ends;
-  /* 「真ん中の数の 3 倍」。両はしの和なら「真ん中の数の 2 倍」 */
-  const midT = midMul ? `真ん中の数の ${m} 倍` : ends && flat && o.k % 2 ? '真ん中の数の 2 倍' : '';
+  /* 「まん中の数の 3 倍」。両はしの和なら「まん中の数の 2 倍」 */
+  const midT = midMul ? `まん中の数の ${m} 倍` : ends && flat && o.k % 2 ? 'まん中の数の 2 倍' : '';
 
   return {
     text: o.title,
@@ -114,13 +114,13 @@ function job(o: Seq): Job {
         ns.map((n) => `${nums(n)}=${sum(n)}`),
         {
           desc: rest ? `和は $${sums.join(', ')}$。どれも${is}になっている` : `和は $${sums.join(', ')}$。${sums.map((s) => `$${g}×${s / g}$`).join('、')} だから、どれも${okT}`,
-          quiz: choose(`例の和 $${sums[0]}$、$${sums[1]}$、$${sums[2]}$ に、共通するのは？`, okT, rest ? [['偶数', '2でわりきれるか、たしかめよう'], ...mulNg(sums, g, [3, 5, 4])] : [...(m !== g ? mulNg(sums, g, [m]) : []), ...mulNg(sums, g, [2 * g, 3, 4, 2, 5, 6]), ['奇数', `$${sums.find((s) => s % 2 === 0) ?? sums[0]}$ は、奇数かな？`]].filter((x, i, a) => a.findIndex((y) => y[0] === x[0]) === i && !(g % 2 && x[0] === '奇数' && sums.every((s) => s % 2))) as Ng[]),
+          quiz: choose(`例の和 $${sums[0]}$、$${sums[1]}$、$${sums[2]}$ に、共通するのは？`, okT, rest ? [['偶数', '2でわりきれるか、確かめよう'], ...mulNg(sums, g, [3, 5, 4])] : [...(m !== g ? mulNg(sums, g, [m]) : []), ...mulNg(sums, g, [2 * g, 3, 4, 2, 5, 6]), ['奇数', `$${sums.find((s) => s % 2 === 0) ?? sums[0]}$ は、奇数かな？`]].filter((x, i, a) => a.findIndex((y) => y[0] === x[0]) === i && !(g % 2 && x[0] === '奇数' && sums.every((s) => s % 2))) as Ng[]),
           why: whyExample(),
         },
       );
       S.letters(
         [
-          o.mid ? `真ん中の数を $${mxOf(pol({ n: q, '': r }))}$（$n$ は整数）とすると、` : q === 1 ? `${es.length === 2 ? '小さいほうの数' : 'いちばん小さい数'}を $n$ とすると（$n$ は整数）、` : '$n$ を整数とすると、',
+          o.mid ? `まん中の数を $${mxOf(pol({ n: q, '': r }))}$（$n$ は整数）とすると、` : q === 1 ? `${es.length === 2 ? '小さいほうの数' : 'いちばん小さい数'}を $n$ とすると（$n$ は整数）、` : '$n$ を整数とすると、',
           `${o.who}は、${listMx(es)} と表せる。`,
         ],
         {
@@ -146,13 +146,13 @@ function job(o: Seq): Job {
           ins === 'n' ? null : [`$${ins}$ は、${is}になる`, `$${ins}$ は、ただの整数。全体がどんな数かを答えよう`],
         ],
       });
-      /* できた式を読む：かっこの中が「真ん中の数」になっている。いちばん小さい数を文字にしたときだけ（真ん中を文字にすると、はじめから見えている） */
+      /* できた式を読む：かっこの中が「まん中の数」になっている。いちばん小さい数を文字にしたときだけ（まん中を文字にすると、はじめから見えている） */
       if (midMul && !o.mid)
-        b.add([calc0(`${mxOf(p)}=#c{${m}}(#a{${avgE}})`), say(`$${avgE}$ は、${o.who}の、真ん中の数。`)], {
+        b.add([calc0(`${mxOf(p)}=#c{${m}}(#a{${avgE}})`), say(`$${avgE}$ は、${o.who}の、まん中の数。`)], {
           label: '式をもう一度読む',
           goal: 'できた式から、新しいきまりを見つける',
-          desc: `だから、和はいつも「真ん中の数の $${m}$ 倍」。例でも、$${sums[0]}=${m}×${sums[0] / m}$`,
-          quiz: choose(`$${m}(${avgE})$ のかっこの中は、もとの数の、どれ？`, '真ん中の数', [['いちばん小さい数', `いちばん小さい数は、$${es[0]}$ だよ`], ['いちばん大きい数', `いちばん大きい数は、$${es[o.k - 1]}$ だよ`]]),
+          desc: `だから、和はいつも「まん中の数の $${m}$ 倍」。例でも、$${sums[0]}=${m}×${sums[0] / m}$`,
+          quiz: choose(`$${m}(${avgE})$ のかっこの中は、もとの数の、どれ？`, 'まん中の数', [['いちばん小さい数', `いちばん小さい数は、$${es[0]}$ だよ`], ['いちばん大きい数', `いちばん大きい数は、$${es[o.k - 1]}$ だよ`]]),
           fresh: true,
         });
       const t = 20;
@@ -173,8 +173,8 @@ export function whyNext(c: ClsId, mid: boolean): Why {
   const e = (k: number): string => mxOf(pol({ n: q, '': r + k }));
   if (mid)
     return why(
-      'なぜ、真ん中の数を文字にするの？',
-      `真ん中から見ると、前の数は $-${q}$、次の数は $+${q}$。たすと、ちょうど消し合って、計算が短くなる。`,
+      'なぜ、まん中の数を文字にするの？',
+      `まん中から見ると、前の数は $-${q}$、次の数は $+${q}$。たすと、ちょうど消し合って、計算が短くなる。`,
       [
         { lines: [calc0(`(${e(-q)})+${r ? `(${e(0)})` : e(0)}+(${e(q)})`), calc(mxOf(pol({ n: 3 * q, '': 3 * r })))], note: `$-${q}$ と $+${q}$ が消える` },
         { text: 'いちばん小さい数を文字にしても、同じ結論になる。どちらで書いても正しいよ。' },
@@ -221,12 +221,12 @@ export function seqNg(c: ClsId, k: number): Ng[] {
 }
 
 export function sumJob(k: number, c: ClsId, part: 'all' | 'ends', from: 'lo' | 'mid'): Job {
-  if (from === 'mid' && k % 2 === 0) throw new UserError(`${k}つの数には、真ん中の数がありません。「いちばん小さい数」を文字にするか、個数を奇数にしてください`);
+  if (from === 'mid' && k % 2 === 0) throw new UserError(`${k}つの数には、まん中の数がありません。「いちばん小さい数」を文字にするか、個数を奇数にしてください`);
   if (part === 'ends' && k < 3) throw new UserError('最小と最大の和は、3つ以上の数のときに使ってください。2つのときは「全部の和」をえらんでください');
   const who = `連続する${k}つの${CLS[c].name}`;
   const what = part === 'ends' ? `${who}の、いちばん小さい数と大きい数の和` : `${who}の和`;
   return job({
-    title: part === 'ends' ? `${who}の最小と最大の和` : `${who}の和${from === 'mid' ? '（真ん中を文字に）' : ''}`,
+    title: part === 'ends' ? `${who}の最小と最大の和` : `${who}の和${from === 'mid' ? '（まん中を文字に）' : ''}`,
     ask: `${what}は、どんな数になるか。`,
     what,
     who,
@@ -255,9 +255,9 @@ function gapJob(d: number, c: ClsId): Job {
     sel: [0, 1],
     mid: false,
     ng: [
-      [`$${e(q, r)}$、$${e(q + d, r)}$`, '$n=5$ を入れて、差がいくつになるか、たしかめよう'],
+      [`$${e(q, r)}$、$${e(q + d, r)}$`, '$n=5$ を入れて、差がいくつになるか、確かめよう'],
       [`$${mxOf(pol({ m: q, '': r }))}$、$${e(q, r)}$`, `2つの数には「差が ${d}」という関係があるよ。それが式に出ているかな？`],
-      q > 1 ? [`$n$、$n+${d}$`, `$n=${c === 'even' ? 3 : 4}$ を入れると、${name}になるかな？`] : [`$n$、$${d}n$`, '$n=5$ を入れて、差がいくつになるか、たしかめよう'],
+      q > 1 ? [`$n$、$n+${d}$`, `$n=${c === 'even' ? 3 : 4}$ を入れると、${name}になるかな？`] : [`$n$、$${d}n$`, '$n=5$ を入れて、差がいくつになるか、確かめよう'],
     ],
     whyL: whyGap(c, d),
   });
@@ -275,7 +275,7 @@ export const SUM: Part[] = [
       o: [
         { name: '数の種類', items: CLS_OPT },
         { name: 'たすもの', items: [{ v: 'all', t: '全部の和' }, { v: 'ends', t: '最小と最大の和' }] },
-        { name: '文字にする数', items: [{ v: 'lo', t: 'いちばん小さい数' }, { v: 'mid', t: '真ん中の数' }] },
+        { name: '文字にする数', items: [{ v: 'lo', t: 'いちばん小さい数' }, { v: 'mid', t: 'まん中の数' }] },
       ],
       ex: [
         vals('sum', [3], ['int', 'all', 'lo']),

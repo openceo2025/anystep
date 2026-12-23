@@ -1,4 +1,4 @@
-/* 解き方その2：度数分布表から考える問題（読みとる・代表値・相対度数・累積・何番目・わからない度数）。 */
+/* 解き方その2：度数分布表から考える問題（読みとる・代表値・相対度数・累積・何番目・分からない度数）。 */
 import { lcm, Q, qadd, qdecPlaces, qdiv, qeq, qmul, qsub, type Rat } from '../../core/rational.ts';
 import { LinEq } from '../../kit/algebra.ts';
 import { steps, why } from '../../kit/build.ts';
@@ -32,16 +32,16 @@ const whyAdd = (T: Tab): Why =>
   ]);
 export const whyMid = (T: Tab, i: number): Why =>
   why(
-    'なぜ、階級の真ん中の値を使っていいの？',
-    '表では、1つ1つの値が分からない。小さめと大きめが **うち消しあう** ので、全部が真ん中の値だとみても、大きくはずれない。',
-    [{ play: [midFig(T, i, false), midFig(T, i, true)], ms: 1500, note: `真ん中より小さい分と大きい分が、だいたい同じ。だから $#d{${midS(T, i)}}$ で代表させる` }],
-    `真ん中の値は **階級値**。階級の幅の $${fm(T.w, T.dp)}$ とまちがえないようにしよう。`,
+    'なぜ、階級のまん中の値を使っていいの？',
+    '表では、1つ1つの値が分からない。小さめと大きめが **うち消しあう** ので、全部がまん中の値だとみても、大きくはずれない。',
+    [{ play: [midFig(T, i, false), midFig(T, i, true)], ms: 1500, note: `まん中より小さい分と大きい分が、だいたい同じ。だから $#d{${midS(T, i)}}$ で代表させる` }],
+    `まん中の値は **階級値**。階級の幅の $${fm(T.w, T.dp)}$ とまちがえないようにしよう。`,
   );
 const whyRel = (T: Tab, i: number, F: ReturnType<typeof relFmt>): Why =>
   why(
     '相対度数は、何を表しているの？',
     '全体を **1** とみたときの、その階級の割合。全体の数がちがっても、くらべられる形になる。',
-    [{ fig: wholeFig({ r: T.f[i] / T.N, all: `${T.N}"${T.c.n}"`, part: `${T.f[i]}"${T.c.n}"`, rel: relS(T.f[i], T.N, F), pen: 'c' }), note: `$${T.N}$ ${T.c.n}ぜんぶを $1$ とみると、$${T.f[i]}$ ${T.c.n}は $${relS(T.f[i], T.N, F)}$ にあたる` }],
+    [{ fig: wholeFig({ r: T.f[i] / T.N, all: `${T.N}"${T.c.n}"`, part: `${T.f[i]}"${T.c.n}"`, rel: relS(T.f[i], T.N, F), pen: 'c' }), note: `$${T.N}$ ${T.c.n}全部を $1$ とみると、$${T.f[i]}$ ${T.c.n}は $${relS(T.f[i], T.N, F)}$ にあたる` }],
     `わる数は、いつも **度数の合計**。階級の数の $${K(T)}$ でわらない。`,
   );
 
@@ -73,14 +73,14 @@ function readClass(p: Read): KitSolution {
     quiz: choose('階級の幅は、どれ？', `$${w}$`, [
       [`$${k}$`, 'それは、階級の数。幅は、1つの長方形の横の長さだよ'],
       [`$${T.f[0]}$`, 'それは、はじめの階級の度数（高さ）。横の長さを見よう'],
-      [`$${midS(T, 0)}$`, 'それは、はじめの階級の真ん中の値だよ'],
+      [`$${midS(T, 0)}$`, 'それは、はじめの階級のまん中の値だよ'],
     ]),
   });
   const e = edgeAt(T, v);
   b.add(ctr(`${lo}≦#e{${s}}<${hi}`), {
     label: '入る階級を見つける',
     goal: `${s.replace('-', '−')} が入る階級を、図でさがす`,
-    desc: e >= 0 ? `${uq(c, s)}は、ちょうど境目。「$${s}$ 以上」の、右がわの階級に入る` : `${uq(c, s)}は、$${lo}$ と $${hi}$ の間にある`,
+    desc: e >= 0 ? `${uq(c, s)}は、ちょうど境目。「$${s}$ 以上」の、右側の階級に入る` : `${uq(c, s)}は、$${lo}$ と $${hi}$ の間にある`,
     fig: cutFig(T, qnum(v), um(c, s), { pick: (j) => (j === i ? 'b' : null), hot: (j) => j === i }),
     why: whyEdge(T, Math.min(k - 1, Math.max(1, e > 0 ? e : i || 1))),
     quiz: choose(`${uq(c, s)}は、どの階級に入る？`, `$${cls(T, i)}$`, [
@@ -108,19 +108,19 @@ function readClass(p: Read): KitSolution {
     pl = lo.startsWith('-') ? `(${lo})` : lo;
   b.group({
     label: '階級値を求める',
-    goal: '階級の真ん中の値を求める',
+    goal: '階級のまん中の値を求める',
     desc: `はしの2つの平均で、$(${lo}+${hi.startsWith('-') ? `(${hi})` : hi})÷2=${m}$`,
     quiz: choose(`「$${cls(T, i)}$」の階級値は、どれ？`, `$${m}$`, [
-      [`$${w}$`, `$${hi}-${pl}$ は、階級の幅。階級値は、真ん中の値だよ`],
-      [`$${hi}$`, 'それは、階級のはし。階級値は、真ん中の値だよ'],
+      [`$${w}$`, `$${hi}-${pl}$ は、階級の幅。階級値は、まん中の値だよ`],
+      [`$${hi}$`, 'それは、階級のはし。階級値は、まん中の値だよ'],
       [`$${T.f[i]}$`, 'それは、その階級の度数だよ'],
-      [`$${lo}$`, 'それは、階級のはし。階級値は、真ん中の値だよ'],
+      [`$${lo}$`, 'それは、階級のはし。階級値は、まん中の値だよ'],
     ]),
   });
   const F = (label: string): Scene => histFig(T, { h: 214, pick: (j) => (j === i ? 'd' : null), dim: (j) => j !== i, more: (g) => vline('mk', g.col(i)[2], { base: g.base, top: g.top }, label, 'd') });
-  b.step(calc0(`[${lo}+${hi.startsWith('-') ? `(${hi})` : hi}/2]`), { label: 'はしの2つをたして2でわる', desc: `$${lo}$ と $${hi}$ の、ちょうど真ん中の値を求める`, fig: F('階級値'), fresh: true, why: whyMid(T, i) });
+  b.step(calc0(`[${lo}+${hi.startsWith('-') ? `(${hi})` : hi}/2]`), { label: 'はしの2つをたして2でわる', desc: `$${lo}$ と $${hi}$ の、ちょうどまん中の値を求める`, fig: F('階級値'), fresh: true, why: whyMid(T, i) });
   b.step(calc(`#d{${m}}`), { label: '計算する', desc: `階級値は ${uq(c, m)}`, fig: F(`階級値${m}`) });
-  return b.done({ answer: uq(c, m), check: `$${lo}$ から $${m}$ までも、$${m}$ から $${hi}$ までも $${nMx(qdiv(T.w, Q(2)), true)}$。ちょうど真ん中になっている。`, doneGoal: '階級値が求められた！' });
+  return b.done({ answer: uq(c, m), check: `$${lo}$ から $${m}$ までも、$${m}$ から $${hi}$ までも $${nMx(qdiv(T.w, Q(2)), true)}$。ちょうどまん中になっている。`, doneGoal: '階級値が求められた！' });
 }
 /** 「20 m 以上は何人？」「何%？」 */
 function readCount(p: Read): KitSolution {
@@ -145,13 +145,13 @@ function readCount(p: Read): KitSolution {
   b.add([], {
     label: '境目に線をひく',
     goal: `${uTxt(c.u, s)}の所で、図を2つに分ける`,
-    desc: mid >= 0 ? `$${s}$ は、「$${cls(T, mid)}$」の **とちゅう** にある` : `$${s}$ の目もりに線をひく。「${uq(c, s)}${word}」は、線より${side}の階級`,
+    desc: mid >= 0 ? `$${s}$ は、「$${cls(T, mid)}$」の **途中** にある` : `$${s}$ の目もりに線をひく。「${uq(c, s)}${word}」は、線より${side}の階級`,
     fig: cutFig(T, qnum(v), lab, { pick: (i) => (inc.includes(i) ? 'b' : i === mid ? 'e' : null) }),
-    why: mid >= 0 ? why('とちゅうの階級は、なぜ数えられないの？', `表には「その階級に何${c.n}${iru(c.n)}か」だけが書いてある。**1つ1つの値は、分からない** から。`, [{ fig: midFig(T, mid, false), note: `この階級の中で、$${s}$ より右に何${c.n}${iru(c.n)}かは、表からは決められない` }]) : whyEdge(T, Math.min(k - 1, Math.max(1, e))),
-    quiz: choose(`「${uq(c, s)}${word}」にあたるのは？`, mid >= 0 ? `線より${side}の階級ぜんぶと、線のある階級の一部` : `線より${side}の階級ぜんぶ`, [
-      [`線より${up ? '左' : '右'}の階級ぜんぶ`, `$${s}$ より${up ? '大きい' : '小さい'}ほうは、どちらがわかな？`],
+    why: mid >= 0 ? why('途中の階級は、なぜ数えられないの？', `表には「その階級に何${c.n}${iru(c.n)}か」だけが書いてある。**1つ1つの値は、分からない** から。`, [{ fig: midFig(T, mid, false), note: `この階級の中で、$${s}$ より右に何${c.n}${iru(c.n)}かは、表からは決められない` }]) : whyEdge(T, Math.min(k - 1, Math.max(1, e))),
+    quiz: choose(`「${uq(c, s)}${word}」にあたるのは？`, mid >= 0 ? `線より${side}の階級全部と、線のある階級の一部` : `線より${side}の階級全部`, [
+      [`線より${up ? '左' : '右'}の階級全部`, `$${s}$ より${up ? '大きい' : '小さい'}ほうは、どちらがわかな？`],
       inc.length > 1 && [`線のすぐ${side}の階級だけ`, `もっと${side}の階級の${c.who}も、「$${s}$ ${word}」だよ`],
-      [`線より${side}の階級ぜんぶと、すぐ${up ? '左' : '右'}の階級`, `すぐ${up ? '左' : '右'}の階級は、$${s}$ ${up ? '未満' : '以上'}だよ`],
+      [`線より${side}の階級全部と、すぐ${up ? '左' : '右'}の階級`, `すぐ${up ? '左' : '右'}の階級は、$${s}$ ${up ? '未満' : '以上'}だよ`],
     ]),
   });
   const terms = inc.map((i) => S(T.f[i])),
@@ -160,14 +160,14 @@ function readCount(p: Read): KitSolution {
   const around = up ? inc[0] - 1 : inc[inc.length - 1] + 1;
   b.add(sumLine, {
     label: '度数をたす',
-    goal: mid >= 0 ? `かならず「${s}${word}」といえる分をたす`.replace('-', '−') : `線より${side}の度数を、ぜんぶたす`,
+    goal: mid >= 0 ? `かならず「${s}${word}」といえる分をたす`.replace('-', '−') : `線より${side}の度数を、全部たす`,
     desc: !inc.length ? `線より${side}に階級は無いので、$0$ ${c.n}` : terms.length > 1 ? `線より${side}の $${terms.length}$ つの階級をたして、$${sum}$ ${c.n}` : `線より${side}の階級は1つだけで、$${sum}$ ${c.n}`,
     fig: show(false),
     why: whyAdd(T),
     quiz: inc.length
       ? choose(`線より${side}の${cntOf(c.n)}を求める式は？`, terms.length > 1 ? `$${terms.join('+')}$` : `$${terms[0]}$ だけ`, [
           around >= 0 && around < k && around !== mid ? [`$${(up ? [S(T.f[around]), ...terms] : [...terms, S(T.f[around])]).join('+')}$`, `「$${cls(T, around)}$」は、線より${side}にあるかな？`] : null,
-          terms.length > 1 ? [`$${up ? terms[0] : terms[terms.length - 1]}$ だけ`, `線のすぐ${side}だけでなく、もっと${side}の階級もあてはまるよ`] : null,
+          terms.length > 1 ? [`$${up ? terms[0] : terms[terms.length - 1]}$ だけ`, `線のすぐ${side}だけでなく、もっと${side}の階級も当てはまるよ`] : null,
           out.length ? [`$${out.map((i) => T.f[i]).join('+')}$`, `それは、線より${up ? '左' : '右'}にある階級の合計だよ`] : null,
         ])
       : [],
@@ -175,12 +175,12 @@ function readCount(p: Read): KitSolution {
   if (fuzzy)
     b.add(calc0(`#b{${sum}}+#e{${T.f[mid]}}=${max}`), {
       label: `多くて何${c.n}かを考える`,
-      goal: 'はっきりしない階級を、ぜんぶたしてみる',
-      desc: `「$${cls(T, mid)}$」の $${T.f[mid]}$ ${c.n}が、ぜんぶ $${s}$ ${word}だったとしても、$${max}$ ${c.n}`,
+      goal: 'はっきりしない階級を、全部たしてみる',
+      desc: `「$${cls(T, mid)}$」の $${T.f[mid]}$ ${c.n}が、全部 $${s}$ ${word}だったとしても、$${max}$ ${c.n}`,
       fig: show(true),
       quiz: choose(`この階級の${c.who}は、何${c.n}が $${s}$ ${word}？`, '表だけでは、はっきり決められない', [
-        [`$${T.f[mid]}$ ${c.n}ぜんぶ`, `$${s}$ ${up ? '未満' : '以上'}の${c.who}も、まじっているかもしれないよ`],
-        [`ちょうど半分の $${nMx(Q(T.f[mid], 2), true)}$ ${c.n}`, '真ん中にそろっているとはかぎらないよ'],
+        [`$${T.f[mid]}$ ${c.n}全部`, `$${s}$ ${up ? '未満' : '以上'}の${c.who}も、まじっているかもしれないよ`],
+        [`ちょうど半分の $${nMx(Q(T.f[mid], 2), true)}$ ${c.n}`, 'まん中にそろっているとはかぎらないよ'],
       ]),
     });
   const unit = c.n;
@@ -196,7 +196,7 @@ function readCount(p: Read): KitSolution {
   const P = (n: number) => near(Q(n * 100, T.N), 1),
     a = P(sum),
     z = P(max);
-  b.add(sumLines([...T.f.map(S).slice(0, -1), `${T.f[k - 1]}=#a{${T.N}}`]), { label: '度数の合計を求める', goal: `全体が何${c.n}かを調べる`, desc: `割合を求めるには、全体の数がいる。ぜんぶで $${T.N}$ ${c.n}`, fig: histFig(T, { nums: true, h: 214 }), fresh: true });
+  b.add(sumLines([...T.f.map(S).slice(0, -1), `${T.f[k - 1]}=#a{${T.N}}`]), { label: '度数の合計を求める', goal: `全体が何${c.n}かを調べる`, desc: `割合を求めるには、全体の数がいる。全部で $${T.N}$ ${c.n}`, fig: histFig(T, { nums: true, h: 214 }), fresh: true });
   b.group({
     label: '割合を求める',
     goal: '全体をもとにした割合を、%で表す',
@@ -238,7 +238,7 @@ export function solveFreq(p: Freq): KitSolution {
       return freqCrel(p.T);
   }
 }
-/** 階級の真ん中に線をひいて、上に名前を書く。となりどうしの階級に線をひくときは、文字を左右にはなす */
+/** 階級のまん中に線をひいて、上に名前を書く。となりどうしの階級に線をひくときは、文字を左右にはなす */
 const midLine = (T: Tab, is: readonly number[], label: (i: number) => string): Scene =>
   histFig(T, {
     h: 214,
@@ -270,27 +270,27 @@ function freqMode(T: Tab): KitSolution {
     goal: '度数がいちばん大きい階級を見つける',
     desc: many ? `度数がいちばん大きいのは $${top}$ ${c.n}で、${ts.map((j) => `「$${cls(T, j)}$」`).join('と')}の $${ts.length}$ つある` : `度数がいちばん大きいのは $${top}$ ${c.n}の、「$${cls(T, i)}$」の階級`,
     fig: tab(T, { hot: Object.fromEntries(ts.map((j) => [j, 'd' as Pen])), dim: (r) => !ts.includes(r) }),
-    why: why('最頻値は、表からどうやって求めるの？', '表では、1つ1つの値が分からない。そこで、**いちばん度数の大きい階級** の、真ん中の値で代表させる。', [{ fig: midLine(T, [i], (j) => midS(T, j)) }], '答えは、度数でも階級でもなく **階級値**。1つの数で答えよう。'),
+    why: why('最頻値は、表からどうやって求めるの？', '表では、1つ1つの値が分からない。そこで、**いちばん度数の大きい階級** の、まん中の値で代表させる。', [{ fig: midLine(T, [i], (j) => midS(T, j)) }], '答えは、度数でも階級でもなく **階級値**。1つの数で答えよう。'),
     quiz: choose('最頻値を求めるには、どの階級を見る？', '度数がいちばん大きい階級', [
       ['値がいちばん大きい階級（いちばん下）', '「頻」は「たびたび起こる」という意味。多く出てくるのは、どこかな？'],
-      ['表の真ん中にある階級', '真ん中の階級が、いちばん多いとはかぎらないよ'],
+      ['表のまん中にある階級', 'まん中の階級が、いちばん多いとはかぎらないよ'],
     ]),
   });
   b.group({
     label: '階級値を求める',
-    goal: 'その階級の、真ん中の値を求める',
+    goal: 'その階級の、まん中の値を求める',
     desc: many ? `${ts.map((j) => `$${midS(T, j)}$`).join(' と ')} の $${ts.length}$ つ` : `$(${lo}+${hi})÷2=${m}$`,
     quiz: choose('最頻値は、どれ？', many ? ts.map((j) => `$${midS(T, j)}$`).join(' と ') : `$${m}$`, [
-      [`$${top}$`, 'それは度数。最頻値は、その階級の真ん中の値だよ'],
+      [`$${top}$`, 'それは度数。最頻値は、その階級のまん中の値だよ'],
       [`$${fm(T.w, T.dp)}$`, 'それは、階級の幅だよ'],
-      many ? [`$${m}$ だけ`, `度数が $${top}$ の階級は、ほかにもあるよ`] : [`$${hi}$`, 'それは、階級のはし。真ん中の値を求めよう'],
-      [`$${midS(T, Math.floor(k / 2))}$`, 'いちばん度数の大きい階級の、真ん中の値かな？'],
+      many ? [`$${m}$ だけ`, `度数が $${top}$ の階級は、ほかにもあるよ`] : [`$${hi}$`, 'それは、階級のはし。まん中の値を求めよう'],
+      [`$${midS(T, Math.floor(k / 2))}$`, 'いちばん度数の大きい階級の、まん中の値かな？'],
     ]),
   });
   const P = (x: string): string => (x.startsWith('-') ? `(${x})` : x);
-  b.step(calc0(`[${lo}+${P(hi)}/2]`), { label: 'はしの2つをたして2でわる', desc: `「$${cls(T, i)}$」の真ん中の値を求める`, fig: midLine(T, ts, () => '階級値'), ms: 1600, fresh: true, why: whyMid(T, i) });
+  b.step(calc0(`[${lo}+${P(hi)}/2]`), { label: 'はしの2つをたして2でわる', desc: `「$${cls(T, i)}$」のまん中の値を求める`, fig: midLine(T, ts, () => '階級値'), ms: 1600, fresh: true, why: whyMid(T, i) });
   b.step(calc(`#d{${m}}`), { label: '計算する', desc: many ? `1つめの最頻値は ${uq(c, m)}` : `最頻値は ${uq(c, m)}`, fig: midLine(T, ts, (j) => midS(T, j)) });
-  ts.slice(1, 4).forEach((j, n) => b.step(calc0(`[${edge(T, j)}+${P(edge(T, j + 1))}/2]=#d{${midS(T, j)}}`), { label: `${n + 2}つめの階級値を求める`, desc: `「$${cls(T, j)}$」の真ん中の値も、最頻値になる`, fresh: true }));
+  ts.slice(1, 4).forEach((j, n) => b.step(calc0(`[${edge(T, j)}+${P(edge(T, j + 1))}/2]=#d{${midS(T, j)}}`), { label: `${n + 2}つめの階級値を求める`, desc: `「$${cls(T, j)}$」のまん中の値も、最頻値になる`, fresh: true }));
   return b.done({
     answer: ts.map((j) => uq(c, midS(T, j))).join(' と '),
     check: `度数を大きい順に見ると、いちばん上は $${top}$。${many ? `$${ts.length}$ つの階級が同じ度数なので、最頻値も $${ts.length}$ つある。` : `$2$ 番目は $${Math.max(...T.f.filter((f) => f !== top), 0)}$ なので、1つに決まる。`}`,
@@ -320,10 +320,10 @@ function freqMean(T: Tab): KitSolution {
   b.add(calc0(`(${edge(T, 0)}+${P(edge(T, 1))})÷2=#d{${midS(T, 0)}}`), {
     label: '階級値を書く',
     goal: '1つ1つの値のかわりになる数を決める',
-    desc: `はじめの階級の真ん中は $${midS(T, 0)}$。下の階級は、幅の $${fm(T.w, T.dp)}$ ずつふえていく`,
+    desc: `はじめの階級のまん中は $${midS(T, 0)}$。下の階級は、幅の $${fm(T.w, T.dp)}$ ずつふえていく`,
     fig: tab(T, { cols: ['mid', 'f'] }),
     why: whyMid(T, topCls(T)[0]),
-    quiz: choose(`「$${cls(T, 0)}$」の${c.who}を、どの値とみる？`, `真ん中の $${midS(T, 0)}$`, [
+    quiz: choose(`「$${cls(T, 0)}$」の${c.who}を、どの値とみる？`, `まん中の $${midS(T, 0)}$`, [
       [`階級の幅の $${fm(T.w, T.dp)}$`, `幅は、階級の広さ。その階級の${c.who}の値を表してはいないよ`],
       [`いちばん小さい $${edge(T, 0)}$`, '全部がいちばん小さい値だとすると、平均が小さくなりすぎるよ'],
       [`度数の $${T.f[0]}$`, `度数は、その階級にいくつ入っているかの数だよ`],
@@ -355,9 +355,9 @@ function freqMean(T: Tab): KitSolution {
     }),
   );
   b.add(sumLines([...ps.slice(0, -1), ps[k - 1]].map((x, i, a) => (i === a.length - 1 ? `${P(x)}=${ss}` : x))), {
-    label: 'ぜんぶたす',
+    label: '全部たす',
     goal: '全体の、値の合計を求める',
-    desc: `階級ごとの合計を、ぜんぶたすと $${ss}$`,
+    desc: `階級ごとの合計を、全部たすと $${ss}$`,
     fig: tab(T, { cols: ['mid', 'f', 'mf'], foot: { f: S(T.N), mf: ss } }),
     fresh: true,
   });
@@ -395,7 +395,7 @@ function stair(b: B, T: Tab, upto: number, o: { fig: (j: number) => Scene; why?:
     }
     b.step(j === 0 ? calc0(`#b{${T.f[0]}}`) : calc0(`#b{${T.cum[j - 1]}}+#a{${T.f[j]}}=#b{${T.cum[j]}}`), {
       label: `${j + 1}つめの階級まで`,
-      desc: j === 0 ? `いちばん上の階級は、度数がそのまま合計になる` : `${uq(c, edge(T, j + 1))}未満は、ぜんぶで $${T.cum[j]}$ ${c.n}`,
+      desc: j === 0 ? `いちばん上の階級は、度数がそのまま合計になる` : `${uq(c, edge(T, j + 1))}未満は、全部で $${T.cum[j]}$ ${c.n}`,
       fig: o.fig(j + 1),
       ...(j === 0 ? { fresh: true } : {}),
       ...(j === Math.min(1, upto - 1) && o.why ? { why: o.why } : {}),
@@ -424,17 +424,17 @@ function freqMed(T: Tab): KitSolution {
     split = !odd && cl[0] !== cl[1],
     k = K(T);
   const cut = { at: odd ? h + 0.5 : h, label: odd ? `"${h + 1}番目"` : `"${h}・${h + 1}番目"` };
-  start(b, T, '真ん中の値が、どの階級にあるかをさがす', ABOUT(T));
+  start(b, T, 'まん中の値が、どの階級にあるかをさがす', ABOUT(T));
   b.add(odd ? calc0(`(${N}+1)÷2=#e{${h + 1}}`) : calc0(`${N}÷2=#e{${h}}`), {
-    label: '真ん中は何番目か',
-    goal: '小さい順にならべたときの、真ん中の番号を知る',
-    desc: odd ? `$${N}$ ${c.n}の真ん中は、小さいほうから $${h + 1}$ 番目` : `$${N}$ ${c.n}の真ん中は、小さいほうから $${h}$ 番目と $${h + 1}$ 番目の2つ`,
+    label: 'まん中は何番目か',
+    goal: '小さい順にならべたときの、まん中の番号を知る',
+    desc: odd ? `$${N}$ ${c.n}のまん中は、小さいほうから $${h + 1}$ 番目` : `$${N}$ ${c.n}のまん中は、小さいほうから $${h}$ 番目と $${h + 1}$ 番目の2つ`,
     fig: tab(T, { bars: 'stair', upto: 0, cut }),
-    why: why('なぜ、真ん中の「番号」から考えるの？', '中央値は、小さい順にならべた **真ん中の値**。表では値がならんでいないので、何番目かを手がかりにする。', [{ fig: middleFig(N, c.n), note: `$${N}$ ${c.n}を小さい順にならべた図。前とうしろが、同じ数になる所が真ん中` }]),
-    quiz: choose(`$${N}$ ${c.n}の真ん中は、何番目？`, odd ? `$${h + 1}$ 番目` : `$${h}$ 番目と $${h + 1}$ 番目`, [
+    why: why('なぜ、まん中の「番号」から考えるの？', '中央値は、小さい順にならべた **まん中の値**。表では値がならんでいないので、何番目かを手がかりにする。', [{ fig: middleFig(N, c.n), note: `$${N}$ ${c.n}を小さい順にならべた図。前とうしろが、同じ数になる所がまん中` }]),
+    quiz: choose(`$${N}$ ${c.n}のまん中は、何番目？`, odd ? `$${h + 1}$ 番目` : `$${h}$ 番目と $${h + 1}$ 番目`, [
       odd ? [`$${h}$ 番目`, `前に $${h - 1}$ ${c.n}、うしろに $${h + 1}$ ${c.n}。同じ数になっていないよ`] : [`$${h}$ 番目だけ`, `前に $${h - 1}$ ${c.n}、うしろに $${h}$ ${c.n}。同じ数になっていないよ`],
       [`$${Math.ceil(k / 2)}$ 番目`, `$${k}$ は、階級の数。ならべるのは $${N}$ ${c.n}のデータだよ`],
-      odd ? [`$${h + 1}$ 番目と $${h + 2}$ 番目`, '全体の数は奇数だから、真ん中は1つに決まるよ'] : [`$${h + 1}$ 番目だけ`, `前に $${h}$ ${c.n}、うしろに $${h - 1}$ ${c.n}。同じ数になっていないよ`],
+      odd ? [`$${h + 1}$ 番目と $${h + 2}$ 番目`, '全体の数は奇数だから、まん中は1つに決まるよ'] : [`$${h + 1}$ 番目だけ`, `前に $${h}$ ${c.n}、うしろに $${h - 1}$ ${c.n}。同じ数になっていないよ`],
     ]),
   });
   const midC = Math.floor(k / 2);
@@ -443,38 +443,38 @@ function freqMed(T: Tab): KitSolution {
     goal: `${ks.join('番目と ')}番目が、どの階級に出てくるか`,
     desc: `上から順に度数をたしていくと、「$${cls(T, i)}$」で $${T.cum[i]}$ ${c.n}になる`,
     quiz: choose('中央値が入る階級は、どうやってさがす？', '小さい階級から、度数を順にたしていく', [
-      [`上から $${midC + 1}$ つめの、真ん中の階級をえらぶ`, '階級の真ん中と、データの真ん中は、ちがうことが多いよ'],
+      [`上から $${midC + 1}$ つめの、まん中の階級をえらぶ`, '階級のまん中と、データのまん中は、ちがうことが多いよ'],
       ['度数がいちばん大きい階級をえらぶ', 'それは、最頻値のさがし方だよ'],
     ]),
   });
   stair(b, T, i + 1, { fig: (j) => tab(T, { cols: ['f', 'cum'], bars: 'stair', fill: { cum: j }, upto: j, hot: { [j - 1]: 'b' }, cut }), why: whyCum(T) });
   const before = i > 0 ? T.cum[i - 1] : 0;
   b.add(split ? [ctr(`#e{${h}}'番目' → ${T.cum[cl[0]]}"${c.n}まで"`), ctr(`#e{${h + 1}}'番目' → ${T.cum[i]}"${c.n}まで"`)] : ctr(`${before}<#e{${ks.join(",'\u00a0'")}}≦${T.cum[i]}`), {
-    label: '真ん中がある階級を決める',
+    label: 'まん中がある階級を決める',
     goal: '番号と、たした度数を見くらべる',
-    desc: split ? `$${h}$ 番目は「$${cls(T, cl[0])}$」、$${h + 1}$ 番目は「$${cls(T, i)}$」。真ん中の2つが、ちがう階級に分かれている` : before ? `$${before}$ 番目までは、前の階級。$${before + 1}$ 番目から $${T.cum[i]}$ 番目までが「$${cls(T, i)}$」` : `$1$ 番目から $${T.cum[i]}$ 番目までが「$${cls(T, i)}$」`,
+    desc: split ? `$${h}$ 番目は「$${cls(T, cl[0])}$」、$${h + 1}$ 番目は「$${cls(T, i)}$」。まん中の2つが、ちがう階級に分かれている` : before ? `$${before}$ 番目までは、前の階級。$${before + 1}$ 番目から $${T.cum[i]}$ 番目までが「$${cls(T, i)}$」` : `$1$ 番目から $${T.cum[i]}$ 番目までが「$${cls(T, i)}$」`,
     fig: tab(T, { cols: ['f', 'cum'], bars: 'stair', fill: { cum: i + 1 }, upto: i + 1, hot: Object.fromEntries([...new Set(cl)].map((x) => [x, 'e' as Pen])), cut }),
     fresh: true,
     why: why('表からは、なぜ中央値が1つの数で出ないの？', '表には、階級ごとの度数だけが書いてある。その階級の中で、**どの値か** までは分からない。', [{ fig: midFig(T, i, false), note: `$${ks[ks.length - 1]}$ 番目は、この中のどこかに${iru(c.n)}` }], split ? undefined : `1つの数で答えるときは、その階級の階級値 $${midS(T, i)}$ を使うことがある。`),
     quiz: split
-      ? choose('真ん中の2つは、同じ階級にある？', `ちがう階級に分かれている`, [
+      ? choose('まん中の2つは、同じ階級にある？', `ちがう階級に分かれている`, [
           [`どちらも「$${cls(T, cl[0])}$」`, `そこまでの合計は $${T.cum[cl[0]]}$ ${c.n}。$${h + 1}$ 番目は、入っているかな？`],
           [`どちらも「$${cls(T, i)}$」`, `その階級は、$${before + 1}$ 番目から始まるよ`],
         ])
       : /* 答えの階級は、前の手でもう見えている。だから、えらんだ「わけ」をきく */
-        choose(`真ん中が「$${cls(T, i)}$」にあると、なぜいえる？`, `たした合計が、ここではじめて $${ks[ks.length - 1]}$ にとどくから`, [
+        choose(`まん中が「$${cls(T, i)}$」にあると、なぜいえる？`, `たした合計が、ここではじめて $${ks[ks.length - 1]}$ にとどくから`, [
           [`たした合計が、$${ks[ks.length - 1]}$ にいちばん近いから`, NEAR(c.who)],
           ['度数がいちばん大きい階級だから', 'それは、最頻値のさがし方だよ'],
-          ['表の真ん中にある階級だから', '階級の真ん中と、データの真ん中は、ちがうことが多いよ'],
+          ['表のまん中にある階級だから', '階級のまん中と、データのまん中は、ちがうことが多いよ'],
         ]),
   });
   /* 大きいほうから数えて、同じ階級に出てくるかを見る */
   const back: number[] = [];
   for (let j = k - 1, s = 0; j >= i; j--) back.push((s += T.f[j]));
   return b.done({
-    answer: split ? `真ん中の $${h}$ 番目は「$${cls(T, cl[0])}$」、$${h + 1}$ 番目は「$${cls(T, i)}$」に分かれる。中央値は、${i - cl[0] > 1 ? `その間の $${edge(T, cl[0] + 1)}$ から $${edge(T, i)}$ のあたり` : `およそ境目の $${edge(T, i)}$ のあたり`}` : `$${cls(T, i)}$ の階級`,
+    answer: split ? `まん中の $${h}$ 番目は「$${cls(T, cl[0])}$」、$${h + 1}$ 番目は「$${cls(T, i)}$」に分かれる。中央値は、${i - cl[0] > 1 ? `その間の $${edge(T, cl[0] + 1)}$ から $${edge(T, i)}$ のあたり` : `およそ境目の $${edge(T, i)}$ のあたり`}` : `$${cls(T, i)}$ の階級`,
     check: split ? `「$${edge(T, i)}$ 未満」がちょうど半分の $${h}$ ${c.n}、「$${edge(T, i)}$ 以上」も $${N - h}$ ${c.n}。` : `大きいほうから数えると、$${h + (odd ? 1 : 0)}$ 番目。${back.length > 1 ? `下の階級から ${listT(back.map(S), 5)} とたしていくと、` : ''}同じ階級に出てくる。`,
-    doneGoal: split ? '真ん中の場所が分かった！' : '中央値の入る階級が分かった！',
+    doneGoal: split ? 'まん中の場所が分かった！' : '中央値の入る階級が分かった！',
   });
 }
 
@@ -489,7 +489,7 @@ function freqRel(T: Tab): KitSolution {
   b.add(sumLines(T.f.map((f, i) => (i === k - 1 ? `${f}=#a{${T.N}}` : S(f)))), {
     label: '度数の合計を求める',
     goal: 'もとにする「全体の数」を知る',
-    desc: `度数をぜんぶたすと $${T.N}$ ${c.n}。この数で、それぞれの度数をわる`,
+    desc: `度数を全部たすと $${T.N}$ ${c.n}。この数で、それぞれの度数をわる`,
     fig: tab(T, { cols: ['f'], hot: { [k]: 'a' } }),
     quiz: choose('相対度数を求めるとき、何でわる？', `度数の合計の $${T.N}$`, [
       k !== T.N && [`階級の数の $${k}$`, `全体は何${c.n}かな？ 割合は、全体の数をもとにするよ`],
@@ -506,7 +506,7 @@ function freqRel(T: Tab): KitSolution {
       [`$${f}$`, 'それは度数。相対度数は、全体の数でわった値だよ'],
       f && f !== T.N ? [`$${near(Q(T.N, f), 1).s}$`, `$${T.N}÷${f}$ になっているよ。わる数は、どちらだったかな？`] : null,
       f && Q(f, T.N).n * 10 < Q(f, T.N).d * 10 ? [`$${fixed(qmul(Q(f, T.N), Q(10)), 1)}$`, '小数点の位置を、確かめよう。全体の半分より多いか少ないかで、見当がつくよ'] : null,
-      i0 > 0 ? [`$${cum0}$`, 'それは、その階級までをぜんぶ合わせた割合だよ'] : null,
+      i0 > 0 ? [`$${cum0}$`, 'それは、その階級までを全部合わせた割合だよ'] : null,
     ]),
   });
   T.f.forEach((x, i) => {
@@ -530,8 +530,8 @@ function freqRel(T: Tab): KitSolution {
     fresh: true,
     why: one
       ? why('なぜ、合計が 1 になるの？', '全体の数を、**全体の数でわった** のと同じになるから。', [{ lines: ctr(`[${T.f.length <= 7 && T.f.join('+').length + 2 * String(T.N).length < 28 ? T.f.join('+') : `${T.f.slice(0, 2).join('+')}+…+${T.f[k - 1]}`}/${T.N}]=[${T.N}/${T.N}]=1`), note: '同じ分母の分数をたすと、分子は度数の合計になる' }], '合計が $1$ から大きくずれたら、どこかで計算をまちがえている。')
-      : why(`合計が ${ts} でも、だいじょうぶ？`, 'だいじょうぶ。**四捨五入で、少しずつふえたり減ったり** したずれが、合計に出ただけ。', [{ lines: T.f.map((x, i) => ({ x, i })).filter(({ x }) => !relEq(x, T.N, F)).slice(0, 3).map(({ x, i }) => eq(`[${x}/${T.N}]`, `${longDec(x, T.N)}→${rs[i]}`)), note: 'もとの分数のままたせば、ちょうど $1$ になる' }, { text: '表の合計の欄には、$1$ と書いておく。' }], 'ずれが $0.02$ より大きいときは、わり算を見なおそう。'),
-    quiz: choose('相対度数を、ぜんぶたすといくつになる？', '$1$（四捨五入で、少しずれることもある）', [
+      : why(`合計が ${ts} でも、だいじょうぶ？`, 'だいじょうぶ。**四捨五入で、少しずつふえたり減ったり** したずれが、合計に出ただけ。', [{ lines: T.f.map((x, i) => ({ x, i })).filter(({ x }) => !relEq(x, T.N, F)).slice(0, 3).map(({ x, i }) => eq(`[${x}/${T.N}]`, `${longDec(x, T.N)}→${rs[i]}`)), note: 'もとの分数のままたせば、ちょうど $1$ になる' }, { text: '表の合計の欄には、$1$ と書いておく。' }], 'ずれが $0.02$ より大きいときは、わり算を見直そう。'),
+    quiz: choose('相対度数を、全部たすといくつになる？', '$1$（四捨五入で、少しずれることもある）', [
       [`$${T.N}$`, 'それは、度数の合計。相対度数は、全体を $1$ とみた割合だよ'],
       ['$100$', '%で表したときの合計だよ。小数の割合では、いくつかな？'],
     ]),
@@ -547,7 +547,7 @@ const rDec = (s: string): Rat => {
   const k = (s.split('.')[1] ?? '').length;
   return Q(Math.round(Number(s) * 10 ** k), 10 ** k);
 };
-/** 0.2666… のような、とちゅうまでの小数 */
+/** 0.2666… のような、途中までの小数 */
 const longDec = (a: number, n: number): string => {
   const x = Math.floor((a * 10000) / n) / 10000;
   return `${x.toFixed(4)}…`;
@@ -565,7 +565,7 @@ function freqCum(T: Tab): KitSolution {
     goal: 'いちばん小さい階級から、度数をたしていく',
     desc: `1つ前までの合計に、その階級の度数をたす。${list(T.cum.map(S))} となる`,
     quiz: choose(`「$${cls(T, j)}$」までの累積度数は？`, `$${T.cum[j]}$`, [
-      [`$${T.f[j]}$`, 'それは、その階級だけの度数。いちばん上の階級から、ぜんぶたすよ'],
+      [`$${T.f[j]}$`, 'それは、その階級だけの度数。いちばん上の階級から、全部たすよ'],
       [`$${T.cum[j] - T.f[0]}$`, 'いちばん上の階級を、たし忘れていないかな？'],
       [`$${T.cum[j - 1]}$`, 'その階級の度数も、たそう'],
       [`$${T.N - T.cum[j]}$`, 'それは、その階級より下の合計だよ'],
@@ -578,9 +578,9 @@ function freqCum(T: Tab): KitSolution {
     desc: `いちばん下の累積度数は、度数の合計の $${T.N}$ と同じになる`,
     fig: tab(T, { cols: ['f', 'cum'], bars: 'stair', hot: { [k - 1]: 'b' } }),
     fresh: true,
-    why: why('なぜ、最後が合計と同じになるの？', `いちばん下の階級までたすと、**ぜんぶの${c.who}** をたしたことになるから。`, [{ fig: tab(T, { cols: ['f', 'cum'], bars: 'stair' }), note: 'いちばん下の棒の右はしが、全体の合計' }]),
+    why: why('なぜ、最後が合計と同じになるの？', `いちばん下の階級までたすと、**全部の${c.who}** をたしたことになるから。`, [{ fig: tab(T, { cols: ['f', 'cum'], bars: 'stair' }), note: 'いちばん下の棒の右はしが、全体の合計' }]),
     quiz: choose('いちばん下の累積度数は、何と同じになる？', '度数の合計', [
-      ['いちばん下の階級の度数', 'いちばん上から、ぜんぶたしてきた数だよ'],
+      ['いちばん下の階級の度数', 'いちばん上から、全部たしてきた数だよ'],
       ['$1$', 'それは、累積相対度数（割合）のときだよ'],
     ]),
   });
@@ -591,7 +591,7 @@ function freqCum(T: Tab): KitSolution {
     goal: '累積度数のふえ方を、目で見る',
     desc: `段を積み上げて、右はしの点を結ぶ。${v}未満は $${T.cum[j]}$ ${c.n}だと、グラフからも読める`,
     quiz: choose('累積度数の点は、階級のどこに打つ？', '階級の右はし', [
-      ['階級の真ん中', `それは、度数折れ線のとき。累積度数は、階級の **終わりまで** 数えた合計だよ`],
+      ['階級のまん中', `それは、度数折れ線のとき。累積度数は、階級の **終わりまで** 数えた合計だよ`],
       ['階級の左はし', '左はしでは、まだその階級の分を数えていないよ'],
     ]),
   });
@@ -601,10 +601,10 @@ function freqCum(T: Tab): KitSolution {
     desc: `$${edge(T, j + 1)}$ から上へ進んで、左を見ると $${T.cum[j]}$ ${c.n}。「${v}未満」の${cntOf(c.n)}が読める`,
     fig: cumFig(T, { line: 'full', read: j }),
     ms: 1500,
-    why: why('なぜ、右はしに点を打つの？', '累積度数は、その階級の **終わりまで** を、ぜんぶ数えた合計だから。', [
+    why: why('なぜ、右はしに点を打つの？', '累積度数は、その階級の **終わりまで** を、全部数えた合計だから。', [
       { fig: cumFig(T, { line: 'full', read: j, h: 190 }), note: `「${v}未満は $${T.cum[j]}$ ${c.n}」だから、点は $${edge(T, j + 1)}$ の真上に打つ` },
       { text: `線の傾きが急な所ほど、その階級の度数が多い。いちばん急なのは「$${cls(T, topCls(T)[0])}$」。` },
-    ], '真ん中に点を打つのは、**度数折れ線** のとき。まちがえないようにしよう。'),
+    ], 'まん中に点を打つのは、**度数折れ線** のとき。まちがえないようにしよう。'),
   });
   return b.done({
     answer: `上から順に ${list(T.cum.map(S))}`,
@@ -659,7 +659,7 @@ function freqCrel(T: Tab): KitSolution {
   });
   return b.done({
     answer: `上から順に ${list(cs)}`,
-    check: `最後が $1$ になっている。また、${T.cum.some((x) => x * 2 === T.N) ? '$0.5$ にちょうどとどく' : '$0.5$ をはじめてこえる'}「$${cls(T, T.cum.findIndex((x) => x * 2 >= T.N))}$」${T.cum.some((x) => x * 2 === T.N) ? 'の終わりのあたり' : ''}に、真ん中の${c.who}が${iru(c.n)}。`,
+    check: `最後が $1$ になっている。また、${T.cum.some((x) => x * 2 === T.N) ? '$0.5$ にちょうどとどく' : '$0.5$ をはじめてこえる'}「$${cls(T, T.cum.findIndex((x) => x * 2 >= T.N))}$」${T.cum.some((x) => x * 2 === T.N) ? 'の終わりのあたり' : ''}に、まん中の${c.who}が${iru(c.n)}。`,
     doneGoal: '累積相対度数が求められた！',
   });
 }
@@ -738,12 +738,12 @@ export function solvePos(p: Pos): KitSolution {
       quiz: choose(`$${n}$ 番目が「$${cls(T, i)}$」だと、なぜいえる？`, `たした合計が、ここではじめて $${n}$ にとどくから`, [
         [`たした合計が、$${n}$ にいちばん近いから`, NEAR(c.who)],
         ['度数がいちばん大きい階級だから', '数える順番は、度数の大きさではなく、値の大きさで決めるよ'],
-        ['表の真ん中にある階級だから', '階級の場所ではなく、そこまでに何番目まで数えたかを見よう'],
+        ['表のまん中にある階級だから', '階級の場所ではなく、そこまでに何番目まで数えたかを見よう'],
       ]),
     });
     return b.done({
       answer: `$${cls(T, i)}$ の階級`,
-      check: `反対がわから数えると、$${T.N - p.n.n + 1}$ 番目。${low ? '下' : '上'}の階級から ${listT(ord.slice(hit).reverse().reduce<number[]>((a, q) => [...a, (a.at(-1) ?? 0) + T.f[q]], []).map(S), 5)} とたしていくと、同じ階級に出てくる。`,
+      check: `反対が分から数えると、$${T.N - p.n.n + 1}$ 番目。${low ? '下' : '上'}の階級から ${listT(ord.slice(hit).reverse().reduce<number[]>((a, q) => [...a, (a.at(-1) ?? 0) + T.f[q]], []).map(S), 5)} とたしていくと、同じ階級に出てくる。`,
       doneGoal: '入る階級が分かった！',
     });
   }
@@ -782,7 +782,7 @@ export function solvePos(p: Pos): KitSolution {
     quiz: choose(`$${n}$ %の位置が「$${cls(T, i)}$」だと、なぜいえる？`, byCount ? `たした合計が、ここではじめて $${tg}$ ${c.n}分にとどくから` : `ここまでの割合が、はじめて $${goalR}$ にとどくから`, [
       [byCount ? `たした合計が、$${tg}$ ${c.n}分にいちばん近いから` : `ここまでの割合が、$${goalR}$ にいちばん近いから`, NEAR(c.who)],
       ['度数がいちばん大きい階級だから', '数える順番は、度数の大きさではなく、値の大きさで決めるよ'],
-      ['表の真ん中にある階級だから', '階級の場所ではなく、そこまでが何%かを見よう'],
+      ['表のまん中にある階級だから', '階級の場所ではなく、そこまでが何%かを見よう'],
     ]),
   });
   return b.done({
@@ -823,7 +823,7 @@ export function solveRel(p: Rel): KitSolution {
     b.step(calc(`#a{${fs}}`), { label: '計算する', desc: whole ? `その階級の度数は $${fs}$ ${u}` : `$${fs}$ になった。${cnt}は整数なので、このあと整えよう`, fig: W(whole ? `${fs}"${u}"` : `"約"${gs}"${u}"`) });
     if (!whole)
       b.add(calc0(`${fs}→#a{${gs}}`), {
-        label: '整数になおす',
+        label: '整数に直す',
         goal: `${cnt}は整数なので、いちばん近い整数をえらぶ`,
         desc: `相対度数が四捨五入した数だと、ぴったりにならない。いちばん近い $${gs}$ ${u}とみる`,
         fresh: true,
@@ -837,7 +837,7 @@ export function solveRel(p: Rel): KitSolution {
       ok = qeq(qround(back, dp), r);
     return b.done({
       answer: `${whole ? '' : 'およそ '}$${gs}$ ${u}`,
-      check: `$${gs}÷${n}=${longOr(g.n, n)}$${whole ? '。問題の相対度数と同じになる！' : ok ? `。四捨五入すると $${rs}$ で、問題と合う！` : `。$${rs}$ とは少しちがうので、相対度数か合計の数を見なおしてみよう。`}`,
+      check: `$${gs}÷${n}=${longOr(g.n, n)}$${whole ? '。問題の相対度数と同じになる！' : ok ? `。四捨五入すると $${rs}$ で、問題と合う！` : `。$${rs}$ とは少しちがうので、相対度数か合計の数を見直してみよう。`}`,
       doneGoal: '度数が求められた！',
     });
   }
@@ -868,7 +868,7 @@ export function solveRel(p: Rel): KitSolution {
   b.step(whole ? calc(`#e{${gs}}`) : calc0(`≒#e{${ns.s}}`), { label: '計算する', desc: whole ? `全体の${cnt}は $${gs}$ ${u}` : `$${ns.s}$ になった。${cnt}は整数なので、このあと整えよう`, fig: W(whole ? `${gs}"${u}"` : `"約"${gs}"${u}"`, 'all') });
   if (!whole)
     b.add(calc0(`${ns.s}→#e{${gs}}`), {
-      label: '整数になおす',
+      label: '整数に直す',
       goal: `${cnt}は整数なので、いちばん近い整数をえらぶ`,
       desc: `相対度数が四捨五入した数だと、ぴったりにならない。およそ $${gs}$ ${u}とみる`,
       fresh: true,
@@ -880,7 +880,7 @@ export function solveRel(p: Rel): KitSolution {
     });
   return b.done({
     answer: `${whole ? '' : 'およそ '}$${gs}$ ${u}`,
-    check: `$${n}÷${gs}=${longOr(n, g.n)}$${whole ? '。問題の相対度数と同じになる！' : qeq(qround(Q(n, g.n), dp), r) ? `。四捨五入すると $${rs}$ で、問題と合う！` : `。$${rs}$ とは少しちがうので、問題の数を見なおしてみよう。`}`,
+    check: `$${n}÷${gs}=${longOr(n, g.n)}$${whole ? '。問題の相対度数と同じになる！' : qeq(qround(Q(n, g.n), dp), r) ? `。四捨五入すると $${rs}$ で、問題と合う！` : `。$${rs}$ とは少しちがうので、問題の数を見直してみよう。`}`,
     doneGoal: '合計が求められた！',
   });
 }
@@ -891,7 +891,7 @@ const longOr = (a: number, n: number): string => {
   return k >= 0 && k <= 4 ? nMx(q, true) : longDec(a, n);
 };
 
-/* ================ わからない度数 ================ */
+/* ================ 分からない度数 ================ */
 
 export function missX(p: Miss): Rat {
   const { T, at: i, by, g } = p;
@@ -903,7 +903,7 @@ export function missX(p: Miss): Rat {
   return d.n === 0 ? Q(-1) : qdiv(qsub(Q(0), dev), d);
 }
 const whyWhole = (play: Scene[]): Why =>
-  why('なぜ、残りの割合が分かるの？', '相対度数を **ぜんぶたすと 1** になるから。1つが分かれば、残りは 1 からひけばよい。', [
+  why('なぜ、残りの割合が分かるの？', '相対度数を **全部たすと 1** になるから。1つが分かれば、残りは 1 からひけばよい。', [
     { play, ms: 1500, note: '全体は、$x$ の階級と、ほかの階級の2つに分けられる' },
     { lines: ctr('x"の階級"+"ほかの階級"=1') },
   ]);
@@ -968,32 +968,32 @@ export function solveMiss(p: Miss): KitSolution {
         }
         return undefined;
       },
-      alt: `度数分布表。「${clsP(T, i)}」の度数だけが、わからない`,
+      alt: `度数分布表。「${clsP(T, i)}」の度数だけが、分からない`,
     });
-    /* わからない所の棒は、長さで答えが見えないように、点線のわくにする */
+    /* 分からない所の棒は、長さで答えが見えないように、点線のわくにする */
     return o.done ? sc : { ...sc, els: sc.els.map((e) => (e.id === `b${i}` && e.k === 'poly' ? { ...e, dash: true, fill: 0, pen: 'b' as Pen, o: 0.7 } : e)) };
   };
   const finish = (check: string): KitSolution =>
     b.done({
       answer: `$x=${xs}$${good ? `（$${xs}$ ${u}）` : ''}`,
-      check: good ? check : `計算は合っているけれど、度数が $${xs}$ ${u}になることはない。度数は $0$ 以上の整数。問題の数を、もう一度見なおしてみよう。`,
-      doneGoal: good ? 'わからない度数が求められた！' : 'あてはまる度数が無いと分かった',
+      check: good ? check : `計算は合っているけれど、度数が $${xs}$ ${u}になることはない。度数は $0$ 以上の整数。問題の数を、もう一度見直してみよう。`,
+      doneGoal: good ? '分からない度数が求められた！' : '当てはまる度数が無いと分かった',
     });
 
   if (by === 'sum') {
-    b.start([], { label: '問題の表', goal: 'わからない度数を、合計から求める', desc: `「$${cls(T, i)}$」の度数だけが、わからない。合計は $${gs}$ ${u}`, fig: fig() });
+    b.start([], { label: '問題の表', goal: '分からない度数を、合計から求める', desc: `「$${cls(T, i)}$」の度数だけが、分からない。合計は $${gs}$ ${u}`, fig: fig() });
     b.add(sumLines(known.map((f, j) => (j === known.length - 1 ? `${f}=${T.N}` : S(f)))), {
       label: '分かっている度数をたす',
-      goal: '分かっている分が、ぜんぶでいくつかを知る',
+      goal: '分かっている分が、全部でいくつかを知る',
       desc: `$x$ いがいの $${known.length}$ つの階級で、$${T.N}$ ${u}`,
       fig: fig({ hot: Object.fromEntries(T.f.map((_, j) => [j, 'a' as Pen]).filter(([j]) => j !== i)) }),
-      quiz: choose('$x$ を求めるには、はじめに何をする？', '分かっている度数を、ぜんぶたす', [
-        ['となりの2つの階級の、平均をとる', '度数は、となりの階級の真ん中になるとはかぎらないよ'],
+      quiz: choose('$x$ を求めるには、はじめに何をする？', '分かっている度数を、全部たす', [
+        ['となりの2つの階級の、平均をとる', '度数は、となりの階級のまん中になるとはかぎらないよ'],
         [`合計の $${gs}$ を、階級の数の $${k}$ でわる`, 'それだと、どの階級も同じ度数だと考えることになるよ'],
       ]),
     });
     b.group({ label: '合計からひく', goal: '合計から、分かっている分をひく', desc: `$${gs}-${T.N}=${xs}$`, quiz: choose('$x$ を求める式は？', `$${gs}-${T.N}$`, [[`$${gs}+${T.N}$`, '合計は、もう全部をたした数だよ'], [`$${gs}÷${T.N}$`, '「あといくつあるか」は、どの計算で分かるかな？']]) });
-    b.step(eq('x', `${gs}-${T.N}`), { label: '合計からひく', desc: `全部の $${gs}$ ${u}から、分かっている $${T.N}$ ${u}をのぞく`, fresh: true, why: why('なぜ、ひき算で求められるの？', `度数の合計は、**ぜんぶの階級の度数をたしたもの** だから。`, [...(good && x.n > 0 ? [{ fig: partsFig(g.n, T.N, u) }] : []), { lines: ctr(`${T.N}+x=${gs}`), note: '分かっている分と $x$ を合わせると、合計になる' }]) });
+    b.step(eq('x', `${gs}-${T.N}`), { label: '合計からひく', desc: `全部の $${gs}$ ${u}から、分かっている $${T.N}$ ${u}をのぞく`, fresh: true, why: why('なぜ、ひき算で求められるの？', `度数の合計は、**全部の階級の度数をたしたもの** だから。`, [...(good && x.n > 0 ? [{ fig: partsFig(g.n, T.N, u) }] : []), { lines: ctr(`${T.N}+x=${gs}`), note: '分かっている分と $x$ を合わせると、合計になる' }]) });
     b.step(eq('x', `#b{${xs}}`), { label: '計算する', desc: `「$${cls(T, i)}$」の度数は $${xs}$ ${u}`, fig: fig({ done: true }) });
     return finish(`$${sumT(X.f.map(S), 10)}=${X.N}$。合計と同じになった！`);
   }
@@ -1004,14 +1004,14 @@ export function solveMiss(p: Miss): KitSolution {
       all = qdiv(Q(T.N), rest),
       A = near(all, 1);
     const W = (o: { hot?: 'all' | 'part' | 'rest'; all?: string; part?: string; restRel?: string }): Scene => wholeFig({ r: qnum(g), all: o.all ?? '"?"', part: o.part ?? 'x', rel: gs, rest: `${T.N}"${u}"`, restRel: o.restRel, hot: o.hot, pen: 'b' });
-    b.start([], { label: '問題の表', goal: 'わからない度数を、相対度数から求める', desc: `「$${cls(T, i)}$」の度数 $x$ が、わからない。この階級の相対度数は $${gs}$`, fig: fig() });
+    b.start([], { label: '問題の表', goal: '分からない度数を、相対度数から求める', desc: `「$${cls(T, i)}$」の度数 $x$ が、分からない。この階級の相対度数は $${gs}$`, fig: fig() });
     b.add(calc0(`1-#b{${gs}}=${rs}`), {
       label: '残りの割合を求める',
       goal: '分かっている階級が、全体のどれだけかを知る',
       desc: `全体は $1$。$x$ の階級が $${gs}$ なので、ほかの階級を合わせると $${rs}$`,
       fig: W({ hot: 'rest', restRel: rs }),
       why: whyWhole([W({}), W({ hot: 'rest', restRel: rs })]),
-      quiz: choose('ほかの階級ぜんぶの、相対度数の合計は？', `$${rs}$`, [
+      quiz: choose('ほかの階級全部の、相対度数の合計は？', `$${rs}$`, [
         [`$${gs}$`, 'それは、$x$ の階級の相対度数だよ'],
         ['$1$', '$1$ は、$x$ の階級もふくめた全体だよ'],
         [`$${T.N}$`, `$${T.N}$ は、${cnt}。割合ではいくつかな？`],
@@ -1045,8 +1045,8 @@ export function solveMiss(p: Miss): KitSolution {
       const t = T.N + r.n;
       const ok = qeq(qround(Q(r.n, t), Math.max(1, qdecPlaces(g))), g);
       if (ok) {
-        b.add(calc0(`${near(x, 1).s}→#b{${r.n}}`), { label: '整数になおす', goal: `${cnt}は整数なので、いちばん近い整数をえらぶ`, desc: `相対度数が四捨五入した数なので、ぴったりにならない。いちばん近い $${r.n}$ ${u}とみる`, fresh: true, why: why('なぜ、整数にならないの？', '相対度数は、わり切れないときに **四捨五入した値** を書くから、少しずれる。', [{ lines: calc0(`[${r.n}/${t}]=${longOr(r.n, t)}`), note: `小数第${Math.max(1, qdecPlaces(g))}位までにすると、$${gs}$` }]) });
-        return b.done({ answer: `$x=${r.n}$（$${r.n}$ ${u}）`, check: `$x=${r.n}$ とすると、合計は $${t}$ ${u}。$${r.n}÷${t}=${longOr(r.n, t)}$ で、四捨五入すると $${gs}$ になる！`, doneGoal: 'わからない度数が求められた！' });
+        b.add(calc0(`${near(x, 1).s}→#b{${r.n}}`), { label: '整数に直す', goal: `${cnt}は整数なので、いちばん近い整数をえらぶ`, desc: `相対度数が四捨五入した数なので、ぴったりにならない。いちばん近い $${r.n}$ ${u}とみる`, fresh: true, why: why('なぜ、整数にならないの？', '相対度数は、わり切れないときに **四捨五入した値** を書くから、少しずれる。', [{ lines: calc0(`[${r.n}/${t}]=${longOr(r.n, t)}`), note: `小数第${Math.max(1, qdecPlaces(g))}位までにすると、$${gs}$` }]) });
+        return b.done({ answer: `$x=${r.n}$（$${r.n}$ ${u}）`, check: `$x=${r.n}$ とすると、合計は $${t}$ ${u}。$${r.n}÷${t}=${longOr(r.n, t)}$ で、四捨五入すると $${gs}$ になる！`, doneGoal: '分からない度数が求められた！' });
       }
     }
     return finish(`$x=${xs}$ とすると、合計は $${X.N}$ ${u}。$${xs}÷${X.N}=${longOr(x.n, X.N || 1)}$ で、問題の相対度数と同じになった！`);
@@ -1061,14 +1061,14 @@ export function solveMiss(p: Miss): KitSolution {
     /* 値の合計を表す式と、「平均値×度数の合計」の式 */
     L = lin(mq, ks),
     R = times(g, T.N);
-  b.start([], { label: '問題の表', goal: 'わからない度数を、平均値から求める', desc: `「$${cls(T, i)}$」の度数 $x$ が、わからない。表から求めた平均値は ${uq(c, gs)}`, fig: fig() });
+  b.start([], { label: '問題の表', goal: '分からない度数を、平均値から求める', desc: `「$${cls(T, i)}$」の度数 $x$ が、分からない。表から求めた平均値は ${uq(c, gs)}`, fig: fig() });
   b.add(calc0(`(${edge(T, 0)}+${edge(T, 1).startsWith('-') ? `(${edge(T, 1)})` : edge(T, 1)})÷2=#d{${midS(T, 0)}}`), {
     label: '階級値を書く',
     goal: '平均値の計算に使う数を、そろえる',
-    desc: `階級の真ん中の値を書く。下へ $${fm(T.w, T.dp)}$ ずつふえる`,
+    desc: `階級のまん中の値を書く。下へ $${fm(T.w, T.dp)}$ ずつふえる`,
     fig: fig({ cols: ['mid', 'f'] }),
     why: whyMid(T, i),
-    quiz: choose('表から平均値を求めるとき、何を使う？', '階級の真ん中の値（階級値）', [
+    quiz: choose('表から平均値を求めるとき、何を使う？', '階級のまん中の値（階級値）', [
       ['階級の幅', `幅は、階級の広さ。その階級の${c.who}の値を表してはいないよ`],
       ['階級の、いちばん大きい値', '全部がいちばん大きい値だとすると、平均が大きくなりすぎるよ'],
     ]),

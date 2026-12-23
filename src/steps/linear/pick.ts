@@ -88,7 +88,7 @@ interface View {
   hops?: number;
   /** ここまでの番号の表は、もう調べた（右の欄に、変化の割合と ○ ×） */
   done?: number;
-  /** さいご：あてはまる表だけを残して、ほかをうすくする */
+  /** 最後：当てはまる表だけを残して、ほかをうすくする */
   end?: boolean;
   alt: string;
 }
@@ -225,7 +225,7 @@ function whyTab(t: Tab, a: Rat, dec: boolean, first: boolean): Why | undefined {
     const dots = (n: number): El[] => ps.slice(0, n).map((q, i) => dotp(`d${i}`, q, { pen: i < 2 ? 'a' : 'e', r: 4.6 }));
     return why(
       'はじめの 2列だけで、決めてはいけないの？',
-      `はじめの 2列では $${N(r)}$。でも、ほかの列では**ちがう数**になる。ぜんぶの列を調べて、いつも同じかを見る。`,
+      `はじめの 2列では $${N(r)}$。でも、ほかの列では**ちがう数**になる。全部の列を調べて、いつも同じかを見る。`,
       [{ play: Array.from({ length: ps.length - 1 }, (_, i) => g.scene([...base, ...dots(i + 2)], `${t.name} の点を、左から ${i + 2}個打った図`)), note: 'はじめの 2点を通る直線（点線）から、赤い点がはずれていく', ms: 900 }],
       '「変化の割合が ○」といえるのは、**どの列でも**同じ数になる表だけ。',
     );
@@ -277,13 +277,13 @@ function solvePick(p: Pick): ReturnType<Mod<Pick>['solve']> {
       desc: verdict,
       quiz: choose(`${t.name} の変化の割合は？`, t.same ? `いつも $${N(r)}$` : '一定ではない', [
         !t.same && [`いつも $${N(r)}$`, 'それは、はじめの 2列だけ。ほかの列でも、わり算をしてみよう'],
-        !t.same && !!odd && [`いつも $${N(odd)}$`, 'そうならない列もあるよ。ぜんぶの列を見よう'],
+        !t.same && !!odd && [`いつも $${N(odd)}$`, 'そうならない列もあるよ。全部の列を見よう'],
         t.same && gap && [`いつも $${N(t.dy[0])}$`, `$y$ の差だけになっているよ。$x$ は $${N(t.dx[0])}$ 増えているね`],
         t.same && r.n !== 0 && [`いつも $${N(qdiv(Q1, r))}$`, '上と下が逆だよ。$x$ の増加量で**わる**'],
         t.same && i0 >= 0 && [`いつも $${N(t.ys[i0])}$`, 'それは、$x=0$ のときの $y$ の値。増え方ではないよ'],
-        t.same && r.n !== 0 && [`いつも $${N(qneg(r))}$`, '$y$ が増えているか、減っているかを、たしかめよう'],
+        t.same && r.n !== 0 && [`いつも $${N(qneg(r))}$`, '$y$ が増えているか、減っているかを、確かめよう'],
         t.same && ['一定ではない', 'となりどうしのわり算の答えを、もう一度くらべてみよう'],
-        [`いつも $${N(qadd(r, Q1))}$`, 'わり算を、もう一度たしかめよう'],
+        [`いつも $${N(qadd(r, Q1))}$`, 'わり算を、もう一度確かめよう'],
       ]),
     });
     b.step(say(`${t.name}：$x$ は ${each(t.dx, 'b', dec)}、$y$ は ${each(t.dy, 'c', dec)}`), {
@@ -306,20 +306,20 @@ function solvePick(p: Pick): ReturnType<Mod<Pick>['solve']> {
 
   const hits = ts.filter((t) => t.hit),
     right = hits.map((t) => t.name).join(' と ');
-  const say1 = (names: string): string => (names ? names : 'あてはまる表は無い');
+  const say1 = (names: string): string => (names ? names : '当てはまる表は無い');
   /* ほかの選び方：1つだけ・2つ。その表をえらびたくなるわけに合わせて、一言をかえる */
-  const slipOf = (t: Tab): string => (!t.same ? `${t.name} は、列によって、わり算の答えがちがったよ` : t.hit ? `${t.name} のほかにも、あてはまる表があるよ` : `${t.name} の、わり算の答えを思い出そう`);
+  const slipOf = (t: Tab): string => (!t.same ? `${t.name} は、列によって、わり算の答えがちがったよ` : t.hit ? `${t.name} のほかにも、当てはまる表があるよ` : `${t.name} の、わり算の答えを思い出そう`);
   const two = ts.flatMap((t, i) => ts.slice(i + 1).map((u) => [t, u] as const));
   b.add(say(hits.length ? `変化の割合がいつも $#c{${A}}$ なのは **${right}**` : `変化の割合がいつも $#c{${A}}$ の表は、**無い**`), {
-    label: 'あてはまる表をえらぶ',
+    label: '当てはまる表をえらぶ',
     goal: `わり算の答えが $${A}$ の表をえらぶ`,
     desc: ts.map((t) => `${t.name} は${t.same ? ` $${N(t.r[0])}$` : '一定でない'}`).join('、'),
     fig: show(p, { done: ts.length - 1, end: true, alt: hits.length ? `${right} の表だけが、○` : `${all} の、どれにも ○ がつかない` }),
     why: whyGraph(p),
     quiz: choose(`変化の割合がいつも $${A}$ になる表は？`, say1(right), [
       ...ts.map((t): [string, string] | false => t.name !== right && [t.name, slipOf(t)]),
-      ...two.map(([t, u]): [string, string] | false => `${t.name} と ${u.name}` !== right && [`${t.name} と ${u.name}`, t.hit && u.hit ? 'もう1つの表も、見なおしてみよう' : slipOf(t.hit ? u : t)]),
-      hits.length > 0 && ['あてはまる表は無い', '1つずつ、わり算の答えを見なおしてみよう'],
+      ...two.map(([t, u]): [string, string] | false => `${t.name} と ${u.name}` !== right && [`${t.name} と ${u.name}`, t.hit && u.hit ? 'もう1つの表も、見直してみよう' : slipOf(t.hit ? u : t)]),
+      hits.length > 0 && ['当てはまる表は無い', '1つずつ、わり算の答えを見直してみよう'],
     ]),
     fresh: true,
   });
@@ -327,7 +327,7 @@ function solvePick(p: Pick): ReturnType<Mod<Pick>['solve']> {
     l = h && linOf(h, dec),
     e = h && h.xs.length - 1;
   return b.done({
-    answer: hits.length ? `**${right}**` : 'あてはまる表は**無い**',
+    answer: hits.length ? `**${right}**` : '当てはまる表は**無い**',
     check: h
       ? `${h.name} を式にすると $y=${linMx(l)}$。右はしの $x=${N(h.xs[e])}$ を入れると $${subMx(l, h.xs[e], 'k')}=${N(h.ys[e])}$。表と合っている！`
       : `変化の割合は、${ts.map((t) => `${t.name} が${t.same ? ` $${N(t.r[0])}$` : '一定でない'}`).join('、')}。どれも「いつも $${A}$」ではない！`,

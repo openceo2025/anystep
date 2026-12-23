@@ -70,7 +70,7 @@ function reduce(its: readonly Item[], k: Val): Term[] {
     return ts;
   });
 }
-/** 0 の項を消す。ぜんぶ消えたら 0 を1つ残す */
+/** 0 の項を消す。全部消えたら 0 を1つ残す */
 const keep = (ts: Term[]): Term[] => {
   const r = ts.filter((t) => t.c.n !== 0);
   return r.length ? r : [term1(0, {}, false, ts[0]?.id ?? tid())];
@@ -91,7 +91,7 @@ const plain = (e: { L: readonly Item[]; R: readonly Item[] }): string => `${plai
 type Pic = Pick<StepOpt, 'fig' | 'tween' | 'ms'>;
 /** 1つの式に x と y の値を入れる2手（入れる → 計算する）。
  *  はじめに、式の下へ「x＝1、y＝3」をならべる（途中の状態）。値の札が、そこから式の x と y の場所へとんでいく。
- *  also は、さいごの行で、上にならべておく式（先に計算しおわった式） */
+ *  also は、最後の行で、上にならべておく式（先に計算しおわった式） */
 function plugSteps(b: Builder, e: AbEq, out: SimEq, k: Val, o: { figs: readonly [Pic, Pic, Pic]; whys: readonly [Why | undefined, Why | undefined]; also?: SimEq }): void {
   const all = [...e.L, ...e.R];
   const label = `${e.tag}に値を入れる`,
@@ -230,7 +230,7 @@ export const coef: Sub<CoefP> = {
     });
     S.solve(b, { fig: T.fig });
     const r = S.root;
-    if (!r) return b.done({ answer: S.kind === 'none' ? 'あてはまる $a$、$b$ はない' : '$a$、$b$ は1組に決まらない', check: S.check(), doneGoal: S.kind === 'none' ? 'a と b が無いことが分かった' : 'a と b が決まらないと分かった' });
+    if (!r) return b.done({ answer: S.kind === 'none' ? '当てはまる $a$、$b$ はない' : '$a$、$b$ は1組に決まらない', check: S.check(), doneGoal: S.kind === 'none' ? 'a と b が無いことが分かった' : 'a と b が決まらないと分かった' });
     return b.done({ answer: S.answer(), check: `${S.answer()} とすると、${e.map((q) => backTxt(q, r, k)).join('。')}。どちらも、${pairMx(k)} で成り立つ。`, doneGoal: 'かくれていた a と b の値が分かった' });
   },
 };
@@ -385,7 +385,7 @@ function flowHead(b: Builder, f: FlowP, fig: ReturnType<typeof flowOf>, o: { let
     });
   });
 }
-/** さいごに、もとの式で確かめる手 */
+/** 最後に、もとの式で確かめる手 */
 function flowTail(b: Builder, f: FlowP, r: Readonly<Record<string, Rat>>, scene: Scene, ans: string): void {
   const rows = f.q.map((i) => {
     const L = fillAb(f.es[i].L, r),
@@ -396,11 +396,11 @@ function flowTail(b: Builder, f: FlowP, r: Readonly<Record<string, Rat>>, scene:
     rows.map((e) => eq(plugMx(e.L, f.k), plugMx(e.R, f.k), '=', { tag: e.tag })),
     {
       label: 'もとの式で確かめる',
-      goal: 'もとの式に、ぜんぶの値を入れて確かめる',
+      goal: 'もとの式に、全部の値を入れて確かめる',
       desc: `${ans} なら、${rows.map((e) => `${e.tag}は $${plainMx(e.L)}=${plainMx(e.R)}$`).join('、')}。${pairMx(f.k)} で成り立つ`,
       fig: scene,
       fresh: true,
-      why: why('なぜ、もとの式で確かめるの？', '計算のとちゅうの式で確かめると、**式をつくったときのまちがい**に気づけない。', [{ lines: rows.map((e) => ctr(plain(e))), note: `${ans} にもどした式。ここに ${pairMx(f.k)} を入れて、左辺と右辺が等しければよい` }]),
+      why: why('なぜ、もとの式で確かめるの？', '計算の途中の式で確かめると、**式をつくったときのまちがい**に気づけない。', [{ lines: rows.map((e) => ctr(plain(e))), note: `${ans} にもどした式。ここに ${pairMx(f.k)} を入れて、左辺と右辺が等しければよい` }]),
     },
   );
 }
@@ -448,7 +448,7 @@ export const same: Sub<FlowP & { S2: Simul }> = {
       ]),
       whyPick: why('組を入れかえて解いていいの？', '共通の解は、4つの式の**どれにも**合う。だから、どの2つを取り出しても、その解は同じ。', [
         { play: [fig(0), fig(1), fig(2)], note: '$x$ と $y$ だけの2つを組にすると、いつもの形になる' },
-      ], '①と②の組のままだと、文字が多すぎて、とちゅうで止まってしまうよ。'),
+      ], '①と②の組のままだと、文字が多すぎて、途中で止まってしまうよ。'),
     });
     S2.solve(b, { fold: 'a と b を求める', goal: `${S2.tags[0]}と${S2.tags[1]}を解いて、a と b を求める`, fig: (v) => ({ fig: v.at === 'done' ? fig(5) : fig(4, withNow(nowOf(v, S2.vars))) }) });
     flowTail(b, f, r, fig(5), S2.answer());
@@ -499,7 +499,7 @@ export const cond: Sub<FlowP & { a: Rat }> = {
       ]),
       whyPick: why('①と②から解かなくてもいいの？', '求める $x$ と $y$ は、3つの式の**どれにも**合う。だから、どの2つから求めてもよい。', [
         { play: [fig(0), fig(1), fig(2)], note: '$a$ の無い2つを組にすると、いつもの形になる' },
-      ], '$a$ のある式から始めると、文字が3つあって、とちゅうで止まってしまうよ。'),
+      ], '$a$ のある式から始めると、文字が3つあって、途中で止まってしまうよ。'),
     });
     const E = new LinEq(f.out[0].L, f.out[0].R, { v: 'a' });
     /* 最後の「a＝3」で、箱がうまる */

@@ -299,7 +299,7 @@ export class FoldFig {
     return tone(netPyr('n', this.base, this.apex, t, cam).els, (id) => (id === 'n-b' ? { pen: 'c', fill: 0.2 } : { pen: 'a', fill: 0.18 }));
   }
   start(o: { S?: string } = {}): Scene {
-    return fit([this.net(1), tone(this.labs(), () => null), o.S ? txt('V', [this.n * 0.58, this.n * 0.55], o.S, { pen: 'e', bold: true, size: 18, box: true }) : null], '正方形の紙 ABCD と、折り目 AE・EF・FA。E は辺 BC の真ん中、F は辺 CD の真ん中', { maxH: 206 });
+    return fit([this.net(1), tone(this.labs(), () => null), o.S ? txt('V', [this.n * 0.58, this.n * 0.55], o.S, { pen: 'e', bold: true, size: 18, box: true }) : null], '正方形の紙 ABCD と、折り目 AE・EF・FA。E は辺 BC のまん中、F は辺 CD のまん中', { maxH: 206 });
   }
   /** 紙を折って、三角錐にする */
   fold(from: Scene): Shot {
@@ -456,7 +456,7 @@ export class WedgeFig {
   low3(o: { S?: string; V?: string } = {}): Scene {
     const { a, b, p, q } = this;
     const f = frameOf([[...solidEls('l', this.low, { cam: this.cam }), ...this.labs().filter((e) => e.id !== 'lH'), ...this.names(0).filter((e) => !'vDvEvF'.includes(e.id))]], { maxH: 214 });
-    return put(f, [this.els(0, { base: true }).filter((e) => e.id.startsWith('l-')), this.labs().filter((e) => e.id !== 'lH'), this.names(0).filter((e) => !'vDvEvF'.includes(e.id) || (this.full && e.id !== 'vD')), txt(o.V ? 'V' : 'S', o.V ? this.at([a * 0.66, 0, p * 0.3]) : this.at([a, b * (this.full ? 0.5 : 0.64), Math.min(lerp(p, q, 0.3), lerp(p, q, 0.9)) * 0.52]), o.V ?? o.S ?? '', { pen: o.V ? 'e' : 'b', bold: true, size: o.V ? 16 : 14, box: !!o.V })], '切り取った四角錐。底面は右がわの、たてに立っている面。高さは辺 AB');
+    return put(f, [this.els(0, { base: true }).filter((e) => e.id.startsWith('l-')), this.labs().filter((e) => e.id !== 'lH'), this.names(0).filter((e) => !'vDvEvF'.includes(e.id) || (this.full && e.id !== 'vD')), txt(o.V ? 'V' : 'S', o.V ? this.at([a * 0.66, 0, p * 0.3]) : this.at([a, b * (this.full ? 0.5 : 0.64), Math.min(lerp(p, q, 0.3), lerp(p, q, 0.9)) * 0.52]), o.V ?? o.S ?? '', { pen: o.V ? 'e' : 'b', bold: true, size: o.V ? 16 : 14, box: !!o.V })], '切り取った四角錐。底面は右側の、たてに立っている面。高さは辺 AB');
   }
   /** 残った上の立体 */
   up3(v?: string): Scene {
@@ -522,7 +522,7 @@ export class SlantFig {
     ];
     return o >= 1 ? els : els.map((e): El => ({ ...e, o }));
   }
-  /** 下の立体の写し。ang 度まわして、真ん中が高さ y に来るように置く。90度をこえると、底の円がこちらから見えて、切り口がかくれる */
+  /** 下の立体の写し。ang 度まわして、まん中が高さ y に来るように置く。90度をこえると、底の円がこちらから見えて、切り口がかくれる */
   private twin(ang: number, y: number, o: number = 1): El[] {
     const { R, sp } = this,
       c0 = this.mid,
@@ -547,7 +547,7 @@ export class SlantFig {
       poly('Gr', [mv([R, 0]), mv(rim(360))], { ...line, w: 2 }),
     ].flatMap((e): El[] => (e ? [o < 1 ? { ...e, o } : e] : []));
   }
-  /** 下の立体の、真ん中の高さ */
+  /** 下の立体の、まん中の高さ */
   private get mid(): number {
     return ((this.a + this.b) * this.cp) / 4;
   }

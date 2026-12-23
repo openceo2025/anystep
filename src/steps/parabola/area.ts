@@ -21,7 +21,7 @@ type PX = readonly [number, number];
 const pl = (id: string, ps: readonly PX[], o: { pen?: Pen; fill?: number; hot?: boolean; w?: number; dash?: boolean; line?: boolean } = {}): El => poly(id, ps.map((p) => at(...p)), { pen: 'a', fill: 0.1, ...o });
 const lb = (id: string, x: number, y: number, v: string, o: { pen?: Pen; size?: number; anchor?: 'c' | 'l' | 'r' } = {}): El => txt(id, at(x, y), v, { size: 14, bold: true, ...o });
 
-/** 右がわのグラフ。区間ごとの式を、出したところまでかく */
+/** 右側のグラフ。区間ごとの式を、出したところまでかく */
 class SideGraph {
   readonly B: Board;
   readonly f: (x: number) => number;
@@ -291,7 +291,7 @@ function solveDot(p: DotP): ReturnType<Mod<DotP>['solve']> {
   if (two) {
     const mm = coefMx(m, 'x', true, dec);
     b.group({ label: 'P が BC の上のとき', goal: `$${N(t)}≦x≦${N(end)}$ のとき、${S}を式にする`, desc: `$y=${mm}$ になる`, quiz: chooseVal(`$${N(t)}≦x≦${N(end)}$ のとき、$y$ の式は？`, `$y=${mm}$`, [[`$y=${sqMx(q)}$`, 'P が BC に入ると、AB にそった長さは、もうのびないよ'], [`$y=${coefMx(qmul(m, Q(2)), 'x', true, dec)}$`, '三角形の面積は、底辺×高さ÷2 だよ'], vol && [`$y=${coefMx(qmul(m, Q(3)), 'x', true, dec)}$`, '$[1/3]$ を、かけ忘れていないかな'], [`$y=${N(P.yt)}$`, 'Q は、まだ動いているよ']]) });
-    b.step(ctr(`"底辺 AQ"=#d{${Lq}}"、高さ "#b{${N(ab)}}`), { label: '底辺と高さを見なおす', desc: `AQ を底辺とみると、高さは P から AD までの距離。ずっと AB と同じ $${N(ab)}$ cm`, fig: sc((T0 + TE) / 2, 1, 'P が BC の上にいる図', { hl: true }), tween: (z) => sc(T0 + ((TE - T0) / 2) * z, 1, 'P が BC の上を動く'), ms: 1500, fresh: true, why: why('高さが、なぜ変わらないの？', 'BC と AD は**平行**。だから、P が BC のどこにいても、AD までの距離は同じ。', [{ play: [T0, (T0 + TE) / 2, TE].map((z) => sc(z, 1, 'P が BC の上を動いても、AD までの距離は同じ')), note: 'のびるのは AQ だけ。だから、$x$ に比例する' }], 'ここも2乗の式にしてしまうまちがいが多いよ。') });
+    b.step(ctr(`"底辺 AQ"=#d{${Lq}}"、高さ "#b{${N(ab)}}`), { label: '底辺と高さを見直す', desc: `AQ を底辺とみると、高さは P から AD までの距離。ずっと AB と同じ $${N(ab)}$ cm`, fig: sc((T0 + TE) / 2, 1, 'P が BC の上にいる図', { hl: true }), tween: (z) => sc(T0 + ((TE - T0) / 2) * z, 1, 'P が BC の上を動く'), ms: 1500, fresh: true, why: why('高さが、なぜ変わらないの？', 'BC と AD は**平行**。だから、P が BC のどこにいても、AD までの距離は同じ。', [{ play: [T0, (T0 + TE) / 2, TE].map((z) => sc(z, 1, 'P が BC の上を動いても、AD までの距離は同じ')), note: 'のびるのは AQ だけ。だから、$x$ に比例する' }], 'ここも2乗の式にしてしまうまちがいが多いよ。') });
     b.step(eq('y', `${vol ? '[1/3]×' : ''}[1/2]×#d{${Lq}}×#b{${N(ab)}}${cS}`), { label: `${S}の式をつくる`, desc: vol ? `底面積に、高さ $${N(h!)}$ cm と $[1/3]$ をかける` : '底辺×高さ÷2', fresh: true });
     b.step(eq('y', `#d{${mm}}`), { label: '整理する', desc: `$x$ に比例する。グラフは直線`, fig: sc((T0 + TE) / 2, 2, 'グラフは、放物線のあとに直線が続く') });
   }

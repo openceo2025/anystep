@@ -184,7 +184,7 @@ export const sqk: Word<Sqk> = {
         good.length === 2 ? [`$${g.mx}$`, '合う解は、2つあったよ'] : [`$${r1(g.v * g.v)}$`, 'それは、2乗した数。きかれているのは、もとの数だよ'],
         good.length === 2 ? [`$${good[0].mx}$`, '合う解は、2つあったよ'] : m > 1 && !!g.rat && [`$${nd(qmul(g.rat, Q(m)))}$`, `それは、$${m}$ 倍した数だよ`],
         all.length > good.length && [all.map((r) => `$${r.mx}$`).join('、'), '方程式の解の1つは、問題に合わなかったね'],
-        good.length === 1 && !!g.rat && [`$${nd(qneg(g.rat))}$`, '符号が反対だよ。もとの文に入れて、たしかめよう'],
+        good.length === 1 && !!g.rat && [`$${nd(qneg(g.rat))}$`, '符号が反対だよ。もとの文に入れて、確かめよう'],
       ]),
     });
     return s.done({
@@ -209,7 +209,7 @@ const show = (mx: string, v: number): string => (/√/.test(mx) ? `"約"${r1(v)}
 function twoFig({ L, S, short }: Two, st: number, r?: Rt, ok: boolean = true): Scene {
   const W = 176,
     X = 74,
-    /* 解が線分の外に出るときも、図がこわれないように、はしから少し内がわで止める */
+    /* 解が線分の外に出るときも、図がこわれないように、はしから少し内側で止める */
     u = Math.min(0.88, Math.max(0.12, r ? r.v / num(L) : 0.36)) * W,
     w = W - u,
     Y = 14 + Math.max(u, w),
@@ -288,7 +288,7 @@ export const two: Word<Two> = {
         [`${l}+x`, 'PB は、AB の一部。AB より短いよ'],
         [`[${l}/2]`, 'P が、AB のまん中とはかぎらないよ'],
       ]),
-      why: why('なぜ、ひき算なの？', '**AP ＋ PB ＝ AB** だから。全体から AP を取ると、のこりが PB。', [{ fig: F(2), note: '下の線分で、P から B までがのこり' }]),
+      why: why('なぜ、ひき算なの？', '**AP ＋ PB ＝ AB** だから。全体から AP を取ると、残りが PB。', [{ fig: F(2), note: '下の線分で、P から B までが残り' }]),
     });
     const LL = `x^2+(${e})^2`;
     s.equate(eq(LL, N), {
@@ -319,7 +319,7 @@ export const two: Word<Two> = {
             ...(r.rat && ok ? { lines: [ctr(`${P(r.mx)}^2+${P(w)}^2=${N}`)] } : {}),
           };
         },
-        why: why('解が2つ出たら、どちらを答えるの？', short ? '問題に「**AP は PB より短い**」と書いてあるから、そちらに合うほうをえらぶ。' : 'P は、A に近いほうにも、B に近いほうにもとれる。AP が線分の長さより短ければ、**どちらも答え**。', [{ text: `AP がわかれば、PB は $${l}$ からひいた長さ。1つずつ出して、問題の文とくらべよう。` }]),
+        why: why('解が2つ出たら、どちらを答えるの？', short ? '問題に「**AP は PB より短い**」と書いてあるから、そちらに合うほうをえらぶ。' : 'P は、A に近いほうにも、B に近いほうにもとれる。AP が線分の長さより短ければ、**どちらも答え**。', [{ text: `AP が分かれば、PB は $${l}$ からひいた長さ。1つずつ出して、問題の文とくらべよう。` }]),
         both: 'もう1つの解でも、AP と PB を出してみよう',
       });
     if (!good.length) {

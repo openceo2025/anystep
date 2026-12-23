@@ -15,7 +15,7 @@ import { tall, type Geo } from './fig.ts';
 const G = '平面図形';
 type Two = 'ht' | 'quad' | 'in';
 
-/** 図の形ごとの、点・わかっている辺・共通な辺 */
+/** 図の形ごとの、点・分かっている辺・共通な辺 */
 interface Shape {
   geo: Geo;
   /** 問題の図の、直角の印 */
@@ -96,16 +96,16 @@ function twoJob(t: Two, a: Len, b: Len, c: Len): Job {
     solve() {
       const f = base(),
         o = steps();
-      o.start([], { label: '問題の図', desc: `$${goal}$ をふくむ直角三角形では、長さのわかる辺が1つしかない`, goal: START, fig: f.at({}) });
+      o.start([], { label: '問題の図', desc: `$${goal}$ をふくむ直角三角形では、長さの分かる辺が1つしかない`, goal: START, fig: f.at({}) });
       if (t === 'quad') f.look = f.mix({ help: ['AC'] });
       const both = f.at({ fills: [{ p: s.t1, pen: 'a', fill: 0.22 }, { p: s.t2, pen: 'c', fill: 0.18 }], more: [{ s: s.mid, pen: 'b', w: 3.6, dash: false }] });
       const ng: [string, string][] = t === 'ht' ? [['$BC$', '$BC$ は $BH+CH$ で、すぐに出る。$AC$ をふくむ直角三角形の、もう1辺をさがそう']] : t === 'quad' ? [['$BD$', '$BD$ をひいても、直角三角形はできないよ。直角の角を切らずに残そう']] : [['$BD$', '$BD$ をふくむ $△ABD$ には、直角が無いよ']];
       o.add(say(`$△${s.t1}$ と $△${s.t2}$ に共通な辺 #b{$${s.mid}$}`), {
         label: '共通な辺を見つける',
         goal: '2つの直角三角形をつなぐ辺をさがす',
-        desc: `$△${s.t1}$ は2辺がわかっている。まず $${s.mid}$ を求めて、$△${s.t2}$ で使う`,
-        quiz: quiz('先に、どの長さを求めればよい？', `$${s.mid}$`, [...ng, [`どれも求められない`, '2辺がわかっている直角三角形が、1つあるよ']]),
-        why: why(`なぜ、先に $${s.mid}$ を求めるの？`, '三平方の定理は、**2辺がわかっている直角三角形**で使える。', [{ fig: both, note: `青の三角形は、2辺がわかっている。$${s.mid}$ が出れば、緑の三角形も2辺がわかる` }], '図の辺を、見た目でそのままたしたりひいたりしない。どの直角三角形の話かを、はっきりさせよう。'),
+        desc: `$△${s.t1}$ は2辺が分かっている。まず $${s.mid}$ を求めて、$△${s.t2}$ で使う`,
+        quiz: quiz('先に、どの長さを求めればよい？', `$${s.mid}$`, [...ng, [`どれも求められない`, '2辺が分かっている直角三角形が、1つあるよ']]),
+        why: why(`なぜ、先に $${s.mid}$ を求めるの？`, '三平方の定理は、**2辺が分かっている直角三角形**で使える。', [{ fig: both, note: `青の三角形は、2辺が分かっている。$${s.mid}$ が出れば、緑の三角形も2辺が分かる` }], '図の辺を、見た目でそのままたしたりひいたりしない。どの直角三角形の話かを、はっきりさせよう。'),
         fig: both,
       });
       const m1 = tri(o, f, { ...l1, label: `先に${s.mid}を求める`, goal: `直角三角形 $${s.t1}$ で、$${s.mid}$ を求める`, name: { [s.mid]: s.mid } });
@@ -117,7 +117,7 @@ function twoJob(t: Two, a: Len, b: Len, c: Len): Job {
         const chk = t === 'ht'
           ? `$AC^2-CH^2=${nMx(sqOf(r))}-${nMx(sqOf(c))}=${nMx(sqOf(m1))}$、$AB^2-BH^2=${nMx(sqOf(a))}-${nMx(sqOf(b))}=${nMx(sqOf(m1))}$。どちらも $AH^2$ で、同じになる。`
           : `$AD^2+CD^2=${nMx(sqOf(r))}+${nMx(sqOf(c))}=${nMx(sqOf(m1))}$、$AB^2+BC^2=${nMx(sqOf(a))}+${nMx(sqOf(b))}=${nMx(sqOf(m1))}$。どちらも $AC^2$ で、同じになる。`;
-        return o.done({ answer: `$${s.want}=${r.s}'cm'$`, check: chk, doneGoal: `$${s.want}$ の長さがわかった！` });
+        return o.done({ answer: `$${s.want}=${r.s}'cm'$`, check: chk, doneGoal: `$${s.want}$ の長さが分かった！` });
       }
       const bd = fin(`${r.s}-${c.s}`);
       o.add(eq('BD', bd.s === `${r.s}-${c.s}` ? bd.s : `${r.s}-${c.s}=${bd.s}`), {
@@ -131,7 +131,7 @@ function twoJob(t: Two, a: Len, b: Len, c: Len): Job {
       return o.done({
         answer: `$BD=${/[+-]/.test(bd.s) ? `(${bd.s})` : bd.s}'cm'$`,
         check: `$AB^2-BC^2=${nMx(sqOf(a))}-${nMx(sqOf(r))}=${nMx(sqOf(m1))}$、$AD^2-CD^2=${nMx(sqOf(b))}-${nMx(sqOf(c))}=${nMx(sqOf(m1))}$。どちらも $AC^2$ で、同じになる。`,
-        doneGoal: '$BD$ の長さがわかった！',
+        doneGoal: '$BD$ の長さが分かった！',
       });
     },
   };
@@ -159,7 +159,7 @@ const two: Part1 = {
 /* ---- hexa：正六角形の面積 ---- */
 function hexaJob(a: Len): Job {
   const h = Math.sqrt(3) / 2;
-  /* A を左上にして、左まわりに。O が中心、H は下の辺 CD の真ん中 */
+  /* A を左上にして、左まわりに。O が中心、H は下の辺 CD のまん中 */
   const P: Record<string, P2> = { A: [-0.5, h], B: [-1, 0], C: [-0.5, -h], D: [0.5, -h], E: [1, 0], F: [0.5, h], O: [0, 0], H: [0, -h] };
   const g: Geo = { P, segs: ['AB', 'BC', 'CD', 'DE', 'EF', 'FA'], names: 'ABCDEF', h: 240 + tall(a.s), box: { y0: 52 + tall(a.s) } };
   const base = (): Fig => new Fig(g, { labs: { CD: { v: a.s, dim: 34 } }, alt: `1辺が ${T(a)}cm の正六角形 ABCDEF` });
@@ -196,7 +196,7 @@ function hexaJob(a: Len): Job {
         ng: [[`${s1.s}×3`, '正三角形は、いくつあるかな'], [`${s1.s}×5`, '正三角形は、いくつあるかな']],
         fig: f.set({ fills: [{ p: 'ABCDEF', pen: 'b', fill: 0.2 }] }),
       });
-      return o.done({ answer: `$${s.s}'cm'^2$`, check: `正六角形は、たて $${fin(`2×${oh.s}`).s}$、よこ $${fin(`2×${a.s}`).s}$ の長方形にちょうど入る。長方形の面積は${ap(4 * N(oh) * N(a), N(s))}、正六角形は${ap(N(s), 4 * N(oh) * N(a))}。その $[3/4]$ で、図の見た目とも合う。`, doneGoal: '正六角形の面積がわかった！' });
+      return o.done({ answer: `$${s.s}'cm'^2$`, check: `正六角形は、たて $${fin(`2×${oh.s}`).s}$、よこ $${fin(`2×${a.s}`).s}$ の長方形にちょうど入る。長方形の面積は${ap(4 * N(oh) * N(a), N(s))}、正六角形は${ap(N(s), 4 * N(oh) * N(a))}。その $[3/4]$ で、図の見た目とも合う。`, doneGoal: '正六角形の面積が分かった！' });
     },
   };
 }

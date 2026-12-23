@@ -1,4 +1,4 @@
-/* 展開STEP：決まった項の係数だけを求める（coef）・展開が合っているかをたしかめる（chk）。 */
+/* 展開STEP：決まった項の係数だけを求める（coef）・展開が合っているかを確かめる（chk）。 */
 import { qabs, qadd, qeq, qneg, Q, Q0, type Rat } from '../../core/rational.ts';
 import { BoxFig, pensOf } from '../../figure/areafig.ts';
 import { paper, table, type Cell } from '../../figure/chart.ts';
@@ -33,10 +33,10 @@ export function solveCoef(p: PCoef): KitSolution {
   b.start(ctr(src), {
     label: '問題の式',
     goal: `${plainM(m)} になる組だけをさがす`,
-    desc: `ぜんぶを展開しなくてよい。求めたいのは、${name} の項だけ`,
+    desc: `全部を展開しなくてよい。求めたいのは、${name} の項だけ`,
     fig: B.view({ show: 0 }),
     why: why(
-      'ぜんぶ展開しなくても、いいの？',
+      '全部展開しなくても、いいの？',
       `展開した式の ${name} の項は、かけて ${name} になる**組だけ**からできる。`,
       [{ lines: [calc0('(x+2)(x+3)'), calc('x^2+#a{3x+2x}+6')], note: 'たとえば $x$ の係数なら、$x×3$ と $2×x$ の2つの組だけで $5$ と分かる' }],
       'ほかの項は、同類項ではないので、まざらない。',
@@ -79,7 +79,7 @@ export function solveCoef(p: PCoef): KitSolution {
               '見落とさないコツは？',
               '前のかっこの項を**左から順に**見て、「何をかければ、その項になる？」と考える。',
               [
-                { fig: new BoxFig(F, G).view({ on: (i, j) => hits.some((h) => h.i === i && h.j === j) }), note: hits.length > 1 && hits.every((h) => h.i + h.j === hits[0].i + hits[0].j) ? `${name} になる組は、表の中で、ななめにならぶ` : `色のついたますが、${name} になる組` },
+                { fig: new BoxFig(F, G).view({ on: (i, j) => hits.some((h) => h.i === i && h.j === j) }), note: hits.length > 1 && hits.every((h) => h.i + h.j === hits[0].i + hits[0].j) ? `${name} になる組は、表の中で、ななめにならぶ` : `色のついたマスが、${name} になる組` },
                 { lines: hits.slice(0, 3).map((h) => ctr(`${monoMx(h.f.m) || '"数"'}×${monoMx(h.g.m) || '"数"'}=${monoMx(m)}`)), note: 'まず、文字の部分だけを見てさがすと早い' },
               ],
               '数の項も、わすれずに見よう。',
@@ -101,9 +101,9 @@ export function solveCoef(p: PCoef): KitSolution {
       'それぞれをかけると、どれ？',
       `$${sumMx(ts)}$`,
       [
-        ...ts.map((t, i): [string, string] | false => t.c.n < 0 && [`$${sumMx(ts.map((q, k) => (k === i ? neg(q) : q)))}$`, `$${pairT(hits[i])}$ の符号を、たしかめよう`]),
-        ts.length > 1 && [`$${sumMx(ts.slice(0, -1))}$`, '見つけた組を、ぜんぶかけたかな？'],
-        ...ts.map((_, i): [string, string] => [`$${sumMx(ts.map((q, k) => (k === i ? neg(q) : q)))}$`, `$${pairT(hits[i])}$ の符号を、たしかめよう`]),
+        ...ts.map((t, i): [string, string] | false => t.c.n < 0 && [`$${sumMx(ts.map((q, k) => (k === i ? neg(q) : q)))}$`, `$${pairT(hits[i])}$ の符号を、確かめよう`]),
+        ts.length > 1 && [`$${sumMx(ts.slice(0, -1))}$`, '見つけた組を、全部かけたかな？'],
+        ...ts.map((_, i): [string, string] => [`$${sumMx(ts.map((q, k) => (k === i ? neg(q) : q)))}$`, `$${pairT(hits[i])}$ の符号を、確かめよう`]),
       ],
       undefined,
       sameMul,
@@ -139,7 +139,7 @@ const neg = (t: Term): Term => ({ ...t, c: qneg(t.c) });
 const plainM = (m: Mono): string => plain(monoMx(m));
 function checkFull(full: readonly Term[], name: string, c: Rat, src: string): string {
   const s = sumMx(full);
-  return mWidth(mx(s)) < 19 ? `ぜんぶ展開すると $${s}$。${name} の係数は、たしかに $${nMx(c)}$！` : `$${src}$ をぜんぶ展開して、${name} の項だけを集めても、係数は $${nMx(c)}$ になる。`;
+  return mWidth(mx(s)) < 19 ? `全部展開すると $${s}$。${name} の係数は、たしかに $${nMx(c)}$！` : `$${src}$ を全部展開して、${name} の項だけを集めても、係数は $${nMx(c)}$ になる。`;
 }
 type Hit = { i: number; j: number; f: Term; g: Term; t: Term };
 function quizPairs(p: PCoef, hits: readonly Hit[]): Quiz[] {
@@ -156,10 +156,10 @@ function quizPairs(p: PCoef, hits: readonly Hit[]): Quiz[] {
       say2(h.f, h.g),
       others.map((x): [string, string] => [say2(x.f, x.g), `かけると、$${monoMx(x.t.m) || '"数"'}$ の項になるよ`.replace('$"数"$ の項', '数の項')]),
     ),
-    ...choose(`${name} になる組は、ぜんぶでいくつ？`, `$${n}$ つ`, [
+    ...choose(`${name} になる組は、全部でいくつ？`, `$${n}$ つ`, [
       n > 1 && [`$${n - 1}$ つ`, '前のかっこの項を、左から順に見てみよう。まだあるよ'],
-      [`$${n + 1}$ つ`, 'かけた結果の、文字の部分をたしかめよう'],
-      [`$${F.length * G.length}$ ${F.length * G.length < 10 ? 'つ' : '個'}`, `それは、ぜんぶの組の数だよ。${name} になるのは、どれとどれ？`],
+      [`$${n + 1}$ つ`, 'かけた結果の、文字の部分を確かめよう'],
+      [`$${F.length * G.length}$ ${F.length * G.length < 10 ? 'つ' : '個'}`, `それは、全部の組の数だよ。${name} になるのは、どれとどれ？`],
     ]),
   ];
 }
@@ -211,7 +211,7 @@ export function solveChk(p: PChk): KitSolution {
     const t = find(right, k) ?? find(ans, k)!;
     return monoDeg(t.m) ? `$${monoMx(t.m)}$ の項` : '数の項';
   };
-  /* 数を入れてたしかめる例。いまの問題と同じ (x+3)² にならないようにする（答えを、先に教えてしまうため） */
+  /* 数を入れて確かめる例。いまの問題と同じ (x+3)² にならないようにする（答えを、先に教えてしまうため） */
   const d = p.s.includes('3') ? 5 : 3;
   b.start([calc0(p.s), calc(sumMx(ans))], {
     label: 'A\u00a0さんの答え',
@@ -222,7 +222,7 @@ export function solveChk(p: PChk): KitSolution {
       'ほかのたしかめ方も、あるの？',
       '$x$ に数を入れて、もとの式と答えが**同じ値**になるかを見る方法もある。',
       [{ lines: [ctr(`(1+${d})^2=${(1 + d) ** 2}`), ctr(`1^2+${d * d}=${1 + d * d}`)], note: `$(x+${d})^2$ と $x^2+${d * d}$ に $x=1$ を入れると、値がちがう。だから $(x+${d})^2=x^2+${d * d}$ は、まちがい` }],
-      '1つの数で値がちがえば、まちがいと分かる。同じ値になったときは、ほかの数でもたしかめよう。',
+      '1つの数で値がちがえば、まちがいと分かる。同じ値になったときは、ほかの数でも確かめよう。',
     ),
   });
   b.add(M.line(), { label: '自分で展開する', goal: 'もとの式を、はじめから展開する', desc: 'A\u00a0さんの答えは見ないで、もとの式から計算する', fresh: true, fig: M.fig() });
@@ -271,10 +271,10 @@ export function solveChk(p: PChk): KitSolution {
   return b.done({
     answer: same ? '合っている' : `まちがっている。正しくは $${sumMx(right) || '0'}$`,
     check: M.check(),
-    doneGoal: same ? '合っていることを、たしかめた！' : 'まちがいを見つけて、直せた！',
+    doneGoal: same ? '合っていることを、確かめた！' : 'まちがいを見つけて、直せた！',
   });
 }
-/** まちがえた所を、図や式で見せる：積が1つなら、かけ算の表のどのますか。いくつかの式なら、どのかっこのはずし方か */
+/** まちがえた所を、図や式で見せる：積が1つなら、かけ算の表のどのマスか。いくつかの式なら、どのかっこのはずし方か */
 function whereWrong(its: readonly MItem[], ans: readonly Term[], bad: readonly string[]): WhyBlock[] {
   const one = its.length === 1 ? its[0] : null,
     s = sumMx(tidy(ans)),
@@ -289,8 +289,8 @@ function whereWrong(its: readonly MItem[], ans: readonly Term[], bad: readonly s
       return hits.length ? ctr(`${hits.map((x) => `${px(x.f)}×${px(x.g)}`).join('+')}=${sumMx(r) || '0'}`) : null;
     });
     return [
-      { fig: B.view({ hot: (i, j) => bad.includes(monoKey(all[i * G.length + j].m)) }), note: '光っているますの項が、A\u00a0さんの答えとちがう' },
-      { lines: lines.filter((l) => l !== null), note: 'この計算を、たしかめよう' },
+      { fig: B.view({ hot: (i, j) => bad.includes(monoKey(all[i * G.length + j].m)) }), note: '光っているマスの項が、A\u00a0さんの答えとちがう' },
+      { lines: lines.filter((l) => l !== null), note: 'この計算を、確かめよう' },
     ];
   }
   if (slip) {

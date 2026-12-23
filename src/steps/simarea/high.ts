@@ -16,7 +16,7 @@ export function areaStep(b: Builder, o: { whole: Val; k: Rat; wholeName: string;
     label: '面積を求める',
     goal: '全体の面積に、何倍かをかける',
     desc: `${o.wholeName}${sp}の $${vu(o.whole, 'cm2')}$ の $${nv2(o.k)}$ 倍で $${vu(got, 'cm2')}$`,
-    quiz: chooseVal(`${o.name} の面積は、どれ？`, `$${vu(got, 'cm2')}$`, wrongVals(got, 'cm2', [...(o.ng ?? []), [qdiv(o.whole.q, Q(o.k.d)), `分子の $${o.k.n}$ も、わすれずにかけよう`], [qmul(o.whole.q, Q(o.k.d - o.k.n, o.k.d)), 'それは、のこりの部分の面積だよ'], [o.whole.q, `それは、${o.wholeName}${sp}の面積だよ。何倍かをかけよう`], [qmul(got.q, o.k), 'かけるのは、1回だけだよ']])),
+    quiz: chooseVal(`${o.name} の面積は、どれ？`, `$${vu(got, 'cm2')}$`, wrongVals(got, 'cm2', [...(o.ng ?? []), [qdiv(o.whole.q, Q(o.k.d)), `分子の $${o.k.n}$ も、わすれずにかけよう`], [qmul(o.whole.q, Q(o.k.d - o.k.n, o.k.d)), 'それは、残りの部分の面積だよ'], [o.whole.q, `それは、${o.wholeName}${sp}の面積だよ。何倍かをかけよう`], [qmul(got.q, o.k), 'かけるのは、1回だけだよ']])),
     fig: o.fig(vu(got, 'cm2')),
     fresh: true,
   });
@@ -42,7 +42,7 @@ function readBd(v: Vals): Job {
     ks = ['abd', 'adc', 'abc'] as const,
     k1 = rOpt(v, 0, ks),
     k2 = rOpt(v, 1, ks);
-  if (k1 === k2) throw new UserError('わかっている面積と、求める面積が同じです。ちがう三角形をえらんでください');
+  if (k1 === k2) throw new UserError('分かっている面積と、求める面積が同じです。ちがう三角形をえらんでください');
   const [p, q] = r.n,
     N: Record<Tri3, number> = { abd: p, adc: q, abc: p + q };
   const pts = fanPts(p, q);
@@ -84,7 +84,7 @@ function readBd(v: Vals): Job {
           goal: '△ABC が、比のいくつにあたるかを求める',
           desc: `$△ABD$ が $${p}$、$△ADC$ が $${q}$ だから、合わせた $△ABC$ は $${p + q}$`,
           why: why('なぜ、たすの？', `$△ABC$ は、2つの三角形を**合わせたもの**だから。底辺で見ても $BC$ は $${p}+${q}=${p + q}$。`, [{ play: [F({ hot: 'abd', glow: 'abd' }), F({ hot: 'adc', glow: 'adc' }), F({ hot: 'abc', glow: 'abc' })], note: '左、右、全体' }], `$${Math.max(p, q)}$ が全体、とかんちがいしないように。`),
-          quiz: chooseVal('$△ABC$ 全体は、比のいくつにあたる？', `$${p + q}$`, [[`$${Math.max(p, q)}$`, 'それは、片方の三角形だけの数だよ'], [`$${p * q}$`, 'かけるのではなく、合わせよう'], [`$${(p + q) ** 2}$`, '2乗はしないよ。2つを合わせるだけ'], [`$${p + q + 1}$`, 'たし算を、もう一度たしかめよう']]),
+          quiz: chooseVal('$△ABC$ 全体は、比のいくつにあたる？', `$${p + q}$`, [[`$${Math.max(p, q)}$`, 'それは、片方の三角形だけの数だよ'], [`$${p * q}$`, 'かけるのではなく、合わせよう'], [`$${(p + q) ** 2}$`, '2乗はしないよ。2つを合わせるだけ'], [`$${p + q + 1}$`, 'たし算を、もう一度確かめよう']]),
           fig: F({ tags: true, hot: 'abc' }),
           fresh: true,
         });
@@ -93,7 +93,7 @@ function readBd(v: Vals): Job {
         to: { name: `$${T3[k2]}$ の面積`, n: N[k2] },
         unit: 'cm2',
         what: '面積',
-        ng: [[qmul(val.q, Q(N[k2] ** 2, N[k1] ** 2)), '2乗するのは、相似な図形のときだよ'], k1 === 'abc' && [qmul(val.q, k2 === 'abd' ? Q(p, q) : Q(q, p)), 'わかっているのは、$△ABC$ 全体の面積だよ']],
+        ng: [[qmul(val.q, Q(N[k2] ** 2, N[k1] ** 2)), '2乗するのは、相似な図形のときだよ'], k1 === 'abc' && [qmul(val.q, k2 === 'abd' ? Q(p, q) : Q(q, p)), '分かっているのは、$△ABC$ 全体の面積だよ']],
         figs: (s, _o, g) => F({ tags: true, hot: s === 'one' ? k1 : k2, ...(s === 'got' ? { got: vu(g, 'cm2') } : {}) }),
       });
       return b.done({ answer: `$${vu(got, 'cm2')}$`, check: backCheck(val, got, low2(N[k1], N[k2])), doneGoal: '面積が求められた！' });
@@ -155,7 +155,7 @@ function readBc3(v: Vals): Job {
         label: '比の数を、図に書きこむ',
         goal: '全体と、求める三角形の、比の数を求める',
         desc: `全体は $${r.n.join('+')}=${n}$、$△${T}$ は $${N}$`,
-        quiz: chooseR(`図の比の数のまま書くと、$△${T}$ と $△ABC$ の面積の比は？`, [N, n], [[[N, n - N], 'あとの数は、のこりの部分だよ。くらべるのは $△ABC$ 全体'], [[N * N, n * n], '2乗するのは、相似な図形のときだよ'], [[n - N, n], `底辺 $${base}$ は、比のいくつ分かな？`], [[1, 3], '3つに分かれていても、同じ大きさとはかぎらないよ'], [[N, n + 1], '全体の数を、もう一度たしてみよう']]),
+        quiz: chooseR(`図の比の数のまま書くと、$△${T}$ と $△ABC$ の面積の比は？`, [N, n], [[[N, n - N], 'あとの数は、残りの部分だよ。くらべるのは $△ABC$ 全体'], [[N * N, n * n], '2乗するのは、相似な図形のときだよ'], [[n - N, n], `底辺 $${base}$ は、比のいくつ分かな？`], [[1, 3], '3つに分かれていても、同じ大きさとはかぎらないよ'], [[N, n + 1], '全体の数を、もう一度たしてみよう']]),
       });
       b.step([ctr(`△ABC=${r.n.join('+')}=${n}`)], { label: '全体の比の数を求める', desc: `底辺 $BC$ は、$${r.n.join('+')}=${n}$`, why: why('なぜ、全体を '.concat(`${n} とみるの？`), `底辺 $BC$ を、同じ長さの $${n}$ 個に分けたとみる。$A$ と結ぶと、**同じ面積の小さい三角形が $${n}$ 個**できる。`, [{ fig: slices(n, r.n) }]), fig: F({ tags: true, all: true }), fresh: true });
       b.step([ctr(want ? `△${T}=${want}` : `△${T}=${N}`)], { label: '求める部分の比の数', desc: `$△${T}$ の底辺は $${base}$ で、比の $${N}$`, fig: F({ tags: true, hot: true, glow: base }), fresh: true });
@@ -164,10 +164,10 @@ function readBc3(v: Vals): Job {
         to: { name: `$△${T}$ の面積`, n: N },
         unit: 'cm2',
         what: '面積',
-        ng: [[qmul(val.q, Q(N * N, n * n)), '2乗するのは、相似な図形のときだよ'], [qdiv(val.q, Q(3)), '3つに分かれていても、同じ大きさとはかぎらないよ'], [qmul(val.q, Q(n - N, n)), 'それは、のこりの部分の面積だよ']],
+        ng: [[qmul(val.q, Q(N * N, n * n)), '2乗するのは、相似な図形のときだよ'], [qdiv(val.q, Q(3)), '3つに分かれていても、同じ大きさとはかぎらないよ'], [qmul(val.q, Q(n - N, n)), 'それは、残りの部分の面積だよ']],
         figs: (st, _o, g) => F({ tags: true, all: st === 'one', hot: st === 'got', ...(st === 'got' ? { got: vu(g, 'cm2') } : {}) }),
       });
-      return b.done({ answer: `$${vu(got, 'cm2')}$`, check: `のこりの部分は比の $${n - N}$ で $${vu(times(val, Q(n - N, n)), 'cm2')}$。合わせると $${vu(val, 'cm2')}$ にもどる！`, doneGoal: '面積が求められた！' });
+      return b.done({ answer: `$${vu(got, 'cm2')}$`, check: `残りの部分は比の $${n - N}$ で $${vu(times(val, Q(n - N, n)), 'cm2')}$。合わせると $${vu(val, 'cm2')}$ にもどる！`, doneGoal: '面積が求められた！' });
     },
   };
 }
@@ -226,7 +226,7 @@ function readBdInv(v: Vals): Job {
     start: 'BD:DC と、BD の長さを求める',
     solve() {
       const b = steps();
-      b.start([ctr(`△ABD=${vu(x, 'cm2')},"  "△ADC=${vu(y, 'cm2')}`)], { label: '問題の図', desc: 'わかっているのは面積。求めるのは、底辺の比と長さ', goal: 'BD:DC と、BD の長さを求める', fig: F({}) });
+      b.start([ctr(`△ABD=${vu(x, 'cm2')},"  "△ADC=${vu(y, 'cm2')}`)], { label: '問題の図', desc: '分かっているのは面積。求めるのは、底辺の比と長さ', goal: 'BD:DC と、BD の長さを求める', fig: F({}) });
       b.add([ctr(`BD:DC=△ABD:△ADC=${vv(x)}:${vv(y)}`)], {
         label: '底辺の比は、面積の比',
         goal: '高さが同じことを使って、底辺の比を求める',
@@ -241,7 +241,7 @@ function readBdInv(v: Vals): Job {
         label: 'BD の長さを求める',
         goal: 'BC の長さを、比で分ける',
         desc: `$BC$ は比の $${p}+${q}=${n}$。$BD$ はそのうちの $${p}$ で $${vu(got, 'cm')}$`,
-        quiz: chooseVal('$BD$ の長さは、どれ？', `$${vu(got, 'cm')}$`, wrongVals(got, 'cm', [[qmul(l, Q(p, q)), `$BC$ は、比の $${q}$ ではなく、全体だよ`], [qmul(l, Q(q, n)), 'それは $DC$ の長さだよ'], [qdiv(l, Q(2)), '半分とはかぎらないよ。比を使おう'], [qdiv(l, Q(n)), 'それは、比の $1$ にあたる長さだよ'], [qadd(got.q, Q(1)), '計算を、もう一度たしかめよう']])),
+        quiz: chooseVal('$BD$ の長さは、どれ？', `$${vu(got, 'cm')}$`, wrongVals(got, 'cm', [[qmul(l, Q(p, q)), `$BC$ は、比の $${q}$ ではなく、全体だよ`], [qmul(l, Q(q, n)), 'それは $DC$ の長さだよ'], [qdiv(l, Q(2)), '半分とはかぎらないよ。比を使おう'], [qdiv(l, Q(n)), 'それは、比の $1$ にあたる長さだよ'], [qadd(got.q, Q(1)), '計算を、もう一度確かめよう']])),
       });
       b.step([ctr(`BC=${p}+${q}=${n}`)], { label: 'BC の比の数を求める', desc: `$BC$ 全体は、比の $${n}$ にあたる`, why: why('なぜ、合わせた数でわるの？', `$BC$ は、比の $${p}$ の部分と $${q}$ の部分を合わせたもの。同じ長さの $${n}$ 個に分けたうちの、$${p}$ 個分が $BD$。`, [{ fig: slices(n, r.n) }]), fig: F({ tags: true, marks: [String(p), String(q)], glow: 'BC' }), fresh: true });
       b.step([ctr(`BD=${nv(l)}×[${p}/${n}]=${vu(got, 'cm')}`)], { label: 'BD の長さを計算する', desc: `$BD$ は、$BC$ の $[${p}/${n}]$ 倍`, fig: F({ tags: true, marks: [String(p), String(q)], glow: 'BD', got: vu(got, 'cm') }), fresh: true });
@@ -339,7 +339,7 @@ function readBase(v: Vals): Job {
         b.step([ctr(`△${T}=${nv2(K)}△ABC`)], { label: 'かけ算をする', desc: `$${nv2(k2)}×${nv2(k1)}=${nv2(K)}$`, fig: F({ hot: true, n: eg }) });
       }
       const got = val && areaStep(b, { whole: val, k: K, wholeName: '$△ABC$', name: `$△${T}$`, ng: k === 'bce' ? [] : [[qmul(val.q, k1), `それは $△${big}$ の面積だよ。さらに $${nv2(k2)}$ 倍しよう`]], fig: (g) => F({ hot: true, got: g }) });
-      /* たしかめ：ほかの部分もぜんぶ合わせると、1 になる */
+      /* たしかめ：ほかの部分も全部合わせると、1 になる */
       const D = (p + q) * (m + n),
         ns = [p * m, p * n, q * m, q * n];
       return b.done({
@@ -424,7 +424,7 @@ function readTwo(v: Vals): Job {
         label: '2つの倍率をかける',
         goal: '△ADE が、△ABC の何倍かを求める',
         desc: `$${nv2(k2)}×${nv2(k1)}=${nv2(K)}$ だから、$△ADE$ は $△ABC$ の $${nv2(K)}$ 倍`,
-        quiz: chooseVal('$△ADE$ は、$△ABC$ の何倍？', `$${nv2(K)}$`, [[`$${nv2(qadd(k1, k2))}$`, 'たすと、大きくなってしまうよ。「何倍の、そのまた何倍」はかけ算'], [`$[${k1.n + k2.n}/${k1.d + k2.d}]$`, '分子どうし、分母どうしは、たさずにかけよう'], [`$${nv2(rest)}$`, 'それは、のこりの四角形の大きさだよ']]),
+        quiz: chooseVal('$△ADE$ は、$△ABC$ の何倍？', `$${nv2(K)}$`, [[`$${nv2(qadd(k1, k2))}$`, 'たすと、大きくなってしまうよ。「何倍の、そのまた何倍」はかけ算'], [`$[${k1.n + k2.n}/${k1.d + k2.d}]$`, '分子どうし、分母どうしは、たさずにかけよう'], [`$${nv2(rest)}$`, 'それは、残りの四角形の大きさだよ']]),
       });
       b.step([ctr(`△ADE=${nv2(k2)}×${nv2(k1)}△ABC`)], { label: '式をつなげる', desc: `$△ABE$ を、$${nv2(k1)}△ABC$ におきかえる`, why: why('このやり方は、いつ使えるの？', '**角を1つ共有**する2つの三角形なら、いつでも使える。共有する角をはさむ**2つの辺の比をかけ合わせる**と、面積の比になる。', [{ lines: [ctr(`[△ADE/△ABC]=[AD/AB]×[AE/AC]=${nv2(k2)}×${nv2(k1)}`)], note: par ? `$DE//BC$ のときは2つの比が同じなので、「相似比の2乗」と同じになる` : '$DE//BC$ のときは2つの比が同じになり、「相似比の2乗」と同じ' }]), fig: F({ f: 'abc' }) });
       b.step([ctr(`△ADE=${nv2(K)}△ABC`)], { label: 'かけ算をする', desc: `$${nv2(k2)}×${nv2(k1)}=${nv2(K)}$`, fig: F({ f: 'ade', ...(k === 'ade' ? { got: `"△ABC の "${nv2(K)}"倍"` } : {}) }) });
@@ -433,11 +433,11 @@ function readTwo(v: Vals): Job {
           label: '全体からひく',
           goal: '四角形 DBCE が、△ABC の何倍かを求める',
           desc: `全体を $1$ とみて、$△ADE$ の分をひくと $1-${nv2(K)}=${nv2(rest)}$`,
-          why: why('全体を1とみるって、どういうこと？', '全体を $1$ とおくと、部分の大きさを「全体の何倍か」の分数で表せる。だから、**のこりは「1 − 部分」**。', [{ play: [F({ f: 'abc' }), F({ f: 'ade' }), F({ f: 'rest' })], note: `$1$ → $${nv2(K)}$ → のこりの $${nv2(rest)}$` }]),
+          why: why('全体を1とみるって、どういうこと？', '全体を $1$ とおくと、部分の大きさを「全体の何倍か」の分数で表せる。だから、**残りは「1 − 部分」**。', [{ play: [F({ f: 'abc' }), F({ f: 'ade' }), F({ f: 'rest' })], note: `$1$ → $${nv2(K)}$ → 残りの $${nv2(rest)}$` }]),
           quiz: chooseVal('四角形 $DBCE$ は、$△ABC$ の何倍？', `$${nv2(rest)}$`, [[`$${nv2(K)}$`, 'それは $△ADE$ のほうだよ'], [`$[${q * n}/${(p + q) * (m + n)}]$`, '四角形のほうは、辺の比をかけても出ないよ。全体からひこう'], [`$[${rest.n}/${rest.n + K.d}]$`, '全体を $1$ とみて、ひき算をしよう']]),
           fig: F({ f: 'rest', got: `"△ABC の "${nv2(rest)}"倍"` }),
         });
-      const got = val && areaStep(b, { whole: val, k: want, wholeName: '$△ABC$', name: T, ng: k === 'ade' ? [[qmul(val.q, k1), `それは $△ABE$ の面積だよ。さらに $${nv2(k2)}$ 倍しよう`]] : [[qmul(val.q, K), 'それは $△ADE$ の面積だよ。求めるのは、のこりの四角形']], fig: (g) => F({ f: k === 'ade' ? 'ade' : 'rest', got: g }) });
+      const got = val && areaStep(b, { whole: val, k: want, wholeName: '$△ABC$', name: T, ng: k === 'ade' ? [[qmul(val.q, k1), `それは $△ABE$ の面積だよ。さらに $${nv2(k2)}$ 倍しよう`]] : [[qmul(val.q, K), 'それは $△ADE$ の面積だよ。求めるのは、残りの四角形']], fig: (g) => F({ f: k === 'ade' ? 'ade' : 'rest', got: g }) });
       const X = (p + q) * (m + n);
       return b.done({
         answer: got ? `$${vu(got, 'cm2')}$（$△ABC$ の $${nv2(want)}$ 倍）` : `$${nv2(want)}$ 倍（${T} と $△ABC$ の面積の比は $${want.n}:${want.d}$）`,
@@ -461,7 +461,7 @@ export const HIGH: Part[] = [
       sub: 'BD:DC から面積を求める',
       form: '△ABC の辺 BC 上に点 D\nBD : DC = {0} : {1}\n{a} の面積が {2} cm² のとき、\n{b} の面積は？',
       f: [{ name: 'BD', ...RKEY }, { name: 'DC', ...RKEY }, { name: '面積', ...AKEY, keys: ['frac'] }],
-      o: [{ name: 'わかっている三角形', items: tri3 }, { name: '求める三角形', items: [tri3[1], tri3[2], tri3[0]] }],
+      o: [{ name: '分かっている三角形', items: tri3 }, { name: '求める三角形', items: [tri3[1], tri3[2], tri3[0]] }],
       ex: [vals('bd', [2, 3, 30], ['abc', 'abd']), vals('bd', [3, 4, 12], ['abd', 'adc']), vals('bd', [1, 2, 14], ['adc', 'abc'])],
       preview: (v) => pv(() => fan2(pr2(v, 0).n, pr2(v, 0).raw.map(nv))),
     },
@@ -504,7 +504,7 @@ export const HIGH: Part[] = [
       f: [{ name: 'BD', ...RKEY }, { name: 'DC', ...RKEY }, { name: 'AE', ...RKEY }, { name: 'ED', ...RKEY }, { name: '△ABC の面積', ...AKEY, keys: ['frac'] }],
       o: [{ name: '求める三角形', items: EK.map((x) => ({ v: x, t: `△${EN[x]}` })) }],
       ex: [vals('base', [2, 3, 1, 2, ''], ['abe']), vals('base', [1, 2, 3, 1, 48], ['dce']), vals('base', [3, 4, 2, 1, ''], ['bce'])],
-      note: '△ABC の面積がわからないときは、空のままでよい（何倍かを答える）',
+      note: '△ABC の面積が分からないときは、空のままでよい（何倍かを答える）',
       preview: pvQ(readBase),
     },
     read: readBase,
@@ -519,7 +519,7 @@ export const HIGH: Part[] = [
       f: [{ name: 'AD', ...RKEY }, { name: 'DB', ...RKEY }, { name: 'AE', ...RKEY }, { name: 'EC', ...RKEY }, { name: '△ABC の面積', ...AKEY, keys: ['frac'] }],
       o: [{ name: '求める図形', items: [{ v: 'ade', t: '△ADE' }, { v: 'dbce', t: '四角形DBCE' }] }],
       ex: [vals('two', [1, 2, 3, 1, ''], ['ade']), vals('two', [2, 1, 3, 2, 60], ['dbce']), vals('two', [1, 1, 2, 3, ''], ['dbce'])],
-      note: '△ABC の面積がわからないときは、空のままでよい（何倍かを答える）',
+      note: '△ABC の面積が分からないときは、空のままでよい（何倍かを答える）',
       preview: pvQ(readTwo),
     },
     read: readTwo,

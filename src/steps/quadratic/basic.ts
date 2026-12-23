@@ -23,12 +23,12 @@ export function solveEq(p: Of<'eq'>): KitSolution {
   const q = new Quad(p.L.e, p.R.e, { fig: true });
   b.start(q.line(), {
     label: '問題の式',
-    goal: '等号が成り立つ x の値を、ぜんぶ求める',
+    goal: '等号が成り立つ x の値を、全部求める',
     desc: '左辺と右辺が等しくなる $x$ をさがす。まず、式の形を見よう',
     fig: q.fig(),
     why: why(
       '二次方程式を解くって、何をすること？',
-      '等号が成り立つ $x$ の値を**ぜんぶ**見つけること。その値を、方程式の**解**という。ふつうは2つある。',
+      '等号が成り立つ $x$ の値を**全部**見つけること。その値を、方程式の**解**という。ふつうは2つある。',
       [
         { lines: [eq('x^2', '9')], note: '$x=3$ でも $x=-3$ でも成り立つ。だから、解は2つ' },
         { text: '$x^2$ があるので、一次方程式のように「移項してわる」だけでは終わらない。**2乗をなくす道**が3つある。' },
@@ -120,7 +120,7 @@ export function solveChk(p: Of<'chk'>): KitSolution {
       r = evalQ(p.R.e, { x });
     return { l, r, ok: qeq(l, r) };
   });
-  b.start(eq(p.L.s, p.R.s), { label: '問題の式', goal: '等号が成り立つ数を、ぜんぶ見つける', desc: '1つずつ $x$ に入れて、左辺と右辺が等しくなるかを見る', fig: chkTable(p.xs, 0, val) });
+  b.start(eq(p.L.s, p.R.s), { label: '問題の式', goal: '等号が成り立つ数を、全部見つける', desc: '1つずつ $x$ に入れて、左辺と右辺が等しくなるかを見る', fig: chkTable(p.xs, 0, val) });
   p.xs.forEach((x, i) => {
     const v = val[i],
       X = nMx(x);
@@ -159,13 +159,13 @@ export function solveChk(p: Of<'chk'>): KitSolution {
           ? { why: why('負の数は、どう入れるの？', '**かっこをつけて**入れる。$x^2$ は、その数を2回かけるので、正の数になる。', [{ lines: [ctr(`(${X})^2=(${X})×(${X})=${nMx(qmul(x, x))}`)] }], `$-${bMx(qabs(x))}^2$ と書くと、$${nMx(qneg(qmul(x, x)))}$ になってしまう。`) }
           : !v.ok
             ? { why: why('等しくならないと、どうなの？', '計算まちがいではない。左辺と右辺が**ちがう数**になったので、この数は**解ではない**、ということ。', [{ fig: chkTable(p.xs, i + 1, val), note: '× のついた数は、解ではない' }]) }
-            : { why: why('1つ見つけたら、終わり？', '二次方程式の解は、ふつう**2つ**ある。のこりの数も、ぜんぶ入れてみよう。', [{ fig: chkTable(p.xs, i, val), note: 'まだ、しらべていない数がある' }]) }),
+            : { why: why('1つ見つけたら、終わり？', '二次方程式の解は、ふつう**2つ**ある。残りの数も、全部入れてみよう。', [{ fig: chkTable(p.xs, i, val), note: 'まだ、調べていない数がある' }]) }),
       quiz: choose(`$x=${X}$ を入れると、左辺は？`, `$${nMx(v.l)}$`, [
         flat && a2.n !== 0 && x.n < 0 && [off(qmul(Q(-2), qmul(a2, x2))), `$(${X})^2$ は、正の数になるよ`],
         flat && a2.n !== 0 && [off(qmul(a2, qadd(qmul(Q(2), x), qneg(x2)))), '$x^2$ は、2倍ではなく、同じ数を2回かけるよ'],
-        flat && a1.n !== 0 && [off(qmul(Q(-2), qmul(a1, x))), x.n < 0 ? '負の数をかけると、符号が変わるよ。$x$ の項を見なおそう' : '$x$ の項の符号を、たしかめよう'],
-        flat && a0.n !== 0 && [off(qneg(a0)), 'さいごの数の項も、いっしょに計算しよう'],
-        v.l.n !== 0 && [`$${nMx(qneg(v.l))}$`, '符号を、もう一度たしかめよう'],
+        flat && a1.n !== 0 && [off(qmul(Q(-2), qmul(a1, x))), x.n < 0 ? '負の数をかけると、符号が変わるよ。$x$ の項を見直そう' : '$x$ の項の符号を、確かめよう'],
+        flat && a0.n !== 0 && [off(qneg(a0)), '最後の数の項も、いっしょに計算しよう'],
+        v.l.n !== 0 && [`$${nMx(qneg(v.l))}$`, '符号を、もう一度確かめよう'],
         [off(Q(1)), 'もう一度、ゆっくり計算してみよう'],
       ]),
     });
@@ -176,7 +176,7 @@ export function solveChk(p: Of<'chk'>): KitSolution {
   const miss = p.xs.filter((_, i) => !val[i].ok);
   b.add([], {
     label: '解をまとめる',
-    goal: '等号が成り立った数を、ぜんぶ書く',
+    goal: '等号が成り立った数を、全部書く',
     desc: hit.length ? `等号が成り立ったのは ${okT}` : '等号が成り立つ数は、この中には無かった',
     fig: chkTable(p.xs, p.xs.length, val, true),
     why: why('ほかに、解はないの？', '二次方程式の解は、**多くても2つ**。3つめは無い。', [{ fig: q.roots.nums.length ? solFig(q.roots) : chkTable(p.xs, p.xs.length, val, true), note: q.roots.nums.length ? `この方程式の解は ${answerMx(q.roots)}` : 'この方程式には、解がない' }]),
@@ -189,7 +189,7 @@ export function solveChk(p: Of<'chk'>): KitSolution {
   return b.done({
     answer: okT,
     check: q.roots.nums.length && q.roots.kind !== 'line' ? `方程式を解くと、${answerMx(q.roots)}。${hit.length === q.roots.nums.length ? '入れて見つけた数と、同じになった！' : 'この中に無い解も、あることが分かる。'}` : '方程式を解いても、解はない。入れて調べた結果と合っている。',
-    doneGoal: '1つずつ入れて、たしかめられた！',
+    doneGoal: '1つずつ入れて、確かめられた！',
   });
 }
 
@@ -231,7 +231,7 @@ export function solveIs(p: Of<'is'>): KitSolution {
       r = toPoly(e.R.e);
     const open = /\(/.test(e.L.s + e.R.s),
       had = /\^2|x\(|\)\(|\)\^/.test(e.L.s + e.R.s);
-    const say = ok[i] ? `$x^2$ の項が残った。二次方程式**である**` : deg[i] === 3 ? '$x^3$ の項がある。二次方程式**ではない**' : deg[i] === 1 ? had ? '$x^2$ の項が**消えて**、一次方程式になった' : '$x^2$ の項が、はじめから無い。これは一次方程式' : '$x$ が、ぜんぶ消えてしまった。二次方程式**ではない**';
+    const say = ok[i] ? `$x^2$ の項が残った。二次方程式**である**` : deg[i] === 3 ? '$x^3$ の項がある。二次方程式**ではない**' : deg[i] === 1 ? had ? '$x^2$ の項が**消えて**、一次方程式になった' : '$x^2$ の項が、はじめから無い。これは一次方程式' : '$x$ が、全部消えてしまった。二次方程式**ではない**';
     b.group({
       label: `${A_NAMES[i]} を整理する`,
       goal: `${A_NAMES[i]} の右辺を 0 にして、x の2乗の項が残るかを見る`,
@@ -271,7 +271,7 @@ export function solveIs(p: Of<'is'>): KitSolution {
   const alt = [ok.map((x) => !x), ok.map(() => true), names.map((_, i) => ok.findIndex((x) => x) === i), ok.map((_, i) => i === 0)].map(pickT);
   b.add([], {
     label: '二次方程式をえらぶ',
-    goal: '2乗の項が残った式を、ぜんぶえらぶ',
+    goal: '2乗の項が残った式を、全部えらぶ',
     desc: okT === 'どれもちがう' ? '$x^2$ の項が残った式は、無かった' : `$x^2$ の項が残ったのは、${okT}`,
     fig: isTable(p, 3, tidy, ok, true),
     why: why('えらぶときの、こつは？', '「右辺を 0 → 整理 → いちばん高い次数を見る」の順に、どの式も同じように調べる。', [{ fig: isTable(p, 3, tidy, ok, true) }]),
@@ -330,29 +330,29 @@ export function solveNum(p: Of<'num'>): KitSolution {
   const S = p.pos ? r.xs.filter((_, i) => r.nums[i] > 0) : r.xs;
   const ans = S.length ? S.map((x) => `$x=${x}$`).join('、') : '';
   if (r.kind === 'none')
-    return b.done({ answer: 'あてはまる数はない', check: `2乗した数は、いつも $${R}$ より大きい。問題の数を見直そう。`, doneGoal: 'あてはまる数は、無かった！' });
+    return b.done({ answer: '当てはまる数はない', check: `2乗した数は、いつも $${R}$ より大きい。問題の数を見直そう。`, doneGoal: '当てはまる数は、無かった！' });
   b.add([], {
     label: '問題に合うかを見る',
-    goal: '求めた解が、問題の条件に合うかをたしかめる',
-    desc: !p.pos ? (r.xs.length > 1 ? '「ある数」なので、負の数でもよい。どちらも答えになる' : '「ある数」なので、どんな数でもよい。この解が答えになる') : S.length === r.xs.length ? `$x$ は正の数。求めた解は、${r.xs.length > 1 ? 'どちらも合う' : '条件に合っている'}` : S.length ? `$x$ は正の数なので、${ans} だけが答え` : '$x$ は正の数だけれど、正の解が無い。あてはまる数はない',
+    goal: '求めた解が、問題の条件に合うかを確かめる',
+    desc: !p.pos ? (r.xs.length > 1 ? '「ある数」なので、負の数でもよい。どちらも答えになる' : '「ある数」なので、どんな数でもよい。この解が答えになる') : S.length === r.xs.length ? `$x$ は正の数。求めた解は、${r.xs.length > 1 ? 'どちらも合う' : '条件に合っている'}` : S.length ? `$x$ は正の数なので、${ans} だけが答え` : '$x$ は正の数だけれど、正の解が無い。当てはまる数はない',
     fig: solFig(r),
-    why: why('なぜ、もう一度たしかめるの？', '方程式の解が、いつも**問題の答え**になるとはかぎらない。「正の数」「人数」「長さ」などの条件を見る。', [{ fig: solFig(r), note: p.pos ? '0 より右の点だけが、正の数' : r.xs.length > 1 ? 'どちらの点も、条件に合っている' : 'この点が、条件に合っている' }], '答える前に、問題文をもう一度読もう。'),
+    why: why('なぜ、もう一度確かめるの？', '方程式の解が、いつも**問題の答え**になるとはかぎらない。「正の数」「人数」「長さ」などの条件を見る。', [{ fig: solFig(r), note: p.pos ? '0 より右の点だけが、正の数' : r.xs.length > 1 ? 'どちらの点も、条件に合っている' : 'この点が、条件に合っている' }], '答える前に、問題文をもう一度読もう。'),
     quiz: S.length
       ? choose('問題の答えは、どれ？', ans, [
           S.length < r.xs.length && [answerMx(r).includes('±') ? answerMx(r) : r.xs.map((x) => `$x=${x}$`).join('、'), '問題に「正の数」と書いてあるよ'],
           S.length === r.xs.length && r.xs.length > 1 && [`$x=${r.xs[1]}$ だけ`, p.pos ? 'どちらも、正の数だよ' : '「ある数」は、負の数でもいいよ'],
           r.xs.length > 1 && [`$x=${r.xs[0]}$ だけ`, S.length < r.xs.length ? 'それは、正の数かな？' : 'もう1つの解も、条件に合うかな？'],
-          r.xs.length === 1 && ['あてはまる数はない', '求めた解は、条件に合っているよ'],
+          r.xs.length === 1 && ['当てはまる数はない', '求めた解は、条件に合っているよ'],
         ])
       : [],
   });
-  /* 答えの数（√ の無いとき）を、ぜんぶ問題文にもどして、たしかめる */
+  /* 答えの数（√ の無いとき）を、全部問題文にもどして、確かめる */
   const say = S.map((s) => {
     const z = s === r.xs[0] ? qadd(r.p, qneg(r.c)) : qadd(r.p, r.c);
     return `$x=${s}$ のとき、2乗した数は $${nMx(qmul(z, z))}$、$${p.m === 1 ? 'x' : `${p.m}x`}$ は $${nMx(qmul(z, Q(p.m)))}$`;
   });
   return b.done({
-    answer: ans || 'あてはまる数はない',
+    answer: ans || '当てはまる数はない',
     check: S.length && r.n === 1 ? `${say.join('。')}。${S.length > 1 ? 'どちらも、' : ''}2乗した数のほうが $${p.d}$ ${p.more ? '大きい' : '小さい'}。問題と合っている！` : q.check(),
     doneGoal: '問題の答えが出た！',
   });

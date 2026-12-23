@@ -285,7 +285,7 @@ export function spread(o: SpreadO): Scene {
     });
     const nw = em(wd(r.name)) * 12.5 + 10,
       mx = o.mu ? S.x(o.mu.v) : PW;
-    /* 名前が、真ん中のたての線と重なるときは、右はしへよせる */
+    /* 名前が、まん中のたての線と重なるときは、右はしへよせる */
     const right = mx < nw + 6 && mx < PW - nw - 6;
     els.push(seg(`${r.id}b`, at(4, y), at(PW - 4, y), { pen: 'g', w: 1 }), txt(`${r.id}n`, at(right ? PW - 4 : 4, y - RH + 18), wd(r.name), { anchor: right ? 'r' : 'l', pen: r.pen, bold: true, size: 12.5, box: true }));
     if (r.range) {
@@ -296,7 +296,7 @@ export function spread(o: SpreadO): Scene {
   return paper(els, base + 36, o.alt.replace(/-/g, '−'));
 }
 
-/* ---- しらべる表（○ と ×） ---- */
+/* ---- 調べる表（○ と ×） ---- */
 
 /** m は印（○・×・？）。w は右の列に出すことば */
 export function checks(rows: readonly { t: string; m: string; pen?: Pen; hot?: boolean }[], y: number = 116, rh: number = 30): El[] {
@@ -338,7 +338,7 @@ export function chipFig(cs: readonly Chip[], N: number, chosen: readonly number[
   });
   let y = 2 + Math.ceil(cs.length / per) * ch + 6;
   if (N <= 100) {
-    /* 名簿：1 から N までのます。選ばれた番号に色がつく */
+    /* 名簿：1 から N までのマス。選ばれた番号に色がつく */
     const cols = N <= 40 ? 10 : 20,
       w = PW / cols,
       h = cols === 10 ? 20 : 19;
@@ -411,7 +411,7 @@ export function meanFig(o: MeanO): Scene {
   return paper(els, base + (lo > 0 ? 36 : 24), o.alt.replace(/-/g, '−'));
 }
 
-/* ---- ぜんぶの中の一部（円と円） ---- */
+/* ---- 全部の中の一部（円と円） ---- */
 
 /** 大きい箱の中に、小さい箱。母集団の取りちがえを見せる */
 export function nest(big: string, small: string, o: { shape?: Shape; reach?: 'small' | 'big'; alt: string }): Scene {

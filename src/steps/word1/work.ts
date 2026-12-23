@@ -19,7 +19,7 @@ const NW = 48,
   H = 30;
 
 /** 仕事の全体を1本の帯で表し、1日分ずつに区切る。pre は先に1人でした日数、done はそのあとの日数。
- *  one は、はじめの1ますを目立たせて横に書く文字。v は、帯のまん中に書く文字 */
+ *  one は、はじめの1マスを目立たせて横に書く文字。v は、帯のまん中に書く文字 */
 function job(id: string, y: number, who: string, pen: Pen, total: number, o: { pre?: number; done?: number; one?: string; v?: string } = {}): El[] {
   const x0 = NW + 1,
     u = BW / total,
@@ -121,7 +121,7 @@ export const work: Word<Work> = {
       const num = n === NUM;
       const xa = n >= AX ? X * (n === AX ? k : 1) : 0,
         xb = n >= BX ? X * (n === BX ? k : 1) : 0;
-      return sheet(`仕事の全体を1本の帯で表した図。A さんは${a}${u}、B さんは${b}${u}で全部になる${n >= EQ ? '。2人の分を合わせると、ちょうど全体になる' : n >= 2 ? `。1ますが${one}` : ''}`, [
+      return sheet(`仕事の全体を1本の帯で表した図。A さんは${a}${u}、B さんは${b}${u}で全部になる${n >= EQ ? '。2人の分を合わせると、ちょうど全体になる' : n >= 2 ? `。1マスが${one}` : ''}`, [
         (y) => ({
           els: job('ja', y, '"A さん"', 'c', a, {
             ...(n >= 4 && t ? { pre: t } : {}),

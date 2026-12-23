@@ -77,9 +77,9 @@ export function askSum(g: readonly Term[], r: readonly Term[]): Quiz[] {
     const c = nums.slice(1).reduce((s, u) => qadd(s, qneg(u.c)), nums[0].c);
     ng.push([M(plainMx(swap('', c))), `数の項 $${plainMx(nums)}$ を、符号もふくめて計算しよう`]);
   }
-  if (x) ng.push([M(plainMx(swap(main, qneg(x.c)))), '符号を、もう一度たしかめよう']);
-  if (x) ng.push([M(plainMx(swap(main, qadd(x.c, Q1)))), '係数の計算を、もう一度たしかめよう']);
-  if (!main && ng.length < 2 && r.length) ng.push([M(plainMx(r.map((t, i) => (i ? t : z(t, qneg(t.c)))))), '符号を、もう一度たしかめよう']);
+  if (x) ng.push([M(plainMx(swap(main, qneg(x.c)))), '符号を、もう一度確かめよう']);
+  if (x) ng.push([M(plainMx(swap(main, qadd(x.c, Q1)))), '係数の計算を、もう一度確かめよう']);
+  if (!main && ng.length < 2 && r.length) ng.push([M(plainMx(r.map((t, i) => (i ? t : z(t, qneg(t.c)))))), '符号を、もう一度確かめよう']);
   return pick('まとめると、どれ？', M(plainMx(r)), ng.map((v) => (v && v[0] !== '$0$' ? v : v && r.length && plainMx(r) !== '0' ? v : v)));
 }
 /** これで終わりか（種類のちがう項どうし） */
@@ -115,7 +115,7 @@ export function askDist(src: string, k: Rat, ts: readonly Term[], kk: string): Q
   const some = (f: (t: Term, i: number) => Term): string => plainMx(ok.map(f));
   return pick(`$${src}$ を計算すると、どれ？`, M(plainMx(ok)), [
     ts.length > 1 && [M(some((t, i) => (i ? z(t, k.n < 0 ? qneg(ts[i].c) : ts[i].c) : t))), `$${kk}$ は、うしろの項にもかけるよ`],
-    k.n < 0 && ts.length > 1 && [M(some((t, i) => (i ? z(t, qneg(t.c)) : t))), 'うしろの項の符号を、たしかめよう。負の数をかけると、符号が変わるよ'],
+    k.n < 0 && ts.length > 1 && [M(some((t, i) => (i ? z(t, qneg(t.c)) : t))), 'うしろの項の符号を、確かめよう。負の数をかけると、符号が変わるよ'],
     k.n < 0 && [M(some((t) => z(t, qneg(t.c)))), `かけるのは $${kk}$。符号も変わるよ`],
     k.n > 0 && ts.length > 1 && [M(some((t, i) => (i ? z(t, qneg(t.c)) : t))), '正の数をかけても、符号は変わらないよ'],
     /* 3x+0 のような、だれも書かない式は出さない */
@@ -131,10 +131,10 @@ export function askShare(src: string, k: Rat, ts: readonly Term[]): Quiz[] {
     ts.length > 1 && [M(some((t, i) => (i ? z(t, ts[i].c) : t))), `うしろの項も、$${nMx(k)}$ でわるよ`],
     ts.length > 1 && [M(some((t, i) => (i ? t : z(t, ts[0].c)))), `はじめの項も、$${nMx(k)}$ でわるよ`],
     k.n < 0 && [M(some((t) => z(t, qneg(t.c)))), '負の数でわると、符号が変わるよ'],
-    ts.length > 1 && [M(some((t, i) => (i ? z(t, qneg(t.c)) : t))), 'うしろの項の符号を、たしかめよう'],
+    ts.length > 1 && [M(some((t, i) => (i ? z(t, qneg(t.c)) : t))), 'うしろの項の符号を、確かめよう'],
   ]);
 }
-/** ÷ 分数 を、× 逆数 になおす */
+/** ÷ 分数 を、× 逆数 に直す */
 export function askInv(before: string, r: Rat): Quiz[] {
   const inv = qdiv(Q1, r),
     p = (v: Rat): string => (v.n < 0 ? `(${nMx(v)})` : nMx(v));
@@ -149,14 +149,14 @@ export function askInv(before: string, r: Rat): Quiz[] {
 export function askTerm(src: string, r: Term, b: Term, k: Rat, div: boolean): Quiz[] {
   const l = monoMx(r.m);
   return pick(`$${src}$ を計算すると、どれ？`, M(termMx(r)), [
-    r.c.n !== 0 && k.n < 0 !== false && [M(termMx({ ...r, c: qneg(r.c) })), '符号を、たしかめよう。負の数が1つなら負、2つなら正になるよ'],
+    r.c.n !== 0 && k.n < 0 !== false && [M(termMx({ ...r, c: qneg(r.c) })), '符号を、確かめよう。負の数が1つなら負、2つなら正になるよ'],
     !div && isI(k) && [M(termMx(z(r, qadd(b.c, k)))), l ? '$×$ だから、係数は、たすのではなく、かけるよ' : '$×$ だから、たすのではなく、かけるよ'],
     !div && isI(k) && l !== '' && [M(plainMx([z(b, b.c), { k: 't', id: '', c: k, m: {} }])), '$×$ は、かけ算。たし算やひき算ではないよ'],
     div && isI(k) && [M(termMx(z(r, qadd(b.c, qneg(qabs(k)))))), '$÷$ だから、ひくのではなく、わるよ'],
     div && k.d !== 1 && [M(termMx({ ...r, c: qmul(b.c, k), over: qmul(b.c, k).d !== 1 })), 'わる数を、逆数にするのを忘れずに'],
     l !== '' && r.c.n !== 0 && [M(nMx(r.c)), `計算したのは係数だけ。$${l}$ は、そのまま残るよ`],
-    r.c.n !== 0 && [M(termMx({ ...r, c: qneg(r.c) })), '符号を、もう一度たしかめよう'],
-    [M(termMx({ ...r, c: qadd(r.c, Q1) })), '計算を、もう一度たしかめよう'],
+    r.c.n !== 0 && [M(termMx({ ...r, c: qneg(r.c) })), '符号を、もう一度確かめよう'],
+    [M(termMx({ ...r, c: qadd(r.c, Q1) })), '計算を、もう一度確かめよう'],
   ]);
 }
 /** 項が1つだけのかっこ：5x−(−3x) */
@@ -166,13 +166,13 @@ export function askOne(src: string, ok: readonly Term[]): Quiz[] {
     [M(plainMx(ok.map((t, i) => (i ? t : { ...t, c: qneg(t.c) })))), 'はじめの項の符号は、そのままだよ'],
   ]);
 }
-/** 書き方をなおす */
+/** 書き方を直す */
 export function askTidy(from: string, to: Term): Quiz[] {
   const l = monoMx(to.m);
   return pick(`$${from}$ は、どう書く？`, M(termMx(to)), [
     l !== '' && [M(nMx(to.c, !!to.dec)), `文字の $${l}$ は、消えないよ`],
     to.c.n !== 0 && [M(termMx({ ...to, c: qneg(to.c) })), '符号は、変わらないよ'],
-    to.c.n !== 0 && [M(termMx({ ...to, c: qadd(to.c, Q1) })), '係数を、もう一度たしかめよう'],
+    to.c.n !== 0 && [M(termMx({ ...to, c: qadd(to.c, Q1) })), '係数を、もう一度確かめよう'],
     to.c.n === 0 && ['$1$', '$0$ に何をかけても、$0$ になるよ'],
   ]);
 }

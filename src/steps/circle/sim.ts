@@ -10,7 +10,7 @@ import { choose, eq, rOpt, say, steps, until, vals, why, type KitSolution, type 
 import { whyDia, whySame } from './whys.ts';
 
 /** 長さを書く辺：[辺, 書く文字, 色, その文字を置かないがわの点, 辺の上のどこに置くか（0〜1）]。
- *  点の名前のかわりに 'up'・'down'・'top' と書くと、図のすみに「PB＝14cm」のように書く（とちゅうに点がある、長い辺） */
+ *  点の名前のかわりに 'up'・'down'・'top' と書くと、図のすみに「PB＝14cm」のように書く（途中に点がある、長い辺） */
 type Len = readonly [string, string, Pen, string, number?];
 const CORNER: Record<string, P2> = { up: [70, 222], down: [70, 26], top: [282, 228] };
 interface Job {
@@ -102,7 +102,7 @@ function simFig(j: Job, st: { n?: number; tri?: boolean; hot?: number; arc?: Sho
       angs.push({ id: `g${i}${m}`, w: wOf(j.g, k), v: a.right ? '' : ANG[i], pen: i ? 'c' : 'd', ...(a.right ? { right: true } : {}), ...(st.hot === i ? { hot: true } : {}) });
     }),
   );
-  /* とちゅうで使う、3つめの角 */
+  /* 途中で使う、3つめの角 */
   const pre = st.pre === undefined ? undefined : j.a[st.pre];
   if (pre?.pre) {
     if (!angs.length) angs.push({ id: 'g00', w: wOf(j.g, pre.p[0]), v: ANG[st.pre!], pen: 'd', hot: true });
@@ -473,7 +473,7 @@ function simdJob(p: SimDP): Job {
     g,
     t: ['ACH', 'CBH'],
     a: [
-      { p: ['AHC', 'CHB'], right: true, line: '$CH⊥AB$ だから、$∠AHC=∠CHB=90°$', label: '2つの直角', desc: '$CH$ は垂線なので、左右のどちらの角も $90°$', quiz: choose('$CH⊥AB$ から、等しいと言える角は？', '$∠AHC$ と $∠CHB$', [['$∠ACH$ と $∠BCH$', '垂線が $∠ACB$ を2等分するとは、かぎらないよ'], ['$∠CAH$ と $∠CBH$', '左右の三角形の、形の向きをよく見よう']]), why: why('なぜ、どちらも 90° なの？', '垂直は、**直角に交わる** こと。右がわも左がわも、同じ $90°$ になる。', [{ lines: [eq('∠AHC+∠CHB', '180°')] }]) },
+      { p: ['AHC', 'CHB'], right: true, line: '$CH⊥AB$ だから、$∠AHC=∠CHB=90°$', label: '2つの直角', desc: '$CH$ は垂線なので、左右のどちらの角も $90°$', quiz: choose('$CH⊥AB$ から、等しいと言える角は？', '$∠AHC$ と $∠CHB$', [['$∠ACH$ と $∠BCH$', '垂線が $∠ACB$ を2等分するとは、かぎらないよ'], ['$∠CAH$ と $∠CBH$', '左右の三角形の、形の向きをよく見よう']]), why: why('なぜ、どちらも 90° なの？', '垂直は、**直角に交わる** こと。右側も左側も、同じ $90°$ になる。', [{ lines: [eq('∠AHC+∠CHB', '180°')] }]) },
       { p: ['CAH', 'BCH'], line: '$AB$ は直径で $∠ACB=90°$ だから、$∠CAH=90°-∠ACH=∠BCH$', label: '直径から等しい角', desc: '$△ACH$ では $∠CAH+∠ACH=90°$。$∠ACB=90°$ なので、$∠BCH+∠ACH$ も $90°$。だから、残りどうしが等しい', quiz: choose('$∠ACB$ の大きさは？', '$90°$', [['$∠AHC$ の2倍', '$AB$ は **直径**。$C$ は円の周の上の点だよ'], ['このままでは分からない', '$AB$ は **直径**。半円の弧に対する円周角は、何度だったかな？']]), why: whyDia() },
     ],
     lens: [['AH', cm(p.a), 'k', 'C'], ['CH', cm(p.h), 'k', 'B'], ['HB', '', 'e', 'C']],
@@ -600,7 +600,7 @@ export const simb: Sub<SimBP> = {
       r: [['DB', 'DA'], ['DE', 'DB']],
       v: { DB: p.d, DA: null, DE: p.e },
       after: (b, x, up) =>
-        b.add(eq('#e{AE}', `DA-DE=${mx(x)}-${mx(p.e)}=#e{${mx(qsub(x, p.e))}}`), { label: 'DE をひく', goal: '求めるのは AE なので、全体からひく', desc: '$DA$ から $DE$ をひいた残りが $AE$', quiz: choose('$AE$ は、どうやって求める？', '$DA-DE$', [['$DA$ のまま', '$x$ は $DA$ の長さ。問題で聞かれているのは、$AE$ だよ'], ['$DA+DE$', '$E$ は、$DA$ の **途中** にある点だよ']]), why: why('なぜ、はじめから AE を x にしないの？', '相似な三角形の **辺** は、$DA$ のほう。$AE$ は、どちらの三角形の辺でもない。', [{ lines: [eq('DA', 'DE+AE')] }], '求めた $x$ が何の長さなのかを、さいごに見なおそう。'), ...up({ x: cm(x), lab: { EA: cm(qsub(x, p.e)) } }) }),
+        b.add(eq('#e{AE}', `DA-DE=${mx(x)}-${mx(p.e)}=#e{${mx(qsub(x, p.e))}}`), { label: 'DE をひく', goal: '求めるのは AE なので、全体からひく', desc: '$DA$ から $DE$ をひいた残りが $AE$', quiz: choose('$AE$ は、どうやって求める？', '$DA-DE$', [['$DA$ のまま', '$x$ は $DA$ の長さ。問題で聞かれているのは、$AE$ だよ'], ['$DA+DE$', '$E$ は、$DA$ の **途中** にある点だよ']]), why: why('なぜ、はじめから AE を x にしないの？', '相似な三角形の **辺** は、$DA$ のほう。$AE$ は、どちらの三角形の辺でもない。', [{ lines: [eq('DA', 'DE+AE')] }], '求めた $x$ が何の長さなのかを、最後に見直そう。'), ...up({ x: cm(x), lab: { EA: cm(qsub(x, p.e)) } }) }),
       answer: (x) => `$AE=${cm(qsub(x, p.e))}$`,
       check: (x) => `$DE×DA=${mx(p.e)}×${mx(x)}=${mx(qmul(p.e, x))}$、$DB×DB=${mx(p.d)}×${mx(p.d)}=${mx(qmul(p.d, p.d))}$ で等しい。$DA=${mx(p.e)}+${mx(qsub(x, p.e))}=${mx(qadd(p.e, qsub(x, p.e)))}$ にもなっている。`,
     }, simFig(j0, {}));

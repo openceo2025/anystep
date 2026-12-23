@@ -21,7 +21,7 @@ export const coefs = (i: number): [number, number] => {
 };
 const term = (i: number): string => mxOf(pol({ a: coefs(i)[0], b: coefs(i)[1] }));
 
-/** ますをならべた図。show 番目まで書く */
+/** マスをならべた図。show 番目まで書く */
 function listFig(n: number, show: number, text: (i: number) => string, hot: Record<number, Pen>, alt: string): Scene {
   const cols = n > 10 ? 3 : 2,
     rows = Math.ceil(n / cols);
@@ -64,7 +64,7 @@ function fibJob(a: number, b0: number, last: boolean): Job {
         goal: 'はじめの2つの数を、文字にする', desc: '数のときと同じように、前の2つの式をたしていく',
         quiz: chooseVal('3番目が $a+b$ のとき、4番目は？', '$a+2b$', [['$2a+b$', '4番目は、2番目の $b$ と、3番目の $a+b$ の和だよ'], ['$a+b+1$', '1 ずつふえる列ではないよ'], ['$2a+2b$', '3番目の2倍ではないよ。前の2つをたそう']]),
         fig: fL(5),
-        why: why('なぜ、文字は2つでいいの？', '3番目からあとは、はじめの2つで決まる。だから、文字は $a$ と $b$ だけで足りる。', [{ play: [fL(2), fL(3), fL(4), fL(5), fL(6)], note: '前の2つのますの式をたすと、次の式になる' }]),
+        why: why('なぜ、文字は2つでいいの？', '3番目からあとは、はじめの2つで決まる。だから、文字は $a$ と $b$ だけで足りる。', [{ play: [fL(2), fL(3), fL(4), fL(5), fL(6)], note: '前の2つのマスの式をたすと、次の式になる' }]),
       });
       if (last) {
         b.add([say('これを続けると、17番目は、'), calc0('610a+987b')], { label: '17番目の式', goal: '同じ計算を、17番目まで続ける', desc: '$a$ の係数どうし、$b$ の係数どうしをたしていく', fig: fL(17, { 17: 'e' }), quiz: chooseVal('15番目が $233a+377b$、16番目が $377a+610b$。17番目は？', '$610a+987b$', [['$610a+610b$', '$b$ の係数も、2つをたそう'], ['$754a+1220b$', '16番目の2倍ではないよ'], ['$377a+987b$', '$a$ の係数も、2つをたそう']]), fresh: true });
@@ -174,7 +174,7 @@ export const MAGIC: Part[] = [
     read(v) {
       const m = rInt(v.f[0], '月', { min: 1, max: 12 }),
         d = rInt(v.f[1], '日', { min: 1, max: 31 });
-      if (d > DAYS[m - 1]) throw new UserError(`${m}月に ${d}日はありません。日を見なおしてください`);
+      if (d > DAYS[m - 1]) throw new UserError(`${m}月に ${d}日はありません。日を見直してください`);
       return bdayJob(m, d);
     },
   },

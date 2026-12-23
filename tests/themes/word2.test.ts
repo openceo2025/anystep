@@ -1,5 +1,5 @@
 /* 連立方程式の文章題：答えを、連立方程式を使わずに確かめる。
- *   ・答えの数を、問題の文のとおりに JavaScript で計算しなおして、合うかを見る（エンジンの式や計算は使わない）
+ *   ・答えの数を、問題の文のとおりに JavaScript で計算し直して、合うかを見る（エンジンの式や計算は使わない）
  *   ・位を入れかえる・列車が動く・バイクが往復する、などは、じっさいに動かしてみる */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -198,7 +198,7 @@ test('数を順に変えても、答えるか、「あり得ない」と言う�
 });
 
 test('「あり得ない」と言うのは、ほんとうに答えが無いときだけ', () => {
-  /* 小さい数を、ぜんぶためす */
+  /* 小さい数を、全部ためす */
   const all = (k: string, o: string[], f: number[], lim: number): boolean => {
     for (let x = 1; x <= lim; x++) for (let y = 1; y <= lim; y++) if (FIT[k](f, o, [x, y])) return true;
     return false;

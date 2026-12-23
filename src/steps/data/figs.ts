@@ -250,7 +250,7 @@ export interface HistO {
 export interface HistG {
   x(v: number): number;
   y(f: number): number;
-  /** i 番の柱の左はし・右はし・真ん中 */
+  /** i 番の柱の左はし・右はし・まん中 */
   col(i: number): [number, number, number];
   L: number;
   R: number;
@@ -388,7 +388,7 @@ export function vline(id: string, x: number, g: Pick<HistG, 'base' | 'top'>, lab
     ...(label ? [txt(`${id}t`, o.below ? at(x, g.base + 26) : at(o.lx ?? clamp(x, 28, PW - 28), y0 - 9), label, { pen, bold: true, size: 13.5, box: true })] : []),
   ];
 }
-/** よこにならぶ文字の真ん中の位置を、重ならないように少しずつ左右へずらす。xs は小さい順、ws は文字の幅 */
+/** よこにならぶ文字のまん中の位置を、重ならないように少しずつ左右へずらす。xs は小さい順、ws は文字の幅 */
 export function apart(xs: readonly number[], ws: readonly number[], gap: number = 7): number[] {
   const r = [...xs];
   for (let t = 0; t < 40; t++)
@@ -458,7 +458,7 @@ export function levelFig(D: Data, o: { flat?: boolean; mean?: boolean; val?: str
     m = qnum(meanOf(D)),
     lo = Math.min(...vs),
     hi = Math.max(...vs);
-  /* 値がどれも大きいとき（身長など）は、0 からかくと差が見えないので、とちゅうからかく */
+  /* 値がどれも大きいとき（身長など）は、0 からかくと差が見えないので、途中からかく */
   const base = lo > 0 && lo > (hi - lo) * 1.2 ? lo - (hi - lo || 1) * 0.6 : Math.min(0, lo) - (hi - Math.min(0, lo)) * (lo < (hi - lo) * 0.25 ? 0.18 : 0);
   const H = 168,
     top = 20,
@@ -470,7 +470,7 @@ export function levelFig(D: Data, o: { flat?: boolean; mean?: boolean; val?: str
   const size = Math.min(13, (w + gap - 1) / wide);
   const els: El[] = [];
   vs.forEach((v0, i) => {
-    /* わからない値は、答えが見えないように、平均の高さの点線のわくにしておく */
+    /* 分からない値は、答えが見えないように、平均の高さの点線のわくにしておく */
     const hide = o.x === i && !o.show,
       v = hide ? m : v0;
     const x = x0 + i * (w + gap),

@@ -1,5 +1,5 @@
 /* 方程式を使う型：3辺から高さ（tri3）・長方形の折り返し（fold）・正方形の折り返し（foldp）・3辺が x の式（xeq）。
- * わからない長さを x とおいて、三平方の定理で方程式を立てる。
+ * 分からない長さを x とおいて、三平方の定理で方程式を立てる。
  * x² が両辺にあって消える方程式は、ここで短く解く（quad.ts は、x² が残る方程式に使う）。 */
 import { Q, qadd, qdiv, qmul, qneg, qsub, type Rat } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
@@ -58,14 +58,14 @@ function tri3Job(ab: Len, bc: Len, ca: Len): Job {
     solve() {
       const f = bs(),
         o = steps();
-      o.start([], { label: '問題の図', desc: '3辺はわかるが、高さがわからない', goal: '高さを求めてから、面積を求める', fig: f.at({}) });
+      o.start([], { label: '問題の図', desc: '3辺は分かるが、高さが分からない', goal: '高さを求めてから、面積を求める', fig: f.at({}) });
       f.look = f.mix({ help: [TH], names: 'ABCH', angs: [{ a: top + 'H' + U, right: true }], labs: { [UH]: { v: 'x', pen: 'e' }, [HV]: { v: dx, pen: 'e' } } });
       o.add([say(`$${top}$ から $${U}${V}$ に垂線 $${TH}$ をひき、$${UH}=x$ とおく`), eq(HV, dx)], {
         label: '垂線をひいてxをおく',
-        goal: '直角三角形を2つ作り、わからない長さを $x$ で表す',
+        goal: '直角三角形を2つ作り、分からない長さを $x$ で表す',
         desc: `$${U}${V}=${Dm}$ なので、残りの $${HV}$ は $${dx}$ と表せる`,
         quiz: chooseVal(`$${UH}=x$ とおくと、$${HV}$ は？`, M(dx), [[M(`x-${Dm}`), `$${U}${V}$ 全体から、$x$ をひこう`], [M(`${Dm}+x`), `$${HV}$ は、$${U}${V}$ より短いよ`], [M('x'), `垂線が底辺を2等分するのは、二等辺三角形のときだけ`]].filter((z) => !(near(pp, qq) && z[0] === '$x$')) as Ng[]),
-        why: why('Hは、真ん中ではないの？', `垂線が底辺を**2等分する**のは、左右の辺が等しい二等辺三角形だけ。${near(pp, qq) ? 'この三角形は二等辺なので、真ん中になる。計算でも、たしかめられる。' : `ここでは $${p.s}$ と $${q.s}$ でちがうので、$x$ とおく。`}`, [{ fig: f.at({ fills: [{ p: top + U + 'H', pen: 'a', fill: 0.22 }, { p: top + V + 'H', pen: 'c', fill: 0.22 }] }), note: near(pp, qq) ? '左右の直角三角形は合同' : '左右の直角三角形は、形も大きさもちがう' }]),
+        why: why('Hは、まん中ではないの？', `垂線が底辺を**2等分する**のは、左右の辺が等しい二等辺三角形だけ。${near(pp, qq) ? 'この三角形は二等辺なので、まん中になる。計算でも、確かめられる。' : `ここでは $${p.s}$ と $${q.s}$ でちがうので、$x$ とおく。`}`, [{ fig: f.at({ fills: [{ p: top + U + 'H', pen: 'a', fill: 0.22 }, { p: top + V + 'H', pen: 'c', fill: 0.22 }] }), note: near(pp, qq) ? '左右の直角三角形は合同' : '左右の直角三角形は、形も大きさもちがう' }]),
         fig: f.at({}),
         fresh: true,
       });
@@ -77,17 +77,17 @@ function tri3Job(ab: Len, bc: Len, ca: Len): Job {
         goal: `左右の直角三角形で、三平方の定理を使う`,
         desc: `#a{左の三角形}と#c{右の三角形}は、高さ $${TH}$ が**共通**`,
         quiz: quiz('2つの直角三角形に共通な辺は？', `$${TH}$`, [[`$${UH}$`, `$${UH}$ は、片方の三角形だけの辺だよ`], [`$${tu[1]}$`, '2つの三角形の境目にある辺をさがそう']]),
-        why: why('なぜ、2通りに表すの？', `$x$ と $${TH}$ の2つがわからないので、式が1つでは決まらない。共通な $${TH}^2$ を2通りに書くと、$x$ だけの方程式になる。`, [{ play: [f.at(L1), f.at(L2)], note: 'どちらの三角形でも、赤い高さは同じ長さ' }]),
+        why: why('なぜ、2通りに表すの？', `$x$ と $${TH}$ の2つが分からないので、式が1つでは決まらない。共通な $${TH}^2$ を2通りに書くと、$x$ だけの方程式になる。`, [{ play: [f.at(L1), f.at(L2)], note: 'どちらの三角形でも、赤い高さは同じ長さ' }]),
         fig: f.at(both),
         fresh: true,
       });
       const [p2, q2, d2, dd] = [nMx(Pq), nMx(Qq), nMx(sq(D)), nMx(qmul(Q(2), D))];
       const xm = nMx(x);
       const rest = qsub(Qq, sq(D));
-      o.group({ label: '方程式を解く', goal: '2つの式を等しいとおいて、$x$ を求める', desc: `$x=${xm}$`, quiz: chooseVal('$x$ の値は、どれ？', M(`x=${xm}`), [[M(`x=${nMx(qdiv(D, Q(2)))}`), '垂線が底辺を2等分するのは、二等辺三角形のときだけだよ'], [M(`x=${nMx(qsub(D, x))}`), `それは $${HV}$ の長さだよ`], [M(`x=${nMx(qmul(x, Q(2)))}`), '展開したときの、真ん中の項をたしかめよう']]) });
+      o.group({ label: '方程式を解く', goal: '2つの式を等しいとおいて、$x$ を求める', desc: `$x=${xm}$`, quiz: chooseVal('$x$ の値は、どれ？', M(`x=${xm}`), [[M(`x=${nMx(qdiv(D, Q(2)))}`), '垂線が底辺を2等分するのは、二等辺三角形のときだけだよ'], [M(`x=${nMx(qsub(D, x))}`), `それは $${HV}$ の長さだよ`], [M(`x=${nMx(qmul(x, Q(2)))}`), '展開したときの、まん中の項を確かめよう']]) });
       o.step(eq(`${p2}-x^2`, `${q2}-(${dx})^2`), { label: '等しいとおく', desc: '2乗できる数は、計算しておく', fresh: true });
-      o.step(eq(`${p2}-x^2`, `${q2}-(${d2}-${dd}x+x^2)`), { label: '2乗を展開する', desc: `$(${dx})^2=${d2}-${dd}x+x^2$。前に − があるので、かっこは残しておく`, why: why('真ん中の項は、どこから？', `$(a-b)^2=a^2-2ab+b^2$。$2×${Dm}×x$ をわすれないこと。`, [{ lines: eq(`(${dx})^2`, `${d2}-${dd}x+x^2`), note: `$${d2}-x^2$ や $${d2}+x^2$ では、ない` }]) });
-      o.step(eq(`${p2}-x^2`, `${q2}-${d2}+${dd}x-x^2`), { label: 'かっこをはずす', desc: '前が − なので、かっこの中の符号がぜんぶ変わる' });
+      o.step(eq(`${p2}-x^2`, `${q2}-(${d2}-${dd}x+x^2)`), { label: '2乗を展開する', desc: `$(${dx})^2=${d2}-${dd}x+x^2$。前に − があるので、かっこは残しておく`, why: why('まん中の項は、どこから？', `$(a-b)^2=a^2-2ab+b^2$。$2×${Dm}×x$ をわすれないこと。`, [{ lines: eq(`(${dx})^2`, `${d2}-${dd}x+x^2`), note: `$${d2}-x^2$ や $${d2}+x^2$ では、ない` }]) });
+      o.step(eq(`${p2}-x^2`, `${q2}-${d2}+${dd}x-x^2`), { label: 'かっこをはずす', desc: '前が − なので、かっこの中の符号が全部変わる' });
       o.step(eq(p2, `${rest.n ? nMx(rest) : ''}${rest.n ? '+' : ''}${dd}x`), { label: '両辺からx²を消す', desc: `両辺に $x^2$ をたすと、$-x^2$ が消える。$${q2}-${d2}=${nMx(rest)}$` });
       if (rest.n) o.step(eq(`${dd}x`, `${p2}${sMx(qneg(rest))}=${nMx(qsub(Pq, rest))}`), { label: '移項する', desc: `$${nMx(rest)}$ を左辺へ移し、左右を入れかえる` });
       else o.step(eq(`${dd}x`, p2), { label: '左右を入れかえる', desc: '$x$ の項を左辺に書く' });
@@ -95,7 +95,7 @@ function tri3Job(ab: Len, bc: Len, ca: Len): Job {
       const h = tri(o, f, { legs: [UH, TH], hyp: tu[0], v: { [UH]: num(x), [tu[0]]: p }, label: '高さを求める', goal: `直角三角形 $${top}${UH}$ で、高さ $${TH}$ を求める`, quiz: false });
       const S = calcG(o, `[1/2]×${d.s}×${h.s}`, { label: '面積を求める', goal: '底辺×高さ÷2 で、面積を求める', first: `底辺は $${U}${V}=${d.s}$、高さは $${TH}=${h.s}$`, q: '$△ABC$ の面積は、どれ？', ng: [[`[1/2]×${xm}×${h.s}`, 'それは、片方の直角三角形の面積だよ'], [`${d.s}×${h.s}`, '三角形なので、半分にしよう'], [`[1/2]×${d.s}×${p.s}`, '高さは、ななめの辺ではないよ']], fig: f.set({ fills: [{ p: 'ABC', pen: 'b', fill: 0.2 }] }) });
       const oh = qsub(D, x);
-      return o.done({ answer: `高さ $${h.s}'cm'$、面積 $${S.s}'cm'^2$`, check: `反対がわの三角形でもたしかめる。$${HV}=${Dm}-${xm}=${nMx(oh)}$ で、$${powMx(h.s)}+${powMx(nMx(oh))}=${nMx(sqOf(h))}+${nMx(sq(oh))}=${nMx(Qq)}$。$${tu[1]}^2$ と同じになる。`, doneGoal: '高さと面積がわかった！' });
+      return o.done({ answer: `高さ $${h.s}'cm'$、面積 $${S.s}'cm'^2$`, check: `反対側の三角形でも確かめる。$${HV}=${Dm}-${xm}=${nMx(oh)}$ で、$${powMx(h.s)}+${powMx(nMx(oh))}=${nMx(sqOf(h))}+${nMx(sq(oh))}=${nMx(Qq)}$。$${tu[1]}^2$ と同じになる。`, doneGoal: '高さと面積が分かった！' });
     },
   };
 }
@@ -152,7 +152,7 @@ function foldDia(ab: Len, bc: Len): Job {
       const mv = foldMove(g, moving, { C2: P.C }, P.B, P.D);
       f.look = after;
       const wy = { p: 'EBD', pen: 'b' as const, fill: 0.25 };
-      o.add(say('$△BC′D$ は、$△BCD$ を折り返したもの'), { label: '折り返す', goal: '折り返した図をかく', desc: '折っても、長さと角の大きさは変わらない。$BC′=BC$、$C′D=CD$', fig: f.at({ fills: [{ p: 'BC2D', pen: 'c', fill: 0.25 }] }), tween: mv, ms: 1800, why: why('折ると、何が等しくなる？', '折り返す前と後の図形は**合同**。重なるはずの辺と角に、同じ印をつけよう。', [{ play: [0, 0.35, 0.7, 1].map((t) => mv(t)), note: '$C$ が、折り目の反対がわの $C′$ に移る' }]) });
+      o.add(say('$△BC′D$ は、$△BCD$ を折り返したもの'), { label: '折り返す', goal: '折り返した図をかく', desc: '折っても、長さと角の大きさは変わらない。$BC′=BC$、$C′D=CD$', fig: f.at({ fills: [{ p: 'BC2D', pen: 'c', fill: 0.25 }] }), tween: mv, ms: 1800, why: why('折ると、何が等しくなる？', '折り返す前と後の図形は**合同**。重なるはずの辺と角に、同じ印をつけよう。', [{ play: [0, 0.35, 0.7, 1].map((t) => mv(t)), note: '$C$ が、折り目の反対側の $C′$ に移る' }]) });
       f.look = f.mix({ labs: {} });
       o.add(eq('EB', 'ED'), {
         label: '等しい辺を見つける', goal: '$△EBD$ が、どんな三角形かを調べる', desc: '底角が等しいので、$△EBD$ は二等辺三角形',
@@ -162,7 +162,7 @@ function foldDia(ab: Len, bc: Len): Job {
       });
       f.look = f.mix({ labs: { ED: { v: 'x', pen: 'e' }, EB: { v: 'x', pen: 'e' }, AE: { v: `${bs}-x`, pen: 'a' } }, tick: { EB: 0, ED: 0 } });
       o.add([say('$ED=x$ とおく'), eq('EB', 'x'), eq('AE', `${bs}-x`)], {
-        label: 'xを図に書きこむ', goal: 'わからない長さを、$x$ で表す', desc: `$AD=${bs}$ なので、残りの $AE$ は $${bs}-x$`,
+        label: 'xを図に書きこむ', goal: '分からない長さを、$x$ で表す', desc: `$AD=${bs}$ なので、残りの $AE$ は $${bs}-x$`,
         quiz: chooseVal('$AE$ は、どう表せる？', M(`${bs}-x`), [[M('x'), '$AE$ と $ED$ は、等しいとはかぎらないよ'], [M(`${as}-x`), '$AD$ は、長方形のよこの長さだよ'], [M(`x-${bs}`), '全体から、$x$ をひこう']]),
         why: why('なぜ、図に書きこむの？', '等しい長さを書きこむと、$△ABE$ の3辺が $x$ で表せる。三平方の定理が使える形になる。', [{ fig: f.at({ fills: [{ p: 'ABE', pen: 'a' }] }), note: '$∠A=90°$ の直角三角形' }]),
         fig: f.at({}), fresh: true,
@@ -174,7 +174,7 @@ function foldDia(ab: Len, bc: Len): Job {
       f.look = f.mix({ labs: { ED: xm, EB: xm, AE: nMx(qsub(b, x)) }, fills: [wy] });
       const S = calcG(o, `[1/2]×${xm}×${as}`, { label: '面積を求める', goal: '重なった $△EBD$ の面積を求める', first: `$ED$ を底辺と見ると、高さは $AB=${as}$`, q: '$△EBD$ の面積は、どれ？', ng: [[`[1/2]×${bs}×${as}`, 'それは $△ABD$ の面積。底辺は $ED$ だよ'], [`${xm}×${as}`, '三角形なので、半分にしよう'], [`[1/2]×${xm}×${xm}`, '$ED$ と $EB$ は、垂直ではないよ']], fig: f.at({ more: [{ s: 'ED', pen: 'a', w: 3.4 }, { s: 'AB', pen: 'c', w: 3.4 }] }), why: why('高さは、どこ？', '底辺 $ED$ をのばした直線 $AD$ に、$B$ から垂直にひいた線が $BA$。三角形の外にある高さ。', [{ fig: f.at({ more: [{ s: 'ED', pen: 'a', w: 3.4 }, { s: 'AB', pen: 'c', w: 3.4 }] }), note: '青が底辺、緑が高さ' }]) });
       const ae = qsub(b, x);
-      return o.done({ answer: `$${S.s}'cm'^2$`, check: `$AE=${nMx(ae)}$ なので、$${powMx(nMx(ae))}+${powMx(as)}=${nMx(qadd(sq(ae), sq(a)))}$。$EB^2=${powMx(xm)}=${nMx(sq(x))}$ と同じになる。`, doneGoal: '重なった面積がわかった！' });
+      return o.done({ answer: `$${S.s}'cm'^2$`, check: `$AE=${nMx(ae)}$ なので、$${powMx(nMx(ae))}+${powMx(as)}=${nMx(qadd(sq(ae), sq(a)))}$。$EB^2=${powMx(xm)}=${nMx(sq(x))}$ と同じになる。`, doneGoal: '重なった面積が分かった！' });
     },
   };
 }
@@ -221,10 +221,10 @@ function foldAe(ab: Len, bc: Len): Job {
         fig: f.at({ tri: ['EC', 'FC', 'EF'], dim: true }), fresh: true,
       });
       foldEq(o, a, fc, { sides: `斜辺は $EF=x$、残りの2辺は $EC=${as}-x$ と $FC=${fs}$`, ask: '$△ECF$ の3辺の関係' });
-      o.add(eq('DE', xm), { label: '図にもどす', goal: '求めた長さを、図でたしかめる', desc: `$EC=${as}-${xm}=${nMx(qsub(a, x))}$`, fig: f.set({ labs: { DE: { v: xm, hot: true, pen: 'e' }, EF: xm, EC: nMx(qsub(a, x)) } }), fresh: true });
+      o.add(eq('DE', xm), { label: '図にもどす', goal: '求めた長さを、図で確かめる', desc: `$EC=${as}-${xm}=${nMx(qsub(a, x))}$`, fig: f.set({ labs: { DE: { v: xm, hot: true, pen: 'e' }, EF: xm, EC: nMx(qsub(a, x)) } }), fresh: true });
       const ec = qsub(a, x);
       const nt = tripleNote(num(ec), num(fc), num(x));
-      return o.done({ answer: `$DE=${xm}'cm'$`, check: `$${powMx(nMx(ec))}+${powMx(fs)}=${nMx(qadd(sq(ec), sq(fc)))}$、$${powMx(xm)}=${nMx(sq(x))}$。3辺が三平方の定理に合っている。${nt ? `\n${nt}。` : ''}`, doneGoal: '折った所の長さがわかった！' });
+      return o.done({ answer: `$DE=${xm}'cm'$`, check: `$${powMx(nMx(ec))}+${powMx(fs)}=${nMx(qadd(sq(ec), sq(fc)))}$、$${powMx(xm)}=${nMx(sq(x))}$。3辺が三平方の定理に合っている。${nt ? `\n${nt}。` : ''}`, doneGoal: '折った所の長さが分かった！' });
     },
   };
 }
@@ -266,7 +266,7 @@ function foldpJob(s0: Len, bf: Len): Job {
       o.add(eq('PF', 'AP'), {
         label: '折り返す', goal: '折り返した図に、等しい長さを書きこむ', desc: '$AP$ が $FP$ に重なるので、長さは等しい',
         quiz: quiz('$AP$ と長さが等しいのは？', '$PF$', [['$PB$', '折って重なるのは、どの線かな'], ['$BF$', '折って重なるのは、どの線かな']]),
-        why: why('なぜ、等しいと言えるの？', '折り返しは、紙をのばしたり縮めたりしない。$A$ が $F$ に移るので、$PA$ がそのまま $PF$ になる。', [{ play: [0, 0.35, 0.7, 1].map((t) => mv(t)), note: '台形 $APQD$ が、折り目の反対がわへ移る' }], '折った辺が等しいことを使わないと、方程式が立てられない。'),
+        why: why('なぜ、等しいと言えるの？', '折り返しは、紙をのばしたり縮めたりしない。$A$ が $F$ に移るので、$PA$ がそのまま $PF$ になる。', [{ play: [0, 0.35, 0.7, 1].map((t) => mv(t)), note: '台形 $APQD$ が、折り目の反対側へ移る' }], '折った辺が等しいことを使わないと、方程式が立てられない。'),
         fig: f.set({ fills: [{ p: 'PFD2Q', pen: 'c', fill: 0.18 }], tick: { AP: 1, PF: 1 } }), tween: mv, ms: 1800, fresh: true,
       });
       f.look = f.mix({ labs: { AP: { v: 'x', pen: 'e' }, PF: { v: 'x', pen: 'e' }, PB: { v: `${ss}-x`, pen: 'a' } }, tick: { AP: 0, PF: 0 } });
@@ -278,9 +278,9 @@ function foldpJob(s0: Len, bf: Len): Job {
       });
       foldEq(o, s, k, { sides: `斜辺は $PF=x$、残りの2辺は $PB=${ss}-x$ と $BF=${ks}$`, ask: '$△PBF$ の3辺の関係' });
       const pb = qsub(s, x);
-      o.add(eq('AP', xm), { label: '図にもどす', goal: '求めた長さを、図でたしかめる', desc: `$PB=${ss}-${xm}=${nMx(pb)}$`, fig: f.set({ labs: { AP: { v: xm, hot: true, pen: 'e' }, PF: xm, PB: nMx(pb) } }), fresh: true });
+      o.add(eq('AP', xm), { label: '図にもどす', goal: '求めた長さを、図で確かめる', desc: `$PB=${ss}-${xm}=${nMx(pb)}$`, fig: f.set({ labs: { AP: { v: xm, hot: true, pen: 'e' }, PF: xm, PB: nMx(pb) } }), fresh: true });
       const nt = tripleNote(num(pb), num(k), num(x));
-      return o.done({ answer: `$AP=${xm}'cm'$`, check: `$${powMx(nMx(pb))}+${powMx(ks)}=${nMx(qadd(sq(pb), sq(k)))}$、$${powMx(xm)}=${nMx(sq(x))}$。3辺が三平方の定理に合っている。${nt ? `\n${nt}。` : ''}`, doneGoal: '折った所の長さがわかった！' });
+      return o.done({ answer: `$AP=${xm}'cm'$`, check: `$${powMx(nMx(pb))}+${powMx(ks)}=${nMx(qadd(sq(pb), sq(k)))}$、$${powMx(xm)}=${nMx(sq(x))}$。3辺が三平方の定理に合っている。${nt ? `\n${nt}。` : ''}`, doneGoal: '折った所の長さが分かった！' });
     },
   };
 }
@@ -302,7 +302,7 @@ function xeqJob(L: Lin[], third = false): Job {
   const dom = (h: Lin): boolean => L.every((l) => l === h || (qnum(h.a) >= qnum(l.a) - 1e-12 && qnum(h.c) >= qnum(l.c) - 1e-12 && (qnum(h.a) > qnum(l.a) || qnum(h.c) > qnum(l.c))));
   const same = L.every((l) => near(qnum(l.a), qnum(L[0].a)));
   const h = third ? L[2] : L.find(dom);
-  if (!h) throw new UserError(same ? '斜辺は、ほかの2辺より長くなければいけません。いちばん長い辺が1つに決まる式にしてください' : 'x の値によって、いちばん長い辺が変わってしまいます。斜辺がわかっているときは、斜辺を3つめに書いて「3つめの辺」をえらんでください');
+  if (!h) throw new UserError(same ? '斜辺は、ほかの2辺より長くなければいけません。いちばん長い辺が1つに決まる式にしてください' : 'x の値によって、いちばん長い辺が変わってしまいます。斜辺が分かっているときは、斜辺を3つめに書いて「3つめの辺」をえらんでください');
   const [m, n] = L.filter((l) => l !== h);
   const lhs = `${par(m)}+${par(n)}`,
     rhs = par(h);
@@ -329,7 +329,7 @@ function xeqJob(L: Lin[], third = false): Job {
     pic: () => new Fig(g, { labs: { BC: m.s, CA: n.s, AB: h.s }, ...(third ? { angs: [{ a: 'ACB', right: true }] } : {}), alt: `3辺が ${T(m.s)}、${T(n.s)}、${T(h.s)} の三角形` }).at({}),
     solve() {
       const o = steps();
-      o.start(ctr(L.map((l) => l.s).join('"、 "')), { label: '3つの辺', desc: third ? `斜辺は $${h.s}$ と、問題に書いてある` : 'どの辺が斜辺かは、まだ決めていない', goal: '直角三角形になる $x$ を求める', fig: new Fig(g, { labs: {}, ...(third ? { angs: [{ a: 'ACB', right: true }] } : {}), alt: '直角三角形。どの辺が、どの式かは、まだわからない' }).at({}) });
+      o.start(ctr(L.map((l) => l.s).join('"、 "')), { label: '3つの辺', desc: third ? `斜辺は $${h.s}$ と、問題に書いてある` : 'どの辺が斜辺かは、まだ決めていない', goal: '直角三角形になる $x$ を求める', fig: new Fig(g, { labs: {}, ...(third ? { angs: [{ a: 'ACB', right: true }] } : {}), alt: '直角三角形。どの辺が、どの式かは、まだ分からない' }).at({}) });
       if (third) o.add(say(`直角の向かいが、#b{斜辺}の $${h.s}$`), {
         label: '図に書きこむ', goal: '3辺の長さを、図の中に書きこむ', desc: `直角をはさむ2辺は、$${m.s}$ と $${n.s}$`,
         quiz: quiz('斜辺は、図のどこにある？', '直角の向かい', [['直角をはさむ、たての辺', '斜辺は、いちばん長い辺だよ'], ['直角をはさむ、よこの辺', '斜辺は、いちばん長い辺だよ']]),
@@ -343,7 +343,7 @@ function xeqJob(L: Lin[], third = false): Job {
       o.add(eq(`#a{${par(m)}}+#c{${par(n)}}`, `#b{${par(h)}}`), {
         label: '三平方の定理で式を作る', goal: '3辺の関係を、方程式にする', desc: '斜辺の2乗が、残りの2辺の2乗の和に等しい',
         quiz: chooseVal('方程式は、どれ？', M(`${lhs}=${rhs}`), [[M(`${par(m)}+${rhs}=${par(n)}`), '右辺に1つだけ来るのは、斜辺だよ'], m.s === 'x' && qnum(n.a) === -1 ? [M(`x^2+${nMx(sq(n.c))}-x^2=${rhs}`), `$${par(n)}$ の展開は、$${nMx(sq(n.c))}-x^2$ ではないよ`] : [M(`${m.s}+${n.s}=${h.s}`), '長さではなく、**2乗**の和だよ']]),
-        why: why('文字でも、三平方の定理が使える？', '$x$ がいくつでも、直角三角形なら $a^2+b^2=c^2$。数と同じようにあてはめる。', [{ fig: base(true).at({}), note: '青と緑の2乗の和が、だいだいの2乗' }], '式が2つの項でできている辺は、かっこをつけて2乗する。'),
+        why: why('文字でも、三平方の定理が使える？', '$x$ がいくつでも、直角三角形なら $a^2+b^2=c^2$。数と同じように当てはめる。', [{ fig: base(true).at({}), note: '青と緑の2乗の和が、だいだいの2乗' }], '式が2つの項でできている辺は、かっこをつけて2乗する。'),
         fig: base(true).at({}), fresh: true,
       });
       const qd = new Quad(lhs, rhs);
@@ -354,7 +354,7 @@ function xeqJob(L: Lin[], third = false): Job {
         const bad = drop[0];
         const bl = bad ? L.find((l) => val(l, bad.t) <= 1e-9)! : null;
         o.add(ctr(xs.map((x) => `x=${x}`).join('"、 "')), {
-          label: bad ? '合わない解を捨てる' : '解をたしかめる', goal: '辺の長さが、正の数になるかを調べる', desc: bad && bl ? `$x=${r.xs[bad.j]}$ のとき、${bl.s === 'x' ? '辺の長さ' : `$${bl.s}$ `}が${near(val(bl, bad.t), 0) ? ' $0$' : '負の数'}になってしまう。だから、あてはまらない` : 'どちらの解でも、3辺がすべて正の数になる。2つとも答え',
+          label: bad ? '合わない解を捨てる' : '解を確かめる', goal: '辺の長さが、正の数になるかを調べる', desc: bad && bl ? `$x=${r.xs[bad.j]}$ のとき、${bl.s === 'x' ? '辺の長さ' : `$${bl.s}$ `}が${near(val(bl, bad.t), 0) ? ' $0$' : '負の数'}になってしまう。だから、当てはまらない` : 'どちらの解でも、3辺がすべて正の数になる。2つとも答え',
           quiz: bad ? quiz('問題に合う解は、どれ？', `$x=${xs[0]}$`, [[`$x=${r.xs[bad.j]}$`, '3辺の式に入れて、長さが正になるか調べよう'], ['両方とも合う', '3辺の式に入れて、長さが正になるか調べよう']]) : undefined,
           why: why(bad ? 'なぜ、捨ててよいの？' : 'なぜ、2つとも答えなの？', '方程式の解は、式を成り立たせる数。**辺の長さは正の数**なので、問題に合うかを、あとで調べる。', [{ text: r.xs.map((x, j) => `$x=${x}$ のとき：${L.map((l) => `$${nMx(at(l, Number.isInteger(r.nums[j]) ? Q(r.nums[j]) : ratFrom(q0, j)))}$`).join('、')}`).join('\n') }]),
           fig: base(true).at({}), fresh: true,
@@ -367,7 +367,7 @@ function xeqJob(L: Lin[], third = false): Job {
       });
       const [a, b, c] = [m, n, h].map((l) => at(l, rx[0]));
       const nt = tripleNote(num(a), num(b), num(c));
-      return o.done({ answer: rx.length > 1 ? `${rx.map((_, j) => `$x=${xs[j]}$ のとき ${res[j]}`).join('。')}（$'cm'$）` : `$x=${xs[0]}$、3辺は ${res[0]}（$'cm'$）`, check: `$${powMx(nMx(a))}+${powMx(nMx(b))}=${nMx(qadd(sq(a), sq(b)))}$、$${powMx(nMx(c))}=${nMx(sq(c))}$。三平方の定理に合っている。${nt ? `\n${nt}。` : ''}`, doneGoal: '$x$ と3辺の長さがわかった！' });
+      return o.done({ answer: rx.length > 1 ? `${rx.map((_, j) => `$x=${xs[j]}$ のとき ${res[j]}`).join('。')}（$'cm'$）` : `$x=${xs[0]}$、3辺は ${res[0]}（$'cm'$）`, check: `$${powMx(nMx(a))}+${powMx(nMx(b))}=${nMx(qadd(sq(a), sq(b)))}$、$${powMx(nMx(c))}=${nMx(sq(c))}$。三平方の定理に合っている。${nt ? `\n${nt}。` : ''}`, doneGoal: '$x$ と3辺の長さが分かった！' });
     },
   };
 }

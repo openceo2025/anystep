@@ -283,7 +283,7 @@ export const tank =
       ...hbar('v', 150, y / my, yt, 'c', out ? '空になるまで' : 'いっぱいまで', { h: 14 }),
     ];
   };
-/** てんびん。左は決まっている。右の重さ x、きょり y。turn は、かたむき（0 でつりあい） */
+/** てんびん。左は決まっている。右の重さ x、距離 y。turn は、かたむき（0 でつりあい） */
 export const balance =
   (wl: number, dl: number, tl: string, el: string): Pic =>
   ({ x, y, mx, my, xt, yt, turn, first }) => {

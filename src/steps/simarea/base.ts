@@ -122,7 +122,7 @@ const easyBy = (r: Ratio): string => {
   const k = qdiv(Q(r.n[0]), r.raw[0]);
   return qint(k) ? `$${k.n}$ をかけて` : k.n === 1 ? `$${k.d}$ でわって` : '同じ数をかけて整数にすると';
 };
-/** 比を、いちばん簡単な整数の比になおす */
+/** 比を、いちばん簡単な整数の比に直す */
 export function easyStep(b: Builder, r: Ratio, o: { L: string; name: string; goal?: string; fig?: Scene; ng?: [number[], string][]; pi?: boolean }): void {
   if (r.easy) return;
   /* 面積や体積に π がつくときは、π もいっしょにわる */
@@ -192,13 +192,13 @@ export function powStep(b: Builder, o: PowO): void {
 }
 
 export interface UnitO {
-  /** わかっているもの・求めるもの（name は rich の文。'$△ADE$ の面積' など） */
+  /** 分かっているもの・求めるもの（name は rich の文。'$△ADE$ の面積' など） */
   from: { name: string; n: number; v: Val };
   to: { name: string; n: number };
   unit: Unit;
   /** 「面積」「体積」など */
   what: string;
-  /** 図：one は、比の1にあたる大きさがわかったとき。got は、答えが出たとき */
+  /** 図：one は、比の1にあたる大きさが分かったとき。got は、答えが出たとき */
   figs: (stage: 'one' | 'got', one: Val, got: Val) => Scene | undefined;
   /** ほかのまちがい（値、一言） */
   ng?: readonly (readonly [Rat | null | false, string] | null | false)[];
@@ -220,7 +220,7 @@ export function unitStep(b: Builder, o: UnitO): Val {
       [qadd(o.from.v.q, Q(o.to.n - o.from.n)), '比の数の差をたすのではなく、何倍かで考えよう'],
       [qmul(got.q, Q(2)), `比の $1$ にあたる${o.what}は、いくつかな？`],
       [qadd(got.q, one.q), '比の数を、もう一度見てみよう'],
-      [qadd(got.q, Q(1)), 'わり算と、かけ算を、もう一度たしかめよう'],
+      [qadd(got.q, Q(1)), 'わり算と、かけ算を、もう一度確かめよう'],
     ])),
   });
   if (o.from.n > 1)

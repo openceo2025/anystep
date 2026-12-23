@@ -121,7 +121,7 @@ const task = (fig: string, h: Fact[][], c: Fact): Pic => {
   const f = figOf(fig);
   return geo(f.shapes[0].src, plainText(f.shapes[0].intro).replace(/。$/, ''), { h, c: [c] });
 };
-/** 作図の図（印は、図に無い線にもつくので、線は証明のときと同じに、ぜんぶかく） */
+/** 作図の図（印は、図に無い線にもつくので、線は証明のときと同じに、全部かく） */
 const conPic = (v: string): Pic => {
   const c = CONS.find((x) => x.v === v)!;
   const d = new Dia(c.src);
@@ -165,7 +165,7 @@ export const STMTS: Stmt[] = [
       ['$∠B=∠E$', 'それも正しいことだけれど、この文には書いていないよ'],
     ],
     pic: geo(TWO, '2つの三角形 ABC と DEF', { h: [[congT('ABC', 'DEF')]], c: [eqS('AB', 'DE')], hEl: tint(['ABC', 'DEF'], 'c') }),
-    check: '「合同だから、対応する辺は等しい」という文。証明のさいごの1行で、いつも使っている。',
+    check: '「合同だから、対応する辺は等しい」という文。証明の最後の1行で、いつも使っている。',
   },
   {
     v: 'if2',
@@ -176,7 +176,7 @@ export const STMTS: Stmt[] = [
     c: '$△ABC≡△DEF$',
     hNg: [
       ['$△ABC≡△DEF$', GOAL_NG],
-      ['$AB=DE$ だけ', '「ならば」の前には、ほかにも書いてあるよ。ぜんぶが仮定だよ'],
+      ['$AB=DE$ だけ', '「ならば」の前には、ほかにも書いてあるよ。全部が仮定だよ'],
     ],
     pic: geo(TWO, '2つの三角形 ABC と DEF', { h: [[eqS('AB', 'DE'), eqS('BC', 'EF'), eqS('CA', 'FD')]], c: [], cEl: tint(['ABC', 'DEF'], 'e') }),
     check: '合同条件の「3組の辺がそれぞれ等しい」を、「ならば」で書いた文。仮定は、1つとはかぎらない。',
@@ -219,7 +219,7 @@ export const STMTS: Stmt[] = [
       blocks: [{ text: '「錯角が等しいならば、$AB//CD$」…平行だと言いたいときに使う。\n「$AB//CD$ ならば、錯角は等しい」…平行だと分かっているときに使う。' }],
       warn: '「平行だから」と「平行になる」を、とりちがえないようにしよう。',
     },
-    check: '角が等しいことから、平行を言うときの文。平行を示す証明の、さいごに使う。',
+    check: '角が等しいことから、平行を言うときの文。平行を示す証明の、最後に使う。',
   },
   {
     v: 'if5',
@@ -556,7 +556,7 @@ const WHY_SPLIT = (s: Stmt): Why => ({
 });
 /** その文で、「ならば」のかわりをしている言葉 */
 const keyOf = (s: Stmt): string => (s.q.includes('このとき') ? '「このとき」' : '「〜のとき」');
-const askH = (s: Stmt): Quiz[] => choose('仮定（わかっていること）は、どれ？', s.h.join('、'), s.hNg, s.kind === 'con' ? '手順に書いてあることが、仮定' : s.kind === 'task' ? `${keyOf(s)}の前が、仮定` : '「ならば」の前が、仮定');
+const askH = (s: Stmt): Quiz[] => choose('仮定（分かっていること）は、どれ？', s.h.join('、'), s.hNg, s.kind === 'con' ? '手順に書いてあることが、仮定' : s.kind === 'task' ? `${keyOf(s)}の前が、仮定` : '「ならば」の前が、仮定');
 
 /** 1文だけのもの */
 function shortStmt(s: Stmt, head: string, H: string): KitSolution {
@@ -578,7 +578,7 @@ function shortStmt(s: Stmt, head: string, H: string): KitSolution {
       },
     });
   b.group({ label: '2つに分ける', goal: '「ならば」の前と後ろに分ける', desc: '「ならば」の前を緑（仮定）、後ろを赤（結論）にする', quiz: askH(s) });
-  b.step([say(`**仮定**　${paint('c', H)}`)], { label: '仮定をぬき出す', desc: '「ならば」の **前**。わかっていること、使ってよいこと', fig: s.pic(1, false, 'h') });
+  b.step([say(`**仮定**　${paint('c', H)}`)], { label: '仮定をぬき出す', desc: '「ならば」の **前**。分かっていること、使ってよいこと', fig: s.pic(1, false, 'h') });
   b.step([say(`**仮定**　${paint('c', H)}`), say(`**結論**　${paint('e', s.c)}`)], { label: '結論をぬき出す', desc: '「ならば」の **後ろ**。これから示すこと', fig: s.pic(1, true, 'c'), why: s.why ?? WHY_SPLIT(s) });
   return b.done({ answer: `仮定：${H}\n結論：${s.c}`, check: s.check, doneGoal: '使ってよいことと、示すことが分かれた！' });
 }
@@ -590,7 +590,7 @@ function longStmt(s: Stmt, head: string, H: string): KitSolution {
   b.group({
     label: '仮定をぬき出す',
     goal: con ? '手順の中から、等しい長さを見つける' : `${keyOf(s)}の前から、使えることを見つける`,
-    desc: con ? '同じ円の半径・等しい半径 は、**等しい長さ** のこと。式に直しておく' : `${keyOf(s)}の前にあることを、ぜんぶ **式に直して** ぬき出す。前の文も、見落とさない`,
+    desc: con ? '同じ円の半径・等しい半径 は、**等しい長さ** のこと。式に直しておく' : `${keyOf(s)}の前にあることを、全部 **式に直して** ぬき出す。前の文も、見落とさない`,
     quiz: askH(s),
   });
   const lines = s.h.map((h, i) => say(`${s.from![i]} → ${paint('c', h)}`));

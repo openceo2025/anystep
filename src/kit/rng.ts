@@ -57,7 +57,7 @@ export function seeded(s: string): Rng {
   };
 }
 
-/** 条件に合うものができるまで作りなおす。何回やってもできなければ例外（出題の型がおかしい） */
+/** 条件に合うものができるまで作り直す。何回やってもできなければ例外（出題の型がおかしい） */
 export function until<T>(make: () => T | null | undefined | false, tries: number = 2000): T {
   for (let i = 0; i < tries; i++) {
     const v = make();

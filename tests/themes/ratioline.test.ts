@@ -354,7 +354,7 @@ test('証明の答案に、補助線・根拠・番号のある行が入って�
 });
 
 /* ---- 問いの「まちがい」が、本当にまちがいか ---- */
-/** 2本の線と平行な辺の、分かる長さをぜんぶ出す（教材の closure は使わない） */
+/** 2本の線と平行な辺の、分かる長さを全部出す（教材の closure は使わない） */
 const ROWS: Record<string, [string, string, string][]> = {
   pyr: [['AD', 'DB', 'AB'], ['AE', 'EC', 'AC'], ['DE', '', 'BC']],
   hour: [['OA', 'OD', 'AD'], ['OB', 'OC', 'BC'], ['AB', 'CD', '']],
@@ -418,7 +418,7 @@ test('3等分点と中点：どの組でも答えが合い、いらない手で�
       if (!cp && !(a === 'dp' || b === 'dp')) assert.ok(s.S.length <= 3, `${a}→${b} は、定理1回で終わる`);
     }
 });
-/** 問いの答えとまちがいを、ぜんぶ1つの文字列に */
+/** 問いの答えとまちがいを、全部1つの文字列に */
 const allText = (s: Sol): string => plain(JSON.stringify([s.S, s.G, s.check]));
 test('同じ比を2回書かない・問題に無い図の点を使わない', () => {
   for (const [k, f] of [['link', [2, 3, 3, 7]], ['line', [2, 3, 5, 2]], ['line', [1, 4, 2, 3]], ['para', [2, 1, 1, 1]], ['para', [1, 1, 1, 1]]] as [string, number[]][]) {

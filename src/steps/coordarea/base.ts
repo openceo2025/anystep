@@ -154,7 +154,7 @@ export function rPts(v: Vals, names: string, i: number = 0): Pt[] {
 export function needTri(a: Pt, b: Pt, c: Pt, names: string = 'ABC'): void {
   if (!twice(a, b, c).n) throw new UserError(`3点 ${[...names].join('、')} が一直線にならんでいるので、三角形ができません。1つの点を動かしてください`);
 }
-/** 打った直線の式。Ax＋By＝C になおした係数と、直線 */
+/** 打った直線の式。Ax＋By＝C に直した係数と、直線 */
 export interface Eqn {
   L: Item[];
   R: Item[];
@@ -224,8 +224,8 @@ export const askP = (q: string, p: Pt, more: readonly (false | null | readonly [
   ask(q, `$${pMxy(p)}$`, [
     ...more.map((x) => x && !same(x[0], p) && ([`$${pMxy(x[0])}$`, x[1]] as Ng)),
     !qeq(p[0], p[1]) && [`$${pMxy([p[1], p[0]])}$`, '先に書くのが、$x$ 座標だよ'],
-    p[1].n !== 0 && [`$${pMxy([p[0], qneg(p[1])])}$`, '$y$ 座標の符号を、たしかめよう'],
-    p[0].n !== 0 && [`$${pMxy([qneg(p[0]), p[1]])}$`, '$x$ 座標の符号を、たしかめよう'],
+    p[1].n !== 0 && [`$${pMxy([p[0], qneg(p[1])])}$`, '$y$ 座標の符号を、確かめよう'],
+    p[0].n !== 0 && [`$${pMxy([qneg(p[0]), p[1]])}$`, '$x$ 座標の符号を、確かめよう'],
     [`$${pMxy([qadd(p[0], Q1), p[1]])}$`, '$x$ 座標を、もう一度計算してみよう'],
     [`$${pMxy([p[0], qadd(p[1], Q1)])}$`, '$y$ 座標を、もう一度計算してみよう'],
   ]);
@@ -233,14 +233,14 @@ export const askP = (q: string, p: Pt, more: readonly (false | null | readonly [
 export function askL(q: string, l: Ln, more: readonly (false | null | readonly [Ln, string])[] = []): Quiz[] {
   const m = more.map((x) => x && ([`$${lnMx(x[0])}$`, x[1]] as Ng));
   if (l.h)
-    return ask(q, `$${lnMx(l)}$`, [...m, [`$y=${nMx(l.h)}$`, 'いつも同じなのは、$x$ 座標と $y$ 座標のどちらかな'], l.h.n !== 0 && [`$x=${nMx(qneg(l.h))}$`, '符号を、たしかめよう'], [`$x=${nMx(qadd(l.h, Q1))}$`, '点の $x$ 座標を、もう一度見よう']]);
+    return ask(q, `$${lnMx(l)}$`, [...m, [`$y=${nMx(l.h)}$`, 'いつも同じなのは、$x$ 座標と $y$ 座標のどちらかな'], l.h.n !== 0 && [`$x=${nMx(qneg(l.h))}$`, '符号を、確かめよう'], [`$x=${nMx(qadd(l.h, Q1))}$`, '点の $x$ 座標を、もう一度見よう']]);
   return ask(q, `$${lnMx(l)}$`, [
     ...m,
-    l.b.n !== 0 && [`$${lnMx({ a: l.a, b: qneg(l.b) })}$`, '切片の符号を、たしかめよう'],
+    l.b.n !== 0 && [`$${lnMx({ a: l.a, b: qneg(l.b) })}$`, '切片の符号を、確かめよう'],
     l.a.n !== 0 && [`$${lnMx({ a: qneg(l.a), b: l.b })}$`, '右へ進むと、上がるかな、下がるかな'],
     l.a.n !== 0 && !qeq(l.a, l.b) && l.b.n !== 0 && [`$${lnMx({ a: l.b, b: l.a })}$`, '$x$ の前に書くのは、傾きだよ'],
     l.a.n === 0 && [`$x=${nMx(l.b)}$`, 'いつも同じなのは、$x$ 座標と $y$ 座標のどちらかな'],
-    [`$${lnMx({ a: l.a, b: qadd(l.b, Q1) })}$`, '通る点の座標を入れて、たしかめよう'],
+    [`$${lnMx({ a: l.a, b: qadd(l.b, Q1) })}$`, '通る点の座標を入れて、確かめよう'],
     [`$${lnMx({ a: qadd(l.a, Q1), b: l.b })}$`, '傾きを、もう一度計算してみよう'],
   ]);
 }

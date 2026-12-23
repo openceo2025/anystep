@@ -159,7 +159,7 @@ export { unpar };
 
 /** 数のならび。「、」で区切って、1つの式にする */
 export const listMx = (a: readonly string[]): string => a.join('"、"');
-/** 「180−4n ＝ 169、144、…」のような、左がわ ＝ 数のならび。1行に入らないときは、2行め・3行めへ続ける */
+/** 「180−4n ＝ 169、144、…」のような、左側 ＝ 数のならび。1行に入らないときは、2行め・3行めへ続ける */
 export function listLines(head: string, a: readonly string[], most: number = 21): Line[] {
   const w = (s: string): number => mWidth(mx(s));
   if (w(`${head}=${listMx(a)}`) <= most) return [ctr(`${head}=${listMx(a)}`)];

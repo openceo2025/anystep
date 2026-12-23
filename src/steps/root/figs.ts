@@ -62,7 +62,7 @@ export function rootsFig(o: { s: number; r?: Side | null; l?: Side | null; nb?: 
   const step = o.s >= 1 && o.s <= 12 ? 1 : o.s > 0 ? niceStep(2.6 * o.s, 14) : 1;
   const els: El[] = [seg('ax', at(8, y), at(PW - 3, y), { w: 2, ends: '>', enter: 'none' })];
   const near = o.nb && o.s >= 1 ? [Math.floor(o.s), Math.ceil(o.s)] : [];
-  /* √99 の 9 と 10 のように、となりの目もりが近いと、数字が重なる。足りない分だけ、両がわへずらす */
+  /* √99 の 9 と 10 のように、となりの目もりが近いと、数字が重なる。足りない分だけ、両側へずらす */
   const half = (v: number): number => (mWidth(mx(nMx(v))) * 13) / 2;
   const apart = (v: number): number => {
     const other = near.find((n) => n !== Math.abs(v));
@@ -81,7 +81,7 @@ export function rootsFig(o: { s: number; r?: Side | null; l?: Side | null; nb?: 
     if (near.includes(-v) && v < 0 && o.l) els.push(txt(`n${v}`, at(X(v) + apart(v), y + 16), nMx(v), { size: 13, pen: 'g', ...cross(v) }));
   }
   els.push(txt('n0', at(C, y + 16), '0', { size: 13, enter: 'none' }));
-  /* 正方形の上の式が長いと、左右の式が、まん中でくっついて1つの式に見える。足りない分だけ、外がわへずらす */
+  /* 正方形の上の式が長いと、左右の式が、まん中でくっついて1つの式に見える。足りない分だけ、外側へずらす */
   const capS = (w: Side): number => (mWidth(mx(w.cap ?? '')) * 14 > 150 ? 12 : 14),
     capW = (w: Side): number => mWidth(mx(w.cap ?? '')) * capS(w),
     capOut = o.l?.cap && o.r?.cap ? Math.max(0, (capW(o.l) + capW(o.r)) / 2 + 14 - S) / 2 : 0;
@@ -190,7 +190,7 @@ export function tileFig(p: number, q: number, st: 0 | 1 | 2 | 3 | 4, t: number =
     for (let i = 0; p + i <= cols + 0.01; i++) {
       const big = i === 0 || i === fl || i === up;
       els.push(seg(`tk${i}`, at(x0 + (p + i) * u, H - 4), at(x0 + (p + i) * u, H + 5), { w: big ? 1.8 : 1.1, enter: 'none' }));
-      /* √ からの点線が、となりの整数の字にかからないように、字を外がわへずらす */
+      /* √ からの点線が、となりの整数の字にかからないように、字を外側へずらす */
       const off = up !== fl && Math.abs(i - s) * u < 11 ? Math.sign(i - s) * (11 - Math.abs(i - s) * u) : 0;
       if (big) els.push(txt(`tn${i}`, at(x0 + (p + i) * u + off, H + 16), String(i), { size: 13, pen: i ? 'g' : 'k' }));
     }
@@ -219,7 +219,7 @@ export function closeUp(cards: readonly { v: number }[]): boolean {
   const vs = cards.map((c) => c.v).sort((a, b) => a - b);
   if (vs[0] <= 0 && vs[vs.length - 1] >= 0) return false;
   const far = Math.max(Math.abs(vs[0]), Math.abs(vs[vs.length - 1])) + 1;
-  /* 広くちらばっているときは、拡大しても見やすくならない */
+  /* 広く散らばっているときは、拡大しても見やすくならない */
   if (vs[vs.length - 1] - Math.min(...vs) > far * 0.45) return false;
   return vs.some((v, i) => i > 0 && v - vs[i - 1] > 1e-9 && (v - vs[i - 1]) / far < 0.05);
 }
@@ -335,7 +335,7 @@ export interface End {
   sq?: string;
   eq: boolean;
 }
-/** 上が √n、下が n。両はしを2乗でつなぐ。ints は、あてはまる整数 n */
+/** 上が √n、下が n。両はしを2乗でつなぐ。ints は、当てはまる整数 n */
 export function twoLineFig(a: End, b: End, o: { ints?: readonly number[]; alt: string }): Scene {
   const y1 = 42,
     y2 = 140,

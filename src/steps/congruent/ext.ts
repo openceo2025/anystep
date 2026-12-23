@@ -1,6 +1,6 @@
 /* 証明を読んで、ほかに分かることを見つける（レベル3）。
  *
- * 合同が言えると、辺3組・角3組の、6つがぜんぶ等しいと分かる。証明に使ったのは、そのうち3つだけ。
+ * 合同が言えると、辺3組・角3組の、6つが全部等しいと分かる。証明に使ったのは、そのうち3つだけ。
  * 残りの3つが「新しく分かること」。そこから、平行や垂直まで進めるものもある（EXTS の more）。 */
 import type { Scene } from '../../figure/scene.ts';
 import { choose, steps } from '../../kit/build.ts';
@@ -115,7 +115,7 @@ function extJob(e: ExtSet): Job {
       const ap = (fs: readonly Fact[], t: string): Scene => F.apart(pr[0], pr[1], look(fs.map((f): Mark => ({ f, role: 'found', hot: true })), t));
       b.group({
         label: '6組を書き出す',
-        goal: '対応する辺と角を、ぜんぶ書き出す',
+        goal: '対応する辺と角を、全部書き出す',
         desc: `${tri} の、同じ場所の文字どうしが対応する`,
         quiz: choose(`辺 $${one.a}$ に対応する辺は、どれ？`, `辺 $${one.b}$`, [...wrongSide, ...S.filter((f) => f.a !== one.b && f.a !== one.a).map((f): [string, string] => [`辺 $${f.a}$`, 'それは、同じ三角形の中の、べつの辺だよ'])]),
       });
@@ -132,7 +132,7 @@ function extJob(e: ExtSet): Job {
         fig: ap(A, '対応する角に印をつけたところ'),
         why: {
           title: '6つとも等しいと、なぜ言えるの？',
-          rule: '合同な図形は、**ぴったり重なる**。だから、辺3組と角3組の、ぜんぶが等しい。',
+          rule: '合同な図形は、**ぴったり重なる**。だから、辺3組と角3組の、全部が等しい。',
           blocks: [{ play: [ap([], '取り出したところ'), F.joined(pr[0], pr[1], look([], '重ねたところ'))], note: '重ねると、どの辺もどの角も、ぴったり合う' }],
           warn: '合同を言うのに使うのは3つ。合同を言ったあとで手に入るのは、6つ。',
         },

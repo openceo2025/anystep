@@ -68,7 +68,7 @@ function solveTj(p: Tj): ReturnType<Mod<Tj>['solve']> {
     quiz: choose(`$x=${N(xs[ok[1]])}$ の列の $y÷x$ は？`, `$${N(q(ok[1]))}$`, [
       ys[ok[1]].n !== 0 && [`$${N(qdiv(xs[ok[1]], ys[ok[1]]))}$`, 'それは $x÷y$ だよ。$y$ を $x$ でわろう'],
       [`$${N(qsub(ys[ok[1]], xs[ok[1]]))}$`, 'ひき算ではなく、わり算だよ'],
-      [`$${N(qneg(q(ok[1])))}$`, '符号をたしかめよう'],
+      [`$${N(qneg(q(ok[1])))}$`, '符号を確かめよう'],
       [`$${N(qmul(xs[ok[1]], ys[ok[1]]))}$`, 'かけ算ではなく、わり算だよ'],
     ], undefined, same),
   });
@@ -89,7 +89,7 @@ function solveTj(p: Tj): ReturnType<Mod<Tj>['solve']> {
     fig: T.scene({ y: 'all', quot: ok, alt: yes ? 'どの列も y÷x が同じ' : 'y÷x が、列によってちがう' }),
     why: yes ? whyConst(l!) : why('1つちがうだけで、比例ではないの？', '比例は「$x$ が**どの値でも**、$y$ は $x$ の $a$ 倍」という決まり。1か所でも合わなければ、比例ではない。', [{ fig: T.scene({ y: 'all', quot: ok, alt: 'y÷x が、列によってちがう' }), note: '下の紫の数が、そろっていない' }], '$y$ の増え方が一定でも、比例とはかぎらない。$y=2x+5$ は2ずつ増えるけれど、比例ではないよ。'),
     quiz: choose('この表で、$y$ は $x$ に比例する？', yes ? '比例する' : '比例しない', [
-      [yes ? '比例しない' : '比例する', yes ? '紫の数は、そろっているかな' : '$y÷x$ の答えは、ぜんぶ同じだったかな'],
+      [yes ? '比例しない' : '比例する', yes ? '紫の数は、そろっているかな' : '$y÷x$ の答えは、全部同じだったかな'],
       yes && l!.a.n < 0 ? ['$y$ が減っているので、比例しない', '減っていても、$y÷x$ が同じなら比例だよ'] : null,
       !yes ? ['$y$ が変わっていくので、比例する', '変わるだけでは、比例とはいえないよ'] : null,
     ]),
@@ -127,7 +127,7 @@ export const tjMod: Mod<Tj> = {
     [...xs, ...ys].forEach((q) => checkSize('表の数', q, 2000, 10));
     if (new Set(xs.map((q) => `${q.n}/${q.d}`)).size !== xs.length) throw new UserError('x に同じ数が2回あります。ちがう数をならべてください');
     if (xs.filter((q) => q.n).length < 2) throw new UserError('x に、0 でない数を2つ以上入れてください');
-    if (ys.every((q) => !q.n)) throw new UserError('y がぜんぶ 0 です。0 でない数を入れてください');
+    if (ys.every((q) => !q.n)) throw new UserError('y が全部 0 です。0 でない数を入れてください');
     const i = xs.findIndex((q) => q.n !== 0),
       a = qdiv(ys[i], xs[i]);
     if (xs.some((x, j) => x.n !== 0 && qdiv(ys[j], x).d > 60)) throw new UserError('y÷x が、こまかい分数になります。もう少しきりのよい数にしてください');
@@ -173,7 +173,7 @@ function solveTimes(p: Chg): ReturnType<Mod<Chg>['solve']> {
     goal: `もとの $x$ と、$${k}$ 倍した $x$ で、$y$ を求める`,
     desc: `$x=${d}$ のとき $y=${N(y1)}$、$x=${k * d}$ のとき $y=${N(y2)}$`,
     quiz: choose(`$x=${k * d}$ のとき、$y$ の値は？`, `$y=${N(y2)}$`, [
-      [`$y=${N(qmul(l.a, Q(k * d + d)))}$`, '$x$ に入れる数を、たしかめよう'],
+      [`$y=${N(qmul(l.a, Q(k * d + d)))}$`, '$x$ に入れる数を、確かめよう'],
       l.a.n < 0 && [`$y=${N(qneg(y2))}$`, '負の数をかけるので、答えの符号は − になるよ'],
       [`$y=${nMx(Q(l.a.n + k * d * l.a.d, l.a.d), l.dec)}$`, 'たすのではなく、かけるよ'],
     ]),
@@ -196,9 +196,9 @@ function solveTimes(p: Chg): ReturnType<Mod<Chg>['solve']> {
   const xk = 2 * d * k;
   b.add(ctr(`#c{${N(yAt(l, xk))}}÷#c{${pMx(yAt(l, 2 * d), l.dec)}}=${k}`), {
     label: 'ほかのxでも、同じか見る',
-    goal: 'どこから始めても同じかを、たしかめる',
+    goal: 'どこから始めても同じかを、確かめる',
     desc: `$x=${2 * d}$ から始めて、$${k}$ 倍の $x=${xk}$ とくらべても、$y$ は $${k}$ 倍`,
-    fig: T.scene({ y: 'all', hops: [hop('x', 0, i2, `×${k}`, lift), hop('y', 0, i2, `×${k}`, lift)], pick: i3 >= 0 ? { [i3]: 'b' } : {}, alt: '表のぜんぶの列をうめた' }),
+    fig: T.scene({ y: 'all', hops: [hop('x', 0, i2, `×${k}`, lift), hop('y', 0, i2, `×${k}`, lift)], pick: i3 >= 0 ? { [i3]: 'b' } : {}, alt: '表の全部の列をうめた' }),
     fresh: true,
     ...(l.a.n < 0 ? { why: why('yが減っているのに、比例なの？', '比例は「増えること」ではない。$x$ **が2倍、3倍のとき**、$y$ **も2倍、3倍**なら比例。', [{ fig: T.scene({ y: 'all', hops: [hop('x', 0, 1, '×2'), hop('y', 0, 1, '×2')], alt: '棒は下にのびるが、長さは2倍になっている' }), note: '下へのびる棒の長さも、2倍、3倍になっている' }]) } : { why: whyConst(l) }),
   });
@@ -349,7 +349,7 @@ function solveTbl(p: Tbl): ReturnType<Mod<Tbl>['solve']> {
       ya.n !== 0 && [`$y=${N(qneg(ya))}$`, '符号のきまりを思い出そう。負の数×負の数は、正の数だよ'],
       [`$y=${nMx(Q(xs[ask].n * l.a.d + l.a.n * xs[ask].d, xs[ask].d * l.a.d), l.dec)}$`, 'たすのではなく、かけるよ'],
       xs[ask].n === 0 && [`$y=${N(l.a)}$`, '$0$ に何をかけても $0$ だよ'],
-      [`$y=${N(qmul(l.a, Q(xs[ask].n + xs[ask].d, xs[ask].d)))}$`, '$x$ に入れる数を、たしかめよう'],
+      [`$y=${N(qmul(l.a, Q(xs[ask].n + xs[ask].d, xs[ask].d)))}$`, '$x$ に入れる数を、確かめよう'],
     ]),
   });
   const done = [i0];
@@ -364,7 +364,7 @@ function solveTbl(p: Tbl): ReturnType<Mod<Tbl>['solve']> {
     });
   });
   b.add(say('点は、**原点を通る直線**の上にならぶ'), {
-    label: 'グラフで、たしかめる',
+    label: 'グラフで、確かめる',
     goal: 'うめた数が正しいかを、点のならびで見る',
     desc: '1つでも計算をまちがえると、その点だけ直線からはずれる',
     fig: F.scene({ on: F.g.line('f', qnum(l.a), 0), eq: `y=${proPen(l)}`, side, alt: `表の点が、${altPro(l)} の直線の上にならんでいる` }),
@@ -374,7 +374,7 @@ function solveTbl(p: Tbl): ReturnType<Mod<Tbl>['solve']> {
   return b.done({
     answer: `式は $y=${proMx(l)}$。表の $y$ は、左から ${listJa(xs.map((x) => N(yAt(l, x))))}`,
     check: `$y÷x$ が同じかを見ると、${xs.filter((x) => x.n).slice(-2).map((x) => `$${N(yAt(l, x))}÷${pMx(x, l.dec)}=${N(l.a)}$`).join('、')}。どちらも同じ数！`,
-    doneGoal: '表がぜんぶうまった！',
+    doneGoal: '表が全部うまった！',
   });
 }
 /** 負の数をかけるときの、y の符号 */

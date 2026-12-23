@@ -12,7 +12,7 @@ import { vtxFree, type View } from '../../figure/scene.ts';
 export interface NetD {
   k: string;
   name: string;
-  /** 面（反時計まわり）と、ますの場所（立方体だけ） */
+  /** 面（反時計まわり）と、マスの場所（立方体だけ） */
   f: P2[][];
   cells?: P2[];
   /** 折り目ごとの、2つの面のつくる角（度） */
@@ -129,7 +129,7 @@ const cell = (x: number, y: number): P2[] => [
   [x, y + 1],
 ];
 export const cellsToFaces = (c: readonly P2[]): P2[][] => c.map(([x, y]) => cell(x, y));
-/** 立方体の展開図 11 種類（上の段から、ますの横の位置） */
+/** 立方体の展開図 11 種類（上の段から、マスの横の位置） */
 const CUBES: number[][][] = [
   [[0], [0, 1, 2, 3], [0]],
   [[0], [0, 1, 2, 3], [1]],
@@ -170,7 +170,7 @@ const pyr = (): Net => {
 };
 const TET = deg(Math.acos(1 / 3)),
   OCT = deg(Math.acos(-1 / 3));
-/** 正三角形のます目：(i, j) の点 */
+/** 正三角形のマス目：(i, j) の点 */
 const tp = (i: number, j: number): P2 => [i + j / 2, j * h3];
 const up = (i: number, j: number): P2[] => [tp(i, j), tp(i + 1, j), tp(i, j + 1)];
 const dn = (i: number, j: number): P2[] => [tp(i + 1, j), tp(i + 1, j + 1), tp(i, j + 1)];
@@ -188,7 +188,7 @@ export function netOf(k: string): Net {
   const o = memo.get(k);
   if (o) return o;
   const mk = NETS[k];
-  if (!mk) throw new UserError('展開図を、えらびなおしてください');
+  if (!mk) throw new UserError('展開図を、えらび直してください');
   const n = mk();
   memo.set(k, n);
   return n;
@@ -348,7 +348,7 @@ export function zipsFor(n: Net, want: (z: Zip) => boolean): Zip[] {
 }
 /** 辺の名前（アルファベット順） */
 export const rimE = (n: Net, i: number): string => [n.names[i], n.names[(i + 1) % n.rim.length]].sort().join('');
-/** 点 x と重なる点をぜんぶ見つけるのに、とじる辺の組（いちばん手間のかかる組は使わない） */
+/** 点 x と重なる点を全部見つけるのに、とじる辺の組（いちばん手間のかかる組は使わない） */
 export function zipsPoint(n: Net, x: number): Zip[] {
   const N = n.rim.length,
     c = n.cls[x];
@@ -396,7 +396,7 @@ export interface Roll {
   at: P2;
 }
 /** 面を、へこんだ角のまわりに 90° ずつころがして、面 b とまっすぐ1つおきにならべる道すじ。
- * へこんだ角の両がわの辺は、組み立てるとくっつく。だから、そこへ回してはりなおしても、同じ立体になる */
+ * へこんだ角の両側の辺は、組み立てるとくっつく。だから、そこへ回してはり直しても、同じ立体になる */
 export function rollTo(cells: readonly P2[], a: number, b: number): Roll | null {
   const go = (m: number, o: number): Roll | null => {
     /* ころがす面をはずしたとき、相手の面とつながったままの所だけを使う */

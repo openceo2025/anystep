@@ -138,7 +138,7 @@ function byArea(b: Builder, cx: Cx, t: HalfpP): void {
     quiz: ask('半分の面積は、いくつ？', `$${nMx(hf)}$`, [
       [`$${nMx(S)}$`, 'それは、$△ABC$ 全体の面積。半分にしよう'],
       [`$${nMx(qmul(Q(2), S))}$`, '三角形の面積の $[1/2]$ をわすれていないかな'],
-      [`$${nMx(qadd(hf, Q(1)))}$`, '底辺と高さを、もう一度たしかめよう'],
+      [`$${nMx(qadd(hf, Q(1)))}$`, '底辺と高さを、もう一度確かめよう'],
     ]),
   });
   b.step([eq(s, `${mm(U[i], V[i])}=#${pen}{${nMx(base)}}`), eq('"高さ"', `${mm(W[ax], U[ax])}=#${pen2}{${nMx(H)}}`)], { label: '底辺と高さを求める', desc: `$${s}$ は $${f ? 'x' : 'y'}$ 軸に平行なので、底辺にする。高さは、$${nW}$ から $${s}$ まで`, fig: cx.fig('三角形 ABC の底辺と高さ', bd.bar('base', U, V, nMx(base), { pen }), bd.bar('hh', W, F, nMx(H), { pen: pen2, dash: true })), fresh: true });
@@ -168,7 +168,7 @@ function byArea(b: Builder, cx: Cx, t: HalfpP): void {
     quiz: ask('Q の高さは、いくつになればいい？', `$${nMx(h)}$`, [
       [`$${nMx(qdiv(hf, p))}$`, '三角形の面積には、$[1/2]$ がついているよ'],
       [`$${nMx(qmul(Q(1, 2), H))}$`, '底辺の長さも変わっているよ。半分の面積から計算しよう'],
-      [`$${nMx(qadd(h, Q(1)))}$`, '底辺と高さで、面積をたしかめてみよう'],
+      [`$${nMx(qadd(h, Q(1)))}$`, '底辺と高さで、面積を確かめてみよう'],
     ]),
   });
   const foot = (q: Pt): Pt => (f ? [q[0], U[1]] : [U[0], q[1]]);

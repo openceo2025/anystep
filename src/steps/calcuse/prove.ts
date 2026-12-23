@@ -1,6 +1,6 @@
 /* 数の性質の証明の、共通の流れ。1つの性質を Spec というデータで書けば、
  *   例で予想する → 文字で表す → 式をつくる → 展開する → まとめる → 目あての形 → わけと結論 → 答案
- * の手が、ぜんぶできる。中身（どの数・どの式・どの図）は nums.ts と table.ts に書く。 */
+ * の手が、全部できる。中身（どの数・どの式・どの図）は nums.ts と table.ts に書く。 */
 import { choose, steps, type Ng } from '../../kit/build.ts';
 import { calc, calc0, say } from '../../kit/line.ts';
 import type { KitSolution, Quiz, Why } from '../../kit/theme.ts';
@@ -11,7 +11,7 @@ import { whyExample, whyFactor, whyInt, whyRest } from './whys.ts';
 export type Goal =
   /** □の倍数・余り・2乗の形にする */
   | { t: 'shape'; sh: Shape }
-  /** ほかの式（2つの数の和 など）の形に書きなおす */
+  /** ほかの式（2つの数の和 など）の形に書き直す */
   | { t: 'form'; form: string; label: string; desc: string; ng: Ng[]; why: Why; reason: string[] }
   /** 展開しないで、式の一部がどんな数かを見る（n(n+1)+1 の n(n+1) など） */
   | { t: 'look'; line: string; label: string; goal: string; desc: string; quiz: Quiz[]; why: Why; reason: string[] }
@@ -72,7 +72,7 @@ export function prove(s: Spec): KitSolution {
     });
   } else if (g.t === 'look') b.add(say(g.line), { label: g.label, goal: g.goal, desc: g.desc, quiz: g.quiz, why: g.why, fresh: true, ...F(s.figs.shape) });
   else if (g.t === 'form') {
-    b.add(calc(g.form), { label: g.label, goal: '目あての形に書きなおす', desc: g.desc, quiz: chooseVal('同じ式で、目あての形はどれ？', `$${g.form}$`, g.ng), why: g.why, ...F(s.figs.shape) });
+    b.add(calc(g.form), { label: g.label, goal: '目あての形に書き直す', desc: g.desc, quiz: chooseVal('同じ式で、目あての形はどれ？', `$${g.form}$`, g.ng), why: g.why, ...F(s.figs.shape) });
     if (!g.form.includes('×')) P.A.push(calc(g.form));
   }
   const sh = g.t === 'shape' ? g.sh : null;

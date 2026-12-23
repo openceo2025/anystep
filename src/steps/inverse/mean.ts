@@ -228,8 +228,8 @@ function solveTc(p: Tc): ReturnType<Mod<Tc>['solve']> {
     ]),
   });
   b.add(rest.slice(0, 2).map((i) => ctr(`#b{${P(xs[i])}}×#c{${P(ys[i])}}=#d{${A}}`)), {
-    label: 'ほかの列でも、たしかめる',
-    goal: 'どの列でも同じ数になることを、たしかめる',
+    label: 'ほかの列でも、確かめる',
+    goal: 'どの列でも同じ数になることを、確かめる',
     desc: `どの列も $#d{${A}}$ になった。1つの列だけで求めてよいことが分かる`,
     fig: T.scene({ y: 'all', prod: xs.map((_, i) => i), alt: `どの列の積も ${alt(A)}` }),
     fresh: true,
@@ -351,7 +351,7 @@ function solveVal(p: Val): ReturnType<Mod<Val>['solve']> {
   const bad: [Rat, string][] = [
     [qmul(l.a, q), 'かけるのではなく、わるよ。長方形の広さを、1つの辺でわろう'],
     /* どちらも正の数のときに − をつけるまちがいは、起こりにくいので出さない */
-    [l.a.n < 0 || q.n < 0 ? qneg(r) : Q0, '符号をたしかめよう。同じ符号なら ＋、ちがう符号なら −'],
+    [l.a.n < 0 || q.n < 0 ? qneg(r) : Q0, '符号を確かめよう。同じ符号なら ＋、ちがう符号なら −'],
     [qdiv(q, l.a), `わる向きが逆だよ。$${A}$ を $${qs}$ でわろう`],
     [Q(l.a.n * q.d - q.n * l.a.d, l.a.d * q.d), 'ひくのではなく、わるよ'],
   ];
@@ -506,7 +506,7 @@ function solveChg(p: Chg): ReturnType<Mod<Chg>['solve']> {
   const both = [i0, i1, j0, j1].map((i) => i);
   b.add(ctr(`#c{${N(ys[j1])}}÷#c{${pOf(l, ys[j0])}}=${t ? `[1/${m}]` : m}`), {
     label: 'ほかのxでも、同じか見る',
-    goal: 'どこから始めても同じかを、たしかめる',
+    goal: 'どこから始めても同じかを、確かめる',
     desc: `$x=${N(xs[j0])}$ から始めて、${wx}の $x=${N(xs[j1])}$ とくらべても、$y$ は ${wy}`,
     fig: T.scene({ y: both, hops: arrows(j0, j1), pick: { [j1]: 'b' }, alt: `x が ${N(xs[j0])} から ${N(xs[j1])} になったときも、y は同じ倍になる` }),
     fresh: true,

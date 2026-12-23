@@ -15,7 +15,7 @@ type Mv = (typeof MV)[number];
 type FreeP = { m: Mv } & ({ q: 's'; p: SlideP } | { q: 'f'; p: FlipP } | { q: 't'; p: TurnP });
 
 function read(v: Vals): FreeP {
-  const [a, b, c, d] = ['A の左右のます', 'A の上下のます', 'C の左右のます', 'C の上下のます'].map((n, i) => rInt(v.f[i] ?? [], n, { min: -6, max: 6 }));
+  const [a, b, c, d] = ['A の左右のマス', 'A の上下のマス', 'C の左右のマス', 'C の上下のマス'].map((n, i) => rInt(v.f[i] ?? [], n, { min: -6, max: 6 }));
   const A: P2 = [a, b],
     B: P2 = [0, 0],
     C: P2 = [c, d];
@@ -42,8 +42,8 @@ export const free: Sub<FreeP> = {
     name: '頂点を自分で決める',
     group: '1回の移動',
     sub: 'すきな三角形を動かす',
-    form: '△ABC：B から見て、\nA は 右へ {0} ます、上へ {1} ます\nC は 右へ {2} ます、上へ {3} ます\nこれを {a}',
-    f: ['A の左右のます', 'A の上下のます', 'C の左右のます', 'C の上下のます'].map((name) => ({ name, ops: '-', size: 's' as const })),
+    form: '△ABC：B から見て、\nA は 右へ {0} マス、上へ {1} マス\nC は 右へ {2} マス、上へ {3} マス\nこれを {a}',
+    f: ['A の左右のマス', 'A の上下のマス', 'C の左右のマス', 'C の上下のマス'].map((name) => ({ name, ops: '-', size: 's' as const })),
     o: [
       {
         name: '動かし方',

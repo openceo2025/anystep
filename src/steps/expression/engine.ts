@@ -1,4 +1,4 @@
-/* 文字式の計算。木（tree.ts）を1手ずつ書きかえて、そのたびに、式ぜんぶ（と、タイルの図）を書き直す。画面には依存しない。
+/* 文字式の計算。木（tree.ts）を1手ずつ書きかえて、そのたびに、式全部（と、タイルの図）を書き直す。画面には依存しない。
  *
  * 手の順番は、教科書と同じ：
  *   書き方をととのえる（1x → x、[6x/3] → 2x） → 小数と分数がまざっていたら、分数にそろえる
@@ -34,7 +34,7 @@ export interface CalcOpt {
   /** タイルの図。無ければ、図なし（前の図のまま） */
   stage?: Stage | null;
   vars?: readonly string[];
-  /** タイルにできないときの図。sum は分数の式の帯（fracPic）、coef は係数のます目（coefPic） */
+  /** タイルにできないときの図。sum は分数の式の帯（fracPic）、coef は係数のマス目（coefPic） */
   pic?: Opening;
 }
 /** はじめの手の種類。sum は分数の式の和・差、coef は分数・小数の係数の計算 */
@@ -49,7 +49,7 @@ export interface Result {
 }
 const err = (m: string): UserError => new UserError(m);
 const M = (s: string): string => `$${s}$`;
-/** 選択肢に式ぜんぶを書いてもよい長さ（em） */
+/** 選択肢に式全部を書いてもよい長さ（em） */
 const SHORT = 15;
 
 export class Calc {
@@ -116,7 +116,7 @@ export class Calc {
     return lineMinWidth(this.line(this.mx())) <= MAX_EM;
   }
   private need(): void {
-    if (!this.fits()) throw err('とちゅうの式が長くなりすぎて、画面に入りません。式を2つに分けて入れてください');
+    if (!this.fits()) throw err('途中の式が長くなりすぎて、画面に入りません。式を2つに分けて入れてください');
   }
   /** その部分だけを mx に入れかえた行（共通の部品 fracexp・algebra に渡す） */
   private lineOf(s: Sum): (m: string) => Line {
@@ -150,7 +150,7 @@ export class Calc {
     this.level(this.root, 0);
     if (!this.moves) this.lesson();
     if (this.res) return this.res;
-    /* 最後まで計算できない形（むずかしい入れ子など）は、とちゅうの式を答えにせず、断る */
+    /* 最後まで計算できない形（むずかしい入れ子など）は、途中の式を答えにせず、断る */
     if (!this.root.a.every(single)) throw err('この形の式は、まだあつかえません。かっこや分数を、分けて入れてください');
     const ts = this.root.a.filter(single);
     const mxs = this.plain();
@@ -234,7 +234,7 @@ export class Calc {
       if (n.fs.length > 1 && n.fs.some((f) => f.k !== 'n') && n.fs.some((f) => isNum(f) && f.c.d === 1 && Math.abs(f.c.n) === 1)) signs.push(n);
     });
     if (items.length) {
-      this.group({ label: '書き方をととのえる', goal: '見やすい書き方になおしてから、計算する', desc: items.map((x) => `$${x.from}$ は $${x.to}$`).slice(0, 3).join('、'), ...(this.quiz && first ? { quiz: askTidy((first as { from: string; t: Term }).from, (first as { from: string; t: Term }).t) } : {}) });
+      this.group({ label: '書き方をととのえる', goal: '見やすい書き方に直してから、計算する', desc: items.map((x) => `$${x.from}$ は $${x.to}$`).slice(0, 3).join('、'), ...(this.quiz && first ? { quiz: askTidy((first as { from: string; t: Term }).from, (first as { from: string; t: Term }).t) } : {}) });
       this.step({ label: '書き方をととのえる', desc: items.map((x) => `$${x.from}$ は $${x.to}$`).slice(0, 3).join('、'), why: whyTidy(items) });
     }
     /* [2a+1/1] → (2a+1) */
@@ -305,7 +305,7 @@ export class Calc {
       else n.fs.forEach((f) => f.k === 'n' && fix(f));
     });
     if (!list.length) return;
-    this.group({ label: '小数を分数になおす', goal: '小数と分数を、分数にそろえて計算する', desc: list.slice(0, 3).map((x) => `$${x.from}=${x.to}$`).join('、') });
+    this.group({ label: '小数を分数に直す', goal: '小数と分数を、分数にそろえて計算する', desc: list.slice(0, 3).map((x) => `$${x.from}=${x.to}$`).join('、') });
     this.step({ why: whyDec(list) });
   }
 
@@ -397,7 +397,7 @@ export class Calc {
       end({ label: '0 になる', desc: '$0$ に何をかけても、$0$ をいくつに分けても $0$', why: why('なぜ、0 になるの？', '$0$ 個分や、$0$ を分けたものは、**何も無い**のと同じ。', [{ lines: [calc0(srcAll), calc('0')] }]) });
       return;
     }
-    /* 分数でわるときの図は、逆数になおしてから決める */
+    /* 分数でわるときの図は、逆数に直してから決める */
     let fz = this.st && !(k.o === '/' && k.c.d !== 1) ? this.figProd(n, bt, k, r) : null;
     const hasFrac = F.some((f) => f.c.d !== 1 && !f.dec);
 
@@ -711,7 +711,7 @@ export class Calc {
         const d = Math.abs(nums[0].c.n);
         n.s = neg ? -1 : 1;
         n.raw = `@${f.id}B{[${sumMx(f.a, this.look)}/@${f.id}D{${f.d}}×#e{@${nums[0].id}{${d}}}]}`;
-        this.step({ label: 'わる数を分母にかける', desc: `$${d}$ でわることは、分母を $${d}$ 倍することと同じ`, why: why('なぜ、分母にかけるの？', `$${f.d}$ つに分けたものを、さらに $${d}$ つに分ける。あわせて **${f.d * d}つに分けた**のと同じ。`, [{ lines: [calc0(src), calc(`${neg ? '-' : ''}[${sumMx(f.a, null)}/${f.d}×${d}]`), calc(`${neg ? '-' : ''}${ndMx(out, true, null)}`)] }]) });
+        this.step({ label: 'わる数を分母にかける', desc: `$${d}$ でわることは、分母を $${d}$ 倍することと同じ`, why: why('なぜ、分母にかけるの？', `$${f.d}$ つに分けたものを、さらに $${d}$ つに分ける。合わせて **${f.d * d}つに分けた**のと同じ。`, [{ lines: [calc0(src), calc(`${neg ? '-' : ''}[${sumMx(f.a, null)}/${f.d}×${d}]`), calc(`${neg ? '-' : ''}${ndMx(out, true, null)}`)] }]) });
       }
       out.s = neg ? -1 : 1;
       s.a[s.a.indexOf(n)] = out;
@@ -723,7 +723,7 @@ export class Calc {
         label: '1つの分数にする',
         desc: `$${ndMx(out, true, null)}$ になる`,
         why: why('なぜ、1つの分数にできるの？', '分数のかけ算は、**分子どうし・分母どうし**をかける。分子はひとまとまりなので、（ ）をつけておく。', [
-          { lines: [...(nums[0].o === '/' ? [calc0(src), calc(`${neg ? '-' : ''}${after ? `[${sumMx(f.a, null)}/${f.d}]×${nMx(qabs(k))}` : mid}`)] : [calc0(src), calc(`${neg ? '-' : ''}${mid}`)]), calc(`${neg ? '-' : ''}${ndMx({ ...out, s: 1 }, true, null)}`)], note: nums[0].o === '/' ? 'わり算は、逆数をかける形になおす' : '約分できるときは、約分もしておく' },
+          { lines: [...(nums[0].o === '/' ? [calc0(src), calc(`${neg ? '-' : ''}${after ? `[${sumMx(f.a, null)}/${f.d}]×${nMx(qabs(k))}` : mid}`)] : [calc0(src), calc(`${neg ? '-' : ''}${mid}`)]), calc(`${neg ? '-' : ''}${ndMx({ ...out, s: 1 }, true, null)}`)], note: nums[0].o === '/' ? 'わり算は、逆数をかける形に直す' : '約分できるときは、約分もしておく' },
         ]),
       });
       return;
@@ -733,7 +733,7 @@ export class Calc {
       k = qneg(k);
     }
     this.moves++;
-    /* 図：帯のますを集めて、帯に直す → 帯を、中身のタイルに変える */
+    /* 図：帯のマスを集めて、帯に直す → 帯を、中身のタイルに変える */
     const st = this.st,
       size = Math.abs(k.n),
       minus = (k.n < 0) !== (n.s < 0);
@@ -881,7 +881,7 @@ export class Calc {
       }
       /* ÷ 分数 → × 逆数 */
       const was = f.c;
-      this.group({ label: '逆数をかける形にする', goal: 'わり算を、かけ算になおす', desc: `$÷${pq(was)}$ は、$×${pq(qdiv(Q1, was))}$ と同じ`, ...(this.quiz ? { quiz: askInv(src, was) } : {}) });
+      this.group({ label: '逆数をかける形にする', goal: 'わり算を、かけ算に直す', desc: `$÷${pq(was)}$ は、$×${pq(qdiv(Q1, was))}$ と同じ`, ...(this.quiz ? { quiz: askInv(src, was) } : {}) });
       this.plusStep(s, plus, false);
       Object.assign(f, { o: '*', c: qdiv(Q1, was), up: `${f.id}d`, dn: `${f.id}u` });
       this.step({ label: 'わる数を逆数にする', desc: '分母と分子を入れかえて、$÷$ を $×$ に変える', why: whyInv(was, src, ndMx({ ...n, s: 1 }, true, null)), merge: {} });
@@ -901,7 +901,7 @@ export class Calc {
     const full = n.s < 0 ? `-${src}` : src;
     this.group({
       label: `${inn}かっこをはずす`,
-      goal: `かっこの${pre ? '前' : 'うしろ'}の ${plain(kk)} を、中の全部の項にかける`,
+      goal: plus.length ? `かっこをはずす。${plain(kk)} は、中の全部の項にかける` : `かっこの${pre ? '前' : 'うしろ'}の ${plain(kk)} を、中の全部の項にかける`,
       desc: ts ? `$${full}=${plainMx(scale(ts, k))}$` : `$${kk}$ を、中のどの項にもかける`,
     });
     this.plusStep(s, plus, false);
@@ -1124,7 +1124,7 @@ export class Calc {
         s.a.splice(i, like.length, { ...j, raw: coefSum(like) });
         joined?.();
         const ok = this.fits();
-        if (ok) this.step({ label: `${plainL(l)} の係数をまとめる`, desc: `$${l}$ が、あわせて何個分あるかを数える`, merge: { [j.id]: ids }, why: wl, ...(grid ? grid.over() : {}) }, {});
+        if (ok) this.step({ label: `${plainL(l)} の係数をまとめる`, desc: `$${l}$ が、合わせて何個分あるかを数える`, merge: { [j.id]: ids }, why: wl, ...(grid ? grid.over() : {}) }, {});
         s.a[i] = j;
         set();
         this.step({ label: '係数を計算する', desc, merge: ok ? {} : { [j.id]: ids }, ...(k === last && stop ? { why: stop } : ok ? {} : { why: wl }), ...(grid ? grid.end(j) : {}) });
@@ -1155,7 +1155,7 @@ export class Calc {
     const frac = !!this.res;
     this.group({
       label: '同じ文字の項をさがす',
-      goal: 'まとめられる項があるか、たしかめる',
+      goal: 'まとめられる項があるか、確かめる',
       desc: frac ? '分子の項は種類がちがい、約分もできない。もう、いちばん簡単な形' : `${ts.map((t) => `$${termMx(t)}$`).join(' と ')} は、種類がちがう。もう、いちばん簡単な形`,
       ...(this.quiz ? { quiz: frac ? askFracStop(p, ts) : askStop(ts) } : {}),
     });
@@ -1267,7 +1267,7 @@ function cutPair(k: Rat, t: Rat, pre: boolean): { k: string; t: string } | null 
   const at = splitTimes(c.mx);
   return pre ? { k: at[0], t: at[1] } : { k: at[1], t: at[0] };
 }
-/** 「A×B」を、外がわの × で2つに分ける */
+/** 「A×B」を、外側の × で2つに分ける */
 function splitTimes(s: string): [string, string] {
   let dep = 0;
   for (let i = 0; i < s.length; i++) {

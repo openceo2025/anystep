@@ -104,7 +104,7 @@ export const askE = (q: string, ok: string, ng: NgE, good?: string): Quiz[] => c
 export const askT = (q: string, ok: string, ng: NgE, good?: string): Quiz[] => choose(q, ok, ng, good);
 /** 「何と何を x、y とする？」 */
 export const askXY = (ok: string, ng: NgE): Quiz[] => choose('何を $x$、$y$ とする？', ok, ng);
-/** さいごの「きかれたことに、どう答える？」 */
+/** 最後の「きかれたことに、どう答える？」 */
 export const askAns = (ok: string, ng: NgE): Quiz[] => choose('きかれたことに、どう答える？', ok, ng);
 
 /** 「みかんの代金 ＝ 80y」の行。左は、ことば */
@@ -136,7 +136,7 @@ export const fitMoney = (what: string): Why => whyFit(`${what}は、**0 より�
 
 /* ---- 流れ ---- */
 
-/** 連立方程式を解いているとちゅうの、分かった値と、いま見ている式 */
+/** 連立方程式を解いている途中の、分かった値と、いま見ている式 */
 export interface Kn {
   x?: Rat;
   y?: Rat;
@@ -338,7 +338,7 @@ function unit(id: string, x: number, y: number, w: number, k: number, s: Side): 
   }
   return els;
 }
-/** 左に A の札、右に B の札。個数が分かるまでは、とちゅうを「…」にする。分かったら、ほんとうの数だけならべる。高さはいつも同じ */
+/** 左に A の札、右に B の札。個数が分かるまでは、途中を「…」にする。分かったら、ほんとうの数だけならべる。高さはいつも同じ */
 export function units(id: string, y: number, A: Side, B: Side): Block {
   const els: El[] = [];
   const both = [A, B];

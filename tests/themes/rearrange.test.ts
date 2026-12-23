@@ -87,7 +87,7 @@ interface EqLine {
 }
 const rowsOf = (sol: KitSolution): EqLine[] => sol.S.flatMap((s) => s.lines as unknown as EqLine[]).filter((l) => l.kind === 'eq');
 
-/** 途中の行がぜんぶ、同じ値の組で成り立つこと */
+/** 途中の行が全部、同じ値の組で成り立つこと */
 function allTrue(sol: KitSolution, env: Env, code: string): void {
   for (const l of rowsOf(sol)) {
     const [a, b] = [val(l.L, env), val(l.R, env)];
@@ -191,7 +191,7 @@ function check(v: Vals, sol: KitSolution, code: string): void {
     const [r, m] = [num(v.f[0])!, num(v.f[1])!];
     const eqs = answer(sol);
     assert.ok(near(val(eqs[0][1], { h: 1 }), m / (r * r)), `?q=${code}：${sol.answer}`);
-    /* 途中の行：x＝m/r² 倍の高さなら、ぜんぶ成り立つ（「体積」の文字だけの行はのぞく） */
+    /* 途中の行：x＝m/r² 倍の高さなら、全部成り立つ（「体積」の文字だけの行はのぞく） */
     for (const l of rows.slice(2)) assert.ok(near(val(l.L, { r: 1.3, h: 2, x: (2 * m) / (r * r) }), val(l.R, { r: 1.3, h: 2, x: (2 * m) / (r * r) })), code);
   }
 }
@@ -318,7 +318,7 @@ test('rearrange：1/a＋1/b＝1/c では「分母だけを取り出す」まち�
   assert.ok(s.G.some((g) => (g.quiz ?? []).some((q) => q.ng.some((x) => ['$a+b=c$', '$c=a+b$'].includes(x.a)))));
 });
 
-test('rearrange：出題に出てくる文字は、ぜんぶキーで打てる', () => {
+test('rearrange：出題に出てくる文字は、全部キーで打てる', () => {
   const keys = (k: string): Set<string> => new Set<string>(theme.kinds.find((x) => x.k === k)!.f[0].keys);
   /* 削除のキーと合わせて 16 まで（1行に8つ。これより多いと、せまい画面からはみ出す） */
   assert.ok(keys('for').size <= 15 && keys('fm').size <= 15);

@@ -55,7 +55,7 @@ export function bodyFit(b: Body, more: readonly P3[] = [], h: number = 204, sway
   return fitPts(ps, h);
 }
 const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
-/** 面の名前（P・Q）を置く点。真ん中が辺（とくに、色のついた辺）に重なるときは、面の中で、いちばんはなれた所へずらす。
+/** 面の名前（P・Q）を置く点。まん中が辺（とくに、色のついた辺）に重なるときは、面の中で、いちばんはなれた所へずらす。
  * ほかの名前つきの面と重なって見える所も、できればさける（どちらの面の名前か、分からなくなるため）。
  * いつもの向き（b.cam）で決めた1点を使うので、立体をゆらしても、名前が面の上でとばない。 */
 function tagSpot(b: Body, face: string, es: readonly string[], others: readonly string[]): P3 {

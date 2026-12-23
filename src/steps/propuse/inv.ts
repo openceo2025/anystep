@@ -32,7 +32,7 @@ export interface Inv {
   pre?: (b: Builder, D: Duo) => void;
   /** 答えの形を整える（何人・何分何秒） */
   fin?: (b: Builder, r: Rat) => string;
-  /** 答えを整数になおしたときの、たしかめ */
+  /** 答えを整数に直したときの、たしかめ */
   chk?: (r: Rat) => string | null;
   /** 答えの前につける言葉（時速・毎分など） */
   head?: string;

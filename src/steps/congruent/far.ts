@@ -1,4 +1,4 @@
-/* 直接はかれないきょりを、合同な三角形にうつしてはかる（レベル4）。
+/* 直接はかれない距離を、合同な三角形にうつしてはかる（レベル4）。
  *
  * 池・川・海の3つの場面。どれも「はかれない辺を、はかれる辺にうつす」。
  * 場面の言葉を仮定に直す → 証明する → はかった長さを答えにする、の順。
@@ -29,13 +29,13 @@ interface Place {
   want: string;
   got: string;
   near: string;
-  /** はかれない辺の名前（「池の両はしのきょり」） */
+  /** はかれない辺の名前（「池の両はしの距離」） */
   name: string;
   /** はじめの図の説明 */
   how: string;
   /** 色をつける所（水）と、その名前。u は、1px の大きさ。b は、わく */
   back: (d: Dia, u: number, b: ProofFig['box']) => El[];
-  /** 頂点の外がわにとっておく場所（px）：上 */
+  /** 頂点の外側にとっておく場所（px）：上 */
   top: number;
   ng: [string, string][];
   other: [string, string][];
@@ -55,7 +55,7 @@ const word = (id: string, p: P2, t: string, dx = 0, dy = 0): El => txt(id, p, `"
 const PLACES: Place[] = [
   {
     v: 'pond',
-    t: '池の両はしのきょり',
+    t: '池の両はしの距離',
     intro: (p, q) => `池の両はし $A$、$B$ の間は、水があって、はかれない。\nそこで、陸の点 $O$ をえらび、$AO$、$BO$ を、それぞれ **同じ長さだけ先へのばして**、$C$、$D$ をとった。\n$CD=${p}'m'$、$OC=${q}'m'$ だった。`,
     ask: '$AB$ は何 m？',
     src: (p, q) => {
@@ -74,8 +74,8 @@ const PLACES: Place[] = [
     want: 'AB',
     got: 'CD',
     near: 'OC',
-    name: '池の両はしのきょり',
-    how: '$AB$ は水の上。でも、反対がわに **同じ三角形** をつくれば、陸の上ではかれそう',
+    name: '池の両はしの距離',
+    how: '$AB$ は水の上。でも、反対側に **同じ三角形** をつくれば、陸の上ではかれそう',
     top: 26,
     back: (d, u) => {
       const [A, B, O] = [d.P.A, d.P.B, d.P.O];
@@ -93,7 +93,7 @@ const PLACES: Place[] = [
       ['OAB', 'OAD'],
       ['OAD', 'OCD'],
     ],
-    check: '水に入らなくても、陸の上の $CD$ をはかるだけで、池の両はしのきょりが分かった。',
+    check: '水に入らなくても、陸の上の $CD$ をはかるだけで、池の両はしの距離が分かった。',
   },
   {
     v: 'river',
@@ -131,9 +131,9 @@ const PLACES: Place[] = [
   },
   {
     v: 'ship',
-    t: '沖の船までのきょり',
-    intro: (p, q) => `岸の点 $A$ から、沖の船 $P$ までのきょりを知りたい。\n岸の2点 $A$、$B$ で、船の見える向きと岸との角をはかった。それと **同じ角** を、それぞれ陸の側にとり、交わった点を $Q$ とした。\n$AQ=${p}'m'$、$BQ=${q}'m'$ だった。`,
-    ask: '船までのきょり $AP$ は何 m？',
+    t: '沖の船までの距離',
+    intro: (p, q) => `岸の点 $A$ から、沖の船 $P$ までの距離を知りたい。\n岸の2点 $A$、$B$ で、船の見える向きと岸との角をはかった。それと **同じ角** を、それぞれ陸の側にとり、交わった点を $Q$ とした。\n$AQ=${p}'m'$、$BQ=${q}'m'$ だった。`,
+    ask: '船までの距離 $AP$ は何 m？',
     src: (p, q) => {
       /* Q の角を 75° にして、AB をかく */
       const c = Math.sqrt(p * p + q * q - 2 * p * q * Math.cos(75 * RAD)),
@@ -149,7 +149,7 @@ const PLACES: Place[] = [
     want: 'AP',
     got: 'AQ',
     near: 'BQ',
-    name: '船までのきょり',
+    name: '船までの距離',
     how: '$AP$ は海の上。でも、岸をはさんで **同じ三角形** をつくれば、陸の上ではかれそう',
     top: 12,
     back: (d, u, b) => [water('sea', [[b.x0, 2 * u], [b.x1, 2 * u], [b.x1, b.y1 + 12 * u], [b.x0, b.y1 + 12 * u]]), word('seat', [b.x1 - 26 * u, b.y1 * 0.6], '海'), word('shipt', d.P.P, '船', -5, -14)],
@@ -161,7 +161,7 @@ const PLACES: Place[] = [
       ['PAB', 'QBA'],
       ['PAQ', 'PBQ'],
     ],
-    check: '海に出なくても、陸の上の $AQ$ をはかるだけで、船までのきょりが分かった。',
+    check: '海に出なくても、陸の上の $AQ$ をはかるだけで、船までの距離が分かった。',
   },
 ];
 /** 場面の図（色をつけた所と、長さの文字をのせる） */
@@ -178,7 +178,7 @@ function stageOf(pl: Place, p: number, q: number): Stage {
     h = Math.max(...X.map((x) => x[1])) - Math.min(...X.map((x) => x[1]));
   /* 1px が、図の座標でどれだけか（およそ） */
   const u0 = Math.max(w / 240, h / 150);
-  /* 辺の外がわに長さの文字を書くので、わくに、そのぶんの場所をとっておく */
+  /* 辺の外側に長さの文字を書くので、わくに、そのぶんの場所をとっておく */
   const lo = (i: 0 | 1): number => Math.min(...X.map((x) => x[i])),
     hi = (i: 0 | 1): number => Math.max(...X.map((x) => x[i]));
   const room: P2[] = [
@@ -203,10 +203,10 @@ const placeOf = (v: string): Place => PLACES.find((x) => x.v === v)!;
 export const FAR: Part = {
   kind: {
     k: 'far',
-    name: 'はかれないきょり',
+    name: 'はかれない距離',
     group: G_USE,
-    sub: '池・川・海のきょりを求める',
-    form: '場面：{a}\nはかった長さ {0} m と、\nもう1つの長さ {1} m から\nきょりを求めよう。',
+    sub: '池・川・海の距離を求める',
+    form: '場面：{a}\nはかった長さ {0} m と、\nもう1つの長さ {1} m から\n距離を求めよう。',
     f: [
       { name: 'はかった長さ', ops: '', size: 's' },
       { name: 'もう1つの長さ', ops: '', size: 's' },
@@ -313,10 +313,10 @@ function farJob(pl: Place, p: number, q: number): Job {
           title: 'もう1つの長さは、なぜ使わないの？',
           rule: `$${pl.near}=${q}'m'$ は、$${pl.want}$ に **対応していない** 辺。合同で等しいのは、対応する辺どうしだけ。`,
           blocks: [{ fig: end, note: `$${pl.want}$ に対応するのは、$${pl.got}$` }],
-          warn: '問題に出てくる数を、ぜんぶ使うとはかぎらない。どの辺の長さなのかを、図で確かめよう。',
+          warn: '問題に出てくる数を、全部使うとはかぎらない。どの辺の長さなのかを、図で確かめよう。',
         },
       });
-      return b.done({ answer: `${p} m`, check: pl.check, doneGoal: 'はかれないきょりが、分かった！' });
+      return b.done({ answer: `${p} m`, check: pl.check, doneGoal: 'はかれない距離が、分かった！' });
     },
   };
 }

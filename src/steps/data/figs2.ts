@@ -27,7 +27,7 @@ export interface TabO {
   dim?: (r: number) => boolean;
   /** 見出しを変えるとき（大きいほうからの合計など） */
   heads?: Partial<Record<ColKey, string>>;
-  /** ますの中身を自分で決めるとき（わからない所の x など） */
+  /** マスの中身を自分で決めるとき（分からない所の x など） */
   cell?: (key: ColKey, r: number) => string | Cell | null | undefined;
   /** 棒の長さの基準（省くと、いちばん大きい度数） */
   max?: number;
@@ -363,7 +363,7 @@ export function areaTris(f: readonly number[], g: HistG): El[] {
 
 /* ---- 階級値で代表させる ---- */
 
-/** 階級の中に散らばった点（gather なら、真ん中に集めた点） */
+/** 階級の中に散らばった点（gather なら、まん中に集めた点） */
 export function midFig(T: Tab, i: number, gather: boolean): Scene {
   const a = 40,
     z = PW - 40,
@@ -379,7 +379,7 @@ export function midFig(T: Tab, i: number, gather: boolean): Scene {
     txt('nm', at(m, y + 17), midS(T, i), { size: 14, pen: 'd', bold: true }),
     ...ps.map((p, j) => dotp(`q${j}`, gather ? at(m, y - 9 - (j % 7) * 6.4) : at(a + (z - a) * p, y - 10 - (j % 2) * 13), { r: 4.6, pen: gather ? 'd' : 'a' })),
   ];
-  return paper(els, 92, minus(gather ? `階級の中の点を、真ん中の ${midS(T, i)} に集めた図` : `${edge(T, i)} 以上 ${edge(T, i + 1)} 未満の階級の中に、点が散らばっている図`));
+  return paper(els, 92, minus(gather ? `階級の中の点を、まん中の ${midS(T, i)} に集めた図` : `${edge(T, i)} 以上 ${edge(T, i + 1)} 未満の階級の中に、点が散らばっている図`));
 }
 
 /* ---- 全体を 1 とみる帯 ---- */
@@ -402,7 +402,7 @@ export interface Whole {
   /** 部分の割合の色（省くと pen と同じ） */
   relPen?: Pen;
 }
-/** 「ここからここまで」のかぎと、その名前。up なら帯の上がわ */
+/** 「ここからここまで」のかぎと、その名前。up なら帯の上側 */
 function lab(id: string, x0: number, x1: number, yy: number, s: string, up: boolean, p: Pen | undefined, size: number = 13.5): El[] {
   const t = up ? -5 : 5,
     half = (em(s) * size) / 2 + 3;
@@ -433,7 +433,7 @@ export function halfFig(o: { N: number; sure: number; maybe: number; half: strin
   ];
   return paper(els, y + h + (o.maybe && o.sure ? 54 : 27), `全体 ${o.N}${o.u}の帯。平均値以上は、${o.maybe && o.sure ? `少なくて${o.sure}${o.u}、` : ''}${o.maybe ? '多くて' : ''}${all}${o.u}。半分は${o.half}${o.u}`);
 }
-/** 小さい順にならべた N 個の、真ん中。前とうしろが同じ数になることを、1ますずつ見せる */
+/** 小さい順にならべた N 個の、まん中。前とうしろが同じ数になることを、1マスずつ見せる */
 export function middleFig(N: number, u: string): Scene {
   const odd = N % 2 === 1,
     m = odd ? 1 : 2,
@@ -448,7 +448,7 @@ export function middleFig(N: number, u: string): Scene {
     side = { pen: 'a', fill: 0.2, w: 1.2 } as const,
     mid = { pen: 'e', fill: 0.5, w: 1.6, hot: true } as const,
     no = odd ? `${h + 1}` : `${h + 1}・${h + 2}`;
-  /* 人数が多くて1ますがせますぎるときは、前・真ん中・うしろの3つにまとめる */
+  /* 人数が多くて1マスがせますぎるときは、前・まん中・うしろの3つにまとめる */
   const cells: El[] = each
     ? Array.from({ length: N }, (_, i) => boxAt(`c${i}`, i * cell + 0.8, y, cell - 1.6, H, i >= h && i < h + m ? mid : side))
     : [boxAt('c0', 0, y, x1 - 1, H, side), boxAt('c1', x1, y, mw, H, mid), boxAt('c2', x2 + 1, y, PW - x2 - 1, H, side)];
@@ -459,7 +459,7 @@ export function middleFig(N: number, u: string): Scene {
       ...(h ? [...lab('l', 0, x1, y + H + 3, `"前に"${h}"${u}"`, false, 'a'), ...lab('r', x2, PW, y + H + 3, `"うしろに"${h}"${u}"`, false, 'a')] : []),
     ],
     y + H + (h ? 27 : 4),
-    `小さい順にならべた ${N}${u}。真ん中は ${no}番目で、前に ${h}${u}、うしろに ${h}${u}`,
+    `小さい順にならべた ${N}${u}。まん中は ${no}番目で、前に ${h}${u}、うしろに ${h}${u}`,
   );
 }
 /** 全体を、分かっている分と x に分けた帯 */

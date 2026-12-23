@@ -63,7 +63,7 @@ function threePic(c: Ctx): Pic {
     ox = 46 + (226 - k * (hi - lo)) / 2;
   P = Object.fromEntries(Object.entries(P).map(([n, p]) => [n, [ox + (p[0] - lo) * k, p[1]] as P2]));
   const lv = levels(y, ['ℓ', 'm', 'n']);
-  return new Pic({ P, h: 214, edges: ['AC', 'DF'], later: 'GH', auxs: ['AH'], ...lv, alt: x ? '平行な3直線に、とちゅうで交わる2直線がひかれた図' : '平行な3直線に、2直線がひかれた図' });
+  return new Pic({ P, h: 214, edges: ['AC', 'DF'], later: 'GH', auxs: ['AH'], ...lv, alt: x ? '平行な3直線に、途中で交わる2直線がひかれた図' : '平行な3直線に、2直線がひかれた図' });
 }
 const whySlide = (p: Pic): Why => {
   const f = (k: number): Scene => {
@@ -89,7 +89,7 @@ const three = twoPart({
     ],
   }),
   bad: '3直線が平行になりません',
-  intro: (c) => `平行な3直線 $ℓ$、$m$、$n$ に、1本の直線が点 $A$、$B$、$C$ で、もう1本の直線が点 $D$、$E$、$F$ で交わっている。${c.opts[0] === 'x' ? '（2直線は、とちゅうで交わる）' : ''}`,
+  intro: (c) => `平行な3直線 $ℓ$、$m$、$n$ に、1本の直線が点 $A$、$B$、$C$ で、もう1本の直線が点 $D$、$E$、$F$ で交わっている。${c.opts[0] === 'x' ? '（2直線は、途中で交わる）' : ''}`,
   title: (c) => (c.opts[0] === 'x' ? '平行線（交わる）' : '平行線3本'),
   pic: threePic,
   start: () => '上から順に、$ℓ$、$m$、$n$ にはさまれた線分の長さを見る',
@@ -147,7 +147,7 @@ function read4(v: Vals): { L: (Rat | string)[]; full: Rat[]; xs: number[] } {
   const lost = [0, 1, 2].find((i) => !full[i] && !full[i + 3]);
   if (lost !== undefined) throw new UserError(`${F4[lost]} と ${F4[lost + 3]} の両方が分からないと、求められません。どちらか片方には数を入れてください`);
   const [p, q] = [full[both[0]]!, full[both[0] + 3]!];
-  for (const i of both) if (!qeq(qmul(full[i]!, q), qmul(full[i + 3]!, p))) throw new UserError(`${F4[both[0]]}：${F4[both[0] + 3]} と ${F4[i]}：${F4[i + 3]} が等しくないので、4直線が平行になりません。長さを見なおしてください`);
+  for (const i of both) if (!qeq(qmul(full[i]!, q), qmul(full[i + 3]!, p))) throw new UserError(`${F4[both[0]]}：${F4[both[0] + 3]} と ${F4[i]}：${F4[i + 3]} が等しくないので、4直線が平行になりません。長さを見直してください`);
   for (const i of [0, 1, 2]) {
     if (!full[i]) full[i] = qdiv(qmul(full[i + 3]!, p), q);
     if (!full[i + 3]) full[i + 3] = qdiv(qmul(full[i]!, q), p);
@@ -234,7 +234,7 @@ const four: Part = {
           const bad = [
             [known[0], known[1], mine[1], mine[0], '左は上から順かな？ 右も、同じ段の順にそろえよう'],
             [known[0], mine[1], mine[0], known[1], '同じ段にある線分どうしが、対応するよ'],
-            [known[0], F4[3 - p - q + (up ? 3 : 0)], mine[0], mine[1], '比べる段が、左と右でちがっているよ'],
+            [known[0], F4[3 - p - q + (up ? 3 : 0)], mine[0], mine[1], 'くらべる段が、左と右でちがっているよ'],
           ];
           const val = (n: string): number => qnum(r.full[F4.indexOf(n)]);
           const ng = bad.filter((z) => Math.abs(val(z[0]) * val(z[3]) - val(z[1]) * val(z[2])) > 1e-9).map((z): [string, string] => [`$${z[0]}:${z[1]}=${z[2]}:${z[3]}$`, z[4]]);
@@ -264,13 +264,13 @@ const four: Part = {
 
 /* ---- 台形 ---- */
 
-/** ピラミッド形で、小さい底辺と大きい底辺を比べるときの言葉（台形の中の三角形で使う） */
+/** ピラミッド形で、小さい底辺と大きい底辺をくらべるときの言葉（台形の中の三角形で使う） */
 export function baseLook(sm: string, bg: string, u: string, l: string, w: string, p: string, q: string): TwoLook {
   return {
     slip: true,
     look: () => ({ fill: [{ id: 'bg', t: bg, pen: 'b', f: 0.13 }, { id: 'sm', t: sm, pen: 'a', f: 0.24 }] }),
-    why: () => why(`$${u}$ と $${w}$ を比べるのは、なぜ？`, `$${p}//${q}$ だから、$△${sm}$ と $△${bg}$ は相似。$${p}$ と $${q}$ に対応するのは、三角形の辺の $${u}$ と $${w}$。`, [{ lines: [ctr(`△#a{${sm}}∽△#d{${bg}}`), ctr(`#a{${u}}:#d{${w}}=#a{${p}}:#d{${q}}`)], note: '対応する頂点の順に書くと、辺の組が見える' }], `$${l}$ は、どちらの三角形の辺でもないよ。`),
-    desc: () => `$${p}//${q}$ なので、$△${sm}∽△${bg}$。三角形の辺どうしで比べる`,
+    why: () => why(`$${u}$ と $${w}$ をくらべるのは、なぜ？`, `$${p}//${q}$ だから、$△${sm}$ と $△${bg}$ は相似。$${p}$ と $${q}$ に対応するのは、三角形の辺の $${u}$ と $${w}$。`, [{ lines: [ctr(`△#a{${sm}}∽△#d{${bg}}`), ctr(`#a{${u}}:#d{${w}}=#a{${p}}:#d{${q}}`)], note: '対応する頂点の順に書くと、辺の組が見える' }], `$${l}$ は、どちらの三角形の辺でもないよ。`),
+    desc: () => `$${p}//${q}$ なので、$△${sm}∽△${bg}$。三角形の辺どうしでくらべる`,
     bad: (_d, _s, [a, c, e, f]) => [
       [u, l, p, q, `$${l}$ は、どちらの三角形の辺でもないよ。大きい三角形の辺は、どこからどこまで？`],
       [a, c, f, e, '左の比と右の比で、小さい三角形と大きい三角形の順をそろえよう'],
@@ -338,7 +338,7 @@ const trapDesk = (t: Trap): Desk => {
 /** 「長さは？」の問い（2つの長さをたす・ひくところで使う） */
 export const valueQ = (t: string, r: Rat, va: Rat, vb: Rat, a: string, b: string): Quiz[] => {
   const plus = qeq(qadd(va, vb), r);
-  return chooseVal(`$${t}$ の長さは？`, `$${nv(r)}'cm'$`, lenNg(r, [[plus ? qabs(qsub(va, vb)) : qadd(va, vb), plus ? `図で見ると、$${a}$ と $${b}$ はつながっているよ` : `図で見ると、$${b}$ は $${a}$ に重なっているよ`], [va, `それは $${a}$ だけの長さだよ`], [vb, `それは $${b}$ だけの長さだよ`]], undefined, [qadd(r, Q(1)), '計算を、もう一度たしかめよう']));
+  return chooseVal(`$${t}$ の長さは？`, `$${nv(r)}'cm'$`, lenNg(r, [[plus ? qabs(qsub(va, vb)) : qadd(va, vb), plus ? `図で見ると、$${a}$ と $${b}$ はつながっているよ` : `図で見ると、$${b}$ は $${a}$ に重なっているよ`], [va, `それは $${a}$ だけの長さだよ`], [vb, `それは $${b}$ だけの長さだよ`]], undefined, [qadd(r, Q(1)), '計算を、もう一度確かめよう']));
 };
 /** 2つの長さを、たす・ひく手。図に答えを書きこむ。
  * どうたすかが、もう前の手の式に出ているときは、quiz を 'value' にして、長さのほうを問う */

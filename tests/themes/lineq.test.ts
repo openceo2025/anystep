@@ -1,5 +1,5 @@
 /* 直線の式STEP のテスト。
- * 答えは、部品とは別の、ふつうの数の計算でたしかめる（傾き・切片・交点を、ここで求めなおす）。 */
+ * 答えは、部品とは別の、ふつうの数の計算で確かめる（傾き・切片・交点を、ここで求め直す）。 */
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { lintVals } from '../../src/kit/lint.ts';
@@ -65,7 +65,7 @@ function val(src: string, env: Env): number {
     return v;
   };
   const v = sum();
-  assert.equal(i, s.length, `読みのこし：${src}`);
+  assert.equal(i, s.length, `読み残し：${src}`);
   return v;
 }
 /** 式 A x ＋ B y ＝ C にしたときの [A, B, C]（a には数を入れておく） */
@@ -193,7 +193,7 @@ const solved = (lv: number): { v: Vals; s: KitSolution }[] => {
   return memo.get(lv)!;
 };
 for (const lv of [1, 2, 3, 4])
-  test(`レベル${lv}：答えが、計算しなおしたものと同じ`, () => {
+  test(`レベル${lv}：答えが、計算し直したものと同じ`, () => {
     const seen = new Set<string>();
     for (const { v, s } of solved(lv)) {
       seen.add([v.k, ...v.o].join('.'));

@@ -27,7 +27,7 @@ export function facNg(n: number, f: Fac): Ng[] {
   for (const [i, [q, k]] of f.entries()) {
     if (k > 1) {
       const g = f.map((x, j) => (j === i ? ([q, k - 1] as const) : x));
-      out.push([`$${facMx(g)}$`, `かけてもどすと $${val(g)}$。$${q}$ の枚数を数えなおそう`]);
+      out.push([`$${facMx(g)}$`, `かけてもどすと $${val(g)}$。$${q}$ の枚数を数え直そう`]);
     }
   }
   if (f.length > 1 && f[0][1] !== f[1][1]) {
@@ -40,10 +40,10 @@ export function facNg(n: number, f: Fac): Ng[] {
   if (f.length === 1 && p * e !== p ** e) out.push([`$${p}×${e}$`, `指数は、かけた個数。$${p}×${e}$ では $${p * e}$ になってしまうよ`]);
   return out;
 }
-/** 途中の式。落ちた素数は色つき、のこりは黒。長くなりすぎるときは、落ちた素数を指数でまとめる */
+/** 途中の式。落ちた素数は色つき、残りは黒。長くなりすぎるときは、落ちた素数を指数でまとめる */
 const midMx = (ps: readonly number[], i: number, pens: Pens): string => (i > 11 ? [facMx(group(ps.slice(0, i)), pens), i === ps.length - 1 ? `#${pens(ps[i])}{${ps[i]}}` : `${product(ps.slice(i))}`] : [...ps.slice(0, i).map((p) => `#${pens(p)}{${p}}`), i === ps.length - 1 ? `#${pens(ps[i])}{${ps[i]}}` : `${product(ps.slice(i))}`]).join('×');
 
-/** ほかの問題のとちゅうで使う、素因数分解（1まとまり）。素因数の表を返す */
+/** ほかの問題の途中で使う、素因数分解（1まとまり）。素因数の表を返す */
 export function factorSteps(b: Builder, n: number, pens: Pens, o: { label?: string; goal: string; quiz?: boolean }): [number, number][] {
   const f = factor(n),
     ps = flat(f),
@@ -96,7 +96,7 @@ function testRun(b: Builder, n: number): void {
       `$${n}$ が素数か調べる。どの素数まで ためす？`,
       last ? `$${last}$ まで` : '1つも ためさなくてよい',
       [
-        n > 12 ? [`$${n - 1}$ まで ぜんぶ`, 'そんなにためさなくてもだいじょうぶ。2乗した数を見よう'] : null,
+        n > 12 ? [`$${n - 1}$ まで 全部`, 'そんなにためさなくてもだいじょうぶ。2乗した数を見よう'] : null,
         ts.length > 1 ? [`$${ts[ts.length - 2]}$ まで`, `次の素数 $${last}$ の2乗は $${last * last}$。まだ $${n}$ をこえていないよ`] : null,
         [`$${last ? big : 2}$ まで`, `$${big}×${big}=${big * big}$ は $${n}$ をこえるよ`],
         [`$${nextPrime(big)}$ まで`, '2乗が、はじめて もとの数をこえる素数はどれかな'],
@@ -208,8 +208,8 @@ export function solvePf(n: number): KitSolution {
     const other = f.slice(gi + 1).map((x) => x[0]);
     b.group({
       label: times > 1 ? `${p} で われるだけわる` : `${p} でわる`,
-      goal: gi === 0 ? '小さい素数から順に、われるかためす' : `のこりの ${m} を、さらに分ける`,
-      desc: isEnd ? `$${after}$ は素数だから、ここで終わり` : `${times > 1 ? `$${p}$ で $${times}$ 回われた。` : ''}のこりは $${after}$`,
+      goal: gi === 0 ? '小さい素数から順に、われるかためす' : `残りの ${m} を、さらに分ける`,
+      desc: isEnd ? `$${after}$ は素数だから、ここで終わり` : `${times > 1 ? `$${p}$ で $${times}$ 回われた。` : ''}残りは $${after}$`,
       quiz: choose(
         `$${m}$ をわりきる、いちばん小さい素数は？`,
         `$${p}$`,
@@ -238,7 +238,7 @@ export function solvePf(n: number): KitSolution {
   const rep = f.some((x) => x[1] > 1);
   b.group({
     label: rep ? '指数を使って書く' : '素数を集める',
-    goal: rep ? '同じ素数を、指数でまとめる' : '素数だけになったかを たしかめる',
+    goal: rep ? '同じ素数を、指数でまとめる' : '素数だけになったかを 確かめる',
     desc: rep ? `同じ素数の枚数を、指数で書く。$${n}=${facMx(f, pens)}$` : `${listMx(ps)} は、どれも素数。1枚ずつなので、このままでよい`,
     quiz: rep
       ? choose(N > 7 ? '指数を使って書くと、どれ？' : `$${flatMx(ps)}$ を、指数で書くと？`, `$${facMx(f)}$`, [
@@ -353,7 +353,7 @@ export function solveSieve(a: number, z: number): KitSolution {
     b.add(ctr(gone.length ? (gone.length > 5 ? `${gone.slice(0, 4).join('"、"')}"、"…"、"${gone[gone.length - 1]}` : gone.join('"、"')) : '"新しく消える数はない"'), {
       label: `${p} の倍数を消す`,
       goal: `${p} でわれる数を消す`,
-      desc: `${p >= a ? `$${p}$ は素数だから残す。` : ''}${gone.length ? `$${p}$ より大きい $${p}$ の倍数を消す。新しく消えたのは $${gone.length}$ 個` : `$${p}$ の倍数は、もうぜんぶ消えている`}`,
+      desc: `${p >= a ? `$${p}$ は素数だから残す。` : ''}${gone.length ? `$${p}$ より大きい $${p}$ の倍数を消す。新しく消えたのは $${gone.length}$ 個` : `$${p}$ の倍数は、もう全部消えている`}`,
       fig: F(p, false, seen),
       ...(p >= a && p === 2 ? { why: whyKeep(2) } : a === 1 && (p === 3 || p === 7) ? { why: whyFrom(p) } : a === 1 && p === 5 ? { why: whyMark(5) } : p === ts[0] ? { why: whySieve() } : a > 1 && (p === 3 || p === 5) ? { why: whyMark(p) } : a > 1 && p > 5 && p <= 13 ? { why: whyFrom(p) } : {}),
       quiz:
@@ -372,15 +372,15 @@ export function solveSieve(a: number, z: number): KitSolution {
   b.add(list.length ? chunks : ctr('"素数は1つもない"'), {
     label: '残った数を書き出す',
     goal: '消えずに残った数＝素数を答える',
-    desc: `次の素数 $${q}$ は、$${q}×${q}=${q * q}$ が $${z}$ をこえる。もう消える数はない。${list.length ? `残った $${list.length}$ この数が素数` : 'ぜんぶ消えたので、素数は無い'}`,
+    desc: `次の素数 $${q}$ は、$${q}×${q}=${q * q}$ が $${z}$ をこえる。もう消える数はない。${list.length ? `残った $${list.length}$ この数が素数` : '全部消えたので、素数は無い'}`,
     fig: F(undefined, true),
     why: ts.length ? whySieveStop(z, p0) : whyOne(),
     quiz: choose(
       '残った数について、正しいのは？',
-      list.length ? '残った数は、ぜんぶ素数' : 'この中に素数はない',
+      list.length ? '残った数は、全部素数' : 'この中に素数はない',
       [
         [`まだ $${q}$ の倍数を消す`, `$${q}×${q}=${q * q}$ は表の外。それより小さい倍数は、もう消えているよ`],
-        list.length > 1 ? [`$${list[list.length - 1]}$ だけが素数`, '消えなかった数は、どの素数でもわれない数だよ'] : list.length ? ['残った数も、素数ではない', '消えなかった数は、どの素数でもわれない数だよ'] : ['いちばん大きい数は素数', 'ぜんぶ、何かの倍数として消えているよ'],
+        list.length > 1 ? [`$${list[list.length - 1]}$ だけが素数`, '消えなかった数は、どの素数でもわれない数だよ'] : list.length ? ['残った数も、素数ではない', '消えなかった数は、どの素数でもわれない数だよ'] : ['いちばん大きい数は素数', '全部、何かの倍数として消えているよ'],
       ],
       fake ? `$${fake}$ は、${fake === 1 ? '約数が1つだから' : `$${factor(fake)[0][0]}$ でわれるから`}消えたね` : undefined,
     ),
@@ -418,10 +418,10 @@ export function solveMul(a: number, d: number): KitSolution {
   b.group({
     label: '枚数をくらべる',
     goal: `${d} の素数が、${a} にそろっているかを見る`,
-    desc: ok ? `$${d}$ に必要な素数が、$${a}$ の中にぜんぶそろっている` : `$${lackP![0]}$ が $${lackP![1]}$ 枚いるのに、$${a}$ には $${expOf(fa, lackP![0])}$ 枚しかない`,
+    desc: ok ? `$${d}$ に必要な素数が、$${a}$ の中に全部そろっている` : `$${lackP![0]}$ が $${lackP![1]}$ 枚いるのに、$${a}$ には $${expOf(fa, lackP![0])}$ 枚しかない`,
     quiz: choose(
       `$${d}$ の倍数なら、何がそろっている？`,
-      `$${facMx(fd)}$ が ぜんぶ`,
+      `$${facMx(fd)}$ が 全部`,
       [
         fd.length > 1 ? [`$${powMx(fd[0][0], fd[0][1])}$ だけ`, `$${powMx(fd[0][0], fd[0][1])}$ だけでは、$${fd[0][0] ** fd[0][1]}$ の倍数としか いえないよ`] : null,
         fd.some((x) => x[1] > 1) ? [`${fd.map((x) => `$${x[0]}$`).join(' と ')} が1枚ずつ`, '同じ素数が何枚いるかも、数えよう'] : null,
@@ -438,10 +438,10 @@ export function solveMul(a: number, d: number): KitSolution {
   b.add(ctr(ok ? `${a}=${d}×${a / d}` : `${a}=${d}×${q}+${a % d}`), {
     label: '結論を出す',
     goal: '倍数かどうかを答える',
-    desc: ok ? `のこりの素数をかけると $${a / d}$。$${a}=${d}×${a / d}$ と書けるから、倍数` : `$${d}×□$ の形に書けない。わると $${a % d}$ あまるから、倍数ではない`,
+    desc: ok ? `残りの素数をかけると $${a / d}$。$${a}=${d}×${a / d}$ と書けるから、倍数` : `$${d}×□$ の形に書けない。わると $${a % d}$ あまるから、倍数ではない`,
     fig: alignFig(rows, ps, pens, { done: ok ? `${a}=${d}×${a / d}` : `${d}"の倍数ではない"` }),
     why: whyRest(a, d, fa, fd),
-    quiz: choose(`$${a}$ は、$${d}$ の倍数？`, ok ? '倍数' : '倍数ではない', [ok ? ['倍数ではない', '必要な素数が、そろっているかを見なおそう'] : ['倍数', '足りない素数がなかったかな']]),
+    quiz: choose(`$${a}$ は、$${d}$ の倍数？`, ok ? '倍数' : '倍数ではない', [ok ? ['倍数ではない', '必要な素数が、そろっているかを見直そう'] : ['倍数', '足りない素数がなかったかな']]),
   });
   return b.done({ answer: ok ? `$${a}$ は $${d}$ の倍数（$${a}=${d}×${a / d}$）` : `$${a}$ は $${d}$ の倍数ではない`, check: ok ? `わり算をすると、$${a}÷${d}=${a / d}$ で、わりきれる。` : `わり算をすると、$${a}÷${d}$ は $${q}$ あまり $${a % d}$。わりきれない。`, doneGoal: ok ? '倍数だと分かった！' : '倍数ではないと分かった！' });
 }

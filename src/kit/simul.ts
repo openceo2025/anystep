@@ -5,14 +5,14 @@
  *
  *   const S = new Simul('3x+2y=16', 'x+2y=8');          // 文字は x と y。式の番号は ① ②
  *   b.start(S.lines(), { … });                           // はじめの2行は、使う単元が出す
- *   const r = S.solve(b);                                // 解く手をぜんぶ足す → { x: 4, y: 2 }（1組に決まらなければ null）
+ *   const r = S.solve(b);                                // 解く手を全部足す → { x: 4, y: 2 }（1組に決まらなければ null）
  *   return b.done({ answer: S.answer(), check: S.check() });   // '$x=4$、$y=2$'、もとの式に入れて確かめる文
  *
  *   文章題などで「連立方程式を解く」を1まとまりにする（「ふつう」では1行、「こまかく」では1手ずつ）
  *     b.add(S.lines(), { label: '式を2つつくる', … });
  *     const r = S.solve(b, { fold: true });              // まとまりの名前は「連立方程式を解く」
  *     const r = S.solve(b, { fold: '交点を求める', goal: '2つの式を連立方程式として解く' });
- *     fold のまとまりには「なぜ？」と、「解はどれ？」の問いが1つ入る。さいごの行は、中かっこでまとめた答えの組（S.pair()）。
+ *     fold のまとまりには「なぜ？」と、「解はどれ？」の問いが1つ入る。最後の行は、中かっこでまとめた答えの組（S.pair()）。
  *
  *   文字を変える・式の番号を変える
  *     new Simul('2a+3b=8', '3a-2b=-1', { vars: ['a', 'b'] })
@@ -147,7 +147,7 @@ const groupsOf = (its: readonly Item[]): Group[] => its.filter((t): t is Group =
 /** 文字 v の係数の和 */
 const coefIn = (its: readonly Item[], v: string): Rat => expandAll(its).reduce((s, t) => (monoKey(t.m) === `${v}1` ? qadd(s, t.c) : s), Q0);
 const numIn = (its: readonly Item[]): Rat => expandAll(its).reduce((s, t) => (isV(t) ? s : qadd(s, t.c)), Q0);
-/** 0 の項を消す（ぜんぶ消えたら 0 を1つ残す） */
+/** 0 の項を消す（全部消えたら 0 を1つ残す） */
 const drop0 = <T extends Item>(ts: readonly T[]): T[] => {
   const r = ts.filter((t) => t.c.n !== 0);
   return r.length ? r : ts.length ? [ts[0]] : [term1(0) as T];
@@ -205,10 +205,10 @@ function deco(m: M, ids: ReadonlySet<string>, f: 'hl' | 'cx'): M {
   walk(m);
   return m;
 }
-/** 札の中身に + も書く（たてよこに並べた式では、2つめの列の + が、読み上げから落ちるため） */
+/** 札の中身に + も書く（たてよこにならべた式では、2つめの列の + が、読み上げから落ちるため） */
 const plusCard = (t: Term, look: (m: Mono) => TermKind): string => card(t, look).replace(/\{(?![-−+])/, '{+');
 
-/** たてよこに並べた式のますの中で、札を「先頭」にする（そのままだと +5 のように、+ がついて出る） */
+/** たてよこにならべた式のマスの中で、札を「先頭」にする（そのままだと +5 のように、+ がついて出る） */
 const first = (m: M): M => row([sym('', 'u'), m]);
 
 /** LinEq（1つの文字の方程式）の手を、いまのまとまりの中へ流しこむための受け皿。
@@ -368,7 +368,7 @@ function whyCombine(op: '+' | '-', a: SimEq, b: SimEq, r: { L: readonly Term[]; 
     /* ①を「②」と「残り」に分けて積み、②の分を両方から取りのぞく */
     const s = (n: number): Scene =>
       balance([{ id: 'r', v: plainMx(r.L), pen: 'c' }, ...(n < 3 ? [{ id: 'c', v: L2, pen: 'e' as const, hot: n === 2 }] : [])], [{ id: 's', v: plainMx(r.R), pen: 'c' }, ...(n < 3 ? [{ id: 'd', v: R2, pen: 'e' as const, hot: n === 2 }] : [])], {
-        alt: n < 3 ? `左に ${b.tag}の左辺と残り、右に ${b.tag}の右辺と残りがのって、つり合っているてんびんの図` : 'てんびんの両がわから、等しいものを取りのぞいても、つり合っている図',
+        alt: n < 3 ? `左に ${b.tag}の左辺と残り、右に ${b.tag}の右辺と残りがのって、つり合っているてんびんの図` : 'てんびんの両が分から、等しいものを取りのぞいても、つり合っている図',
       });
     return why('なぜ、2つの式をひいていいの？', '等しいものから、等しいものをひいても、**等しいまま**。$A=B$、$C=D$ ならば $A-C=B-D$。', [
       { play: [s(1), s(2), s(3)], ms: 1500, note: `$${L1}$ は $${L2}$ と $${plainMx(r.L)}$、$${R1}$ は $${R2}$ と $${plainMx(r.R)}$。両方から、等しい $${L2}$ と $${R2}$ を取りのぞく` },
@@ -1255,7 +1255,7 @@ class Run {
             calcOnly
               ? choose(`$${text}$ を計算すると、どれ？`, q.ok, [...(o.slips ?? []), [`$${v}=${nMx(qneg(root))}$`, '符号を、もう一度見てみよう']])
               : choose(`$${text}$ を解くと、どれ？`, q.ok, [
-                  ...q.ng.map((n): [string, string] => [n.a, n.why.replace('もう一度たしかめよう', 'もう一度見てみよう')]),
+                  ...q.ng.map((n): [string, string] => [n.a, n.why.replace('もう一度確かめよう', 'もう一度見てみよう')]),
                   minus && [`$${v}=${nMx(qsub(nt.c, xt.c))}$`, `$${termMx(xt)}$ は $${nMx(xt.c)}×${v}$ のこと。ひくのではなく、わるよ`],
                 ]),
           ),
@@ -1379,7 +1379,7 @@ class Run {
       label,
       goal: `もう1つの文字 ${vt(w)} も求める`,
       desc,
-      quiz: choose(`$${v}=${xs}$ がわかった。次は、どうする？`, `${e.tag}の $${v}$ に $${xs}$ を入れて、$${w}$ を求める`, [
+      quiz: choose(`$${v}=${xs}$ が分かった。次は、どうする？`, `${e.tag}の $${v}$ に $${xs}$ を入れて、$${w}$ を求める`, [
         [`答えは $${v}=${xs}$。これで終わり`, `$${w}$ の値が、まだ分からないよ。答えは $${S.vars[0]}$ と $${S.vars[1]}$ の組`],
         [`${e.tag}の $${w}$ に $${xs}$ を入れる`, `$${xs}$ は、どちらの文字の値だったかな`],
         [`$${w}$ も $${xs}$ にする`, `$${S.vars[0]}$ と $${S.vars[1]}$ は、ちがう文字。同じ値とは限らないよ`],
@@ -1557,7 +1557,7 @@ class Run {
       const m = cand.filter((x) => x.c.n !== 0).sort((a, b) => a.sc - b.sc)[0];
       plan = { i: m.i, w: m.w, c: Q1, direct: false };
     } else {
-      /* 代入する式の右がわ・代入される式を、先に整えておく（y＝0.5x+1 のような形は、そのままでよい） */
+      /* 代入する式の右側・代入される式を、先に整えておく（y＝0.5x+1 のような形は、そのままでよい） */
       if (groupsOf([...this.E[plan.i].L, ...this.E[plan.i].R]).length) this.flat(plan.i);
       const f = this.E[other(plan.i)];
       if ([...f.L, ...f.R].some((t) => t.k === 'g' || t.c.d !== 1)) this.flat(other(plan.i));

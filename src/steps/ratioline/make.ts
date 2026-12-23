@@ -265,7 +265,7 @@ const LV: (readonly (readonly [number, Mk])[])[] = [
   [[2, mid], [1.2, midp], [2, midt], [1.3, midq], [1.4, third], [0.9, mida], [1.6, pf('mid', 'para', 'rhom', 'rect', 'iso')]],
   [[2.4, bis], [1, inc], [1.3, link], [1.2, line], [1.3, para1], [1.3, para], [1.2, aux], [0.6, pf('bis')]],
 ];
-/** 型を1つえらんで、解ける数になるまで作りなおす */
+/** 型を1つえらんで、解ける数になるまで作り直す */
 export function maker(partOf: (k: string) => Part): (lv: number, t: Tools) => Vals {
   return (lv, t) => {
     const L = LV[lv - 1];
@@ -282,7 +282,7 @@ export function maker(partOf: (k: string) => Part): (lv: number, t: Tools) => Va
         partOf(v.k).read({ ...v, f: [...v.f], o: [...v.o] });
         return v;
       } catch (e) {
-        if (e instanceof UserError) return null; /* 三角形ができない数などは、作りなおす */
+        if (e instanceof UserError) return null; /* 三角形ができない数などは、作り直す */
         throw e;
       }
     });

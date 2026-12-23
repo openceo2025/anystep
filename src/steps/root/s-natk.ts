@@ -1,5 +1,5 @@
 /* √(45−3n) が整数（自然数）になる n：2乗の数をならべてから、n が自然数になるものだけをえらぶ。
- * √(20−n) とのちがいは、さいごに「3 でわりきれるか」を見るところ。 */
+ * √(20−n) とのちがいは、最後に「3 でわりきれるか」を見るところ。 */
 import { choose, steps, why } from '../../kit/build.ts';
 import { ctr } from '../../kit/line.ts';
 import { until } from '../../kit/rng.ts';
@@ -43,7 +43,7 @@ export const natk: Part<P> = {
     }),
   read: (v) => ({ k: rInt(v.f[0], '前の数', { min: 2, max: 200 }), c: rInt(v.f[1], 'n につく数', { min: 1, max: 100 }), zero: rOpt(v, 0, ['n', 'z']) === 'z' }),
   text: (p) => `√(${p.k}−${p.c === 1 ? '' : p.c}n) が${p.zero ? '整数' : '自然数'}になる n`,
-  ask: (p) => ({ text: `次の数が${p.zero ? '整数' : '自然数'}になるような自然数 $n$ を、ぜんぶ求める。`, lines: [ctr(`√{${inn(p)}}`)] }),
+  ask: (p) => ({ text: `次の数が${p.zero ? '整数' : '自然数'}になるような自然数 $n$ を、全部求める。`, lines: [ctr(`√{${inn(p)}}`)] }),
   start: () => '√の中が、2乗の数になればよい',
   solve(p) {
     const { k, c, zero } = p;
@@ -72,7 +72,7 @@ export const natk: Part<P> = {
     });
     b.add(listLines(I, vs.map(String)), {
       label: '2乗の数をならべる',
-      goal: 'その範囲にある2乗の数を、ぜんぶ書く',
+      goal: 'その範囲にある2乗の数を、全部書く',
       desc: `$${k}$ より小さい2乗の数を、大きい順に書く。${zero ? '$0$ も、$0^2$ だから入る' : '$0$ は、√0 = 0 で自然数にならないから入れない'}`,
       fresh: true,
       fig: F({ mark: true }),
@@ -85,7 +85,7 @@ export const natk: Part<P> = {
     });
     if (c === 1) {
       const lines = vs.slice(0, 5).map((v) => ctr(`${k}-n=${v}"　→　"n=${k - v}`));
-      b.add(lines, { label: 'n を求める', goal: 'それぞれの2乗の数から、n を求める', desc: `$n=${k}-$（2乗の数）${vs.length > 5 ? `。のこりは、${listTx(ns.slice(5), 12)}` : ''}`, fresh: true, fig: F({ mark: true, done: vs }) });
+      b.add(lines, { label: 'n を求める', goal: 'それぞれの2乗の数から、n を求める', desc: `$n=${k}-$（2乗の数）${vs.length > 5 ? `。残りは、${listTx(ns.slice(5), 12)}` : ''}`, fresh: true, fig: F({ mark: true, done: vs }) });
     } else {
       b.add(listLines(T, vs.map((v) => String(k - v))), {
         label: `${c}n を求める`,
@@ -95,7 +95,7 @@ export const natk: Part<P> = {
         quiz: choose(`$${I}=${vs[0]}$ のとき、$${T}$ は？`, `$${k - vs[0]}$`, [
           [`$${k + vs[0]}$`, `$${k}$ から何をひくと、$${vs[0]}$ になるかな`],
           [`$${vs[0]}$`, 'それは、√の中の数だよ'],
-          [`$${k - vs[0] + 1}$`, 'ひき算を、たしかめよう'],
+          [`$${k - vs[0] + 1}$`, 'ひき算を、確かめよう'],
         ]),
         why: why(`なぜ、先に ${c}n を求めるの？`, `$${T}$ をひとまとまりと見れば、ひき算だけで求められる。`, [{ lines: [ctr(`${k}-!{${T}}=${vs[0]}`), ctr(`!{${T}}=${k}-${vs[0]}=${k - vs[0]}`)] }]),
       });
@@ -113,15 +113,15 @@ export const natk: Part<P> = {
         ]),
         why:
           eg !== undefined
-            ? why('わりきれない数は、なぜだめなの？', '求めるのは**自然数** $n$。分数になったら、答えに入れない。', [{ lines: [ctr(`${T}=${k - eg}`), ctr(`n=[${k - eg}/${c}]`)], note: 'これは自然数ではない' }], '2乗の数をぜんぶ書いて、そのまま答えにしないように。')
-            : why('いつも、ぜんぶ残るの？', `$${T}$ が $${c}$ でわりきれないときは、残らない。1つずつ、たしかめよう。`, [{ lines: ctr(`${k - ok[0]}÷${c}=${ns[0]}`) }]),
+            ? why('わりきれない数は、なぜだめなの？', '求めるのは**自然数** $n$。分数になったら、答えに入れない。', [{ lines: [ctr(`${T}=${k - eg}`), ctr(`n=[${k - eg}/${c}]`)], note: 'これは自然数ではない' }], '2乗の数を全部書いて、そのまま答えにしないように。')
+            : why('いつも、全部残るの？', `$${T}$ が $${c}$ でわりきれないときは、残らない。1つずつ、確かめよう。`, [{ lines: ctr(`${k - ok[0]}÷${c}=${ns[0]}`) }]),
       });
     }
-    if (!ns.length) return b.done({ answer: 'あてはまる自然数 n は無い', check: `$${T}$ になれる数 ${listTx(vs.map((v) => k - v))} は、どれも $${c}$ でわりきれない。`, doneGoal: 'たしかめられた！' });
+    if (!ns.length) return b.done({ answer: '当てはまる自然数 n は無い', check: `$${T}$ になれる数 ${listTx(vs.map((v) => k - v))} は、どれも $${c}$ でわりきれない。`, doneGoal: '確かめられた！' });
     return b.done({
       answer: wrapMx(`n=${listMx(ns.map(String))}`),
       check: ok.length === 1 ? `$n=${ns[0]}$ のとき、$√{${k}-${c}×${ns[0]}}=√{${ok[0]}}=${isqrt(ok[0])!}$。${w}になっている！` : `√の値は、順に ${listTx(ok.map((v) => isqrt(v)!), 15)}。どれも${w}！`,
-      doneGoal: 'n が、ぜんぶ見つかった！',
+      doneGoal: 'n が、全部見つかった！',
     });
   },
 };

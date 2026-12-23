@@ -22,7 +22,7 @@ const G1 = '展開図',
   G2 = '円柱・円錐の展開図',
   G3 = '最短の道';
 
-/** 折って、またひらく動き（とちゅうまで） */
+/** 折って、またひらく動き（途中まで） */
 const peek =
   (n: Net, hi: NHi, max: number = 0.62) =>
   (t: number): Scene =>
@@ -35,7 +35,7 @@ interface IN {
   cells: P2[];
   bad: [number, number] | null;
 }
-/** 4つのますが、正方形の形にならんでいる所 */
+/** 4つのマスが、正方形の形にならんでいる所 */
 const block22 = (c: readonly P2[]): number[] | null => {
   const at = (x: number, y: number): number => c.findIndex((q) => q[0] === x && q[1] === y);
   for (const [x, y] of c) {
@@ -57,7 +57,7 @@ const oppPens = (n: Net): Record<number, Pen> => {
 };
 const line3 = (): Net => build({ k: 'l3', name: '立方体の一部', f: cellsToFaces([[0, 0], [1, 0], [2, 0]]), dih: () => 90, labels: 'アイウ' });
 const L3 = line3();
-const whySkip: Why = why('なぜ、1つおきが向かい合うの？', 'まっすぐならんだ3つのますを折ると、**コの字**の形になる。両はしの2つが、向かい合う面。', [{ play: [0, 0.35, 0.7, 1].map((t) => netFig(L3, t, { f: { 0: 'c', 2: 'c' }, faces: true }, '3つならんだますを折っている図')), note: 'となりどうしは、折ると垂直になる。1つおきの#c{ア}と#c{ウ}が、平行になる' }], 'となりの面は、向かい合う面ではない。となりとは、いつも垂直。');
+const whySkip: Why = why('なぜ、1つおきが向かい合うの？', 'まっすぐならんだ3つのマスを折ると、**コの字**の形になる。両はしの2つが、向かい合う面。', [{ play: [0, 0.35, 0.7, 1].map((t) => netFig(L3, t, { f: { 0: 'c', 2: 'c' }, faces: true }, '3つならんだマスを折っている図')), note: 'となりどうしは、折ると垂直になる。1つおきの#c{ア}と#c{ウ}が、平行になる' }], 'となりの面は、向かい合う面ではない。となりとは、いつも垂直。');
 /** 出題に使う、立方体にならない形 */
 export const BADS: number[][][] = [
   [[0, 1, 2, 3, 4], [0]],
@@ -78,25 +78,25 @@ const isnet: Sub<IN> = {
     k: 'isnet',
     name: '立方体の展開図？',
     group: G1,
-    sub: '6つのますの形が、立方体になるか',
-    form: 'ますの場所を、段ごとに左から数える\n1段目 {0}\n2段目 {1}\n3段目 {2}\n4段目 {3}',
+    sub: '6つのマスの形が、立方体になるか',
+    form: 'マスの場所を、段ごとに左から数える\n1段目 {0}\n2段目 {1}\n3段目 {2}\n4段目 {3}',
     f: ['1段目', '2段目', '3段目', '4段目'].map((n) => ({ name: n, ops: ',', size: 'm' as const })),
     ex: [vals('isnet', ['2', '1,2,3,4', '3', '0'], []), vals('isnet', ['1,2', '2,3,4', '2', '0'], []), vals('isnet', ['1,2', '1,2,3,4', '0', '0'], []), vals('isnet', ['1,2,3', '3,4,5', '0', '0'], [])],
-    note: '左から何番目のますかを、コンマで区切る。ますのない段は 0。例：1段目 2、2段目 1,2,3,4',
+    note: '左から何番目のマスかを、コンマで区切る。マスのない段は 0。例：1段目 2、2段目 1,2,3,4',
   },
   read(v) {
     const rows = [0, 1, 2, 3].map((i) => {
       const a = rList(v.f[i] ?? [], `${i + 1}段目`, { int: true, maxLen: 6 }).map((q) => q.n);
       if (a.length === 1 && a[0] === 0) return [];
-      if (a.some((x) => x < 1 || x > 6)) throw new UserError(`${i + 1}段目のますの場所は、1 から 6 までの数にしてください。ますのない段は 0 だけを入れます`);
+      if (a.some((x) => x < 1 || x > 6)) throw new UserError(`${i + 1}段目のマスの場所は、1 から 6 までの数にしてください。マスのない段は 0 だけを入れます`);
       if (new Set(a).size < a.length) throw new UserError(`${i + 1}段目に、同じ数が2回入っています`);
       return a;
     });
     const cells = rowsToCells(rows);
-    if (cells.length !== 6) throw new UserError(`ますの数が、いま${cells.length ? `${cells.length}つ` : 'ありません。'}${cells.length ? 'です。' : ''}立方体の面は6つなので、6つのますの形を入れてください`);
+    if (cells.length !== 6) throw new UserError(`マスの数が、いま${cells.length ? `${cells.length}つ` : 'ありません。'}${cells.length ? 'です。' : ''}立方体の面は6つなので、6つのマスの形を入れてください`);
     const con = [cells[0]];
     for (let i = 0; i < con.length; i++) for (const r of cells) if (!con.includes(r) && Math.abs(r[0] - con[i][0]) + Math.abs(r[1] - con[i][1]) === 1) con.push(r);
-    if (con.length < 6) throw new UserError('ますが、はなれています。6つのますが、辺でつながった形にしてください');
+    if (con.length < 6) throw new UserError('マスが、はなれています。6つのマスが、辺でつながった形にしてください');
     return { cells, bad: clash(cells), net: build({ k: 'q', name: '立方体', cells, f: cellsToFaces(cells), dih: () => 90, labels: LAB }) };
   },
   fig: (p) => netFig(p.net, 0, { faces: true }, '6つの正方形をつなげた図'),
@@ -114,16 +114,16 @@ const isnet: Sub<IN> = {
           label: '集まる面を数える',
           goal: '1つの頂点に集まる面の数を見る',
           desc: '正方形が4つ集まると $90°×4=360°$。すきまがないので、折り曲げてとがらせることができない',
-          fig: netFig(net, 0, { faces: true, f: Object.fromEntries(b4.map((i) => [i, 'e'])) }, '田の字にならんだ4つのますに色をつけた図'),
+          fig: netFig(net, 0, { faces: true, f: Object.fromEntries(b4.map((i) => [i, 'e'])) }, '田の字にならんだ4つのマスに色をつけた図'),
           quiz: chooseVal('立方体の1つの頂点に集まる面は、いくつ？', '3つ', [['4つ', 'さいころのかどを思いうかべよう。4つだと、平らになるよ'], ['2つ', '2つだけでは、かどができないよ'], ['6つ', 'それは、面の全部の数だよ']]),
-          why: why('なぜ、田の字の形はだめなの？', '立方体のかどには、面が**3つ**集まる。4つ集まると、平らなまま。', [{ fig: netFig(net, 0, { f: Object.fromEntries(b4.map((i) => [i, 'e'])) }), note: '赤い4つのますの真ん中の点は、$360°$ うまっている' }, { text: '折るには、点のまわりに**すきま**がいる。すきまをとじると、かどがとがる。' }], '「田」の字がふくまれていたら、立方体にはならない。'),
+          why: why('なぜ、田の字の形はだめなの？', '立方体のかどには、面が**3つ**集まる。4つ集まると、平らなまま。', [{ fig: netFig(net, 0, { f: Object.fromEntries(b4.map((i) => [i, 'e'])) }), note: '赤い4つのマスのまん中の点は、$360°$ うまっている' }, { text: '折るには、点のまわりに**すきま**がいる。すきまをとじると、かどがとがる。' }], '「田」の字がふくまれていたら、立方体にはならない。'),
         });
       } else {
         st.add(say(`**${all[bad[0]]}**と**${all[bad[1]]}**が、同じ場所に来る`), {
           label: '折ったようすを考える',
           goal: '折ったとき、重なってしまう面をさがす',
           desc: '折っていくと、2つの#e{赤い面}が、立方体の**同じ面**の場所に来る',
-          fig: netFig(net, 0, { faces: true, f: { [bad[0]]: 'e', [bad[1]]: 'e' } }, '折ると重なる2つのますに色をつけた図'),
+          fig: netFig(net, 0, { faces: true, f: { [bad[0]]: 'e', [bad[1]]: 'e' } }, '折ると重なる2つのマスに色をつけた図'),
           tween: peek(net, { faces: true, f: { [bad[0]]: 'e', [bad[1]]: 'e' } }, 0.8),
           ms: 3000,
           quiz: choose('折ったとき、重なってしまう2つの面は？', `${all[bad[0]]}と${all[bad[1]]}`, [[0, 1], [4, 5], [2, 3], [1, 2], [0, 5]].filter(([a, b]) => !dupFaces(net, a, b)).map(([a, b]) => [`${all[a]}と${all[b]}`, '頭の中で、1つずつ折ってみよう。その2つは、べつの場所に来るよ'] as Pair)),
@@ -150,21 +150,21 @@ const isnet: Sub<IN> = {
       st.add(say(`#${pen}{**${all[a]}**と**${all[b]}**} が向かい合う`), {
         label: `向かい合う組をさがす${'①②③'[k]}`,
         goal: `向かい合う面の${k + 1}組目を見つける`,
-        desc: r.path.length ? `${all[a]}と${all[b]}は、間の面に、両がわから折りあわさって向かい合う` : `${all[a]}と${all[b]}は、まっすぐならんだ**1つおき**。折ると向かい合う`,
+        desc: r.path.length ? `${all[a]}と${all[b]}は、間の面に、両が分から折りあわさって向かい合う` : `${all[a]}と${all[b]}は、まっすぐならんだ**1つおき**。折ると向かい合う`,
         fig: netFig(net, 0, { faces: true, f: o1 }, `向かい合う面 ${k + 1}組に色をつけた図`),
         ...(r.path.length ? { tween: peek(net, { faces: true, f: o1 }, 0.85), ms: 2800 } : {}),
-        ...(k === 0 ? { quiz: quiz('まっすぐ3つならんだますで、折ると向かい合うのは？', '両はしの2つ（1つおき）', [['となりどうしの2つ', 'となりどうしは、折ると $90°$ になるよ']]) } : {}),
+        ...(k === 0 ? { quiz: quiz('まっすぐ3つならんだマスで、折ると向かい合うのは？', '両はしの2つ（1つおき）', [['となりどうしの2つ', 'となりどうしは、折ると $90°$ になるよ']]) } : {}),
         why: whySkip,
       });
     });
     st.add(say('向かい合う面が**3組** → 立方体になる'), {
       label: '折ってみる',
-      goal: '折って、立方体になるかをたしかめる',
+      goal: '折って、立方体になるかを確かめる',
       desc: '重なる面も、ふさがらない面もない。**立方体**ができる',
       ...foldShot(net, { faces: true, f: op }, '組み立てた立方体'),
       quiz: quiz('この形は、立方体の展開図といえる？', 'いえる', [['いえない', '向かい合う面が3組そろって、重なる面もなかったよ']]),
     });
-    return st.done({ answer: '立方体の展開図で**ある**', check: '6つの面が、3組の向かい合う面に分かれている。立方体の展開図は、裏返しや回転を同じと見ると、ぜんぶで11種類', doneGoal: '立方体になると分かった' });
+    return st.done({ answer: '立方体の展開図で**ある**', check: '6つの面が、3組の向かい合う面に分かれている。立方体の展開図は、裏返しや回転を同じと見ると、全部で11種類', doneGoal: '立方体になると分かった' });
   },
   make(t) {
     let rows: number[][];
@@ -241,7 +241,7 @@ function rollFig(n: Net, m: number, at: P2, hi: Record<number, Pen>, o: { piv?: 
 }
 const whyRoll = (n: Net): Why => {
   const z = zipsFor(n, (q) => q.span === 0)[0];
-  return why('面をころがして、はりなおしていいの？', '**へこんだ所**の両がわの辺は、組み立てるとぴったりくっつく。だから、切ってそこへはりなおしても、できる立方体は同じ。', [{ play: [0, 0.35, 0.7, 1].map((t) => netFig(n, t, { e: { [z.i]: 'b', [z.j]: 'b' } })), note: '#b{だいだい色}の2つの辺が、折るとくっつく' }], 'ころがせるのは、かどを中心に $90°$ ずつ。はなれた所へは、動かせない。');
+  return why('面をころがして、はり直していいの？', '**へこんだ所**の両側の辺は、組み立てるとぴったりくっつく。だから、切ってそこへはり直しても、できる立方体は同じ。', [{ play: [0, 0.35, 0.7, 1].map((t) => netFig(n, t, { e: { [z.i]: 'b', [z.j]: 'b' } })), note: '#b{だいだい色}の2つの辺が、折るとくっつく' }], 'ころがせるのは、かどを中心に $90°$ ずつ。はなれた所へは、動かせない。');
 };
 const netf: Sub<NF> = {
   kind: {
@@ -276,7 +276,7 @@ const netf: Sub<NF> = {
       st.add(say(`面${Mn}を、赤い点のまわりに $90°$ ころがす`), {
         label: `ころがして動かす${r.path.length > 1 ? '①②③'[k] : ''}`,
         goal: k ? 'もう1回ころがして、まっすぐな列に近づける' : 'まっすぐな列に入るように、面を動かす',
-        desc: k ? (k === r.path.length - 1 ? 'もう1回 $90°$ ころがすと、まっすぐな列に入る' : 'まだ、まっすぐ1つおきにならんでいない。もう1回 $90°$ ころがす') : `面${A}と、1つおきにならぶ面がない。へこんだ所の辺はくっつくので、面${Mn}をころがして、はりなおす`,
+        desc: k ? (k === r.path.length - 1 ? 'もう1回 $90°$ ころがすと、まっすぐな列に入る' : 'まだ、まっすぐ1つおきにならんでいない。もう1回 $90°$ ころがす') : `面${A}と、1つおきにならぶ面がない。へこんだ所の辺はくっつくので、面${Mn}をころがして、はり直す`,
         fig: rollFig(n, m, s[1], { [i]: 'a' }, { ext }),
         tween: (t) => rollFig(n, m, s[0], { [i]: 'a' }, { ext, piv: s[2], a: 90 * s[3] * t }),
         ms: 1600,
@@ -293,22 +293,22 @@ const netf: Sub<NF> = {
       why: whySkip,
     });
     if (p.perp)
-      st.add(say(`のこりの4つ → #b{${others.map((k) => `**${LAB[k]}**`).join('、')}}`), {
-        label: 'のこりの面を見る',
-        goal: '向かい合う面のほかを、ぜんぶあげる',
-        desc: `立方体の2つの面は、**平行か垂直**のどちらか。面${B}だけが平行だから、のこりの4つは垂直`,
+      st.add(say(`残りの4つ → #b{${others.map((k) => `**${LAB[k]}**`).join('、')}}`), {
+        label: '残りの面を見る',
+        goal: '向かい合う面のほかを、全部あげる',
+        desc: `立方体の2つの面は、**平行か垂直**のどちらか。面${B}だけが平行だから、残りの4つは垂直`,
         fig: netFig(n, 0, { faces: true, f: { [i]: 'a', ...Object.fromEntries(others.map((k) => [k, 'b' as Pen])) } }, '垂直な面に色をつけた展開図'),
         quiz: chooseVal(`面${A}と垂直な面は、いくつ？`, '4つ', [['1つ', '1つなのは、平行な面だよ'], ['5つ', '6つの面から、面' + A + 'と、向かい合う面をのぞこう'], ['2つ', '図の中でとなりにある面だけではないよ。組み立てると、4つの辺それぞれで、べつの面とくっつくよ']]),
         why: why('なぜ、4つなの？', '正方形の面には辺が4本。1本の辺ごとに、となりの面が1つずつ、垂直にくっつく。', [{ play: [0, 0.5, 1].map((t) => netFig(n, t, { faces: true, f: { [i]: 'a', ...Object.fromEntries(others.map((k) => [k, 'b' as Pen])) } })), note: '#b{だいだい色}の4つの面が、#a{青い面}のまわりをかこむ' }]),
       });
     const hf: Record<number, Pen> = p.perp ? { [i]: 'a', ...Object.fromEntries(others.map((k) => [k, 'b' as Pen])) } : { [i]: 'a', [j]: 'c' };
     st.add(say(p.perp ? `面${A}のまわりを、4つの面がかこむ` : `面${A}と面${B}は**平行**`), {
-      label: '折ってたしかめる',
-      goal: '組み立てて、答えをたしかめる',
+      label: '折って確かめる',
+      goal: '組み立てて、答えを確かめる',
       desc: p.perp ? `#b{4つの面}は、どれも#a{面${A}}と辺でくっついて、垂直になっている` : `#a{面${A}}と#c{面${B}}は、辺も点も共有しないで、向かい合っている`,
       ...foldShot(n, { faces: true, f: hf }, '組み立てた立方体'),
     });
-    return st.done({ answer: p.perp ? `面${others.map((k) => LAB[k]).join('、面')}` : `面${B}`, check: p.perp ? `面${A}と平行なのは面${B}だけ。$6-1-1=4$ で、垂直な面は4つ` : `面${B}から見ても、向かい合うのは面${A}。のこりの4つは、2つずつ組になる`, doneGoal: p.perp ? '垂直な面がぜんぶ分かった' : '向かい合う面が分かった' });
+    return st.done({ answer: p.perp ? `面${others.map((k) => LAB[k]).join('、面')}` : `面${B}`, check: p.perp ? `面${A}と平行なのは面${B}だけ。$6-1-1=4$ で、垂直な面は4つ` : `面${B}から見ても、向かい合うのは面${A}。残りの4つは、2つずつ組になる`, doneGoal: p.perp ? '垂直な面が全部分かった' : '向かい合う面が分かった' });
   },
   make: (t) => vals('netf', [], [t.pick(CUBE_KEYS), t.pick([...'abcdef']), t.pick(['par', 'par', 'perp'])]),
 };
@@ -319,7 +319,7 @@ const nextTo = (n: Net, a: number, b: number): boolean => Math.abs(n.cells![a][0
 const at = (n: Net, i: number): number => (i + n.rim.length) % n.rim.length;
 const cntAt = (n: Net, v: number): number => n.f.filter((f) => f.some((q) => Math.hypot(q[0] - n.rim[v][0], q[1] - n.rim[v][1]) < 1e-6)).length;
 const whyZip = (n: Net, z: Zip): Why =>
-  why('なぜ、その2つの辺がくっつくの？', z.span ? '中がわの辺がとじると、そのすぐ外がわの辺も、となりどうしになってとじる。**ファスナー**をしめていくのと同じ。' : `点 $${n.names[at(n, z.i + 1)]}$ のまわりには、集まる面が、もうそろっている。あとは、すきまをとじるだけ。`, [
+  why('なぜ、その2つの辺がくっつくの？', z.span ? '中がわの辺がとじると、そのすぐ外側の辺も、となりどうしになってとじる。**ファスナー**をしめていくのと同じ。' : `点 $${n.names[at(n, z.i + 1)]}$ のまわりには、集まる面が、もうそろっている。あとは、すきまをとじるだけ。`, [
     { play: [0, 0.3, 0.6, 0.85, 1].map((t) => netFig(n, t, { e: { [z.i]: 'b', [z.j]: 'b' } })), note: '色のついた2つの辺が、近づいてくっつく' },
     { text: 'ファスナーは、とじた所から順に、となりへ進む。展開図のふちも、へこんだ所から外へ、順にくっついていく。' },
   ]);
@@ -337,12 +337,12 @@ function zipSteps(st: ReturnType<typeof steps>, n: Net, zs: readonly Zip[], base
     const near = [at(n, z.i - 1), at(n, z.j + 1), at(n, z.j + 2), at(n, z.i - 2)].filter((e) => e !== z.i && e !== z.j);
     st.add(say(`#b{辺$${E1}$} と#b{辺$${E2}$} がくっつく → $#e{${a}}$ と $#e{${b}}$ が重なる`), {
       label: `ふちをとじる${zs.length > 1 ? '①②③④⑤⑥'[k] : ''}`,
-      goal: z.span ? 'いまとじた所の、すぐ外がわの辺を見る' : 'すきまをはさんだ、となりどうしの辺を見る',
-      desc: z.span ? `$${v}$ と $${w}$ が重なる。だから、そのすぐ外がわの辺$${E1}$ と辺$${E2}$ も、となりどうしになってくっつく` : `点 $${v}$ には、もう面が${cntAt(n, z.j)}つ集まっている。だから、両どなりの辺$${E1}$ と辺$${E2}$ がくっつく`,
+      goal: z.span ? 'いまとじた所の、すぐ外側の辺を見る' : 'すきまをはさんだ、となりどうしの辺を見る',
+      desc: z.span ? `$${v}$ と $${w}$ が重なる。だから、そのすぐ外側の辺$${E1}$ と辺$${E2}$ も、となりどうしになってくっつく` : `点 $${v}$ には、もう面が${cntAt(n, z.j)}つ集まっている。だから、両どなりの辺$${E1}$ と辺$${E2}$ がくっつく`,
       fig: netFig(n, 0, hi, `くっつく2つの辺に色をつけた展開図`),
       tween: peek(n, { ...hi, link: [] }),
       ms: 2600,
-      quiz: choose(`辺$${E1}$ とくっつく辺は？`, `辺$${E2}$`, near.map((e) => [`辺$${rimE(n, e)}$`, z.span ? `いま重なった $${v}$ と $${w}$ の、すぐ外がわの辺を見よう` : `点 $${v}$ をはさんで、反対がわの辺を見よう`] as Pair)),
+      quiz: choose(`辺$${E1}$ とくっつく辺は？`, `辺$${E2}$`, near.map((e) => [`辺$${rimE(n, e)}$`, z.span ? `いま重なった $${v}$ と $${w}$ の、すぐ外側の辺を見よう` : `点 $${v}$ をはさんで、反対側の辺を見よう`] as Pair)),
       why: whyZip(n, z),
     });
     old[z.i] = old[z.j] = 'g';
@@ -368,7 +368,7 @@ const netp: Sub<NPt> = {
     const n = netOf(rOpt(v, 0, Object.keys(NET_OPT))),
       c = rLet(v, 1),
       i = n.names.indexOf(c);
-    if (i < 0) throw new UserError(`この展開図のふちの点は、A から ${n.names[n.names.length - 1]} までです。点を、えらびなおしてください`);
+    if (i < 0) throw new UserError(`この展開図のふちの点は、A から ${n.names[n.names.length - 1]} までです。点を、えらび直してください`);
     return { n, i };
   },
   blank(v) {
@@ -377,7 +377,7 @@ const netp: Sub<NPt> = {
   },
   fig: (p) => netFig(p.n, 0, { pts: true, v: { [p.i]: 'a' } }, `${p.n.name}の展開図。点 ${p.n.names[p.i]} に色をつけた図`),
   text: (p) => `${p.n.name}の展開図で、点 ${p.n.names[p.i]} と重なる点`,
-  ask: (p) => ({ text: `図は、**${p.n.name}**の展開図。組み立てたとき、点 $${p.n.names[p.i]}$ と重なる点を、**ぜんぶ**答えよう。` }),
+  ask: (p) => ({ text: `図は、**${p.n.name}**の展開図。組み立てたとき、点 $${p.n.names[p.i]}$ と重なる点を、**全部**答えよう。` }),
   start: (p) => `点 $${p.n.names[p.i]}$ と重なる点をさがす`,
   solve(p) {
     const { n, i } = p,
@@ -392,19 +392,19 @@ const netp: Sub<NPt> = {
     const oth = [...n.names].filter((c) => c !== X && !names.includes(c));
     const near = [at(n, i + 1), at(n, i - 1), at(n, i + 3), at(n, i - 3)].map((k) => n.names[k]).filter((c) => oth.includes(c));
     st.add(say(names.length ? `点 $#a{${X}}$ と重なるのは $#e{${names.join(', ')}}$` : `点 $#a{${X}}$ と重なる点は**ない**`), {
-      label: '折ってたしかめる',
+      label: '折って確かめる',
       goal: `点 $${X}$ と重なる点を、まとめて答える`,
       desc: names.length ? `とじた辺のはしの点をつなぐと、$${[X, ...names].join('$、$')}$ が1つの頂点になる` : `$${X}$ の両どなりの辺どうしが、くっついた。だから、$${X}$ はほかの点と重ならず、1点だけで頂点になる`,
       ...foldShot(n, hi, `組み立てた${n.name}`),
       quiz: choose(`点 $${X}$ と重なる点は？`, names.length ? names.map((c) => `$${c}$`).join('、') : 'ない', [
-        names.length > 1 && [`$${names[0]}$ だけ`, 'ほかにもあるよ。とじた辺のはしの点を、ぜんぶ見よう'],
+        names.length > 1 && [`$${names[0]}$ だけ`, 'ほかにもあるよ。とじた辺のはしの点を、全部見よう'],
         names.length === 0 && [`$${near[0]}$`, `$${X}$ のとなりの点だよ。辺でつながった点どうしは、重ならないよ`],
         ...near.slice(names.length ? 0 : 1).map((c) => [`$${c}$`, 'とじた辺で、重なった点の組を思い出そう'] as Pair),
         names.length > 0 && ['ない', '赤い点線で結んだ点を見よう'],
       ]),
       why: why('重なる点は、いくつあるの？', '1つの頂点に集まる**面の数**と、展開図の中で切りはなされた所の数で決まる。', [{ play: [0, 0.4, 0.75, 1].map((t) => netFig(n, t, hi)), note: names.length ? '色のついた点が、1つに集まる' : '青い点は、ほかの点と重ならない' }], '1つ見つけて、終わりにしない。重なる点は、2つ以上あることも、ないこともある。'),
     });
-    return st.done({ answer: names.length ? `点 $${names.join('$、点 $')}$` : '重なる点は**ない**', check: names.length ? `くっつく2つの辺は、長さが等しい。${names.length > 1 ? `$${X}$ から順にたどっても、$${names.join('$、$')}$ に着く` : `$${names[0]}$ から見ても、重なるのは $${X}$ だけ`}` : `$${X}$ のまわりに、面が${cntAt(n, i)}つそろっている。もう、ほかの点が入る所はない`, doneGoal: '重なる点がぜんぶ分かった' });
+    return st.done({ answer: names.length ? `点 $${names.join('$、点 $')}$` : '重なる点は**ない**', check: names.length ? `くっつく2つの辺は、長さが等しい。${names.length > 1 ? `$${X}$ から順にたどっても、$${names.join('$、$')}$ に着く` : `$${names[0]}$ から見ても、重なるのは $${X}$ だけ`}` : `$${X}$ のまわりに、面が${cntAt(n, i)}つそろっている。もう、ほかの点が入る所はない`, doneGoal: '重なる点が全部分かった' });
   },
   make(t) {
     const k = t.pick([...CUBE_KEYS, 'box', 'box', 'tri', 'tri', 'pyr', 'pyr', 'ta', 'tb', 'oc', 'oc']),
@@ -438,7 +438,7 @@ const nete: Sub<NE> = {
       i = n.names.indexOf(a),
       j = n.names.indexOf(b),
       L = n.names[n.names.length - 1];
-    if (i < 0 || j < 0) throw new UserError(`この展開図のふちの点は、A から ${L} までです。点を、えらびなおしてください`);
+    if (i < 0 || j < 0) throw new UserError(`この展開図のふちの点は、A から ${L} までです。点を、えらび直してください`);
     if (i === j) throw new UserError('辺のはしは、ちがう2つの点をえらんでください');
     const e = at(n, i + 1) === j ? i : at(n, j + 1) === i ? j : -1;
     if (e < 0) throw new UserError(`${a}${b} は、展開図のふちの辺ではありません。A と B、B と C、… のように、ふちでとなりあう2つの点をえらんでください`);
@@ -464,8 +464,8 @@ const nete: Sub<NE> = {
     if (a === c) [a, b, c, d] = [b, a, d, c];
     const ends = b === d ? `$${b}$ は、どちらの辺にもある点。もう一方のはしの $${a}$ と $${c}$ が重なる` : `$${a}$ は $${c}$ と、$${b}$ は $${d}$ と重なる`;
     st.add(say(`#a{辺$${nm}$} と重なるのは #e{**辺**$${mm}$}`), {
-      label: '折ってたしかめる',
-      goal: '組み立てて、くっつくことをたしかめる',
+      label: '折って確かめる',
+      goal: '組み立てて、くっつくことを確かめる',
       desc: `${ends}。だから、辺$${nm}$ と辺$${mm}$ が、1本の辺になる`,
       ...foldShot(n, fold, `組み立てた${n.name}`),
       quiz: choose(`$${a}$ と重なる点は？`, `$${c}$`, [b !== d && [`$${d}$`, `$${d}$ は、もう1つのはし $${b}$ と重なるよ`], [`$${b}$`, `$${a}$ と $${b}$ は、同じ辺の両はしだよ`]]),
@@ -584,7 +584,7 @@ function coneFig(r: number, l: number, t: number, o: CoO = {}): Scene {
   if (flat && o.ang) els.push(ang('an', a.p0, a.a, a.p1, { pen: 'a', reflex: q > 0.5 }), angTxt('ant', a.p0, a.a, a.p1, o.ang, { pen: 'a', size: 15, bold: true, reflex: q > 0.5, ...(q < 0.2 ? { d: 62 } : {}) }));
   if (o.l) {
     if (flat) {
-      /* 半径の文字は、おうぎ形の外がわ（右の辺の外）に置く */
+      /* 半径の文字は、おうぎ形の外側（右の辺の外）に置く */
       const u: P2 = [a.p1[0] - a.a[0], a.p1[1] - a.a[1]];
       els.push(txt('lt', [a.a[0] + u[0] * 0.55, a.a[1] + u[1] * 0.55], o.l, { pen: 'c', size: 15, bold: true, box: true, dx: Math.cos(B) * 20, dy: -Math.sin(B) * 13 }));
     }
@@ -599,7 +599,7 @@ function coneFig(r: number, l: number, t: number, o: CoO = {}): Scene {
     els.push(txt('at', p, o.arc, { pen: 'e', size: 15, bold: true, dx: 10 + 8 * Math.sin(B * f), dy: 12 * Math.cos(B * f) + 4, anchor: Math.sin(B * f) > 0.2 ? 'l' : 'c', box: true }));
   }
   if (o.rope !== undefined) {
-    /* 展開図の上の道を、円錐の上の道にもどす：母線の角 b と、頂点からのきょり rho */
+    /* 展開図の上の道を、円錐の上の道にもどす：母線の角 b と、頂点からの距離 rho */
     const cam: Cam = { yaw: 0, pitch: 20 * (1 - t) },
       al0 = Math.asin(R / L),
       al = al0 + (Math.PI / 2 - al0) * t,
@@ -692,7 +692,7 @@ const cone: Sub<Cn> = {
       goal: '弧が、円全体のどれだけかを使う',
       desc: `弧は、円全体の $[${pi(C)}/${pi(D)}]=${fracS(qdiv(p.r, p.l))}$。中心角も、$360°$ の同じ割合になる`,
       fig: F(1, { rim: true, l: cm(p.l), full: true, arc: picm(C), ang: `${n$(a)}°`, alt: '中心角が分かった、おうぎ形の図' }),
-      quiz: chooseVal('おうぎ形の中心角は？', `$${n$(a)}°$`, [[`$${n$(qsub(Q(360), a))}°$`, 'それは、のこりの角だよ。弧のあるほうを見よう'], [`$${n$(qdiv(a, Q(2)))}°$`, '$360°$ の割合だよ。$180°$ で計算していないかな？'], num(a) < 180 && [`$${n$(dbl(a))}°$`, '弧は「円周」、円全体も「円周」。どちらも $2π$ をつけてくらべよう'], [`$180°$`, '円全体の、半分になっているかな？'], ['$360°$', 'それは円全体だよ。弧は、その一部だけだね']]),
+      quiz: chooseVal('おうぎ形の中心角は？', `$${n$(a)}°$`, [[`$${n$(qsub(Q(360), a))}°$`, 'それは、残りの角だよ。弧のあるほうを見よう'], [`$${n$(qdiv(a, Q(2)))}°$`, '$360°$ の割合だよ。$180°$ で計算していないかな？'], num(a) < 180 && [`$${n$(dbl(a))}°$`, '弧は「円周」、円全体も「円周」。どちらも $2π$ をつけてくらべよう'], [`$180°$`, '円全体の、半分になっているかな？'], ['$360°$', 'それは円全体だよ。弧は、その一部だけだね']]),
       why: why('なぜ、弧の割合で角が分かるの？', '1つの円では、中心角が2倍になると、弧の長さも2倍になる（**比例**）。だから、割合が同じ。', [{ text: `弧が、円全体の $${fracS(qdiv(p.r, p.l))}$ なら、角も $360°$ の $${fracS(qdiv(p.r, p.l))}$。` }], '$2π$ が約分できるので、中心角は $360×["半径"/"母線"]$ と、まとめて計算してもよい。'),
     });
     return st.done({ answer: `$${n$(a)}°$`, check: `中心角 $${n$(a)}°$ の弧は $2π×${n$(p.l)}×${fracS(qdiv(a, Q(360)))}=${pi(C)}$。底面の円周と等しい`, doneGoal: '中心角が分かった' });
@@ -703,7 +703,7 @@ const cone: Sub<Cn> = {
   },
 };
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
-/** 条件に合うものが出るまで、えらびなおす */
+/** 条件に合うものが出るまで、えらび直す */
 function until<T>(mk: () => T, ok: (x: T) => boolean): T {
   let x = mk();
   for (let i = 0; i < 4000 && !ok(x); i++) x = mk();
@@ -714,7 +714,7 @@ const fracS = (q: Rat): string => (q.d === 1 ? String(q.n) : `[${q.n}/${q.d}]`);
 const nice = (t: Tools): [number, number] => until(() => [t.ri(1, 9), t.ri(3, 18)] as [number, number], ([r, l]) => r < l && (360 * r) % l === 0 && r / l > 0.12 && r / l <= 0.84);
 function openCone1(st: ReturnType<typeof steps>, p: { r: Rat; l: Rat }, F: (t: number, o?: CoO) => Scene, goal: string): void {
   st.start([], { label: '問題の図', goal, desc: '側面は曲がった面。切ってひらくと、どんな形になるかを見る', fig: F(0, { r: cm(p.r), l: cm(p.l) }) });
-  st.add(say('側面 → **おうぎ形**　　底面 → **円**'), { label: '展開図をかく', goal: '円錐をひらいて、展開図にする', desc: `母線にそって切って、ひらく。おうぎ形の**半径**は、母線の $${cm(p.l)}$`, fig: F(1, { r: cm(p.r), l: cm(p.l) }), tween: (t) => F(t), ms: 2600, quiz: chooseVal('おうぎ形の半径になるのは？', `母線の $${cm(p.l)}$`, [[`底面の半径の $${cm(p.r)}$`, 'おうぎ形の半径は、頂点からふちまでの長さだよ'], [`底面の直径の $${cm(dbl(p.r))}$`, '頂点から、ふちまでの長さだよ']]), why: why('側面は、なぜおうぎ形になるの？', '頂点から底面のふちまでの長さ（**母線**）が、どこも等しい。ひらくと、頂点から等しいきょりの点がならぶので、円の一部になる。', [{ play: [0, 0.35, 0.7, 1].map((t) => F(t)), note: '頂点を中心に、ひろがっていく' }], '三角形ではない。下の線は、まるい**弧**になる。') });
+  st.add(say('側面 → **おうぎ形**　　底面 → **円**'), { label: '展開図をかく', goal: '円錐をひらいて、展開図にする', desc: `母線にそって切って、ひらく。おうぎ形の**半径**は、母線の $${cm(p.l)}$`, fig: F(1, { r: cm(p.r), l: cm(p.l) }), tween: (t) => F(t), ms: 2600, quiz: chooseVal('おうぎ形の半径になるのは？', `母線の $${cm(p.l)}$`, [[`底面の半径の $${cm(p.r)}$`, 'おうぎ形の半径は、頂点からふちまでの長さだよ'], [`底面の直径の $${cm(dbl(p.r))}$`, '頂点から、ふちまでの長さだよ']]), why: why('側面は、なぜおうぎ形になるの？', '頂点から底面のふちまでの長さ（**母線**）が、どこも等しい。ひらくと、頂点から等しい距離の点がならぶので、円の一部になる。', [{ play: [0, 0.35, 0.7, 1].map((t) => F(t)), note: '頂点を中心に、ひろがっていく' }], '三角形ではない。下の線は、まるい**弧**になる。') });
 }
 const circStep = (r: Rat, fig: Scene): Parameters<ReturnType<typeof steps>['add']>[1] => ({ label: '底面の円周を出す', goal: '底面の円の、円周を求める', desc: `円周 ＝ 直径 × $π$。直径は $${n$(r)}×2=${n$(dbl(r))}$`, fig, quiz: chooseVal('底面の円周は？', `$${picm(dbl(r))}$`, [[`$${picm(r)}$`, '円周は、**直径** × $π$ だよ。半径を2倍しよう'], [`$${picm(qmul(r, r))}$`, 'それは、円の面積の計算だよ'], [`$${cm(dbl(r))}$`, 'それは直径。円周は、その $π$ 倍だよ']]) });
 const arcStep = (p: { r: Rat; l: Rat }, F: (t: number, o?: CoO) => Scene, C: string, label: string = '弧の長さにうつす'): Parameters<ReturnType<typeof steps>['add']>[1] => ({ label, goal: '弧と、底面の円周をくらべる', desc: '組み立てると、弧と円のふちが重なる。だから、**弧の長さ ＝ 底面の円周**', fig: F(1, { rim: true, arc: C, l: cm(p.l), alt: 'おうぎ形の弧と、底面の円周に色をつけた図' }), tween: (t) => F(Math.abs(1 - 2 * t) ** 0.8), ms: 3000, quiz: quiz('組み立てたとき、おうぎ形の弧と重なるのは？', '底面の円周', [['底面の直径', '丸めたところを思いうかべよう。円の**まわり**と重なるよ'], ['母線', '母線は、おうぎ形の半径になっているよ']]), why: whyArc(num(p.r), num(p.l)) });
@@ -824,7 +824,7 @@ interface Rope {
   h: Rat;
   /** 求める所（何本目の辺か。1 が、はじめの面と次の面の間） */
   at: number;
-  /** 下から はかる（求めるのが、辺の下がわ） */
+  /** 下から はかる（求めるのが、辺の下側） */
   low?: boolean;
   top: string[];
   bot: string[];
@@ -944,7 +944,7 @@ function triTurns([a, b, c]: number[]): number[] {
   const in2 = (x: number, y: number, z: number): number => Math.acos(Math.min(1, Math.max(-1, (x * x + y * y - z * z) / (2 * x * y)))) / RAD;
   return [180 - in2(a, b, c), 180 - in2(b, c, a)];
 }
-const whyStraight = (play: Scene[]): Why => why('なぜ、展開図で直線になるの？', '平らな面の上で、2点を結ぶいちばん短い線は**線分**。展開図は、立体の面を切ってひらいただけなので、面の上の道の長さは変わらない。', [{ play, note: 'たるんだ道を、ぴんと引っぱると、まっすぐになる' }, { text: '学校まで行くのに、まがった道より、まっすぐな道のほうが短いのと同じ。立体のままだと、まっすぐかどうか分からない。だから、**ひらいて平らにする**。' }], '立体の図の上で、線がまっすぐに見えても、いちばん短いとはいえない。かならず展開図でたしかめる。');
+const whyStraight = (play: Scene[]): Why => why('なぜ、展開図で直線になるの？', '平らな面の上で、2点を結ぶいちばん短い線は**線分**。展開図は、立体の面を切ってひらいただけなので、面の上の道の長さは変わらない。', [{ play, note: 'たるんだ道を、ぴんと引っぱると、まっすぐになる' }, { text: '学校まで行くのに、まがった道より、まっすぐな道のほうが短いのと同じ。立体のままだと、まっすぐかどうか分からない。だから、**ひらいて平らにする**。' }], '立体の図の上で、線がまっすぐに見えても、いちばん短いとはいえない。かならず展開図で確かめる。');
 const ropeName = (p: Rope): string => (p.low ? `${p.mid[p.at - 1]}${p.bot[p.at]}` : `${p.top[p.at]}${p.mid[p.at - 1]}`);
 function solveRope(p: Rope, goal: string): KitSolution {
   const st = steps(),
@@ -983,7 +983,7 @@ function solveRope(p: Rope, goal: string): KitSolution {
     goal: 'ひらいた長方形の、横の長さを求める',
     desc: `線分$${A}${E}$ は、横に $${cm(S)}$ 進む間に、下へ $${cm(p.h)}$ 下がる`,
     fig: F(1, { s: 1, dims: true, mark: true, alt: `求める長さ ${nm} に色をつけた展開図` }),
-    quiz: chooseVal('ひらいた長方形の横は、ぜんぶで何 cm？', `$${cm(S)}$`, [[`$${cm(p.w[0])}$`, 'ひもが通る面は、1つだけではないよ'], n === 3 && [`$${cm(qadd(p.w[0], p.w[1]))}$`, '3つの側面を、ぜんぶたそう'], [`$${cm(qadd(S, p.h))}$`, '高さは、たての長さだよ'], [`$${cm(qmul(p.w[0], p.w[1]))}$`, '横にならんでいるから、たし算だよ']]),
+    quiz: chooseVal('ひらいた長方形の横は、全部で何 cm？', `$${cm(S)}$`, [[`$${cm(p.w[0])}$`, 'ひもが通る面は、1つだけではないよ'], n === 3 && [`$${cm(qadd(p.w[0], p.w[1]))}$`, '3つの側面を、全部たそう'], [`$${cm(qadd(S, p.h))}$`, '高さは、たての長さだよ'], [`$${cm(qmul(p.w[0], p.w[1]))}$`, '横にならんでいるから、たし算だよ']]),
   });
   const rat = qdiv(part, S);
   st.add(eq(nm, `${n$(p.h)}×[${n$(part)}/${n$(S)}]=#c{${cm(ans)}}`), {
@@ -1078,7 +1078,7 @@ const shortc: Sub<SC> = {
     st.add(eq('"中心角"', `360×[${pi(C)}/${pi(D)}]=#a{${at$}}`), { label: '中心角を求める', goal: '弧の割合から、中心角を求める', desc: `円全体の円周は $2π×${n$(p.l)}=${pi(D)}$。弧は、その $${fracS(qdiv(p.r, p.l))}$ だから、角も $360°$ の $${fracS(qdiv(p.r, p.l))}$`, fig: F(1, { l: cm(p.l), rim: true, ang: at$, alt: '中心角が分かった、おうぎ形の図' }), quiz: chooseVal('中心角は？', `$${at$}$`, [[`$${n$(qmul(p.a, Q(2)))}°$`, '弧は $2π$ × 半径、円全体も $2π$ × 母線。割合は、半径 ÷ 母線だよ'], [`$${n$(qdiv(p.a, Q(2)))}°$`, '$360°$ の割合だよ。$180°$ で計算していないかな？'], ['$180°$', '円全体の、半分になっているかな？']]), why: whyArc(num(p.r), num(p.l)) });
     st.add(say(`いちばん短い → **線分**$AA′$`), { label: 'まっすぐ結ぶ', goal: 'ひもの両はしの点を、直線で結ぶ', desc: `ひもを、ぴんと引っぱる。線分$AA′$ が、いちばん短い`, fig: F(1, { rope: 1, l: cm(p.l), ang: at$, alt: '展開図で、2点をまっすぐに結んだ図' }), tween: (t) => F(1, { rope: ramp(t, 0, 0.8), l: cm(p.l), ang: at$ }), ms: 1800, quiz: quiz('いちばん短いひもは、展開図のどの線？', "線分$AA′$", [["弧$AA′$", 'それは、底面のふちにそった道。まがっているから、もっと短くできるよ'], ["$A$→$O$→$A′$ の折れ線", '頂点まで上がると、遠回りになるよ']]), why: whyStraight([0, 0.5, 1].map((s) => F(1, { rope: s }))) });
     if (p.len) {
-      st.add(say(`$OA=OA′$、角 $60°$ → **正三角形**`), { label: '三角形の形を調べる', goal: '色をつけた三角形の、形を調べる', desc: `$OA$ と $OA′$ は、どちらも母線で等しい。のこりの2つの角は $(180-60)÷2=60°$ ずつ。3つの角が $60°$ だから正三角形`, fig: F(1, { rope: 1, tri: true, l: cm(p.l), ang: at$, alt: '三角形に色をつけた展開図' }), quiz: quiz("三角形$OAA′$ は、どんな三角形？", '正三角形', [['直角三角形', '3つの角を計算しよう。$90°$ の角はあるかな？'], ['ふつうの二等辺三角形', '2辺が等しいだけでなく、頂点の角が $60°$ だよ。のこりの角は？']]), why: why('なぜ、正三角形といえるの？', '2辺が等しい三角形は、その下の2つの角も等しい。頂点の角が $60°$ なら、のこりも $60°$ ずつ。', [{ text: '$180°-60°=120°$。2つの角で等しく分けると、$60°$ ずつ。3つの角がすべて等しい三角形は、正三角形。' }], '中心角が $60°$ でないときは、正三角形にはならない。') });
+      st.add(say(`$OA=OA′$、角 $60°$ → **正三角形**`), { label: '三角形の形を調べる', goal: '色をつけた三角形の、形を調べる', desc: `$OA$ と $OA′$ は、どちらも母線で等しい。残りの2つの角は $(180-60)÷2=60°$ ずつ。3つの角が $60°$ だから正三角形`, fig: F(1, { rope: 1, tri: true, l: cm(p.l), ang: at$, alt: '三角形に色をつけた展開図' }), quiz: quiz("三角形$OAA′$ は、どんな三角形？", '正三角形', [['直角三角形', '3つの角を計算しよう。$90°$ の角はあるかな？'], ['ふつうの二等辺三角形', '2辺が等しいだけでなく、頂点の角が $60°$ だよ。残りの角は？']]), why: why('なぜ、正三角形といえるの？', '2辺が等しい三角形は、その下の2つの角も等しい。頂点の角が $60°$ なら、残りも $60°$ ずつ。', [{ text: '$180°-60°=120°$。2つの角で等しく分けると、$60°$ ずつ。3つの角がすべて等しい三角形は、正三角形。' }], '中心角が $60°$ でないときは、正三角形にはならない。') });
       st.add(eq('AA′', `OA=#e{${cm(p.l)}}`), { label: 'ひもの長さを答える', goal: '正三角形の、辺の長さを使う', desc: `正三角形の3辺は等しい。だから、ひもの長さは母線と同じ $${cm(p.l)}$`, fig: F(1, { rope: 1, tri: true, l: cm(p.l), ropeT: cm(p.l), alt: 'ひもの長さが分かった図' }), quiz: chooseVal('ひもの長さは？', `$${cm(p.l)}$`, [[`$${picm(C)}$`, 'それは、弧の長さ。底面のふちを1まわりする道だよ'], [`$${cm(D)}$`, 'それは、頂点を通って往復する長さだよ'], [`$${cm(p.r)}$`, 'それは、底面の半径だよ']]) });
       st.add(say('円錐にもどすと、手前で上に上がる道'), { label: '組み立てて見る', goal: '展開図を、円錐にもどす', desc: 'まっすぐな線が、円錐の上では、上に上がって下りてくる道になる', fig: F(0, { rope: 1, alt: 'いちばん短いひもをかけた円錐の図' }), tween: (t) => F(1 - t, { rope: 1 }), ms: 2600 });
       return st.done({ answer: `$${cm(p.l)}$`, check: `底面のふちを1まわりすると $${picm(C)}$（約 $${n$(Math.round(num(C) * 31.4) / 10)}'cm'$）。$${cm(p.l)}$ は、それより短い`, doneGoal: 'いちばん短いひもの長さが分かった' });

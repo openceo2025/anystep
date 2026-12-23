@@ -105,7 +105,7 @@ export function solveHole(p: PHole): KitSolution {
       '和と積は、どこから出てくるの？',
       '$x$ のつく部分は2つあるので、**たす**。角の部分は、たてとよこの数を**かける**。',
       [
-        G.whyPlay ? { play: G.whyPlay, note: `$x$ の長方形2つを合わせた長さが △、角の面積が ○` } : { fig: G.whyFig, note: `$x$ のつくますは2つ。$${nMx(a)}x$ と □$x$ をたしたものが、$x$ の項になる` },
+        G.whyPlay ? { play: G.whyPlay, note: `$x$ の長方形2つを合わせた長さが △、角の面積が ○` } : { fig: G.whyFig, note: `$x$ のつくマスは2つ。$${nMx(a)}x$ と □$x$ をたしたものが、$x$ の項になる` },
         { lines: [calc0(L), calc(`x^2+□x${coefMx(a, 'x', false)}+${pa}×□`), calc(`x^2+(${nMx(a)}+□)x+${pa}×□`)] },
       ],
       '「まん中が和、おわりが積」。反対にしないように。',
@@ -135,25 +135,25 @@ export function solveHole(p: PHole): KitSolution {
           'なぜ、わり算で求められるの？',
           'かけ算の**逆の計算**は、わり算。',
           [{ lines: [ctr('3×□=12'), ctr('□=12÷3=4')], note: '面積 $12$ を、たて $3$ でわると、よこの長さが出るのと同じ' }, ...(v.n < 0 || a.n < 0 ? [{ lines: ctr(`${nMx(v)}÷${pa}=${nMx(b)}`), note: '符号も、わり算のきまりどおり。同じ符号なら $+$、ちがう符号なら $-$' } as WhyBlock] : [])],
-          `求めたら、かけてたしかめよう。$${pa}×${pMx(b)}=${nMx(v)}$`,
+          `求めたら、かけて確かめよう。$${pa}×${pMx(b)}=${nMx(v)}$`,
         )
       : why(
           'なぜ、ひき算で求められるの？',
           'たし算の**逆の計算**は、ひき算。',
           [{ lines: [ctr('3+□=8'), ctr('□=8-3=5')], note: '合わせた長さ $8$ から $3$ をとると、残りが出るのと同じ' }, ...(v.n < 0 || a.n < 0 ? [{ lines: ctr(`${nMx(v)}-${pa}=${nMx(b)}`), note: a.n < 0 ? '負の数をひくときは、符号を変えてたす' : '答えが負の数になることもある' } as WhyBlock] : [])],
-          `求めたら、たしてたしかめよう。$${nMx(a)}+${pMx(b)}=${nMx(v)}$`,
+          `求めたら、たして確かめよう。$${nMx(a)}+${pMx(b)}=${nMx(v)}$`,
         ),
   });
-  b1.step(prod ? eq('□', `${nMx(v)}÷${pa}`) : eq('□', `${nMx(v)}-${pa}`), { label: prod ? 'わり算になおす' : 'ひき算になおす', desc: prod ? 'かけ算の逆は、わり算' : 'たし算の逆は、ひき算' });
+  b1.step(prod ? eq('□', `${nMx(v)}÷${pa}`) : eq('□', `${nMx(v)}-${pa}`), { label: prod ? 'わり算に直す' : 'ひき算に直す', desc: prod ? 'かけ算の逆は、わり算' : 'たし算の逆は、ひき算' });
   b1.step(eq('□', `#d{${nMx(b)}}`), { label: '□ を求める', desc: `□ は ${$(b)}${b.n < 0 ? `。$x+(${nMx(b)})$ は、$x${sMx(b)}$ のこと` : ''}`, ...G.box });
   b1.group({
     label: `${other} を求める`,
     goal: prod ? '2つの数の和を計算する' : '2つの数の積を計算する',
     desc: prod ? `$x$ の係数は、${$(a)} と ${$(b)} の和` : `数の項は、${$(a)} と ${$(b)} の積`,
-    quiz: choose(`${other} にあてはまる数は、どれ？`, $(o), [
+    quiz: choose(`${other} に当てはまる数は、どれ？`, $(o), [
       [$(prod ? m : s), prod ? '$x$ の係数は、積ではなく和だよ' : '数の項は、和ではなく積だよ'],
-      [$(prod ? qadd(a, qneg(b)) : qneg(o)), prod ? '□ の符号も、いっしょに見よう' : '符号を、もう一度たしかめよう'],
-      [$(qneg(o)), '符号を、もう一度たしかめよう'],
+      [$(prod ? qadd(a, qneg(b)) : qneg(o)), prod ? '□ の符号も、いっしょに見よう' : '符号を、もう一度確かめよう'],
+      [$(qneg(o)), '符号を、もう一度確かめよう'],
       [$(qadd(o, Q(1))), 'もう一度、計算してみよう'],
     ]),
   });
@@ -162,12 +162,12 @@ export function solveHole(p: PHole): KitSolution {
     label: `${other} を求める`,
     desc: `$${prod ? `${nMx(a)}+${pMx(b)}` : `${pa}×${pMx(b)}`}=${nMx(o)}$`,
     ...G.other,
-    why: why('合っているかを、たしかめるには？', '$x$ に数を入れて、左と右が**同じ値**になるかを見る。', [{ lines: [ctr(`"左："　(1${sMx(a)})(1${sMx(b)})=${nMx(qmul(qadd(Q(1), a), qadd(Q(1), b)))}`), ctr(`"右："　1${sMx2(s)}${sMx(m)}=${nMx(qadd(qadd(Q(1), s), m))}`)], note: '$x=1$ を入れてみた。同じ値になったので、合っている' }], '展開した式は、もとの式と**いつも等しい**。だから、どんな数を入れても同じ値になるよ。'),
+    why: why('合っているかを、確かめるには？', '$x$ に数を入れて、左と右が**同じ値**になるかを見る。', [{ lines: [ctr(`"左："　(1${sMx(a)})(1${sMx(b)})=${nMx(qmul(qadd(Q(1), a), qadd(Q(1), b)))}`), ctr(`"右："　1${sMx2(s)}${sMx(m)}=${nMx(qadd(qadd(Q(1), s), m))}`)], note: '$x=1$ を入れてみた。同じ値になったので、合っている' }], '展開した式は、もとの式と**いつも等しい**。だから、どんな数を入れても同じ値になるよ。'),
   });
   const mid = coefMx(s, 'x', false);
   b1.add(ctr(`(x${sMx(a)})(x#d{${sMx(b)}})=x^2${mid}${sMx(m)}`), {
     label: '式を完成させる',
-    goal: '求めた数を入れて、式をたしかめる',
+    goal: '求めた数を入れて、式を確かめる',
     desc: `□ に ${$(b)}、${other} に ${$(o)} を入れると、左と右がぴったり合う`,
     fresh: true,
     ...G.end,
@@ -181,8 +181,8 @@ export function solveHole(p: PHole): KitSolution {
 /** 0 のときは書かない符号つきの数 */
 const sMx2 = (q: Rat): string => (q.n === 0 ? '' : sMx(q));
 function quizB(a: Rat, b: Rat, v: Rat, prod: boolean): Quiz[] {
-  return choose('□ にあてはまる数は、どれ？', $(b), [
-    [$(qneg(b)), '符号も合うかな？ 式に入れて、たしかめてみよう'],
+  return choose('□ に当てはまる数は、どれ？', $(b), [
+    [$(qneg(b)), '符号も合うかな？ 式に入れて、確かめてみよう'],
     [$(prod ? qadd(v, qneg(a)) : qmul(v, a)), prod ? `数の項は積だよ。${$(a)} に何をかけると ${$(v)} になる？` : `$x$ の係数は和だよ。${$(a)} に何をたすと ${$(v)} になる？`],
     [$(prod ? qmul(v, a) : qadd(v, a)), prod ? '逆の計算は、わり算だよ' : '逆の計算は、ひき算だよ'],
     [$(v), `${$(v)} は、${$(a)} と □ から**できた**数だよ`],
@@ -205,7 +205,7 @@ export function solveHsq(p: PHsq): KitSolution {
     pens = { colPen: ['k', 'c'] as const },
     U = new AreaFig(F, F, { rowT: [null, '□'], colT: [null, '□'], noTiles: true, ...pens }),
     K = new AreaFig(F, F, pens);
-  /* ますの文字：分かっていない所は □x・○ */
+  /* マスの文字：分かっていない所は □x・○ */
   const un = (i: number, j: number): string | null => (i + j === 1 ? `${neg ? '-' : ''}□x` : i && j ? (g ? '○' : null) : null);
   const mids = (i: number, j: number): boolean => i + j === 1,
     last = (i: number, j: number): boolean => i + j === 2;
@@ -255,10 +255,10 @@ export function solveHsq(p: PHsq): KitSolution {
     label: '□ を求める',
     goal: g ? `2倍して ${nTxt(v)} になる数をさがす` : `2回かけて ${nTxt(v)} になる正の数をさがす`,
     desc: g ? `$2×□=${nMx(v)}$ だから、$2$ でわる` : `$□×□=${nMx(v)}$ になる正の数は ${$(r)}`,
-    quiz: choose('□ にあてはまる正の数は、どれ？', $(r), [
+    quiz: choose('□ に当てはまる正の数は、どれ？', $(r), [
       g ? [$(v), '同じ長方形が2つで、この数だよ。1つぶんは？'] : [$(Q(v.n, v.d * 2)), '$2$ でわるのではなく、2回かけて、この数になる数をさがそう'],
       g ? [$(qmul(v, Q(2))), '2倍した数が、もう出ているよ。逆の計算をしよう'] : [$(v), '□ を2回かけた数が、これだよ'],
-      [$(qadd(r, Q(1))), g ? '2倍して、たしかめてみよう' : '2回かけて、たしかめてみよう'],
+      [$(qadd(r, Q(1))), g ? '2倍して、確かめてみよう' : '2回かけて、確かめてみよう'],
     ]),
   });
   if (g) {
@@ -288,7 +288,7 @@ export function solveHsq(p: PHsq): KitSolution {
     label: `${other} を求める`,
     goal: g ? '□ の2乗を計算する' : '□ の2倍を計算する',
     desc: g ? `数の項は、${$(r)} の2乗` : `$x$ の係数は、${$(r)} の2倍`,
-    quiz: choose(`${other} にあてはまる数は、どれ？`, $(o), [
+    quiz: choose(`${other} に当てはまる数は、どれ？`, $(o), [
       [$(g ? two : sq), g ? '数の項は、2倍ではなく2乗だよ' : '$x$ の係数は、2乗ではなく2倍だよ'],
       [$(r), g ? '角の正方形の面積は、1辺×1辺だよ' : '同じ長方形は、いくつあった？'],
       [$(qadd(o, Q(1))), 'もう一度、計算してみよう'],
@@ -300,11 +300,11 @@ export function solveHsq(p: PHsq): KitSolution {
     label: `${other} を求める`,
     desc: g ? `$${nMx(r)}×${nMx(r)}=${nMx(o)}$` : `$2×${nMx(r)}=${nMx(o)}$`,
     ...(g ? { fig: back, tween: (t: number) => (t >= 1 ? back : K.view({ join: 1 - t, cellT: (i, j) => (i && j ? '○' : null) })), ms: 1500 } : { fig: joined, tween: K.joining(joined), ms: 1700 }),
-    why: why('合っているかを、たしかめるには？', '$x$ に数を入れて、左と右が**同じ値**になるかを見る。', [checkLines(p, two, sq)], 'どんな数を入れても、左と右は同じ値になるよ。'),
+    why: why('合っているかを、確かめるには？', '$x$ に数を入れて、左と右が**同じ値**になるかを見る。', [checkLines(p, two, sq)], 'どんな数を入れても、左と右は同じ値になるよ。'),
   });
   b.add(ctr(`(x${sg}#c{${nMx(r)}})^2=x^2${sg}${coefMx(two, 'x', true)}+${nMx(sq)}`), {
     label: '式を完成させる',
-    goal: '求めた数を入れて、式をたしかめる',
+    goal: '求めた数を入れて、式を確かめる',
     desc: `□ に ${$(r)}、${other} に ${$(o)} を入れると、左と右がぴったり合う`,
     fresh: true,
     fig: g ? K.view() : joined,

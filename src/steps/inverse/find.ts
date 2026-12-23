@@ -59,7 +59,7 @@ function solvePair(p: Pair): ReturnType<Mod<Pair>['solve']> {
   });
   const rect0 = rectOn(g, 'r', p0);
   findA(b, l, x0, {
-    figMul: g.scene([...rect0, ...first], `原点と点を、向かいあうかどにする長方形`),
+    figMul: g.scene([...rect0, ...first], `原点と点を、向かい合うかどにする長方形`),
     figOut: g.scene([...rect0, ...first], `長方形の広さは ${alt(N(qmul(x0, y0)))}`),
   });
   writeForm(b, l, { fig: g.scene([...rect0, ...curve, ...onCurve, ...name], `${altInv(l)} の曲線が、点 (${alt(N(x0))}, ${alt(N(y0))}) を通る`), why: l.a.n < 0 ? whyTwo(l) : whyConst(l) });
@@ -86,7 +86,7 @@ function solvePair(p: Pair): ReturnType<Mod<Pair>['solve']> {
       label: 'xの値を式に入れる',
       goal: `$x=${N(q)}$ のときの $y$ を求める`,
       desc: `求めた式の $x$ に $#b{${N(q)}}$ を入れる。$y=#c{${N(y1)}}$`,
-      quiz: chooseVal(`$x=${N(q)}$ のとき、$y$ の値は？`, `$y=${N(y1)}$`, withSign(l.a.n < 0 || q.n < 0, `$y=${N(y1)}$`, [`$y=${N(qneg(y1))}$`, '符号のきまりを、たしかめよう'], [
+      quiz: chooseVal(`$x=${N(q)}$ のとき、$y$ の値は？`, `$y=${N(y1)}$`, withSign(l.a.n < 0 || q.n < 0, `$y=${N(y1)}$`, [`$y=${N(qneg(y1))}$`, '符号のきまりを、確かめよう'], [
         [`$y=${N(qmul(l.a, q))}$`, 'かけるのではなく、わるよ。$x$ は分母にあるね'],
         qdiv(q, l.a).d <= 60 && [`$y=${N(qdiv(q, l.a))}$`, 'わる向きが逆だよ。分子の数を、分母の数でわろう'],
         [`$y=${N(y0)}$`, `それは $x=${N(x0)}$ のときだよ`],
@@ -106,7 +106,7 @@ function solvePair(p: Pair): ReturnType<Mod<Pair>['solve']> {
     label: 'yの値を式に入れる',
     goal: `$y=${N(q)}$ となる $x$ を求める`,
     desc: `$x×y=${A}$ に $y=#c{${N(q)}}$ を入れて、$x=#b{${N(x1)}}$`,
-    quiz: chooseVal(`$y=${N(q)}$ となる $x$ の値は？`, `$x=${N(x1)}$`, withSign(l.a.n < 0 || q.n < 0, `$x=${N(x1)}$`, [`$x=${N(qneg(x1))}$`, '符号を、たしかめよう'], [
+    quiz: chooseVal(`$y=${N(q)}$ となる $x$ の値は？`, `$x=${N(x1)}$`, withSign(l.a.n < 0 || q.n < 0, `$x=${N(x1)}$`, [`$x=${N(qneg(x1))}$`, '符号を、確かめよう'], [
       [`$x=${N(qmul(l.a, q))}$`, `$x$ と $${N(q)}$ をかけると、$${A}$ になるはずだよ`],
       qdiv(q, l.a).d <= 60 && [`$x=${N(qdiv(q, l.a))}$`, `わる向きが逆だよ。$${A}$ を $${N(q)}$ でわろう`],
       [`$x=${N(x0)}$`, `それは $y=${N(y0)}$ のときだよ`],
@@ -136,7 +136,7 @@ export const pairMod: Mod<Pair> = {
     ],
     o: [{ name: 'ほかに求めるもの', items: [{ v: 'x', t: 'yの値 … x＝' }, { v: 'y', t: 'xの値 … y＝' }, { v: 'e', t: '無し（式だけ）' }] }],
     ex: [vals('pair', [-3, 8, 4], ['x']), vals('pair', [2, 6, ''], ['e']), vals('pair', [4, 9, -6], ['y']), vals('pair', ['[2/3]', 9, 2], ['x'])],
-    note: '「無し（式だけ）」のときは、さいごの欄は空でよい',
+    note: '「無し（式だけ）」のときは、最後の欄は空でよい',
   },
   read(v) {
     const want = rOpt(v, 0, ['x', 'y', 'e']),
@@ -315,7 +315,7 @@ function solveTbl(p: Tbl): ReturnType<Mod<Tbl>['solve']> {
     });
   });
   b.add(say('点は、**双曲線**の上にならぶ'), {
-    label: 'グラフで、たしかめる',
+    label: 'グラフで、確かめる',
     goal: 'うめた数が正しいかを、点のならびで見る',
     desc: '1つでも計算をまちがえると、その点だけ曲線からはずれる',
     fig: F.scene({ on: F.g.hyper('f', qnum(l.a)), eq: `y=${invPen(l)}`, alt: `表の点が、${altInv(l)} の曲線の上にならんでいる` }),
@@ -326,7 +326,7 @@ function solveTbl(p: Tbl): ReturnType<Mod<Tbl>['solve']> {
   return b.done({
     answer: `式は $y=${invMx(l)}$。表の $y$ は、左から ${xs.map((x) => (x.n ? `$${N(yAt(l, x))}$` : '×')).join('、')}`,
     check: `$x×y$ が同じかを見ると、${two.map((x) => `$${pOf(l, x)}×${pOf(l, yAt(l, x))}=${N(l.a)}$`).join('、')}。${two.length > 1 ? 'どちらも同じ数' : '比例定数と同じ'}！`,
-    doneGoal: '表がぜんぶうまった！',
+    doneGoal: '表が全部うまった！',
   });
 }
 export const tblMod: Mod<Tbl> = {
@@ -448,7 +448,7 @@ function solveArea(p: Area): ReturnType<Mod<Area>['solve']> {
     fig: fig([...at(px0, { v: s }), ...nameCurve(g, 'nm', curve, `y=${invPen(l)}`, { avoid: at(px0, { v: s }) })], `グラフの式は ${altInv(l)}`),
     fresh: true,
     why: whyMul(l, niceX(l)),
-    quiz: chooseVal('比例定数 $a$ は、どれ？', `$a=${a}$`, [[`$a=${nOf(l, qneg(l.a))}$`, 'グラフの場所を見て、符号をたしかめよう'], tri ? [`$a=${neg ? '-' : ''}${s}$`, '三角形の面積は、$x×y$ の絶対値の半分だよ'] : [`$a=${nOf(l, qdiv(l.a, Q(2)))}$`, '長方形の面積は、そのまま $x×y$ の絶対値だよ'], [`$a=${nOf(l, qmul(l.a, Q(2)))}$`, '2倍しすぎていないかな']]),
+    quiz: chooseVal('比例定数 $a$ は、どれ？', `$a=${a}$`, [[`$a=${nOf(l, qneg(l.a))}$`, 'グラフの場所を見て、符号を確かめよう'], tri ? [`$a=${neg ? '-' : ''}${s}$`, '三角形の面積は、$x×y$ の絶対値の半分だよ'] : [`$a=${nOf(l, qdiv(l.a, Q(2)))}$`, '長方形の面積は、そのまま $x×y$ の絶対値だよ'], [`$a=${nOf(l, qmul(l.a, Q(2)))}$`, '2倍しすぎていないかな']]),
   });
   const cx = niceX(l),
     cy = yAt(l, cx),

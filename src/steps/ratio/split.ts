@@ -81,7 +81,7 @@ function whyShare(rs: readonly Rat[], names: readonly string[], T: string): Why 
   const all = sumQ(rs);
   return why(
     'なぜ、比の合計とくらべるの？',
-    `全体は、比の数をぜんぶ合わせた ${tsu(all)}分。${names[0]}は、そのうちの ${tsu(rs[0])}分。`,
+    `全体は、比の数を全部合わせた ${tsu(all)}分。${names[0]}は、そのうちの ${tsu(rs[0])}分。`,
     [
       { play: [splitFig(rs, names, { total: T, stage: 0, down: [] }), splitFig(rs, names, { total: T, stage: 1, down: rs.map(nd) })], note: `全体を ${tsu(all)}に分けた、${tsu(rs[0])}分が${names[0]}` },
       { lines: ctr(`${names[0]}:"全体"=${nd(rs[0])}:${nd(all)}`), note: `${names[0]}は、全体の $[${nd(rs[0])}/${nd(all)}]$` },
@@ -129,7 +129,7 @@ export const shareW: Word<ShareP> = {
   start: ({ w }) => `${PAIR[w].t}の${partWord(w)}を、それぞれ求める`,
   fig: true,
   solve(p0) {
-    /* 小数・分数の比は、整数の比になおしてから分ける（帯を区切れるように） */
+    /* 小数・分数の比は、整数の比に直してから分ける（帯を区切れるように） */
     const whole = p0.r.every((q) => q.d === 1);
     const p = whole ? p0 : { ...p0, r: simplest(p0.r).map((n) => Q(n)) };
     const u = unitOf(p.u).t,
@@ -147,10 +147,10 @@ export const shareW: Word<ShareP> = {
         [m0, m1] = p0.r.map((q) => nd(qmul(q, Q(k)))),
         done = m0 === nd(a) && m1 === nd(b);
       s.put(done ? ctr(`${f0}:${f1}=${m0}:${m1}`) : [ctr(`${f0}:${f1}=${m0}:${m1}`), ctr(`${m0}:${m1}=${nd(a)}:${nd(b)}`)], {
-        label: '整数の比になおす',
+        label: '整数の比に直す',
         goal: '小数や分数の比を、整数の比にしておく',
         desc: `両方に $${k}$ をかける${done ? '' : `。そのあと、両方を $${nd(qdiv(Q(Number(m0)), a))}$ でわる`}`,
-        quiz: choose(`$${f0}:${f1}$ を、簡単な整数の比になおすと？`, `$${nd(a)}:${nd(b)}$`, [
+        quiz: choose(`$${f0}:${f1}$ を、簡単な整数の比に直すと？`, `$${nd(a)}:${nd(b)}$`, [
           [`$${nd(b)}:${nd(a)}$`, '比は、順番も大切。前の数は前のままにしよう'],
           [`$${nd(qadd(a, Q(1)))}:${nd(b)}$`, '両方に、同じ数をかけたかな。もう一度計算しよう'],
           [`$${nd(a)}:${nd(qadd(b, Q(1)))}$`, '両方に、同じ数をかけたかな。もう一度計算しよう'],
@@ -282,7 +282,7 @@ export const share3W: Word<Share3P> = {
         [`$${nd(p.T)}÷${nd(p.r[0])}$`, `$${nd(p.r[0])}$ は、${names[0]}だけの比。全体でくらべよう`],
         [`$${nd(all)}÷${nd(p.T)}$`, 'わる順番が逆だよ。全体の量を、等しく分けよう'],
       ]),
-      why: why('なぜ、1つ分を出すの？', '帯の区切りは、どれも**同じ大きさ**。1つ分が分かれば、何つ分でも、かけ算で出せる。', [{ fig: F(1, p.r.map(nd)), note: `区切りは、ぜんぶで ${tsu(all)}` }, { text: `これは、比例式 $x:${nd(p.T)}=1:${nd(all)}$ を解くのと同じこと。` }]),
+      why: why('なぜ、1つ分を出すの？', '帯の区切りは、どれも**同じ大きさ**。1つ分が分かれば、何つ分でも、かけ算で出せる。', [{ fig: F(1, p.r.map(nd)), note: `区切りは、全部で ${tsu(all)}` }, { text: `これは、比例式 $x:${nd(p.T)}=1:${nd(all)}$ を解くのと同じこと。` }]),
     });
     s.b.group({
       label: 'それぞれの分を求める',
@@ -384,7 +384,7 @@ export const totW: Word<TotP> = {
         [[K(p.c), x1, K(p.r[1 - g]), K(all)], `$${C}$ は${gn}の量。右の比も、${gn}の数を前にしよう`],
         [[K(p.c), x1, K(all), K(p.r[g])], '右の比の順が逆だよ。左と同じ順にそろえよう'],
       ]),
-      why: why('全体の比は、どうやって出すの？', `比の数を、ぜんぶ合わせる。全体は ${tsu(all)}分。`, [{ fig: F(X0, (i) => nd(p.r[i])), note: `${gn}は、${tsu(all)}のうちの ${tsu(p.r[g])}分` }], `$${nd(p.r[0])}:${nd(p.r[1])}$ は、部分と部分の比。全体との比とまぜないようにしよう。`),
+      why: why('全体の比は、どうやって出すの？', `比の数を、全部合わせる。全体は ${tsu(all)}分。`, [{ fig: F(X0, (i) => nd(p.r[i])), note: `${gn}は、${tsu(all)}のうちの ${tsu(p.r[g])}分` }], `$${nd(p.r[0])}:${nd(p.r[1])}$ は、部分と部分の比。全体との比とまぜないようにしよう。`),
     });
     const o = qsub(x, p.c);
     solveProp(s.b, P, { fold: true, ng: () => [[`$x=${nd(o)}$`, `それは${names[1 - g]}の量。合わせた量をきかれているよ`]] });
@@ -565,7 +565,7 @@ export const rectW: Word<RectP> = {
       fresh: true,
       fig: rectFig(p, { a: ra, b: rb, mid: `"合わせて "${c(H)}` }, true),
       quiz: chooseVal('たて1本とよこ1本を合わせると、何 cm？', `$${c(H)}$`, [
-        [`$${c(p.L)}$`, 'それは、4本の辺をぜんぶ合わせた長さだよ'],
+        [`$${c(p.L)}$`, 'それは、4本の辺を全部合わせた長さだよ'],
         [`$${c(qdiv(p.L, Q(4)))}$`, 'たてとよこは長さがちがうから、4でわっても出ないよ'],
         [`$${c(qmul(p.L, Q(2)))}$`, '2倍ではなく、半分になるよ。長方形には、同じ辺が何本ずつあるかな'],
       ]),

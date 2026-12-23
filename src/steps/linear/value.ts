@@ -51,9 +51,9 @@ function solveVal(p: Val): ReturnType<Mod<Val>['solve']> {
   G.tidy(b);
   if (by === 'x') {
     const ng = byValue(y, [
-      l.b.n !== 0 && [qmul(l.a, v), `$y=${N(qmul(l.a, v))}$`, `さいごの $${sOf(l, l.b)}$ をわすれているよ`],
-      v.n !== 0 && [yAt(l, qneg(v)), `$y=${N(yAt(l, qneg(v)))}$`, 'かけ算の符号を、たしかめよう'],
-      l.b.n !== 0 && [qsub(qmul(l.a, v), l.b), `$y=${N(qsub(qmul(l.a, v), l.b))}$`, `$${sOf(l, l.b)}$ の符号を、たしかめよう`],
+      l.b.n !== 0 && [qmul(l.a, v), `$y=${N(qmul(l.a, v))}$`, `最後の $${sOf(l, l.b)}$ をわすれているよ`],
+      v.n !== 0 && [yAt(l, qneg(v)), `$y=${N(yAt(l, qneg(v)))}$`, 'かけ算の符号を、確かめよう'],
+      l.b.n !== 0 && [qsub(qmul(l.a, v), l.b), `$y=${N(qsub(qmul(l.a, v), l.b))}$`, `$${sOf(l, l.b)}$ の符号を、確かめよう`],
       [qadd(qadd(l.a, v), l.b), `$y=${N(qadd(qadd(l.a, v), l.b))}$`, `$${nMx(l.a, l.dec)}x$ は「$${nMx(l.a, l.dec)}×x$」。たし算ではないよ`],
     ]);
     b.add(eq('y', subMx(l, v)), {

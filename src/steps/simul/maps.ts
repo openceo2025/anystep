@@ -1,7 +1,7 @@
 /* この単元の、タイルいがいの図。画面には依存しない。
  *   ・解の表（x と y の値の組をならべる）、2つの表（①の解と②の解から、共通の組をさがす）、組と式の○×の表
  *   ・1つの直線のグラフ（二元一次方程式の解は、直線の上にならぶ）
- *   ・3本の同じ長さの帯（A＝B＝C）、比例式の外がわと内がわ、比の帯
+ *   ・3本の同じ長さの帯（A＝B＝C）、比例式の外側と内側、比の帯
  *   ・式の流れ図（解が分かっている式・a と b のある式を、どの順に使うか） */
 import type { Rat } from '../../core/rational.ts';
 import { PW, at, boxAt, paper, table, type Cell } from '../../figure/chart.ts';
@@ -40,7 +40,7 @@ export interface SolOpt {
   /** ○× の行を出すか */
   mark?: boolean;
   names?: readonly [string, string];
-  /** ますの数（列の幅を、はじめからそろえておく） */
+  /** マスの数（列の幅を、はじめからそろえておく） */
   n?: number;
   id?: string;
 }
@@ -140,7 +140,7 @@ export function dotsFig(s: readonly [Rat, Rat, Rat], pts: readonly (readonly [Ra
 
 /* ---- A＝B＝C ---- */
 
-/** 3本の同じ長さの帯。pairs の組を、右がわの①②のかぎで結ぶ */
+/** 3本の同じ長さの帯。pairs の組を、右側の①②のかぎで結ぶ */
 export function threeBars(vs: readonly [string, string, string], o: { pairs?: readonly (readonly [number, number])[]; hot?: number; alt: string }): Scene {
   const X = 30,
     W = 216,
@@ -156,7 +156,7 @@ export function threeBars(vs: readonly [string, string, string], o: { pairs?: re
     const size = Math.min(16, (16 * (W - 14)) / (mWidth(mx(v)) * 16));
     els.push(txt(`n${i}`, at(X - 15, y(i) + H / 2), 'ABC'[i], { size: 15, pen: 'g', bold: true, enter: 'none' }), boxAt(`b${i}`, X, y(i), W, H, { pen: num ? 'b' : 'a', fill: num ? 0.2 : 0.12, w: 1.8, enter: 'none', ...(o.hot === i ? { hot: true } : {}) }), txt(`v${i}`, at(X + W / 2, y(i) + H / 2), v, { size, enter: 'none' }));
   });
-  /* はばのせまい組を内がわに、広い組を外がわに。同じ帯から2本出るときは、少し上下にずらす */
+  /* はばのせまい組を内側に、広い組を外側に。同じ帯から2本出るときは、少し上下にずらす */
   const ps = o.pairs ?? [];
   const wide = ps.length > 1 && ps[0][1] - ps[0][0] > ps[1][1] - ps[1][0] ? 0 : 1;
   ps.forEach(([a, b], n) => {
@@ -186,7 +186,7 @@ const bow = (id: string, x1: number, x2: number, y: number, dy: number, pen: Pen
     }),
     { pen, w: 2.6, hot },
   );
-/** A：B＝C：D。外がわどうし（上の弓）と、内がわどうし（下の弓）を結ぶ */
+/** A：B＝C：D。外側どうし（上の弓）と、内側どうし（下の弓）を結ぶ */
 export function ratioFig(vs: readonly [string, string, string, string], o: { arcs?: boolean; alt: string }): Scene {
   const size = 17,
     ws = vs.map((v) => mWidth(mx(v)) * size + 18);
@@ -213,7 +213,7 @@ export function ratioFig(vs: readonly [string, string, string, string], o: { arc
   if (o.arcs) els.push(bow('out', mid[0], mid[3], Y - 2, -30, 'd', true), bow('in', mid[1], mid[2], Y + H + 2, 20, 'e', true), txt('outT', at((mid[0] + mid[3]) / 2, Y - 32), '×', { size: 17, pen: 'd', bold: true, box: true }), txt('inT', at((mid[1] + mid[2]) / 2, Y + H + 22), '×', { size: 17, pen: 'e', bold: true, box: true }));
   return paper(els, o.arcs ? Y + H + 34 : Y + H + 14, o.alt);
 }
-/** x：y＝m：n を、同じ大きさのますで見せる帯。both なら、x を n 本・y を m 本ならべて、長さがそろうところ */
+/** x：y＝m：n を、同じ大きさのマスで見せる帯。both なら、x を n 本・y を m 本ならべて、長さがそろうところ */
 export function ratioBars(m: number, n: number, o: { both?: boolean; alt: string; vars?: readonly [string, string] }): Scene {
   const [u, w] = o.vars ?? ['x', 'y'];
   const L = 34,

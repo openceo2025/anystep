@@ -2,7 +2,7 @@
  *   ・角と長さ … 問題文のとおりに点を置いて、座標から角や長さをはかる（解き方の式は使わない）
  *   ・条件 … 「ならない」の反例が、2つの条件に合い、平行四辺形でないことを計算する。「なる」は、形をたくさんためして、例外が無いことを見る
  *   ・特別な形、仲間分け … 形の数（辺の比と角）を総あたりで動かして、いつも成り立つかを見る
- *   ・面積 … 図の三角形をぜんぶ数えあげて、面積の等しいものをさがす。等積変形は、前と後の面積をはかる
+ *   ・面積 … 図の三角形を全部数えあげて、面積の等しいものをさがす。等積変形は、前と後の面積をはかる
  *   ・証明 … 式を、形を変えた図で数値として確かめる。使った根拠の順も、機械的に調べる */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -265,7 +265,7 @@ test('parallelogram：「ならないことがある」の反例は、2つの条
   assert.ok(n > 60 && Object.keys(COUNTER).length > 30, `${n}`);
 });
 test('parallelogram：「いつもなる」の組は、条件に合う四角形をさがしても、例外が見つからない', () => {
-  /* 2つの条件に合う四角形を、いろいろな所から山くだりでさがす。見つかったものは、ぜんぶ平行四辺形のはず */
+  /* 2つの条件に合う四角形を、いろいろな所から山くだりでさがす。見つかったものは、全部平行四辺形のはず */
   const err = (f: Fk, [A, B, C, D]: Q4): number => {
     const O = meet(A, C, B, D);
     if (!O) return 9;
@@ -372,7 +372,7 @@ test('parallelogram：重なったテープの形は、幅と角のとおりに�
 });
 
 /* ---- 面積 ---- */
-test('parallelogram：面積の等しい三角形は、図の中の三角形をぜんぶ調べた結果と、過不足なく合う', () => {
+test('parallelogram：面積の等しい三角形は、図の中の三角形を全部調べた結果と、過不足なく合う', () => {
   const key = (s: string): string => [...s].sort().join('');
   for (const e of EQA)
     for (const z of [0, 1, 2]) {
@@ -403,7 +403,7 @@ test('parallelogram：等積変形の前と後で、面積が等しい', () => {
     /* 境界線：A と C を結ぶ線のどちらがわに、どれだけふくらんでいるか */
     const b = trGeo('bd', z);
     near(area(b.A, b.B, b.C), area(b.A, b.D, b.C), `bd ${z}`);
-    assert.ok(cross(b.A, b.C, b.A, b.B) * cross(b.A, b.C, b.A, b.D) > 0, `bd ${z}：反対がわ`);
+    assert.ok(cross(b.A, b.C, b.A, b.B) * cross(b.A, b.C, b.A, b.D) > 0, `bd ${z}：反対側`);
     const t = trGeo('ht', z);
     near(area(t.B, t.P, t.Q) * 2, area(t.A, t.B, t.C), `ht ${z}`);
   }
@@ -435,11 +435,11 @@ test('parallelogram：証明は、どの図・仮定・結論の組でも、根�
           proved++;
           assert.deepEqual(checkProof(s.proof, 5), [], where);
           const key = factKey(s.d, g.f);
-          assert.equal(s.proof.moves.findIndex((m) => factKey(s.d, m.f) === key), s.proof.moves.length - 1, `${where}：結論が、とちゅうに出ている`);
+          assert.equal(s.proof.moves.findIndex((m) => factKey(s.d, m.f) === key), s.proof.moves.length - 1, `${where}：結論が、途中に出ている`);
         }
   assert.ok(FIGS.length >= 10 && proved > 60, `${proved}`);
 });
-test('parallelogram：出題する証明は、足りない例のほかは、ぜんぶ証明できる', () => {
+test('parallelogram：出題する証明は、足りない例のほかは、全部証明できる', () => {
   for (const f of FIGS)
     for (const e of f.ex) {
       const a = richText(theme.solve(theme.read(exOf(f, e))).answer);

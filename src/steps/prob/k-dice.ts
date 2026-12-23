@@ -1,5 +1,5 @@
 /* さいころ2つ・3つの問題：和や積・2つの目の関係・3つのさいころ・どちらが起こりやすい・ゲームの公平さ。
- * 2つのさいころは、6×6 の表のますに、いつも同じ順番で色をつける。 */
+ * 2つのさいころは、6×6 の表のマスに、いつも同じ順番で色をつける。 */
 import { Q, type Rat } from '../../core/rational.ts';
 import { choose, steps, why, type Builder } from '../../kit/build.ts';
 import { ctr, eq, type Line } from '../../kit/line.ts';
@@ -21,14 +21,14 @@ export const twoDice = (a: number = 2, b: number = 5): Scene => showFig([{ L: { 
 const mathName = (s: string): string => (/^[a-z]$/.test(s) ? ` $${s}$ ` : s);
 export function whyPair(rn: string = '大', cn: string = '小'): Why {
   const [r, c] = [rn, cn].map(mathName);
-  const g = dice2((a, b) => `(${a}, ${b})`, (a, b) => (a === 1 && b === 2) || (a === 2 && b === 1), '(1, 2) と (2, 1) のますに色をつけた表', rn, cn);
-  return why('(1, 2) と (2, 1) は、同じじゃないの？', `**ちがう出方**。「${r.trimStart()}が $1$ で${c}が $2$」と「${r.trimStart()}が $2$ で${c}が $1$」は、表の別のます。`, [{ play: [gridFig(g, { vals: true }), gridFig(g, { vals: true, hits: true })], ms: 900, note: '同じに見えるさいころでも、2つは別のもの。だから、2通りに数える' }], '目の組だけで数えて $21$ 通りとすると、起こりやすさがそろわなくなる。');
+  const g = dice2((a, b) => `(${a}, ${b})`, (a, b) => (a === 1 && b === 2) || (a === 2 && b === 1), '(1, 2) と (2, 1) のマスに色をつけた表', rn, cn);
+  return why('(1, 2) と (2, 1) は、同じじゃないの？', `**ちがう出方**。「${r.trimStart()}が $1$ で${c}が $2$」と「${r.trimStart()}が $2$ で${c}が $1$」は、表の別のマス。`, [{ play: [gridFig(g, { vals: true }), gridFig(g, { vals: true, hits: true })], ms: 900, note: '同じに見えるさいころでも、2つは別のもの。だから、2通りに数える' }], '目の組だけで数えて $21$ 通りとすると、起こりやすさがそろわなくなる。');
 }
-/** 「表をつくる」：1行 → 36のます */
+/** 「表をつくる」：1行 → 36のマス */
 export function growDice(b: Builder, g: GridDef, goal: string, names: [string, string] = ['大', '小']): void {
   const blank = { ...g, hit: () => false },
     [n0, n1] = names.map(mathName);
-  b.group({ label: '表をつくる', goal, desc: '6×6 の表のます1つが、1通り。全部で #a{$36$ 通り}', quiz: askN('2つの目の出方は、全部で何通り？', 36, [[12, '6 と 6 をたすのではなく、「6通りずつが6回」だよ'], [6, 'それは、1つのさいころだけの数だよ'], [21, '(1, 2) と (2, 1) は、別の出方だよ']]) });
+  b.group({ label: '表をつくる', goal, desc: '6×6 の表のマス1つが、1通り。全部で #a{$36$ 通り}', quiz: askN('2つの目の出方は、全部で何通り？', 36, [[12, '6 と 6 をたすのではなく、「6通りずつが6回」だよ'], [6, 'それは、1つのさいころだけの数だよ'], [21, '(1, 2) と (2, 1) は、別の出方だよ']]) });
   b.step([ctr('6"（通り）"')], { label: '1行だけ考える', desc: `${n0.trimStart()}が $1$ のとき、${n1}の目は $6$ 通り`, fig: gridFig(blank, { rows: 1 }), fresh: true });
   b.step([ctr('6×6=#a{36}"（通り）"'), pEq(null, '36')], { label: '6行ぶん考える', desc: `${n0.trimStart()}の目は $6$ 通り。どの行にも $6$ 通りずつ`, fig: gridFig(blank, {}), why: whyPair(...names) });
 }
@@ -44,9 +44,9 @@ const OPV: Record<Op, (a: number, b: number) => number> = { sum: (a, b) => a + b
 const OP_T: Record<Op, string> = { sum: '目の和', dif: '目の差', mul: '目の積', max: '大きいほうの目', two: '2けたの整数' };
 const OP_ITEMS = (['sum', 'dif', 'mul', 'max', 'two'] as const).map((v) => ({ v, t: v === 'two' ? '大を十の位、小を一の位にした数' : OP_T[v] }));
 const opEx: Record<Op, [string, string]> = {
-  sum: ['1+4=5', '大が $1$、小が $4$ のますには、和の $5$ を書く'],
+  sum: ['1+4=5', '大が $1$、小が $4$ のマスには、和の $5$ を書く'],
   dif: ['4-1=3', '大が $1$、小が $4$ なら、大きいほうから小さいほうをひく'],
-  mul: ['1×4=4', '大が $1$、小が $4$ のますには、積の $4$ を書く'],
+  mul: ['1×4=4', '大が $1$、小が $4$ のマスには、積の $4$ を書く'],
   max: ['(1, 5)" → "5', '2つの目のうち、大きいほうを書く。同じ目なら、その目'],
   two: ['10×1+5=15', '大が $1$、小が $5$ なら、できる数は $15$'],
 };
@@ -60,14 +60,14 @@ const condWhy = (p: Dice, g: GridDef, hs: [number, number][]): Why => {
   const zero = D6.some((a) => D6.some((b) => f(a, b) === 0));
   /* 「ちょうど n」のときは、その計算ならではの、さがし方を見せる */
   const n = p.c.n,
-    pic = { fig: gridFig(g, { vals: true, hits: true }), note: '色のますの、ならび方を見よう' };
+    pic = { fig: gridFig(g, { vals: true, hits: true }), note: '色のマスの、ならび方を見よう' };
   if (p.c.c === 'eq' && hs.length && p.op === 'dif')
     return n === 0
       ? why('差が 0 って、どんなとき？', '2つの目が **同じ** とき。(1, 1) から (6, 6) まである。', [pic])
       : why(`差が${n}の組は、どうさがすの？`, `大のほうが $${n}$ 大きい組と、小のほうが $${n}$ 大きい組の、**両方** をさがす。`, [{ lines: [ctr(`"大が大きい："${hs.filter(([a, b]) => a > b).length}"通り"`), ctr(`"小が大きい："${hs.filter(([a, b]) => a < b).length}"通り"`)] }, pic], '片方だけを数えて、半分にしてしまわないように。');
   if (p.c.c === 'eq' && hs.length && p.op === 'mul') return why(`積が${n}の組は、どうさがすの？`, `**かけると $${n}$ になる** 2つの目の組を考える。${hs.some(([a, b]) => a !== b) ? '大と小を入れかえた組も、別に数える。' : ''}`, [{ lines: hs.map(([a, b]) => ctr(`${a}×${b}=${n}`)) }, pic], '$6$ より大きい数は、さいころの目に無い。');
   if (p.c.c === 'eq' && hs.length && p.op === 'max') return why(n > 1 ? 'なぜ、かぎの形になるの？' : 'なぜ、1つだけなの？', `片方が $${n}$ で、もう片方が **$${n}$ 以下** の組だから。`, [pic], n > 1 ? `$(${n}, ${n})$ を、2回数えないように。` : undefined);
-  return why(`${condT(p.c).replace(/\$| /g, '')}は、どうさがすの？`, condHint(p.c, zero), [{ fig: gridFig(g, { vals: true }), note: '数を全部書いてから、上の行から順に見ていく' }, ...(p.c.c === 'prime' ? [{ text: '$2$、$3$、$5$、$7$、$11$、$13$、… が素数。' }] : [])], p.c.c === 'ge' || p.c.c === 'le' ? `ちょうど $${p.c.n}$ のますも、忘れずに色をつけよう。` : undefined);
+  return why(`${condT(p.c).replace(/\$| /g, '')}は、どうさがすの？`, condHint(p.c, zero), [{ fig: gridFig(g, { vals: true }), note: '数を全部書いてから、上の行から順に見ていく' }, ...(p.c.c === 'prime' ? [{ text: '$2$、$3$、$5$、$7$、$11$、$13$、… が素数。' }] : [])], p.c.c === 'ge' || p.c.c === 'le' ? `ちょうど $${p.c.n}$ のマスも、忘れずに色をつけよう。` : undefined);
 };
 const dice = kd<Dice>({
   kind: {
@@ -98,21 +98,21 @@ const dice = kd<Dice>({
       zero = p.op === 'dif';
     b.start([pEq(null, null)], { label: '2つのさいころ', desc: '2つを「大」「小」と区別して、表に整理しよう', goal: '目の出方が、全部で何通りか数える', fig: twoDice(p.op === 'mul' ? 3 : 2, p.op === 'mul' ? 4 : 5) });
     growDice(b, g, '目の出方が、全部で何通りか数える');
-    b.group({ label: '表をうめる', goal: `どのますにも、${nm}を書く`, desc: `36のます全部に、${nm}を書く`, quiz: fillQuiz(p.op) });
+    b.group({ label: '表をうめる', goal: `どのマスにも、${nm}を書く`, desc: `36のマス全部に、${nm}を書く`, quiz: fillQuiz(p.op) });
     b.step([ctr(opEx[p.op][0])], { label: '1行目をうめる', desc: opEx[p.op][1], fig: gridFig({ ...g, hit: () => false }, { rows: 1, vals: true }), fresh: true });
-    b.step([pEq(null, '36')], { label: '全部のますをうめる', desc: 'ならび方のきまりに気づくと、速くうめられる', fig: gridFig(g, { vals: true }), why: fillWhy(p.op, g), fresh: true });
+    b.step([pEq(null, '36')], { label: '全部のマスをうめる', desc: 'ならび方のきまりに気づくと、速くうめられる', fig: gridFig(g, { vals: true }), why: fillWhy(p.op, g), fresh: true });
     b.add(hitLines(g, hit), {
-      label: '条件に合うますを数える',
-      goal: `${condT(p.c)}のますに、色をつけて数える`,
-      desc: hit ? `${nm}が${condT(p.c)}のますは #b{$${hit}$ 通り}` : `${nm}が${condT(p.c)}になるますは、1つもない`,
+      label: '条件に合うマスを数える',
+      goal: `${condT(p.c)}のマスに、色をつけて数える`,
+      desc: hit ? `${nm}が${condT(p.c)}のマスは #b{$${hit}$ 通り}` : `${nm}が${condT(p.c)}になるマスは、1つもない`,
       fig: gridFig(g, { vals: true, hits: true }),
       why: condWhy(p, g, hs),
-      quiz: askN(`${nm}が${condT(p.c)}のますは、いくつ？`, hit, [
-        p.c.c === 'ge' || p.c.c === 'le' ? [pairs36((x, y) => ok(p.c, f(x, y)) && f(x, y) !== p.c.n).length, `ちょうど $${p.c.n}$ のますも、入るよ`] : null,
+      quiz: askN(`${nm}が${condT(p.c)}のマスは、いくつ？`, hit, [
+        p.c.c === 'ge' || p.c.c === 'le' ? [pairs36((x, y) => ok(p.c, f(x, y)) && f(x, y) !== p.c.n).length, `ちょうど $${p.c.n}$ のマスも、入るよ`] : null,
         p.c.c === 'prime' ? [pairs36((x, y) => ok(p.c, f(x, y)) || f(x, y) === 1).length, '1 は素数ではないよ'] : null,
         zero && p.c.c === 'mul' ? [pairs36((x, y) => f(x, y) > 0 && ok(p.c, f(x, y))).length, `$0$ も $${p.c.n}$ の倍数だよ`] : null,
         p.op !== 'two' ? [D6.reduce((s, x) => s + D6.filter((y) => y >= x && ok(p.c, f(x, y))).length, 0), '(1, 2) と (2, 1) のような組を、1つにまとめていないかな？'] : null,
-      ], '個', '上の行から順に、数えなおしてみよう'),
+      ], '個', '上の行から順に、数え直してみよう'),
     });
     const a = finish(b, hit, 36, { quiz: askP(hit, 36, hit && hit !== 36 ? [[`$[${hit}/12]$`, '全部の場合は、12通りではなく36通りだよ']] : []) });
     return b.done({ answer: `$${a}$`, check: chk(hit, 36, hit && hit <= 6 ? `色のついた組は ${listT(hs.map(pairT), 6)}。\n` : ''), doneGoal: '表を使って、確率が出た！' });
@@ -120,18 +120,18 @@ const dice = kd<Dice>({
 });
 function fillQuiz(op: Op): Quiz[] {
   const q = (t: string, a: number, ng: [number, string][]): Quiz[] => choose(t, `$${a}$`, ng.map(([n, w]) => [`$${n}$`, w]));
-  if (op === 'sum') return q('大が 3、小が 4 のますに入る数は？', 7, [[12, 'かけ算ではなく、和だからたし算だよ'], [34, '数をならべるのではなく、たそう'], [1, 'それは差だよ']]);
-  if (op === 'dif') return q('大が 2、小が 6 のますに入る数は？', 4, [[8, 'それは和だよ'], [3, '大きいほうの 6 から、2 をひこう']]);
-  if (op === 'mul') return q('大が 3、小が 4 のますに入る数は？', 12, [[7, 'それは和だよ'], [34, '数をならべるのではなく、かけよう']]);
-  if (op === 'max') return q('大が 2、小が 6 のますに入る数は？', 6, [[2, '「大きいさいころの目」ではなく「大きいほうの目」だよ'], [8, 'たさずに、大きいほうの目を書こう']]);
+  if (op === 'sum') return q('大が 3、小が 4 のマスに入る数は？', 7, [[12, 'かけ算ではなく、和だからたし算だよ'], [34, '数をならべるのではなく、たそう'], [1, 'それは差だよ']]);
+  if (op === 'dif') return q('大が 2、小が 6 のマスに入る数は？', 4, [[8, 'それは和だよ'], [3, '大きいほうの 6 から、2 をひこう']]);
+  if (op === 'mul') return q('大が 3、小が 4 のマスに入る数は？', 12, [[7, 'それは和だよ'], [34, '数をならべるのではなく、かけよう']]);
+  if (op === 'max') return q('大が 2、小が 6 のマスに入る数は？', 6, [[2, '「大きいさいころの目」ではなく「大きいほうの目」だよ'], [8, 'たさずに、大きいほうの目を書こう']]);
   return q('大が 3、小が 1 のとき、できる整数は？', 31, [[13, '十の位が、大きいさいころの目だよ'], [4, 'たすのではなく、十の位と一の位にならべよう']]);
 }
 function fillWhy(op: Op, g: GridDef): Why {
   const T: Record<Op, [string, string]> = {
     sum: ['右へ1つ、下へ1つ動くと、和が $1$ ずつふえる。', '同じ和は、ななめにならぶ'],
-    dif: ['左上から右下へのななめは、2つの目が同じなので差が $0$。', '$0$ の両がわに、同じ数がならぶ'],
+    dif: ['左上から右下へのななめは、2つの目が同じなので差が $0$。', '$0$ の両側に、同じ数がならぶ'],
     mul: ['かけ算の九九の表と、同じならび方。', '1行目は1のだん、2行目は2のだん'],
-    max: ['同じ数のますは、かぎの形にならぶ。', '同じ目のますも、忘れずに'],
+    max: ['同じ数のマスは、かぎの形にならぶ。', '同じ目のマスも、忘れずに'],
     two: ['行の番号が十の位、列の番号が一の位。', '$17$ や $20$ のように、$7$ 以上や $0$ の数字は出てこない'],
   };
   return why('全部うめないと、だめなの？', `慣れるまでは、**全部うめる** のがいちばん確実。${T[op][0]}`, [{ fig: gridFig(g, { vals: true }), note: T[op][1] }]);
@@ -173,7 +173,7 @@ const dpair = kd<Pair>({
       hs = pairs36(f),
       hit = hs.length,
       ev = pairEv(p),
-      g = dice2((x, y) => `(${x}, ${y})`, f, `大小2つのさいころの表。${ev.replace(/\$/g, '')}ますをさがす`);
+      g = dice2((x, y) => `(${x}, ${y})`, f, `大小2つのさいころの表。${ev.replace(/\$/g, '')}マスをさがす`);
     b.start([pEq(null, null)], { label: '2つのさいころ', desc: '(大の目, 小の目) の順に書いて、表に整理しよう', goal: '目の出方が、全部で何通りか数える', fig: p.to === 'same' ? twoDice(3, 3) : p.to === 'one' ? twoDice(p.n, p.n === 2 ? 5 : 2) : twoDice(4, 2) });
     growDice(b, g, '目の出方が、全部で何通りか数える');
     if (p.to === 'diff' || p.to === 'one') {
@@ -199,19 +199,19 @@ const dpair = kd<Pair>({
     const W: Record<'same' | 'gt' | 'ge' | 'even' | 'odd' | 'divi', [string, string, string]> = {
       same: ['同じ目は、なぜ6通りなの？', '(1, 1) から (6, 6) まで、**目の数だけ** ある。', '表のななめに、まっすぐならぶ'],
       gt: ['大のほうが大きいのは、半分じゃないの？', '同じ目の $6$ 通りがあるので、**半分より少ない**。残りの $30$ 通りの半分が、大のほうが大きい場合。', '同じ目のななめを境に、左下が「大のほうが大きい」'],
-      ge: ['2つとも条件に合うますは、どこ？', '行も列も、条件に合う目のところ。**たて × よこ** で数えられる。', `大も小も、$${p.n}$ 以上の $${7 - p.n}$ 通りずつ`],
-      even: ['2つとも条件に合うますは、どこ？', '行も列も、偶数のところ。**たて × よこ** で数えられる。', '大も小も、$2$、$4$、$6$ の $3$ 通りずつ'],
-      odd: ['2つとも条件に合うますは、どこ？', '行も列も、奇数のところ。**たて × よこ** で数えられる。', '大も小も、$1$、$3$、$5$ の $3$ 通りずつ'],
+      ge: ['2つとも条件に合うマスは、どこ？', '行も列も、条件に合う目のところ。**たて × よこ** で数えられる。', `大も小も、$${p.n}$ 以上の $${7 - p.n}$ 通りずつ`],
+      even: ['2つとも条件に合うマスは、どこ？', '行も列も、偶数のところ。**たて × よこ** で数えられる。', '大も小も、$2$、$4$、$6$ の $3$ 通りずつ'],
+      odd: ['2つとも条件に合うマスは、どこ？', '行も列も、奇数のところ。**たて × よこ** で数えられる。', '大も小も、$1$、$3$、$5$ の $3$ 通りずつ'],
       divi: ['わり切れる組は、どうさがすの？', '小の目が、**大の目の約数** になっている組をさがす。', '行ごとに、大の目の約数を考える'],
     };
     const w = W[p.to as keyof typeof W];
     b.add(p.to === 'ge' || p.to === 'even' || p.to === 'odd' ? [ctr(`${p.to === 'ge' ? `${7 - p.n}×${7 - p.n}` : '3×3'}=#b{${hit}}"（通り）"`)] : hitLines(g, hit), {
-      label: '条件に合うますを数える',
-      goal: `表の中から、「${ev}」ますをさがす`,
+      label: '条件に合うマスを数える',
+      goal: `表の中から、「${ev}」マスをさがす`,
       desc: `${ev}のは #b{$${hit}$ 通り}`,
       fig: gridFig(g, { vals: true, hits: true }),
       why: why(w[0], w[1], [{ fig: gridFig(g, { vals: true, hits: true }), note: w[2] }]),
-      quiz: askN(`${ev}ますは、いくつ？`, hit, [p.to === 'same' ? [1, '(1, 1) のほかにも、あるよ'] : p.to === 'gt' ? [18, '同じ目のますは、入らないよ'] : p.to === 'divi' ? [8, 'わる数が $1$ のときも、同じ数どうしのときも、わり切れるよ'] : [2 * Math.round(Math.sqrt(hit)), 'たすのではなく、たて × よこで数えよう'], p.to === 'gt' ? [21, '同じ目のますは、入らないよ'] : null], '個', '上の行から順に、数えなおしてみよう'),
+      quiz: askN(`${ev}マスは、いくつ？`, hit, [p.to === 'same' ? [1, '(1, 1) のほかにも、あるよ'] : p.to === 'gt' ? [18, '同じ目のマスは、入らないよ'] : p.to === 'divi' ? [8, 'わる数が $1$ のときも、同じ数どうしのときも、わり切れるよ'] : [2 * Math.round(Math.sqrt(hit)), 'たすのではなく、たて × よこで数えよう'], p.to === 'gt' ? [21, '同じ目のマスは、入らないよ'] : null], '個', '上の行から順に、数え直してみよう'),
     });
     const a = finish(b, hit, 36, { quiz: askP(hit, 36, hit !== 36 ? [[`$[${hit}/12]$`, '全部の場合は、12通りではなく36通りだよ']] : []) });
     return b.done({ answer: `$${a}$`, check: chk(hit, 36, p.to === 'gt' ? '「小のほうが大きい」も $15$ 通り、「同じ目」が $6$ 通り。\n' : ''), doneGoal: '表を使って、確率が出た！' });
@@ -251,9 +251,9 @@ function whyParts(n: number): Why {
   const ps = parts3(n);
   return why('目の組だけを数えては、だめ？', 'だめ。同じ組でも、**どのさいころがどの目か** で、出方がいくつもあるから。', [{ lines: ps.slice(0, 7).map(([t, k]) => ctr(`(${t.replace(/、/g, ', ')})"："${k}"通り"`)), note: ps.length ? `3つともちがう目なら $6$ 通り、2つ同じなら $3$ 通り、3つ同じなら $1$ 通り。全部で $${ps.reduce((s, x) => s + x[1], 0)}$ 通り` : `和が $${n}$ になる組は無い` }], '3つのさいころを、A・B・C と区別して数えよう。');
 }
-const why216 = (): Why => why('なぜ、6を3回かけるの？', 'A の目それぞれに、B と C の表（$36$ 通り）が1枚ずつある。それが $6$ 枚ぶん。', [{ play: [1, 2, 4, 6].map((u) => dice3Fig(() => false, { upto: u }, `6×6の表が${u}枚`)), ms: 700, note: '小さなます1つが、1通り' }], '$6+6+6=18$ や、$36+6$ ではない。');
+const why216 = (): Why => why('なぜ、6を3回かけるの？', 'A の目それぞれに、B と C の表（$36$ 通り）が1枚ずつある。それが $6$ 枚ぶん。', [{ play: [1, 2, 4, 6].map((u) => dice3Fig(() => false, { upto: u }, `6×6の表が${u}枚`)), ms: 700, note: '小さなマス1つが、1通り' }], '$6+6+6=18$ や、$36+6$ ではない。');
 function grow3(b: Builder): void {
-  b.add([ctr('6×6×6=#a{216}"（通り）"'), pEq(null, '216')], { label: '全部の場合を数える', goal: '3つの目の出方が、全部で何通りか数える', desc: 'A の目ごとに、B と C の表が1枚ずつ。$36×6$ で #a{$216$ 通り}', fig: dice3Fig(() => false, {}, 'A の目ごとの、B と C の表が6枚。全部で216のます'), why: why216(), quiz: askN('3つの目の出方は、全部で何通り？', 216, [[18, '6通りずつふえるのではなく、6倍になるよ'], [36, 'それは、2つのときの数だよ']]) });
+  b.add([ctr('6×6×6=#a{216}"（通り）"'), pEq(null, '216')], { label: '全部の場合を数える', goal: '3つの目の出方が、全部で何通りか数える', desc: 'A の目ごとに、B と C の表が1枚ずつ。$36×6$ で #a{$216$ 通り}', fig: dice3Fig(() => false, {}, 'A の目ごとの、B と C の表が6枚。全部で216のマス'), why: why216(), quiz: askN('3つの目の出方は、全部で何通り？', 216, [[18, '6通りずつふえるのではなく、6倍になるよ'], [36, 'それは、2つのときの数だよ']]) });
 }
 const show3 = (): Scene => showFig([{ L: { t: 'die', n: 2 }, cap: '"A"' }, { L: { t: 'die', n: 4 }, cap: '"B"' }, { L: { t: 'die', n: 3 }, cap: '"C"' }], '3つのさいころ A、B、C', { s: 50 });
 interface D3 {
@@ -279,14 +279,14 @@ const dice3 = kd<D3>({
       h = sum3(p.c.n, p.c.c),
       cs = count3(h),
       hit = cs.reduce((x, y) => x + y, 0),
-      alt = `A の目ごとの、B と C の表。和が${condP(p.c)}のますに色がついている`,
+      alt = `A の目ごとの、B と C の表。和が${condP(p.c)}のマスに色がついている`,
       a0 = cs.findIndex((x) => x > 0) + 1,
       word = p.c.c === 'eq' ? '' : p.c.c === 'ge' ? '以上' : '以下';
     b.start([pEq(null, null)], { label: '3つのさいころ', desc: 'さいころに A、B、C と名前をつけて、区別して数えよう', goal: '3つの目の出方が、全部で何通りか数える', fig: show3() });
     grow3(b);
-    b.group({ label: 'A の目ごとに数える', goal: '和が条件に合うますを、表ごとに数える', desc: `A の目で場合を分けて、全部で #b{$${hit}$ 通り}`, quiz: a0 ? choose(`A が $${a0}$ のとき、B と C の和がいくつならよい？`, `$${p.c.n - a0}$${word}`, [[`$${p.c.n}$${word}`, `A の $${a0}$ も、たすことを思い出そう`], [`$${p.c.n + a0}$${word}`, `全体の $${p.c.n}$ から、A の目をひこう`]]) : askN('当てはまるのは、何通り？', 0, [[1, '3つの目の和は、いくつからいくつまでかな？']]) });
-    if (a0) b.step([ctr(`${p.c.n}-${a0}=${p.c.n - a0}`)], { label: 'A の目を1つ決める', desc: `A が $${a0}$ なら、B と C の和は $${p.c.n - a0}$${word ? ` ${word}` : ''}`, fig: dice3Fig((x, y, z) => x === a0 && h(x, y, z), { hits: true }, `A が${a0}のときのますに色がついている`), fresh: true });
-    b.step([hit ? ctr(`${cs.join('+')}=#b{${hit}}"（通り）"`) : cntLine(0)], { label: '6枚の表を、全部数える', desc: hit ? `A が $1$ から $6$ のときを、順にたす` : '3つの目の和は $3$ から $18$ まで。当てはまるますは無い', fig: dice3Fig(h, { hits: true, cnt: true }, alt), why: p.c.c === 'eq' ? whyParts(p.c.n) : why('A の目で分けると、なぜ楽なの？', 'A を決めてしまえば、残りは **2つのさいころの表** と同じになるから。', [{ fig: dice3Fig(h, { hits: true, cnt: true }, alt), note: '表が1枚変わるたびに、色のますの列がずれていく' }]) });
+    b.group({ label: 'A の目ごとに数える', goal: '和が条件に合うマスを、表ごとに数える', desc: `A の目で場合を分けて、全部で #b{$${hit}$ 通り}`, quiz: a0 ? choose(`A が $${a0}$ のとき、B と C の和がいくつならよい？`, `$${p.c.n - a0}$${word}`, [[`$${p.c.n}$${word}`, `A の $${a0}$ も、たすことを思い出そう`], [`$${p.c.n + a0}$${word}`, `全体の $${p.c.n}$ から、A の目をひこう`]]) : askN('当てはまるのは、何通り？', 0, [[1, '3つの目の和は、いくつからいくつまでかな？']]) });
+    if (a0) b.step([ctr(`${p.c.n}-${a0}=${p.c.n - a0}`)], { label: 'A の目を1つ決める', desc: `A が $${a0}$ なら、B と C の和は $${p.c.n - a0}$${word ? ` ${word}` : ''}`, fig: dice3Fig((x, y, z) => x === a0 && h(x, y, z), { hits: true }, `A が${a0}のときのマスに色がついている`), fresh: true });
+    b.step([hit ? ctr(`${cs.join('+')}=#b{${hit}}"（通り）"`) : cntLine(0)], { label: '6枚の表を、全部数える', desc: hit ? `A が $1$ から $6$ のときを、順にたす` : '3つの目の和は $3$ から $18$ まで。当てはまるマスは無い', fig: dice3Fig(h, { hits: true, cnt: true }, alt), why: p.c.c === 'eq' ? whyParts(p.c.n) : why('A の目で分けると、なぜ楽なの？', 'A を決めてしまえば、残りは **2つのさいころの表** と同じになるから。', [{ fig: dice3Fig(h, { hits: true, cnt: true }, alt), note: '表が1枚変わるたびに、色のマスの列がずれていく' }]) });
     const a = finish(b, hit, 216, { quiz: askP(hit, 216, hit ? [[`$[${hit}/36]$`, '3つのさいころだから、全部は216通りだよ']] : []) });
     const lo = p.c.c === 'eq' && p.c.n >= 3 && p.c.n <= 18;
     return b.done({ answer: `$${a}$`, check: chk(hit, 216, lo ? `向かい合う目の和は $7$。だから、和が $${p.c.n}$ と和が $${21 - p.c.n}$ は、同じ $${hit}$ 通りになる。\n` : ''), doneGoal: '216通りから、確率が出た！' });
@@ -337,8 +337,8 @@ const comp = kd<Comp>({
     const cnt = (n: number): number => (p.k === 2 ? pairs36((a, c) => a + c === n).length : count3(sum3(n)).reduce((x, y) => x + y, 0));
     const X = cnt(p.x),
       Y = cnt(p.y);
-    const g = (n: number): GridDef => dice2((a, c) => S(a + c), (a, c) => a + c === n, `目の和の表。和が${n}のますに色がついている`);
-    const fig = (n: number): Scene => (p.k === 2 ? gridFig(g(n), { vals: true, hits: true }) : dice3Fig(sum3(n), { hits: true, cnt: true }, `和が${n}のますに色がついている`));
+    const g = (n: number): GridDef => dice2((a, c) => S(a + c), (a, c) => a + c === n, `目の和の表。和が${n}のマスに色がついている`);
+    const fig = (n: number): Scene => (p.k === 2 ? gridFig(g(n), { vals: true, hits: true }) : dice3Fig(sum3(n), { hits: true, cnt: true }, `和が${n}のマスに色がついている`));
     const sumOf = (n: number): Line[] => (p.k === 2 ? [] : [ctr(`${count3(sum3(n)).join('+')}=#b{${cnt(n)}}"（通り）"`)]);
     b.start([ctr(`"和が "${p.x}"　と　和が "${p.y}`)], { label: '2つのことがら', desc: '「なんとなく」ではなく、確率の値を出してくらべよう', goal: '目の出方が、全部で何通りか数える', fig: p.k === 2 ? twoDice() : show3() });
     if (p.k === 2) growDice(b, g(p.x), '目の出方が、全部で何通りか数える');
@@ -400,13 +400,13 @@ const game = kd<Game>({
       hit = pairs36((x, y) => ok(p.c, f(x, y))).length,
       qa: Rat = Q(hit, 36),
       qb: Rat = Q(36 - hit, 36);
-    const g = dice2((x, y) => S(f(x, y)), (x, y) => ok(p.c, f(x, y)), `${OP_T[p.op]}の表。A が勝つますに色がついている`);
+    const g = dice2((x, y) => S(f(x, y)), (x, y) => ok(p.c, f(x, y)), `${OP_T[p.op]}の表。A が勝つマスに色がついている`);
     b.start([pEq(null, null, 'A が勝つ確率')], { label: 'ゲームのルール', desc: '「公平」とは、A と B の勝つ確率が等しいこと', goal: '目の出方が、全部で何通りか数える', fig: twoDice(3, 4), why: why('「公平」って、どういうこと？', 'どちらの人も、**勝つ確率が同じ** こと。', [{ fig: notFig(1, 2, 'A が勝つ', 'B が勝つ', 'all'), note: '全体の $1$ を、ちょうど半分ずつ分けている' }], '「どちらも勝てる可能性があるから公平」とは、いえない。') });
     growDice(b, g, '目の出方が、全部で何通りか数える');
     b.add([...hitLines(g, hit), pEq(S(hit), '36', 'A が勝つ確率')], {
-      label: 'A が勝つますを数える',
-      goal: 'A が勝つますに、色をつけて数える',
-      desc: `${OP_T[p.op]}が${condT(p.c)}のますは #b{$${hit}$ 通り}`,
+      label: 'A が勝つマスを数える',
+      goal: 'A が勝つマスに、色をつけて数える',
+      desc: `${OP_T[p.op]}が${condT(p.c)}のマスは #b{$${hit}$ 通り}`,
       fig: gridFig(g, { vals: true, hits: true }),
       why: condWhy({ op: p.op, c: p.c }, g, pairs36((x, y) => ok(p.c, f(x, y)))),
       quiz: askN('A が勝つのは、何通り？', hit, [[18, '半分とはかぎらないよ。表で確かめよう'], [36 - hit, 'それは、B が勝つほうの数だよ']]),
@@ -418,7 +418,7 @@ const game = kd<Game>({
       desc: 'A が勝たないときは、B の勝ち。2つの確率の和は $1$',
       fig: notFig(36 - hit, 36, 'A が勝つ', 'B が勝つ', 'all'),
       fresh: true,
-      why: why('なぜ、1 からひけばいいの？', '引き分けが無いので、かならず **A か B の、どちらかが勝つ** から。', [{ fig: gridFig(g, { vals: true, hits: true }), note: `色のないますが B の勝ち。$36-${hit}=${36 - hit}$ 通り` }]),
+      why: why('なぜ、1 からひけばいいの？', '引き分けが無いので、かならず **A か B の、どちらかが勝つ** から。', [{ fig: gridFig(g, { vals: true, hits: true }), note: `色のないマスが B の勝ち。$36-${hit}=${36 - hit}$ 通り` }]),
       quiz: choose('B が勝つ確率を求める式は？', `$1-${a}$`, [[`$[1/2]$`, '半分とはかぎらないよ'], hit ? [`$1+${a}$`, '確率は、1 より大きくならないよ'] : null], undefined, (x, y) => x === y || (x === '$[1/2]$' && hit === 18)),
     });
     const same = hit === 18,

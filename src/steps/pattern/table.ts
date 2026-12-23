@@ -10,7 +10,7 @@ import { chooseVal, lin, steps } from './base.ts';
 const dan = (n: number | string): string => `${n}段目`;
 const danT = (n: number | string): string => `$${n}$ 段目`;
 
-/** 1段に k 個ずつの表。色をつけるますを pick で決める */
+/** 1段に k 個ずつの表。色をつけるマスを pick で決める */
 export function tblFig(k: number, o: { pick?: (r: number, c: number) => Pen | null; hot?: (r: number, c: number) => boolean; rows?: number; tail?: string; from?: number } = {}): Scene {
   /** いちばん上にかく段（大きい番号の所だけを、ぬき出して見せるとき） */
   const st = (o.from ?? 1) - 1;
@@ -32,7 +32,7 @@ export function tblFig(k: number, o: { pick?: (r: number, c: number) => Pen | nu
   els.push(txt('dots', at(x0 + (cw * k) / 2, 4 + R * rh + 10), o.tail ?? '"…"', { size: 14, pen: 'g' }));
   return paper(els, 4 + R * rh + 22, `1段に ${k} 個ずつ、1から順に数をならべた表`);
 }
-/** r 段目のあたりだけをぬき出した表。数の字がますに入らないほど大きいときは、かかない */
+/** r 段目のあたりだけをぬき出した表。数の字がマスに入らないほど大きいときは、かかない */
 function near(k: number, r: number, pick: (q: number, c: number) => Pen | null, hot?: (q: number, c: number) => boolean): { fig?: Scene } {
   const from = Math.max(1, r - 2);
   const cw = Math.min(42, (PW - 60) / k);
@@ -98,12 +98,12 @@ export function solveTbl(k: number, r: number, c: number): KitSolution {
       [`$${v - 1}$`, 'もう一度、ていねいに計算しよう'],
     ]),
   });
-  b.step([eq(dan(r), `${k}×#b{${r}}${c - k ? `-${k - c}` : ''}`)], { label: `n に ${r} を入れる`, desc: `$${lin(k, 0)}$ は $${k}×n$ のこと。$×$ をもどして書く`, fresh: true, why: why(`n に ${r} を入れるのは、なぜ？`, '$n$ は「何段目か」を入れる場所。式ができれば、**どの段でも、入れて計算するだけ**で答えが出る。', [{ lines: [eq('n段目', f), eq(dan(r), `${k}×#b{${r}}${c - k ? `-${k - c}` : ''}`)], note: '$n$ の所だけが変わる' }, { text: `表を $${r}$ 段目までかかなくても、1回の計算でわかる。` }]) });
+  b.step([eq(dan(r), `${k}×#b{${r}}${c - k ? `-${k - c}` : ''}`)], { label: `n に ${r} を入れる`, desc: `$${lin(k, 0)}$ は $${k}×n$ のこと。$×$ をもどして書く`, fresh: true, why: why(`n に ${r} を入れるのは、なぜ？`, '$n$ は「何段目か」を入れる場所。式ができれば、**どの段でも、入れて計算するだけ**で答えが出る。', [{ lines: [eq('n段目', f), eq(dan(r), `${k}×#b{${r}}${c - k ? `-${k - c}` : ''}`)], note: '$n$ の所だけが変わる' }, { text: `表を $${r}$ 段目までかかなくても、1回の計算で分かる。` }]) });
   if (c !== k) b.step([eq(dan(r), `${k * r}-${k - c}`)], { label: 'かけ算をする', desc: `$${k}×${r}=${k * r}$` });
   b.step([eq(dan(r), `${v}`)], { label: '答えを出す', desc: `${danT(r)}の${oc}は $${v}$`, ...near(k, r, (q, x) => (q === r && x === c ? 'b' : null), (q, x) => q === r && x === c) });
   return b.done({
     answer: `$n$ 段目 $${f}$\n${danT(r)} $${v}$`,
-    check: c === k ? `$${v}÷${k}=${r}$ でわり切れる。ちょうど $${r}$ 段分の、さいごの数` : `$${v}÷${k}=${r - 1}$ あまり $${c}$。$${r - 1}$ 段分のあと、$${c}$ つめなので、${danT(r)}の${oc}で合っている！`,
+    check: c === k ? `$${v}÷${k}=${r}$ でわり切れる。ちょうど $${r}$ 段分の、最後の数` : `$${v}÷${k}=${r - 1}$ あまり $${c}$。$${r - 1}$ 段分のあと、$${c}$ つめなので、${danT(r)}の${oc}で合っている！`,
     doneGoal: 'n段目の式ができた！',
   });
 }
@@ -146,12 +146,12 @@ export function solveTblr(k: number, X: number): KitSolution {
   b.add([eq('"場所"', `"${row}段目の、${r ? `左から${col}番目` : '右はし'}"`)], {
     label: '場所を決める',
     goal: '商とあまりから、段と順番を読む',
-    desc: r ? `うまった $${q}$ 段の次の、${danT(row)}。その、左から $${r}$ 番目` : `${danT(q)}の、さいごの数。左から $${k}$ 番目（右はし）`,
+    desc: r ? `うまった $${q}$ 段の次の、${danT(row)}。その、左から $${r}$ 番目` : `${danT(q)}の、最後の数。左から $${k}$ 番目（右はし）`,
     fresh: true,
     ...near(k, row, (y, c) => (y === row && c === col ? 'b' : null), (y, c) => y === row && c === col),
     quiz: choose(`$${X}$ は、その段の、左から何番目？`, `$${col}$ 番目`, [
       r ? [`$${r + 1 <= k ? r + 1 : r - 1}$ 番目`, `$${k * q}$ の次の数が、左から1番目だよ`] : ['$1$ 番目', 'わり切れるのは、段がちょうど終わった所だよ'],
-      r && r !== k - r ? [`$${k - r}$ 番目`, 'それは、のこりの数だね。左から数えよう'] : null,
+      r && r !== k - r ? [`$${k - r}$ 番目`, 'それは、残りの数だね。左から数えよう'] : null,
       [`$${col > 2 ? col - 2 : col + 2}$ 番目`, '段のはじめの数から、順に数えてみよう'],
     ]),
   });
@@ -159,7 +159,7 @@ export function solveTblr(k: number, X: number): KitSolution {
   return b.done({
     answer: `${danT(row)}の、左から $${col}$ 番目${r ? '' : '（右はし）'}`,
     check: `${danT(row)}は $${first}$ から $${k * row}$ まで。$${first}$ から数えて $${col}$ 番目は、$${k}×${row - 1}+${col}=${X}$。合っている！`,
-    doneGoal: '場所がわかった！',
+    doneGoal: '場所が分かった！',
   });
 }
 
@@ -289,7 +289,7 @@ export function solvePyr(n: number, a: PyrAsk): KitSolution {
         desc: '右はしから $(n-1)$ もどると、まん中の数',
         quiz: chooseVal('$n$ 段目のまん中は、右はしからいくつもどった数？', '$n-1$', [['$n$', '4段目では、$16$ から $13$ まで、いくつもどるかな'], ['$2$', '3段目は $9$ から $7$、4段目は $16$ から $13$。いつも同じかな'], ['$n+1$', '4段目では、$16$ から $13$ まで、いくつもどるかな']]),
       });
-      b.step([eq('"まん中"', '#c{n^2}-#b{(n-1)}')], { label: '右はしからもどる', desc: '$n$ 段目のまん中の右には、数が $(n-1)$ 個ある', fresh: true, fig: pyrFig({ pick: (r, i) => (i === r ? 'a' : i === 2 * r - 1 ? 'c' : i > r ? 'b' : null), tag: (r) => `-${r - 1}`.replace('-0', '0') }), why: why('まん中の右に (n−1) 個あるのは、なぜ？', '段が1つ進むと、右がわは**1個ずつ**増える。1段目は $0$ 個なので、いつも段の番号より $1$ 少ない。', [{ fig: pyrFig({ pick: (r, i) => (i === r ? 'a' : i > r ? 'b' : null) }), note: '#a{青}のまん中の右に、#b{橙}が $0$ 個、$1$ 個、$2$ 個、$3$ 個' }]) });
+      b.step([eq('"まん中"', '#c{n^2}-#b{(n-1)}')], { label: '右はしからもどる', desc: '$n$ 段目のまん中の右には、数が $(n-1)$ 個ある', fresh: true, fig: pyrFig({ pick: (r, i) => (i === r ? 'a' : i === 2 * r - 1 ? 'c' : i > r ? 'b' : null), tag: (r) => `-${r - 1}`.replace('-0', '0') }), why: why('まん中の右に (n−1) 個あるのは、なぜ？', '段が1つ進むと、右側は**1個ずつ**増える。1段目は $0$ 個なので、いつも段の番号より $1$ 少ない。', [{ fig: pyrFig({ pick: (r, i) => (i === r ? 'a' : i > r ? 'b' : null) }), note: '#a{青}のまん中の右に、#b{橙}が $0$ 個、$1$ 個、$2$ 個、$3$ 個' }]) });
       b.step([eq('"まん中"', 'n^2-n+1')], { label: 'かっこをはずす', desc: '$-(n-1)$ は $-n+1$。かっこの中の符号が変わる' });
     }
   }
@@ -305,7 +305,7 @@ export function solvePyr(n: number, a: PyrAsk): KitSolution {
       a === 'l' && [`$${(n - 1) ** 2}$`, 'それは、1つ上の段の右はしだよ'],
       a === 'mid' && [`$${n * n - n - 1}$`, 'かっこをはずすときの、符号を見直そう'],
       a === 'mid' && [`$${n * n}$`, 'それは、右はしの数だよ'],
-      a === 'cnt' && [`$${2 * n}$ 個`, 'さいごの $1$ をひくのを、わすれていないかな'],
+      a === 'cnt' && [`$${2 * n}$ 個`, '最後の $1$ をひくのを、わすれていないかな'],
       a === 'cnt' && [`$${n * n}$ 個`, 'それは、右はしの数だよ'],
       a !== 'cnt' && [`$${pyrVal(a, n - 1)}$`, 'それは、1つ上の段の数だよ'],
       [`$${v + 2}$${a === 'cnt' ? ' 個' : ''}`, 'もう一度、ていねいに計算しよう'],

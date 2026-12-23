@@ -56,10 +56,10 @@ export function solveWhich(p: PWhich): KitSolution {
     fig: F({ look: true }),
     why: why(`なぜ、${NAME5[k]}を見るの？`, `箱ひげ図は、データを約 $25$%ずつに分けた図。${NAME5[k]}で切ると、${ge ? '大きい' : '小さい'}ほうに **約 $${pct}$%** が入る。`, [
       { fig: linkFig(fs[0], { n: 24, c: c.c, on, foot: `${wd('約')}${pct}'%'`, alt: `${nm[0]}の箱ひげ図と、24${c.c}を小さい順にならべた列。${NAME5[k]}より${ge ? '大きい' : '小さい'}ほうに色がついている` }) },
-      { text: `$24$${c.c}で考えると、色のついた所は $${need * 6}$${c.c}。${NAME5[k]}が ${U(v, c)} ${dirT(dir)}なら、この $${need * 6}$${c.c}は、ぜんぶ ${U(v, c)} ${dirT(dir)}になる。` },
+      { text: `$24$${c.c}で考えると、色のついた所は $${need * 6}$${c.c}。${NAME5[k]}が ${U(v, c)} ${dirT(dir)}なら、この $${need * 6}$${c.c}は、全部 ${U(v, c)} ${dirT(dir)}になる。` },
     ], '上の図は横向き。たて向きの図では、上へいくほど大きい。'),
     quiz: chooseVal2(`「${U(v, c)} ${dirT(dir)}が、${SHARE[part]}」を調べたい。どの値を見る？`, NAME5[k], [
-      [NAME5[ge ? 4 : 0], 'それは、はしの1つだけの値。どのくらいの割合かは、わからないよ'],
+      [NAME5[ge ? 4 : 0], 'それは、はしの1つだけの値。どのくらいの割合かは、分からないよ'],
       [NAME5[2], `中央値で切ると、約 $50$%ずつに分かれるよ`],
       [NAME5[4 - k], `「${dirT(dir)}」は図のどちらがわかな。そこに、4つの部分がいくつあるか数えよう`],
       [NAME5[1], `${NAME5[1]}より${side}に、4つの部分がいくつあるか数えよう`],
@@ -102,6 +102,6 @@ export function solveWhich(p: PWhich): KitSolution {
   return b.done({
     answer: win.length ? `**${names(win)}**（${NAME5[k]}が ${U(v, c)} ${dirT(dir)}）` : `**どれも言えない**（${NAME5[k]}が ${U(v, c)} ${dirT(dir)}のものが無い）`,
     check: `4つの部分を数える。線より${side}に丸ごと入るのは、${fs.map((f, i) => `${nm[i]}が $${whole(f)}$つ`).join('、')}。$${need}$つ以上あれば、「${SHARE[part]}」と言える。`,
-    doneGoal: '図から言えるものがわかった',
+    doneGoal: '図から言えるものが分かった',
   });
 }

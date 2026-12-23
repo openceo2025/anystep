@@ -296,19 +296,19 @@ export const shadeW: Word<ShadeP> = {
 
 type U = 'cm' | 'm' | 'km';
 const TO: Record<U, number> = { cm: 1, m: 100, km: 100000 };
-/** cm の長さを、読みやすい単位になおす */
+/** cm の長さを、読みやすい単位に直す */
 const nice = (cm: Rat): { q: Rat; u: U } => {
   const u: U = num(cm) >= 100000 ? 'km' : num(cm) >= 100 ? 'm' : 'cm';
   return { q: qdiv(cm, Q(TO[u])), u };
 };
 const lenMx = (q: Rat, u: string): string => `${nd(q)}'${u}'`;
-/** cm → m → km と、順になおした式 */
+/** cm → m → km と、順に直した式 */
 const chainUnit = (cm: Rat): string => {
   const { q, u } = nice(cm);
   return u === 'km' ? `${lenMx(cm, 'cm')}=${lenMx(qdiv(cm, Q(100)), 'm')}=${lenMx(q, 'km')}` : `${lenMx(cm, 'cm')}=${lenMx(q, u)}`;
 };
 const UNIT_WHY = (from: U): ReturnType<typeof why> =>
-  why('単位は、なぜ cm にそろえるの？', '縮尺の比は、**同じ単位どうし**の比。地図が cm なら、実際の長さも cm にしないと、比べられない。', [{ lines: eqL("1'm'", "100'cm'") }, ...(from === 'm' ? [] : [{ lines: eqL("1'km'", "1000'm'=100000'cm'") }])], '「4 cm：2 km」を、そのまま $4:2$ と書いてはいけない。');
+  why('単位は、なぜ cm にそろえるの？', '縮尺の比は、**同じ単位どうし**の比。地図が cm なら、実際の長さも cm にしないと、くらべられない。', [{ lines: eqL("1'm'", "100'cm'") }, ...(from === 'm' ? [] : [{ lines: eqL("1'km'", "1000'm'=100000'cm'") }])], '「4 cm：2 km」を、そのまま $4:2$ と書いてはいけない。');
 
 interface MapP {
   n: Rat;
@@ -362,12 +362,12 @@ export const mapW: Word<MapP> = {
     if (real && p.u !== 'cm')
       s.put(ctr(p.u === 'km' ? `${given}=${lenMx(qmul(p.len, Q(1000)), 'm')}=${c(cm)}` : `${given}=${c(cm)}`), {
         label: '単位を cm にそろえる',
-        goal: '地図の長さと同じ cm になおす',
-        desc: `$${given}$ を cm になおすと、$${c(cm)}$`,
+        goal: '地図の長さと同じ cm に直す',
+        desc: `$${given}$ を cm に直すと、$${c(cm)}$`,
         fig: mapFig('？', c(cm), k, { rPen: 'b' }),
         quiz: chooseVal(`$${given}$ は、何 cm？`, `$${c(cm)}$`, [
           [`$${c(qmul(p.len, Q(p.u === 'km' ? 1000 : 1000)))}$`, p.u === 'km' ? '$1000$ をかけると m になる。cm には、あと $100$ 倍だよ' : "$1'm'$ は $100'cm'$ だよ"],
-          [`$${c(qmul(p.len, Q(p.u === 'km' ? 10000 : 10)))}$`, p.u === 'km' ? "$1'km'=1000'm'$、$1'm'=100'cm'$。0 の数をたしかめよう" : "$1'm'$ は $100'cm'$ だよ"],
+          [`$${c(qmul(p.len, Q(p.u === 'km' ? 10000 : 10)))}$`, p.u === 'km' ? "$1'km'=1000'm'$、$1'm'=100'cm'$。0 の数を確かめよう" : "$1'm'$ は $100'cm'$ だよ"],
         ]),
         why: UNIT_WHY(p.u),
       });
@@ -375,9 +375,9 @@ export const mapW: Word<MapP> = {
     const x = rootOf(P)!;
     s.let(real ? '地図の上の長さ' : '実際の長さ', 'cm', {
       fig: real ? mapFig("x'cm'", c(cm), k, { mPen: 'a', rPen: 'b' }) : mapFig(given, "x'cm'", k, { mPen: 'a', rPen: 'b' }),
-      desc: real ? '実際の長さを cm になおしたので、地図の長さも cm で求まる' : '地図の長さが cm だから、実際の長さも、まず cm で考える',
+      desc: real ? '実際の長さを cm に直したので、地図の長さも cm で求まる' : '地図の長さが cm だから、実際の長さも、まず cm で考える',
       ng: real ? [['実際の長さ', '実際の長さは、もう分かっているよ'], ['縮尺', `縮尺は $${k}$ と、もう分かっているよ`]] : [['地図の上の長さ', '地図の上の長さは、もう分かっているよ'], ['縮尺', `縮尺は $${k}$ と、もう分かっているよ`]],
-      why: real ? undefined : why('なぜ、はじめは cm で考えるの？', '縮尺の比は、**同じ単位どうし**の比。地図が cm なら、実際も cm。', [{ text: `$${k}$ は、地図の $1$ cm が、実際の $${nd(p.n)}$ cm ということ。$${nd(p.n)}$ m や $${nd(p.n)}$ km ではない。` }, { text: '長さが求まってから、読みやすい単位になおせばよい。' }]),
+      why: real ? undefined : why('なぜ、はじめは cm で考えるの？', '縮尺の比は、**同じ単位どうし**の比。地図が cm なら、実際も cm。', [{ text: `$${k}$ は、地図の $1$ cm が、実際の $${nd(p.n)}$ cm ということ。$${nd(p.n)}$ m や $${nd(p.n)}$ km ではない。` }, { text: '長さが求まってから、読みやすい単位に直せばよい。' }]),
     });
     s.equate(ctr(propMx(P, ['a', 'b', 'a', 'b'])), {
       label: '比例式をつくる',
@@ -398,16 +398,16 @@ export const mapW: Word<MapP> = {
       const { q, u } = nice(x);
       if (u !== 'cm')
         s.b.add(ctr(chainUnit(x)), {
-          label: `${u} になおす`,
+          label: `${u} に直す`,
           goal: '長さを、読みやすい単位にする',
           desc: u === 'km' ? "$100'cm'=1'm'$、$1000'm'=1'km'$" : "$100'cm'=1'm'$",
           fresh: true,
           fig: mapFig(given, lenMx(q, u), k, { mPen: 'a', rPen: 'b' }),
           quiz: chooseVal(`$${c(x)}$ は、何 ${u}？`, `$${lenMx(q, u)}$`, [
             [`$${lenMx(qmul(q, Q(10)), u)}$`, '0 の数を、もう一度数えよう'],
-            [`$${lenMx(qmul(q, Q(u === 'km' ? 100 : 1, u === 'km' ? 1 : 10)), u)}$`, u === 'km' ? '$1000$ でわっただけでは km にならないよ。まず m になおそう' : "$1'm'$ は、何 cm だったかな"],
+            [`$${lenMx(qmul(q, Q(u === 'km' ? 100 : 1, u === 'km' ? 1 : 10)), u)}$`, u === 'km' ? '$1000$ でわっただけでは km にならないよ。まず m に直そう' : "$1'm'$ は、何 cm だったかな"],
           ]),
-          why: why('単位は、どうやってなおすの？', 'cm → m は $÷100$、m → km は $÷1000$。1つずつなおすと、まちがえにくい。', [{ lines: ctr(chainUnit(x)) }], '0 をいくつ消したか、たしかめよう。'),
+          why: why('単位は、どうやって直すの？', 'cm → m は $÷100$、m → km は $÷1000$。1つずつ直すと、まちがえにくい。', [{ lines: ctr(chainUnit(x)) }], '0 をいくつ消したか、確かめよう。'),
         });
       s.answer(`実際の長さは **${bd(q)} ${u}**`, { desc: `地図の $${given}$ が、実際の $${lenMx(q, u)}$`, fig: mapFig(given, lenMx(q, u), k, { mPen: 'a', rPen: 'b', hot: 'r' }) });
       const one = nice(p.n);
@@ -458,12 +458,12 @@ export const scaleW: Word<ScaleP> = {
     s.draw(mapFig(m, given, '？'), { desc: `地図の $${m}$ が、実際の $${given}$。このままでは、単位がちがう` });
     s.put(ctr(p.u === 'km' ? `${given}=${lenMx(qmul(p.r, Q(1000)), 'm')}=${lenMx(cm, 'cm')}` : `${given}=${lenMx(cm, 'cm')}`), {
       label: '単位を cm にそろえる',
-      goal: '地図の長さと同じ cm になおす',
-      desc: `$${given}$ を cm になおすと、$${lenMx(cm, 'cm')}$`,
+      goal: '地図の長さと同じ cm に直す',
+      desc: `$${given}$ を cm に直すと、$${lenMx(cm, 'cm')}$`,
       fig: mapFig(m, lenMx(cm, 'cm'), '？', { rPen: 'b' }),
       quiz: chooseVal(`$${given}$ は、何 cm？`, `$${lenMx(cm, 'cm')}$`, [
         [`$${lenMx(qmul(p.r, Q(1000)), 'cm')}$`, p.u === 'km' ? '$1000$ をかけると m になる。cm には、あと $100$ 倍だよ' : "$1'm'$ は $100'cm'$ だよ"],
-        [`$${lenMx(qmul(p.r, Q(p.u === 'km' ? 10000 : 10)), 'cm')}$`, '0 の数を、たしかめよう'],
+        [`$${lenMx(qmul(p.r, Q(p.u === 'km' ? 10000 : 10)), 'cm')}$`, '0 の数を、確かめよう'],
       ]),
       why: UNIT_WHY(p.u),
     });

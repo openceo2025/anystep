@@ -177,16 +177,16 @@ function solveLen(p: LenP): KitSolution {
     });
     b.group({
       label: 'まわりの長さを出す',
-      goal: '4つの辺をぜんぶたす',
+      goal: '4つの辺を全部たす',
       desc: `$#a{${A}}$ が2本、$#c{${B}}$ が2本。$AB+AD$ の2倍になる`,
-      quiz: chooseSame('まわりの長さを求める式は？', `$(${tx(p.a)}+${tx(p.b)})×2$`, ngv(v, [[`${tx(p.a)}+${tx(p.b)}`, s, 'それは2本分。辺は、ぜんぶで4本あるよ'], [`${tx(p.a)}×${tx(p.b)}`, { n: p.a.n * p.b.n, d: p.a.d * p.b.d }, 'かけ算は面積のとき。それも、平行四辺形なら「底辺×高さ」だよ'], [`${tx(p.a)}×4`, twice(twice(p.a)), '4つの辺がぜんぶ同じ長さとは、かぎらないよ']])),
+      quiz: chooseSame('まわりの長さを求める式は？', `$(${tx(p.a)}+${tx(p.b)})×2$`, ngv(v, [[`${tx(p.a)}+${tx(p.b)}`, s, 'それは2本分。辺は、全部で4本あるよ'], [`${tx(p.a)}×${tx(p.b)}`, { n: p.a.n * p.b.n, d: p.a.d * p.b.d }, 'かけ算は面積のとき。それも、平行四辺形なら「底辺×高さ」だよ'], [`${tx(p.a)}×4`, twice(twice(p.a)), '4つの辺が全部同じ長さとは、かぎらないよ']])),
     });
     b.step(eq('"まわりの長さ"', `(#a{${tx(p.a)}}+#c{${tx(p.b)}})×2`), { label: '式にする', desc: 'となり合う2辺をたして、2倍する', why: why('なぜ、2倍でいいの？', '同じ長さの辺が、**2本ずつ** あるから。', [{ lines: [eq('"まわり"', `${tx(p.a)}+${tx(p.b)}+${tx(p.a)}+${tx(p.b)}`), eq('', `(${tx(p.a)}+${tx(p.b)})×2`)], note: '4つをそのままたしても、答えは同じ' }], '「高さ」は、まわりの長さには使わない。') });
     b.step(eq('"まわりの長さ"', `${tx(s)}×2`), { label: 'かっこの中を計算', desc: M(`${tx(p.a)}+${tx(p.b)}=${tx(s)}`) });
     b.step(eq('"まわりの長さ"', `#e{${cm(v)}}`), { label: '2倍する', desc: M(`${tx(s)}×2=${tx(v)}`) });
     return b.done({ answer: `まわりの長さは ${M(cm(v))}`, check: `4つの辺を順にたすと、$${tx(p.a)}+${tx(p.b)}+${tx(p.a)}+${tx(p.b)}=${tx(v)}$。同じになる。`, doneGoal: 'まわりの長さが分かった' });
   }
-  /* 角の二等分線の問題。まず等しい角、次に二等辺三角形、さいごに長さ */
+  /* 角の二等分線の問題。まず等しい角、次に二等辺三角形、最後に長さ */
   const bi = (id: string, q: P2, o: P2, r: P2, pen: Pen, n: number = 1): AngSpec => ({ id, w: wedge(q, o, r), pen, v: n === 1 ? '●' : '○', n });
   if (p.k === 'ed' || p.k === 'ef') {
     const a1 = [bi('p', g.A, g.B, g.E, 'd'), bi('q', g.E, g.B, g.C, 'd')],
@@ -227,11 +227,11 @@ function solveLen(p: LenP): KitSolution {
     const sum = twice(p.a),
       v = qsub(sum, p.b);
     b.add(eq('DF', `#a{DC}=#a{${A}}`), {
-      label: '反対がわも同じ考え方',
+      label: '反対側も同じ考え方',
       goal: '△DCF も二等辺三角形だと気づく',
       desc: '$CF$ は $∠C$ の二等分線。$∠DFC=∠FCB=∠DCF$ だから、$DF=DC$。$DC$ は $AB$ と等しい',
       fig: fig({ ...gx, DF: ca }, { angs: [bi('u', g.D, g.C, g.F, 'c', 2), bi('w', g.D, g.F, g.C, 'c', 2)], s: { DC: { pen: 'a', w: 4, tick: 1 } }, lines: [{ id: 'DFl', a: g.D, b: g.F, pen: 'a', w: 4, tick: 1 }], back: [poly('tri2', [g.D, g.C, g.F], { pen: 'c', fill: 0.14, line: false })] }),
-      quiz: choose('$DF$ の長さは？', M(A), ngl(p.a, [[p.b, 'それは $AD$ ぜんぶの長さだよ'], [half(p.b), '点 $F$ は、$AD$ のまん中とはかぎらないよ'], [qsub(p.b, p.a), '$△DCF$ も、$△ABE$ と同じように二等辺三角形になるよ']])),
+      quiz: choose('$DF$ の長さは？', M(A), ngl(p.a, [[p.b, 'それは $AD$ 全部の長さだよ'], [half(p.b), '点 $F$ は、$AD$ のまん中とはかぎらないよ'], [qsub(p.b, p.a), '$△DCF$ も、$△ABE$ と同じように二等辺三角形になるよ']])),
       why: why('なぜ、DF＝DC になるの？', '$△ABE$ と同じように、**二等分線と錯角** で、等しい角が2つできるから。', [{ lines: [eq('∠DCF', '∠FCB'), eq('∠DFC', '∠FCB')], note: '上は二等分線、下は $AD//BC$ の錯角。だから $∠DCF=∠DFC$' }], '右と左で、同じことがおきている。1回の考え方を、2回使おう。'),
     });
     b.group({ label: '重なりの長さを出す', goal: 'AE と DF の重なりが EF', desc: '$AE$ と $DF$ をたすと、$EF$ の所を **2回** 数えたことになる。だから、$AD$ をひくと $EF$ が残る', quiz: choose('$EF$ を求める式は？', `$${tx(p.a)}+${tx(p.a)}-${tx(p.b)}$`, ngv(v, [[`${tx(p.b)}-${tx(p.a)}`, qsub(p.b, p.a), 'それは $ED$ の長さ。$EF$ は、$AE$ と $DF$ が重なった所だよ'], [`${tx(p.a)}+${tx(p.a)}`, sum, '重なった所を2回数えているから、$AD$ より長くなっているよ'], [`${tx(p.a)}+${tx(p.b)}-${tx(p.a)}`, p.b, 'それでは $AD$ の長さになるよ']])) });
@@ -340,7 +340,7 @@ function diaGeo(p: DiaP): Pg {
 function diaFig(p: DiaP, v: { AO?: [string, Pen]; BO?: [string, Pen]; AB?: [string, Pen] }, o: Partial<PgFig> = {}, prev?: Scene | null, blank?: boolean): Scene {
   const g = diaGeo(p);
   const els: El[] = [];
-  /* 平たい図では、AO のすぐ上を辺 AD が通るので、下がわに書く */
+  /* 平たい図では、AO のすぐ上を辺 AD が通るので、下側に書く */
   if (v.AO) els.push(lenTxt('tAO', g.A, g.O, v.AO[0], (g.A[1] - g.O[1]) / 2 < 26 ? g.D : g.B, v.AO[1], 16));
   if (v.BO) els.push(lenTxt('tBO', g.B, g.O, v.BO[0], flat(g) ? g.C : g.A, v.BO[1], 16));
   if (v.AB) els.push(lenTxt('tAB', g.A, g.B, v.AB[0], g.O, v.AB[1]));
@@ -382,7 +382,7 @@ export const dia: Sub<DiaP> = {
     const base = { AO: { pen: 'a' as Pen, w: 3.4 }, CO: { pen: 'a' as Pen, w: 3.4 }, BO: { pen: 'c' as Pen, w: 3.4 }, DO: { pen: 'c' as Pen, w: 3.4 } };
     const fig = (v: Parameters<typeof diaFig>[1], s: PgFig['s'] = {}, o: Partial<PgFig> = {}): Scene => (last = diaFig(p, v, { ...o, s: { ...base, ...s } }, last));
     const AB: [string, Pen] = [cm(p.s), 'd'];
-    b.start(say(diaLine(p)), { label: '問題の図', goal: `${DT[p.k]}を求める`, desc: '$#a{AC}$ は点 $A$ から $C$ まで、$#c{BD}$ は点 $B$ から $D$ まで。どちらも、**対角線ぜんぶ** の長さ', fig: fig({ AB }) });
+    b.start(say(diaLine(p)), { label: '問題の図', goal: `${DT[p.k]}を求める`, desc: '$#a{AC}$ は点 $A$ から $C$ まで、$#c{BD}$ は点 $B$ から $D$ まで。どちらも、**対角線全部** の長さ', fig: fig({ AB }) });
     const halfStep = (n: 'OA' | 'OB'): void => {
       const isA = n === 'OA',
         whole = isA ? p.p : p.q,
@@ -406,7 +406,7 @@ export const dia: Sub<DiaP> = {
         label: `${n} を求める`,
         goal: `${W} の半分を計算する`,
         desc: `$${n}$ は、$#${pen}{${W}=${cm(whole)}}$ のちょうど半分`,
-        quiz: choose(`$${n}$ の長さは？`, M(cm(v)), ngl(v, [[whole, `それは $${W}$ ぜんぶの長さだよ`], [other, `それは $${isA ? 'BD' : 'AC'}$ の半分。どちらの対角線の話か、図でたしかめよう`], [half(p.s), '$AB$ の半分は、対角線とは関係がないよ']])),
+        quiz: choose(`$${n}$ の長さは？`, M(cm(v)), ngl(v, [[whole, `それは $${W}$ 全部の長さだよ`], [other, `それは $${isA ? 'BD' : 'AC'}$ の半分。どちらの対角線の話か、図で確かめよう`], [half(p.s), '$AB$ の半分は、対角線とは関係がないよ']])),
       });
       b.step(eq(n, `#${pen}{${tx(whole)}}÷2`), { label: '半分にする', desc: `$${W}$ を2等分した1つ分`, ...(first || p.k !== 'per' ? {} : { why: whyDia(66), fig: fig({ AB, AO: [cm(oa), 'a'] }, tk) }) });
       b.step(eq(n, `#${goal ? 'e' : pen}{${cm(v)}}`), { label: '計算する', desc: M(`${tx(whole)}÷2=${tx(v)}`), fig: fig({ AB, ...(p.k === 'per' && !isA ? { AO: [cm(oa), 'a'] as [string, Pen] } : {}), [isA ? 'AO' : 'BO']: [cm(v), goal ? 'e' : pen] }, tk) });
@@ -424,7 +424,7 @@ export const dia: Sub<DiaP> = {
       v = qadd(s1, p.s),
       g = diaGeo(p);
     const all = { AB, AO: [cm(oa), 'a'] as [string, Pen], BO: [cm(ob), 'c'] as [string, Pen] };
-    b.group({ label: '3つの辺をたす', goal: '△OAB のまわりの長さを出す', desc: '$△OAB$ の3つの辺 $OA$、$OB$、$AB$ が、ぜんぶ分かった', quiz: chooseSame('$△OAB$ のまわりの長さを求める式は？', `$${tx(oa)}+${tx(ob)}+${tx(p.s)}$`, ngv(v, [[`${tx(p.p)}+${tx(p.q)}+${tx(p.s)}`, qadd(qadd(p.p, p.q), p.s), '$AC$ と $BD$ は、対角線ぜんぶの長さ。三角形の辺は、その半分だよ'], [`${tx(oa)}+${tx(ob)}`, s1, '辺は3つ。$AB$ もたそう']])) });
+    b.group({ label: '3つの辺をたす', goal: '△OAB のまわりの長さを出す', desc: '$△OAB$ の3つの辺 $OA$、$OB$、$AB$ が、全部分かった', quiz: chooseSame('$△OAB$ のまわりの長さを求める式は？', `$${tx(oa)}+${tx(ob)}+${tx(p.s)}$`, ngv(v, [[`${tx(p.p)}+${tx(p.q)}+${tx(p.s)}`, qadd(qadd(p.p, p.q), p.s), '$AC$ と $BD$ は、対角線全部の長さ。三角形の辺は、その半分だよ'], [`${tx(oa)}+${tx(ob)}`, s1, '辺は3つ。$AB$ もたそう']])) });
     b.step(eq('OA+OB+AB', `#a{${tx(oa)}}+#c{${tx(ob)}}+#d{${tx(p.s)}}`), { label: '式にする', desc: '三角形のまわりの長さは、3つの辺の和', fig: fig(all, {}, { back: [poly('tri', [g.O, g.A, g.B], { pen: 'b', fill: 0.16, line: false })] }) });
     b.step(eq('OA+OB+AB', `#e{${cm(v)}}`), { label: '計算する', desc: M(`${tx(oa)}+${tx(ob)}+${tx(p.s)}=${tx(v)}`) });
     return b.done({ answer: `$△OAB$ のまわりの長さは ${M(cm(v))}`, check: `$OA+OB$ は、対角線の和 $${tx(qadd(p.p, p.q))}$ の半分で $${tx(s1)}$。それに $AB=${tx(p.s)}$ をたして $${tx(v)}$。$△OCD$ のまわりも、同じ長さになる。`, doneGoal: 'まわりの長さが分かった' });

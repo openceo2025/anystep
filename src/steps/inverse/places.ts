@@ -63,7 +63,7 @@ export interface Ctx {
   dec: boolean;
 }
 const valOf = (p: Ctx, x: Rat): Rat => (p.pl.kind === 'inv' ? qdiv(p.pl.a(p.n), x) : p.pl.kind === 'sum' ? qsub(p.pl.a(p.n), x) : qmul(p.n, x));
-/** 表に入れる x：y がぜんぶ整数になる組 → 分母が小さい組 → はじめの組 */
+/** 表に入れる x：y が全部整数になる組 → 分母が小さい組 → はじめの組 */
 function xsOf(p: Ctx): Rat[] {
   const all = p.pl.xs.map((c) => c.map((x) => Q(x))),
     good = (d: number) => (c: Rat[]): boolean => c.every((x) => valOf(p, x).n > 0 && valOf(p, x).d <= d);
@@ -199,7 +199,7 @@ function solveCtx(p: Ctx): ReturnType<Mod<Ctx>['solve']> {
         ])
       : chooseVal('$y$ は $x$ に反比例する？', '反比例しない', [
           ['反比例する', '$x×y$ は、いつも同じだったかな'],
-          pl.kind === 'sum' ? ['$y$ が減っていくので、反比例する', '減るだけでは、反比例とはいえないよ'] : ['$x$ の値で変わる', '表のぜんぶの列で考えよう'],
+          pl.kind === 'sum' ? ['$y$ が減っていくので、反比例する', '減るだけでは、反比例とはいえないよ'] : ['$x$ の値で変わる', '表の全部の列で考えよう'],
         ]),
   });
   /* たしかめ：表に無い x を、場面と式の両方で */

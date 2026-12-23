@@ -26,7 +26,7 @@ export function nice(s: string): string {
     })
     .join('');
 }
-/** 文（rich）の中の $…$ を、ぜんぶ */
+/** 文（rich）の中の $…$ を、全部 */
 export const niceR = (s: string): string =>
   s
     .split('$')
@@ -44,7 +44,7 @@ const whyOf = (w: Why): Why => ({
   blocks: w.blocks.map((b) => ('text' in b ? { text: niceR(b.text) } : b.note ? { ...b, note: niceR(b.note) } : b)),
 });
 const quizOf = (q: Quiz): Quiz => ({ ...q, ...(q.q ? { q: niceR(q.q) } : {}), ok: niceR(q.ok), ng: q.ng.map((n) => ({ a: niceR(n.a), why: niceR(n.why) })), ...(q.good ? { good: niceR(q.good) } : {}) });
-/** 1問の中の文を、ぜんぶ */
+/** 1問の中の文を、全部 */
 export const niceAll = (s: KitSolution): KitSolution => ({
   ...s,
   S: s.S.map((r) => ({ ...r, lines: r.lines.map((l) => (l.kind === 'text' ? { ...l, t: niceR(l.t) } : l)), desc: niceR(r.desc), ...(r.why ? { why: whyOf(r.why) } : {}) })),

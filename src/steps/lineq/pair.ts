@@ -102,7 +102,7 @@ function solveTwo(t: Two): KitSolution {
       fresh: true,
     });
     b.step(S.lines(), { label: '式を見やすく整える', desc: '左辺と右辺を入れかえて、$a$ と $b$ の連立方程式の形にする', fresh: true });
-    /* さいごの「答えを組で書く」の「なぜ？」は、交点の話ではなく、傾きと切片の話にする */
+    /* 最後の「答えを組で書く」の「なぜ？」は、交点の話ではなく、傾きと切片の話にする */
     const ab: Builder = Object.create(b) as Builder;
     ab.step = (lines, s = {}) => {
       b.step(lines, s.label === '答えを組で書く' ? { ...s, why: whyBothAB(p, q, l) } : s);
@@ -307,7 +307,7 @@ export const readMod: Mod<Read> = {
           [`$y=x${k.n ? sMx(k) : '+1'}$`, '右へ進んでも、上がっていないよ'],
         ]),
       });
-      return b.done({ answer: `$${lnMx(l)}$`, check: `直線の上のほかの点を見ても、$${v}$ 座標は、ぜんぶ $${nMx(k)}$ になっている！`, doneGoal: 'グラフの式が読めた！' });
+      return b.done({ answer: `$${lnMx(l)}$`, check: `直線の上のほかの点を見ても、$${v}$ 座標は、全部 $${nMx(k)}$ になっている！`, doneGoal: 'グラフの式が読めた！' });
     }
     const slope = (): void => {
       const dx = l.a.d,
@@ -338,7 +338,7 @@ export const readMod: Mod<Read> = {
         fresh: true,
         quiz: choose('この直線の切片は、いくつ？', `$${nMx(l.b)}$`, [
           l.b.n !== 0 && xCut.d === 1 && [`$${nMx(xCut)}$`, 'それは、$x$ 軸と交わる所だよ。切片は、$y$ 軸を見よう'],
-          l.b.n !== 0 && [`$${nMx(qneg(l.b))}$`, '原点より上か下かを、たしかめよう'],
+          l.b.n !== 0 && [`$${nMx(qneg(l.b))}$`, '原点より上か下かを、確かめよう'],
           [`$${nMx(Q(l.b.n + 1))}$`, '$y$ 軸と交わる所の目もりを、もう一度数えよう'],
           [`$${nMx(Q(l.b.n - 1))}$`, '$y$ 軸と交わる所の目もりを、もう一度数えよう'],
         ]),

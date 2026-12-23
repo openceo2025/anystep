@@ -76,7 +76,7 @@ export function bendGeo(s: readonly number[], o: { reach?: boolean; h?: number; 
   };
 }
 
-/** 折れ目 i の「全体」の弧の大きさ。両がわの線分からはみ出さないように */
+/** 折れ目 i の「全体」の弧の大きさ。両側の線分からはみ出さないように */
 const wideR = (g: Bend, i: number): number => {
   const a = g.at(i);
   return spanR([sizeW(a.up), sizeW(a.low)], 0.86 * Math.min(dist(g.pts[i], g.pts[i - 1]), dist(g.pts[i], g.pts[i + 1])));
@@ -131,7 +131,7 @@ function whyBand(s: Pick<FigSpec, 'h' | 'lines' | 'names' | 'back'>, keep: reado
     [
       {
         play: frames({ ...s, angs: [ax], alt: '∠x だけを書いた図' }, { ...s, lines: L, angs: [ax], alt: `m と補助線と線分 ${seg} だけを残した図` }, { ...s, lines: L, angs: [ax, ay], alt: '錯角の相手が見つかった図' }),
-        note: `使う線だけを残すと、$${seg}$ をはさんだ、内がわの反対がわが見つかる`,
+        note: `使う線だけを残すと、$${seg}$ をはさんだ、内側の反対側が見つかる`,
       },
     ],
     '折れ目の角の**全部**が錯角になるのではない。補助線から下の部分だけだよ。',
@@ -143,7 +143,7 @@ function whyBand(s: Pick<FigSpec, 'h' | 'lines' | 'names' | 'back'>, keep: reado
 interface B1 {
   a: Rat;
   b: Rat;
-  /** f1 内がわの角2つ　f2 はしの角と折れ目の角　f3 上の角だけ外がわ　f4 上も下も外がわ */
+  /** f1 内側の角2つ　f2 はしの角と折れ目の角　f3 上の角だけ外側　f4 上も下も外側 */
   k: 'f1' | 'f2' | 'f3' | 'f4';
   how: 'par' | 'ext';
   /** 傾き（はじめの角・おわりの角） */
@@ -167,7 +167,7 @@ function b1fig(p: B1, blank = false): FigSpec {
     lines: g.lines,
     names: g.names,
     angs,
-    alt: `平行な2直線 ℓ・m の間の折れ線 APB。${p.k === 'f2' ? `A の角が ${dt(p.a)}、折れ目 P の角が ${dt(p.b)}、B の角が x` : `A の${p.k === 'f1' ? '' : '左がわの'}角が ${dt(p.a)}、B の${p.k === 'f4' ? '左がわの' : ''}角が ${dt(p.b)}、折れ目 P の角が x`}`,
+    alt: `平行な2直線 ℓ・m の間の折れ線 APB。${p.k === 'f2' ? `A の角が ${dt(p.a)}、折れ目 P の角が ${dt(p.b)}、B の角が x` : `A の${p.k === 'f1' ? '' : '左側の'}角が ${dt(p.a)}、B の${p.k === 'f4' ? '左側の' : ''}角が ${dt(p.b)}、折れ目 P の角が x`}`,
   };
 }
 export const bend1: Sub<B1> = {
@@ -206,7 +206,7 @@ export const bend1: Sub<B1> = {
       how = rOpt(v, 1, ['par', 'ext']);
     if (k === 'f2') {
       const x = qsub(b, a);
-      if (num(x) < 12) throw new UserError('図「い」では、折れ目の角②の中に、①と同じ角が入ります。②を、①より 12° 以上大きくしてください' + (num(a) > 90 ? `（①が外がわの角なら、180° からひいた ${dt(rest(a))} を入れてください）` : ''));
+      if (num(x) < 12) throw new UserError('図「い」では、折れ目の角②の中に、①と同じ角が入ります。②を、①より 12° 以上大きくしてください' + (num(a) > 90 ? `（①が外側の角なら、180° からひいた ${dt(rest(a))} を入れてください）` : ''));
       return { a, b, k, how, s0: a, s1: x, x };
     }
     const s0 = k === 'f1' ? a : rest(a),
@@ -229,7 +229,7 @@ export const bend1: Sub<B1> = {
       V = col('a', dg(p.a)),
       outA = p.k === 'f3' || p.k === 'f4',
       outB = p.k === 'f4';
-    /* A3・B3 は、折れ線の内がわの角。はじめから内がわの角が分かっているときは、もとの角のまま */
+    /* A3・B3 は、折れ線の内側の角。はじめから内側の角が分かっているときは、もとの角のまま */
     const A3 = outA ? an('a3', g.wA, dg(p.s0), 'b') : A,
       T = outA ? col('b', dg(p.s0)) : V,
       penT: Pen = outA ? 'b' : 'a';
@@ -241,13 +241,13 @@ export const bend1: Sub<B1> = {
     /* 2つの角が同じ大きさのとき、選択肢には「A の」「B の」もつける（大きさだけでは、どちらか分からないので） */
     const side = p.k !== 'f2' && num(p.s0) === num(p.s1) ? ['$A$ の ', '$B$ の '] : ['', ''];
     b.start(eq(X, '"？"'), { label: '問題の図', goal: '∠x の大きさを求める', desc: `$ℓ//m$ だけれど、$A$ と $B$ は**1本の線でつながっていない**。このままでは、錯角が使えない`, ...bd.show(s0) });
-    /* 図う・え：外がわの角を、内がわの角になおす */
+    /* 図う・え：外側の角を、内側の角に直す */
     if (outA)
       minus(b, {
         lhs: col('b', '∠a'),
         parts: [{ s: V, q: p.a }],
         label: 'となりの角を求める',
-        goal: '折れ線の内がわの角を、先に求める',
+        goal: '折れ線の内側の角を、先に求める',
         desc: `${M(V)} のとなりの角を $∠a$ とする。2つで一直線だから、$180°$ からひく`,
         q: '$∠a$ の大きさは？',
         first: bd.show({ ...s0, angs: [flat('z', g.pts[0], 180, 52), A, an('a3', g.wA, 'a', 'b'), B, x], alt: 'A の、となりの角を a とした図' }),
@@ -259,7 +259,7 @@ export const bend1: Sub<B1> = {
         lhs: col('d', '∠b'),
         parts: [{ s: col('c', dg(p.b)), q: p.b }],
         label: '下の角も、となりへ',
-        goal: '下の角も、折れ線の内がわの角になおす',
+        goal: '下の角も、折れ線の内側の角に直す',
         desc: `${M(col('c', dg(p.b)))} のとなりの角を $∠b$ とする。こちらも、2つで一直線`,
         q: '$∠b$ の大きさは？',
         first: bd.show({ ...s0, angs: [dim(A, 0.35), dim(A3, 0.4), flat('z2', g.pts[2], 0, 52), B, an('b3', g.wB, 'b', 'd'), x], alt: 'B の、となりの角を b とした図' }),
@@ -329,7 +329,7 @@ export const bend1: Sub<B1> = {
         desc: `下の部分を $∠a$ とする。全体 ${M(W)} から、上の部分 ${M(V)} をひく`,
         q: '下の部分 $∠a$ の大きさは？',
         ng: [
-          [M(dg(p.b)), 'それは、上と下を合わせた、折れ目の角ぜんぶだよ'],
+          [M(dg(p.b)), 'それは、上と下を合わせた、折れ目の角全部だよ'],
           [M(dg(sumQ(p.a, p.b))), '上の部分は、折れ目の角の**中**にある。たすと、全体より大きくなってしまうよ'],
         ],
         first: bd.show(fig(K, [dim(A, 0.4), whole, up, low, x], '下の部分を a とした図')),
@@ -342,7 +342,7 @@ export const bend1: Sub<B1> = {
         ...bd.move(fig(K, [A, dim(whole, 0.4), dim(up, 0.4), dim(an('w', at.low, dg(p.x), 'b', PART), 0.4), an('x2', g.wB, dg(p.x), 'b', { bold: true })], `x は ${dt(p.x)}`), [{ id: 'x2', from: 'w', via: 'slide-turn', spin: 180 }]),
         quiz: quiz('$∠x$ と等しいのは、どの角？', '折れ目の**下の部分**（錯角）', [
           ['折れ目の**上の部分**（錯角）', '上の部分は、$ℓ$ のほうの角の錯角。$∠x$ は、$m$ のほうにあるよ'],
-          ['折れ目の角ぜんぶ（錯角）', '折れ目の角は、補助線で2つに分かれている。$m$ と補助線の間にあるのは、どちらかな'],
+          ['折れ目の角全部（錯角）', '折れ目の角は、補助線で2つに分かれている。$m$ と補助線の間にあるのは、どちらかな'],
         ]),
         why: whyBand({ ...s0, lines: [...s0.lines, ...K] }, ['m', 'k1', 'z1'], g.wB, at.low, 'PB', dg(p.x)),
       });
@@ -375,7 +375,7 @@ export const bend1: Sub<B1> = {
       ]),
       why: whyAlt(180 - num(p.s0), p.s0, 2, '○'),
     });
-    /* P の外がわの角に、∠B と ∠C が入る */
+    /* P の外側の角に、∠B と ∠C が入る */
     const inUp = an('u', at.up, dg(p.s0), penT, PART),
       inLow = an('w', at.low, p.k === 'f2' ? 'x' : dg(p.s1), p.k === 'f2' ? 'e' : penW, PART);
     if (p.k !== 'f2') {
@@ -438,8 +438,8 @@ const sumQuiz = (p: B1): Quiz[] =>
   choose('$∠x$ の大きさは？', M(dg(p.x)), [
     [M(dg(rest(p.x))), '$180°$ からひくのは、一直線や三角形のとき。$∠x$ は、2つの部分を合わせた角だよ'],
     [M(dg(num(p.s0) > num(p.s1) ? qsub(p.s0, p.s1) : qsub(p.s1, p.s0))), '上の部分と下の部分は、重なっていない。合わせると、大きくなるはずだよ'],
-    p.k === 'f3' && [M(dg(sumQ(p.a, p.b))), `$${dg(p.a)}$ は、折れ線の外がわの角。となりの角になおしてから、たそう`],
-    p.k === 'f4' && [M(dg(sumQ(p.a, p.b))), '分かっていたのは、折れ線の外がわの角。となりの角になおしてから、たそう'],
+    p.k === 'f3' && [M(dg(sumQ(p.a, p.b))), `$${dg(p.a)}$ は、折れ線の外側の角。となりの角に直してから、たそう`],
+    p.k === 'f4' && [M(dg(sumQ(p.a, p.b))), '分かっていたのは、折れ線の外側の角。となりの角に直してから、たそう'],
     [M(dg(qadd(p.x, Q(10)))), 'たし算を、もう一度ていねいにしてみよう'],
   ]);
 
@@ -537,7 +537,7 @@ function solveBend(p: Bn): ReturnType<Builder['done']> {
       goal: `折れ目 ${nm} の角を、2つに分ける`,
       desc: `上の部分は、錯角で ${M(cur.s)}。${M(V[i])} からひいた残りが、下の部分 ${M(name)}`,
       quiz: choose(`折れ目 $${nm}$ の**下の部分**は、何度？`, M(low), [
-        [M(dg(p.g[i])), `それは、折れ目 $${nm}$ の角ぜんぶ。上の部分をひこう`],
+        [M(dg(p.g[i])), `それは、折れ目 $${nm}$ の角全部。上の部分をひこう`],
         [M(dg(cur.q)), 'それは、上の部分。錯角でうつってきた角だよ'],
         [M(dg(sumQ(p.g[i], cur.q))), '上の部分は、折れ目の角の**中**にある。たすと、全体より大きくなってしまうよ'],
         [M(dg(rest(p.g[i]))), '折れ目の角は、一直線ではないよ。上の部分の残りを考えよう'],
@@ -568,7 +568,7 @@ function solveBend(p: Bn): ReturnType<Builder['done']> {
       desc: `$m$ と補助線も平行。$${ns[n - 2]}$ の下の部分の錯角が ${M(X)} だから、同じ大きさ`,
       ...bd.move(fig(`x は ${dt(p.x)}`, [...base.slice(0, n), goalAng]), [{ id: 'fin', from: cur.id, via: 'slide-turn', spin: 180 }]),
       quiz: choose('$∠x$ の大きさは？', M(dg(p.x)), [
-        [M(dg(p.g[n - 1])), `それは、折れ目 $${ns[n - 2]}$ の角ぜんぶ。$m$ とつながっているのは、下の部分だけだよ`],
+        [M(dg(p.g[n - 1])), `それは、折れ目 $${ns[n - 2]}$ の角全部。$m$ とつながっているのは、下の部分だけだよ`],
         [M(dg(rest(p.x))), '錯角は**等しい**角。$180°$ からひく必要はないよ'],
         [M(dg(p.s[n - 2])), `それは、$${ns[n - 2]}$ の上の部分。$∠x$ の錯角は、下の部分だよ`],
       ]),
@@ -589,7 +589,7 @@ function solveBend(p: Bn): ReturnType<Builder['done']> {
     desc: `上の部分は、$P$ からの錯角で ${M(cur.s)}。下の部分は、$B$ からの錯角で ${M(E)}`,
     quiz: quiz('$∠x$ の**下の部分**と等しい角は？', `$B$ の $${dg(e)}$ の角（錯角）`, [
       [`$P$ の下の部分 $${dg(cur.q)}$（錯角）`, 'それは、$∠x$ の**上の部分**と等しい角だよ。$m$ と補助線の間を見よう'],
-      [`$P$ の角ぜんぶ $${dg(p.g[1])}$（錯角）`, '$P$ の角は、補助線で2つに分かれている。全部がうつるわけではないよ'],
+      [`$P$ の角全部 $${dg(p.g[1])}$（錯角）`, '$P$ の角は、補助線で2つに分かれている。全部がうつるわけではないよ'],
     ]),
   });
   b.step(say(`上の部分は、錯角で ${M(cur.s)}`), { label: '上の角をうつす', desc: `$P$ の下の部分が、$${nm}$ の上の部分に重なる`, ...bd.move(fig(`折れ目 ${nm} の上の部分が ${dt(cur.q)}`, now(n - 1, [up9])), [{ id: 'u9', from: cur.id, via: 'slide-turn', spin: -180 }]), why: whyZig(p) });
@@ -631,7 +631,7 @@ function whyZig(p: Bn): Why {
         note: '同じ色どうしが、錯角。上の帯から順に決まっていく',
       },
     ],
-    '折れ目の角ぜんぶが、次の折れ目にうつるのではない。うつるのは、**同じ帯の中の部分**だけ。',
+    '折れ目の角全部が、次の折れ目にうつるのではない。うつるのは、**同じ帯の中の部分**だけ。',
   );
 }
 export const bend2: Sub<Bn> = {
@@ -724,7 +724,7 @@ interface RgFig {
   wCin: Wedge;
   help: LineSpec;
 }
-/** A が ℓ の上、C が m の上、B が右の折れ目。ほかの頂点は、B の反対がわ（左）にできる */
+/** A が ℓ の上、C が m の上、B が右の折れ目。ほかの頂点は、B の反対側（左）にできる */
 function rgGeo(p: Rg): RgFig {
   const { n, deg } = SH[p.sh],
     a = num(p.a),
@@ -767,7 +767,7 @@ const rgFig = (p: Rg, blank = false): FigSpec => {
     names: g.names,
     back: [poly('body', g.ps, { fill: 0.08, pen: 'c', line: false })] as El[],
     angs: [an('a', g.wA, blank ? '①' : dg(p.a), 'a'), an('x', p.side === 'r' ? g.wC : g.wCl, 'x', 'e')],
-    alt: `平行な2直線の間に、${SH[p.sh].name}がある図。頂点 A が ℓ、頂点 C が m の上。A の右がわの角が ${dt(p.a)}、C の${p.side === 'r' ? '右' : '左'}がわの角が x`,
+    alt: `平行な2直線の間に、${SH[p.sh].name}がある図。頂点 A が ℓ、頂点 C が m の上。A の右側の角が ${dt(p.a)}、C の${p.side === 'r' ? '右' : '左'}がわの角が x`,
   };
 };
 export const reg: Sub<Rg> = {
@@ -790,8 +790,8 @@ export const reg: Sub<Rg> = {
       {
         name: '求める所',
         items: [
-          { v: 'r', t: '右がわ' },
-          { v: 'l', t: '左がわ' },
+          { v: 'r', t: '右側' },
+          { v: 'l', t: '左側' },
         ],
       },
     ],
@@ -891,7 +891,7 @@ export const reg: Sub<Rg> = {
         ...bd.move(fig([A, dim(span, 0.4), dim(up, 0.4), dim(low, 0.4), an('x2', g.wC, dg(p.x), 'b', { bold: true })], `x は ${dt(p.x)}`), [{ id: 'x2', from: 'w', via: 'slide-turn', spin: 180 }]),
         quiz: quiz('$∠x$ と等しいのは、どの角？', '$∠B$ の**下の部分**（錯角）', [
           ['$∠B$ の**上の部分**（錯角）', '上の部分は、$ℓ$ のほうの角の錯角。$∠x$ は、$m$ のほうにあるよ'],
-          ['$∠B$ ぜんぶ（錯角）', '$∠B$ は、補助線で2つに分かれている。$m$ と補助線の間にあるのは、どちらかな'],
+          ['$∠B$ 全部（錯角）', '$∠B$ は、補助線で2つに分かれている。$m$ と補助線の間にあるのは、どちらかな'],
         ]),
         why: whyBand({ ...s0, lines: [...s0.lines, g.help] }, ['m', 'k', 's1'], g.wC, g.low, 'BC', dg(p.y)),
       });
@@ -899,14 +899,14 @@ export const reg: Sub<Rg> = {
     }
     const right = an('w2', g.wC, dg(p.y), 'b'),
       inC = an('c', g.wCin, `${sh.deg}°`, 'c');
-    b.add(say(`$C$ の右がわの角は、錯角で ${M(Y)}`), {
+    b.add(say(`$C$ の右側の角は、錯角で ${M(Y)}`), {
       label: '錯角で、C へうつす',
       goal: '∠x と同じ頂点 C に、角を集める',
-      desc: `$m$ と補助線も平行。下の部分の錯角は、$C$ の**右がわ**にある`,
-      ...bd.move(fig([A, dim(span, 0.4), dim(up, 0.4), dim(low, 0.4), right, x], 'C の右がわにうつした図'), [{ id: 'w2', from: 'w', via: 'slide-turn', spin: 180 }]),
-      quiz: quiz('下の部分の**錯角**は、どこにある？', '$C$ の右がわ（$BC$ と $m$ の間）', [
-        ['$C$ の左がわ（$∠x$）', '錯角は、線分 $BC$ をはさんで反対がわ。$∠x$ と線分 $BC$ の間には、図形の角が入っているよ'],
-        ['$A$ の右がわ', 'それは、上の部分の錯角だよ'],
+      desc: `$m$ と補助線も平行。下の部分の錯角は、$C$ の**右側**にある`,
+      ...bd.move(fig([A, dim(span, 0.4), dim(up, 0.4), dim(low, 0.4), right, x], 'C の右側にうつした図'), [{ id: 'w2', from: 'w', via: 'slide-turn', spin: 180 }]),
+      quiz: quiz('下の部分の**錯角**は、どこにある？', '$C$ の右側（$BC$ と $m$ の間）', [
+        ['$C$ の左側（$∠x$）', '錯角は、線分 $BC$ をはさんで反対側。$∠x$ と線分 $BC$ の間には、図形の角が入っているよ'],
+        ['$A$ の右側', 'それは、上の部分の錯角だよ'],
       ]),
       why: whyBand({ ...s0, lines: [...s0.lines, g.help] }, ['m', 'k', 's1'], g.wC, g.low, 'BC', dg(p.y)),
     });
@@ -916,8 +916,8 @@ export const reg: Sub<Rg> = {
       desc: `$C$ には、${M(X)}・${sh.name}の角 ${M(F)}・${M(Y)} がならんで、**一直線**になっている`,
       ...bd.show(fig([flat('z', g.ps[2], 0, 54), A, right, inC, x], 'C で3つの角が一直線')),
       quiz: quiz('$C$ にならんだ3つの角の関係は？', 'たすと $180°$（一直線）', [
-        [`たすと $${sh.deg}°$`, `$${sh.deg}°$ は、${sh.name}の角1つだけ。ならんだ3つを、ぜんぶ見よう`],
-        ['たすと $360°$（1まわり）', '$m$ の上がわだけだから、1まわりの半分だよ'],
+        [`たすと $${sh.deg}°$`, `$${sh.deg}°$ は、${sh.name}の角1つだけ。ならんだ3つを、全部見よう`],
+        ['たすと $360°$（1まわり）', '$m$ の上側だけだから、1まわりの半分だよ'],
       ]),
       why: whyLine(),
     });

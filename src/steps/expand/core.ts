@@ -319,14 +319,14 @@ export function askP(p: P): Ask {
       return { text: `1辺が $x$ cm の正方形がある。\nたてを $${nMx(qabs(p.a), p.dec[0])}$ cm ${moved(p.a)}し、\nよこを $${nMx(qabs(p.b), p.dec[1])}$ cm ${moved(p.b)}して、\n長方形をつくる。\nこの長方形の面積を、展開した式で表そう。` };
     case 'hole': {
       const { L, R } = holeMx(p);
-      return { text: `□ と ${p.given === 'prod' ? '△' : '○'} にあてはまる数を求めよう。`, lines: [ctr(`${L}=${R}`)] };
+      return { text: `□ と ${p.given === 'prod' ? '△' : '○'} に当てはまる数を求めよう。`, lines: [ctr(`${L}=${R}`)] };
     }
     case 'hsq': {
       const { L, R } = hsqMx(p);
-      return { text: `□ と ${p.given === 'mid' ? '○' : '△'} にあてはまる正の数を求めよう。`, lines: [ctr(`${L}=${R}`)] };
+      return { text: `□ と ${p.given === 'mid' ? '○' : '△'} に当てはまる正の数を求めよう。`, lines: [ctr(`${L}=${R}`)] };
     }
     case 'chk':
-      return { text: 'A\u00a0さんは、下のように展開した。合っているかをたしかめて、まちがっていたら直そう。', lines: [calc0(p.s), calc(sumMx(p.ans))] };
+      return { text: 'A\u00a0さんは、下のように展開した。合っているかを確かめて、まちがっていたら直そう。', lines: [calc0(p.s), calc(sumMx(p.ans))] };
     case 'coef':
       return { text: `下の式を展開したときの、$${monoMx(p.m)}$ の係数を求めよう。`, lines: [ctr(`(${sumMx(p.F)})(${sumMx(p.G)})`)] };
     default:
@@ -342,11 +342,11 @@ export function startP(p: P): string {
     case 'rect':
       return '長方形の面積を、展開した式で表す';
     case 'hole':
-      return `□ と ${p.given === 'prod' ? '△' : '○'} にあてはまる数を求める`;
+      return `□ と ${p.given === 'prod' ? '△' : '○'} に当てはまる数を求める`;
     case 'hsq':
-      return `□ と ${p.given === 'mid' ? '○' : '△'} にあてはまる数を求める`;
+      return `□ と ${p.given === 'mid' ? '○' : '△'} に当てはまる数を求める`;
     case 'chk':
-      return '展開が合っているかを、たしかめる';
+      return '展開が合っているかを、確かめる';
     case 'coef':
       return `${plain(monoMx(p.m))} の係数だけを、すばやく求める`;
     default:

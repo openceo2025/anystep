@@ -153,7 +153,7 @@ export function solveProp(p: Prop): KitSolution {
   /* 代入する前に、使える範囲を見る（x が分かっているとき） */
   if (p.lim && findY) {
     inLimit(b, p, D, eqs, x1, over);
-    if (over) return b.done({ answer: `$x=${N(v)}$ は変域の外。**この式では予想できない**`, check: `$x$ の変域は $0≦x≦${N(p.lim.x)}$。${p.lim.over}`, doneGoal: '使える範囲を、たしかめられた！' });
+    if (over) return b.done({ answer: `$x=${N(v)}$ は変域の外。**この式では予想できない**`, check: `$x$ の変域は $0≦x≦${N(p.lim.x)}$。${p.lim.over}`, doneGoal: '使える範囲を、確かめられた！' });
   }
 
   /* 代入 */
@@ -195,7 +195,7 @@ export function solveProp(p: Prop): KitSolution {
   /* 終わりに、変域・整数かどうか */
   if (p.lim && !findY) {
     inLimit(b, p, D, eqs, x1, over);
-    if (over) return b.done({ answer: `計算では $x=${N(x1)}$。でも変域の外なので、**予想できない**`, check: `$x$ の変域は $0≦x≦${N(p.lim.x)}$。${p.lim.over}`, doneGoal: '使える範囲を、たしかめられた！' });
+    if (over) return b.done({ answer: `計算では $x=${N(x1)}$。でも変域の外なので、**予想できない**`, check: `$x$ の変域は $0≦x≦${N(p.lim.x)}$。${p.lim.over}`, doneGoal: '使える範囲を、確かめられた！' });
   }
   if (p.ask === 'rule' && p.end) {
     const end = p.end;
@@ -218,7 +218,7 @@ export function solveProp(p: Prop): KitSolution {
   const res = findY ? y1 : x1,
     R = findY ? Y : X;
   let ans = V(res, R),
-    /* 整数になおしたときの、たしかめ */
+    /* 整数に直したときの、たしかめ */
     chk = '';
   if (R.int && num(res) < 1) throw new UserError(`答えが 1${R.t} より少なくなります。知りたい所の数を、もう少し大きくしてください`);
   if (R.int && res.d !== 1 && R.u === '人分') {
@@ -274,7 +274,7 @@ function inLimit(b: Builder, p: Prop, D: Duo, eqs: string, x1: Rat, over: boolea
   const line: Line = over ? ctr(`#b{${N(x1)}}>${N(L)}`) : ctr(`0≦#b{${N(x1)}}≦${N(L)}`);
   b.add(line, {
     label: '使える範囲か見る',
-    goal: 'この式が使える $x$ の範囲（変域）を、たしかめる',
+    goal: 'この式が使える $x$ の範囲（変域）を、確かめる',
     desc: over ? `$${V(x1, p.X)}$ は、$${V(L, p.X)}$ をこえている。比例の式は、もう使えない` : `$${V(x1, p.X)}$ は、$${V(L, p.X)}$ をこえていない。比例とみなしてよい`,
     fresh: true,
     fig: D.scene({ x: num(p.x0), xt: V(p.x0, p.X), yt: V(p.y0, p.Y), curve: 'all', first: true, eq: eqs, lim: { x: num(L), t: N(L) } }, `グラフは x＝${T(N(L))} まで`),

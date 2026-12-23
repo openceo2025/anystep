@@ -202,7 +202,7 @@ const ropem: Part1 = {
           why: whyThree(w, d, h),
           ...(all ? {} : { quiz: chooseVal('いちばん短い道の $AG^2$ は？', M(S[k]), [...sorted.slice(1).reverse().map((s): [string, string] => [M(s), 'もっと短い道があるよ。3つの数をくらべよう']), [M(nMx(sq3(w, d, h))), 'それは、箱の中を通る対角線の2乗。表面は通れないよ']]) }),
         });
-        b.group({ label: '長さになおす', goal: '$AG$ の長さを求める', desc: `$AG=${best.x.s}$`, quiz: chooseVal('$AG$ の長さは、どれ？', M(best.x.s), [[M(S[k]), 'それは2乗した数。長さになおそう'], [M(`${best.l1.s}+${best.l2.s}+${best.sh.s}`), 'それは、辺にそって進む長さだよ'], [M(nMx(Q(sqOf(best.x).n, sqOf(best.x).d * 2))), '√ は、半分にすることではないよ']]) });
+        b.group({ label: '長さに直す', goal: '$AG$ の長さを求める', desc: `$AG=${best.x.s}$`, quiz: chooseVal('$AG$ の長さは、どれ？', M(best.x.s), [[M(S[k]), 'それは2乗した数。長さに直そう'], [M(`${best.l1.s}+${best.l2.s}+${best.sh.s}`), 'それは、辺にそって進む長さだよ'], [M(nMx(Q(sqOf(best.x).n, sqOf(best.x).d * 2))), '√ は、半分にすることではないよ']]) });
         rootRows(b, 'AG', S[k], best.x, new Fig(best.net(1, 1), { ...low, labs: { ...low.labs, AG: { v: best.x.s, pen: 'e', hot: true } } }).solo());
         return fits(b.done({ answer: cm(best.x.s), check: `短くなるのは、いちばん長い辺だけをまっすぐ残して、短い2つの辺をつなげたとき。${all ? 'この立体は、3つの辺が等しいので、どの道も同じ' : `いちばん長い ${M([w, d, h].reduce((p, q) => (N(q) > N(p) ? q : p)).s)} が、たさずに残っている`}`, doneGoal: 'いちばん短い距離が求まった！' }));
       },
@@ -221,7 +221,7 @@ const whyThree = (w: Len, d: Len, h: Len): Why =>
 /** √n を、簡単な形にする行 */
 function rootRows(b: Builder, un: string, x2: string, x: Len, fig: Scene): void {
   const r = `√{${x2}}`;
-  b.step(eq(un, r), { label: '平方根になおす', desc: `$${un}$ は長さだから正の数`, why: whyPlus(un, x2, x.s), fresh: true, ...(x.s === r ? { fig } : {}) });
+  b.step(eq(un, r), { label: '平方根に直す', desc: `$${un}$ は長さだから正の数`, why: whyPlus(un, x2, x.s), fresh: true, ...(x.s === r ? { fig } : {}) });
   if (x.s !== r) b.step(eq(un, x.s), { label: x.s.includes('√') ? '√の中を簡単にする' : '√をはずす', desc: x.s.includes('√') ? `$${r}=${x.s}$` : `$${powMx(x.s)}=${x2}$ だから、$${r}=${x.s}$`, fig });
 }
 
@@ -257,7 +257,7 @@ const ropet: Part1 = {
       pic: first,
       solve() {
         const b = steps();
-        b.start(ctr(`"底面の1辺 "${a.s}," 高さ "${h.s}`), { label: '問題の図', goal: '1周まいた、いちばん短い糸の長さを求める', desc: `#e{赤い糸} は、${n}つの側面をぜんぶ通って、1周している`, fig: first() });
+        b.start(ctr(`"底面の1辺 "${a.s}," 高さ "${h.s}`), { label: '問題の図', goal: '1周まいた、いちばん短い糸の長さを求める', desc: `#e{赤い糸} は、${n}つの側面を全部通って、1周している`, fig: first() });
         const nl: Look = { labs: { [`A${D}`]: h.s } };
         openAndPull(b, { net, from: nl, to: nl, what: `$A${D}$ で切って、側面を開く。側面は、1つの長方形になる`, ends: `A${D2}`, ok: '側面を開いて、1つの長方形にする', ng: [OPEN_NG[0], [`高さ $A${D}$ をはかる`, '糸は、まっすぐ下りずに、1周しているよ'], OPEN_NG[1]] });
         const f = new Fig(net(1, 1), nl);
@@ -267,7 +267,7 @@ const ropet: Part1 = {
           desc: `よこの長さは、底面のまわりの長さ。${M(a.s)} cm の辺が${n}つ`,
           fresh: true,
           fig: f.set({ labs: { [D + D2]: { v: per.s, pen: 'a' } } }).solo({ lines: { [D + D2]: { pen: 'a', w: 3.6, hot: true } } }),
-          quiz: chooseVal('長方形のよこの長さは、どれ？', M(per.s), [[M(a.s), 'それは、側面1つ分のよこの長さだよ'], [M(fin(`${a.s}×${n - 1}`).s), `側面は、ぜんぶで${n}つあるよ`], [M(fin(`${a.s}×${a.s}`).s), '同じ長さを2回かけていないかな。まわりの長さは、辺をたしていくよ']]),
+          quiz: chooseVal('長方形のよこの長さは、どれ？', M(per.s), [[M(a.s), 'それは、側面1つ分のよこの長さだよ'], [M(fin(`${a.s}×${n - 1}`).s), `側面は、全部で${n}つあるよ`], [M(fin(`${a.s}×${a.s}`).s), '同じ長さを2回かけていないかな。まわりの長さは、辺をたしていくよ']]),
           why: why('なぜ、よこが底面のまわりの長さなの？', `側面を開いた長方形のよこの辺は、組み立てると、**底面のふちにぴったり重なる**。`, [{ fig: f.solo({ lines: { [D + D2]: { pen: 'a', w: 3.6 } } }), note: `青い線をぐるっと折ると、底面の${n}つの辺になる` }]),
         });
         const x = tubeTri(b, f, D, per, h);
@@ -303,7 +303,7 @@ const ropec: Part1 = {
     sub: '側面を1周する',
     form: '底面の{a}が {0} cm、高さが {1} cm の円柱に、\n側面を1周まく最短の糸の長さは？',
     f: [F1('底面の長さ'), { name: '高さ', keys: ['root', 'frac', 'π'], ops: '.', size: 's' }],
-    o: [{ name: '底面のわかっているもの', items: [{ v: 'c', t: '円周' }, { v: 'r', t: '半径' }] }],
+    o: [{ name: '底面の分かっているもの', items: [{ v: 'c', t: '円周' }, { v: 'r', t: '半径' }] }],
     ex: [vals('ropec', [12, 5], ['c']), vals('ropec', [8, 6], ['c']), vals('ropec', [4, '6π'], ['r'])],
     note: '上の点から、側面を1周して、真下の点まで。高さは $6π$ のようにも打てる',
   },
@@ -383,7 +383,7 @@ const ropec: Part1 = {
           } else {
             ans = `√{${A2}π^2+${H2}}`;
             val = Math.sqrt((N(circ) * Math.PI) ** 2 + N(h) ** 2);
-            b.add(eq('#b{AB′}', ans), { label: '正の平方根をとる', goal: '糸の長さを、√ を使って表す', desc: `$${A2}π^2$ と $${H2}$ は、まとめられない。√ の中は、このままにする`, why: whyPlus('AB′', `${A2}π^2+${H2}`, ans), fig: p.show({ 'BB′': cs, AB: hs, 'AB′': '?' }), quiz: chooseVal('$AB′$ の長さは、どれ？', M(ans), [[M(`${cs}+${hs}`), '√ は、たし算の1つずつには分けられないよ'], [M(`${A2}π^2+${H2}`), 'それは $AB′$ の2乗。長さになおそう']]) });
+            b.add(eq('#b{AB′}', ans), { label: '正の平方根をとる', goal: '糸の長さを、√ を使って表す', desc: `$${A2}π^2$ と $${H2}$ は、まとめられない。√ の中は、このままにする`, why: whyPlus('AB′', `${A2}π^2+${H2}`, ans), fig: p.show({ 'BB′': cs, AB: hs, 'AB′': '?' }), quiz: chooseVal('$AB′$ の長さは、どれ？', M(ans), [[M(`${cs}+${hs}`), '√ は、たし算の1つずつには分けられないよ'], [M(`${A2}π^2+${H2}`), 'それは $AB′$ の2乗。長さに直そう']]) });
             /* √(36π²+64) のように、2つの項に同じ平方数がかかっているときは、2√(9π²+16) まで直すのが答えの形 */
             const [na, nh] = [sqOf(circ), sqOf(h)];
             let k = 1;
@@ -402,7 +402,7 @@ const ropec: Part1 = {
             }
           }
         }
-        return fits(b.done({ answer: cm(ans), check: `およその数でたしかめる。円周は${about(N(circ) * (byR ? Math.PI : 1))}、高さは${about(N(h) * (hpi ? Math.PI : 1))}、糸は${about(val)}。糸は、円周より長く、2つをたした長さより短い`, doneGoal: 'いちばん短い長さが求まった！' }));
+        return fits(b.done({ answer: cm(ans), check: `およその数で確かめる。円周は${about(N(circ) * (byR ? Math.PI : 1))}、高さは${about(N(h) * (hpi ? Math.PI : 1))}、糸は${about(val)}。糸は、円周より長く、2つをたした長さより短い`, doneGoal: 'いちばん短い長さが求まった！' }));
       },
     };
   },
@@ -418,7 +418,7 @@ const cone2: Part1 = {
     sub: '側面のおうぎ形を使う',
     form: '底面の半径が {0} cm、母線 OA が {1} cm の円錐に、\nA から側面を1周して、{a}まで\nまく最短の糸の長さは？',
     f: [F1('半径'), F1('母線')],
-    o: [{ name: '着く所', items: [{ v: 'all', t: 'もとの A ' }, { v: 'mid', t: 'OA の真ん中' }] }],
+    o: [{ name: '着く所', items: [{ v: 'all', t: 'もとの A ' }, { v: 'mid', t: 'OA のまん中' }] }],
     ex: [vals('cone2', [2, 8], ['all']), vals('cone2', [3, 9], ['all']), vals('cone2', [1, 6], ['all']), vals('cone2', [2, 8], ['mid'])],
     note: '側面の中心角が $60°$・$90°$・$120°$ になる円錐を解ける（母線が半径の6倍・4倍・3倍）',
   },
@@ -438,12 +438,12 @@ const cone2: Part1 = {
     const end = mid ? 'M' : 'A′';
     return {
       text: `半径${T(r)}・母線${T(l)}の円錐に1周まく糸${mid ? '（中点まで）' : ''}`,
-      ask: { text: `底面の半径が ${M(r.s)} cm、母線 $OA$ が ${M(l.s)} cm の円錐がある。点 $A$ から、側面を1周して、${mid ? '$OA$ の真ん中の点 $M$' : 'もとの点 $A$'} まで糸をまく。いちばん短い糸の長さを求めよう。` },
+      ask: { text: `底面の半径が ${M(r.s)} cm、母線 $OA$ が ${M(l.s)} cm の円錐がある。点 $A$ から、側面を1周して、${mid ? '$OA$ のまん中の点 $M$' : 'もとの点 $A$'} まで糸をまく。いちばん短い糸の長さを求めよう。` },
       start: '1周まいた、いちばん短い糸の長さを求める',
       pic: first,
       solve() {
         const b = steps();
-        b.start(ctr(`"半径 "${r.s}," 母線 "${l.s}`), { label: '問題の図', goal: '1周まいた、いちばん短い糸の長さを求める', desc: `#e{赤い糸} は、$A$ を出て側面を1周し、${mid ? '$OA$ の真ん中の $M$ に着く' : 'もとの $A$ にもどる'}`, fig: first() });
+        b.start(ctr(`"半径 "${r.s}," 母線 "${l.s}`), { label: '問題の図', goal: '1周まいた、いちばん短い糸の長さを求める', desc: `#e{赤い糸} は、$A$ を出て側面を1周し、${mid ? '$OA$ のまん中の $M$ に着く' : 'もとの $A$ にもどる'}`, fig: first() });
         const nl: Look = { labs: { OA: l.s, ...(mid ? { OM: m.s } : { 'OA′': l.s }) } };
         const mv = opening(net, (e) => (e ? nl : l0));
         b.add(say('$OA$ で切って、側面を開く。側面は、おうぎ形になる'), {
@@ -465,7 +465,7 @@ const cone2: Part1 = {
           quiz: chooseVal('中心角は、何度？', M(`${G}°`), [
             [M(`${G / 2}°`), '1周は $360°$ だよ。$180°$ で計算していないかな'],
             [M(`${360 - G}°`), '割合は「半径÷母線」。残りのほうになっていないかな'],
-            [M(G !== 90 ? '90°' : '60°'), G !== 90 ? 'いつも $90°$ とはかぎらないよ。計算してたしかめよう' : '「半径÷母線」を、もう一度計算してみよう'],
+            [M(G !== 90 ? '90°' : '60°'), G !== 90 ? 'いつも $90°$ とはかぎらないよ。計算して確かめよう' : '「半径÷母線」を、もう一度計算してみよう'],
           ]),
         });
         b.step(eq('∠O', `360°×[${r.s}/${l.s}]`), { label: '式を立てる', desc: '中心角は、$360°$ の「半径÷母線」倍', fresh: true, fig: f.solo(), why: whyAngle(r.s, l.s, String(G)) });
@@ -508,22 +508,22 @@ function chord(b: Builder, f: Fig, G: number, l: Len, m: Len, mid: boolean): Len
       fresh: true,
       fig: f.set({ labs: { 'AA′': { v: l.s, pen: 'e' } } }).solo({ fills: [{ id: 'eqt', p: 'OAA′', pen: 'd', fill: 0.24, line: false }] }),
       quiz: choose('$△OAA′$ は、どんな三角形？', '正三角形', [['直角二等辺三角形', '$O$ の角は、何度だったかな'], ['3辺がどれもちがう三角形', '$OA$ と $OA′$ は、もとは同じ母線だよ']]),
-      why: why('なぜ、正三角形と言えるの？', '2辺が等しいので、残りの2つの角も等しい。$180°$ から $60°$ をひいて半分にすると、**どの角も 60°** になる。', [{ lines: [ctr('(180°-60°)÷2=60°')], note: '3つの角がぜんぶ 60° の三角形は、正三角形' }]),
+      why: why('なぜ、正三角形と言えるの？', '2辺が等しいので、残りの2つの角も等しい。$180°$ から $60°$ をひいて半分にすると、**どの角も 60°** になる。', [{ lines: [ctr('(180°-60°)÷2=60°')], note: '3つの角が全部 60° の三角形は、正三角形' }]),
     });
     return l;
   }
   if (G === 60) {
-    /* M は OA′ の真ん中。△OAA′ が正三角形なので、AM は、その高さ */
+    /* M は OA′ のまん中。△OAA′ が正三角形なので、AM は、その高さ */
     f.set({ lines: { 'AA′': { pen: 'g', w: 1.8, dash: true } } });
     return take(b, f, {
       legs: ['OM', 'AM'],
       hyp: 'OA',
       v: { OM: m, OA: l },
       goal: '展開図の中に、$AM$ が辺の直角三角形を見つける',
-      desc: '$△OAA′$ は正三角形。$M$ は $OA′$ の真ん中なので、$AM$ は高さになる',
+      desc: '$△OAA′$ は正三角形。$M$ は $OA′$ のまん中なので、$AM$ は高さになる',
       say: '$△OAA′$ は正三角形。だから、$△OAM$ は $∠M=90°$ の直角三角形',
       quiz: choose('$△OAA′$ は、どんな三角形？', '正三角形', [['直角二等辺三角形', '$O$ の角は、何度だったかな'], ['3辺がどれもちがう三角形', '$OA$ と $OA′$ は、もとは同じ母線だよ']]),
-      why: why('なぜ、角 M は直角なの？', '正三角形で、頂点と、向かいの辺の**真ん中**を結ぶ線は、その辺に**垂直**になる。', [{ lines: [ctr('OA=AA′'), ctr('OM=A′M')], note: '$AM$ は共通なので、$△OAM$ と $△A′AM$ は合同。となり合う等しい2つの角の和が 180° だから、どちらも 90°' }]),
+      why: why('なぜ、角 M は直角なの？', '正三角形で、頂点と、向かいの辺の**まん中**を結ぶ線は、その辺に**垂直**になる。', [{ lines: [ctr('OA=AA′'), ctr('OM=A′M')], note: '$AM$ は共通なので、$△OAM$ と $△A′AM$ は合同。となり合う等しい2つの角の和が 180° だから、どちらも 90°' }]),
     });
   }
   if (!mid) {
@@ -539,14 +539,14 @@ function chord(b: Builder, f: Fig, G: number, l: Len, m: Len, mid: boolean): Len
       goal: '二等辺三角形を、半分の直角三角形に分ける',
       desc: '$O$ から $AA′$ に垂線 $OH$ を引く。$∠AOH=120°÷2=60°$',
       say: '$△OAH$ は、$∠H=90°$、$∠O=60°$、$∠A=30°$ の直角三角形',
-      quiz: choose('$△OAA′$ の中に直角三角形を作るには？', '$O$ から $AA′$ に垂線を引く', [['$A$ から $A′$ に線を引く', 'その線は、もう引いてある糸だよ'], ['$O$ から弧の真ん中まで線を引き、$A$ と結ぶ', '直角ができるかな。$AA′$ に垂直な線を考えよう']]),
+      quiz: choose('$△OAA′$ の中に直角三角形を作るには？', '$O$ から $AA′$ に垂線を引く', [['$A$ から $A′$ に線を引く', 'その線は、もう引いてある糸だよ'], ['$O$ から弧のまん中まで線を引き、$A$ と結ぶ', '直角ができるかな。$AA′$ に垂直な線を考えよう']]),
       why: why('なぜ、60° になるの？', '$OA=OA′$ の二等辺三角形では、頂点から底辺に引いた垂線が、**頂点の角を半分**にする。', [{ lines: [ctr('∠AOH=120°÷2=60°'), ctr('∠OAH=180°-90°-60°=30°')], note: '30°・60°・90° の三角形なので、3辺の比が使える' }]),
     });
     const x = fin(`${ah.s}×2`);
-    b.add(eq('AA′', `${ah.s}×2=${x.s}`), { label: '2倍して、全体にする', goal: '$AA′$ の長さを求める', desc: '$H$ は $AA′$ の真ん中なので、$AA′$ は $AH$ の2倍', fresh: true, fig: f.set({ labs: { AH: null, 'AA′': { v: x.s, pen: 'e', hot: true } } }).solo(), quiz: chooseVal('$AA′$ の長さは、どれ？', M(x.s), [[M(ah.s), 'それは半分の $AH$ の長さだよ'], [M(fin(`${l.s}×2`).s), '母線2本分より、糸は短くなるよ']]) });
+    b.add(eq('AA′', `${ah.s}×2=${x.s}`), { label: '2倍して、全体にする', goal: '$AA′$ の長さを求める', desc: '$H$ は $AA′$ のまん中なので、$AA′$ は $AH$ の2倍', fresh: true, fig: f.set({ labs: { AH: null, 'AA′': { v: x.s, pen: 'e', hot: true } } }).solo(), quiz: chooseVal('$AA′$ の長さは、どれ？', M(x.s), [[M(ah.s), 'それは半分の $AH$ の長さだよ'], [M(fin(`${l.s}×2`).s), '母線2本分より、糸は短くなるよ']]) });
     return x;
   }
-  /* 120° で真ん中まで：OA′ を O の先へのばして、A から垂線 AK を引く */
+  /* 120° でまん中まで：OA′ を O の先へのばして、A から垂線 AK を引く */
   const K = at('O', 'A′', -0.5);
   f.pane = { ...f.pane, p: { ...P, K }, ext: [...(f.pane.ext ?? []), K] };
   f.set({ angs: [], lines: { OK: { pen: 'g', w: 1.8, dash: true }, AK: { pen: 'c', w: 2.4 } } });
@@ -555,8 +555,8 @@ function chord(b: Builder, f: Fig, G: number, l: Len, m: Len, mid: boolean): Len
     mk = fin(`${ok.s}+${m.s}`);
   f.n++;
   const p = puller(f, { legs: ['OK', 'AK'], hyp: 'OA' }, 1, Math.sqrt(3));
-  b.group({ label: '外がわに直角三角形を作る', goal: '$A$ から、$MO$ をのばした線に垂線を引く', desc: '$∠AOK=180°-120°=60°$ なので、$30°$・$60°$・$90°$ の三角形', quiz: choose('$AM$ を斜辺にする直角三角形を作るには？', '$A$ から、$MO$ をのばした直線に垂線を引く', [['$△OAM$ に、そのまま三平方の定理を使う', '$O$ の角は $120°$。直角三角形ではないよ'], ['$O$ から $AM$ に垂線を引く', 'その垂線の長さは、すぐには分からないよ']]) });
-  b.step(say('$A$ から、$MO$ をのばした直線に垂線 $AK$ を引く'), { label: '垂線を引く', desc: '$∠AOK=180°-120°=60°$。$△AOK$ は $30°$・$60°$・$90°$ の三角形', fig: p.find(), fresh: true, why: why('なぜ、外がわに線を引くの？', '三平方の定理が使えるのは、**直角三角形だけ**。$△OAM$ の $∠O$ は $120°$ なので、そのままでは使えない。', [{ lines: [ctr('∠AOK=180°-120°=60°')], note: '一直線の角 180° から、中心角をひく' }, { text: '$A$ から垂線を引くと、$△AOK$ と、大きい $△AMK$ の、2つの直角三角形ができる。' }]) });
+  b.group({ label: '外側に直角三角形を作る', goal: '$A$ から、$MO$ をのばした線に垂線を引く', desc: '$∠AOK=180°-120°=60°$ なので、$30°$・$60°$・$90°$ の三角形', quiz: choose('$AM$ を斜辺にする直角三角形を作るには？', '$A$ から、$MO$ をのばした直線に垂線を引く', [['$△OAM$ に、そのまま三平方の定理を使う', '$O$ の角は $120°$。直角三角形ではないよ'], ['$O$ から $AM$ に垂線を引く', 'その垂線の長さは、すぐには分からないよ']]) });
+  b.step(say('$A$ から、$MO$ をのばした直線に垂線 $AK$ を引く'), { label: '垂線を引く', desc: '$∠AOK=180°-120°=60°$。$△AOK$ は $30°$・$60°$・$90°$ の三角形', fig: p.find(), fresh: true, why: why('なぜ、外側に線を引くの？', '三平方の定理が使えるのは、**直角三角形だけ**。$△OAM$ の $∠O$ は $120°$ なので、そのままでは使えない。', [{ lines: [ctr('∠AOK=180°-120°=60°')], note: '一直線の角 180° から、中心角をひく' }, { text: '$A$ から垂線を引くと、$△AOK$ と、大きい $△AMK$ の、2つの直角三角形ができる。' }]) });
   b.step([eq('#a{OK}', `[1/2]×${l.s}=${ok.s}`), eq('#c{AK}', `${ok.s}×√{3}=${ak.s}`)], { label: '3辺の比を使う', desc: '$OK:OA:AK=1:2:√{3}$', fig: p.show({ OA: l.s, OK: ok.s, AK: { v: ak.s, hot: true } }), fresh: true });
   f.set({ labs: { OK: { v: ok.s, pen: 'a' }, AK: { v: ak.s, pen: 'c' }, OA: null } });
   b.add(eq('MK', `${m.s}+${ok.s}=${mk.s}`), { label: '底辺をたす', goal: '大きい直角三角形の、底辺の長さを求める', desc: '$MK=OM+OK$', fresh: true, fig: f.solo({ lines: { MK: { pen: 'a', w: 3.4, hot: true } } }) });
@@ -600,13 +600,13 @@ const ropeh: Part1 = {
           hyp: 'AB',
           v: { BM: m, AB: a },
           goal: '糸の半分 $AM$ を辺にもつ、直角三角形を見つける',
-          desc: `四角形 $ABDC$ はひし形。対角線は垂直に交わり、真ん中で2等分される。$BM=${m.s}$`,
+          desc: `四角形 $ABDC$ はひし形。対角線は垂直に交わり、まん中で2等分される。$BM=${m.s}$`,
           say: 'ひし形の対角線は垂直。$△ABM$ は、$∠M=90°$ の直角三角形',
           quiz: choose('開いた四角形 $ABDC$ は、どんな四角形？', 'ひし形', [['正方形', '$A$ の角は、正三角形の角。$90°$ かな'], ['長方形', '4つの角は、どれも直角かな']]),
-          why: why('なぜ、対角線が垂直なの？', '4つの辺が、どれも正四面体の辺で、長さが等しい。**4つの辺が等しい四角形はひし形**。', [{ text: 'ひし形の対角線は、垂直に交わって、おたがいの真ん中で2等分する。だから $AM=DM$、$BM=CM$。' }, { lines: [ctr(`BM=[1/2]×${a.s}=${m.s}`)] }]),
+          why: why('なぜ、対角線が垂直なの？', '4つの辺が、どれも正四面体の辺で、長さが等しい。**4つの辺が等しい四角形はひし形**。', [{ text: 'ひし形の対角線は、垂直に交わって、おたがいのまん中で2等分する。だから $AM=DM$、$BM=CM$。' }, { lines: [ctr(`BM=[1/2]×${a.s}=${m.s}`)] }]),
         });
         const x = fin(`${am.s}×2`);
-        b.add(eq('AD', `${am.s}×2=${x.s}`), { label: '2倍して、全体にする', goal: '$AD$ の長さを求める', desc: '$M$ は $AD$ の真ん中なので、$AD$ は $AM$ の2倍', fresh: true, fig: f.set({ labs: { AM: null, AD: { v: x.s, pen: 'e', hot: true } } }).solo(), quiz: chooseVal('糸の長さは、どれ？', M(x.s), [[M(am.s), 'それは、糸の半分の $AM$ の長さだよ'], [M(fin(`${a.s}×2`).s), '辺にそって2辺を進むより、糸は短くなるよ']]) });
+        b.add(eq('AD', `${am.s}×2=${x.s}`), { label: '2倍して、全体にする', goal: '$AD$ の長さを求める', desc: '$M$ は $AD$ のまん中なので、$AD$ は $AM$ の2倍', fresh: true, fig: f.set({ labs: { AM: null, AD: { v: x.s, pen: 'e', hot: true } } }).solo(), quiz: chooseVal('糸の長さは、どれ？', M(x.s), [[M(am.s), 'それは、糸の半分の $AM$ の長さだよ'], [M(fin(`${a.s}×2`).s), '辺にそって2辺を進むより、糸は短くなるよ']]) });
         return fits(b.done({ answer: cm(x.s), check: `辺 $AB$ と $BD$ を進むと $${a.s}×2=${fin(`${a.s}×2`).s}$ cm。求めた長さは${about(N(x))} cm で、それより短い`, doneGoal: 'いちばん短い長さが求まった！' }));
       },
     };

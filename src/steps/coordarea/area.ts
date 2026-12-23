@@ -52,7 +52,7 @@ export function boxOf(src: readonly Pt[]): Box {
       dx = qsub(C[0], P[0]),
       dy = qsub(C[1], P[1]);
     if (!dx.n || !dy.n) return;
-    /* 反時計まわりにたどるとき、辺の右がわが外。右がわの角に、直角三角形ができる */
+    /* 反時計まわりにたどるとき、辺の右側が外。右側の角に、直角三角形ができる */
     const right = dx.n > 0 === dy.n > 0,
       k: Pt = right ? [C[0], P[1]] : [P[0], C[1]];
     add('t', [P, k, C], dx, dy);
@@ -70,7 +70,7 @@ const plus = (a: readonly Rat[]): string => a.map((q) => nMx(q)).join('+');
 export function boxCheck(ps: readonly Pt[], S: Rat): string {
   const B = boxOf(ps),
     all = qmul(B.W, B.H);
-  if (!B.pieces.length) return `方眼のます目を数えても、$${nMx(S)}$ ますぶん。合っている！`;
+  if (!B.pieces.length) return `方眼のマス目を数えても、$${nMx(S)}$ マスぶん。合っている！`;
   const out = B.pieces.map((p) => p.S);
   return `長方形で囲んで、まわりをひく方法でも、$${nMx(all)}-${out.length > 1 ? `(${plus(out)})` : nMx(out[0])}=${nMx(S)}$。合っている！`;
 }
@@ -100,7 +100,7 @@ function boxArea(b: Builder, cx: Cx, ps: readonly Pt[], what: string): Rat {
     desc: `軸に平行な辺が無いので、はしの点を通る長方形で囲む。面積は $${nMx(S0)}$`,
     quiz: askW('軸に平行な辺が無い。どうやって求める？', '長方形で囲んで、まわりをひく', [
       ['ななめの辺の長さを、目分量ではかる', '目分量では、正しい面積が出ないよ'],
-      ['ます目の線の数を数えて、かける', '線の数と、長さはちがうよ。軸に平行な線で囲んでみよう'],
+      ['マス目の線の数を数えて、かける', '線の数と、長さはちがうよ。軸に平行な線で囲んでみよう'],
     ]),
   });
   cx.put('box', frame);
@@ -138,13 +138,13 @@ function boxArea(b: Builder, cx: Cx, ps: readonly Pt[], what: string): Rat {
     S = qsub(S0, sum(out));
   b.group({
     label: '長方形からひく',
-    goal: '長方形から、まわりの面積をぜんぶひく',
+    goal: '長方形から、まわりの面積を全部ひく',
     desc: `$${nMx(S0)}$ から $${nMx(sum(out))}$ をひいて、$${nMx(S)}$`,
     quiz: ask('求める面積は、どれ？', `$${nMx(S)}$`, [
       [`$${nMx(sum(out))}$`, 'それは、まわりの部分の面積だよ'],
-      out.length > 1 && [`$${nMx(qsub(S0, out[0]))}$`, 'まわりの部分は、ぜんぶひけたかな'],
+      out.length > 1 && [`$${nMx(qsub(S0, out[0]))}$`, 'まわりの部分は、全部ひけたかな'],
       [`$${nMx(sHalf(B.W, B.H))}$`, '長方形の半分になるとは、かぎらないよ。まわりをひこう'],
-      [`$${nMx(qadd(S, Q(1)))}$`, 'ひき算を、もう一度たしかめよう'],
+      [`$${nMx(qadd(S, Q(1)))}$`, 'ひき算を、もう一度確かめよう'],
     ]),
   });
   const shine = bd.fill('tri', ps, { fill: 0.34, line: true, hot: true });
@@ -522,7 +522,7 @@ export const quadMod: Mod<QuadP> = {
       z = ps.map((p, i) => Math.sign(twice(p, ps[(i + 1) % 4], ps[(i + 2) % 4]).n));
     if (z.some((s) => !s)) throw new UserError('3つの点が一直線にならんでいます。四角形になる4点を入れてください');
     if (Math.abs(z.reduce((s, x) => s + x, 0)) !== 4) {
-      if (z.reduce((s, x) => s + x, 0) === 0) throw new UserError('この順に結ぶと、辺どうしが交わってしまいます。まわりを順にたどるように、A、B、C、D を入れなおしてください');
+      if (z.reduce((s, x) => s + x, 0) === 0) throw new UserError('この順に結ぶと、辺どうしが交わってしまいます。まわりを順にたどるように、A、B、C、D を入れ直してください');
       throw new UserError('へこんだ四角形になっています。対角線で2つの三角形に分けて、「三角形の面積」で1つずつ求めてください');
     }
     const what = rOpt(v, 0, ['area', 'half']);

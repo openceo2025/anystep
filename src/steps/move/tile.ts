@@ -1,4 +1,4 @@
-/* しきつめ模様：三角形を、どの移動で重ねるか（tile）、ある移動で重なる三角形をぜんぶさがす（tileset）。
+/* しきつめ模様：三角形を、どの移動で重ねるか（tile）、ある移動で重なる三角形を全部さがす（tileset）。
  *
  * 重なるかどうかは、頂点の座標から機械的にさがす（三角形を三角形に重ねる動かし方は、多くて6通り。それを1つずつ調べる）。 */
 import { UserError } from '../../core/step.ts';
@@ -21,7 +21,7 @@ interface Pat {
   tiles: P2[][];
   /** 点 O を通り、名前のある2点を結ぶ直線（重なる三角形をさがす問題で、折り目に使うもの） */
   lines: [string, string][];
-  /** 名前のある点を結ぶ線分のうち、図にかいてあるもの（真ん中の点を言うときに使う） */
+  /** 名前のある点を結ぶ線分のうち、図にかいてあるもの（まん中の点を言うときに使う） */
   sides: [string, string][];
   shape: string;
 }
@@ -62,7 +62,7 @@ const moveTo = (m: Mv, t: readonly P2[]): P2[] => t.map((q) => pathOf(m, q)(q, 1
 
 function nameP(F: Pat, p: P2): string | null {
   for (const [n, q] of Object.entries(F.pt)) if (same(p, q)) return `点 $${n}$`;
-  for (const [a, b] of F.sides) if (same(p, mid(F.pt[a], F.pt[b]))) return `線分 $${a}${b}$ の真ん中の点`;
+  for (const [a, b] of F.sides) if (same(p, mid(F.pt[a], F.pt[b]))) return `線分 $${a}${b}$ のまん中の点`;
   /* 名前のない点でも、三角形が3つ集まっている点なら、その三角形で言える（麻の葉もよう） */
   const at = F.tiles.flatMap((t, i) => (t.some((q) => same(p, q)) ? [KANA[i]] : []));
   if (at.length === 3) return `三角形 ${at.join('・')} の集まる点`;
@@ -78,7 +78,7 @@ function nameL(F: Pat, a: P2, b: P2): string | null {
     return `直線 $${best[0]}${best[1]}$`;
   }
   const ms = F.sides.filter(([x, y]) => x !== 'O' && y !== 'O' && on(mid(F.pt[x], F.pt[y])));
-  if (ns.length === 1 && ms.length) return `点 $${ns[0][0]}$ と、線分 $${ms[0].join('')}$ の真ん中を通る直線`;
+  if (ns.length === 1 && ms.length) return `点 $${ns[0][0]}$ と、線分 $${ms[0].join('')}$ のまん中を通る直線`;
   return null;
 }
 /** 点の動きを、名前のある2点の矢印で言う */
@@ -224,7 +224,7 @@ function readTile(v: string, f: FK, what: string): number {
   if (i >= n) throw new UserError(`この図の三角形は、ア から ${KANA[n - 1]} までです。${what}を、その中からえらんでください`);
   return i;
 }
-/** 2回の移動で重ねるやり方（とちゅうの三角形を1つはさむ）。軸で折り返してから、ほかの移動 */
+/** 2回の移動で重ねるやり方（途中の三角形を1つはさむ）。軸で折り返してから、ほかの移動 */
 function twoStep(f: FK, s: number, t: number): { u: number; a: Mv; b: Mv } | null {
   const F = PATS[f];
   let best: { u: number; a: Mv; b: Mv; c: number } | null = null;
@@ -300,11 +300,11 @@ const tile: Sub<TileP> = {
     b.add([say(Fl ? '対称移動：**重なる**' : '対称移動：重ならない')], {
       label: '対称移動をためす',
       goal: '折り返して、重なるかを見る',
-      desc: Fl ? `${wo(Fl.n)}折り目にして折ると、${a} が ${z} に重なる。` : `${a} と ${z} の真ん中で折ってみても、ぴったりとは重ならない。`,
+      desc: Fl ? `${wo(Fl.n)}折り目にして折ると、${a} が ${z} に重なる。` : `${a} と ${z} のまん中で折ってみても、ぴったりとは重ならない。`,
       fig: pat(f, { fill, on: [...markOf(f, tryF, S), poly('fly', moveTo(tryF, S), { pen: Fl ? 'e' : 'g', fill: Fl ? 0.34 : 0.16, w: 2.4, dash: !Fl })] }),
       ...tw((x) => pat(f, { fill, on: [...markOf(f, tryF, S), poly('fly', S.map((q) => pathOf(tryF, centroid(S))(q, x)), { pen: Fl ? 'e' : 'g', fill: Fl ? 0.34 : 0.16, w: 2.4, dash: !Fl })] }), 2100),
-      quiz: Fl ? choose(`${a} を折り返して ${z} に重ねるには、どこを軸にする？`, Fl.n, [...axN.map((x): Ng => [x.n, `その直線で折ると、${a} はどこへ行くかな`]), ['どこで折っても重ならない', `${a} と ${z} の、ちょうど真ん中を通る線をさがそう`]]) : choose(`${a} を折り返して、${z} に重ねられる？`, '重ねられない', [['重ねられる', '折ると裏返しになるよ。頂点が、頂点に重なるかを見よう']]),
-      why: Fl ? whyMove(f, Fl, s) : why('軸は、どうやってさがすの？', '軸は、対応する点を結ぶ線分の**真ん中を、垂直に**通る。その直線で折って、重ならなければ、軸は無い。', [{ fig: pat(f, { fill, on: [...markOf(f, tryF, S), poly('fly', moveTo(tryF, S), { pen: 'g', fill: 0.16, w: 2.4, dash: true })] }), note: `${a} と ${z} の真ん中で折ったようす。向きが合わない` }]),
+      quiz: Fl ? choose(`${a} を折り返して ${z} に重ねるには、どこを軸にする？`, Fl.n, [...axN.map((x): Ng => [x.n, `その直線で折ると、${a} はどこへ行くかな`]), ['どこで折っても重ならない', `${a} と ${z} の、ちょうどまん中を通る線をさがそう`]]) : choose(`${a} を折り返して、${z} に重ねられる？`, '重ねられない', [['重ねられる', '折ると裏返しになるよ。頂点が、頂点に重なるかを見よう']]),
+      why: Fl ? whyMove(f, Fl, s) : why('軸は、どうやってさがすの？', '軸は、対応する点を結ぶ線分の**まん中を、垂直に**通る。その直線で折って、重ならなければ、軸は無い。', [{ fig: pat(f, { fill, on: [...markOf(f, tryF, S), poly('fly', moveTo(tryF, S), { pen: 'g', fill: 0.16, w: 2.4, dash: true })] }), note: `${a} と ${z} のまん中で折ったようす。向きが合わない` }]),
     });
     /* 3. 回転移動 */
     const rots: Ng[] = [];
@@ -342,7 +342,7 @@ const tile: Sub<TileP> = {
       fu: Record<number, Pen> = { ...fill, [w.u]: 'd' };
     b.group({
       label: '2回の移動で考える',
-      goal: 'とちゅうの三角形をはさんで重ねる',
+      goal: '途中の三角形をはさんで重ねる',
       desc: `1回では重ならない。三角形 ${KANA[w.u]} をはさんで、2回動かすと重なる。`,
       quiz: choose('1回の移動で重ならないときは、どうする？', '2回の移動を組み合わせる', [
         ['形を少し変える', '移動では、形も大きさも変えないよ'],
@@ -351,7 +351,7 @@ const tile: Sub<TileP> = {
     });
     b.step([say(`1回目：${mvT(w.a)}`)], { label: '1回目の移動', desc: `${a} を、まず #d{三角形 ${KANA[w.u]}} に重ねる。`, fig: pat(f, { fill: fu, on: markOf(f, w.a, S) }), ...tw((x) => pat(f, { fill, on: [...markOf(f, w.a, S), poly('fly', S.map((q) => pathOf(w.a, centroid(S))(q, x)), { pen: 'd', fill: 0.34, w: 2.6 })] }), 1900), why: whyMove(f, w.a, s) });
     b.step([say(`2回目：${mvT(w.b)}`)], { label: '2回目の移動', desc: `つぎに、#d{${KANA[w.u]}} を #e{${z}} に重ねる。`, fig: pat(f, { fill: fu, on: [...markOf(f, w.b, U), poly('fly', T, { pen: 'e', fill: 0.34, w: 2.6 })] }), ...tw(flight(f, w.b, w.u, fu), 1900) });
-    return b.done({ answer: `1回の移動では重ならない。\n例：${mvT(w.a)}し、つぎに${mvT(w.b)}する`, check: `とちゅうの三角形 ${KANA[w.u]} は、${a} とも ${z} とも、1回の移動で重なる。ほかの三角形をはさむやり方もある。`, doneGoal: '重ねるための移動が分かった！' });
+    return b.done({ answer: `1回の移動では重ならない。\n例：${mvT(w.a)}し、つぎに${mvT(w.b)}する`, check: `途中の三角形 ${KANA[w.u]} は、${a} とも ${z} とも、1回の移動で重なる。ほかの三角形をはさむやり方もある。`, doneGoal: '重ねるための移動が分かった！' });
   },
   make: (t) =>
     until(() => {
@@ -363,7 +363,7 @@ const tile: Sub<TileP> = {
     }),
 };
 
-/* ================ 重なる三角形をぜんぶ ================ */
+/* ================ 重なる三角形を全部 ================ */
 
 interface SetP {
   f: FK;
@@ -387,17 +387,17 @@ export function allOf(p: SetP): { i: number; m: Mv }[] {
 const SETQ: Record<SetP['m'], { t: string; q: string; look: string; ng: Ng[] }> = {
   s: { t: '平行移動だけ', q: '**1回の平行移動**で重なる三角形', look: '向きが同じ三角形', ng: [['となりにある三角形', 'となりどうしでも、向きがちがうことがあるよ'], ['裏返しになっている三角形', 'ずらすだけでは、裏返しにならないよ']] },
   r: { t: '点 O を中心とする回転だけ', q: '**点 $O$ を中心とする、1回の回転移動**で重なる三角形', look: '$O$ から見て、同じ形で回った所にある三角形', ng: [['向きが同じ三角形', '回すと、向きは変わるよ'], ['裏返しになっている三角形', '回すだけでは、裏返しにならないよ']] },
-  f: { t: '点 O を通る直線で折るだけ', q: '**1回の対称移動**で重なる三角形', look: '折り目の反対がわにある三角形', ng: [['向きが同じ三角形', '折ると、裏返しになるよ'], ['$O$ のまわりを回った所にある三角形', '回すのではなく、折ったときに重なるものをさがそう']] },
+  f: { t: '点 O を通る直線で折るだけ', q: '**1回の対称移動**で重なる三角形', look: '折り目の反対側にある三角形', ng: [['向きが同じ三角形', '折ると、裏返しになるよ'], ['$O$ のまわりを回った所にある三角形', '回すのではなく、折ったときに重なるものをさがそう']] },
 };
 /** 折り目にする直線を、名前で言う。もようには、ほかにも点 O を通る線があるので、どの直線のことかを、問題文ではっきりさせる */
 const axesOf = (F: Pat): string => `直線 ${F.lines.map((l) => `$${l.join('')}$`).join('、')} `;
 const tileset: Sub<SetP> = {
   kind: {
     k: 'tileset',
-    name: '重なる三角形をぜんぶ',
+    name: '重なる三角形を全部',
     group: GROUP,
     sub: '1回で重なるものをさがす',
-    form: '{a}で、\n三角形 {b} を {c} 動かす。\n重なる三角形を、ぜんぶさがす',
+    form: '{a}で、\n三角形 {b} を {c} 動かす。\n重なる三角形を、全部さがす',
     f: [],
     o: [{ name: '図', items: FKS.map((v) => ({ v, t: PATS[v].t })) }, TOPT('もとの三角形'), { name: '動かし方', items: (['s', 'r', 'f'] as const).map((v) => ({ v, t: SETQ[v].t })) }],
     ex: [vals('tileset', [], ['hex', 't1', 's']), vals('tileset', [], ['sq', 't1', 'r']), vals('tileset', [], ['rh', 't1', 'f']), vals('tileset', [], ['asa', 't1', 'r'])],
@@ -431,7 +431,7 @@ const tileset: Sub<SetP> = {
       desc: p.m === 's' ? '平行移動では、向きが変わらない。だから、**向きが同じ**三角形だけをさがせばよい。' : p.m === 'r' ? `点 $O$ を中心に、${a} をぐるっと回していく。ぴったり重なる所で、とめて見る。` : `折り目にする直線は、$${F.lines.length}$ 本ある。1本ずつ折ってみる。`,
       fig: pat(f, { fill: base, on: mk }),
       quiz: choose('どんな三角形をさがせばよい？', Q.look, Q.ng),
-      why: why(p.m === 's' ? '平行移動だと、なぜ向きが同じなの？' : p.m === 'r' ? '回すと、どんなふうに動くの？' : '折ると、どこに重なるの？', p.m === 's' ? 'まっすぐずらすだけで、**回したり裏返したりしない**から。' : p.m === 'r' ? '点 $O$ はとまったまま、三角形全体が、**同じきょりのまま**回っていく。' : '折り目から**同じきょりの、反対がわ**に重なる。', [{ play: [0, 0.35, 0.7, 1].map(dt), note: p.m === 's' ? '動いている間も、向きはずっと同じ' : p.m === 'r' ? '点 $O$ が、回転の中心' : 'だいだいの線が、折り目' }]),
+      why: why(p.m === 's' ? '平行移動だと、なぜ向きが同じなの？' : p.m === 'r' ? '回すと、どんなふうに動くの？' : '折ると、どこに重なるの？', p.m === 's' ? 'まっすぐずらすだけで、**回したり裏返したりしない**から。' : p.m === 'r' ? '点 $O$ はとまったまま、三角形全体が、**同じ距離のまま**回っていく。' : '折り目から**同じ距離の、反対側**に重なる。', [{ play: [0, 0.35, 0.7, 1].map(dt), note: p.m === 's' ? '動いている間も、向きはずっと同じ' : p.m === 'r' ? '点 $O$ が、回転の中心' : 'だいだいの線が、折り目' }]),
     });
     const names = (ix: readonly number[]): string => [...ix].sort((x, y) => x - y).map((i) => KANA[i]).join('、');
     const all = hit.map((h) => h.i);
@@ -459,7 +459,7 @@ const tileset: Sub<SetP> = {
           ...(j === 0 ? { why: whyMove(f, h.m, s) } : {}),
         });
       });
-      return b.done({ answer: `**${names(all)}**`, check: p.m === 's' ? `ほかの三角形は、向きが ${a} とちがう。だから、ずらすだけでは重ならない。` : p.m === 'r' ? '$360°$ まで回すと、もとの場所にもどる。もとの三角形は、答えに入れない。' : '折り目にする直線を、ぜんぶためした。1本の軸に、重なる三角形は1つずつ。', doneGoal: '重なる三角形が、ぜんぶ見つかった！' });
+      return b.done({ answer: `**${names(all)}**`, check: p.m === 's' ? `ほかの三角形は、向きが ${a} とちがう。だから、ずらすだけでは重ならない。` : p.m === 'r' ? '$360°$ まで回すと、もとの場所にもどる。もとの三角形は、答えに入れない。' : '折り目にする直線を、全部ためした。1本の軸に、重なる三角形は1つずつ。', doneGoal: '重なる三角形が、全部見つかった！' });
     }
     b.add([say('重なる三角形は、**1つも無い**')], {
       label: '1つずつ見くらべる',
@@ -469,7 +469,7 @@ const tileset: Sub<SetP> = {
       quiz: choose('重なる三角形は、いくつある？', '1つも無い', [['1つある', `直角の頂点から出る2つの辺の向きが、${a} と同じものはあるかな`], ['3つある', `直角の頂点から出る2つの辺の向きが、${a} と同じものはあるかな`]]),
       why: why('向きが同じって、どう見るの？', '**対応する辺が、同じ向き**を向いているか。1つでもちがえば、向きはちがう。', [{ fig: pat(f, { fill: base }), note: `${a} の直角の頂点から、2つの辺がどちらへのびているかを見る` }]),
     });
-    return b.done({ answer: '**1つも無い**', check: `8つの三角形は、点 $O$ のまわりにならんでいて、どれも向きがちがう。`, doneGoal: 'ぜんぶの三角形を調べた！' });
+    return b.done({ answer: '**1つも無い**', check: `8つの三角形は、点 $O$ のまわりにならんでいて、どれも向きがちがう。`, doneGoal: '全部の三角形を調べた！' });
   },
   make: (t) => {
     const f = t.pick<FK>(['sq', 'rh', 'hex', 'hex', 'asa']);

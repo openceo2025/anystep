@@ -1,8 +1,8 @@
 /* この単元のどの型も使うもの：角の数の読み書き、型ごとの部品（Sub）の形、色のきまり。
  *
  * 色のきまり（図・式・文で、いつも同じ）
- *   わかっている角：1つめ 青 a、2つめ 緑 c、3つめ 紫 d、4つめ 灰 g
- *   求める角 x：赤 e　／　とちゅうで出てくる角・補助線：だいだい b
+ *   分かっている角：1つめ 青 a、2つめ 緑 c、3つめ 紫 d、4つめ 灰 g
+ *   求める角 x：赤 e　／　途中で出てくる角・補助線：だいだい b
  * 角を写しても、色は変えない。「同じ色＝同じ大きさ」が、見ただけで分かるように。 */
 import { Q, qadd, qsub, type Rat } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
@@ -39,7 +39,7 @@ export const sumQ = (...a: readonly Rat[]): Rat => a.reduce((s, x) => qadd(s, x)
 export const rest = (...a: readonly Rat[]): Rat => a.reduce((s, x) => qsub(s, x), Q180);
 /** 色をつける */
 export const col = (pen: Pen, s: string): string => `#${pen}{${s}}`;
-/** わかっている角の色。1つめ 青、2つめ 緑、3つめ 紫、4つめ 灰 */
+/** 分かっている角の色。1つめ 青、2つめ 緑、3つめ 紫、4つめ 灰 */
 export const GIVEN: readonly Pen[] = ['a', 'c', 'd', 'g'];
 export const X = '#e{∠x}';
 export const MARK = ['①', '②', '③', '④'] as const;

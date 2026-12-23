@@ -48,7 +48,7 @@ const OPP = /\(-(\(-((?:\[[^\]]*\]|[^()])+)\))\)(\^?)/g;
 const wOpp: Why = why(
   '− が2つならぶと、なぜ + になるの？',
   '− は「反対の数」のしるし。反対の反対は、もとにもどる。',
-  [{ lines: [eq('3 の反対', '-3'), eq('-3 の反対', '-(-3)=3')], note: '数直線で、0 をはさんで反対がわへ行って、もう一度もどってくる' }],
+  [{ lines: [eq('3 の反対', '-3'), eq('-3 の反対', '-(-3)=3')], note: '数直線で、0 をはさんで反対側へ行って、もう一度もどってくる' }],
   '$(-x)^2$ と $-x^2$ は、ちがう式。かっこの中を、先に見よう。',
 );
 const one = (t: Term, L: Look): string => (t.s < 0 ? '-' : '') + bodyMx(t, L);
@@ -126,7 +126,7 @@ export function solveVal(p: ValP): KitSolution {
   if (p.env.length > 1) maybe(sumMx(tree, { pen: false, sub: { [names[0]]: sub![names[1]], [names[1]]: sub![names[0]] } }), `どちらの文字に、どちらの数を入れるか、もう一度見よう`);
   for (const q of p.env) {
     /* 2乗のときは、符号をまちがえても値が同じになるので、出ない */
-    if (bare.length < 3 && q.q.n) maybe(sumMx(tree, { pen: false, sub: { ...sub, [q.v]: { v: qneg(q.q), dec: q.dec } } }), `$${q.v}$ に入れるのは $${nMx(q.q, q.dec)}$。符号をたしかめよう`);
+    if (bare.length < 3 && q.q.n) maybe(sumMx(tree, { pen: false, sub: { ...sub, [q.v]: { v: qneg(q.q), dec: q.dec } } }), `$${q.v}$ に入れるのは $${nMx(q.q, q.dec)}$。符号を確かめよう`);
   }
   const k = nMx(p.env[0].q, p.env[0].dec);
   b.add(ctr(sumMx(tree, { ...look, sub })), {
@@ -137,17 +137,17 @@ export function solveVal(p: ValP): KitSolution {
     fig: valFig(F, 2),
     why: neg ? wBox(true, neg.v, neg.q.d === 1 ? nMx(neg.q) : '-3') : wBox(false, p.env[0].v, k),
   });
-  /* (−(−2))² のように、かっこの中が「負の数の反対の数」なら、先に1つの数になおす */
+  /* (−(−2))² のように、かっこの中が「負の数の反対の数」なら、先に1つの数に直す */
   const flat = text.replace(OPP, (_, _in: string, k: string, up: string) => (up && k.startsWith('[') ? `(${k})^` : k + up));
   if (flat !== text) {
     const inn = [...text.matchAll(OPP)][0],
       keep = text.replace(OPP, '$1$3');
     b.add(ctr(flat), {
-      label: 'かっこの中をなおす',
+      label: 'かっこの中を直す',
       goal: 'かっこの中を、1つの数にする',
       desc: `$-${inn[1]}$ は、$-${inn[2]}$ の反対の数。だから、$${inn[2]}$`,
       why: wOpp,
-      quiz: choose('かっこの中をなおすと、どれ？', `$${flat}$`, [
+      quiz: choose('かっこの中を直すと、どれ？', `$${flat}$`, [
         ...(wrong(keep) ? ([[`$${keep}$`, '− が2つあるよ。反対の反対は、どうなるかな']] as [string, string][]) : []),
         ...(wrong(`-${flat}`) ? ([[`$-${flat}$`, '前の − は、かっこの中にあるよ']] as [string, string][]) : []),
       ]),
@@ -173,7 +173,7 @@ export function solveVal(p: ValP): KitSolution {
     S[i].fig = valFig(F, stage);
   }
   /* x=0 のときなど、まちがいの選択肢がつくれなかったときも、答えは問う */
-  if (!b.asked) b.ask(choose('式の値は、どれ？', `$${nMx(total, dec)}$`, [[`$${nMx(qadd(total, Q(1)), dec)}$`, '1つずつ、順番に計算しなおしてみよう'], [`$${nMx(qadd(total, Q(2)), dec)}$`, '入れた数を、もう一度見よう']]));
+  if (!b.asked) b.ask(choose('式の値は、どれ？', `$${nMx(total, dec)}$`, [[`$${nMx(qadd(total, Q(1)), dec)}$`, '1つずつ、順番に計算し直してみよう'], [`$${nMx(qadd(total, Q(2)), dec)}$`, '入れた数を、もう一度見よう']]));
   const ans = nMx(total, dec),
     minus = full.length === 1 ? minusIn(full[0], env) : null;
   if (!got) S[S.length - 1].fig = valFig(F, last);

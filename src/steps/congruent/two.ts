@@ -41,13 +41,13 @@ export interface Shape2 {
   g?: readonly (AngMark | null | undefined)[];
   pen?: Pen;
   fill?: number;
-  /** ぜんぶをうすく */
+  /** 全部をうすく */
   o?: number;
   /** 名前を書かない */
   bare?: boolean;
   /** 名前を、この高さのわくの中におさめる（回しながら動かすとき） */
   keep?: number;
-  /** 動かしているとき：止まったところの頂点（角の文字の場所を、とちゅうで変えないため） */
+  /** 動かしているとき：止まったところの頂点（角の文字の場所を、途中で変えないため） */
   rest?: readonly P2[];
 }
 
@@ -55,8 +55,8 @@ export interface Shape2 {
 const arcR = (w: number, n: number = 1): number => Math.min(30, Math.max(17, 8.5 / Math.sin((Math.min(w, 170) / 2) * RAD))) + 4 * (n - 1);
 /** 角の大きさの文字を置く場所。k は二等分線からのずらし（次の頂点のほうへ、角の半分の何倍か）、d は頂点からのはなれ。
  *  小さい図では、となりの角の文字とぶつかる。そこで、向きを少しずらした所や少し遠い所もためして、いちばん重ならない組をえらぶ。
- *  中に入りきらないときだけ、頂点の外がわ（名前のとなり）に出す。
- *  どの文字を出しているかでは変えない（1手ごとに文字の場所が動かないように、ぜんぶの角に文字があるつもりで決める） */
+ *  中に入りきらないときだけ、頂点の外側（名前のとなり）に出す。
+ *  どの文字を出しているかでは変えない（1手ごとに文字の場所が動かないように、全部の角に文字があるつもりで決める） */
 function angSpots(ps: readonly P2[], g: NonNullable<Shape2['g']>, side: Shape2['s']): { k: number; d: number }[] {
   const n = ps.length;
   const V = ps.map((o, i) => {
@@ -72,7 +72,7 @@ function angSpots(ps: readonly P2[], g: NonNullable<Shape2['g']>, side: Shape2['
     return { o, w, r: arcR(w), mid, to, hw };
   });
   const G = centroid(ps);
-  /* 辺の長さの字の場所（外がわに出すときに、重ならないように） */
+  /* 辺の長さの字の場所（外側に出すときに、重ならないように） */
   const tags = ps.flatMap((p, i) => {
     const t = side?.[i]?.t;
     if (!t) return [];
@@ -104,7 +104,7 @@ function angSpots(ps: readonly P2[], g: NonNullable<Shape2['g']>, side: Shape2['
       out = Math.abs(c.k) > 1;
     let s = out ? 14 : 3 * Math.abs(c.k) + (c.d - least(i, c.k)) / 7;
     if (out) {
-      /* 頂点の名前（重心の反対がわ）と、わくの左右のはし */
+      /* 頂点の名前（重心の反対側）と、わくの左右のはし */
       const v = polar(V[i].o, 15.5, dirOf(G, V[i].o));
       if (Math.abs(p[0] - v[0]) < V[i].hw + 8 && Math.abs(p[1] - v[1]) < 16) s += 60;
       if (p[0] - V[i].hw < 1 || p[0] + V[i].hw > FW - 1) s += 200;
@@ -127,7 +127,7 @@ function angSpots(ps: readonly P2[], g: NonNullable<Shape2['g']>, side: Shape2['
     V.forEach((_, i) => {
       let best = cost(i, now[i]);
       const C = [0, 0.25, -0.25, 0.5, -0.5].flatMap((k) => [0, 5, 10, 16, 22].map((more) => ({ k, d: least(i, k) + more })));
-      /* 外がわ：二等分線の反対の向きから、左右に 45°〜100° ずらした所 */
+      /* 外側：二等分線の反対の向きから、左右に 45°〜100° ずらした所 */
       for (const a of [45, 60, 80, 100]) for (const g2 of [180 - a, 180 + a]) for (const d of [17, 21, 26, 31]) C.push({ k: g2 / V[i].to, d });
       for (const c of C) {
         const s = cost(i, c);
@@ -197,7 +197,7 @@ export function shapeEls(id: string, f: Shape2): El[] {
     });
   return out;
 }
-/** 辺の外がわに、長さの文字を置く。たての辺では文字の幅のぶん、よこの辺では高さのぶんだけはなす（線に重ならないように） */
+/** 辺の外側に、長さの文字を置く。たての辺では文字の幅のぶん、よこの辺では高さのぶんだけはなす（線に重ならないように） */
 export function sideLab(id: string, a: P2, b: P2, v: string, from: P2, o: Partial<Omit<TxtEl, 'k' | 'id'>> = {}): TxtEl {
   const size = o.size ?? 14;
   const m = lerpP(a, b, 0.5),

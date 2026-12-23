@@ -1,8 +1,8 @@
-/* 水そう。とちゅうで変わり方が変わる。
- *   tank  … 2つの管で水を入れる（とちゅうから2つ目も開く）
- *   empty … 水をぬく（とちゅうからぬく速さが変わる）
- *   wall  … しきりのある水そう（深さが、とちゅうで止まる）
- *   dan   … 段のある水そう（とちゅうで広さが変わり、深くなる速さが変わる） */
+/* 水そう。途中で変わり方が変わる。
+ *   tank  … 2つの管で水を入れる（途中から2つ目も開く）
+ *   empty … 水をぬく（途中からぬく速さが変わる）
+ *   wall  … しきりのある水そう（深さが、途中で止まる）
+ *   dan   … 段のある水そう（途中で広さが変わり、深くなる速さが変わる） */
 import { UserError } from '../../core/step.ts';
 import { at, boxAt } from '../../figure/chart.ts';
 import { curve, seg, txt, type El } from '../../figure/scene.ts';
@@ -80,7 +80,7 @@ export const tankMod: Mod<Tank> = {
     k: 'tank',
     name: '2つの管で入れる',
     group: '水そう',
-    sub: 'とちゅうから2つ目も開く',
+    sub: '途中から2つ目も開く',
     form: '{0} L 入った水そうに、A 管で毎分 {1} L 入れる。\n{2} 分後から、B 管（毎分 {3} L）も開く。\n{a}\n時間（分）か水の量（L）：{4}',
     f: [
       { name: 'はじめの水の量', ops: '.', size: 's' },
@@ -106,7 +106,7 @@ export const tankMod: Mod<Tank> = {
   },
   text: ({ y0, r1, t, r2 }) => `水そう：${T(y0)}Lから毎分${T(r1)}L、${T(t)}分後から毎分${T(r2)}Lの管も`,
   ask: ({ y0, r1, t, r2, v, askX }) => ({ text: `${y0.n ? `${L$(y0)} の水が入った` : '空の'}水そうに、A 管で毎分 ${L$(r1)} ずつ水を入れる。${mins(t)}後からは、毎分 ${L$(r2)} の B 管も開いて、2つの管で入れる。\n${askX ? `水が ${L$(v)} になるのは、入れはじめてから何分後？` : `入れはじめてから ${mins(v)}後の、水の量は？`}` }),
-  start: () => 'とちゅうで変わる水の量を、式とグラフにする',
+  start: () => '途中で変わる水の量を、式とグラフにする',
   solve({ y0, r1, t, r2, v, askX }) {
     const y1 = qadd(y0, qmul(r1, t)),
       R = qadd(r1, r2);
@@ -159,10 +159,10 @@ export const tankMod: Mod<Tank> = {
     });
     if (askX) {
       useWhen(c, v, { goal: `$y=${N(v)}$ となる $x$ を求める` });
-      return b.done({ answer: `**$${N(x)}$ 分後**${sec(x)}`, check: checkFrom(c, x), doneGoal: 'とちゅうで変わる式が使えた！' });
+      return b.done({ answer: `**$${N(x)}$ 分後**${sec(x)}`, check: checkFrom(c, x), doneGoal: '途中で変わる式が使えた！' });
     }
     const y = useAt(c, x, { goal: `$x=${N(x)}$ を入れて、水の量を求める` });
-    return b.done({ answer: `**$${N(y)}$ L**`, check: checkFrom(c, x), doneGoal: 'とちゅうで変わる式が使えた！' });
+    return b.done({ answer: `**$${N(y)}$ L**`, check: checkFrom(c, x), doneGoal: '途中で変わる式が使えた！' });
   },
 };
 
@@ -179,7 +179,7 @@ export const emptyMod: Mod<Empty> = {
     k: 'empty',
     name: '水をぬく',
     group: '水そう',
-    sub: 'ぬく速さが、とちゅうで変わる',
+    sub: 'ぬく速さが、途中で変わる',
     form: '{0} L の水を、毎分 {1} L ずつぬく。\n{2} 分後からは、毎分 {3} L ずつぬく。\n空になるのは何分後？',
     f: [
       { name: 'はじめの水の量', ops: '.', size: 's' },
@@ -264,7 +264,7 @@ export const emptyMod: Mod<Empty> = {
       fresh: true,
     });
     solveX(b, E, { label: '空になる時間を求める', goal: '方程式を解いて、$x$ を求める', done: F.D.at(F.look(qnum(x), { xv: x, yv: Q(0), marks: [mk(x, Q(0), { yt: null, hot: true })] })) });
-    return b.done({ answer: `**$${N(x)}$ 分後**${sec(x)}`, check: `はじめの $${N(t)}$ 分で $${N(qmul(r1, t))}$ L、あとの $${N(qsub(x, t))}$ 分で $${N(r2)}×${N(qsub(x, t))}=${N(y1)}$ L ぬける。合わせて $${N(y0)}$ L！`, doneGoal: 'とちゅうで変わる式が使えた！' });
+    return b.done({ answer: `**$${N(x)}$ 分後**${sec(x)}`, check: `はじめの $${N(t)}$ 分で $${N(qmul(r1, t))}$ L、あとの $${N(qsub(x, t))}$ 分で $${N(r2)}×${N(qsub(x, t))}=${N(y1)}$ L ぬける。合わせて $${N(y0)}$ L！`, doneGoal: '途中で変わる式が使えた！' });
   },
 };
 
@@ -284,7 +284,7 @@ export const wallMod: Mod<Wall> = {
     k: 'wall',
     name: 'しきりのある水そう',
     group: '水そう',
-    sub: '深さが、とちゅうで止まる',
+    sub: '深さが、途中で止まる',
     form: '底面積（cm²）：左 {0}、右 {1}\nしきりの高さは {2} cm。\n左へ入れる水（毎分 cm³）：{3}\n{a}\n時間（分）か深さ（cm）：{4}',
     f: [
       { name: '左の底面積', ops: '', size: 's' },
@@ -310,7 +310,7 @@ export const wallMod: Mod<Wall> = {
     return { s1, s2, h, r, v: q, askX };
   },
   text: ({ s1, s2, h, r }) => `しきり${T(h)}cmの水そう（左${T(s1)}・右${T(s2)}cm²、毎分${T(r)}cm³）`,
-  ask: ({ s1, s2, h, r, v, askX }) => ({ text: `高さ $${N(h)}$ cm のしきりで、左右に分けられた水そうがある。底面積は、左が $${N(s1)}'cm'^2$、右が $${N(s2)}'cm'^2$。左がわに、毎分 $${N(r)}${cm3}$ ずつ水を入れる。\n${askX ? `左の水の深さが $${N(v)}$ cm になるのは、何分後？` : `${mins(v)}後の、左の水の深さは何 cm？`}` }),
+  ask: ({ s1, s2, h, r, v, askX }) => ({ text: `高さ $${N(h)}$ cm のしきりで、左右に分けられた水そうがある。底面積は、左が $${N(s1)}'cm'^2$、右が $${N(s2)}'cm'^2$。左側に、毎分 $${N(r)}${cm3}$ ずつ水を入れる。\n${askX ? `左の水の深さが $${N(v)}$ cm になるのは、何分後？` : `${mins(v)}後の、左の水の深さは何 cm？`}` }),
   start: () => '左の水の深さの変わり方を、式とグラフにする',
   solve({ s1, s2, h, r, v, askX }) {
     const all = qadd(s1, s2),
@@ -364,7 +364,7 @@ export const wallMod: Mod<Wall> = {
       goal: '変わり方が変わる所で、場面を分ける',
       desc: '右にたまっている間は、左の深さが変わらない',
       quiz: choose('左がしきりの高さまでたまったあと、左の深さはどうなる？', 'しばらく変わらない', [
-        ['そのまま同じ速さで深くなる', 'あふれた水は、右がわへ流れるよ'],
+        ['そのまま同じ速さで深くなる', 'あふれた水は、右側へ流れるよ'],
         ['だんだん浅くなる', '左の水は、しきりの高さのまま。へることはないよ'],
         ['ずっと、しきりの高さのまま', '右もしきりの高さまでたまると、そのあとはどうなるかな'],
       ]),
@@ -408,16 +408,16 @@ export const wallMod: Mod<Wall> = {
       ng: [[`$y=${lin(p0.a, qsub(h, qmul(p0.a, t2)))}$`, '水は、左と右の両方に広がっているよ。底面積が変わっている']],
       why: why('なぜ、はじめよりゆるやかになるの？', '同じ量の水が、広い底に広がるから。深くなるのが、ゆっくりになる。', [{ play: [T1 * 0.7, (T1 + T2) / 2, (T2 + qnum(end)) / 2].map((s) => F.D.at(F.look(s, { now: ['f'] }))), ms: 1200, note: `左だけなら1分に $${N(p0.a)}$ cm、全体なら1分に $${N(p2.a)}$ cm` }]),
     });
-    const chk = `水の体積でたしかめる。`;
+    const chk = `水の体積で確かめる。`;
     if (askX) {
       const u = useWhen(c, v, { goal: `$y=${N(v)}$ となる $x$ を求める` });
-      if (u.flat) return b.done({ answer: `**$${N(t1)}$ 分後から $${N(t2)}$ 分後まで**の間、ずっと $${N(h)}$ cm`, check: `$${N(h)}$ cm は、しきりの高さ。右にたまっている間は、左の深さが変わらない。`, doneGoal: 'とちゅうで変わる式が使えた！' });
+      if (u.flat) return b.done({ answer: `**$${N(t1)}$ 分後から $${N(t2)}$ 分後まで**の間、ずっと $${N(h)}$ cm`, check: `$${N(h)}$ cm は、しきりの高さ。右にたまっている間は、左の深さが変わらない。`, doneGoal: '途中で変わる式が使えた！' });
       const S = lt(v, h) ? s1 : all;
-      return b.done({ answer: `**$${N(x)}$ 分後**${sec(x)}`, check: `${chk}$${N(S)}×${N(v)}=${N(qmul(S, v))}${cm3}$ で、$${N(r)}×${N(x)}=${N(qmul(r, x))}${cm3}$ と同じ！`, doneGoal: 'とちゅうで変わる式が使えた！' });
+      return b.done({ answer: `**$${N(x)}$ 分後**${sec(x)}`, check: `${chk}$${N(S)}×${N(v)}=${N(qmul(S, v))}${cm3}$ で、$${N(r)}×${N(x)}=${N(qmul(r, x))}${cm3}$ と同じ！`, doneGoal: '途中で変わる式が使えた！' });
     }
     const y = useAt(c, x, { goal: `$x=${N(x)}$ を入れて、深さを求める` });
     const S = le(x, t1) ? s1 : all;
-    return b.done({ answer: `**$${N(y)}$ cm**`, check: lt(t1, x) && lt(x, t2) ? `入れた水は $${N(r)}×${N(x)}=${N(qmul(r, x))}${cm3}$。左の $${N(qmul(s1, h))}${cm3}$ をこえた分は、右にたまっている。` : `${chk}入れた水は $${N(r)}×${N(x)}=${N(qmul(r, x))}${cm3}$。$${N(S)}×${N(y)}=${N(qmul(S, y))}${cm3}$ と同じ！`, doneGoal: 'とちゅうで変わる式が使えた！' });
+    return b.done({ answer: `**$${N(y)}$ cm**`, check: lt(t1, x) && lt(x, t2) ? `入れた水は $${N(r)}×${N(x)}=${N(qmul(r, x))}${cm3}$。左の $${N(qmul(s1, h))}${cm3}$ をこえた分は、右にたまっている。` : `${chk}入れた水は $${N(r)}×${N(x)}=${N(qmul(r, x))}${cm3}$。$${N(S)}×${N(y)}=${N(qmul(S, y))}${cm3}$ と同じ！`, doneGoal: '途中で変わる式が使えた！' });
   },
 };
 
@@ -439,7 +439,7 @@ export const danMod: Mod<Dan> = {
     k: 'dan',
     name: '段のある水そう',
     group: '水そう',
-    sub: 'とちゅうで、広さが変わる',
+    sub: '途中で、広さが変わる',
     form: '下の段：底面積 {0}、高さ {1} cm\n上の段：底面積 {2}\n1分に入れる水：{3}\n{a}\n時間（分）か深さ（cm）：{4}',
     f: [
       { name: '下の段の底面積', ops: '', size: 's' },
@@ -450,7 +450,7 @@ export const danMod: Mod<Dan> = {
     ],
     o: [{ name: '求めるもの', items: [{ v: 'at', t: 'その時間の深さ' }, { v: 'when', t: '深さがその値になる時' }] }],
     ex: [vals('dan', [200, 12, 600, 600, 10], ['at']), vals('dan', [300, 10, 500, 500, 15], ['when']), vals('dan', [600, 5, 200, 500, 10], ['at'])],
-    note: '底面積は cm²、入れる水は cm³。上の段の底面積は、水が広がる所ぜんぶの広さ',
+    note: '底面積は cm²、入れる水は cm³。上の段の底面積は、水が広がる所全部の広さ',
   },
   read(v) {
     const [s1, h, s2, r] = [0, 1, 2, 3].map((i) => rNum(v.f[i], this.kind.f[i].name, { pos: true, max: 1000000 })),
@@ -466,7 +466,7 @@ export const danMod: Mod<Dan> = {
     return { s1, s2, h, r, v: q, askX };
   },
   text: ({ s1, s2, h, r }) => `段のある水そう（下${T(s1)}cm²で高さ${T(h)}cm、上${T(s2)}cm²、毎分${T(r)}cm³）`,
-  ask: ({ s1, s2, h, r, v, askX }) => ({ text: `とちゅうに段のある水そうがある。底からの高さが $${N(h)}$ cm までは底面積が ${cm2v(s1)}、それより上は ${cm2v(s2)}。空の水そうに、毎分 $${N(r)}${cm3}$ ずつ水を入れる。\n${askX ? `水の深さが $${N(v)}$ cm になるのは、何分後？` : `${mins(v)}後の、水の深さは何 cm？`}` }),
+  ask: ({ s1, s2, h, r, v, askX }) => ({ text: `途中に段のある水そうがある。底からの高さが $${N(h)}$ cm までは底面積が ${cm2v(s1)}、それより上は ${cm2v(s2)}。空の水そうに、毎分 $${N(r)}${cm3}$ ずつ水を入れる。\n${askX ? `水の深さが $${N(v)}$ cm になるのは、何分後？` : `${mins(v)}後の、水の深さは何 cm？`}` }),
   start: () => '水の深さの変わり方を、式とグラフにする',
   solve({ s1, s2, h, r, v, askX }) {
     const t1 = qdiv(qmul(s1, h), r),
@@ -574,9 +574,9 @@ export const danMod: Mod<Dan> = {
       : `入れた水は $${N(r)}×${N(x)}=${N(vol)}${cm3}$。下の段 $${N(qmul(s1, h))}$ と、上の段 $${N(s2)}×${N(qsub(y, h))}=${N(qmul(s2, qsub(y, h)))}$ の合計と同じ！`;
     if (askX) {
       useWhen(c, v, { goal: `$y=${N(v)}$ となる $x$ を求める` });
-      return b.done({ answer: `**$${N(x)}$ 分後**${sec(x)}`, check: chk, doneGoal: 'とちゅうで変わる式が使えた！' });
+      return b.done({ answer: `**$${N(x)}$ 分後**${sec(x)}`, check: chk, doneGoal: '途中で変わる式が使えた！' });
     }
     useAt(c, x, { goal: `$x=${N(x)}$ を入れて、深さを求める` });
-    return b.done({ answer: `**$${N(y)}$ cm**`, check: chk, doneGoal: 'とちゅうで変わる式が使えた！' });
+    return b.done({ answer: `**$${N(y)}$ cm**`, check: chk, doneGoal: '途中で変わる式が使えた！' });
   },
 };

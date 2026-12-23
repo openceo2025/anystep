@@ -1,7 +1,7 @@
 /* 等積変形：△ABC と面積が等しい △ABP になる点 P。
  *   eqa P は x 軸か y 軸の上　eql P は決まった直線の上
  * 底辺 AB はそのまま。C を通って AB に平行な直線をひき、軸（直線）との交点が P。
- * 底辺をはさんだ反対がわにも、同じだけはなれた平行線がある（見落としやすいので、「ぜんぶ」をえらべるようにした）。 */
+ * 底辺をはさんだ反対側にも、同じだけはなれた平行線がある（見落としやすいので、「全部」をえらべるようにした）。 */
 import { Q, Q0, qadd, qmul, qneg, qsub, type Rat } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
 import type { Scene } from '../../figure/scene.ts';
@@ -30,7 +30,7 @@ const target = (t: EqP): Ln => (t.on === 'x' ? XAX : t.on === 'y' ? YAX : t.e!.l
 const onName = (t: EqP): string => (t.on === 'l' ? '直線①' : ` ${t.on} 軸`);
 interface Found {
   ab: Ln;
-  /** C を通る平行線・反対がわの平行線 */
+  /** C を通る平行線・反対側の平行線 */
   m1: Ln;
   m2: Ln;
   P1: Pt;
@@ -57,8 +57,8 @@ const cxOf = (t: EqP, all: boolean): Cx => {
 function whyOther(t: EqP, cx: Cx, f: Found): Why {
   const [A, B, C] = t.ps,
     { bd } = cx;
-  const fr = (P: Pt, k: Ln, pen: 'a' | 'd'): Scene => bd.scene([...bd.line('ab', f.ab, { pen: 'g', w: 1.8 }), ...bd.line(`k${pen}`, k, { pen: 'd', dash: true }), bd.fill('t', [A, B, P], { pen, fill: 0.28, line: true }), bd.seg('bs', A, B, { pen: 'b', w: 4 }), ...bd.dot('A', A, { v: 'A' }), ...bd.dot('B', B, { v: 'B' })], '底辺 AB の、一方のがわと反対がわの三角形');
-  return why('なぜ、反対がわにもあるの？', '高さは、底辺 $AB$ から**どれだけはなれているか**。底辺のどちらがわでも、同じだけはなれていれば、面積は同じ。', [{ play: [fr(C, f.m1, 'a'), fr(f.P2, f.m2, 'd')], ms: 1400, note: '$AB$ をはさんで、同じはばの所に、平行線がもう1本ある' }], '「等しい点をぜんぶ」ときかれたら、底辺の反対がわも、かならず見よう。');
+  const fr = (P: Pt, k: Ln, pen: 'a' | 'd'): Scene => bd.scene([...bd.line('ab', f.ab, { pen: 'g', w: 1.8 }), ...bd.line(`k${pen}`, k, { pen: 'd', dash: true }), bd.fill('t', [A, B, P], { pen, fill: 0.28, line: true }), bd.seg('bs', A, B, { pen: 'b', w: 4 }), ...bd.dot('A', A, { v: 'A' }), ...bd.dot('B', B, { v: 'B' })], '底辺 AB の、一方のがわと反対側の三角形');
+  return why('なぜ、反対側にもあるの？', '高さは、底辺 $AB$ から**どれだけはなれているか**。底辺のどちらがわでも、同じだけはなれていれば、面積は同じ。', [{ play: [fr(C, f.m1, 'a'), fr(f.P2, f.m2, 'd')], ms: 1400, note: '$AB$ をはさんで、同じはばの所に、平行線がもう1本ある' }], '「等しい点を全部」ときかれたら、底辺の反対側も、かならず見よう。');
 }
 function solveEq(t: EqP): KitSolution {
   const b = steps(),
@@ -104,7 +104,7 @@ function solveEq(t: EqP): KitSolution {
     b.add(ctr(`${nP('C', C)}`), {
       label: 'C の場所を見る',
       goal: `平行線と${where}の交点を調べる`,
-      desc: `$C$ は、はじめから${where}の上にある。この平行線と${where}の交点は、$C$ そのもの。ほかの点は、$AB$ の反対がわにある`,
+      desc: `$C$ は、はじめから${where}の上にある。この平行線と${where}の交点は、$C$ そのもの。ほかの点は、$AB$ の反対側にある`,
       fig: cx.fig(`C は${where}の上にある`, bd.dot('C', C, { hot: true })),
       fresh: true,
     });
@@ -112,7 +112,7 @@ function solveEq(t: EqP): KitSolution {
     got(m1, '平行線', 'P', true);
     list.push(P1);
     b.add(ctr('△ABP=△ABC'), {
-      label: 'P に動かしてたしかめる',
+      label: 'P に動かして確かめる',
       goal: 'C を P まで動かして、面積が同じかを見る',
       desc: '頂点が平行線の上を動いただけなので、底辺も高さも変わらない。面積は同じ',
       fig: cx.fig('頂点が C から P まで、平行線の上を動いた', [bd.fill('tri', [A, B, P1], { fill: 0.26, line: true, w: 2 })]),
@@ -122,13 +122,13 @@ function solveEq(t: EqP): KitSolution {
   }
   if (t.want === 'all') {
     opposite(b, cx, t, f);
-    got(m2, '反対がわの線', own ? 'P' : 'Q', own);
+    got(m2, '反対側の線', own ? 'P' : 'Q', own);
     list.push(P2);
     cx.put('n2', tri(P2, 2));
     const nm = own ? ['P'] : ['P', 'Q'];
     b.add(ctr(`P${list.map((p) => nP('', p)).join('"、"')}`), {
       label: '答えをまとめる',
-      goal: '条件に合う点を、ぜんぶ答える',
+      goal: '条件に合う点を、全部答える',
       desc: own ? `$C$ のほかに、もう1つ見つかった` : `点 $P$ になるのは、$${nm.join('$ と $')}$ の2つの場所`,
       fig: cx.fig('面積が同じ三角形'),
       fresh: true,
@@ -148,14 +148,14 @@ function slopeText(ab: Ln, ps: readonly Pt[]): string {
   if (!p[0].n) return `傾きは $${nMx(ab.a)}$。点 $${nP(n, p)}$ は $y$ 軸の上なので、切片は $${nMx(ab.b)}$`;
   return `傾きは $${nMx(ab.a)}$。点 $${nP(n, p)}$ の座標を入れると、$b=${nMx(p[1])}${sMx(qneg(qmul(ab.a, p[0])))}=${nMx(ab.b)}$`;
 }
-/** 底辺の反対がわの平行線 */
+/** 底辺の反対側の平行線 */
 function opposite(b: Builder, cx: Cx, t: EqP, f: Found): void {
   const { ab, m1, m2 } = f,
     { bd } = cx,
     w = whyOther(t, cx, f);
-  const goal = '底辺 AB の反対がわで、同じだけはなれた線をさがす',
-    label = '反対がわの平行線',
-    quiz = askL('AB の反対がわの平行線の式は、どれ？', m2, [
+  const goal = '底辺 AB の反対側で、同じだけはなれた線をさがす',
+    label = '反対側の平行線',
+    quiz = askL('AB の反対側の平行線の式は、どれ？', m2, [
       [ab, 'それは、底辺 $AB$ の直線。高さが 0 になってしまうよ'],
       [m1, 'それは、$C$ を通るほうの平行線だよ'],
       !ab.h && [{ a: qneg(ab.a), b: m2.b }, '平行な直線は、傾きが同じだよ'],
@@ -168,9 +168,9 @@ function opposite(b: Builder, cx: Cx, t: EqP, f: Found): void {
   }
   const d: Rat = qsub(m1.b, ab.b),
     up = d.n > 0;
-  b.group({ label, goal, desc: `$AB$ の切片は $${nMx(ab.b)}$、$C$ のほうの平行線の切片は $${nMx(m1.b)}$。反対がわは、切片が $${nMx(m2.b)}$`, quiz });
+  b.group({ label, goal, desc: `$AB$ の切片は $${nMx(ab.b)}$、$C$ のほうの平行線の切片は $${nMx(m1.b)}$。反対側は、切片が $${nMx(m2.b)}$`, quiz });
   b.step(ctr(`"AB は "${lnMx(ab)}`), { label: '直線 AB の式', desc: ab.a.n ? slopeText(ab, t.ps) : `$A$ も $B$ も、$y$ 座標が $${nMx(ab.b)}$`, fig: cx.fig('直線 AB', bd.line('abl', ab, { pen: 'b', w: 2 })), fresh: true, why: w });
-  b.step(ctr(`${nMx(ab.b)}${sMx(qneg(d))}=${nMx(m2.b)}`), { label: '切片を反対へ動かす', desc: `$C$ のほうの平行線は、$AB$ より${up ? '上' : '下'}へ $${nMx(up ? d : qneg(d))}$。反対がわは、${up ? '下' : '上'}へ $${nMx(up ? d : qneg(d))}$`, fresh: true });
+  b.step(ctr(`${nMx(ab.b)}${sMx(qneg(d))}=${nMx(m2.b)}`), { label: '切片を反対へ動かす', desc: `$C$ のほうの平行線は、$AB$ より${up ? '上' : '下'}へ $${nMx(up ? d : qneg(d))}$。反対側は、${up ? '下' : '上'}へ $${nMx(up ? d : qneg(d))}$`, fresh: true });
   b.step(ctr(lnMx(m2)), { label: '式にする', desc: `傾きは同じで、切片が $${nMx(m2.b)}$`, fig: cx.fig('AB をはさんだ、2本の平行線'), fresh: true });
 }
 
@@ -178,7 +178,7 @@ const WANT = {
   name: '答える点',
   items: [
     { v: 'one', t: 'C と同じがわの点だけ' },
-    { v: 'all', t: '反対がわもふくめて全部' },
+    { v: 'all', t: '反対側もふくめて全部' },
   ],
 };
 function check(t: EqP): EqP {
@@ -188,12 +188,12 @@ function check(t: EqP): EqP {
     g = target(t);
   if (isPar(f0, g)) throw new UserError(`AB が${onName(t)}に平行です。平行線をひいても、${onName(t).trim()}と交わらないので、点 P がありません。${t.on === 'l' ? '直線' : '点か、軸'}を変えてください`);
   const f = find(t);
-  if (f.own && t.want === 'one') throw new UserError(`点 C が、はじめから${onName(t)}の上にあります。P は C と同じ点になってしまいます。C を動かすか、「反対がわもふくめて全部」をえらんでください`);
+  if (f.own && t.want === 'one') throw new UserError(`点 C が、はじめから${onName(t)}の上にあります。P は C と同じ点になってしまいます。C を動かすか、「反対側もふくめて全部」をえらんでください`);
   near([f.P1, ...(t.want === 'all' ? [f.P2] : [])], '点 P');
   if (same(f.P1, f.P2)) throw new UserError('点 P が決まりません。点を変えてください');
   return t;
 }
-const askText = (t: EqP): string => `3点 $${line3(t.ps)}$ を頂点とする $△ABC$ がある。${t.on === 'l' ? '直線①' : `$${t.on}$ 軸`}の上に点 $P$ をとって、$△ABP$ の面積を $△ABC$ と等しくする。${t.want === 'one' ? `$P$ が直線 $${side('A', 'B')}$ について $C$ と同じがわにあるとき、$P$ の座標を求めよう。` : find(t).own ? '$C$ とはちがう点 $P$ の座標を求めよう。' : '$P$ の座標を、ぜんぶ求めよう。'}`;
+const askText = (t: EqP): string => `3点 $${line3(t.ps)}$ を頂点とする $△ABC$ がある。${t.on === 'l' ? '直線①' : `$${t.on}$ 軸`}の上に点 $P$ をとって、$△ABP$ の面積を $△ABC$ と等しくする。${t.want === 'one' ? `$P$ が直線 $${side('A', 'B')}$ について $C$ と同じがわにあるとき、$P$ の座標を求めよう。` : find(t).own ? '$C$ とはちがう点 $P$ の座標を求めよう。' : '$P$ の座標を、全部求めよう。'}`;
 
 export const eqaMod: Mod<EqP> = {
   kind: {

@@ -2,7 +2,7 @@
  *
  * どの問題も、同じ形の式を少しずつうめていく：
  *   確率 = 当てはまる数／全部の数 → 当てはまる数／36 → 4／36 → 1／9
- * 分母は #a{青}、分子は #b{だいだい}。図のますの色と、いつも同じ。 */
+ * 分母は #a{青}、分子は #b{だいだい}。図のマスの色と、いつも同じ。 */
 import { gcd, Q, type Rat } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
 import type { Scene } from '../../figure/scene.ts';
@@ -156,7 +156,7 @@ export function askP(hit: number, tot: number, extra: readonly (Ng | null | fals
   ]);
 }
 /** 数をえらぶ問い。ng が足りないときは、1つちがいでおぎなう */
-export function askN(q: string, okN: number, ng: readonly ([number, string] | null | false)[], unit: string = '通り', near: string = q.includes('全部で') ? '1つちがい。もれや重なりが無いか、見なおそう' : '図を、はしから順に数えなおしてみよう'): Quiz[] {
+export function askN(q: string, okN: number, ng: readonly ([number, string] | null | false)[], unit: string = '通り', near: string = q.includes('全部で') ? '1つちがい。もれや重なりが無いか、見直そう' : '図を、はしから順に数え直してみよう'): Quiz[] {
   const u = (n: number): string => `$${n}$ ${unit}`;
   const list: (Ng | null | false)[] = ng.map((x) => x && (x[0] >= 0 ? [u(x[0]), x[1]] : null));
   return choose(q, u(okN), [...list, [u(okN + 1), near], okN > 0 ? [u(okN - 1), near] : null]);
@@ -166,11 +166,11 @@ const whyP = (hit: number, tot: number): Why =>
   why(
     'なぜ、分数で確率が出せるの？',
     `$${tot}$ 通りの **どれも同じくらい起こりやすい** から。確率は「全部のうちの、どれだけか」で表せる。`,
-    [{ fig: massFig(Math.min(hit, tot), tot, { foot: `"全部 "#a{${tot}}" のうち、"#b{${hit}}` }), note: `ます1つが1通り。どのますも、当たりやすさは同じ` }, ...(tot > hit && hit > 0 ? [{ text: `分母を、残りの $${tot - hit}$ にしないこと。「全部のうち」だから、分母は $${tot}$。` }] : [])],
+    [{ fig: massFig(Math.min(hit, tot), tot, { foot: `"全部 "#a{${tot}}" のうち、"#b{${hit}}` }), note: `マス1つが1通り。どのマスも、当たりやすさは同じ` }, ...(tot > hit && hit > 0 ? [{ text: `分母を、残りの $${tot - hit}$ にしないこと。「全部のうち」だから、分母は $${tot}$。` }] : [])],
     '起こりやすさがちがうものを、1通りずつに数えると、この式は使えない。',
   );
-const whyZero = (tot: number): Why => why('確率が 0 って、どういうこと？', '当てはまる場合が1つもない。**決して起こらない** ことの確率は $0$。', [{ fig: massFig(0, tot, { foot: '"色のつくますが、1つもない"' }), note: `$${tot}$ 通りのうち $0$ 通りだから、$[0/${tot}]=0$` }]);
-const whyOne = (tot: number): Why => why('確率が 1 って、どういうこと？', '全部の場合が当てはまる。**かならず起こる** ことの確率は $1$。', [{ fig: massFig(tot, tot, { foot: '"ぜんぶのますに、色がつく"' }), note: `$${tot}$ 通りのうち $${tot}$ 通りだから、$[${tot}/${tot}]=1$` }], '「かならず」は $100$ ではなく $1$。確率は $0$ 以上 $1$ 以下の数で表す。');
+const whyZero = (tot: number): Why => why('確率が 0 って、どういうこと？', '当てはまる場合が1つもない。**決して起こらない** ことの確率は $0$。', [{ fig: massFig(0, tot, { foot: '"色のつくマスが、1つもない"' }), note: `$${tot}$ 通りのうち $0$ 通りだから、$[0/${tot}]=0$` }]);
+const whyOne = (tot: number): Why => why('確率が 1 って、どういうこと？', '全部の場合が当てはまる。**かならず起こる** ことの確率は $1$。', [{ fig: massFig(tot, tot, { foot: '"全部のマスに、色がつく"' }), note: `$${tot}$ 通りのうち $${tot}$ 通りだから、$[${tot}/${tot}]=1$` }], '「かならず」は $100$ ではなく $1$。確率は $0$ 以上 $1$ 以下の数で表す。');
 export const whyReduce = (hit: number, tot: number): Why => {
   const g = gcd(hit, tot);
   return why('約分しても、同じ確率なの？', '同じ。分け方の細かさがちがうだけで、**全体のうちの大きさ** は変わらない。', [{ play: [barsFig(hit, tot, hit / g, tot / g, false), barsFig(hit, tot, hit / g, tot / g, true)], note: `$[${hit}/${tot}]$ と $${fr(hit / g, tot / g)}$ は、色のついた長さが同じ`, ms: 900 }]);
@@ -182,7 +182,7 @@ export interface FinOpt {
   desc?: string;
   quiz?: Quiz[];
   why?: Why;
-  /** 式の左がわのことば（確率） */
+  /** 式の左側のことば（確率） */
   name?: string;
   /** 約分したあとの図 */
   goal?: string;
@@ -314,7 +314,7 @@ export function sumLine(cs: readonly number[]): Line | null {
 }
 /** 「数える」手の行：当てはまる数だけを書く（分数にするのは、次の手） */
 export const cntLine = (hit: number, unit: string = '通り'): Line => ctr(`#b{${hit}}"（${unit}）"`);
-/** 組をならべた文。多いときは、とちゅうを省く */
+/** 組をならべた文。多いときは、途中を省く */
 export function listT(xs: readonly string[], max: number = 8): string {
   return xs.length <= max ? xs.map((x) => `$${x}$`).join('、') : `${xs.slice(0, max - 1).map((x) => `$${x}$`).join('、')}、…（$${xs.length}$ 通り）`;
 }

@@ -38,7 +38,7 @@ function ratioQuiz(q: string, ok: number[], ng: readonly (readonly [number[], st
     seen.add(k(x[0]));
     out.push([`$${join(x[0])}$`, x[1]]);
   }
-  if (!out.length) out.push([`$${join(ok.map((n, i) => (i ? n : n + 1)))}$`, '計算を、もう一度たしかめよう']);
+  if (!out.length) out.push([`$${join(ok.map((n, i) => (i ? n : n + 1)))}$`, '計算を、もう一度確かめよう']);
   return choose(q, `$${join(ok)}$`, out);
 }
 
@@ -169,8 +169,8 @@ const link: Part = {
         const whyL = why('なぜ、$b$ をそろえるの？', '$b$ は**同じ1つの長さ**。それなのに数がちがうのは、めもり1つの大きさがちがうから。数をそろえると、めもりの大きさもそろう。', [{ play: [linkFig(t, 0), linkFig(t, 1)], ms: 1600, note: '$b$ の両はしが、上と下でぴったり合う' }], '$b$ の数がちがうまま、$a$ と $c$ をならべないこと。');
         if (same) b.step(ctr(`#a{a}:#c{b}=#a{${a}}:#c{${b0}}、#c{b}:#b{c}=#c{${c}}:#b{${d}}`), { label: 'b の数を見くらべる', desc: 'めもり1つの大きさが、上と下で同じ', fig: linkFig(t, 1), why: whyL });
         else {
-          b.step(ctr(`#a{a}:#c{b}=#a{${a}}:#c{${b0}}${k > 1 ? `=#a{${a * k}}:#c{${L}}` : ''}`), { label: '1つめの比をなおす', desc: k > 1 ? `両方の数に $${k}$ をかける` : `$b$ は $${L}$ なので、そのままでよい`, fig: linkFig(t, 0), why: whyL });
-          b.step(ctr(`#c{b}:#b{c}=#c{${c}}:#b{${d}}${m > 1 ? `=#c{${L}}:#b{${d * m}}` : ''}`), { label: '2つめの比をなおす', desc: m > 1 ? `両方の数に $${m}$ をかける。$b$ の長さがそろった` : `$b$ は $${L}$ なので、そのままでよい`, fig: linkFig(t, 1), ...(k > 1 || m > 1 ? { why: k > 1 ? whyScale(a, b0, k) : whyScale(c, d, m) } : {}) });
+          b.step(ctr(`#a{a}:#c{b}=#a{${a}}:#c{${b0}}${k > 1 ? `=#a{${a * k}}:#c{${L}}` : ''}`), { label: '1つめの比を直す', desc: k > 1 ? `両方の数に $${k}$ をかける` : `$b$ は $${L}$ なので、そのままでよい`, fig: linkFig(t, 0), why: whyL });
+          b.step(ctr(`#c{b}:#b{c}=#c{${c}}:#b{${d}}${m > 1 ? `=#c{${L}}:#b{${d * m}}` : ''}`), { label: '2つめの比を直す', desc: m > 1 ? `両方の数に $${m}$ をかける。$b$ の長さがそろった` : `$b$ は $${L}$ なので、そのままでよい`, fig: linkFig(t, 1), ...(k > 1 || m > 1 ? { why: k > 1 ? whyScale(a, b0, k) : whyScale(c, d, m) } : {}) });
         }
         b.add(ctr(`#a{a}:#c{b}:#b{c}=${col3(R)}${S[0] === R[0] ? '' : `=${col3(S)}`}`), {
           label: '1つの比にまとめる',

@@ -42,13 +42,13 @@ import {
   type Scene,
 } from './figs.ts';
 
-/** 底面の寸法の1つ。a→b の線の外がわ（d が正なら左がわ）に文字を置く。line なら点線もひく */
+/** 底面の寸法の1つ。a→b の線の外側（d が正なら左側）に文字を置く。line なら点線もひく */
 export interface Mark {
   id: string;
   a: P2;
   b: P2;
   v: string;
-  /** 文字を線からはなす長さ（px）。a から b を見て左がわが正 */
+  /** 文字を線からはなす長さ（px）。a から b を見て左側が正 */
   d: number;
   /** 底面の辺ではなく、中にひく線（三角形の高さなど） */
   inner?: boolean;
@@ -138,7 +138,7 @@ export class PrismFig {
     }
     return out;
   }
-  /** 中心角の数字を書く、中心からのきょり（半径の何倍か）。細いおうぎ形では、広い所まで外に出す */
+  /** 中心角の数字を書く、中心からの距離（半径の何倍か）。細いおうぎ形では、広い所まで外に出す */
   private get cornerAt(): number {
     const d = this.s.corner?.deg ?? 90;
     return d < 40 ? 0.62 : d < 70 ? 0.44 : 0.34;
@@ -252,7 +252,7 @@ export class PrismFig {
   private volume(v: string): El {
     const g = this.g;
     const c = inside(g.b, []);
-    /* 側面のまんなかあたり（手前に見えている所） */
+    /* 側面のまん中あたり（手前に見えている所） */
     const p = g.lie ? view3(g.p3([c[0] + (Math.max(...g.b.map((q) => q[0])) - c[0]) * 0.55, c[1]], g.h * 0.42), g.cam) : g.at([c[0], 0], g.h * 0.42);
     return txt('V', p, v, { pen: 'e', bold: true, size: 17, box: true });
   }
@@ -313,7 +313,7 @@ export class PrismFig {
       n = b.length;
     return b.map((p, i) => Math.hypot(b[(i + 1) % n][0] - p[0], b[(i + 1) % n][1] - p[1]));
   }
-  /** ひらいた図。hi は注目する所：base 底面、side 側面、edge 側面の横の長さ、all ぜんぶ */
+  /** ひらいた図。hi は注目する所：base 底面、side 側面、edge 側面の横の長さ、all 全部 */
   net(o: { hi?: 'base' | 'side' | 'edge' | 'all'; edges?: readonly (string | null)[]; sum?: string; S?: string; A?: string } = {}): Scene {
     const g = this.g,
       n = netTube('n', g.b, g.h, 1, this.cam, g.soft);

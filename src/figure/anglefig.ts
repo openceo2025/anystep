@@ -221,7 +221,7 @@ export interface AngSpec {
   bold?: boolean;
   /** おうぎ形をかかずに、文字だけ */
   bare?: boolean;
-  /** いくつかの角をまとめて外からかこむ、うすい弧（合計の 180° や、全体の角を書くとき）。文字は弧の外がわ（入らなければ、辺の外）に置く */
+  /** いくつかの角をまとめて外からかこむ、うすい弧（合計の 180° や、全体の角を書くとき）。文字は弧の外側（入らなければ、辺の外）に置く */
   span?: boolean;
   /** 文字の場所を自分で決める：頂点からの長さ（px）と、二等分線からのずれ（度） */
   at?: { d: number; off?: number };
@@ -258,7 +258,7 @@ export interface NameSpec {
   v: string;
   /** id（省くと 'v' と名前） */
   id?: string;
-  /** この点の反対がわ（外がわ）に、なるべく置く。省くと、線の少ないほう */
+  /** この点の反対側（外側）に、なるべく置く。省くと、線の少ないほう */
   from?: P2;
   pen?: Pen;
   o?: number;
@@ -332,12 +332,12 @@ const meets = (a: P2, b: P2, p: P2, q: P2): boolean => {
   const side = (u: P2, v: P2, w: P2): number => (v[0] - u[0]) * (w[1] - u[1]) - (v[1] - u[1]) * (w[0] - u[0]);
   return side(a, b, p) * side(a, b, q) < 0 && side(p, q, a) * side(p, q, b) < 0;
 };
-/** 向き d（度）が、角 w の中にあるか。g は、両はしから内がわへ入る幅（負なら、外へ広げる） */
+/** 向き d（度）が、角 w の中にあるか。g は、両はしから内側へ入る幅（負なら、外へ広げる） */
 const within = (d: number, w: Wedge, g: number = 0): boolean => {
   const x = mod360(d - w.a0 - g);
   return x > 0 && x < sizeW(w) - 2 * g;
 };
-/** 点 a から b へ引いた線が、とちゅうで、角 w のおうぎ形（半径 r）に入るか。はじめから中にあるときは、数えない */
+/** 点 a から b へ引いた線が、途中で、角 w のおうぎ形（半径 r）に入るか。はじめから中にあるときは、数えない */
 const enters = (a: P2, b: P2, w: Wedge, r: number): boolean => {
   const has = (p: P2): boolean => dist(w.o, p) < r && within(dirOf(w.o, p), w);
   if (has(a)) return false;
@@ -406,7 +406,7 @@ class Room {
   put(id: string, r: Rect): void {
     this.boxes.set(id, r);
   }
-  /** 置いた文字を、結ぶ線ごと取りのぞく（置きなおすとき） */
+  /** 置いた文字を、結ぶ線ごと取りのぞく（置き直すとき） */
   drop(id: string): void {
     this.boxes.delete(id);
     this.leads.delete(id);
@@ -488,7 +488,7 @@ class Room {
       });
     return k;
   }
-  /** そこに置いたときの、じゃまさ（0 なら何にも当たらない）。own は、その文字がついている角。lim をこえたら、とちゅうでやめる */
+  /** そこに置いたときの、じゃまさ（0 なら何にも当たらない）。own は、その文字がついている角。lim をこえたら、途中でやめる */
   cost(id: string, r: Rect, own?: Own, out: boolean = false, box: boolean = false, lim: number = Infinity): number {
     let c = 0;
     const over = Math.max(0, 3 - (r.x - r.hw)) + Math.max(0, r.x + r.hw - (FIG_W - 3)) + Math.max(0, 2 - (r.y - r.hh)) + Math.max(0, r.y + r.hh - (this.h - 2));
@@ -586,7 +586,7 @@ function angSpots(a: AngSpec, r: number, t: { hw: number; hh: number }, split: n
     const p = polar(o, d, dir);
     out.push({ x: p[0], y: p[1], base, ...(ex ? { out: true } : {}) });
   };
-  /** 辺の外がわ。細い線で結ぶ */
+  /** 辺の外側。細い線で結ぶ */
   const beside = (base: number): void => {
     if (w >= 150) return;
     for (const [side, s] of [
@@ -623,7 +623,7 @@ function angSpots(a: AngSpec, r: number, t: { hw: number; hh: number }, split: n
     const d0 = a.bare ? Math.max(11, 6 + reach(dir)) : big ? r * 0.62 : r + 1.5 + reach(dir);
     for (let i = 0; i < 26; i++) at(d0 + i * 3, dir, i * 0.62 + Math.abs(k) * 9 + late);
   }
-  /* 中に、よい場所が無いときは、辺の外がわに出して、細い線で結ぶ。せまい角ほど、外に出しやすくする */
+  /* 中に、よい場所が無いときは、辺の外側に出して、細い線で結ぶ。せまい角ほど、外に出しやすくする */
   beside(w < 34 ? 7.5 : 9.5);
   return out;
 }
@@ -737,7 +737,7 @@ export function angleScene(s: FigSpec, prev?: Scene | null): Scene {
     }
     return spots;
   };
-  /* 角が動いたり回ったりしたときは、文字の場所も選びなおす */
+  /* 角が動いたり回ったりしたときは、文字の場所も選び直す */
   const wasAng = new Map((prev?.els ?? []).filter((e): e is AngEl => e.k === 'ang').map((e) => [e.id, e]));
   const stays = (a: AngSpec): boolean => {
     const e = wasAng.get(a.id);
@@ -825,7 +825,7 @@ export function angleScene(s: FigSpec, prev?: Scene | null): Scene {
   };
   const live = jobs.filter((j) => j.spots.length);
   for (const j of live) j.spots.sort((a, b) => a.base - b.base);
-  /* 3回まわす：1回めに置いた文字を見ながら、あとの文字と重なったものを置きなおす */
+  /* 3回まわす：1回めに置いた文字を見ながら、あとの文字と重なったものを置き直す */
   for (let round = 0; round < 3; round++) {
     const old = live.map((j) => pos.get(j.id));
     for (const j of live) place(j);

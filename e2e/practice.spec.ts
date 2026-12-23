@@ -34,7 +34,7 @@ async function pick(page: Page, n: number, eq: string): Promise<ReturnType<Page[
   return c;
 }
 
-test('やってみる：まちがえる → 一言が出て、正解は見せない → えらび直す → 動く → さいごに、気をつけるところ', async ({ page }) => {
+test('やってみる：まちがえる → 一言が出て、正解は見せない → えらび直す → 動く → 最後に、気をつけるところ', async ({ page }) => {
   await page.goto(Q);
   await expect(page.locator('#sv-lv')).toHaveText('やってみる・初級');
   await expect(quiz(page, 1)).toContainText('移項すると、どうなる？');
@@ -59,7 +59,7 @@ test('やってみる：まちがえる → 一言が出て、正解は見せな
   await expect(page.locator('#done .miss')).toContainText('符号が変わるよ');
 });
 
-test('やってみる：ぜんぶ1回目で正解すると、ホームに星がつく。キーボードの数字でもえらべる', async ({ page }) => {
+test('やってみる：全部1回目で正解すると、ホームに星がつく。キーボードの数字でもえらべる', async ({ page }) => {
   await page.goto('/equation/');
   await page.click('#mode-try');
   await expect(page.locator('#mode-try')).toHaveAttribute('aria-pressed', 'true');
@@ -69,7 +69,7 @@ test('やってみる：ぜんぶ1回目で正解すると、ホームに星が�
   for (const [i, t] of ['5x − 2x = 4 + 8', '3x = 12', 'x = 4'].entries()) {
     await page.keyboard.press(String((await at(page, i + 1, t)) + 1));
   }
-  await expect(page.locator('#done')).toContainText('ぜんぶ1回目で正解！');
+  await expect(page.locator('#done')).toContainText('全部1回目で正解！');
   /* 「見るで確かめる」：同じ問題を、見て学ぶで開く */
   await page.click('#d-mode');
   await expect(page).toHaveURL(/\?q=5x-8E2xP4&lv=1$/);
@@ -81,7 +81,7 @@ test('やってみる：ぜんぶ1回目で正解すると、ホームに星が�
   await expect(page.locator('#mode-try')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('紙で解く：問題だけを出し、答え合わせは自分でえらぶ。とちゅうを見たらクリアにしない', async ({ page }) => {
+test('紙で解く：問題だけを出し、答え合わせは自分でえらぶ。途中を見たらクリアにしない', async ({ page }) => {
   await page.goto('/equation/');
   await page.click('#mode-paper');
   await expect(page.locator('#mode-paper')).toHaveAttribute('aria-pressed', 'true');
@@ -98,7 +98,7 @@ test('紙で解く：問題だけを出し、答え合わせは自分でえら�
   await expect(page.locator('#done')).toContainText('答え x = 4');
   await expect(page.locator('#ctrl-paper')).toBeHidden();
   await page.click('#d-ok');
-  await expect(page.locator('#done .score')).toContainText('とちゅうを見ずに解けるかな');
+  await expect(page.locator('#done .score')).toContainText('途中を見ずに解けるかな');
 
   /* もう一度、何も見ずに解いて、合っていた → クリア */
   await page.click('#d-replay');
@@ -135,7 +135,7 @@ test('まちがえた問題：取っておいて、もう一度解いて、で�
   await page.locator('.ag.miss').click();
   await expect(page).toHaveURL(/\/equation\/\?q=5x-8E2xP4&lv=1&m=t$/);
   for (const [i, t] of ['5x − 2x = 4 + 8', '3x = 12', 'x = 4'].entries()) await pick(page, i + 1, t);
-  await expect(page.locator('#done')).toContainText('ぜんぶ1回目で正解！');
+  await expect(page.locator('#done')).toContainText('全部1回目で正解！');
   await page.click('#sv-back');
   await expect(page.locator('#go-miss')).toBeHidden();
 });

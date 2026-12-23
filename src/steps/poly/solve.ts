@@ -61,7 +61,7 @@ export function solveMono(ex: MonoEx): KitSolution {
     only = pow && ex.fs.length === 1;
   b.start(calc0(monoMx(ex)), {
     label: '問題の式',
-    desc: only ? '指数は、**かっこの中ぜんぶ**についている。何を何回かけるのかを見よう' : `${pow ? 'まず、かっこの累乗を計算しよう。' : ''}${div ? '÷ のすぐあとの式が、**わる式**。分数の形にして約分する' : '× だけの式。**数どうし・文字どうし**をかける'}`,
+    desc: only ? '指数は、**かっこの中全部**についている。何を何回かけるのかを見よう' : `${pow ? 'まず、かっこの累乗を計算しよう。' : ''}${div ? '÷ のすぐあとの式が、**わる式**。分数の形にして約分する' : '× だけの式。**数どうし・文字どうし**をかける'}`,
     goal: only ? 'かっこの累乗を、計算する' : div ? '分数の形にして、約分する' : '数と文字に分けて、かける',
     ...(pic ? { fig: pic.first } : {}),
   });
@@ -72,7 +72,7 @@ export function solveMono(ex: MonoEx): KitSolution {
       v = Object.keys(t.m)[0];
     b.ask(
       choose('計算すると、どれ？', `$${r.mx}$`, [
-        v ? [`$${pMxs([{ c: t.c, m: { ...t.m, [v]: (t.m[v] ?? 0) + 1 } }])}$`, `$${v}$ が、ぜんぶで何個かけてあるかを数えよう`] : null,
+        v ? [`$${pMxs([{ c: t.c, m: { ...t.m, [v]: (t.m[v] ?? 0) + 1 } }])}$`, `$${v}$ が、全部で何個かけてあるかを数えよう`] : null,
         [`$${pMxs([{ c: qmul(t.c, Q(2)), m: t.m }])}$`, '文字の前の数は、数どうしをかけたもの。文字が何個あるかとは、べつだよ'],
       ]),
     );
@@ -181,7 +181,7 @@ export function solveAB(p: PAB): KitSolution {
         quiz: choose('A と B に式を入れると、どれ？', `$${okS}$`, [
           [`$${bare(g1, p.m, true)}${bare(g2, p.n, false)}$`, '式はひとまとまり。かっこをつけて入れよう'],
           !sameExpr(ndsMx(back, null), okS) && [`$${ndsMx(back, null)}$`, 'A と B が、入れかわっていないかな'],
-          [`$${flip}$`, `$${name}$ の、まん中の符号をたしかめよう`],
+          [`$${flip}$`, `$${name}$ の、まん中の符号を確かめよう`],
         ], undefined, sameExpr),
         ...(st ? st.show(c.zones(), 'A と B の式をかっこでくるんで入れた図') : {}),
       });
@@ -247,7 +247,7 @@ function solveCol(p: PAB): KitSolution {
         const half = dn.map((t, i) => (i ? t : { ...t, c: qneg(t.c) }));
         b.add(table(D, '＋'), {
           label: 'ひく式の符号を変える',
-          goal: 'ひき算を、たし算になおす',
+          goal: 'ひき算を、たし算に直す',
           desc: `$${n2}$ の全部の項の符号を変えて、たし算にする。${list(dn)} は ${list(D)} になる`,
           flip: D.map((t) => t.id),
           merge: {},
@@ -273,7 +273,7 @@ function solveCol(p: PAB): KitSolution {
       b.ask(choose('列ごとに計算すると、どれ？', `$${plainMx(ans)}$`, [
         near && near.length ? [`$${plainMx(near)}$`, `$${plainMx(all[one])}$ を、符号に気をつけて計算しよう`] : null,
         wrong.length ? [`$${plainMx(wrong)}$`, 'たてに見て、たし算をしよう'] : null,
-        [`$${plainMx(ans.map((t) => ({ ...t, c: qneg(t.c) })))}$`, '符号を、もう一度たしかめよう'],
+        [`$${plainMx(ans.map((t) => ({ ...t, c: qneg(t.c) })))}$`, '符号を、もう一度確かめよう'],
       ], undefined, sameExpr));
       const posed = all.map((x) => (st ? x.map((t) => st.blk(t)) : []));
       const got: Term[] = [];
@@ -378,7 +378,7 @@ export function solveHole(p: PHole): KitSolution {
       const back = add ? `(${a1})+(${r.mx})` : `(${a1})-(${r.mx})`;
       const hit = pickEnv(vars, (env) => valOf(back, env));
       if (hit && !qeq(valOf(back, hit.env), evalQ(p.C, hit.env))) throw new Error('（　）の答えが合わない');
-      return b.done({ answer: ansText(r.mx, r.split), check: `（　）に入れて、計算してみよう。\n$${back}$ をまとめると $${c1}$。右の式と同じ！`, doneGoal: '（　）に入る式がわかった！' });
+      return b.done({ answer: ansText(r.mx, r.split), check: `（　）に入れて、計算してみよう。\n$${back}$ をまとめると $${c1}$。右の式と同じ！`, doneGoal: '（　）に入る式が分かった！' });
     }),
   );
 }

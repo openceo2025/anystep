@@ -145,7 +145,7 @@ export const crossMod: Mod<CrossP> = {
     const chk = ps.map((p, i) => `$${names[i]}$ は $${suMx(suSq(a, p[0]))}$`).join('、');
     return finish(b, cx, {
       answer: ps.map((p, i) => `$${suP(names[i], p)}$`).join('、'),
-      check: `$y$ 座標は②で計算したので、①の式でもたしかめる。$x$ 座標を $${paMx(a)}$ に入れると、$y$ は、${chk}。どちらの式でも同じ！`.replace('どちらの式でも同じ！', '②で求めた数と同じ！'),
+      check: `$y$ 座標は②で計算したので、①の式でも確かめる。$x$ 座標を $${paMx(a)}$ に入れると、$y$ は、${chk}。どちらの式でも同じ！`.replace('どちらの式でも同じ！', '②で求めた数と同じ！'),
       doneGoal: '交点の座標が求められた！',
     });
   },
@@ -336,7 +336,7 @@ export const slMod: Mod<SlP> = {
         quiz: ask('直線の式は、どれ？', `$${lnMx(l)}$`, [
           [`$${lnMx({ a: l.a, b: A[1] })}$`, `$A$ は、$y$ 軸の上の点ではないよ。$y$ 座標が、そのまま切片になるかな`],
           [`$${lnMx({ a: l.a, b: qadd(A[1], qmul(l.a, A[0])) })}$`, '移項するときに、符号は変えたかな'],
-          l.b.n !== 0 && [`$${lnMx({ a: l.a, b: qneg(l.b) })}$`, '切片の符号を、たしかめよう'],
+          l.b.n !== 0 && [`$${lnMx({ a: l.a, b: qneg(l.b) })}$`, '切片の符号を、確かめよう'],
         ]),
       });
       const ax = `${qeq(l.a, Q1) ? '' : qeq(l.a, Q(-1)) ? '-' : `${nMx(l.a)}×`}#b{${qeq(l.a, Q1) ? nMx(A[0]) : pMx(A[0])}}`;
@@ -345,7 +345,7 @@ export const slMod: Mod<SlP> = {
     }
     crossHand(b, cx, { a, l, names: lt(t.p, t.q) ? ['', 'B'] : ['B', ''], skip: `$x=${nMx(t.p)}$ は、点 $A$ のほう`, nl: '直線', goal: 'もう1つの交点 B の x 座標を求める式をつくる' });
     const B = onP(a, t.q);
-    return finish(b, cx, { answer: `直線の式 $${lnMx(l)}$、$${nP('B', B)}$`, check: `$A$ と $B$ の座標から、傾きを計算しなおす。$[${nMx(B[1])}-${pMx(A[1])}/${nMx(B[0])}-${pMx(A[0])}]=${nMx(t.m)}$。問題の傾きと同じ！`, doneGoal: '直線の式と、点 B が求められた！' });
+    return finish(b, cx, { answer: `直線の式 $${lnMx(l)}$、$${nP('B', B)}$`, check: `$A$ と $B$ の座標から、傾きを計算し直す。$[${nMx(B[1])}-${pMx(A[1])}/${nMx(B[0])}-${pMx(A[0])}]=${nMx(t.m)}$。問題の傾きと同じ！`, doneGoal: '直線の式と、点 B が求められた！' });
   },
 };
 
@@ -425,7 +425,7 @@ export const rateMod: Mod<RateP> = {
       label: '近道 a(p＋q) を使う',
       goal: '増加量を求めずに、すぐ計算する方法を知る',
       desc: `$a$ に、はじめの $x$ とおわりの $x$ の**和**をかける。$${nMx(r)}$`,
-      quiz: ask('$y=ax^2$ で、$x$ が $p$ から $q$ まで増えるときの変化の割合は？', '$a(p+q)$', [['$a(q-p)$', `この問題の数で、たしかめてみよう。$${nMx(a)}×(${nMx(q)}-${pMx(p)})$ は、さっきの答えと同じかな`], ['$a$', '変化の割合がいつも $a$ なのは、一次関数 $y=ax+b$ だよ'], ['$2a$', '$p$ と $q$ が変わると、変化の割合も変わるよ']]),
+      quiz: ask('$y=ax^2$ で、$x$ が $p$ から $q$ まで増えるときの変化の割合は？', '$a(p+q)$', [['$a(q-p)$', `この問題の数で、確かめてみよう。$${nMx(a)}×(${nMx(q)}-${pMx(p)})$ は、さっきの答えと同じかな`], ['$a$', '変化の割合がいつも $a$ なのは、一次関数 $y=ax+b$ だよ'], ['$2a$', '$p$ と $q$ が変わると、変化の割合も変わるよ']]),
     });
     b.step(eq('"変化の割合"', `#a{${nMx(a)}}×(#b{${nMx(p)}}+#b{${pMx(q)}})`), { label: '公式に入れる', desc: `$a=${nMx(a)}$、$p=${nMx(p)}$、$q=${nMx(q)}$ を、$a(p+q)$ に入れる`, fig: cx.fig('2点の x 座標', ...[p, q].map((x, i) => (x.n ? cx.bd.dot(`x${i}`, [x, Q0], { v: '', pen: 'b', hot: true }) : []))), fresh: true, why: whyRate(a, p, q) });
     b.step(eq('"変化の割合"', `${nMx(a)}×${pMx(s)}=${nMx(r)}`), { label: '計算する', desc: '増加量から求めた数と、同じになった', fig: cx.fig(`傾きは ${alt(nMx(r))}`) });

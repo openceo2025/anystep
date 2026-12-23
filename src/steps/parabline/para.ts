@@ -27,7 +27,7 @@ export interface FigO {
 /** 放物線 y＝ax² と、その上の点。点は、はじめは名前だけ（座標は、求めてから書く） */
 export function cxOf(a: Rat, ps: readonly (readonly [n: string, x: Rat, a?: Rat])[], o: FigO = {}): Cx {
   const pts = ps.map(([, x, k]) => onP(k ?? a, x)),
-    /* 放物線の両がわの枝が見えるように、反対がわも少し入れる */
+    /* 放物線の両側の枝が見えるように、反対側も少し入れる */
     w = Math.max(...pts.map((p) => Math.abs(qnum(p[0]))), ...(o.see ?? []).map((p) => Math.abs(typeof p[0] === 'number' ? p[0] : qnum(p[0]))), 2) * 0.62,
     bd = new Board([O, ...pts, ...(o.see ?? []), [-w, 0], [w, 0]], { h: o.h, same: o.same, later: o.later });
   const cx = new Cx(bd).put('f', bd.para('f', a, { name: o.name }));
@@ -53,7 +53,7 @@ export function whyOn(a: Rat, x: Rat, n: string): Why {
   };
   return why(
     'なぜ、x を入れると y が分かるの？',
-    `放物線は、**$${paMx(a)}$ に合う点を、ぜんぶ集めたもの**。だから、$x$ 座標を決めると、$y$ 座標も1つに決まる。`,
+    `放物線は、**$${paMx(a)}$ に合う点を、全部集めたもの**。だから、$x$ 座標を決めると、$y$ 座標も1つに決まる。`,
     [
       { play: xs.map(f), ms: 1000, note: '#b{だいだい}の点（$x$ 座標）から、放物線にぶつかるまで、たてに進む。その高さが $y$ 座標' },
       { lines: ctr(`${n}": "x=${nMx(x)}" → "y=${nMx(yOn(a, x))}`) },
@@ -124,8 +124,8 @@ export function whySplit(t: SplitO): Why {
 }
 /** t＝0 は、答えにしない */
 export function whyPlus(v: string, what: string): Why {
-  return why(`なぜ、${v}＞0 だけを答えにするの？`, `二次方程式は、**式に合う数**をぜんぶ見つける。その中から、**問題に合う数**だけをえらぶのは、自分の仕事。`, [
-    { lines: ctr(`${v}=0`), note: `$${v}=0$ だと、点がぜんぶ原点 $O$ に重なって、${what}ができない` },
+  return why(`なぜ、${v}＞0 だけを答えにするの？`, `二次方程式は、**式に合う数**を全部見つける。その中から、**問題に合う数**だけをえらぶのは、自分の仕事。`, [
+    { lines: ctr(`${v}=0`), note: `$${v}=0$ だと、点が全部原点 $O$ に重なって、${what}ができない` },
     { text: '問題文の「$x$ 座標は正」のような条件も、ここで使う。解いたあとに、もう一度問題を読もう。' },
   ]);
 }
@@ -232,7 +232,7 @@ export function solveQuad(b: Builder, cx: Cx, L: string, R: string, o: { v?: str
   const q = new Quad(L, R, { v: o.v ?? 'x' }),
     label = o.label ?? '二次方程式を解く',
     r = q.solve(b, { fold: label, goal: o.goal ?? `二次方程式を解いて、${o.v ?? 'x'} の値を求める` });
-  /* 解けたので、目もりの数を出して、図でもたしかめられるようにする */
+  /* 解けたので、目もりの数を出して、図でも確かめられるようにする */
   cx.bd.quiet = false;
   if (o.fig) LATER.set(cx, [...(LATER.get(cx) ?? []), { label, fig: o.fig(r) }]);
   return r;
@@ -395,7 +395,7 @@ export function splitHand(b: Builder, cx: Cx, t: SplitO): { S: Rat; SA: Rat; SB:
       ? {}
       : {
           quiz: askW(`$${all}$ の面積は、どう考えるとよい？`, inn ? `${line}で、2つの三角形に分ける` : `${line}を底辺とみて、大きい三角形から小さい三角形をひく`, [
-            [`$${side(t.nA, t.nB)}$ を底辺にして、長さをはかる`, `$${side(t.nA, t.nB)}$ はななめ。方眼のます目では、長さが数えられないよ`],
+            [`$${side(t.nA, t.nB)}$ を底辺にして、長さをはかる`, `$${side(t.nA, t.nB)}$ はななめ。方眼のマス目では、長さが数えられないよ`],
             inn ? [`$${s}$ と、$${side(t.nA, t.nB)}$ をかける`, `$${s}$ と $${side(t.nA, t.nB)}$ は、垂直とはかぎらないよ`] : [`${line}を底辺とみて、2つの三角形をたす`, `$${t.nA}$ と $${t.nB}$ は、${line}の同じがわにあるよ。たすと、はみ出してしまう`],
           ]),
         }),

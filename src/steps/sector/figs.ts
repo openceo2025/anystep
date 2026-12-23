@@ -36,7 +36,7 @@ export function unroll(c: P2, R: number, a0: number, a1: number, to: P2, u: numb
   const d1 = Math.round(d0 / 180) * 180;
   return bend(L, (1 - u) / R, lerpP(polar(c, R, am), to, u), d0 + (d1 - d0) * u);
 }
-/** 円周の外がわ・内がわに置く文字。向き deg に d px はなす。文字の幅の分も、はなして置く */
+/** 円周の外側・内側に置く文字。向き deg に d px はなす。文字の幅の分も、はなして置く */
 export function ringTxt(id: string, c: P2, R: number, deg: number, v: string, o: Parameters<typeof txt>[3] & { d?: number } = {}): El {
   const { d = 7, ...rest } = o;
   const s = rest.size ?? 15,

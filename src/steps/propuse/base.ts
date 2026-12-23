@@ -68,7 +68,7 @@ export interface DuoState {
   /** 軸の上の数 */
   gx?: string;
   gy?: string;
-  /** グラフ：'no' まだ無い、'part' いまの点まで（先は点線）、'all' ぜんぶ */
+  /** グラフ：'no' まだ無い、'part' いまの点まで（先は点線）、'all' 全部 */
   curve?: 'no' | 'part' | 'all';
   /** 分かっている組の点も残す（その軸の数） */
   ref?: { x: number; gx?: string; gy?: string };

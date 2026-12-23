@@ -293,7 +293,7 @@ export class Chase {
       label: o.label,
       goal: o.goal,
       desc: o.desc,
-      quiz: o.quiz ?? choose(`${M(this.t(K))} の大きさは？`, M(dg(r)), ngd(r, [[q, '二等分線で、2つに分かれているよ'], [half(rest(q)), 'どの角を2等分したのかを、図でたしかめよう'], [rest(q), 'となり合う角ではなく、二等分した角を求めよう']])),
+      quiz: o.quiz ?? choose(`${M(this.t(K))} の大きさは？`, M(dg(r)), ngd(r, [[q, '二等分線で、2つに分かれているよ'], [half(rest(q)), 'どの角を2等分したのかを、図で確かめよう'], [rest(q), 'となり合う角ではなく、二等分した角を求めよう']])),
     });
     const s1 = this.show([W, K]);
     this.b.step(eq(nK, `${mv}÷2`), { label: '式にする', desc: o.desc, ...s1, ...(o.why ? { why: o.why } : {}) });

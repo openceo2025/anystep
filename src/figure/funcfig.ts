@@ -16,16 +16,16 @@
  *      const F = new FuncFig({ xs: [-1, 0, 1, 2, 3], ys: (x) => qadd(qmul(Q(2), x), Q(3)), top: HOP, bottom: HOP });
  *      F.scene({ y: 'none', alt: '…' })                         // 表の y は空らん。グラフは軸だけ
  *      F.scene({ y: [0, 1], pick: { 1: 'b' }, alt: '…' })       // 0・1 番目の列の y が入り、その点がグラフに落ちる。1 番目の列と点が、同じ色で光る
- *      F.scene({ y: [0, 1], mark: { 2: '？' }, alt: '…' })      // まだ分からないますに「？」
+ *      F.scene({ y: [0, 1], mark: { 2: '？' }, alt: '…' })      // まだ分からないマスに「？」
  *      F.scene({ hops: [hop('x', 1, 2, '+1'), hop('y', 1, 2, '+2')], on: F.g.line('f', 2, 3), eq: 'y=2x+3', alt: '…' })
  *    ・new は1回だけ。同じ F から、手ごとに scene を作る（表の列・目もり・点の場所が動かない）。
  *    ・表の x が同じ間かくで 0 をはさむときは、**表の列とグラフの x の位置が、たてにそろう**（列の真下に、その点がある）。
  *      そろえられないとき（1, 3, 4, 8 など）や align: false のときは、グラフの範囲を別に決める（F.aligned で分かる）。
- *    ・y が見えている列の点は、表のますからグラフまで飛んでいく（同じ id の点が、表の中で待っている）。何も書かなくてよい。
+ *    ・y が見えている列の点は、表のマスからグラフまで飛んでいく（同じ id の点が、表の中で待っている）。何も書かなくてよい。
  *    ・y は整数・分数・小数（dec: true）。反比例の x＝0 のように値が無い所は null にすると、× と出る。
  *    ・on には、graph.ts の Plane の部品を、数学の座標のまま書ける。line・horiz・vert・hyper・pt・guide・stair は「部品のならび」なので
  *      [...F.g.line('f', 2, 3)]、fn・parab・region は「部品1つ」なので [F.g.parab('f', 1)] と書く。
- *    ・表のますの真ん中（紙の px）は F.cell(段, 列の番号)。段は 0 が x、1 が y。over に書く部品の置き場所に使う。
+ *    ・表のマスのまん中（紙の px）は F.cell(段, 列の番号)。段は 0 が x、1 が y。over に書く部品の置き場所に使う。
  *    ・式（eq）の場所は、点・軸・on の文字にかさならない所を自動でえらぶ。決めたいときは eq: { v: 'y=2x+3', at: 'br' }。
  *    ・表だけでよいときは plane: false。グラフの範囲を決めたいときは plane: { x: [-6, 6], y: [-4, 4] }（つまみで動かす図では、かならず決める）。
  *    ・まとめの図で指で動かす点は、id が fp-列の番号。動かした先は F.inv(p) で数学の座標になる。
@@ -49,7 +49,7 @@
  *      { fig: g.scene([…, ...R.walk(1)], '…'), tween: (t) => g.scene([…, ...R.walk(t)], '…'), ms: 2000 }
  *    で、点が左の端から右の端まで歩き、**通った所の y が、y 軸にぬられていく**（変域が何かが、いちばんよく分かる見せ方）。
  *    端の数を前の手で出してあるなら、R.walk(t, { yt: [true, true] })。
- *    y＝ax² のように、とちゅうで向きが変わるときは turn を書く（y の変域の端が、そこになる）：
+ *    y＝ax² のように、途中で向きが変わるときは turn を書く（y の変域の端が、そこになる）：
  *      new RangeFig(g, { f: (x) => x * x, x: [-1, 2], turn: { x: 0, t: '0' } })
  *    y の変域から x の変域を求めるときは from: 'y'（帯の向きが逆になる）。R.lo・R.hi が y の変域の両はし。
  *    x ≧ 3 のように片側だけのときは x: [3, Infinity]（帯が図のふちまでのびて、矢印がつく）。
@@ -106,7 +106,7 @@ export interface Box {
   w: number;
   h: number;
 }
-/** 座標平面（Plane）を、紙の上の四角の中に置いたもの。Plane の部品（数学の座標）を、紙の座標になおす */
+/** 座標平面（Plane）を、紙の上の四角の中に置いたもの。Plane の部品（数学の座標）を、紙の座標に直す */
 export class Board {
   readonly g: Plane;
   readonly box: Box;
@@ -135,7 +135,7 @@ export class Board {
   put(els: readonly Maybe<El>[]): El[] {
     return real(els).map((e) => this.one(e));
   }
-  /** 方眼・軸・目もり。軸の名前は、せまい所に置けるように、軸の先の内がわに書く */
+  /** 方眼・軸・目もり。軸の名前は、せまい所に置けるように、軸の先の内側に書く */
   base(): El[] {
     const o0 = this.g.x0 <= 0 && this.g.x1 >= 0 && this.g.y0 <= 0 && this.g.y1 >= 0;
     return this.put(this.g.base()).flatMap((e): El[] => {
@@ -162,7 +162,7 @@ export class Board {
       case 'arc':
         return { ...e, id, c: this.at(e.c), r: e.r * kx, ry: (e.ry ?? e.r) * ky };
       case 'ang': {
-        /* 角は、紙の上の見た目の向きになおす（たてとよこの縮尺がちがうので） */
+        /* 角は、紙の上の見た目の向きに直す（たてとよこの縮尺がちがうので） */
         const R = Math.PI / 180,
           px = (a: number): number => Math.atan2(Math.sin(a * R) * ky, Math.cos(a * R) * kx) / R;
         const a0 = px(e.a0);
@@ -211,7 +211,7 @@ export interface Hop {
 }
 /** 表の矢印。色は、x の段がだいだい、y の段が緑 */
 export const hop = (row: 'x' | 'y', from: number, to: number, v?: string, o: Partial<Pick<Hop, 'pen' | 'lift' | 'hot'>> = {}): Hop => ({ row, from, to, ...(v ? { v } : {}), ...o });
-/** となりあう列ぜんぶに、同じ段の矢印をつける。v は、文字か、番号から文字を作る関数 */
+/** となりあう列全部に、同じ段の矢印をつける。v は、文字か、番号から文字を作る関数 */
 export const hopsAll = (row: 'x' | 'y', n: number, v: string | ((i: number) => string | undefined), o: Partial<Pick<Hop, 'pen' | 'hot'>> = {}): Hop[] =>
   Array.from({ length: Math.max(0, n - 1) }, (_, i) => hop(row, i, i + 1, typeof v === 'string' ? v : v(i), o));
 
@@ -242,7 +242,7 @@ export interface FuncFigOpt {
   ys?: ((x: Rat) => Num | null) | readonly (Num | null)[];
   /** 表の段の名前（記法）。省くと x と y */
   names?: readonly [string, string];
-  /** グラフの範囲や軸の名前。省くと、表の点がぜんぶ入る範囲を自動で決める。false なら、表だけの図 */
+  /** グラフの範囲や軸の名前。省くと、表の点が全部入る範囲を自動で決める。false なら、表だけの図 */
   plane?: Partial<PlaneOpt> | false;
   /** 表の点のほかに、グラフに入れたい点（数学の座標） */
   extra?: readonly P2[];
@@ -256,20 +256,20 @@ export interface FuncFigOpt {
   /** 1段の高さ（省くと、分数があれば 34、無ければ 26）と、文字の大きさ */
   rowH?: number;
   size?: number;
-  /** 図ぜんたいの高さ（px）。省くと、グラフがあれば 264 */
+  /** 図全体の高さ（px）。省くと、グラフがあれば 264 */
   h?: number;
   /** 数を、小数で書く（割り切れないときは分数） */
   dec?: boolean;
 }
 export type Corner = 'tl' | 'tr' | 'bl' | 'br';
 export interface FuncView {
-  /** 表の y が見えている列（番号）。省くと、ぜんぶ */
+  /** 表の y が見えている列（番号）。省くと、全部 */
   y?: readonly number[] | 'all' | 'none';
   /** グラフに点が出ている列。省くと、y が見えている列 */
   dots?: readonly number[] | 'all' | 'none';
   /** 色をつける列（番号 → 色）。表の列とグラフの点が、同じ色で光る */
   pick?: Readonly<Record<number, Pen>>;
-  /** y が見えていないますに書く文字（番号 → 記法。'？' など） */
+  /** y が見えていないマスに書く文字（番号 → 記法。'？' など） */
   mark?: Readonly<Record<number, string>>;
   /** 表の矢印 */
   hops?: readonly Hop[];
@@ -376,7 +376,7 @@ export class FuncFig {
     const longX = mWidth(mx(po.xName ?? 'x')) > 1.6,
       longY = mWidth(mx(po.yName ?? 'y')) > 1.6;
     const hh = H - tb;
-    /* y の範囲は、点がぜんぶ入るように自動で決める。よこは、表とそろえるなら表の列から決める */
+    /* y の範囲は、点が全部入るように自動で決める。よこは、表とそろえるなら表の列から決める */
     const auto0 = planeFor(pts.length ? pts : [[0, 0]], { least: 4, cx: 12, cy: Math.max(6, Math.round(hh / 17)), ...po });
     /* 数字は、たてに 24px より近づかないように、とばして書く */
     const [Y0, Y1] = po.y ?? [auto0.y0, auto0.y1];
@@ -405,7 +405,7 @@ export class FuncFig {
   num(q: Num): string {
     return nMx(toQ(q), !!this.o.dec);
   }
-  /** 表の、その列の真ん中（紙の px）。row は 0 が x の段、1 が y の段 */
+  /** 表の、その列のまん中（紙の px）。row は 0 が x の段、1 が y の段 */
   cell(row: 0 | 1, i: number): [number, number] {
     return this.t!.mid(row, i + 1);
   }
@@ -449,7 +449,7 @@ export class FuncFig {
           els.push(seg(`fd-${i}`, at(cx, y1), [cx, p[1]], { dash: true, w: 1.3, pen: v.pick?.[i] ?? 'g', enter: 'fade' }));
         }
       els.push(...this.table(v).els.filter((e) => e.k !== 'txt' || e.v));
-      /* 線をぜんぶ引いてから、文字を書く（長い矢印が、短い矢印の文字の上を通らないように） */
+      /* 線を全部引いてから、文字を書く（長い矢印が、短い矢印の文字の上を通らないように） */
       const hs = (v.hops ?? []).map((h) => this.hop(h, top, y1));
       els.push(...hs.flatMap((h) => h.slice(0, 1)), ...hs.flatMap((h) => h.slice(1)));
       if (v.side) {
@@ -465,7 +465,7 @@ export class FuncFig {
       }
     }
     if (v.eq && B) els.push(this.eq(typeof v.eq === 'string' ? { v: v.eq } : v.eq, B, B.put(v.on ?? [])));
-    /* 点：グラフにまだ出ていない点は、表の y のますの中で、見えないまま待っている。出すときは、そこから飛んでいく */
+    /* 点：グラフにまだ出ていない点は、表の y のマスの中で、見えないまま待っている。出すときは、そこから飛んでいく */
     if (B && this.t)
       this.xs.forEach((x, i) => {
         const y = this.ys[i];
@@ -490,7 +490,7 @@ export class FuncFig {
     const x0 = this.cell(0, h.from)[0] + 4 * s,
       x1 = this.cell(0, h.to)[0] - 4 * s,
       y = up ? top - 2.5 : y1 + 2.5;
-    /* 2段目の矢印は、1段目の文字の外がわを通る */
+    /* 2段目の矢印は、1段目の文字の外側を通る */
     const H = 8 + (lift - 1) * 19;
     const out: El[] = [arcArrow(id, x0, x1, y, H, { up, pen, ...(h.hot ? { hot: true } : {}) })];
     if (h.v) {
@@ -578,7 +578,7 @@ export interface RangeSpec {
   xt?: readonly [string, string];
   /** 左の端・右の端での y の書き方（記法）。省くと、そのままの数 */
   yt?: readonly [string, string];
-  /** とちゅうで増え方の向きが変わる所（y＝ax² なら { x: 0, t: '0' }） */
+  /** 途中で増え方の向きが変わる所（y＝ax² なら { x: 0, t: '0' }） */
   turn?: { x: number; t: string };
   /** どちらから求めるか。省くと x の変域から */
   from?: 'x' | 'y';
@@ -673,7 +673,7 @@ export class RangeFig {
       inc = r.inc ?? [true, true];
     this.r = r = { ...r, x: [p, q] };
     this.xe = [inf[0] ? g.x0 + 12 / this.kx : p, inf[1] ? g.x1 - 14 / this.kx : q];
-    /* とちゅうの折り返し点がぬけないように、点のならびに入れておく */
+    /* 途中の折り返し点がぬけないように、点のならびに入れておく */
     const xs = Array.from({ length: SAMPLES + 1 }, (_, i) => p + ((q - p) * i) / SAMPLES);
     if (r.turn && r.turn.x > p && r.turn.x < q) {
       const k = Math.min(SAMPLES - 1, Math.max(1, Math.round(((r.turn.x - p) / (q - p)) * SAMPLES)));
@@ -700,7 +700,7 @@ export class RangeFig {
     this.spots = this.place();
   }
 
-  /** 端の数を書く場所を決める。数どうし・帯・グラフ・軸にかさならない組み合わせを、ぜんぶためしてえらぶ */
+  /** 端の数を書く場所を決める。数どうし・帯・グラフ・軸にかさならない組み合わせを、全部ためしてえらぶ */
   private place(): Map<string, Spot> {
     const { g, r, kx, ky, ax, ay, lo, hi } = this;
     const X = (x: number): number => (x - g.x0) * kx,
@@ -714,7 +714,7 @@ export class RangeFig {
       if (this.inf[i]) return;
       const [w, h] = size(t),
         d = h > 20 ? 22 : 15,
-        /* グラフのある側の反対がわに書く */
+        /* グラフのある側の反対側に書く */
         s = r.f(r.x[i]) >= ax - 1e-9 ? 1 : -1,
         out = (i ? 1 : -1) * (w / 2 + 6);
       const c = [
@@ -727,7 +727,7 @@ export class RangeFig {
       ].map(([dx, dy, cost]) => ({ dx, dy, cost, anchor: 'c' as const }));
       list.push({ id: `xt${i}`, x: X(r.x[i]), y: Y(ax), w, h, c, row: 'x' });
     });
-    /* y の数は、端の点の反対がわに書く（端の点から来る点線にかさならない）。
+    /* y の数は、端の点の反対側に書く（端の点から来る点線にかさならない）。
      * 端の点が軸の上にあるときは、グラフの部分が少ないほうの側 */
     const more = r.x[1] - ay >= ay - r.x[0];
     this.ye.forEach((e, i) => {

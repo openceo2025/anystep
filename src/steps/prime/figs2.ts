@@ -185,7 +185,7 @@ export function timeFig(a: number, b: number, L: number, o: TimeOpt): Scene {
 
 /* ---- 長方形とタイル ---- */
 
-/** たて H よこ W の長方形。s があれば、1辺 s のます目で区切る（はみ出す所は赤い点線） */
+/** たて H よこ W の長方形。s があれば、1辺 s のマス目で区切る（はみ出す所は赤い点線） */
 export function rectFig(H: number, W: number, s?: number, o: { hot?: boolean; bad?: boolean; side?: boolean } = {}): Scene {
   const k = Math.min(268 / W, 150 / H);
   let w = W * k,
@@ -201,7 +201,7 @@ export function rectFig(H: number, W: number, s?: number, o: { hot?: boolean; ba
   if (s) {
     const cw = (w * s) / W,
       ch = (h * s) / H;
-    /* ますが細かすぎるときは、左上のかどだけに線を引く */
+    /* マスが細かすぎるときは、左上のかどだけに線を引く */
     const lim = (n: number, c: number): number => (c < 4 ? 3 : n);
     const mx = lim(nx, cw),
       my = lim(ny, ch);

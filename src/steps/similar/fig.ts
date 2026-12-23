@@ -305,7 +305,7 @@ export class Twin {
   }
 }
 
-/** 辺の数。辺の外がわへ、文字の大きさに合わせてはなす */
+/** 辺の数。辺の外側へ、文字の大きさに合わせてはなす */
 export function sideTag(id: string, a: P2, b: P2, v: string, from: P2, o: { pen?: Pen; o?: number; size?: number; at?: number } = {}): El {
   const size = o.size ?? 15;
   const m = lerpP(a, b, o.at ?? 0.5),
@@ -342,7 +342,7 @@ interface Free {
   near: number;
 }
 /** 辺が短いときや、となりの角が近いときは、長さ・角の大きさ・頂点の名前がかさなる。
- * 頂点の名前は、いちばん大切なので動かさない。長さは辺の外がわへ、角の大きさは角のまん中の線にそって、かさならない所まで動かす */
+ * 頂点の名前は、いちばん大切なので動かさない。長さは辺の外側へ、角の大きさは角のまん中の線にそって、かさならない所まで動かす */
 function settle(names: readonly El[], free: readonly Free[], frame: (e: El) => El): Map<string, El> {
   const used = names.map(boxOf),
     out = new Map<string, El>();
@@ -451,7 +451,7 @@ export class Nest {
       else tags.push(txt(`L${id}`, best.c, m.v, { pen, size: 15, bold: true, box: true, ...o }));
     }
     els.push(...marks.filter((e) => e.k !== 'txt'), ...lines);
-    /* 長さの点線（BC ぜんたいなど）の下に来る名前は、点線にかくれないように、下地をしく */
+    /* 長さの点線（BC 全体など）の下に来る名前は、点線にかくれないように、下地をしく */
     const under = (p: string): boolean =>
       (l.labs ?? []).some((m) => {
         const [x, y] = names(m.s),

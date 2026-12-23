@@ -98,7 +98,7 @@ export const points: Point[] = [
       drag: [{ id: 'drag', move: (p) => ({ a: clamp(Math.round((Math.asin(clamp((p[0] - 171) / LEG, 0.05, 0.99)) * 2) / RAD / 2) * 2, 20, 140) }) }],
       hint: '点 $C$ を動かして、頂角を $60°$ や $90°$ にしてみよう',
     },
-    warn: '分かっている角が **頂角か、底角か** を、先にたしかめる。',
+    warn: '分かっている角が **頂角か、底角か** を、先に確かめる。',
     ex: vals('ang', [50], ['a', 'c']),
   },
   {

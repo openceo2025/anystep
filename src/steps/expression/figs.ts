@@ -38,7 +38,7 @@ export function likeBars(p: number, q: number, l: string): Scene[] | null {
     const second = (y: number, x: number, w: number): El[] => strips('b', q, x, y, w, l);
     return [
       paper([...strips('a', p, x0, 8, W, l), txt('at', at(x0 + p * W + 8, 20), c(p), { size: 17, anchor: 'l', pen: 'a' }), ...second(46, x0, W), txt('bt', at(x0 + q * W + 8, 58), c(q), { size: 17, anchor: 'l', pen: 'a' }), cap(`"${l} の帯が、${p}本と ${q}本"`, 92)], 104, `${l} の帯が ${p} 本と ${q} 本`),
-      paper([...strips('a', p, x0, 26, W, l), ...second(26, x0 + p * W, W), txt('bt', at(x0 + s * W + 8, 38), c(s), { size: 19, anchor: 'l', pen: 'a', bold: true }), cap(`"あわせて、${l} の帯が ${s}本"`, 92)], 104, `つなぐと ${l} の帯が ${s} 本`),
+      paper([...strips('a', p, x0, 26, W, l), ...second(26, x0 + p * W, W), txt('bt', at(x0 + s * W + 8, 38), c(s), { size: 19, anchor: 'l', pen: 'a', bold: true }), cap(`"合わせて、${l} の帯が ${s}本"`, 92)], 104, `つなぐと ${l} の帯が ${s} 本`),
       paper([...strips('a', p, x0, 26, W * 0.55, l), ...second(26, x0 + p * W * 0.55, W * 0.55), txt('bt', at(x0 + s * W * 0.55 + 8, 38), c(s), { size: 19, anchor: 'l', pen: 'a', bold: true }), cap(`"${l} が短くなっても、${s}本のまま"`, 92)], 104, `${l} の長さが変わっても ${s} 本`),
     ];
   }
@@ -61,7 +61,7 @@ export function unlikeScene(a: number, b: number, l: string, xv: number, xmax: n
   const wide = a * w + b * u,
     all = (a + b) * w;
   const k = (n: number): string => `${n === 1 ? '' : n}${l}`;
-  /* 5x−1：x の帯を、1 だけ手前で切る。切った分は、赤い点線のますにする */
+  /* 5x−1：x の帯を、1 だけ手前で切る。切った分は、赤い点線のマスにする */
   const cut = Array.from({ length: a }, (_, i): El[] => {
     const from = i * w,
       to = Math.min(from + w, wide);
@@ -211,7 +211,7 @@ export function tilePairs(a: number, b: number, l: string | null): Scene[] | nul
   const one = (ts: readonly Tl[], label: string, alt: string, onto?: readonly (readonly [Tl, string])[]): ReturnType<typeof board> => board([{ id: 'z', blks: ts.length ? [{ id: 'P', ts: [...ts], label, ...(onto ? { onto } : {}) }] : [] }], s, { alt });
   const first = board([{ id: 'z', blks: [{ id: 'P', ts: P, label: lab(a) }, { id: 'N', ts: N, label: lab(b) }] }], s, { alt: `${say(a)}と、${say(b)}` });
   let rest: ReturnType<typeof board>[];
-  if (a < 0 === b < 0) rest = [one([...P, ...N], both, 'つなげて、1つにまとめる'), one([...P, ...N], lab(a + b), `あわせて、${say(a + b)}`)];
+  if (a < 0 === b < 0) rest = [one([...P, ...N], both, 'つなげて、1つにまとめる'), one([...P, ...N], lab(a + b), `合わせて、${say(a + b)}`)];
   else {
     const m = Math.min(p, q),
       big = p >= q ? P : N,

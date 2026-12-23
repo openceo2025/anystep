@@ -7,7 +7,7 @@ import { pc } from '../../math/poly.ts';
 import { pMxs, sidePoly, type PEnv } from './core.ts';
 import { formOf, formSides, type Form } from './forms.ts';
 
-/** 等式の問題の型。文字のキーは1つの型にぜんぶは入らないので、公式に出る文字（S・V・h・r・t・π）や2乗がある式は fm、ほかは for */
+/** 等式の問題の型。文字のキーは1つの型に全部は入らないので、公式に出る文字（S・V・h・r・t・π）や2乗がある式は fm、ほかは for */
 export const kindOfEq = (eq: string): 'for' | 'fm' => (/[shrvtπ^]/.test(eq) ? 'fm' : 'for');
 const f1 = (eq: string, t: string): Vals => vals(kindOfEq(eq), [eq], [t]);
 /** 係数つきの文字（1 は書かない） */
@@ -114,7 +114,7 @@ function lv1(T: Tools): Vals {
         return f1(`${a}${x}${s}${b}${y}=${n}`, s === '+' ? T.pick([x, y]) : x);
       });
     case 3:
-      /* ぜんぶの項が、わり切れる */
+      /* 全部の項が、わり切れる */
       return until(() => {
         const b = T.ri(2, 5),
           a = b * T.ri(2, 4),

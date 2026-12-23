@@ -26,7 +26,7 @@ export function whyOpp(v: Rat, to: string = 'x'): Why {
     y = an('y', f.w(1), 'y', 'b');
   const alt = `2本の直線が交わる図。右の角が ${num(v)}°、左の角が ${to}、間の角が y`;
   return why(
-    '向かいあう角は、なぜ等しい？',
+    '向かい合う角は、なぜ等しい？',
     '**対頂角は等しい**。どちらも、$180°$ から同じ角をひいた大きさだから。',
     [
       {
@@ -38,7 +38,7 @@ export function whyOpp(v: Rat, to: string = 'x'): Why {
         ),
         note: '間の角を $∠y$ とする。青の角と $∠y$ で一直線、赤の角と $∠y$ でも一直線',
       },
-      { lines: [eq(col('a', dg(v)), '180°-#b{∠y}'), eq(`#e{${/^[a-z]$/.test(to) ? `∠${to}` : inMx(to)}}`, '180°-#b{∠y}')], note: 'ひいた数が同じだから、のこりも同じ' },
+      { lines: [eq(col('a', dg(v)), '180°-#b{∠y}'), eq(`#e{${/^[a-z]$/.test(to) ? `∠${to}` : inMx(to)}}`, '180°-#b{∠y}')], note: 'ひいた数が同じだから、残りも同じ' },
     ],
     'となりの角とは、等しくない。となりの角とは、**たすと** $180°$ の関係。',
   );
@@ -78,7 +78,7 @@ export function whyCor(th: number, v: Rat | string, i: number = 3, to: string = 
   const [S, G] = down ? [f.P, f.Q] : [f.Q, f.P],
     [moved, stay] = down ? [l, m] : [m, l],
     [from, onto] = down ? ['ℓ', 'm'] : ['m', 'ℓ'];
-  /* ずらす線は、交点を真ん中にして短めに（紙からはみ出さないように） */
+  /* ずらす線は、交点をまん中にして短めに（紙からはみ出さないように） */
   const half = Math.min(f.P[0], f.Q[0], 330 - f.P[0], 330 - f.Q[0]) - 8;
   const copy = ([x, y]: readonly [number, number]): LineSpec => ({ id: 'k', a: [x - half, y], b: [x + half, y], pen: 'b', w: 3, o: 0.75 });
   const mid = [(f.P[0] + f.Q[0]) / 2, (f.P[1] + f.Q[1]) / 2] as const;
@@ -127,13 +127,13 @@ export function whyAlt(th: number, v: Rat | string, i: number = 1, to: string = 
         note: `すべる（同位角）→ 半回転（対頂角）で、${called(to)} に重なる`,
       },
     ],
-    '錯角は、2直線の**内がわ**で、$n$ をはさんで**反対がわ**にある2つの角。同じ側の角とまちがえやすい。',
+    '錯角は、2直線の**内側**で、$n$ をはさんで**反対側**にある2つの角。同じ側の角とまちがえやすい。',
   );
 }
-/** 同じ側の内側の2つの角をたすと 180° になるわけ。i は、1・2（ℓ の下がわ）か 4・7（m の上がわ） */
+/** 同じ側の内側の2つの角をたすと 180° になるわけ。i は、1・2（ℓ の下側）か 4・7（m の上側） */
 export function whyInn(th: number, v: Rat | string, i: number = 2, to: string = 'x'): Why {
   const f = paraFig(th, { h: 176 });
-  const base = { h: f.h, lines: f.lines, alt: '平行な2直線の内がわで、同じ側にある2つの角' };
+  const base = { h: f.h, lines: f.lines, alt: '平行な2直線の内側で、同じ側にある2つの角' };
   const w = f.w(i),
     A = an('a', w, label(v), 'a'),
     x = an('x', f.w({ 1: 4, 2: 7, 4: 1, 7: 2 }[i] ?? 7), to, 'e');
@@ -168,7 +168,7 @@ export function whyParallel(th: number, v: Rat): Why {
   );
 }
 
-/** ∠A が C へうつる途中：AC の真ん中で、横を向いた形（錯角は、AC の真ん中を中心にした半回転で重なる） */
+/** ∠A が C へうつる途中：AC のまん中で、横を向いた形（錯角は、AC のまん中を中心にした半回転で重なる） */
 const half = (t: ReturnType<typeof triFig>): AngSpec['w'] => turnW(slideW(t.wA, [(t.A[0] + t.C[0]) / 2, (t.A[1] + t.C[1]) / 2]), -90);
 
 /** 三角形の内角の和が 180° のわけ。a・b・c は角（度）、v は書く文字 */

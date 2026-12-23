@@ -1,4 +1,4 @@
-/* 解き方その1：1つ1つのデータから考える問題（度数分布表とグラフ・階級の幅・代表値・わからない値）。 */
+/* 解き方その1：1つ1つのデータから考える問題（度数分布表とグラフ・階級の幅・代表値・分からない値）。 */
 import { Q, qadd, qdecPlaces, qdiv, qeq, qmul, qsub, type Rat } from '../../core/rational.ts';
 import { steps, why } from '../../kit/build.ts';
 import { calc, calc0, ctr, eq } from '../../kit/line.ts';
@@ -32,7 +32,7 @@ const whySplit = (D: Data, T: Tab): Why =>
   ]);
 const whyTotal = (D: Data, T: Tab): Why =>
   why('なぜ、合計がデータの数と同じになるの？', 'どのデータも、**ちょうど1つの階級** に入るから。', [
-    { play: [boxesFig(D, T, { cards: true }), boxesFig(D, T, { cards: true, placed: true })], ms: 1500, note: `カードは $${D.n}$ 枚。1枚ずつ、どこか1つの箱に入る。だから、箱の中をぜんぶ合わせても $${D.n}$ 枚` },
+    { play: [boxesFig(D, T, { cards: true }), boxesFig(D, T, { cards: true, placed: true })], ms: 1500, note: `カードは $${D.n}$ 枚。1枚ずつ、どこか1つの箱に入る。だから、箱の中を全部合わせても $${D.n}$ 枚` },
     { text: '数え落とすと合計は少なくなり、2回数えると多くなる。合計を見れば、まちがいに気づける。' },
   ]);
 const whyHist = (D: Data, T: Tab): Why =>
@@ -56,7 +56,7 @@ const whyGap = (T: Tab): Why => {
 const whyTop = (T: Tab): Why => {
   const i = topCls(T)[0],
     f = histFig(T, { h: 160, bar: 'thin', line: 'dots', more: (g) => [seg('mk', at(g.col(i)[2], g.y(T.f[i])), at(g.col(i)[2], g.base), { pen: 'e', w: 2, dash: true })] });
-  return why('なぜ、上の辺の真ん中に点を打つの？', '階級を1つの値で代表させるとき、**真ん中の値**（階級値）を使うから。', [{ fig: f, note: `「${cls(T, i).replace(/-/g, '−')}」の人たちを、まとめて真ん中の値にいるとみる` }], '点を、上の辺のはしに打つと、山の位置がずれてしまう。');
+  return why('なぜ、上の辺のまん中に点を打つの？', '階級を1つの値で代表させるとき、**まん中の値**（階級値）を使うから。', [{ fig: f, note: `「${cls(T, i).replace(/-/g, '−')}」の人たちを、まとめてまん中の値にいるとみる` }], '点を、上の辺のはしに打つと、山の位置がずれてしまう。');
 };
 const whyEnds = (T: Tab): Why =>
   why('なぜ、両はしを 0 につなぐの？', '表の外にも、**度数 0 の階級** がつづいていると考えるから。', [
@@ -73,14 +73,14 @@ function shapeT(T: Tab): string {
   if (topCls(T).length === k) return 'どの階級も、同じ高さ';
   if (p > 2) return 'でこぼこしていて、山がはっきりしない形';
   if (p === 2) return 'となりより高い所が $2$ つある形';
-  if (Math.abs(t - (k - 1 - t)) <= 1) return '真ん中あたりが高く、両はしへ向かって低くなる山の形';
+  if (Math.abs(t - (k - 1 - t)) <= 1) return 'まん中あたりが高く、両はしへ向かって低くなる山の形';
   return t < (k - 1) / 2 ? '山が左よりにあって、右へ長くのびた形' : '山が右よりにあって、左へ長くのびた形';
 }
 /** 形の見本を3つ。同じ部品が、のびちぢみして入れかわる */
 const whyShape = (): Why => {
   const F = (f: number[], s: string): Scene => histFig(mkTab(CTX[0], Q(0), Q(5), f), { h: 160, max: 10, more: () => [txt('nm', at(170, 10), `"${s}"`, { size: 14, bold: true, pen: 'e' })], alt: `${s}のヒストグラム` });
   return why('形を見ると、何が分かるの？', '山の位置で **どのあたりに多いか** が、すその長さで **どれだけ散らばっているか** が分かる。', [
-    { play: [F([1, 3, 6, 8, 6, 3, 1], '真ん中に山'), F([5, 8, 6, 4, 2, 2, 1], '左に山、右へのびる'), F([1, 2, 2, 4, 6, 8, 5], '右に山、左へのびる')], ms: 1700, note: 'どれも $28$ 個のデータ。数は同じでも、集まる所がちがうと、形がこんなに変わる' },
+    { play: [F([1, 3, 6, 8, 6, 3, 1], 'まん中に山'), F([5, 8, 6, 4, 2, 2, 1], '左に山、右へのびる'), F([1, 2, 2, 4, 6, 8, 5], '右に山、左へのびる')], ms: 1700, note: 'どれも $28$ 個のデータ。数は同じでも、集まる所がちがうと、形がこんなに変わる' },
   ]);
 };
 /** 「15 は、どの階級に入る？」。境目の値があれば、それをたずねる */
@@ -230,15 +230,15 @@ export function solveTbl(p: Tbl): KitSolution {
 
   /* 5. 度数折れ線 */
   b.add([], {
-    label: '真ん中に点を打つ',
+    label: 'まん中に点を打つ',
     goal: '度数折れ線（度数分布多角形）をかく',
-    desc: '長方形の **上の辺の真ん中** に、点を打つ',
+    desc: '長方形の **上の辺のまん中** に、点を打つ',
     fig: histFig(T, { line: 'dots' }),
     why: whyTop(T),
-    quiz: choose('折れ線の点は、長方形のどこに打つ？', '上の辺の真ん中', [
+    quiz: choose('折れ線の点は、長方形のどこに打つ？', '上の辺のまん中', [
       ['上の辺の左はし', '左はしに打つと、山の位置が、左にずれてしまうよ'],
       ['上の辺の右はし', '右はしに打つと、山の位置が、右にずれてしまうよ'],
-      ['長方形の真ん中', '高さが度数を表すように、上の辺に打とう'],
+      ['長方形のまん中', '高さが度数を表すように、上の辺に打とう'],
     ]),
   });
   b.group({
@@ -246,11 +246,11 @@ export function solveTbl(p: Tbl): KitSolution {
     goal: '山のすそを、横の軸までつなぐ',
     desc: '両はしの1つ外に、度数 $0$ の点を打って、順に線で結ぶ',
     quiz: choose('折れ線の両はしは、どうする？', '1つ外に、度数 0 の階級があるとみてつなぐ', [
-      ['いちばんはしの点で、終わりにする', 'そこで終わると、線がとちゅうで切れたままになるよ。表の外の度数は、いくつかな？'],
-      ['いちばんはしの点から、まっすぐ下におろす', '度数の点は、いつも階級の真ん中に打つよ。となりの階級の真ん中は、どこかな？'],
+      ['いちばんはしの点で、終わりにする', 'そこで終わると、線が途中で切れたままになるよ。表の外の度数は、いくつかな？'],
+      ['いちばんはしの点から、まっすぐ下におろす', '度数の点は、いつも階級のまん中に打つよ。となりの階級のまん中は、どこかな？'],
     ]),
   });
-  b.step([], { label: '両はしに 0 の点を打つ', desc: '表の外の階級は、データが無いので度数 $0$。その真ん中にも、点を打つ', fig: histFig(T, { line: 'ends' }), why: whyEnds(T) });
+  b.step([], { label: '両はしに 0 の点を打つ', desc: '表の外の階級は、データが無いので度数 $0$。そのまん中にも、点を打つ', fig: histFig(T, { line: 'ends' }), why: whyEnds(T) });
   b.step([], { label: '線で結ぶ', desc: '左から順に線で結ぶと、**度数折れ線**（度数分布多角形）になる', fig: histFig(T, { line: 'full' }), ms: 1600 });
   return b.done({
     answer: `図の度数折れ線。山のいちばん高い所は、${topCls(T).map((i) => `$${cls(T, i)}$`).join(' と ')} の階級`,
@@ -278,7 +278,7 @@ export function solveWid(p: Wid): KitSolution {
   const fig = (T: Tab, o: Parameters<typeof histFig>[1] = {}): Scene => histFig(T, { range, max, D, ...o });
   const pa = peaks(A.f),
     pb = peaks(B.f);
-  /* 山の頂上。同じ高さの階級がとなりにならんでいるときは、ならんだ所を、ぜんぶ */
+  /* 山の頂上。同じ高さの階級がとなりにならんでいるときは、ならんだ所を、全部 */
   const crest = (f: readonly number[], ps: readonly number[], i: number): boolean => ps.some((p) => f.slice(Math.min(i, p), Math.max(i, p) + 1).every((x) => x === f[p]));
   const best = topCls(A),
     high = best.length <= 2 ? `いちばん高いのは${best.map((i) => `「$${cls(A, i)}$」`).join('と')}` : `いちばん高いのは $${A.f[best[0]]}$ ${c.n}の所で、$${best.length}$ つある`;
@@ -290,9 +290,9 @@ export function solveWid(p: Wid): KitSolution {
   /* 1枚ずつ、データの順に積む。柱の上の数は、その柱の最後の1枚といっしょに出す */
   const inA = D.v.map((q) => classOf(A, q));
   const drop = D.v.map((_, i) => [...cardIds(i), ...(inA.lastIndexOf(inA[i]) === i ? [`bn${inA[i]}`] : [])]);
-  /* 積みなおすときは、もとの柱ごとに、左から順に動かす（1つの柱がどう分かれ、どうまとまるかを見せる） */
+  /* 積み直すときは、もとの柱ごとに、左から順に動かす（1つの柱がどう分かれ、どうまとまるかを見せる） */
   const move = A.f.map((_, i) => [...members(D, A, i).flatMap(cardIds), ...B.f.flatMap((f, j) => (f && Math.max(...members(D, B, j).map((m) => inA[m])) === i ? [`bn${j}`] : []))]).filter((g) => g.length);
-  /* 柱の上の数と目もりの数字は、横にすべらせず、消して書きなおす（別の柱の数が動いて来たように見えるため） */
+  /* 柱の上の数と目もりの数字は、横にすべらせず、消して書き直す（別の柱の数が動いて来たように見えるため） */
   const from: Scene = { ...seeA, els: seeA.els.map((e) => (/^(bn|xn)\d/.test(e.id) ? { ...e, id: `o${e.id}` } : e)) };
   b.start([], { label: '問題のデータ', goal: '同じデータを、2通りの幅で見くらべる', desc: `$${D.n}$ ${c.n}分のデータ。区切り方を変えると、見え方がどう変わるかを調べる`, fig: f0 });
   b.group({
@@ -321,9 +321,9 @@ export function solveWid(p: Wid): KitSolution {
   const finer = qnum(B.w) < qnum(A.w),
     multi = qdiv(A.w, B.w).d === 1 || qdiv(B.w, A.w).d === 1;
   b.add(ctr(`#a{階級の幅}=#a{${wb}}`), {
-    label: '2つめの幅で積みなおす',
-    goal: `同じデータを、幅 ${wb} で区切りなおす`,
-    desc: `カードの数は同じまま、${uq(c, wb)}ごとに区切りなおす。${finer ? '細かく分けるので、1つ1つの長方形は低くなる' : '広くまとめるので、1つ1つの長方形は高くなる'}`,
+    label: '2つめの幅で積み直す',
+    goal: `同じデータを、幅 ${wb} で区切り直す`,
+    desc: `カードの数は同じまま、${uq(c, wb)}ごとに区切り直す。${finer ? '細かく分けるので、1つ1つの長方形は低くなる' : '広くまとめるので、1つ1つの長方形は高くなる'}`,
     fig: fb,
     tween: oneByOne(from, fb, move, Math.max(0.3, Math.min(0.7, 1.6 / move.length))),
     ms: 1200 + move.length * 420,
@@ -399,7 +399,7 @@ function addRange(b: ReturnType<typeof steps>, D: Data): string {
     why: whyRange(a, z),
     quiz: choose('範囲は、どの式で求める？', `$${z}-${pa}$`, [
       [`$${dv(D, D.v[D.n - 1])}-${dv(D, D.v[0]).startsWith('-') ? `(${dv(D, D.v[0])})` : dv(D, D.v[0])}$`, 'ならんでいる順番は、関係ないよ。いちばん大きい値と、小さい値をさがそう'],
-      [`$[${z}+${pa}/2]$`, 'それは、はしとはしの真ん中の値。知りたいのは、はしからはしまでの長さだよ'],
+      [`$[${z}+${pa}/2]$`, 'それは、はしとはしのまん中の値。知りたいのは、はしからはしまでの長さだよ'],
       [`$${a}$ から $${z}$ まで`, '範囲は「○から○まで」ではなく、1つの数で表すよ'],
     ]),
   });
@@ -439,7 +439,7 @@ function solveRange(D: Data): KitSolution {
     desc: `**範囲**（レンジ）＝ 最大値 − 最小値。$${z}-${a.startsWith('-') ? `(${a})` : a}=${s}$`,
     quiz: choose('範囲は、どれ？', `$${z}-${a.startsWith('-') ? `(${a})` : a}$`, [
       [`$${a}$ から $${z}$ まで`, '範囲は「○から○まで」ではなく、1つの数で表すよ'],
-      [`$[${z}+${a.startsWith('-') ? `(${a})` : a}/2]$`, 'それは、はしとはしの真ん中の値。知りたいのは、はしからはしまでの長さだよ'],
+      [`$[${z}+${a.startsWith('-') ? `(${a})` : a}/2]$`, 'それは、はしとはしのまん中の値。知りたいのは、はしからはしまでの長さだよ'],
       [`$${z}+${a.startsWith('-') ? `(${a})` : a}$`, '数直線で、2つの点の間の長さは、どう求めるかな？'],
     ]),
   });
@@ -457,7 +457,7 @@ function solveRange(D: Data): KitSolution {
     doneGoal: '範囲が分かった！',
   });
 }
-/** 真ん中が同じで、散らばりだけが変わる動き */
+/** まん中が同じで、散らばりだけが変わる動き */
 function rangePlay(): Scene[] {
   return [
     [4, 5, 5, 6],
@@ -475,7 +475,7 @@ function rangePlay(): Scene[] {
 export const WHY_MEAN = (D: Data): Why =>
   why(
     '平均値は、何を表しているの？',
-    '合計を変えずに、**ぜんぶ同じ大きさにならした** ときの値。',
+    '合計を変えずに、**全部同じ大きさにならした** ときの値。',
     [
       { play: [levelFig(D, { mean: true }), levelFig(D, { mean: true, flat: true })], ms: 1600, note: '平均より $#e{上に出た分}$ が、足りない所をうめて、ちょうど平らになる' },
       { text: `$${D.n}$ ${D.c.n}で同じだけ分けるから、合計を $${D.n}$ でわる。` },
@@ -493,7 +493,7 @@ function addMean(b: ReturnType<typeof steps>, D: Data, o: { fold?: boolean; fig?
     vs = D.v.map((q) => dv(D, q)),
     flat = levelFig(D, { mean: true, flat: true, val: `${N.exact ? '' : '約'}${N.s}` });
   const askHow = choose('平均値は、どうやって求める？', '値の合計を、データの個数でわる', [
-    ['小さい順にならべて、真ん中の値をとる', 'それは中央値。平均値は、全部の値を使ってならすよ'],
+    ['小さい順にならべて、まん中の値をとる', 'それは中央値。平均値は、全部の値を使ってならすよ'],
     ['いちばん多く出てくる値をえらぶ', 'それは最頻値。平均値は、全部の値を使ってならすよ'],
     ['最大値と最小値をたして、$2$ でわる', 'はしの2つだけでは、ほかの値が入っていないよ'],
   ]);
@@ -503,8 +503,8 @@ function addMean(b: ReturnType<typeof steps>, D: Data, o: { fold?: boolean; fig?
     [`最大値の $${dv(D, nth(D, D.n))}$`, '同じだけ分ける相手は、データの個数分だよ'],
   ]);
   if (!o.fold) {
-    b.group({ label: '合計を求める', goal: 'ぜんぶの値をたす', desc: `ぜんぶたすと $${ss}$`, quiz: askHow });
-    b.step(sumLines(vs), { label: '全部たす', desc: `$${D.n}$ ${c.n}分の値を、ぜんぶたす。同じ値も、1つずつたす`, fig: levelFig(D) });
+    b.group({ label: '合計を求める', goal: '全部の値をたす', desc: `全部たすと $${ss}$`, quiz: askHow });
+    b.step(sumLines(vs), { label: '全部たす', desc: `$${D.n}$ ${c.n}分の値を、全部たす。同じ値も、1つずつたす`, fig: levelFig(D) });
     b.step(calc(`#a{${ss}}`), { label: 'たし算を計算する', desc: `合計は $${ss}$`, fig: levelFig(D, { sum: `合計${ss}` }) });
     b.group({ label: '個数でわる', goal: '合計を、同じ大きさにならす', desc: `平均値 ＝ 合計 ÷ 個数。$${ss}÷${D.n}${N.eq}${N.s}$`, quiz: askN });
     b.step(calc0(`[#a{${ss}}/${D.n}]`), { label: 'わり算の式にする', desc: `合計の $${ss}$ を、$${D.n}$ ${c.n}に同じだけ分ける`, fig: levelFig(D, { mean: true }), why: WHY_MEAN(D), fresh: true });
@@ -520,7 +520,7 @@ function addMean(b: ReturnType<typeof steps>, D: Data, o: { fold?: boolean; fig?
         [`$${ss}÷2$`, '$2$ でわるのは、2つの値の平均のときだよ'],
       ]),
     });
-    b.step(sumLines(vs), { label: '合計を求める', desc: `ぜんぶたすと $${ss}$`, fig: levelFig(D, { mean: true }), why: WHY_MEAN(D), fresh: true });
+    b.step(sumLines(vs), { label: '合計を求める', desc: `全部たすと $${ss}$`, fig: levelFig(D, { mean: true }), why: WHY_MEAN(D), fresh: true });
     b.step(N.exact ? calc0(`[${ss}/${D.n}]=#e{${N.s}}`) : calc0(`[${ss}/${D.n}]≒#e{${N.s}}`), { label: '個数でわる', desc: N.exact ? `平均値は ${uq(c, N.s)}` : `${cutWhy(m, mdp(D))}。平均値はおよそ ${uq(c, N.s)}`, fig: flat, ms: 1600, fresh: true });
   }
   return { s: N.s, exact: N.exact, q: m };
@@ -533,14 +533,14 @@ function solveMean(D: Data): KitSolution {
     dn = D.v.filter((q) => qnum(q) < qnum(m.q)).reduce((s, q) => qadd(s, qsub(m.q, q)), Q(0));
   return b.done({
     answer: `${m.exact ? '' : 'およそ '}${uq(D.c, m.s)}`,
-    check: m.exact && qnum(up) > 0 ? `平均より大きい分をぜんぶたすと $${nMx(up, true)}$、小さい分をぜんぶたしても $${nMx(dn, true)}$。ちょうどつりあっている！` : `いちばん小さい $${dv(D, nth(D, 1))}$ と、いちばん大きい $${dv(D, nth(D, D.n))}$ の間の値になっている。`,
+    check: m.exact && qnum(up) > 0 ? `平均より大きい分を全部たすと $${nMx(up, true)}$、小さい分を全部たしても $${nMx(dn, true)}$。ちょうどつりあっている！` : `いちばん小さい $${dv(D, nth(D, 1))}$ と、いちばん大きい $${dv(D, nth(D, D.n))}$ の間の値になっている。`,
     doneGoal: '平均値が求められた！',
   });
 }
 
-/** もとの順で真ん中にあるカードの番号（個数が偶数なら2枚） */
+/** もとの順でまん中にあるカードの番号（個数が偶数なら2枚） */
 const midIds = (D: Data): number[] => (D.n % 2 ? [(D.n - 1) / 2] : [D.n / 2 - 1, D.n / 2]);
-/** 「真ん中のカード」が、ならべかえる前と後でちがう例にする。
+/** 「まん中のカード」が、ならべかえる前と後でちがう例にする。
  *  もう小さい順にならんでいるときや、たまたま同じになるときは、カードの順をずらした例を使う（ちがいが見えないと、わけが伝わらない） */
 const whyD = (D: Data): Data => {
   const base = oneRow(D) ? D : dataOf(D.v.slice(0, 9), D.c);
@@ -555,19 +555,19 @@ const whyD = (D: Data): Data => {
   }
   return base;
 };
-/** もとの順で真ん中にあったカード（オレンジ）が、ならべかえると真ん中からずれていく。最後に、本当の真ん中を赤にする */
+/** もとの順でまん中にあったカード（オレンジ）が、ならべかえるとまん中からずれていく。最後に、本当のまん中を赤にする */
 function midMoves(E: Data): Scene[] {
   const old = midIds(E),
     look = (i: number): Look => (old.includes(i) ? { pen: 'b', fill: 0.36 } : {});
-  /* 真ん中をさす矢印は、ずっと同じ所にある */
+  /* まん中をさす矢印は、ずっと同じ所にある */
   const ptr = (h: number): { els: El[]; h: number } => ({
-    els: [seg('mp', at(PW / 2, h + 19), at(PW / 2, h + 5), { pen: 'e', w: 2.2, ends: '>', enter: 'none' }), txt('mt', at(PW / 2, h + 28), '"ちょうど真ん中"', { size: 12.5, pen: 'e', bold: true, enter: 'none' })],
+    els: [seg('mp', at(PW / 2, h + 19), at(PW / 2, h + 5), { pen: 'e', w: 2.2, ends: '>', enter: 'none' }), txt('mt', at(PW / 2, h + 28), '"ちょうどまん中"', { size: 12.5, pen: 'e', bold: true, enter: 'none' })],
     h: h + 32,
   });
   return [
-    cardsFig(E, 'もとの順のカード。真ん中のカードがオレンジ', { one: true, look, more: (g) => ptr(g.h) }),
-    sortedFig(E, { look, more: ptr, alt: '小さい順にならべかえたカード。オレンジのカードは、真ん中からずれた' }),
-    sortedFig(E, { look, more: ptr, hot: medOf(E).at, alt: '小さい順にならべかえたカード。真ん中のカードが赤' }),
+    cardsFig(E, 'もとの順のカード。まん中のカードがオレンジ', { one: true, look, more: (g) => ptr(g.h) }),
+    sortedFig(E, { look, more: ptr, alt: '小さい順にならべかえたカード。オレンジのカードは、まん中からずれた' }),
+    sortedFig(E, { look, more: ptr, hot: medOf(E).at, alt: '小さい順にならべかえたカード。まん中のカードが赤' }),
   ];
 }
 const whySort = (D: Data): Why => {
@@ -575,10 +575,10 @@ const whySort = (D: Data): Why => {
   /* 問題のカードと、ならび方や枚数を変えたときは、そのことを先にことわる */
   const head = E.n !== D.n ? `たとえば、この $${E.n}$ 枚で考える。` : E === D ? '' : orderOf(D) === 'up' ? 'もし、ばらばらにならんでいたら。' : 'もし、こうならんでいたら。';
   return why(
-    'なぜ、ならべかえてから真ん中を見るの？',
-    '中央値は「**大きさの順で** 真ん中」の値。もとの順番には、意味がないから。',
-    [{ play: midMoves(E), ms: 1600, note: `${head}もとの順で真ん中にあった $#b{オレンジ}$ のカードは、ならべかえると、真ん中からずれてしまう` }],
-    'もとの順のまま真ん中の値を答えるのは、とても多いまちがい。',
+    'なぜ、ならべかえてからまん中を見るの？',
+    '中央値は「**大きさの順で** まん中」の値。もとの順番には、意味がないから。',
+    [{ play: midMoves(E), ms: 1600, note: `${head}もとの順でまん中にあった $#b{オレンジ}$ のカードは、ならべかえると、まん中からずれてしまう` }],
+    'もとの順のまままん中の値を答えるのは、とても多いまちがい。',
   );
 };
 /** ならべかえて、中央値を求める */
@@ -596,7 +596,7 @@ function addMedian(b: ReturnType<typeof steps>, D: Data, o: { sorted?: boolean }
   if (!o.sorted)
     b.add(listLines(D.ord.map((i) => dv(D, D.v[i]))), {
       label: order === 'up' ? '順番に番号をつける' : '小さい順にならべる',
-      goal: '大きさの順にして、真ん中を見つけやすくする',
+      goal: '大きさの順にして、まん中を見つけやすくする',
       desc: order === 'up' ? 'もう小さい順にならんでいるので、そのまま番号をつける。同じ値も、1つずつ数える' : '残りの中でいちばん小さいカードを、1枚ずつ左へならべる。同じ値も、1つずつならべる',
       fig: sorted,
       ...(how ?? { ms: 1500 }),
@@ -608,29 +608,29 @@ function addMedian(b: ReturnType<typeof steps>, D: Data, o: { sorted?: boolean }
               ['同じ値が、何回出てくるか', '回数を数えるのは、最頻値を求めるときだよ'],
             ])
           : choose('中央値を求めるとき、はじめにすることは？', '小さい順にならべかえる', [
-              order === 'mix' ? [`真ん中にある $${raw}$ を、そのまま答える`, 'いまの順番は、大きさの順ではないよ'] : ['いちばん多い値をさがす', 'それは、最頻値を求めるときだよ'],
-              ['ぜんぶの値をたす', 'たすのは、平均値を求めるときだよ'],
+              order === 'mix' ? [`まん中にある $${raw}$ を、そのまま答える`, 'いまの順番は、大きさの順ではないよ'] : ['いちばん多い値をさがす', 'それは、最頻値を求めるときだよ'],
+              ['全部の値をたす', 'たすのは、平均値を求めるときだよ'],
             ]),
     });
   const up = `小さいほうに $${h}$ 個、大きいほうに $${h}$ 個`;
   b.group({
-    label: '真ん中を見つける',
-    goal: '大きさの順で、ちょうど真ん中の値をさがす',
-    desc: odd ? `$${n}$ 個の真ん中は $${h + 1}$ 番目で、$${v}$` : `$${n}$ 個の真ん中は、$${h}$ 番目と $${h + 1}$ 番目の2つ`,
+    label: 'まん中を見つける',
+    goal: '大きさの順で、ちょうどまん中の値をさがす',
+    desc: odd ? `$${n}$ 個のまん中は $${h + 1}$ 番目で、$${v}$` : `$${n}$ 個のまん中は、$${h}$ 番目と $${h + 1}$ 番目の2つ`,
     quiz: odd
-      ? choose(`データは $${n}$ 個。真ん中は何番目？`, `$${h + 1}$ 番目`, [
+      ? choose(`データは $${n}$ 個。まん中は何番目？`, `$${h + 1}$ 番目`, [
           [`$${h}$ 番目`, `$${h}$ 番目だと、前に $${h - 1}$ 個、うしろに $${n - h}$ 個。同じ数になっていないよ`],
           [`$${h + 2}$ 番目`, `$${h + 2}$ 番目だと、前に $${h + 1}$ 個、うしろに $${n - h - 2}$ 個。同じ数になっていないよ`],
-          [`$${h}$ 番目と $${h + 1}$ 番目`, 'データの個数は奇数だから、真ん中は1つに決まるよ'],
+          [`$${h}$ 番目と $${h + 1}$ 番目`, 'データの個数は奇数だから、まん中は1つに決まるよ'],
         ])
-      : choose(`データは $${n}$ 個。真ん中は何番目？`, `$${h}$ 番目と $${h + 1}$ 番目`, [
+      : choose(`データは $${n}$ 個。まん中は何番目？`, `$${h}$ 番目と $${h + 1}$ 番目`, [
           [`$${h}$ 番目`, `$${h}$ 番目だと、前に $${h - 1}$ 個、うしろに $${h}$ 個。同じ数になっていないよ`],
           [`$${h + 1}$ 番目`, `$${h + 1}$ 番目だと、前に $${h}$ 個、うしろに $${h - 1}$ 個。同じ数になっていないよ`],
         ]),
   });
   b.step(odd ? calc0(`(${n}+1)÷2=${h + 1}`) : calc0(`${n}÷2=${h}`), {
     label: '何番目か考える',
-    desc: odd ? `真ん中は $${h + 1}$ 番目。${up}になる` : `半分ずつに分けると、$${h}$ 個と $${h}$ 個。その境目の、$${h}$ 番目と $${h + 1}$ 番目が真ん中`,
+    desc: odd ? `まん中は $${h + 1}$ 番目。${up}になる` : `半分ずつに分けると、$${h}$ 個と $${h}$ 個。その境目の、$${h}$ 番目と $${h + 1}$ 番目がまん中`,
     fig: sortedFig(D),
     fresh: true,
   });
@@ -640,13 +640,13 @@ function addMedian(b: ReturnType<typeof steps>, D: Data, o: { sorted?: boolean }
   const pairs = Array.from({ length: cut }, (_, k) => [D.ord[k], D.ord[n - 1 - k]].flatMap((id) => [...cardIds(id), `x${id}`]));
   b.step(odd ? eq('#e{中央値}', `#e{${v}}`) : ctr(`${h}'番目は'#e{${v}},　${h + 1}'番目は'#e{${dv(D, nth(D, h + 1))}}`), {
     label: '両はしから消していく',
-    desc: odd ? `両はしから1枚ずつ消していくと、最後に $${v}$ が残る。この真ん中の値が **中央値**（メジアン）` : `両はしから1枚ずつ消していくと、最後に2枚残る`,
+    desc: odd ? `両はしから1枚ずつ消していくと、最後に $${v}$ が残る。このまん中の値が **中央値**（メジアン）` : `両はしから1枚ずつ消していくと、最後に2枚残る`,
     fig: f1,
     tween: oneByOne(f0, f1, [...pairs, M.at.flatMap((k) => cardIds(D.ord[k - 1]))], Math.max(0.16, Math.min(0.5, 1.6 / (cut + 1)))),
     ms: Math.min(5200, 900 + cut * 380),
     why: odd
-      ? why('なぜ、両はしから消していくの？', '小さいほうと大きいほうを、**同じ数ずつ** 消していけば、最後に真ん中が残るから。', [{ fig: sortedFig(D, { cut: Math.max(1, cut - 1), hot: M.at }), note: `あと1組を消すと、$${v}$ だけが残る` }], '「何番目か」を答えないこと。中央値は、その番目にある **値** だよ。')
-      : why('個数が偶数のとき、真ん中はどうするの？', '真ん中が **2つ** できる。どちらか1つだけだと、前とうしろの個数がそろわない。', [{ fig: sortedFig(D, { hot: M.at }), note: `$${h}$ 番目だけだと、前に $${h - 1}$ 個、うしろに $${h}$ 個。\n同じ数にならない` }], '真ん中の2つのうち、片方だけを答えないようにしよう。'),
+      ? why('なぜ、両はしから消していくの？', '小さいほうと大きいほうを、**同じ数ずつ** 消していけば、最後にまん中が残るから。', [{ fig: sortedFig(D, { cut: Math.max(1, cut - 1), hot: M.at }), note: `あと1組を消すと、$${v}$ だけが残る` }], '「何番目か」を答えないこと。中央値は、その番目にある **値** だよ。')
+      : why('個数が偶数のとき、まん中はどうするの？', 'まん中が **2つ** できる。どちらか1つだけだと、前とうしろの個数がそろわない。', [{ fig: sortedFig(D, { hot: M.at }), note: `$${h}$ 番目だけだと、前に $${h - 1}$ 個、うしろに $${h}$ 個。\n同じ数にならない` }], 'まん中の2つのうち、片方だけを答えないようにしよう。'),
   });
   if (odd) return v;
   const w = dv(D, nth(D, h + 1)),
@@ -654,27 +654,27 @@ function addMedian(b: ReturnType<typeof steps>, D: Data, o: { sorted?: boolean }
     pw = w.startsWith('-') ? `(${w})` : w;
   b.group({
     label: '2つの平均をとる',
-    goal: '真ん中の2つの、ちょうど間の値を求める',
+    goal: 'まん中の2つの、ちょうど間の値を求める',
     desc: `$(${v}+${pw})÷2=${s}$`,
     quiz: choose('中央値は、どれ？', `$${s}$`, [
-      v !== s && [`$${v}$`, `それは $${h}$ 番目の値。もう1つの真ん中も使おう`],
-      w !== s && [`$${w}$`, `それは $${h + 1}$ 番目の値。もう1つの真ん中も使おう`],
+      v !== s && [`$${v}$`, `それは $${h}$ 番目の値。もう1つのまん中も使おう`],
+      w !== s && [`$${w}$`, `それは $${h + 1}$ 番目の値。もう1つのまん中も使おう`],
       [`$${nMx(qadd(nth(D, h), nth(D, h + 1)), true)}$`, 'たしただけだよ。2つの平均だから、$2$ でわろう'],
       [`$${nMx(Q(2 * h + 1, 2), true)}$`, 'それは「何番目か」の数。答えるのは、データの値だよ'],
     ]),
   });
-  b.step(calc0(`[#e{${v}}+#e{${pw}}/2]`), { label: '平均の式にする', desc: `真ん中の2つの値、$${v}$ と $${w}$ をたして $2$ でわる`, fresh: true, why: why('なぜ、2つの平均をとるの？', '2つの値の **ちょうど真ん中** の点なら、どちらのがわにも同じ個数のデータがあるから。', [{ fig: midPair(D), note: `$${s}$ より小さいほうに $${h}$ 個、大きいほうに $${h}$ 個` }]) });
+  b.step(calc0(`[#e{${v}}+#e{${pw}}/2]`), { label: '平均の式にする', desc: `まん中の2つの値、$${v}$ と $${w}$ をたして $2$ でわる`, fresh: true, why: why('なぜ、2つの平均をとるの？', '2つの値の **ちょうどまん中** の点なら、どちらのがわにも同じ個数のデータがあるから。', [{ fig: midPair(D), note: `$${s}$ より小さいほうに $${h}$ 個、大きいほうに $${h}$ 個` }]) });
   b.step(calc(`#e{${s}}`), { label: '計算する', desc: `**中央値**（メジアン）は ${uq(c, s)}` });
   return s;
 }
-/** 数直線の上で、真ん中の2つの間に中央値の線をひいた図 */
+/** 数直線の上で、まん中の2つの間に中央値の線をひいた図 */
 function midPair(D: Data): Scene {
   const M = medOf(D);
   return marksFig(D, [{ id: 'md', v: qnum(M.v), label: `中央値${nMx(M.v, true)}`, pen: 'e' }], { look: (i) => (M.at.some((k) => D.ord[k - 1] === i) ? { pen: 'e' } : {}) });
 }
 function solveMed(D: Data): KitSolution {
   const b = steps();
-  rawStart(b, D, '大きさの順で、真ん中の値を求める');
+  rawStart(b, D, '大きさの順で、まん中の値を求める');
   const s = addMedian(b, D),
     h = Math.floor(D.n / 2);
   return b.done({
@@ -725,14 +725,14 @@ function addMode(b: ReturnType<typeof steps>, D: Data, order: readonly number[] 
         ['いちばん大きい値が最頻値になる', '大きさではなく、出てくる回数でくらべるよ'],
       ]),
     });
-    stack('どの値も1枚ずつで、山ができない', why('最頻値が決まらないときは、どうするの？', '度数分布表に整理して、**度数がいちばん多い階級の、真ん中の値**（階級値）を最頻値にする。', [{ fig: towersFig(D), note: 'どの値も1回ずつだと、いちばん多い値をえらべない' }]));
+    stack('どの値も1枚ずつで、山ができない', why('最頻値が決まらないときは、どうするの？', '度数分布表に整理して、**度数がいちばん多い階級の、まん中の値**（階級値）を最頻値にする。', [{ fig: towersFig(D), note: 'どの値も1回ずつだと、いちばん多い値をえらべない' }]));
     return { s: '', ok: false };
   }
   b.group({
     label: 'いちばん多い値を見つける',
     goal: 'いちばん多く出てくる値をさがす',
     desc: many ? `$${s.join('$ と $')}$ が、どちらも $${M.n}$ 回でいちばん多い` : `$${s[0]}$ が $${M.n}$ 回で、いちばん多い`,
-    quiz: choose('最頻値は、どれ？', many ? `${s.map((x) => `$${x}$`).join(' と ')} の${s.length === 2 ? '両方' : 'ぜんぶ'}` : `$${s[0]}$`, [
+    quiz: choose('最頻値は、どれ？', many ? `${s.map((x) => `$${x}$`).join(' と ')} の${s.length === 2 ? '両方' : '全部'}` : `$${s[0]}$`, [
       `${M.n}` !== s[0] ? [`$${M.n}$`, 'それは、出てきた回数。答えるのは、データの値だよ'] : null,
       many ? [`$${s[0]}$ だけ`, 'いちばん高い山は、ほかにもあるよ'] : null,
       second && [`$${dv(D, second.q)}$`, 'その値が何回出てくるか、数えてみよう。もっと多く出てくる値は無いかな？'],
@@ -803,14 +803,14 @@ function solveAll(D: Data): KitSolution {
     desc: out
       ? `$${oq}$ だけが、ほかから大きくはなれている（**外れ値**）。平均値は、そちらに引っぱられている`
       : near3
-        ? '平均値と中央値が近い。かたよりの少ない分布なので、どちらも真ん中あたりを表している'
+        ? '平均値と中央値が近い。かたよりの少ない分布なので、どちらもまん中あたりを表している'
         : `平均値と中央値がはなれている。値が、${mv > dv0 ? '大きい' : '小さい'}ほうに長くのびている分布`,
     fig: marksFig(D, marks, { look: (i) => (out?.i === i ? { pen: 'e', hot: true } : {}) }),
     ms: 1500,
     why: whyOut(),
     quiz: out
       ? choose('このデータの代表値に、ふさわしいのは？', '中央値や最頻値', [
-          ['平均値', `平均値より${out.side === 'hi' ? '大きい' : '小さい'}のは $${out.side === 'hi' ? over : D.n - over - D.v.filter((q) => qeq(q, m.q)).length}$ ${c.n}だけ。みんなの真ん中あたりを、表しているかな？`],
+          ['平均値', `平均値より${out.side === 'hi' ? '大きい' : '小さい'}のは $${out.side === 'hi' ? over : D.n - over - D.v.filter((q) => qeq(q, m.q)).length}$ ${c.n}だけ。みんなのまん中あたりを、表しているかな？`],
           ['最大値', '最大値は、いちばんはしの値。全体のようすは表せないよ'],
         ])
       : choose('平均値と中央値について、正しいのは？', '求め方がちがうので、同じ値にならないこともある', [
@@ -839,7 +839,7 @@ export function solveRaw(p: Raw): KitSolution {
   }
 }
 
-/* ================ わからない値を求める ================ */
+/* ================ 分からない値を求める ================ */
 
 export function lackX(p: Lack): Rat {
   const known = p.v.filter((q): q is Rat => !!q);
@@ -859,7 +859,7 @@ export function solveLack(p: Lack): KitSolution {
   const s = (q: Rat): string => nMx(q, true),
     P = (q: Rat): string => (q.n < 0 ? `(${s(q)})` : s(q)),
     m = s(p.m);
-  b.start([], { label: '分かっていること', goal: 'わからない 1つの値を求める', desc: `$${n}$ ${c.n}のうち、1つだけ値がわからない。平均値の ${uq(c, m)}は分かっている`, fig: F({ mean: true }) });
+  b.start([], { label: '分かっていること', goal: '分からない 1つの値を求める', desc: `$${n}$ ${c.n}のうち、1つだけ値が分からない。平均値の ${uq(c, m)}は分かっている`, fig: F({ mean: true }) });
   b.group({
     label: '合計を求める',
     goal: '平均値から、全部の合計を求める',
@@ -886,7 +886,7 @@ export function solveLack(p: Lack): KitSolution {
     desc: `$x=${s(sum)}-${P(ks)}=${s(x)}$`,
     quiz: choose('$x$ は、どの式で求められる？', `$${s(sum)}-${P(ks)}$`, [
       [`$${m}-${P(ks)}$`, '平均値からひいても、$x$ にはならないよ。合計どうしでくらべよう'],
-      [`$${P(ks)}-${P(sum)}$`, 'ひく順番を見なおそう。全部の合計から、分かっている分をのぞくよ'],
+      [`$${P(ks)}-${P(sum)}$`, 'ひく順番を見直そう。全部の合計から、分かっている分をのぞくよ'],
       [`$${s(sum)}÷${n}$`, 'それは、平均値にもどってしまうよ'],
     ]),
   });
@@ -903,7 +903,7 @@ export function solveLack(p: Lack): KitSolution {
     soft = !qeq(x, xr) && qeq(qround(qdiv(sr, Q(n)), qdecPlaces(p.m)), p.m);
   if (soft)
     b.add(ctr(`${s(x)}→#b{${s(xr)}}`), {
-      label: '近い数になおす',
+      label: '近い数に直す',
       goal: 'もとのデータに合う数をえらぶ',
       desc: `平均値の $${m}$ が四捨五入した数だと、ぴったりにならない。いちばん近い $${s(xr)}$ とみる`,
       fresh: true,
@@ -913,7 +913,7 @@ export function solveLack(p: Lack): KitSolution {
   const odd = !soft && ((x.n < 0 && known.every((q) => q.n >= 0)) || (x.d !== 1 && known.every((q) => q.d === 1) && ['pt', 'sit', 'book'].includes(c.v)));
   return b.done({
     answer: `$x=${s(soft ? xr : x)}$${c.u ? `（${uq(c, s(soft ? xr : x))}）` : ''}`,
-    check: soft ? `$x=${s(xr)}$ とすると、合計は $${s(sr)}$。$${s(sr)}÷${n}$ を四捨五入すると $${m}$ で、問題の平均値と合う！` : odd ? `計算は合っているけれど、${c.what}が ${uq(c, s(x))}になるのは、おかしい。問題の数を、もう一度見なおしてみよう。` : `平均値を求めなおすと、$(${sumT(p.v.map((q) => (q ? s(q) : s(x))))})÷${n}=${m}$。問題の平均値と同じになった！`,
-    doneGoal: 'わからなかった値が求められた！',
+    check: soft ? `$x=${s(xr)}$ とすると、合計は $${s(sr)}$。$${s(sr)}÷${n}$ を四捨五入すると $${m}$ で、問題の平均値と合う！` : odd ? `計算は合っているけれど、${c.what}が ${uq(c, s(x))}になるのは、おかしい。問題の数を、もう一度見直してみよう。` : `平均値を求め直すと、$(${sumT(p.v.map((q) => (q ? s(q) : s(x))))})÷${n}=${m}$。問題の平均値と同じになった！`,
+    doneGoal: '分からなかった値が求められた！',
   });
 }

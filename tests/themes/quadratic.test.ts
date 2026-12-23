@@ -62,11 +62,11 @@ function num(s: string, at: Record<string, number> = {}): number {
     return at[c];
   };
   const v = sum();
-  assert.equal(i, s.length, `読みのこし：${s}`);
+  assert.equal(i, s.length, `読み残し：${s}`);
   return v;
 }
 const near = (a: number, b: number): boolean => Math.abs(a - b) < 1e-6 * (1 + Math.abs(a));
-/** 答えの文から、x の値をぜんぶ読む（± は2つに） */
+/** 答えの文から、x の値を全部読む（± は2つに） */
 const xsOf = (ans: string): number[] =>
   mathIn(ans)
     .filter((m) => m.startsWith('x='))
@@ -205,7 +205,7 @@ test('特別な場合：解がない・重なる・x² が消える・いつで�
   assert.equal(eqA('x^2-6x+9', '0'), '$x=3$');
   assert.equal(eqA('x(x+2)', 'x^2+6'), '$x=3$');
   assert.equal(eqA('x^2', '0'), '$x=0$');
-  assert.match(eqA('(x+1)^2', 'x^2+2x+1'), /すべて|どんな|いつでも|ぜんぶ/);
+  assert.match(eqA('(x+1)^2', 'x^2+2x+1'), /すべて|どんな|いつでも|全部/);
   assert.equal(eqA('x^2', '5x'), '$x=0$、$x=5$');
   /* もう1つの解が無い（重なる） */
   assert.match(solveOf(theme, 'one', ['x^2+ax+9', '0', '-3']).answer, /無い/);
@@ -216,7 +216,7 @@ test('特別な場合：解がない・重なる・x² が消える・いつで�
 });
 
 /* 作り手が思いつかない形でも、止まらずに、正しく解けること（x²−1/4＝0 で止まったことがある） */
-test('いろいろな形の式を、5つの解き方ぜんぶで解いても、答えが正しい', () => {
+test('いろいろな形の式を、5つの解き方全部で解いても、答えが正しい', () => {
   const sg = (s: string): string => (s.startsWith('-') ? s : `+${s}`);
   const ks = ['1', '4', '-9', '2', '-[1/4]', '[4/9]', '-[2/3]', '0.25', '-1.5', '12'];
   const forms: [string, string][] = ks.flatMap((k, i): [string, string][] => {
@@ -269,7 +269,7 @@ test('x² が消える式や、x² の無い式を「二次方程式」と書か
   assert.match(ask('x^2', '4'), /二次方程式/);
 });
 
-/** 中にある文字列を、ぜんぶ取り出す */
+/** 中にある文字列を、全部取り出す */
 const strings = (o: unknown): string[] => (typeof o === 'string' ? [o] : o && typeof o === 'object' ? Object.values(o).flatMap(strings) : []);
 test('分数の2乗には、かっこをつける（分子だけの2乗に見えないように）', () => {
   const list: [string, string[], string[]][] = [
@@ -320,5 +320,5 @@ test('quadratic：でたらめな入力で見つけた不具合が、もどっ�
   ok('one', ['x^{2}+ax+6', '0', '2']);
   ok('eq', ['30x^{2}', '0.5'], ['auto']); // 2つの解が近くて、矢印の文字がかさなっていた
   ok('eq', ['25x^{2}+x-1', '0'], ['formula']);
-  ok('eq', ['2(x+4)', '(8x+6)(8x-6)-(8x+6)(8x-6)'], ['auto']); // 右辺がぜんぶ消えると、止まっていた
+  ok('eq', ['2(x+4)', '(8x+6)(8x-6)-(8x+6)(8x-6)'], ['auto']); // 右辺が全部消えると、止まっていた
 });

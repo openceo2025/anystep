@@ -1,7 +1,7 @@
 /* 放物線と、文字でおく点。
  *   sq x 軸との間の正方形・長方形　sq2 2つの放物線の間　peri まわりの長さ　sql 直線と y 軸も使う正方形
  *   vs 直線と放物線の間のたての線分　vs2 2つの放物線の間の線分　pgq 平行四辺形 OCQP
- * どれも同じ流れ：**x 座標を t とおく → ほかの点と長さを t で表す → 方程式 → t の範囲をたしかめる**。
+ * どれも同じ流れ：**x 座標を t とおく → ほかの点と長さを t で表す → 方程式 → t の範囲を確かめる**。
  * 図の点は、方程式ができるまで「かりの場所」に置いておき、方程式の手で、答えの場所まで動かす。 */
 import { Q, Q0, Q1, qabs, qadd, qdiv, qeq, qmul, qneg, qsub, type Rat } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
@@ -34,7 +34,7 @@ const poMx = (p: Po, v: string = 't'): string => {
 };
 const poSub = (a: Po, b: Po): Po => [qsub(a[0], b[0]), qsub(a[1], b[1]), qsub(a[2], b[2])];
 const mono = (p: Po): boolean => p.filter((x) => x.n).length <= 1 && !p.some((x) => x.n < 0);
-/** 大きいほう−小さいほう（とちゅうの式） */
+/** 大きいほう−小さいほう（途中の式） */
 const subMx = (hi: Po, lo: Po): string => `${poMx(hi)}-${mono(lo) ? poMx(lo) : `(${poMx(lo)})`}`;
 const paT = (a: Rat): Po => [a, Q0, Q0];
 const lnT = (l: Ln): Po => [Q0, l.a, l.b];
@@ -138,7 +138,7 @@ function pickT(b: Builder, cx: Cx, o: { xs: readonly Su[]; t: Su; cond: string; 
     desc: `${o.ng}`,
     fig: o.fig,
     fresh: true,
-    why: bad.some((x) => !x.p.n && !x.c.n) ? whyPlus('t', o.what) : why('なぜ、答えにならない解があるの？', '方程式は、**式に合う数**をぜんぶ見つける。その中に、問題の条件に合わない数がまじることがある。', [{ lines: ctr(`${o.cond}`), note: `$t=${suMx(bad[0])}$ は、この条件に合わない` }], '解いたあとに、「$t$ はどんな範囲の数か」を、もう一度たしかめよう。'),
+    why: bad.some((x) => !x.p.n && !x.c.n) ? whyPlus('t', o.what) : why('なぜ、答えにならない解があるの？', '方程式は、**式に合う数**を全部見つける。その中に、問題の条件に合わない数がまじることがある。', [{ lines: ctr(`${o.cond}`), note: `$t=${suMx(bad[0])}$ は、この条件に合わない` }], '解いたあとに、「$t$ はどんな範囲の数か」を、もう一度確かめよう。'),
     quiz: ask('答えになる $t$ は、どれ？', `$t=${suMx(o.t)}$ だけ`, [[`$${all.join('$ と $')}$ の両方`, `${o.ng}`], ...bad.map((x): [string, string] => [`$t=${suMx(x)}$ だけ`, `${o.ng}`])]),
   });
   void cx;
@@ -217,7 +217,7 @@ function boxHand(b: Builder, cx: Cx, o: Box): { v: Po; h: Po; g: number } {
     label: 'たてとよこを t で表す',
     goal: '長方形の、たてとよこの長さを t で表す',
     desc: `たて $#c{${vs}}$、よこ $#b{2t}$`,
-    quiz: ask('よこの長さ $BC$ は、どれ？', '$2t$', [['$t$', 'それは、$y$ 軸から $B$ までの長さ。$C$ から $B$ まで、ぜんぶの長さだよ'], ['$t^2$', '$t+t$ は、$2t$ だよ。$t×t$ とはちがうよ'], ['$0$', '$t-t$ ではなく、$t-(-t)$ だよ']]),
+    quiz: ask('よこの長さ $BC$ は、どれ？', '$2t$', [['$t$', 'それは、$y$ 軸から $B$ までの長さ。$C$ から $B$ まで、全部の長さだよ'], ['$t^2$', '$t+t$ は、$2t$ だよ。$t×t$ とはちがうよ'], ['$0$', '$t-t$ ではなく、$t-(-t)$ だよ']]),
   });
   rows(b, [
     { label: 'たての長さ AB', line: eq('AB', `${subMx(hi, lo)}=#c{${vs}}`), desc: `上の点の $y$ 座標から、下の点の $y$ 座標をひく`, fig: f({ v: vs }, 'たての長さ AB') },
@@ -248,7 +248,7 @@ function boxSolve(t: Box & { s: Shape }, m: { cx: Cx; b: Builder }): KitSolution
     fresh: true,
     why: why('なぜ、この式で場所が決まるの？', `$A$ が動くと、たてもよこも変わる。**${s === 's' ? 'たて＝よこ' : s === 'w' ? 'よこ＝たて×2' : 'たて＝よこ×2'}** になる所は、$O$ のほかに1つだけ。`, [{ play: [0.45, 1, qnum(OVER)].map((r) => cx.fig(r === 1 ? '条件に合う形になった' : '条件に合わない長方形', boxParts(cx, t, qnum(t.t) * r, { even: r === 1 && s === 's', v: 'たて', h: 'よこ' }))), ms: 1300, note: '$t$ が小さいと、よこに長い。$t$ が大きいと、たてに長い' }]),
     quiz: ask('方程式は、どれ？', `$${s === 's' ? `${vs}=2t` : s === 'w' ? `2t=2×${vs}` : `${vs}=2×2t`}$`, [
-      [`$${vs}=t$`, 'よこの長さは、$y$ 軸の左がわもあわせて $2t$ だよ'],
+      [`$${vs}=t$`, 'よこの長さは、$y$ 軸の左側も合わせて $2t$ だよ'],
       s !== 's' && [`$${s === 'w' ? `${vs}=2×2t` : `2t=2×${vs}`}$`, 'どちらが、どちらの2倍かな。長いほうは、どちらかな'],
       s !== 's' && [`$${vs}=2t$`, 'それは、正方形になるときの式だよ'],
       [`$${vs}+2t=0$`, '長さが「等しい」ことを、式にしよう'],
@@ -259,7 +259,7 @@ function boxSolve(t: Box & { s: Shape }, m: { cx: Cx; b: Builder }): KitSolution
   const r = solveQuad(b, cx, L, R, { v: 't', goal: '方程式を解いて、t の値を求める' });
   const xs = rootsOf(r),
     T = xs.find((x) => suN(x) > 0)!;
-  pickT(b, cx, { xs, t: T, cond: 't>0', ng: '$t=0$ のときは、点がぜんぶ原点に重なって、四角形ができないよ', what: '四角形', fig: cx.fig('条件に合う場所') });
+  pickT(b, cx, { xs, t: T, cond: 't>0', ng: '$t=0$ のときは、点が全部原点に重なって、四角形ができないよ', what: '四角形', fig: cx.fig('条件に合う場所') });
   const A = onP(t.a, t.t),
     [H, V] = [qmul(Q(2), t.t), qmul(v[0], qmul(t.t, t.t))];
   cx.put('r', boxParts(cx, t, qnum(t.t), { v: nMx(V), h: nMx(H), even: s === 's' }).filter((e) => !e || !e.id.startsWith('pA')));
@@ -490,7 +490,7 @@ export const sqlMod: Mod<SqlP> = {
       desc: '正方形は、**たてとよこの長さが等しい**。だから、2つを ＝ でつなぐ',
       ...morph(cx, '点が動いて、正方形になる所で止まる', (x) => sqlParts(cx, t, x, { v: vs, h: 't', even: true }), g, T),
       fresh: true,
-      quiz: ask('方程式は、どれ？', `$${vs}=t$`, [[`$${vs}=2t$`, 'よこは、$y$ 軸から $Q$ まで。左がわには、のびていないよ'], [`$${vs}=0$`, 'それは、$P$ と $Q$ が重なるときの式だよ'], [`$${poMx(pl)}=t$`, 'たての長さは、$P$ の $y$ 座標から、$Q$ の $y$ 座標をひいたものだよ']]),
+      quiz: ask('方程式は、どれ？', `$${vs}=t$`, [[`$${vs}=2t$`, 'よこは、$y$ 軸から $Q$ まで。左側には、のびていないよ'], [`$${vs}=0$`, 'それは、$P$ と $Q$ が重なるときの式だよ'], [`$${poMx(pl)}=t$`, 'たての長さは、$P$ の $y$ 座標から、$Q$ の $y$ 座標をひいたものだよ']]),
       why: why('なぜ、この式で場所が決まるの？', '$P$ が右へ動くと、よこの長さは**いつも同じ速さでのびる**。たては、交点に近づくと短くなる。だから、**同じ長さになる所**が1つある。', [{ play: [0.45, 0.75, 1].map((r) => cx.fig(r === 1 ? 'たてとよこが同じになった' : 'まだ、たてのほうが長い', sqlParts(cx, t, T * r, { even: r === 1, v: 'たて', h: 'よこ' }))), ms: 1300, note: '$t$ が小さいうちは、たてに長い。たて＝よこになった所で、正方形になる' }]),
     });
     cx.put('r', sqlParts(cx, t, T, { v: vs, h: 't', even: true }));
@@ -524,7 +524,7 @@ const vsCx = (t: VsP): Cx => {
     y = (x: number): number => qnum(l.a) * x + qnum(l.b);
   const ends = rootsOf(quadOf(t.a, qneg(l.a), qneg(l.b))).map(suN),
     see = [...ends, ...t.xs.map(suN)].flatMap((x): P2[] => [[x, A * x * x], [x, y(x)]]);
-  /* 「なぜ？」で見せる、交点の外がわの点も入れておく */
+  /* 「なぜ？」で見せる、交点の外側の点も入れておく */
   const z = vsGuess({ a: t.a, e: t.e, at: 'out' });
   see.push([z, A * z * z]);
   const cx = quiet(cxOf(t.a, [], { see, name: '①' }));
@@ -545,7 +545,7 @@ export const vsMod: Mod<VsP> = {
     sub: '直線と放物線の間の PQ',
     form: '放物線① $y=$ {0} $x^2$\n直線② {1}\n②の上の点Pと、①の上の点Qを\n$y$ 軸に平行な線で結ぶとき\n①と②の交点の {a} で\n$PQ=$ {2} となる点Pの $x$ 座標',
     f: [AF, { name: '直線の式', ...EQF }, { name: 'PQ の長さ', keys: ['frac'], ops: '.', size: 's' }],
-    o: [{ name: '点 P のある所', items: [{ v: 'in', t: '間' }, { v: 'out', t: '外がわ' }] }],
+    o: [{ name: '点 P のある所', items: [{ v: 'in', t: '間' }, { v: 'out', t: '外側' }] }],
     ex: [vals('vs', [1, 'y=x+6', 4], ['in']), vals('vs', [1, 'y=2x+3', 5], ['out']), vals('vs', ['[1/2]', 'y=x+4', 4], ['in'])],
   },
   read(v: Vals) {
@@ -559,12 +559,12 @@ export const vsMod: Mod<VsP> = {
     const p = vsPoly(a, l, at),
       d = poSub(p.hi, p.lo),
       xs = rootsOf(quadOf(d[0], d[1], qsub(d[2], L)));
-    if (!xs.length) throw new UserError(`2つの交点の間では、PQ がこの長さになる所がありません。もっと短い長さにするか、「外がわ」をえらんでください`);
+    if (!xs.length) throw new UserError(`2つの交点の間では、PQ がこの長さになる所がありません。もっと短い長さにするか、「外側」をえらんでください`);
     if (xs.some((x) => Math.abs(suN(x)) > 40 || x.p.d > 40 || x.c.d > 40 || Math.abs(qnum(a)) * suN(x) ** 2 > 250)) throw new UserError('点 P が、原点からとても遠くなります。もう少し小さい数にしてください');
     return { k: 'vs', a, e, L, at, xs };
   },
   text: (t) => `${tPa(t.a)} と ${tLn(t.e.ln)}、交点の${t.at === 'in' ? '間' : '外'}でPQ＝${tx(t.L)}`,
-  ask: (t) => ({ text: `直線②の上に点 $P$ をとり、$P$ を通り $y$ 軸に平行な直線と、放物線①の交点を $Q$ とする。$P$ が、①と②の2つの交点の${t.at === 'in' ? '間' : '外がわ'}にあって、$PQ=${nMx(t.L)}$ になるとき、$P$ の $x$ 座標をぜんぶ求めよう。`, lines: [ctr(paMx(t.a), { tag: '①' }), ctr(eqMx(t.e), { tag: '②' })] }),
+  ask: (t) => ({ text: `直線②の上に点 $P$ をとり、$P$ を通り $y$ 軸に平行な直線と、放物線①の交点を $Q$ とする。$P$ が、①と②の2つの交点の${t.at === 'in' ? '間' : '外側'}にあって、$PQ=${nMx(t.L)}$ になるとき、$P$ の $x$ 座標を全部求めよう。`, lines: [ctr(paMx(t.a), { tag: '①' }), ctr(eqMx(t.e), { tag: '②' })] }),
   start: (t) => `PQ＝${tx(t.L)} になる点 P の x 座標を求める`,
   fig0: (t) => {
     const cx = vsCx(t);
@@ -580,7 +580,7 @@ export const vsMod: Mod<VsP> = {
       d = poSub(hi, lo),
       ds = poMx(d),
       dn = up === 'P' ? 'Q' : 'P';
-    b.start([ctr(paMx(a), { tag: '①' }), ctr(eqMx(t.e), { tag: '②' })], { label: '図を見る', goal: this.start(t), desc: `$P$ と $Q$ は、$x$ 座標が同じ。交点の${at === 'in' ? '間' : '外がわ'}では、$${up}$ のほうが上にある`, fig: this.fig0(t) });
+    b.start([ctr(paMx(a), { tag: '①' }), ctr(eqMx(t.e), { tag: '②' })], { label: '図を見る', goal: this.start(t), desc: `$P$ と $Q$ は、$x$ 座標が同じ。交点の${at === 'in' ? '間' : '外側'}では、$${up}$ のほうが上にある`, fig: this.fig0(t) });
     toY(b, t.e, '②', 'ab', 'd', cx);
     const f = (v: string | null, k: { P?: string; Q?: string }, text: string): Scene => cx.fig(text, vsParts(cx, t, g, v, k));
     letT(b, { a, n: 'P', on: lnT(l), t: Math.max(1.5, ...t.xs.map((x) => Math.abs(suN(x)))), line: l, fig: f(null, { P: ptT('P', 't', lnT(l)) }, '点 P の座標を t で表した') });
@@ -591,21 +591,21 @@ export const vsMod: Mod<VsP> = {
       desc: `たての長さは、**上の $y$ 座標 − 下の $y$ 座標**。上にあるのは $${up}$、下にあるのは $${dn}$`,
       fig: f(ds, {}, `PQ の長さを t で表した`),
       fresh: true,
-      why: why('なぜ、上から下をひくの？', '長さは、いつも正の数。**大きいほう（上）から、小さいほう（下）をひく**と、正の数になる。', [{ play: [cx.fig('直線が上にある所', vsParts(cx, t, vsGuess({ a, e: t.e, at: 'in' }), null)), cx.fig('交点の外がわ', vsParts(cx, t, vsGuess({ a, e: t.e, at: 'out' }), null))], ms: 1400, note: '交点を通りすぎると、上と下が入れかわる。図を見て、どちらが上かをたしかめよう' }]),
-      quiz: ask('$PQ$ の長さを表す式は、どれ？', `$${subMx(hi, lo)}$`, [[`$${subMx(lo, hi)}$`, `交点の${at === 'in' ? '間' : '外がわ'}で、上にあるのは $${up}$ のほうだよ`], [`$${poMx([qadd(hi[0], lo[0]), qadd(hi[1], lo[1]), qadd(hi[2], lo[2])])}$`, 'たすのではなく、ちがいを求めよう'], [`$${poMx(lnT(l))}$`, 'それは、$P$ の $y$ 座標だよ']]),
+      why: why('なぜ、上から下をひくの？', '長さは、いつも正の数。**大きいほう（上）から、小さいほう（下）をひく**と、正の数になる。', [{ play: [cx.fig('直線が上にある所', vsParts(cx, t, vsGuess({ a, e: t.e, at: 'in' }), null)), cx.fig('交点の外側', vsParts(cx, t, vsGuess({ a, e: t.e, at: 'out' }), null))], ms: 1400, note: '交点を通りすぎると、上と下が入れかわる。図を見て、どちらが上かを確かめよう' }]),
+      quiz: ask('$PQ$ の長さを表す式は、どれ？', `$${subMx(hi, lo)}$`, [[`$${subMx(lo, hi)}$`, `交点の${at === 'in' ? '間' : '外側'}で、上にあるのは $${up}$ のほうだよ`], [`$${poMx([qadd(hi[0], lo[0]), qadd(hi[1], lo[1]), qadd(hi[2], lo[2])])}$`, 'たすのではなく、ちがいを求めよう'], [`$${poMx(lnT(l))}$`, 'それは、$P$ の $y$ 座標だよ']]),
     });
     b.add(ctr(`#c{${ds}}=${nMx(L)}`), { label: '方程式をつくる', goal: `PQ が ${tx(L)} になることから、方程式をつくる`, desc: `$PQ$ の長さが $${nMx(L)}$ になる`, ...morph(cx, `PQ の長さが ${tx(L)} になる所で止まる`, (x) => vsParts(cx, t, x, nMx(L)), g, suN(t.xs[t.xs.length - 1])), fresh: true });
     const all = t.xs.flatMap((x, i) => vsParts(cx, t, suN(x), nMx(L), { s: `${i}` }));
     cx.put('pq', all);
     const r = rootsOf(solveQuad(b, cx, ds, nMx(L), { v: 't', goal: '方程式を解いて、t の値を求める', fig: () => cx.fig('PQ の長さが条件に合う所') }));
     const ans = r.map((x) => suMx(x));
-    b.add(ctr(ans.map((x) => `t=${x}`).join('"、"')), { label: '範囲をたしかめる', goal: '求めた t が、問題の範囲に合うかをたしかめる', desc: `${r.length > 1 ? 'どちらも' : '$t$ は'}、2つの交点の${at === 'in' ? '間' : '外がわ'}にある。だから、${r.length > 1 ? '両方とも' : ''}答えになる`, fig: cx.fig('条件に合う点 P', cx.bd.para('f', a, { name: '①' })), fresh: true, why: why('なぜ、範囲をたしかめるの？', '方程式は、「$t$ がどこにあるか」までは知らない。**問題の条件に合うか**は、図にもどって見る。', [{ fig: cx.fig('PQ の長さが条件に合う所'), note: `$P$ が、①と②の交点の${at === 'in' ? '間' : '外がわ'}にあることを、図でたしかめる` }]) });
+    b.add(ctr(ans.map((x) => `t=${x}`).join('"、"')), { label: '範囲を確かめる', goal: '求めた t が、問題の範囲に合うかを確かめる', desc: `${r.length > 1 ? 'どちらも' : '$t$ は'}、2つの交点の${at === 'in' ? '間' : '外側'}にある。だから、${r.length > 1 ? '両方とも' : ''}答えになる`, fig: cx.fig('条件に合う点 P', cx.bd.para('f', a, { name: '①' })), fresh: true, why: why('なぜ、範囲を確かめるの？', '方程式は、「$t$ がどこにあるか」までは知らない。**問題の条件に合うか**は、図にもどって見る。', [{ fig: cx.fig('PQ の長さが条件に合う所'), note: `$P$ が、①と②の交点の${at === 'in' ? '間' : '外側'}にあることを、図で確かめる` }]) });
     const x0 = r[r.length - 1];
     const [yP, yQ] = [suLin(l.a, x0, l.b), suSq(a, x0)],
       plain = !x0.c.n;
     return finish(b, cx, {
       answer: ans.map((x) => `$x=${x}$`).join('、'),
-      check: plain ? `$x=${ans[ans.length - 1]}$ のとき、$P$ の $y$ 座標は $${suMx(yP)}$、$Q$ の $y$ 座標は $${suMx(yQ)}$。ちがいは $${nMx(L)}$ で、合っている！` : `およその数でたしかめる。$x≒${(suN(x0)).toFixed(2)}$ のとき、$P$ の $y$ 座標は約 $${suN(yP).toFixed(2)}$、$Q$ は約 $${suN(yQ).toFixed(2)}$。ちがいは、ほぼ $${nMx(L)}$！`,
+      check: plain ? `$x=${ans[ans.length - 1]}$ のとき、$P$ の $y$ 座標は $${suMx(yP)}$、$Q$ の $y$ 座標は $${suMx(yQ)}$。ちがいは $${nMx(L)}$ で、合っている！` : `およその数で確かめる。$x≒${(suN(x0)).toFixed(2)}$ のとき、$P$ の $y$ 座標は約 $${suN(yP).toFixed(2)}$、$Q$ は約 $${suN(yQ).toFixed(2)}$。ちがいは、ほぼ $${nMx(L)}$！`,
       doneGoal: 'PQ の長さに合う場所が求められた！',
     });
   },

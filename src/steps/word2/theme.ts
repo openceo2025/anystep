@@ -26,11 +26,11 @@ export interface P {
 }
 const of = (k: string): AnyWord => {
   const w = BY.get(k);
-  if (!w) throw new UserError('問題の種類を、えらびなおしてください');
+  if (!w) throw new UserError('問題の種類を、えらび直してください');
   return w;
 };
 
-/** ますの場所が、文だけでは分かりにくい型。入力の画面でも、打っている間に図を見せる（解き方の1枚目と同じ図） */
+/** マスの場所が、文だけでは分かりにくい型。入力の画面でも、打っている間に図を見せる（解き方の1枚目と同じ図） */
 const WITH_FIG: AnyWord[] = [grid];
 
 /** レベルごとに出す型。1つの [ ] が1つの場所で、どの場所も同じだけ出る。

@@ -1,7 +1,7 @@
 /* 直線の応用。
  *   three … 3直線が1点で交わるときの a
  *   col   … 3点が一直線上にあるときの a
- *   notri … 3直線で三角形ができないときの a（ぜんぶ） */
+ *   notri … 3直線で三角形ができないときの a（全部） */
 import { Q, Q0, Q1, qadd, qdiv, qeq, qmul, qneg, qsub, type Rat } from '../../core/rational.ts';
 import { UserError, type EdNode } from '../../core/step.ts';
 import { boxesOf } from '../../figure/planefit.ts';
@@ -247,7 +247,7 @@ export const colMod: Mod<Col> = {
         under = near.filter((e) => e.k === 'txt').some((e) => boxesOf(C.g, e).some((q) => q[0] < c[2] && q[2] > c[0] && q[1] < c[3] && q[3] > c[1]));
       return { C, loose: at(good ?? ways[0]), ok: !!good && !under };
     };
-    /* ほかの点のすぐそばに来て、名前がかさなるときは、反対がわや、もっと遠くに置いてみる */
+    /* ほかの点のすぐそばに来て、名前がかさなるときは、反対側や、もっと遠くに置いてみる */
     const n0 = xk.n && !yk.n ? (qnum(r[0]) > 0 ? -2 : 2) : l.h ? 2 : l.a.n > 0 ? -3 : 3;
     let plan = draft(n0);
     for (const n of [-n0, 2 * n0, -2 * n0]) {
@@ -313,7 +313,7 @@ export const colMod: Mod<Col> = {
       solveFig(b, E, mk, { label: 'a の値を求める', goal: '方程式を解いて、a の値を求める', fig: end });
     }
     b.add(ctr(`${n3}${pMxy(r)}`), {
-      label: '図でたしかめる',
+      label: '図で確かめる',
       goal: '求めた a で、3点がならぶかを見る',
       desc: `$a=${nMx(a)}$ のとき、点${n3}は $${pMxy(r)}$。3点が一直線にならんだ`,
       fig: C.scene([...C.line('f'), ...dots(), ...C.dot('D', { hot: true })], `3点が一直線上にある図`),
@@ -420,7 +420,7 @@ export const notriMod: Mod<Notri> = {
       quiz: choose('3本の直線で三角形ができないのは、どんなとき？', 'どれか2本が平行か、3本が1点で交わるとき', [
         ['3本が1点で交わるときだけ', 'ほかにもあるよ。2本が平行だと、どうなるかな'],
         ['どれか2本が平行なときだけ', 'ほかにもあるよ。3本が1点に集まったら、どうなるかな'],
-        ['3本の傾きが、ぜんぶちがうとき', '傾きがぜんぶちがえば、ふつうは三角形ができるよ'],
+        ['3本の傾きが、全部ちがうとき', '傾きが全部ちがえば、ふつうは三角形ができるよ'],
       ]),
     });
     const slMx = coefMx(sl[0], 'a') + (sl[1].n ? sMx(sl[1]) : '');
@@ -436,12 +436,12 @@ export const notriMod: Mod<Notri> = {
         desc: `${dup[i] ? '重なる' : '平行'} → 傾きが等しい。${nm}の傾きは $${nMx(e.ln.a)}$${plainA ? '' : `、${n3}の傾きは $${slMx}$`}。だから $a=${nMx(a)}$`,
         quiz: choose(`${n3}が${nm}と${dup[i] ? '重なる' : '平行になる'} $a$ は？`, `$a=${nMx(a)}$`, [
           e.ln.b.n !== 0 && [`$a=${nMx(e.ln.b)}$`, 'それは切片。$a$ は、傾きのほうだよ'],
-          [`$a=${nMx(qneg(a))}$`, e.form === 'y' ? '傾きの符号を、たしかめよう' : `${nm}を $y=ax+b$ の形になおして、傾きを見よう`],
+          [`$a=${nMx(qneg(a))}$`, e.form === 'y' ? '傾きの符号を、確かめよう' : `${nm}を $y=ax+b$ の形に直して、傾きを見よう`],
           [`$a=${nMx(yAt({ a: Q1, b: Q1 }, a))}$`, `${nm}を $y=ax+b$ の形にすると、傾きはいくつかな`],
         ]),
       });
       const rows: Line[] = [ctr(`${nm}"の傾き"=#c{${nMx(e.ln.a)}}`), ctr(`${n3}"の傾き"=#c{${slMx}}`)];
-      b.step(rows, { label: '傾きをくらべる', desc: `${e.form === 'y' ? '' : `${nm}は $${lnMx(e.ln)}$ となおせる。`}${dup[i] ? `傾きが等しいと、${n3}は${nm}と重なる。直線が2本だけになるので、三角形はできない` : '平行なら、この2つが等しい'}`, fig: parFig(i as 0 | 1), why: whyPar(e.ln, pt(0, y0).every((z, j) => qeq(z, pt(0, e.ln.b)[j])) ? pt(0, qadd(y0, Q(3))) : pt(0, y0)), fresh: true });
+      b.step(rows, { label: '傾きをくらべる', desc: `${e.form === 'y' ? '' : `${nm}は $${lnMx(e.ln)}$ と直せる。`}${dup[i] ? `傾きが等しいと、${n3}は${nm}と重なる。直線が2本だけになるので、三角形はできない` : '平行なら、この2つが等しい'}`, fig: parFig(i as 0 | 1), why: whyPar(e.ln, pt(0, y0).every((z, j) => qeq(z, pt(0, e.ln.b)[j])) ? pt(0, qadd(y0, Q(3))) : pt(0, y0)), fresh: true });
       b.step(eq('a', nMx(a)), { label: 'a を求める', desc: plainA ? '傾きが、そのまま $a$ の値になる' : `$${slMx}=${nMx(e.ln.a)}$ を解いて、$a=${nMx(a)}$`, fresh: true });
     });
     if (one) {
@@ -456,8 +456,8 @@ export const notriMod: Mod<Notri> = {
     }
     b.add(ctr(`a=${all.map((a) => nMx(a)).join('"、"')}`), {
       label: '答えをまとめる',
-      goal: '求めた a の値を、ぜんぶならべる',
-      desc: `${cases.length}つの場合の $a$ を、ぜんぶ答える${all.length < cases.length ? '。同じ値になったものは、1回だけ書く' : ''}`,
+      goal: '求めた a の値を、全部ならべる',
+      desc: `${cases.length}つの場合の $a$ を、全部答える${all.length < cases.length ? '。同じ値になったものは、1回だけ書く' : ''}`,
       fresh: true,
       fig: one ? oneFig() : parFig(par[0] ? 0 : 1),
       quiz: choose('答えは、どれ？', `$a=${all.map((a) => nMx(a)).join('"、"')}$`, [
@@ -465,14 +465,14 @@ export const notriMod: Mod<Notri> = {
         all.length > 2 && [`$a=${all.filter((a) => !one || !qeq(a, one)).map((a) => nMx(a)).join('"、"')}$`, '3本が1点で交わるときも、三角形はできないよ'],
         !one && all.length > 1 && [`$a=${nMx(all[all.length - 1])}$`, `もう1本の直線との場合も、考えたかな`],
         /* −1 と 1 のように、符号を変えても同じ組になるときは出さない */
-        !all.every((a) => all.some((z) => qeq(z, qneg(a)))) && [`$a=${[...all].reverse().map((a) => nMx(qneg(a))).join('"、"')}$`, '符号を、たしかめよう'],
+        !all.every((a) => all.some((z) => qeq(z, qneg(a)))) && [`$a=${[...all].reverse().map((a) => nMx(qneg(a))).join('"、"')}$`, '符号を、確かめよう'],
       ]),
     });
 
     return b.done({
       answer: `$a=${all.map((a) => nMx(a)).join('"、"')}$`,
       check: `${par.some(Boolean) ? `$a=${par.filter((x): x is Rat => !!x).map((x) => nMx(x)).join('"、"')}$ のときは平行${dup.some(Boolean) ? 'か、重なる' : ''}` : ''}${par.some(Boolean) && one ? '、' : ''}${one ? `$a=${nMx(one)}$ のときは、${n3}が点 $${pMxy(X)}$ を通る` : ''}。ほかの $a$ なら、3つの頂点ができる。`,
-      doneGoal: 'a の値が、ぜんぶ見つかった！',
+      doneGoal: 'a の値が、全部見つかった！',
     });
   },
 };

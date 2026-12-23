@@ -31,7 +31,7 @@ const xyOk = (p: Xy, a: number, b: number): boolean => {
   const y = qnum(valAt(p, a));
   return p.to === 'on' ? b === y : p.to === 'up' ? b > y : b < y;
 };
-const XT = { on: '直線の上にある', up: '直線より上がわにある', low: '直線より下がわにある' } as const;
+const XT = { on: '直線の上にある', up: '直線より上側にある', low: '直線より下側にある' } as const;
 const xy = kd<Xy>({
   kind: {
     k: 'xy',
@@ -51,7 +51,7 @@ const xy = kd<Xy>({
     return { f, s: pMxs(f), to: rOpt(v, 0, ['on', 'up', 'low']) };
   },
   text: (p) => `点(a, b)が直線 y=${plain(p.s).replace(/ /g, '')} ${{ on: 'の上', up: 'より上', low: 'より下' }[p.to]}にある確率`,
-  ask: (p) => ({ text: `${AB_T}\n点 $(a, b)$ が、直線 $y=${p.s}$ **${{ on: 'の上にある', up: 'より上がわにある', low: 'より下がわにある' }[p.to]}** 確率を求めよう。` }),
+  ask: (p) => ({ text: `${AB_T}\n点 $(a, b)$ が、直線 $y=${p.s}$ **${{ on: 'の上にある', up: 'より上側にある', low: 'より下側にある' }[p.to]}** 確率を求めよう。` }),
   start: () => '点 (a, b) が、全部で何個か数える',
   solve(p) {
     const b = steps(),
@@ -68,7 +68,7 @@ const xy = kd<Xy>({
     const T = table('t', [['x', ...D6.map(S)], ['y', ...ys.map((y, i) => ({ v: y.d === 1 ? S(y.n).replace('-', '-') : `"${y.n < 0 ? '−' : ''}${Math.abs(y.n)}/${y.d}"`, ...(p.to === 'on' && h(i + 1, qnum(y)) && qnum(y) >= 1 && qnum(y) <= 6 && y.d === 1 ? { fill: 'b' as const, bold: true } : {}) }))]], { head: 'col' });
     const cnt = D6.map((x) => D6.filter((y) => h(x, y)).length);
     if (p.to === 'on') b.step([ctr(`y=${p.s}`)], { label: '1 から 6 を代入する', desc: '$x$ に $1$ から $6$ を入れて、$y$ も $1$ から $6$ の整数になるものをさがす', fig: paper([...T.els, txt('n', at(PW / 2, T.h + 16), '"y が "1"〜"6" の整数なら、さいころの目になる"', { size: 13.5 })], T.h + 28, `x に1から6を代入したときの y の表`), why: why('なぜ、代入して調べるの？', `点が直線の上にあるのは、$x$ と $y$ が **式に合う** とき。だから、$b=${p.s.replace(/x/g, 'a')}$ になる組をさがす。`, [{ fig: paper(T.els, T.h, '代入した表') }], '$y$ が $7$ 以上や $0$ 以下、分数のときは、さいころの目にならない。') });
-    b.step([(p.to === 'on' ? null : sumLine(cnt)) ?? cntLine(hs.length)], { label: '当てはまる点に色をつける', desc: hs.length && hs.length <= 6 ? `${listT(hs.map(pairT), 6)} の #b{$${hs.length}$ 個}` : hs.length ? `たての列ごとに数えて、#b{$${hs.length}$ 個}` : '当てはまる点は、1つもない', fig: latFig(h, { all: true, hits: true }, ln, `直線 y=${plain(p.s)} と、当てはまる点`), ...(p.to === 'on' ? {} : { why: why('上がわは、式ではどうなる？', p.to === 'up' ? '点の $y$ 座標が、直線の $y$ の値 **より大きい** とき、点は直線より上にある。' : '点の $y$ 座標が、直線の $y$ の値 **より小さい** とき、点は直線より下にある。', [{ fig: latFig(h, { all: true, hits: true }, ln, '直線と点'), note: `$b${p.to === 'up' ? '>' : '<'}${p.s.replace(/x/g, 'a')}$ となる点` }], '直線の上にある点は、どちらにも入らない。') }), fresh: p.to !== 'on' });
+    b.step([(p.to === 'on' ? null : sumLine(cnt)) ?? cntLine(hs.length)], { label: '当てはまる点に色をつける', desc: hs.length && hs.length <= 6 ? `${listT(hs.map(pairT), 6)} の #b{$${hs.length}$ 個}` : hs.length ? `たての列ごとに数えて、#b{$${hs.length}$ 個}` : '当てはまる点は、1つもない', fig: latFig(h, { all: true, hits: true }, ln, `直線 y=${plain(p.s)} と、当てはまる点`), ...(p.to === 'on' ? {} : { why: why('上側は、式ではどうなる？', p.to === 'up' ? '点の $y$ 座標が、直線の $y$ の値 **より大きい** とき、点は直線より上にある。' : '点の $y$ 座標が、直線の $y$ の値 **より小さい** とき、点は直線より下にある。', [{ fig: latFig(h, { all: true, hits: true }, ln, '直線と点'), note: `$b${p.to === 'up' ? '>' : '<'}${p.s.replace(/x/g, 'a')}$ となる点` }], '直線の上にある点は、どちらにも入らない。') }), fresh: p.to !== 'on' });
     const a = finish(b, hs.length, 36, { quiz: askP(hs.length, 36, hs.length && hs.length !== 36 ? [[`$[${hs.length}/12]$`, '点は、全部で36個あるよ']] : []) });
     return b.done({ answer: `$${a}$`, check: chk(hs.length, 36, p.to === 'on' && hs.length ? `$(${hs[0].join(', ')})$ を式に入れると、$x=${hs[0][0]}$ のとき $y=${hs[0][1]}$ で合っている。\n` : ''), doneGoal: '座標の確率が出た！' });
   },
@@ -108,8 +108,8 @@ const axb = kd<Ax>({
     b.start([ctr('ax=b')], { label: '方程式', desc: 'まず方程式を解いて、解がどんな数になるかを見る', goal: '方程式を解いて、解を a と b で表す', fig: abDice(2, 4) });
     b.add([ctr('x=[b/a]')], { label: '両辺を a でわる', goal: '解を a と b で表す', desc: '$a$ は $1$ から $6$ の目なので、$0$ ではない。両辺を $a$ でわれる', why: why('解は、何を表すことになる？', '$x=[b/a]$ なので、**小の目 ÷ 大の目** の値。', [{ lines: [ctr('a=2"、"b=4"　→　"x=[4/2]=2'), ctr('a=4"、"b=2"　→　"x=[2/4]=[1/2]')] }], 'わる数は $a$（大の目）。逆にしないように。'), quiz: choose('$ax=b$ の解は、どれ？', '$x=[b/a]$', [['$x=[a/b]$', '$x$ についている $a$ で、両辺をわろう'], ['$x=b-a$', '$ax$ は $a×x$。ひくのではなく、わろう']]) });
     growDice(b, g, '目の出方が、全部で何通りか数える', ['a', 'b']);
-    b.group({ label: '解を調べて数える', goal: `${AXT[p.to]}ますを数える`, desc: `${AXT[p.to]}のは #b{$${hs.length}$ 通り}`, quiz: askN(`${AXT[p.to]}のは、何通り？`, hs.length, [p.to === 'int' ? [8, 'a が 1 のときと、a と b が同じときも、整数だよ'] : p.to === 'one' ? [1, '2 ÷ 2 も 3 ÷ 3 も、1 になるよ'] : [18, 'a と b が同じときの解は 1。1 より大きくはないよ'], p.to === 'big' ? [21, 'a と b が同じときの解は 1。1 より大きくはないよ'] : null]) });
-    b.step([ctr('x=[b/a]')], { label: '解を表に書く', desc: 'どのますにも、$b÷a$ の値を書く', fig: gridFig(g, { vals: true }), fresh: true });
+    b.group({ label: '解を調べて数える', goal: `${AXT[p.to]}マスを数える`, desc: `${AXT[p.to]}のは #b{$${hs.length}$ 通り}`, quiz: askN(`${AXT[p.to]}のは、何通り？`, hs.length, [p.to === 'int' ? [8, 'a が 1 のときと、a と b が同じときも、整数だよ'] : p.to === 'one' ? [1, '2 ÷ 2 も 3 ÷ 3 も、1 になるよ'] : [18, 'a と b が同じときの解は 1。1 より大きくはないよ'], p.to === 'big' ? [21, 'a と b が同じときの解は 1。1 より大きくはないよ'] : null]) });
+    b.step([ctr('x=[b/a]')], { label: '解を表に書く', desc: 'どのマスにも、$b÷a$ の値を書く', fig: gridFig(g, { vals: true }), fresh: true });
     b.step(hitLines(g, hs.length), { label: '色をつけて数える', desc: `${AXT[p.to]}のは #b{$${hs.length}$ 通り}`, fig: gridFig(g, { vals: true, hits: true }), why: why(p.to === 'int' ? '整数になるのは、どんなとき？' : p.to === 'one' ? '1 になるのは、どんなとき？' : '1 より大きいのは、どんなとき？', p.to === 'int' ? '$a$ が **$b$ の約数** のとき。$b$ が $a$ でわり切れる。' : p.to === 'one' ? '$a$ と $b$ が **同じ数** のとき。' : '$b$ が $a$ **より大きい** とき。', [{ fig: gridFig(g, { vals: true, hits: true }) }]) });
     const a = finish(b, hs.length, 36);
     return b.done({ answer: `$${a}$`, check: chk(hs.length, 36), doneGoal: '方程式と確率が、つながった！' });
@@ -157,7 +157,7 @@ const tri = kd<Tri>({
       fig: bad ? triFig(bad[0], bad[1], c, `辺が${bad[0]}cm、${bad[1]}cm、${c}cmのときは、三角形ができない`) : f0,
       fresh: true,
       why: whyTri(Math.min(Math.max(c, 4), 8)),
-      quiz: choose('三角形ができるのは、どんなとき？', 'いちばん長い辺が、ほかの2辺の和より短い', [['いちばん長い辺が、ほかの2辺の和と同じ', 'ぴったり同じだと、まっすぐになってしまうよ'], ['いちばん長い辺が、ほかの2辺の和より長い', '2つの棒の先が、とどくかな？'], ['3つの辺の長さが、ぜんぶ同じ', 'それもできるけれど、ほかにもできるときがあるよ']]),
+      quiz: choose('三角形ができるのは、どんなとき？', 'いちばん長い辺が、ほかの2辺の和より短い', [['いちばん長い辺が、ほかの2辺の和と同じ', 'ぴったり同じだと、まっすぐになってしまうよ'], ['いちばん長い辺が、ほかの2辺の和より長い', '2つの棒の先が、とどくかな？'], ['3つの辺の長さが、全部同じ', 'それもできるけれど、ほかにもできるときがあるよ']]),
     });
     growDice(b, g, '目の出方が、全部で何通りか数える', ['a', 'b']);
     b.add(hitLines(g, hs.length), { label: '条件に合う組を数える', goal: '三角形ができる組に、色をつけて数える', desc: `三角形ができるのは #b{$${hs.length}$ 通り}`, fig: gridFig(g, { vals: true, hits: true }), why: why('どの順に調べると、もれない？', '$a$ を1つ決めて、$b$ を $1$ から $6$ まで順に調べる。', [{ lines: [1, Math.min(4, c), 6].filter((x, i, s) => s.indexOf(x) === i).map((x) => ctr(`a=${x}"："${D6.filter((y) => h(x, y)).length ? `b=${D6.filter((y) => h(x, y)).join('", "')}` : '"できない"'}`)), note: '表の1行ぶんずつ、確かめていく' }]), quiz: askN('三角形ができるのは、何通り？', hs.length, [[pairs36((x, y) => x + y > c).length, `$a$ や $b$ が、いちばん長くなるときも調べよう`], [pairs36((x, y) => x + y >= c && Math.abs(x - y) <= c).length, 'ぴったり同じ長さだと、三角形はできないよ']]) });
@@ -212,7 +212,7 @@ const stick = kd<Stick>({
     b.add([ctr(`${firsts.join('+')}=#a{${tot}}"（通り）"`), pEq(null, S(tot))], { label: '3本の組を書き出す', goal: '3本のえらび方が、全部で何通りか数える', desc: `短いほうから順にえらぶ。全部で #a{$${tot}$ 通り}`, fig: fig({}), fresh: true, why: why('同じ組を2回書かないコツは？', '**短い棒から順に** えらぶ。いまえらんだ棒より短い棒には、もどらない。', [{ text: `$${ts[0].join('$、$')}$ をえらんだら、$${[ts[0][1], ts[0][0], ts[0][2]].join('$、$')}$ は同じ組なので書かない。` }, { fig: fig({}) }], '同時にえらぶので、順番は区別しない。'), quiz: askN('3本のえらび方は、全部で何通り？', tot, [[n * (n - 1) * (n - 2), '順番だけがちがう組を、何回も数えていないかな？'], [n, 'それは、棒の本数だよ']]) });
     const nb = ts.find((t) => !good(t)) ?? ts[0];
     b.add([ctr('"いちばん長い棒" < "ほかの2本の和"')], { label: 'できる条件を考える', goal: '三角形ができる条件を、式にする', desc: `$${nb.join('$、$')}$ なら、$${nb[0]}+${nb[1]}=${nb[0] + nb[1]}$ で、$${nb[2]}$ ${good(nb) ? 'より長いのでできる' : nb[0] + nb[1] === nb[2] ? 'と同じなのでできない' : 'より短いのでできない'}`, fig: triFig(nb[0], nb[1], nb[2], `辺が${nb.join('cm、')}cmのとき`), fresh: true, why: whyTri(6), quiz: choose(`$${nb.join('$、$')}$ の3本で、三角形はできる？`, good(nb) ? 'できる' : 'できない', [[good(nb) ? 'できない' : 'できる', `$${nb[0]}+${nb[1]}$ と $${nb[2]}$ を、くらべてみよう`]]) });
-    b.add([cntLine(hit)], { label: '条件に合う組を数える', goal: '三角形ができる組に、色をつけて数える', desc: hit ? `短い2本の和が、長い1本より大きい組は #b{$${hit}$ 通り}` : '条件に合う組は、1つもない', fig: fig({ vals: true, hits: true }), fresh: true, quiz: askN('三角形ができる組は、何通り？', hit, [[ts.filter((t) => t[0] + t[1] >= t[2]).length, 'ぴったり同じ長さだと、三角形はできないよ'], [tot - hit, 'それは、できないほうの数だよ']]), why: why('3つの辺を、ぜんぶ調べるの？', 'いちばん長い棒と、**ほかの2本の和** だけをくらべればよい。', [{ lines: ts.slice(0, 5).map((t) => ctr(`${t[0]}+${t[1]}=${t[0] + t[1]}"　"${good(t) ? '>' : t[0] + t[1] === t[2] ? '=' : '<'}"　"${t[2]}"　"${good(t) ? '"できる"' : '"できない"'}`)) }]) });
+    b.add([cntLine(hit)], { label: '条件に合う組を数える', goal: '三角形ができる組に、色をつけて数える', desc: hit ? `短い2本の和が、長い1本より大きい組は #b{$${hit}$ 通り}` : '条件に合う組は、1つもない', fig: fig({ vals: true, hits: true }), fresh: true, quiz: askN('三角形ができる組は、何通り？', hit, [[ts.filter((t) => t[0] + t[1] >= t[2]).length, 'ぴったり同じ長さだと、三角形はできないよ'], [tot - hit, 'それは、できないほうの数だよ']]), why: why('3つの辺を、全部調べるの？', 'いちばん長い棒と、**ほかの2本の和** だけをくらべればよい。', [{ lines: ts.slice(0, 5).map((t) => ctr(`${t[0]}+${t[1]}=${t[0] + t[1]}"　"${good(t) ? '>' : t[0] + t[1] === t[2] ? '=' : '<'}"　"${t[2]}"　"${good(t) ? '"できる"' : '"できない"'}`)) }]) });
     const a = finish(b, hit, tot);
     return b.done({ answer: `$${a}$`, check: chk(hit, tot), doneGoal: '三角形の条件で、数えられた！' });
   },
@@ -258,9 +258,9 @@ const area = kd<Area>({
     b.add([ctr('"面積"=[1/2]×a×b')], { label: '面積を a、b で表す', goal: '面積を、a と b の式で表す', desc: '底辺 $OA$ は $a$、高さ $OB$ は $b$', fig: F({ t: true }), why: why('なぜ、a と b が底辺と高さなの？', '$A$ は $x$ 軸、$B$ は $y$ 軸の上にあり、2つの軸は **垂直** だから。', [{ fig: F({ t: true }) }]), quiz: choose('三角形の面積を表す式は、どれ？', '$[1/2]ab$', [['$ab$', 'それは長方形の面積だよ。三角形は、その半分'], ['$[1/2](a+b)$', '底辺と高さは、かけ算だよ']]) });
     b.add([ctr(`[1/2]ab${rel}${nMx(p.s, true)}`), ctr(`ab${rel}${m}`)], { label: '条件を式にする', goal: '$a×b$ が、いくつになればよいかを求める', desc: `両辺に $2$ をかけると、$ab${rel}${m}$`, fresh: true, why: why('式を、かんたんにするのはなぜ？', '$a×b$ の値だけを見ればよくなるから。**積の表** で調べられる。', [{ lines: [ctr(`[1/2]ab${rel}${nMx(p.s, true)}`), ctr(`[1/2]ab×2${rel}${nMx(p.s, true)}×2`), ctr(`ab${rel}${m}`)] }]), quiz: choose('$a×b$ の条件は、どれ？', `$ab${rel}${m}$`, [[`$ab${rel}${nMx(p.s, true)}$`, '$[1/2]$ を、忘れていないかな？'], [`$ab${rel}${nMx(qmul(p.s, Q(1, 2)), true)}$`, '$[1/2]$ をなくすには、両辺に 2 をかけよう']]) });
     growDice(b, g, '目の出方が、全部で何通りか数える', ['a', 'b']);
-    b.group({ label: '積の表で数える', goal: `$ab${rel}${m}$ になるますを数える`, desc: `当てはまるのは #b{$${hs.length}$ 通り}`, quiz: askN(`$ab${rel}${m}$ になるのは、何通り？`, hs.length, [p.how === 'eq' ? [pairs36((x, y) => h(x, y) && x <= y).length, '$a$ と $b$ を入れかえた組も、数えよう'] : [pairs36((x, y) => h(x, y) && x * y !== m).length, `ちょうど $${m}$ も入るよ`], [36 - hs.length, 'それは、当てはまらないほうの数だよ']]) });
-    b.step([ctr(`ab${rel}${m}`)], { label: '積を表に書く', desc: 'どのますにも、$a×b$ の値を書く', fig: gridFig(g, { vals: true }), fresh: true });
-    b.step(hitLines(g, hs.length), { label: '色をつけて数える', desc: hs.length ? `${hs.length <= 6 ? `${listT(hs.map(pairT), 6)} の ` : ''}#b{$${hs.length}$ 通り}` : `積が $${m}$ ${HT[p.how]}ますは、1つもない`, fig: gridFig(g, { vals: true, hits: true }) });
+    b.group({ label: '積の表で数える', goal: `$ab${rel}${m}$ になるマスを数える`, desc: `当てはまるのは #b{$${hs.length}$ 通り}`, quiz: askN(`$ab${rel}${m}$ になるのは、何通り？`, hs.length, [p.how === 'eq' ? [pairs36((x, y) => h(x, y) && x <= y).length, '$a$ と $b$ を入れかえた組も、数えよう'] : [pairs36((x, y) => h(x, y) && x * y !== m).length, `ちょうど $${m}$ も入るよ`], [36 - hs.length, 'それは、当てはまらないほうの数だよ']]) });
+    b.step([ctr(`ab${rel}${m}`)], { label: '積を表に書く', desc: 'どのマスにも、$a×b$ の値を書く', fig: gridFig(g, { vals: true }), fresh: true });
+    b.step(hitLines(g, hs.length), { label: '色をつけて数える', desc: hs.length ? `${hs.length <= 6 ? `${listT(hs.map(pairT), 6)} の ` : ''}#b{$${hs.length}$ 通り}` : `積が $${m}$ ${HT[p.how]}マスは、1つもない`, fig: gridFig(g, { vals: true, hits: true }) });
     const a = finish(b, hs.length, 36);
     return b.done({ answer: `$${a}$`, check: chk(hs.length, 36, hs.length ? `$a=${hs[0][0]}$、$b=${hs[0][1]}$ のとき、面積は $[1/2]×${hs[0][0]}×${hs[0][1]}=${nMx(Q(hs[0][0] * hs[0][1], 2), true)}$ で、条件に合う。\n` : ''), doneGoal: '面積の条件で、数えられた！' });
   },
@@ -304,7 +304,7 @@ const inner = kd<Inner>({
       onN = pairs36((x, y) => w(x, y) === 0).length;
     b.start([pEq(null, null)], { label: '三角形をかく', desc: `$O$、$A(${p.p}, 0)$、$B(0, ${p.q})$ を結ぶ`, goal: '点 (a, b) が、全部で何個か数える', fig: latFig(h, {}, T, `O、A(${p.p}, 0)、B(0, ${p.q}) を結んだ三角形`, { max }) });
     b.add([ctr('6×6=#a{36}"（通り）"'), pEq(null, '36')], { label: '全部の点を打つ', goal: '点 (a, b) が、全部で何個か数える', desc: '$a$ も $b$ も $1$ から $6$。点は全部で #a{$36$ 個}', fig: latFig(h, { all: true }, T, '三角形と、36個の点', { max }), why: why('軸の上の点は、無いの？', '無い。さいころの目は $1$ から $6$ なので、$a$ も $b$ も **$0$ にならない**。', [{ fig: latFig(h, { all: true }, T, '三角形と、36個の点', { max }) }], '辺 $OA$ と辺 $OB$ の上には、点は来ない。'), quiz: askN('点は、全部で何個できる？', 36, [[12, '6通りずつが、6列あるよ'], [49, '0 の目は、無いよ']], '個') });
-    b.add([sumLine(cnt) ?? cntLine(hs.length)], { label: '当てはまる点を数える', goal: `${INT[p.to]}点を、列ごとに数える`, desc: hs.length ? `$a=1$ の列から順に数えて、#b{$${hs.length}$ 個}` : '当てはまる点は、1つもない', fig: latFig(h, { all: true, hits: true }, T, `三角形の${INT[p.to]}点に色をつけた図`, { max }), why: why('辺の上の点は、入るの？', p.to === 'in' ? '「内部」には、**辺の上の点は入らない**。' : p.to === 'on' ? '辺の上の点だけを数える。内部の点は入らない。' : '「内部か辺の上」なので、**辺の上の点も入る**。', [{ fig: latFig((x, y) => w(x, y) === 0, { all: true, hits: true }, T, '辺の上の点に色をつけた図', { max }), note: onN ? `辺 $AB$ の上の点は $${onN}$ 個` : '今回は、辺の上に来る点は無い' }], '問題文の「内部」「辺の上」「周」を、よく読もう。'), quiz: askN(`三角形の${INT[p.to]}点は、何個？`, hs.length, [p.to === 'in' ? [hs.length + onN, '辺の上の点は、内部に入らないよ'] : p.to === 'both' ? [hs.length - onN, '辺の上の点も、入れよう'] : [pairs36((x, y) => w(x, y) < 0).length, 'それは、内部の点の数だよ'], [36 - hs.length, 'それは、当てはまらない点の数だよ']], '個', '$a=1$ の列から、順に数えなおそう') });
+    b.add([sumLine(cnt) ?? cntLine(hs.length)], { label: '当てはまる点を数える', goal: `${INT[p.to]}点を、列ごとに数える`, desc: hs.length ? `$a=1$ の列から順に数えて、#b{$${hs.length}$ 個}` : '当てはまる点は、1つもない', fig: latFig(h, { all: true, hits: true }, T, `三角形の${INT[p.to]}点に色をつけた図`, { max }), why: why('辺の上の点は、入るの？', p.to === 'in' ? '「内部」には、**辺の上の点は入らない**。' : p.to === 'on' ? '辺の上の点だけを数える。内部の点は入らない。' : '「内部か辺の上」なので、**辺の上の点も入る**。', [{ fig: latFig((x, y) => w(x, y) === 0, { all: true, hits: true }, T, '辺の上の点に色をつけた図', { max }), note: onN ? `辺 $AB$ の上の点は $${onN}$ 個` : '今回は、辺の上に来る点は無い' }], '問題文の「内部」「辺の上」「周」を、よく読もう。'), quiz: askN(`三角形の${INT[p.to]}点は、何個？`, hs.length, [p.to === 'in' ? [hs.length + onN, '辺の上の点は、内部に入らないよ'] : p.to === 'both' ? [hs.length - onN, '辺の上の点も、入れよう'] : [pairs36((x, y) => w(x, y) < 0).length, 'それは、内部の点の数だよ'], [36 - hs.length, 'それは、当てはまらない点の数だよ']], '個', '$a=1$ の列から、順に数え直そう') });
     const a = finish(b, hs.length, 36);
     return b.done({ answer: `$${a}$`, check: chk(hs.length, 36, `$a=1$ から順に、${cnt.map((x) => `$${x}$`).join('、')} 個。\n`).replace(/通り/g, '個'), doneGoal: '図形と点の確率が出た！' });
   },
@@ -353,7 +353,7 @@ const walk = kd<Walk>({
     b.start([pEq(null, null)], { label: `${PN[n]}と点 P`, desc: '1つ進むと $B$、2つ進むと $C$、…。$A$ は数えはじめに入れない', goal: '何つ進むと、どの頂点に止まるか調べる', fig: walkFig(n, 0, { goal: g }, `${PN[n]}の頂点 A に点 P がある`) });
     const trail = (k: number): string => range(k + 1).map((i) => VN[i % n]).join('→');
     b.group({ label: '進んだ先を調べる', goal: '何つ進むと、どの頂点に止まるか調べる', desc: `$${G}$ に止まるのは、${good.length ? `進む数が $${good.join('$、$')}$ のとき` : 'どの目でもない'}`, quiz: choose(`$${ex}$ つ進むと、どの頂点に止まる？`, `$${VN[ex % n]}$`, [[`$${VN[(ex + n - 1) % n]}$`, '$A$ を「1つ目」と数えていないかな？ 1つ進むと $B$ だよ'], [`$${VN[(ex + 1) % n]}$`, '1つずつ、指でたどってみよう'], n > 3 ? [`$${VN[(ex + 2) % n]}$`, `$${n}$ つ進むと、1周して $A$ にもどるよ`] : null]) });
-    b.step([ctr(`"${trail(ex)}"`)], { label: `${ex}つ進んでみる`, desc: ex > n ? `$${n}$ つで1周して $A$ にもどり、のこり $${ex - n}$ つ進む` : `$A$ から $${ex}$ つ進むと $${VN[ex % n]}$`, fig: walkFig(n, ex, { goal: g }, `${ex}つ進んで${VN[ex % n]}に止まる`), fresh: true });
+    b.step([ctr(`"${trail(ex)}"`)], { label: `${ex}つ進んでみる`, desc: ex > n ? `$${n}$ つで1周して $A$ にもどり、残り $${ex - n}$ つ進む` : `$A$ から $${ex}$ つ進むと $${VN[ex % n]}$`, fig: walkFig(n, ex, { goal: g }, `${ex}つ進んで${VN[ex % n]}に止まる`), fresh: true });
     b.step([ctr(good.length ? `"${G} に止まる："${good.join('"、"')}` : `"${G} に止まる目は、無い"`)], { label: '全部の数を調べる', desc: `$${n}$ つ進むごとに、1周して同じ頂点にもどる`, fig: walkFig(n, 0, { goal: g, table: tb, hits: true }, `進む数と、止まる頂点の表。${G}に止まるものに色がついている`), fresh: true, why: why('1周をこえたら、どう考える？', `$${n}$ つ進むと、ちょうど **1周して $A$** にもどる。だから、$${n}$ をひいた数だけ進むのと同じ。`, [{ play: [0, 1, 2, 3, 4, 5, 6].slice(0, n + 2).map((k) => walkFig(n, k, {}, `${k}つ進んだ所`)), ms: 650 }, { text: `進む数を $${n}$ でわった **あまり** で、止まる頂点が決まる。あまり $0$ なら $A$、$1$ なら $B$。` }], '1周をこえる場合を、忘れずに数えよう。') });
     if (!p.two) {
       const one = (hits: boolean): Scene => walkFig(n, 0, { goal: g, table: tb, hits }, `目と、止まる頂点の表`);
@@ -361,13 +361,13 @@ const walk = kd<Walk>({
       const a1 = finish(b, good.length, 6);
       return b.done({ answer: `$${a1}$`, check: chk(good.length, 6, `ほかの頂点も合わせると、${range(n).map((i) => `$${VN[i]}$ が $${D6.filter((k) => k % n === i).length}$`).join('、')} 通りで、合計 $6$ 通り。\n`), doneGoal: '動く点の確率が出た！' });
     }
-    const gr = dice2((x, y) => S(x + y), (x, y) => (x + y) % n === g, `目の和の表。${G}に止まるますに色がついている`),
+    const gr = dice2((x, y) => S(x + y), (x, y) => (x + y) % n === g, `目の和の表。${G}に止まるマスに色がついている`),
       hit = pairs36((x, y) => (x + y) % n === g).length;
     growDice(b, gr, '目の出方が、全部で何通りか数える');
     const each = good.map((k) => pairs36((x, y) => x + y === k).length);
-    b.group({ label: '和の表で数える', goal: `$${G}$ に止まる和のますを数える`, desc: `$${G}$ に止まるのは #b{$${hit}$ 通り}`, quiz: askN(`$${G}$ に止まるのは、何通り？`, hit, [[good.length, '和の種類の数ではなく、ますの数を数えよう'], [each[0] ?? 1, '1周をこえる場合も、数えたかな？']]) });
-    b.step([ctr(`"和が "${good.join('"、"')}`)], { label: '和を表に書く', desc: 'どのますにも、大と小の目の和を書く', fig: gridFig(gr, { vals: true }), fresh: true });
-    b.step([ctr(`${each.length > 1 ? `${each.join('+')}=` : ''}#b{${hit}}"（通り）"`)], { label: '色をつけて数える', desc: `和が ${good.map((k, i) => `$${k}$ のとき $${each[i]}$ 通り`).join('、')}`, fig: gridFig(gr, { vals: true, hits: true }), why: why(hit * n === 36 ? `頂点が${n}個だから、1/${n}なの？` : `頂点は${n}個なのに、1/${n}ではない？`, hit * n === 36 ? `今回は $[${hit}/36]=[1/${n}]$ になる。でも、和によって起こりやすさがちがうので、**ますを数えて** 確かめる。` : '和が $2$ から $12$ までの **どれになるかで、起こりやすさがちがう** から。', [{ fig: gridFig(gr, { vals: true, hits: true }), note: `和が $7$ は $6$ 通りもあるが、和が $2$ や $12$ は $1$ 通りだけ` }], hit * n === 36 ? '正方形や正五角形では、止まる頂点によって確率がちがう。' : `頂点の数だけで $[1/${n}]$ と決めないようにしよう。`) });
+    b.group({ label: '和の表で数える', goal: `$${G}$ に止まる和のマスを数える`, desc: `$${G}$ に止まるのは #b{$${hit}$ 通り}`, quiz: askN(`$${G}$ に止まるのは、何通り？`, hit, [[good.length, '和の種類の数ではなく、マスの数を数えよう'], [each[0] ?? 1, '1周をこえる場合も、数えたかな？']]) });
+    b.step([ctr(`"和が "${good.join('"、"')}`)], { label: '和を表に書く', desc: 'どのマスにも、大と小の目の和を書く', fig: gridFig(gr, { vals: true }), fresh: true });
+    b.step([ctr(`${each.length > 1 ? `${each.join('+')}=` : ''}#b{${hit}}"（通り）"`)], { label: '色をつけて数える', desc: `和が ${good.map((k, i) => `$${k}$ のとき $${each[i]}$ 通り`).join('、')}`, fig: gridFig(gr, { vals: true, hits: true }), why: why(hit * n === 36 ? `頂点が${n}個だから、1/${n}なの？` : `頂点は${n}個なのに、1/${n}ではない？`, hit * n === 36 ? `今回は $[${hit}/36]=[1/${n}]$ になる。でも、和によって起こりやすさがちがうので、**マスを数えて** 確かめる。` : '和が $2$ から $12$ までの **どれになるかで、起こりやすさがちがう** から。', [{ fig: gridFig(gr, { vals: true, hits: true }), note: `和が $7$ は $6$ 通りもあるが、和が $2$ や $12$ は $1$ 通りだけ` }], hit * n === 36 ? '正方形や正五角形では、止まる頂点によって確率がちがう。' : `頂点の数だけで $[1/${n}]$ と決めないようにしよう。`) });
     const a = finish(b, hit, 36);
     return b.done({ answer: `$${a}$`, check: chk(hit, 36, `頂点ごとに数えると、${range(n).map((i) => `$${VN[i]}$ が $${pairs36((x, y) => (x + y) % n === i).length}$`).join('、')} 通り。合計 $36$ 通り。\n`), doneGoal: '動く点の確率が出た！' });
   },
@@ -471,7 +471,7 @@ const notp = kd<Notp>({
     b.start([eq(`"${ev}"`, s, '：')], { label: '分かっていること', desc: `「${ev}」か「${not}」か、かならずどちらかになる`, goal: `「${not}」は、何の反対かを考える`, fig: F(0) });
     b.add([ctr(`"（${ev}）"+"（${not}）"=1`)], { label: '2つの確率の和', goal: '2つの確率を合わせると、いくつかを考える', desc: '全部の場合を2つに分けているので、合わせると $1$', fig: F(1), fresh: true, why: why('なぜ、たすと 1 になるの？', '当てはまる場合と、当てはまらない場合を合わせると、**全部の場合** になるから。', [{ fig: F(1) }, ...(p.p.d > 1 && p.p.d <= 60 ? [{ lines: ctr(`[${p.p.n}/${p.p.d}]+[${p.p.d - p.p.n}/${p.p.d}]=[${p.p.d}/${p.p.d}]=1`) }] : [])], '合計は $100$ ではなく $1$。確率は $0$ 以上 $1$ 以下で表す。'), quiz: choose('2つの確率をたすと、いくつ？', '$1$', [['$100$', '確率では、「かならず起こる」を 1 で表すよ'], ['$0$', '0 は「決して起こらない」だよ'], ['$2$', '確率は、1 より大きくならないよ']]) });
     b.group({ label: '1 からひく', goal: `「${not}」確率を求める`, desc: `全体の $1$ から、「${ev}」の分をひく`, quiz: choose('求める式は、どれ？', `$1-${s}$`, [edge || 2 * p.p.n === p.p.d ? null : [`$${s}$`, 'それは、起こるほうの確率だよ'], [`$1+${s}$`, '確率は、1 より大きくならないよ'], p.p.n > 0 && p.p.d > 1 ? [`$1÷${s}$`, '全体から、いらない分をとりのぞこう'] : ['$[1/2]$', 'かならず半分になるわけではないよ']], undefined, (x) => p.p.n === 0 && x === '$1+0$') });
-    b.step([eq(`"${not}"`, `1-${s}`, '：')], { label: '式をつくる', desc: `全体の $1$ から、「${ev}」の分をひく`, fresh: true, why: why('図では、どこの長さ？', '全体の帯から、青い分をとった **のこり** の長さ。', [{ fig: F(1) }]) });
+    b.step([eq(`"${not}"`, `1-${s}`, '：')], { label: '式をつくる', desc: `全体の $1$ から、「${ev}」の分をひく`, fresh: true, why: why('図では、どこの長さ？', '全体の帯から、青い分をとった **残り** の長さ。', [{ fig: F(1) }]) });
     if (!p.dec && p.p.d > 1) b.step([eq(`"${not}"`, `[${p.p.d}/${p.p.d}]-[${p.p.n}/${p.p.d}]`, '：')], { label: '1 を分数にする', desc: `$1$ は $[${p.p.d}/${p.p.d}]$ と同じ` });
     b.step([eq(`"${not}"`, `#b{${r}}`, '：')], { label: 'ひき算をする', desc: p.dec || p.p.d === 1 ? `$1-${s}=${r}$` : `$${p.p.d}-${p.p.n}=${p.p.d - p.p.n}$ だから、$${r}$`, fig: F(2) });
     return b.done({ answer: `$${r}$`, check: `$${s}+${r}=1$。2つの確率をたすと $1$ になる。`, doneGoal: '起こらない確率が出た！' });

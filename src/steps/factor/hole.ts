@@ -45,7 +45,7 @@ export function solveHole(p: PHole): KitSolution {
     ),
     quiz: choose(`${prod ? '数の項' : '$x$ の係数'}の ${$(prod ? m : s)} は、どうやってできた数？`, `${$(a)} と △ の**${prod ? '積' : '和'}**`, [
       [`${$(a)} と △ の**${prod ? '和' : '積'}**`, prod ? '和になるのは、$x$ の係数のほうだよ' : '積になるのは、数の項のほうだよ'],
-      [`${$(a)} と △ の**差**`, '公式の左がわを、もう一度見てみよう'],
+      [`${$(a)} と △ の**差**`, '公式の左側を、もう一度見てみよう'],
       [`□ と同じ数`, '□ は、もう1つの所の数だよ'],
     ]),
   });
@@ -53,11 +53,11 @@ export function solveHole(p: PHole): KitSolution {
     label: '△ を求める',
     goal: prod ? `かけて ${nTxt(m)} になる数をさがす` : `たして ${nTxt(s)} になる数をさがす`,
     desc: prod ? `$${pMx(a)}×△=${nMx(m)}$ だから、わり算で求める` : `$${nMx(a)}+△=${nMx(s)}$ だから、ひき算で求める`,
-    quiz: choose('△ にあてはまる数は？', $(d), [
-      [$(qneg(d)), '符号も合うかな？ 式に入れて、たしかめてみよう'],
+    quiz: choose('△ に当てはまる数は？', $(d), [
+      [$(qneg(d)), '符号も合うかな？ 式に入れて、確かめてみよう'],
       [$(prod ? qadd(m, qneg(a)) : qmul(s, a)), prod ? '数の項は積だよ。逆の計算は、わり算' : '$x$ の係数は和だよ。逆の計算は、ひき算'],
       [$(prod ? qmul(m, a) : qadd(s, a)), prod ? '逆の計算は、わり算だよ' : '逆の計算は、ひき算だよ'],
-      [$(qadd(d, Q(1))), '式に入れて、たしかめてみよう'],
+      [$(qadd(d, Q(1))), '式に入れて、確かめてみよう'],
     ]),
   });
   b.step(prod ? eq(`#c{${pMx(a)}}×#d{△}`, nMx(m)) : eq(`#c{${nMx(a)}}+#d{△}`, nMx(s)), {
@@ -71,16 +71,16 @@ export function solveHole(p: PHole): KitSolution {
       prod ? '負の数でわるときは、符号に気をつけよう。' : '負の数をひくときは、符号を変えてたす。',
     ),
   });
-  b.step(eq('#d{△}', prod ? `${nMx(m)}÷${pMx(a)}` : `${nMx(s)}-${pMx(a)}`), { label: prod ? 'わり算になおす' : 'ひき算になおす', desc: prod ? 'かけ算の逆は、わり算' : 'たし算の逆は、ひき算' });
+  b.step(eq('#d{△}', prod ? `${nMx(m)}÷${pMx(a)}` : `${nMx(s)}-${pMx(a)}`), { label: prod ? 'わり算に直す' : 'ひき算に直す', desc: prod ? 'かけ算の逆は、わり算' : 'たし算の逆は、ひき算' });
   b.step(eq('#d{△}', `#d{${nMx(d)}}`), { label: '△ を求める', desc: `△ は ${$(d)}`, fig: f({ d: nMx(d), hot: 'd' }) });
   const o = prod ? s : m;
   b.group({
     label: '□ を求める',
     goal: prod ? '2つの数の和を計算する' : '2つの数の積を計算する',
     desc: `□ は、${$(a)} と ${$(d)} の${prod ? '和' : '積'}`,
-    quiz: choose('□ にあてはまる数は？', $(o), [
+    quiz: choose('□ に当てはまる数は？', $(o), [
       [$(prod ? m : s), prod ? '$x$ の係数は、積ではなく和だよ' : '数の項は、和ではなく積だよ'],
-      [$(qneg(o)), '符号を、もう一度たしかめよう'],
+      [$(qneg(o)), '符号を、もう一度確かめよう'],
       [$(prod ? qadd(a, qneg(d)) : qadd(o, a)), 'もう一度、2つの数を見て計算しよう'],
     ]),
   });
@@ -90,10 +90,10 @@ export function solveHole(p: PHole): KitSolution {
     label: '□ を求める',
     desc: `$${prod ? `${nMx(a)}+${pMx(d)}` : `${pMx(a)}×${pMx(d)}`}=${nMx(o)}$`,
     fig: f(done),
-    why: why('合っているかを、たしかめるには？', '右の式を展開して、左の式と**同じになるか**を見る。', [{ fig: box, note: `$x$ のつくますを合わせると $${s.n ? coefMx(s, 'x', true) : '0'}$、角のますは $${nMx(m)}$` }], '符号をまちがえやすい所。展開して、たしかめよう。'),
+    why: why('合っているかを、確かめるには？', '右の式を展開して、左の式と**同じになるか**を見る。', [{ fig: box, note: `$x$ のつくマスを合わせると $${s.n ? coefMx(s, 'x', true) : '0'}$、角のマスは $${nMx(m)}$` }], '符号をまちがえやすい所。展開して、確かめよう。'),
   });
   const L = `x^2${s.n ? coefMx(s, 'x', false) : ''}${sMx(m)}`;
-  b.add(ctr(`${L}=(x${sMx(a)})(x${sMx(d)})`), { label: '式を完成させる', goal: '求めた数を入れて、式をたしかめる', desc: '□ と △ に数を入れると、因数分解の式が完成する', fresh: true, fig: f({ mid: nMx(s), last: nMx(m), d: nMx(d) }) });
+  b.add(ctr(`${L}=(x${sMx(a)})(x${sMx(d)})`), { label: '式を完成させる', goal: '求めた数を入れて、式を確かめる', desc: '□ と △ に数を入れると、因数分解の式が完成する', fresh: true, fig: f({ mid: nMx(s), last: nMx(m), d: nMx(d) }) });
   return b.done({
     answer: `□ は ${$(o)}、△ は ${$(d)}`,
     check: `$(x${sMx(a)})(x${sMx(d)})$ を展開すると、\n$${L}$。\n左の式と、同じになった！`,
@@ -159,7 +159,7 @@ export function solveHsq(p: PHsq): KitSolution {
       quiz: choose('△ にあたる数は？', $(t), [
         [$(Q(Math.abs(v))), 'まん中の数は、△ の**2倍**が入っているよ'],
         r > 1 ? [$(Q(Math.abs(v), 2)), `○ が $${X}$ だから、$${r}$ もかかっているよ`] : [$(Q(2 * Math.abs(v))), '2倍ではなく、2でわろう'],
-        [$(qadd(t, Q(1))), `2倍して、まん中の数になるか、たしかめよう`],
+        [$(qadd(t, Q(1))), `2倍して、まん中の数になるか、確かめよう`],
       ]),
     });
     b.step(eq(`2×${r === 1 ? '' : `#a{${r}}×`}#c{△}`, nMx(Q(Math.abs(v)))), {
@@ -174,7 +174,7 @@ export function solveHsq(p: PHsq): KitSolution {
       label: '□ を求める',
       goal: '△ の2乗を計算する',
       desc: `□ は、${$(t)} の2乗`,
-      quiz: choose('□ にあてはまる数は？', $(last), [
+      quiz: choose('□ に当てはまる数は？', $(last), [
         [$(qmul(t, Q(2))), '2倍ではなく、2乗だよ'],
         [$(t), '△ を2回かけた数だよ'],
         [$(Q(v * v)), 'まん中の数をそのまま2乗しないよ。△ を2乗しよう'],
@@ -198,14 +198,14 @@ export function solveHsq(p: PHsq): KitSolution {
     quiz: choose('△ にあたる数は？', $(t), [
       [$(Q(v, 2)), '半分ではなく、2回かけてこの数になるものだよ'],
       [$(Q(v)), '2乗する**前**の数を見つけよう'],
-      [$(qadd(t, Q(1))), '2回かけて、たしかめてみよう'],
+      [$(qadd(t, Q(1))), '2回かけて、確かめてみよう'],
     ]),
   });
   b.group({
     label: '□ を求める',
     goal: '○ と △ の積を2倍する',
     desc: `$2×${X}×${nMx(t)}=${coefMx(midV, 'x', true)}$。まん中の符号は、＋ と − の両方がある`,
-    quiz: choose('□ にあてはまる数は？', `$${nMx(midV)}$ と $${nMx(qneg(midV))}$`, [
+    quiz: choose('□ に当てはまる数は？', `$${nMx(midV)}$ と $${nMx(qneg(midV))}$`, [
       [`$${nMx(midV)}$ だけ`, 'まん中が − になる、2乗の形もあったね'],
       [`$${nMx(qmul(Q(r), t))}$ と $${nMx(qneg(qmul(Q(r), t)))}$`, '同じ項が2つ出るから、2倍を忘れずに'],
       [`$${nMx(last)}$ と $${nMx(qneg(last))}$`, 'まん中は、2乗ではなく、積の2倍だよ'],
@@ -232,6 +232,6 @@ function whyCheck(r: number, t: Rat, neg: boolean): ReturnType<typeof why> {
   const X = termsOf(coefMx(Q(r), 'x', true))[0],
     Y = termsOf(nMx(t))[0],
     ts = termsOf(`${coefMx(Q(r * r), 'x^2', true)}${coefMx(qmul(Q((neg ? -2 : 2) * r), t), 'x', false)}+${nMx(qmul(t, t))}`);
-  const bl: WhyBlock[] = [{ fig: sqFig({ X, Y, s: neg ? -1 : 1, ts }, 3), note: 'はじめ・まん中・おわりが、ぜんぶ合う' }];
+  const bl: WhyBlock[] = [{ fig: sqFig({ X, Y, s: neg ? -1 : 1, ts }, 3), note: 'はじめ・まん中・おわりが、全部合う' }];
   return why('なぜ、おわりは2乗なの？', '同じかっこを2回かけると、おわりの数は **△×△** になるから。', bl, qeq(t, Q(2)) ? '$2$ は、2倍しても2乗しても $4$。たまたま同じになるよ。' : 'まん中は2倍、おわりは2乗。ちがう数になるのが、ふつうだよ。');
 }

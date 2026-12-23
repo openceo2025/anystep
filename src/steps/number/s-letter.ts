@@ -32,7 +32,7 @@ export type Move =
   | { t: 'mid' }
   /** 2つ分かっている列から、残りの1つを出す */
   | { t: 'fill'; line: number; at: number }
-  /** 同じますを通る2つの列をくらべる */
+  /** 同じマスを通る2つの列をくらべる */
   | { t: 'cross'; l1: number; l2: number; x: number; at: number }
   /** まん中の数は、向かい合う2つの数の平均 */
   | { t: 'avg'; at: number; e1: number; e2: number }
@@ -80,8 +80,8 @@ export function doMove(g: Cells, S: Rat | null, m: Move): { g: Cells; S: Rat | n
   if (m.t === 'corner' || m.t === 'avg') h[m.at] = qdiv(qadd(g[m.e1]!, g[m.e2]!), Q(2));
   return { g: h, S };
 }
-/** どの魔方陣も、まん中 c と、2つのずれ p・q だけで、9つのますが決まる。
- *  それぞれのますは c・p・q のたし引きになるので、入れた数がどれも合う c・p・q があるかを、式をひき合って調べる */
+/** どの魔方陣も、まん中 c と、2つのずれ p・q だけで、9つのマスが決まる。
+ *  それぞれのマスは c・p・q のたし引きになるので、入れた数がどれも合う c・p・q があるかを、式をひき合って調べる */
 const FORM: readonly (readonly [number, number, number])[] = [[1, 1, 0], [1, -1, -1], [1, 0, 1], [1, -1, 1], [1, 0, 0], [1, 1, -1], [1, 0, -1], [1, 1, 1], [1, -1, 0]];
 export function canBe(g: Cells): boolean {
   const rows: Rat[][] = g.flatMap((x, i) => (x ? [[...FORM[i].map((k) => Q(k)), x]] : []));
@@ -119,7 +119,7 @@ export const magic: Sub<Magic> = {
     const s = v.f.map((f, i) => (f.length ? rN(f, PNAME[i], { noFrac: true, min: -999, max: 999 }) : null));
     const n = s.filter((x) => x).length;
     fine(s.filter((x) => x !== null), '数', 10);
-    if (n === 9) throw new UserError('もう、ぜんぶうまっています。求めたいますを、空にしてください');
+    if (n === 9) throw new UserError('もう、全部うまっています。求めたいますを、空にしてください');
     if (n < 3) throw new UserError('分かっている数を、3つ以上入れてください（4つ以上あると、とけることが多いです）');
     const g0: Cells = s.map((x) => x?.q ?? null);
     const NO = 'この数では、たて・よこ・ななめの和が、どれも同じにはなりません。入れた数を見直してください';
@@ -131,14 +131,14 @@ export const magic: Sub<Magic> = {
       if (!m) break;
       ({ g, S } = doMove(g, S, m));
     }
-    if (g.some((x) => !x) || !S) throw new UserError('この数だけでは、残りのますが1通りに決まりません。分かっている数を、もう1つ入れてください');
+    if (g.some((x) => !x) || !S) throw new UserError('この数だけでは、残りのマスが1通りに決まりません。分かっている数を、もう1つ入れてください');
     if (!good(g, S)) throw new UserError(NO);
     return { g: g0, s: s.map((x) => x?.s ?? null) };
   },
   text: ({ s }) => `魔方陣：${[0, 3, 6].map((r) => s.slice(r, r + 3).map((x) => (x ? T(x) : '□')).join(' ')).join('／')}`,
-  /* ますは図で見せる（文字だけでならべると、数のはばがちがって、たての列がそろわない） */
-  ask: () => ({ text: '図のますで、たて・よこ・ななめの、どの3つの数をたしても、和が等しくなるように、空いたますをうめよう。' }),
-  start: () => '同じ和になるように、空いたますをうめる',
+  /* マスは図で見せる（文字だけでならべると、数のはばがちがって、たての列がそろわない） */
+  ask: () => ({ text: '図のマスで、たて・よこ・ななめの、どの3つの数をたしても、和が等しくなるように、空いたマスをうめよう。' }),
+  start: () => '同じ和になるように、空いたマスをうめる',
   make: (t) =>
     until(() => {
       const c = t.ri(-3, 4),
@@ -167,7 +167,7 @@ export const magic: Sub<Magic> = {
     const alt = (h: Cells): string => `3×3 の魔方陣。${[0, 3, 6].map((r) => str(h).slice(r, r + 3).map((x) => (x ? T(x) : '空')).join('、')).join('／')}`;
     const fig = (h: Cells, o: { line?: readonly number[]; line2?: readonly number[]; hot?: number; mark?: Record<number, string> } = {}, sum: Rat | null = S): Scene => magicFig(str(h), { given, note: sum ? `"1列の和"=${dMx(sum)}` : '"1列の和は？"', ...o }, alt(h));
     const plus = (is: readonly number[]): string => is.map((i, k) => (k ? '+' : '') + (k ? pMx(g[i]!, true) : dMx(g[i]!))).join('');
-    b.start(ctr('"たて＝よこ＝ななめ"'), { label: '問題', ...(/^sum/.test(nextMove(g, S)?.t ?? '') ? { desc: 'どの列も、3つの数の和が同じになる。まず、その和を見つけよう', goal: '1列の和が、いくつになるかを調べる' } : { desc: 'どの列も、3つの数の和が同じになる。このきまりから、うめられるますをさがそう', goal: 'はじめにうめられるますをさがす' }), fig: fig(g) });
+    b.start(ctr('"たて＝よこ＝ななめ"'), { label: '問題', ...(/^sum/.test(nextMove(g, S)?.t ?? '') ? { desc: 'どの列も、3つの数の和が同じになる。まず、その和を見つけよう', goal: '1列の和が、いくつになるかを調べる' } : { desc: 'どの列も、3つの数の和が同じになる。このきまりから、うめられるマスをさがそう', goal: 'はじめにうめられるマスをさがす' }), fig: fig(g) });
     let last = '';
     for (let step = 0; step < 20; step++) {
       const m = nextMove(g, S);
@@ -181,12 +181,12 @@ export const magic: Sub<Magic> = {
           desc: m.t === 'sum' ? `${LNAME[m.line]}は、3つともそろっている。和は $${dMx(r.S!)}$` : `まん中の数を3倍すると、1列の和になる。$${dMx(r.S!)}$`,
           why:
             m.t === 'sum'
-              ? why('なぜ、そろった列から始めるの？', 'どの列の和も同じなので、**1つの列の和が分かれば、ぜんぶの列の和が分かる**。', [{ fig: fig(g, { line: L }, r.S), note: '3つともそろった列は、すぐに和が出せる' }])
+              ? why('なぜ、そろった列から始めるの？', 'どの列の和も同じなので、**1つの列の和が分かれば、全部の列の和が分かる**。', [{ fig: fig(g, { line: L }, r.S), note: '3つともそろった列は、すぐに和が出せる' }])
               : why('なぜ、まん中の数の3倍になるの？', 'まん中を通る4つの列をたすと、**まん中だけを4回、ほかを1回ずつ**たすことになる。', [
                   { fig: fig(g, { line: [3, 4, 5], line2: [1, 4, 7] }, r.S), note: 'まん中を通る列は、たて・よこ・ななめ2つの、4つ' },
                   { lines: [ctr('"4列分"="9つの数の和"+"まん中"×3'), ctr('"9つの数の和"="3列分"')], note: 'だから、残りの1列分が「まん中 × 3」と等しくなる' },
                 ]),
-          quiz: chooseVal(m.t === 'sum' ? 'はじめに調べるとよいのは？' : 'まん中の数から、何が分かる？', m.t === 'sum' ? `3つともそろっている${LNAME[m.line]}` : `1列の和は $${dMx(g[4]!)}×3$`, m.t === 'sum' ? [['数が1つしかない列', '和を出すには、3つの数がいるよ'], ['好きな数を、空いたますに入れる', '入れてみる前に、分かることをさがそう']] : [[`1列の和は $${dMx(g[4]!)}×2$`, 'まん中を通る列が、いくつあるかを数えてみよう'], [`1列の和は $${dMx(g[4]!)}$`, 'まん中の数は、1列の3つの数の平均になっているよ']]),
+          quiz: chooseVal(m.t === 'sum' ? 'はじめに調べるとよいのは？' : 'まん中の数から、何が分かる？', m.t === 'sum' ? `3つともそろっている${LNAME[m.line]}` : `1列の和は $${dMx(g[4]!)}×3$`, m.t === 'sum' ? [['数が1つしかない列', '和を出すには、3つの数がいるよ'], ['好きな数を、空いたマスに入れる', '入れてみる前に、分かることをさがそう']] : [[`1列の和は $${dMx(g[4]!)}×2$`, 'まん中を通る列が、いくつあるかを数えてみよう'], [`1列の和は $${dMx(g[4]!)}$`, 'まん中の数は、1列の3つの数の平均になっているよ']]),
           fig: fig(g, { line: L }, r.S),
         });
       } else {
@@ -195,28 +195,28 @@ export const magic: Sub<Magic> = {
         const L = m.t === 'fill' ? LINES[m.line] : m.t === 'cross' ? LINES[m.l1] : [at];
         const others = L.filter((i) => i !== at);
         if (last !== m.t) {
-          const desc = { fill: '2つ分かっている列は、和から2つをひけば、残りが出る', mid: 'まん中の数は、1列の和を3でわった数', cross: '同じますを通る2つの列は、残りの2つの和も等しい', avg: '向かい合う2つの数の、ちょうどまん中（平均）が、まん中の数になる', corner: 'すみの数は、向かいがわの2つの辺の数の、ちょうどまん中' }[m.t];
+          const desc = { fill: '2つ分かっている列は、和から2つをひけば、残りが出る', mid: 'まん中の数は、1列の和を3でわった数', cross: '同じマスを通る2つの列は、残りの2つの和も等しい', avg: '向かい合う2つの数の、ちょうどまん中（平均）が、まん中の数になる', corner: 'すみの数は、向かいがわの2つの辺の数の、ちょうどまん中' }[m.t];
           const wr = m.t === 'fill' ? qsub(qadd(...(others.map((i) => g[i]!) as [Rat, Rat])), S!) : null;
           const w: Why =
             m.t === 'fill'
               ? why('どの列から、うめればいいの？', '**2つの数が分かっている列**をさがす。残りの1つは、ひき算で決まる。', [{ lines: ctr(`#b{${dMx(S!)}}-(${plus(others)})=${dMx(v)}`), note: '1列の和から、分かっている2つの数の和をひく' }, { text: '1つうまると、また新しく「2つ分かっている列」ができる。順にうめていける。' }])
               : m.t === 'mid'
-                ? why('なぜ、3でわるとまん中になるの？', '1列の和は、**まん中の数の3倍**になっているから。', [{ text: 'まん中を通る4つの列をぜんぶたすと、9つの数の和（3列分）に、まん中をもう3回たしたものになる。だから、まん中の3つ分が、1列の和と等しい。' }, { lines: ctr(`${dMx(S!)}÷3=${dMx(v)}`) }])
+                ? why('なぜ、3でわるとまん中になるの？', '1列の和は、**まん中の数の3倍**になっているから。', [{ text: 'まん中を通る4つの列を全部たすと、9つの数の和（3列分）に、まん中をもう3回たしたものになる。だから、まん中の3つ分が、1列の和と等しい。' }, { lines: ctr(`${dMx(S!)}÷3=${dMx(v)}`) }])
                 : m.t === 'cross'
-                  ? why('和が分からないのに、なぜ求められるの？', '2つの列に**共通のます**があるとき、そこを除いた残りどうしの和も等しい。', [{ fig: fig(g, { line: LINES[m.l1], line2: LINES[m.l2], mark: { [m.x]: '○', [at]: '□' } }), note: '○ のますは、どちらの列にも入っている。だから、○ を除いてくらべられる' }])
+                  ? why('和が分からないのに、なぜ求められるの？', '2つの列に**共通のマス**があるとき、そこを除いた残りどうしの和も等しい。', [{ fig: fig(g, { line: LINES[m.l1], line2: LINES[m.l2], mark: { [m.x]: '○', [at]: '□' } }), note: '○ のマスは、どちらの列にも入っている。だから、○ を除いてくらべられる' }])
                   : m.t === 'avg'
                     ? why('なぜ、2つの数の平均になるの？', '1列の和は、**まん中の数の3倍**。だから、まん中をのぞいた2つの和は、まん中の2倍になる。', [{ fig: fig(g, { line: [m.e1, m.e2], mark: { [at]: '□' } }), note: '向かい合う2つの和 ＝ □ × 2。だから、2でわれば □ が出る' }, { text: '1列の和がまん中の3倍になるのは、まん中を通る4つの列をたすと、9つの数の和（3列分）に、まん中をもう3回たしたものになるから。' }])
                     : why('なぜ、すみの数が平均になるの？', '**すみの数の2倍**は、そのすみととなり合わない2つの辺の数の和になる。', [...cornerWhy(m.t === 'corner' ? m : null, given), { lines: ctr(`(${plus([(m as { e1: number }).e1, (m as { e2: number }).e2])})÷2=${dMx(v)}`) }]);
           b.group({
             label: { fill: '2つ分かる列をうめる', mid: 'まん中の数を求める', cross: '2つの列をくらべる', avg: 'まん中の数を求める', corner: 'すみの数を求める' }[m.t],
-            goal: { fill: '2つの数が分かっている列をさがす', mid: '1列の和から、まん中の数を出す', cross: '同じますを通る列どうしをくらべる', avg: '向かい合う2つの数から、まん中を出す', corner: '辺の数から、すみの数を出す' }[m.t],
+            goal: { fill: '2つの数が分かっている列をさがす', mid: '1列の和から、まん中の数を出す', cross: '同じマスを通る列どうしをくらべる', avg: '向かい合う2つの数から、まん中を出す', corner: '辺の数から、すみの数を出す' }[m.t],
             desc,
             quiz: choose(`${PNAME[at]}に入る数は、どれ？`, M(dMx(v)), [
               wr ? [M(dMx(wr)), 'ひく順が、反対になっていないかな。1列の和からひこう'] : null,
               m.t === 'fill' ? [M(dMx(qadd(...(others.map((i) => g[i]!) as [Rat, Rat])))), 'それは、分かっている2つの数の和。1列の和には、いくつ足りないかな'] : null,
               m.t === 'mid' ? [M(dMx(S!)), 'それは、1列の和だよ'] : null,
               [M(dMx(qadd(v, Q(1)))), '和が合うかを、たして確かめよう'],
-              [M(dMx(Q(-v.n, v.d))), '符号を、もう一度たしかめよう'],
+              [M(dMx(Q(-v.n, v.d))), '符号を、もう一度確かめよう'],
             ]),
           });
           b.step(moveLine(m, g, S, v, plus), { label: `${PNAME[at]}をうめる`, desc: stepDesc(m, v, S), why: w, fig: { ...fig(r.g, { line: m.t === 'cross' ? LINES[m.l1] : m.t === 'corner' || m.t === 'avg' ? [m.e1, m.e2] : L, ...(m.t === 'cross' ? { line2: LINES[m.l2] } : {}), hot: at }) } });
@@ -225,8 +225,8 @@ export const magic: Sub<Magic> = {
       last = m.t;
       ({ g, S } = r);
     }
-    b.add(ctr(`"たて"="よこ"="ななめ"=#b{${dMx(S!)}}`), { label: 'ぜんぶの列で確かめる', goal: 'たて・よこ・ななめの和を確かめる', desc: `8つの列の和が、どれも $${dMx(S!)}$ になっている`, why: why('なぜ、ぜんぶの列を確かめるの？', 'とちゅうで1つまちがえると、**ほかの列の和が合わなくなる**。使わなかった列で確かめると、まちがいに気づける。', [{ lines: [ctr(`${plus(LINES[6])}=${dMx(S!)}`), ctr(`${plus(LINES[7])}=${dMx(S!)}`)], note: 'ななめの2つの列' }]), fig: fig(g, { line: LINES[6], line2: LINES[7] }) });
-    return b.done({ answer: [0, 3, 6].map((r) => str(g).slice(r, r + 3).map((x) => M(x!)).join('、')).join('\n'), check: `上の行は $${plus(LINES[0])}=${dMx(S!)}$、右の列は $${plus(LINES[5])}=${dMx(S!)}$。どの列も同じ和になる`, doneGoal: 'ぜんぶのますがうまった！' });
+    b.add(ctr(`"たて"="よこ"="ななめ"=#b{${dMx(S!)}}`), { label: '全部の列で確かめる', goal: 'たて・よこ・ななめの和を確かめる', desc: `8つの列の和が、どれも $${dMx(S!)}$ になっている`, why: why('なぜ、全部の列を確かめるの？', '途中で1つまちがえると、**ほかの列の和が合わなくなる**。使わなかった列で確かめると、まちがいに気づける。', [{ lines: [ctr(`${plus(LINES[6])}=${dMx(S!)}`), ctr(`${plus(LINES[7])}=${dMx(S!)}`)], note: 'ななめの2つの列' }]), fig: fig(g, { line: LINES[6], line2: LINES[7] }) });
+    return b.done({ answer: [0, 3, 6].map((r) => str(g).slice(r, r + 3).map((x) => M(x!)).join('、')).join('\n'), check: `上の行は $${plus(LINES[0])}=${dMx(S!)}$、右の列は $${plus(LINES[5])}=${dMx(S!)}$。どの列も同じ和になる`, doneGoal: '全部のマスがうまった！' });
   },
 };
 /** すみの数のきまりを、列の和から順に示す。1列の和は、まん中の3倍 */
@@ -257,7 +257,7 @@ function moveLine(m: Move, g: Cells, S: Rat | null, v: Rat, plus: (is: readonly 
 function stepDesc(m: Move, v: Rat, S: Rat | null): string {
   if (m.t === 'mid') return `1列の和 $${dMx(S!)}$ を 3 でわって、まん中は $${dMx(v)}$`;
   if (m.t === 'fill') return `${LNAME[m.line]}は2つ分かっている。残りは $${dMx(v)}$`;
-  if (m.t === 'cross') return `${LNAME[m.l1]}と${LNAME[m.l2]}は、${PNAME[m.x]}のますが共通。残りの2つの和をくらべて $${dMx(v)}$`;
+  if (m.t === 'cross') return `${LNAME[m.l1]}と${LNAME[m.l2]}は、${PNAME[m.x]}のマスが共通。残りの2つの和をくらべて $${dMx(v)}$`;
   if (m.t === 'corner' || m.t === 'avg') return `${PNAME[m.e1]}と${PNAME[m.e2]}の平均で $${dMx(v)}$`;
   return '';
 }
@@ -435,7 +435,7 @@ export const lsign: Sub<LSign> = {
       const v = (x: 'a' | 'b'): number => (x === 'a' ? va : vb);
       return [s1 * v(x1), s1 * v(x1) + s2 * v(x2)];
     };
-    /* 点と矢印が、どの手でもぜんぶ入る広さにする */
+    /* 点と矢印が、どの手でも全部入る広さにする */
     const L = new NLine([pos('a'), pos('b'), -pos(x2) * (s2 < 0 ? 1 : 0), e1, e2, -1.5, 1.5, ...(r ? [] : [...ends(t1), ...ends(t2)])], { rows: 2.5, below: 46, major: 1, label: (v) => (v === 0 ? '0' : null) });
     const fig = (k: number): Scene =>
       L.scene(
@@ -548,8 +548,8 @@ export const lpick: Sub<LPick> = {
     b.step(sumRow(3), { label: 'a−b を調べる', desc: ms ? `$a-b=a+(-b)$。$-b$ は${sgW(-bb)}なので、同じ向き。${sgW(ms)}になる` : `$a-b=a+(-b)$。$-b$ は${sgW(-bb)}なので、反対の向き。大きさによって変わる`, why: why('$a-b$ は、いつも同じ考え方でいい？', '$a+(-b)$** に直してから**考える。$-b$ は、$b$ の符号を反対にした数。', [{ lines: [ctr(g(3, t1)), ctr(g(3, t2))], note: ms ? 'どちらの例でも、同じ符号になる' : '例によって、符号がちがう' }], '「$a$ も $b$ も負なら $a-b$ も負」とは、かぎらない。'), fig: fig(4) });
     const hit = PK.filter((_, i) => rs[i] === w);
     const list = (es: readonly Expr[]): string => (es.length ? listT(es.map((e) => e.mx)) : 'ない');
-    b.add(ctr(hit.length ? hit.map((e) => `#c{${e.mx}}`).join('、') : '#c{"ない"}'), { label: 'あてはまる式をえらぶ', goal: `「いつも${w > 0 ? '正' : '負'}」の式をえらぶ`, desc: hit.length ? `表の符号が「${word3(w)}」になっている式をえらぶ` : `「いつも${sgW(w)}」になる式は、この中にはない`, quiz: choose(`いつも${sgW(w)}になるのは？`, list(hit), [[list(PK.filter((_, i) => rs[i] === w || rs[i] === 0)), `$${undec}$ は、いつもそうなるかな`], [list(PK.filter((_, i) => rs[i] === -w)), 'どちらの符号をさがしているかな'], [list(hit.slice(0, 1)), 'ほかにもないかな'], [list(PK), '符号が決まらない式もあったね']]), why: why('「いつも」と言えるのは、どんなとき？', 'どんな数を入れても、**符号が変わらない**とき。', [{ text: `$${undec}$ は、入れる数で符号が変わる。だから、「いつも正」にも「いつも負」にも入らない。` }]), fig: fig(4, true) });
-    return b.done({ answer: list(hit), check: `$a=${t2[0]}$、$b=${t2[1]}$ でもためすと、順に ${listT(PK.map((e) => valS(e, t2[0], t2[1])))}（$ab$、$a÷b$、$a+b$、$a-b$）。${hit.length ? 'えらんだ式の符号は変わらない' : 'さがしている符号に決まる式はない'}`, doneGoal: 'あてはまる式がえらべた！' });
+    b.add(ctr(hit.length ? hit.map((e) => `#c{${e.mx}}`).join('、') : '#c{"ない"}'), { label: '当てはまる式をえらぶ', goal: `「いつも${w > 0 ? '正' : '負'}」の式をえらぶ`, desc: hit.length ? `表の符号が「${word3(w)}」になっている式をえらぶ` : `「いつも${sgW(w)}」になる式は、この中にはない`, quiz: choose(`いつも${sgW(w)}になるのは？`, list(hit), [[list(PK.filter((_, i) => rs[i] === w || rs[i] === 0)), `$${undec}$ は、いつもそうなるかな`], [list(PK.filter((_, i) => rs[i] === -w)), 'どちらの符号をさがしているかな'], [list(hit.slice(0, 1)), 'ほかにもないかな'], [list(PK), '符号が決まらない式もあったね']]), why: why('「いつも」と言えるのは、どんなとき？', 'どんな数を入れても、**符号が変わらない**とき。', [{ text: `$${undec}$ は、入れる数で符号が変わる。だから、「いつも正」にも「いつも負」にも入らない。` }]), fig: fig(4, true) });
+    return b.done({ answer: list(hit), check: `$a=${t2[0]}$、$b=${t2[1]}$ でもためすと、順に ${listT(PK.map((e) => valS(e, t2[0], t2[1])))}（$ab$、$a÷b$、$a+b$、$a-b$）。${hit.length ? 'えらんだ式の符号は変わらない' : 'さがしている符号に決まる式はない'}`, doneGoal: '当てはまる式がえらべた！' });
   },
 };
 
@@ -598,7 +598,7 @@ export const lback: Sub<{ pr: Sg; c: C2 }> = {
     b.add([ctr(`"①"${cm(cs[0])}`), ctr(`"②"${cm(cs[1])}`)], { label: '積の符号でしぼる', goal: 'ab の符号から、2通りにしぼる', desc: pr > 0 ? '積が正なので、$a$ と $b$ は**同じ符号**' : '積が負なので、$a$ と $b$ は**ちがう符号**', why: why('なぜ、2通りになるの？', pr > 0 ? '積が正になるのは、**正 × 正** か **負 × 負** のとき。' : '積が負になるのは、**正 × 負** か **負 × 正** のとき。', [{ lines: pr > 0 ? [ctr('(#a{+})×(#a{+})→#a{+}'), ctr('(#e{-})×(#e{-})→#a{+}')] : [ctr('(#a{+})×(#e{-})→#e{-}'), ctr('(#e{-})×(#a{+})→#e{-}')] }], pr > 0 ? '「積が正だから、どちらも正」と決めつけない。どちらも負のときもある。' : undefined), quiz: choose(`$ab${rel(pr)}0$ から、何が分かる？`, pr > 0 ? '$a$ と $b$ は同じ符号' : '$a$ と $b$ はちがう符号', [[pr > 0 ? '$a$ と $b$ はちがう符号' : '$a$ と $b$ は同じ符号', `積が${pr > 0 ? '正' : '負'}になる、かけ算の例を考えよう`], [pr > 0 ? '$a$ も $b$ も正' : '$a$ も $b$ も負', pr > 0 ? '負の数どうしの積は、どうなるかな' : '負の数どうしの積は、どうなるかな']]), fig: fig(1) });
     const reason = hit >= 0 ? (c === 'agb' || c === 'alb' ? '正の数は、いつも負の数より大きい' : `同じ符号の和は、その符号と同じになる`) : c === 'agb' || c === 'alb' ? '同じ符号どうしの大小は、絶対値によって変わる' : 'ちがう符号の和は、絶対値の大きいほうの符号になる';
     if (hit >= 0)
-      b.add(ctr(`#c{${cm(cs[hit])}}`), { label: 'もう1つの条件でしぼる', goal: `${T(C2M[c])} に合うほうをえらぶ`, desc: `${reason}。$${C2M[c]}$ に合うのは、${w(cs[hit])}のとき`, why: why('どうやって、1つに決めたの？', reason + '。', [{ lines: cs.map(([x, y]) => ctr(`a=${3 * x}、b=${2 * y}→${c === 'agb' || c === 'alb' ? `${3 * x}${3 * x > 2 * y ? '>' : '<'}${2 * y}` : `a+b=${3 * x + 2 * y}`}`)), note: `$${C2M[c]}$ に合うのは、${hit ? '下' : '上'}のほうだけ` }]), quiz: choose(`$${C2M[c]}$ に合うのは、どっち？`, w(cs[hit]), [[w(cs[1 - hit]), 'じっさいに数を入れて、たしかめよう'], ['どちらも合う', '1つずつ、数を入れてみよう']]), fig: fig(2) });
+      b.add(ctr(`#c{${cm(cs[hit])}}`), { label: 'もう1つの条件でしぼる', goal: `${T(C2M[c])} に合うほうをえらぶ`, desc: `${reason}。$${C2M[c]}$ に合うのは、${w(cs[hit])}のとき`, why: why('どうやって、1つに決めたの？', reason + '。', [{ lines: cs.map(([x, y]) => ctr(`a=${3 * x}、b=${2 * y}→${c === 'agb' || c === 'alb' ? `${3 * x}${3 * x > 2 * y ? '>' : '<'}${2 * y}` : `a+b=${3 * x + 2 * y}`}`)), note: `$${C2M[c]}$ に合うのは、${hit ? '下' : '上'}のほうだけ` }]), quiz: choose(`$${C2M[c]}$ に合うのは、どっち？`, w(cs[hit]), [[w(cs[1 - hit]), 'じっさいに数を入れて、確かめよう'], ['どちらも合う', '1つずつ、数を入れてみよう']]), fig: fig(2) });
     else
       b.add([ctr(`"①も②も、ありうる"`)], { label: 'もう1つの条件を見る', goal: `${T(C2M[c])} に合うかを調べる`, desc: `${reason}。だから、1つには決まらない`, why: why('なぜ、決まらないの？', reason + '。', [{ lines: cs.map(([x, y]) => { const u = [[3 * x, 2 * y], [2 * x, 5 * y]].find(([p, q]) => (c === 'agb' ? p > q : c === 'alb' ? p < q : c === 'sp' ? p + q > 0 : p + q < 0))!; return ctr(`a=${u[0]}、b=${u[1]}→${c === 'agb' || c === 'alb' ? `${u[0]}${u[0] > u[1] ? '>' : '<'}${u[1]}` : `a+b=${u[0] + u[1]}`}`); }), note: 'どちらの場合にも、条件に合う例がある' }]), quiz: choose('符号は、1つに決まる？', '決まらない', [['①に決まる', '②に合う例がないか、数を入れてさがそう'], ['②に決まる', '①に合う例がないか、数を入れてさがそう']]), fig: fig(2) });
     return b.done({ answer: hit >= 0 ? w(cs[hit]) : `これだけでは決まらない`, check: hit >= 0 ? `$a=${3 * cs[hit][0]}$、$b=${2 * cs[hit][1]}$ とすると、$ab=${6 * pr}$ で $ab${rel(pr)}0$、$${C2M[c]}$ にも合う` : 'どちらの場合にも、2つの条件に合う数が見つかる', doneGoal: hit >= 0 ? '符号が1つに決まった！' : '調べ終わった！' });
@@ -668,12 +668,12 @@ export const cyc: Sub<{ n: number; k: number }> = {
       quiz: choose(`$${k}$ 回めを調べるには、どうする？`, `$${k}÷${L}$ のあまりを見る`, [[`$${k}÷10$ のあまりを見る`, `一の位は、いくつごとにくり返していたかな`], [`$${d}×${k}$ を計算する`, `$${d}$ を ${k} 回**かける**のと、$${d}$ に ${k} をかけるのは、ちがうよ`], L === 4 ? [`$${k}÷5$ のあまりを見る`, 'もどった数は、次の1周のはじまり。1周に入れて数えないよ'] : null]),
       fig: Fh(),
     });
-    b.add(ctr(r ? `"あまり"${r}→"${r}番め"→#c{${ans}}` : `"わりきれる"→"さいごの"${L}"番め"→#c{${ans}}`), {
+    b.add(ctr(r ? `"あまり"${r}→"${r}番め"→#c{${ans}}` : `"わりきれる"→"最後の"${L}"番め"→#c{${ans}}`), {
       label: '何番めかを見る',
       goal: 'あまりから、一の位を読む',
-      desc: r ? `あまりが ${r} なので、くり返しの ${r} 番め。一の位は $${ans}$` : `わりきれるので、1周のさいごの ${L} 番め。一の位は $${ans}$`,
-      why: why(r ? 'あまりと番号は、なぜ同じ？' : 'わりきれるときは、どこ？', r ? `1回めが1番め。${L} の倍数の回で1周が終わるので、**あまりがそのまま、次の周の何番めか**を表す。` : `${L}回めで、1周が終わる。だから **${L} の倍数の回は、いつも1周のさいご**。`, [{ fig: Fh(pos), note: `$${k}$ 回めは、緑の所` }], r ? undefined : 'あまりが $0$ のとき、「はじめの数」と答えないように。'),
-      quiz: choose('一の位の数は、どれ？', M(String(ans)), [r === 0 ? [M(String(ds[0])), `わりきれるときは、1周のさいごだよ`] : null, [M(String(ds[(pos + 1) % L])), 'くり返しの何番めか、輪で数えてみよう'], [M(String(ds[(pos + L - 1) % L])), 'くり返しの何番めか、輪で数えてみよう'], [M(String(r)), 'それは、あまりの数だよ。その番号の一の位を答えよう']]),
+      desc: r ? `あまりが ${r} なので、くり返しの ${r} 番め。一の位は $${ans}$` : `わりきれるので、1周の最後の ${L} 番め。一の位は $${ans}$`,
+      why: why(r ? 'あまりと番号は、なぜ同じ？' : 'わりきれるときは、どこ？', r ? `1回めが1番め。${L} の倍数の回で1周が終わるので、**あまりがそのまま、次の周の何番めか**を表す。` : `${L}回めで、1周が終わる。だから **${L} の倍数の回は、いつも1周の最後**。`, [{ fig: Fh(pos), note: `$${k}$ 回めは、緑の所` }], r ? undefined : 'あまりが $0$ のとき、「はじめの数」と答えないように。'),
+      quiz: choose('一の位の数は、どれ？', M(String(ans)), [r === 0 ? [M(String(ds[0])), `わりきれるときは、1周の最後だよ`] : null, [M(String(ds[(pos + 1) % L])), 'くり返しの何番めか、輪で数えてみよう'], [M(String(ds[(pos + L - 1) % L])), 'くり返しの何番めか、輪で数えてみよう'], [M(String(r)), 'それは、あまりの数だよ。その番号の一の位を答えよう']]),
       fig: Fh(pos),
     });
     const sm = r || L,

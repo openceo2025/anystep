@@ -8,7 +8,7 @@ export const REVIEW_DAYS = 7;
 export interface Due {
   id: string;
   lv: number;
-  /** さいごにやってから何日か */
+  /** 最後にやってから何日か */
   days: number;
 }
 /** has：いまある単元か（id が変わったり、無くなったりした記録は使わない） */

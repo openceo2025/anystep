@@ -67,7 +67,7 @@ function solve(p: RlP): ReturnType<Mod<RlP>['solve']> {
     desc: `$y$ の変域が**同じ**になる。まず、式の分かっているほうで $y$ の変域を求める`,
     fig: S([...known, xb], '分かっている関数のグラフと、x 軸の帯'),
   });
-  const sameWhy: Why = why('なぜ、一次関数は両はしだけでいいの？', '直線は、とちゅうで**折り返さない**。だから、$y$ のいちばん小さい所と大きい所は、かならず両はしになる。', [
+  const sameWhy: Why = why('なぜ、一次関数は両はしだけでいいの？', '直線は、途中で**折り返さない**。だから、$y$ のいちばん小さい所と大きい所は、かならず両はしになる。', [
     { fig: S([...line(0.4), lineOn, xb, ...(wantA ? [yb] : [])], '直線の、x の変域に入る部分'), note: '太い所を左から右へなぞると、ずっと上がるか、ずっと下がるかのどちらか' },
   ], '放物線はちがう。$x$ の変域に $0$ があると、原点で折り返す。');
 
@@ -78,9 +78,9 @@ function solve(p: RlP): ReturnType<Mod<RlP>['solve']> {
       desc: `直線は折り返さないので、両はしの $${N(e0)}$ と $${N(e1)}$ が、そのまま $y$ の変域のはし`,
       quiz: chooseVal(`$y=${L}$ で、$x=${N(x[0])}$ のとき $y$ は？`, `$${N(e0)}$`, [
         n.n !== 0 && [`$${N(qmul(m, x[0]))}$`, 'うしろの数も、たしたかな'],
-        x[0].n < 0 && [`$${N(mAt(m, n, qneg(x[0])))}$`, '$x$ に入れる数の符号を、たしかめよう'],
+        x[0].n < 0 && [`$${N(mAt(m, n, qneg(x[0])))}$`, '$x$ に入れる数の符号を、確かめよう'],
         [`$${N(e1)}$`, `それは $x=${N(x[1])}$ のときの $y$ だよ`],
-        [`$${N(qneg(e0))}$`, '符号を、もう一度たしかめよう'],
+        [`$${N(qneg(e0))}$`, '符号を、もう一度確かめよう'],
       ]),
     });
     const row = (v: Rat, r: Rat): string => `${qeq(m, Q(1)) ? '' : qeq(m, Q(-1)) ? '-' : `${N(m)}×`}${qeq(m, Q(1)) ? `#b{${N(v)}}` : `#b{${pMx(v, dec)}}`}${n.n ? sMx(n, dec) : ''}=#c{${N(r)}}`;
@@ -134,7 +134,7 @@ function solve(p: RlP): ReturnType<Mod<RlP>['solve']> {
     desc: `直線は右${rise ? '上がり' : '下がり'}。左のはし $x=${N(x[0])}$ で $y$ は${rise ? 'いちばん小さく' : 'いちばん大きく'}、右のはしで${rise ? 'いちばん大きく' : 'いちばん小さく'}なる`,
     fig: S([para(0.3), xb, yb, ...show], '直線が通る2つの点'),
     fresh: true,
-    why: why('なぜ、この2点だと分かるの？', '直線は、とちゅうで折り返さない。だから、$x$ の両はしが、$y$ の変域の両はしになる。', [{ fig: S([lineOn, xb, yb, ...show], '2点を結ぶ線分'), note: rise ? '傾きが正だから、左が下、右が上' : '傾きが負だから、左が上、右が下' }], '傾きの符号で、組み合わせが変わる。'),
+    why: why('なぜ、この2点だと分かるの？', '直線は、途中で折り返さない。だから、$x$ の両はしが、$y$ の変域の両はしになる。', [{ fig: S([lineOn, xb, yb, ...show], '2点を結ぶ線分'), note: rise ? '傾きが正だから、左が下、右が上' : '傾きが負だから、左が上、右が下' }], '傾きの符号で、組み合わせが変わる。'),
     quiz: choose(`傾きが${rise ? '正' : '負'}の直線が通るのは、どの2点？`, `$${ptMx(x[0], e0, dec)}$ と $${ptMx(x[1], e1, dec)}$`, [
       [`$${ptMx(x[0], e1, dec)}$ と $${ptMx(x[1], e0, dec)}$`, `それだと、右${rise ? '下がり' : '上がり'}の直線になるよ`],
       !(x[0].n === 0 && e0.n === 0) && !(x[1].n === 0 && e1.n === 0) && [`$(0," "0)$ と $${ptMx(far, yf, dec)}$`, 'それは放物線が通る点。直線では、$x$ の両はしを見よう'],
@@ -155,7 +155,7 @@ function solve(p: RlP): ReturnType<Mod<RlP>['solve']> {
   const ux = x[use],
     uy = use ? e1 : e0,
     mu = qmul(m, ux);
-  b.group({ label: '切片を求める', goal: '通る点の座標を入れて、$b$ を求める', desc: `$b=${N(n)}$ になる`, quiz: chooseVal('直線の式は、どれ？', `$y=${linMx(m, n, dec)}$`, [n.n !== 0 && [`$y=${linMx(m, qneg(n), dec)}$`, `$x=${N(ux)}$ を入れて、$y=${N(uy)}$ になるか確かめよう`], n.n !== 0 && [`$y=${linMx(m, Q(0), dec)}$`, `$x=${N(ux)}$ を入れて、$y=${N(uy)}$ になるか確かめよう`], [`$y=${linMx(qneg(m), n, dec)}$`, '傾きの符号を、たしかめよう']]) });
+  b.group({ label: '切片を求める', goal: '通る点の座標を入れて、$b$ を求める', desc: `$b=${N(n)}$ になる`, quiz: chooseVal('直線の式は、どれ？', `$y=${linMx(m, n, dec)}$`, [n.n !== 0 && [`$y=${linMx(m, qneg(n), dec)}$`, `$x=${N(ux)}$ を入れて、$y=${N(uy)}$ になるか確かめよう`], n.n !== 0 && [`$y=${linMx(m, Q(0), dec)}$`, `$x=${N(ux)}$ を入れて、$y=${N(uy)}$ になるか確かめよう`], [`$y=${linMx(qneg(m), n, dec)}$`, '傾きの符号を、確かめよう']]) });
   b.step(eq(`#c{${N(uy)}}`, `${qeq(m, Q(1)) ? N(ux) : `${qeq(m, Q(-1)) ? '-' : `${N(m)}×`}${pMx(ux, dec)}`}+b`), { label: '通る点を入れる', desc: `$y=${coefMx(m, 'x', true, dec)}+b$ に、$x=${N(ux)}$、$y=${N(uy)}$ を入れる`, fig: S([lineOn, xb, yb, ...show], '通る点を使う'), fresh: true });
   b.step(eq('b', N(n)), { label: 'b を求める', desc: mu.n ? `$x$ の項は $${N(mu)}$。移項して、$${N(uy)}${sMx(qneg(mu), dec)}=${N(n)}$` : '$x$ の項は $0$ なので、$b$ だけが残る', fresh: true });
   b.step(eq('y', linMx(m, n, dec)), { label: '式を書く', desc: `傾き $${N(m)}$、切片 $${N(n)}$`, fig: full, fresh: true });
@@ -197,12 +197,12 @@ export const rlinMod: Mod<RlP> = {
       checkSize('うしろの数', n, 200, 12);
       const es = x.map((t) => mAt(m, n, t)),
         [lo, hi] = m.n > 0 ? es : [es[1], es[0]];
-      if (lo.n < 0 && hi.n > 0) throw new UserError(`この一次関数の y の変域は ${rangeText(N, lo, hi)} で、正の数と負の数の両方が入ります。y＝ax² の y の変域とは等しくなりません。式か x の変域を見なおしてください`);
+      if (lo.n < 0 && hi.n > 0) throw new UserError(`この一次関数の y の変域は ${rangeText(N, lo, hi)} で、正の数と負の数の両方が入ります。y＝ax² の y の変域とは等しくなりません。式か x の変域を見直してください`);
       const up = hi.n > 0,
         far = Math.abs(qnum(x0)) > Math.abs(qnum(x1)) ? x0 : x1,
         a = qdiv(up ? hi : lo, qmul(far, far)),
         Y = yRange(sq(a), x, E2);
-      if (!qeq(Y.lo, lo) || !qeq(Y.hi, hi)) throw new UserError(`この一次関数の y の変域は ${rangeText(N, lo, hi)} です。${x0.n <= 0 && x1.n >= 0 ? 'x の変域に 0 があるとき、y＝ax² の y の変域は、一方のはしが 0 になります' : 'これと同じ変域になる y＝ax² はありません'}。式か x の変域を見なおしてください`);
+      if (!qeq(Y.lo, lo) || !qeq(Y.hi, hi)) throw new UserError(`この一次関数の y の変域は ${rangeText(N, lo, hi)} です。${x0.n <= 0 && x1.n >= 0 ? 'x の変域に 0 があるとき、y＝ax² の y の変域は、一方のはしが 0 になります' : 'これと同じ変域になる y＝ax² はありません'}。式か x の変域を見直してください`);
       checkSize('a', a, 200, 400);
       const q = sq(a);
       q.dec = decOf(v, a, m, n, ...x, lo, hi);
@@ -212,7 +212,7 @@ export const rlinMod: Mod<RlP> = {
     if (!coefOf(l, 'x', 2).n) throw new UserError('一次関数を求めるときは、2x² のような y＝ax² の式を入れてください');
     const q = rSq(v.f[0]),
       Y = yRange(q, x, E2);
-    if (qeq(Y.lo, Y.hi)) throw new UserError('y の変域のはしが同じ数になります。x の変域を見なおしてください');
+    if (qeq(Y.lo, Y.hi)) throw new UserError('y の変域のはしが同じ数になります。x の変域を見直してください');
     okNum(Y.lo, Y.hi);
     const s = ask === 'p' ? 1 : -1,
       [e0, e1] = s > 0 ? [Y.lo, Y.hi] : [Y.hi, Y.lo],

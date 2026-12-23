@@ -66,7 +66,7 @@ function rangeFig(q: Sq, x: readonly [Rat, Rat], inc: Inc, N: (r: Rat) => string
   const R = new RangeFig(g, { f, x: [qnum(x[0]), qnum(x[1])], inc, xt: [N(x[0]), N(x[1])], yt: [N(y[0]), N(y[1])], ...(zero ? { turn: { x: 0, t: '0' } } : {}) });
   return { g, R, f, line: (o = 0.35) => g.parab('f', qnum(q.a), { pen: 'a', o }) };
 }
-/** y の変域の帯だけ（軸の上の太い線と、両はしの点と数）。グラフからうつした面や、とちゅうの数を先に出すと、a や k の答えが見えてしまうため。
+/** y の変域の帯だけ（軸の上の太い線と、両はしの点と数）。グラフからうつした面や、途中の数を先に出すと、a や k の答えが見えてしまうため。
  *  ys は、左のはし・右のはし・折り返す所の y。ends は、問題に書いてある y の変域のはし */
 function bandOf(els: readonly El[], ys: readonly number[], ends: readonly number[]): El[] {
   const show = new Set(['rg-y', 'rg-y0', 'rg-y1', ...ys.flatMap((v, i) => (ends.some((z) => Math.abs(z - v) < 1e-9) ? [`rg-yt${i}`] : []))]);
@@ -82,7 +82,7 @@ function whyZero(q: Sq, x: readonly [Rat, Rat], N: (r: Rat) => string): Why {
     return g.scene([line(0.5), g.parab('t', qnum(q.a), { pen: 'a', from: p, to: Math.max(v, p + 1e-6), w: 4 }), seg('h', P, [0, P[1]], { pen: 'c', dash: true, w: 1.8 }), dotp('b', P, { pen: 'e', r: 7, hot: true })], `点が、x＝${alt(N(Q(Math.round(v * 100), 100)))} の所にある`);
   };
   const [y1, y2] = [N(yAt(q, x[0])), N(yAt(q, x[1]))];
-  return why('なぜ、はしだけではいけないの？', `点は、左のはしから右のはしまで動く**とちゅうで、原点を通る**。そこで $y$ はいちばん${up ? '小さい' : '大きい'} $0$ になる。`, [{ play: [sc(p), sc(0), sc(r)], note: `$y$ は $${y1}$ から $0$ になり、そこで折り返して $${y2}$ へ動く` }], `はしの $${y1}$ と $${y2}$ だけを見て答えるまちがいが、とても多い。$x$ の変域に $0$ があるかを、先に見よう。`);
+  return why('なぜ、はしだけではいけないの？', `点は、左のはしから右のはしまで動く**途中で、原点を通る**。そこで $y$ はいちばん${up ? '小さい' : '大きい'} $0$ になる。`, [{ play: [sc(p), sc(0), sc(r)], note: `$y$ は $${y1}$ から $0$ になり、そこで折り返して $${y2}$ へ動く` }], `はしの $${y1}$ と $${y2}$ だけを見て答えるまちがいが、とても多い。$x$ の変域に $0$ があるかを、先に見よう。`);
 }
 
 /* ---- x の変域 → y の変域（rng） ---- */
@@ -121,11 +121,11 @@ function solveRng(p: RngP): ReturnType<Mod<RngP>['solve']> {
   b.add(say(Y.zero ? '$x$ の変域に $0$ が**ある** → 原点を通る' : edge0 ? '$x$ の変域の**はし**が、ちょうど $0$' : '$x$ の変域に $0$ は**ない** → 原点は通らない'), {
     label: '0 をふくむかを見る',
     goal: '$x$ の変域の中に、$0$ があるかを確かめる',
-    desc: Y.zero ? `$${N(x[0])}$ と $${N(x[1])}$ の間に $0$ がある。頂点も、使う所に入っている` : edge0 ? 'はしの点が、放物線の頂点（原点）' : `$${N(x[0])}$ から $${N(x[1])}$ までの間に $0$ はない。グラフの片がわだけを使う`,
+    desc: Y.zero ? `$${N(x[0])}$ と $${N(x[1])}$ の間に $0$ がある。頂点も、使う所に入っている` : edge0 ? 'はしの点が、放物線の頂点（原点）' : `$${N(x[0])}$ から $${N(x[1])}$ までの間に $0$ はない。グラフの片側だけを使う`,
     fig: sc([...R.at(2), dotp('zz', [0, 0], { pen: Y.zero || edge0 ? 'e' : 'g', r: 6.5, hot: Y.zero || edge0 })], Y.zero ? '使う所に、原点が入っている' : '原点の場所を見た図'),
     fresh: true,
-    why: Y.zero ? whyZero(q, x, N) : why('なぜ、0 があるかを見るの？', `放物線は、**原点で向きが変わる**。$0$ が中にあれば折り返すので、$y$ のはしが変わる。`, [{ fig: sc([...R.at(2)], '使う所だけが太いグラフ'), note: edge0 ? 'この問題では、はしがちょうど原点。とちゅうで折り返さない' : 'この問題では、使う所に原点が入っていない。片がわを進むだけで、折り返さない' }], '$0$ が中にあるときは、はしの2つだけでは決まらないよ。'),
-    quiz: choose('使う部分に、頂点（原点）は入っている？', Y.zero ? '入っている' : edge0 ? '左か右のはしが、頂点になっている' : '入っていない', [[Y.zero ? '入っていない' : '入っている（とちゅうで折り返す）', '$x$ の変域の両はしの、符号を見よう'], !Y.zero && !edge0 && ['左か右のはしが、頂点になっている', 'はしの数は、$0$ かな'], edge0 && ['入っていない', 'はしの数を、もう一度見よう']]),
+    why: Y.zero ? whyZero(q, x, N) : why('なぜ、0 があるかを見るの？', `放物線は、**原点で向きが変わる**。$0$ が中にあれば折り返すので、$y$ のはしが変わる。`, [{ fig: sc([...R.at(2)], '使う所だけが太いグラフ'), note: edge0 ? 'この問題では、はしがちょうど原点。途中で折り返さない' : 'この問題では、使う所に原点が入っていない。片側を進むだけで、折り返さない' }], '$0$ が中にあるときは、はしの2つだけでは決まらないよ。'),
+    quiz: choose('使う部分に、頂点（原点）は入っている？', Y.zero ? '入っている' : edge0 ? '左か右のはしが、頂点になっている' : '入っていない', [[Y.zero ? '入っていない' : '入っている（途中で折り返す）', '$x$ の変域の両はしの、符号を見よう'], !Y.zero && !edge0 && ['左か右のはしが、頂点になっている', 'はしの数は、$0$ かな'], edge0 && ['入っていない', 'はしの数を、もう一度見よう']]),
   });
   b.group({ label: 'はしの y を求める', goal: '左のはしと右のはしで、$y$ を計算する', desc: `$y$ は $${N(y[0])}$ と $${N(y[1])}$`, quiz: chooseVal(`$x=${N(x[x[0].n ? 0 : 1])}$ のとき、$y$ の値は？`, `$${N(y[x[0].n ? 0 : 1])}$`, yNg(q, x[x[0].n ? 0 : 1])) });
   const row = (i: 0 | 1): string => (x[i].n ? subLine(q, x[i]) : '#c{0}');
@@ -145,8 +145,8 @@ function solveRng(p: RngP): ReturnType<Mod<RngP>['solve']> {
     tween: (t) => sc(R.walk(t, { yt: [true, true] }), '点がグラフの上を動く'),
     ms: 2400,
     fresh: true,
-    why: Y.zero ? why('遠いはしは、どうやって分かるの？', `$x$ が $0$ から**遠いはし**ほど、$y$ は $0$ からはなれる。${qeq(y[0], y[1]) ? 'この問題では、両はしが同じ遠さ' : `この問題では $${N(Math.abs(qnum(x[0])) > Math.abs(qnum(x[1])) ? x[0] : x[1])}$ のほうが遠い`}。`, [{ fig: sc(R.at(4), 'x の帯と y の帯'), note: `$y$ の変域は、原点の $0$ と、遠いはしの $${N(up ? Y.hi : Y.lo)}$ で決まる` }], '「右のはしが、いつも最大」ではないよ。') : why('この問題は、はしだけでいいの？', '使う所に頂点が**とちゅうで入らない**ので、上がりつづけるか、下がりつづけるか。だから、はしで決まる。', [{ play: [sc(R.at(2), 'グラフの使う所'), sc(R.at(4), 'y 軸にうつした帯')], note: '片がわだけなら、とちゅうで折り返さない' }]),
-    quiz: choose(`$y$ がいちばん${up ? '小さい' : '大きい'}のは、どこ？`, target, [[Y.zero ? Lx : target === Lx ? Rx : Lx, Y.zero ? '点が動くとちゅうに、もっといい所がないかな' : 'グラフの太い所を、左から右へなぞってみよう'], [Y.zero ? Rx : Ox, Y.zero ? '点が動くとちゅうも、見てみよう' : '原点は、使う所のとちゅうにあるかな']]),
+    why: Y.zero ? why('遠いはしは、どうやって分かるの？', `$x$ が $0$ から**遠いはし**ほど、$y$ は $0$ からはなれる。${qeq(y[0], y[1]) ? 'この問題では、両はしが同じ遠さ' : `この問題では $${N(Math.abs(qnum(x[0])) > Math.abs(qnum(x[1])) ? x[0] : x[1])}$ のほうが遠い`}。`, [{ fig: sc(R.at(4), 'x の帯と y の帯'), note: `$y$ の変域は、原点の $0$ と、遠いはしの $${N(up ? Y.hi : Y.lo)}$ で決まる` }], '「右のはしが、いつも最大」ではないよ。') : why('この問題は、はしだけでいいの？', '使う所に頂点が**途中で入らない**ので、上がりつづけるか、下がりつづけるか。だから、はしで決まる。', [{ play: [sc(R.at(2), 'グラフの使う所'), sc(R.at(4), 'y 軸にうつした帯')], note: '片側だけなら、途中で折り返さない' }]),
+    quiz: choose(`$y$ がいちばん${up ? '小さい' : '大きい'}のは、どこ？`, target, [[Y.zero ? Lx : target === Lx ? Rx : Lx, Y.zero ? '点が動く途中に、もっといい所がないかな' : 'グラフの太い所を、左から右へなぞってみよう'], [Y.zero ? Rx : Ox, Y.zero ? '点が動く途中も、見てみよう' : '原点は、使う所の途中にあるかな']]),
   });
   const ends = [y[0], y[1]].sort((u, w) => qnum(u) - qnum(w));
   b.add(ctr(dom(N(Y.lo), N(Y.hi), Y.inc, 'y', 'c')), {
@@ -159,7 +159,7 @@ function solveRng(p: RngP): ReturnType<Mod<RngP>['solve']> {
     quiz: choose('$y$ の変域は、どれ？', `$${yd}$`, [
       !(Y.inc[0] && Y.inc[1]) && [`$${dom(N(Y.lo), N(Y.hi), [true, true], 'y')}$`, '端の $x$ をふくむかどうかを、もう一度見よう'],
       Y.zero && !qeq(ends[0], ends[1]) && [`$${dom(N(ends[0]), N(ends[1]), [true, true], 'y')}$`, '$x=0$ のときの $y$ も、忘れずに見よう'],
-      Y.zero && qeq(ends[0], ends[1]) && [`$y=${N(ends[0])}$`, 'とちゅうの点の高さも、見てみよう'],
+      Y.zero && qeq(ends[0], ends[1]) && [`$y=${N(ends[0])}$`, '途中の点の高さも、見てみよう'],
       !(up && !Y.lo.n && !Y.hi.n) && [`$${dom(N(Y.hi), N(Y.lo), [Y.inc[1], Y.inc[0]], 'y')}$`, '小さい数を左に書くよ。負の数の大小に気をつけよう'],
       Y.zero && !qeq(ends[0], ends[1]) && [`$${up ? dom('0', N(ends[0]), [true, true], 'y') : dom(N(ends[1]), '0', [true, true], 'y')}$`, '$0$ から遠いほうのはしは、どちらかな'],
       [`$${dom(N(x[0]), N(x[1]), inc, 'y')}$`, 'それは $x$ の変域だよ。$y$ の値で書こう'],
@@ -227,7 +227,7 @@ function solveRr(p: RrP): ReturnType<Mod<RrP>['solve']> {
   b.add(say(up ? '$y$ は $0$ 以上 → $a$ は**正**の数（上に開く）' : '$y$ は $0$ 以下 → $a$ は**負**の数（下に開く）'), {
     label: 'a の符号を決める',
     goal: '$y$ の変域から、グラフの開く向きを読む',
-    desc: up ? 'グラフが $x$ 軸の上がわにあるので、上に開く' : 'グラフが $x$ 軸の下がわにあるので、下に開く',
+    desc: up ? 'グラフが $x$ 軸の上側にあるので、上に開く' : 'グラフが $x$ 軸の下側にあるので、下に開く',
     fig: S([...bandX, ...bandY, line(0.3)], `${up ? '上' : '下'}に開く放物線の、だいたいの形`),
     fresh: true,
     why: why('y の変域で、なぜ符号が分かるの？', '$x^2$ は $0$ 以上なので、$y$ の符号は $a$ の符号と**同じ**。', [{ lines: [ctr(`a>0" → "y≧0`), ctr(`a<0" → "y≦0`)], note: `この問題の $y$ は $${N(y[0])}$ から $${N(y[1])}$ まで` }]),
@@ -270,7 +270,7 @@ export const rrngMod: Mod<RrP> = {
       Y = yRange(q, x, [true, true]);
     if (!qeq(Y.lo, y[0]) || !qeq(Y.hi, y[1])) {
       const has0 = x[0].n <= 0 && x[1].n >= 0;
-      throw new UserError(has0 ? 'x の変域に 0 があるので、y の変域のどちらかのはしは 0 になります。y の変域を見なおしてください' : 'この2つの変域に合う y＝ax² はありません。y の変域を見なおしてください');
+      throw new UserError(has0 ? 'x の変域に 0 があるので、y の変域のどちらかのはしは 0 になります。y の変域を見直してください' : 'この2つの変域に合う y＝ax² はありません。y の変域を見直してください');
     }
     q.dec = decOf(v, a, ...x, ...y);
     return { k: 'rrng', x, y, q };
@@ -345,7 +345,7 @@ function solveEnd(p: EndP): ReturnType<Mod<EndP>['solve']> {
   const order = right ? (sign > 0 ? `$k$ は $${N(e)}$ より大きい` : `$k$ は $${N(e)}$ より大きく、$0$ をこえない`) : sign < 0 ? `$k$ は $${N(e)}$ より小さい` : `$k$ は $${N(e)}$ より小さく、$0$ をこえない`;
   const badOut = right ? sign * -1 * Math.abs(K) < E : -K > E;
   b.add(ctr(`k=${ans}`), {
-    label: 'あてはまる k をえらぶ',
+    label: '当てはまる k をえらぶ',
     goal: `$${xdK}$ と $y$ の変域に合うほうを、えらぶ`,
     desc: badOut ? `$${xdK}$ だから、${order.split('、')[0]}。$k=${neg}$ は合わない` : `$k=${neg}$ だと $x$ の変域に $0$ が入り、$y$ の変域に $0$ が入ってしまう`,
     fig: S([line(), ...R.at(4)], `x の変域は ${alt(xt[0])} から ${alt(xt[1])} まで`),
@@ -373,7 +373,7 @@ export const rendMod: Mod<EndP> = {
       y = readEnds(v, 2, 'y', 10000),
       right = rOpt(v, 0, ['r', 'l']) === 'r';
     if (y[0].n < 0 && y[1].n > 0) throw new UserError('y＝ax² の y は、いつも 0 以上か、いつも 0 以下です。y の変域に、正の数と負の数の両方は入りません');
-    if (q.a.n > 0 ? y[1].n <= 0 : y[0].n >= 0) throw new UserError(`a が${q.a.n > 0 ? '正' : '負'}の数なので、y は 0 ${q.a.n > 0 ? '以上' : '以下'}です。y の変域を見なおしてください`);
+    if (q.a.n > 0 ? y[1].n <= 0 : y[0].n >= 0) throw new UserError(`a が${q.a.n > 0 ? '正' : '負'}の数なので、y は 0 ${q.a.n > 0 ? '以上' : '以下'}です。y の変域を見直してください`);
     okNum(yAt(q, e));
     const E = qnum(e);
     const hit: { c: Rat; sign: 1 | -1 }[] = [];
@@ -388,8 +388,8 @@ export const rendMod: Mod<EndP> = {
       }
     }
     const ye = yAt(q, e);
-    if (y.some((c) => c.n && qeq(c, ye)) && y.some((c) => !c.n)) throw new UserError(`x＝${alt(nMx(e, true))} のときの y が、もう y の変域のはしになっています。このときは k が1つに決まりません。分かっているはしか、y の変域を見なおしてください`);
-    if (!hit.length) throw new UserError('この y の変域になる k はありません。分かっているはしと、y の変域を見なおしてください');
+    if (y.some((c) => c.n && qeq(c, ye)) && y.some((c) => !c.n)) throw new UserError(`x＝${alt(nMx(e, true))} のときの y が、もう y の変域のはしになっています。このときは k が1つに決まりません。分かっているはしか、y の変域を見直してください`);
+    if (!hit.length) throw new UserError('この y の変域になる k はありません。分かっているはしと、y の変域を見直してください');
     q.dec = decOf(v, q.a, e, ...y, ye);
     return { k: 'rend', q, e, right, y, ...hit[0] };
   },

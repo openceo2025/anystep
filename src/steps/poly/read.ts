@@ -32,14 +32,14 @@ export function readDeg(v: Vals, ask: AskKind): PDeg {
   const e = rExpr(v.f[0], '式', { vars: AZ });
   if (under(e)) throw err('分母に文字がある式は、単項式でも多項式でもありません。文字でわらない式を入れてください');
   const a = nodes(e);
-  /* 1x のような書き方は、x になおして読む */
+  /* 1x のような書き方は、x に直して読む */
   for (const n of a) if (n.raw !== undefined && !/[×÷(]/.test(n.raw)) delete n.raw;
   if (!a.every((n): n is T => n.k === 't' && n.raw === undefined)) throw err('3x²−5x＋2 のように、かっこや × の無い、項をならべた式を入れてください');
   if (a.some((t) => t.c.n === 0)) throw err('0 の項は、とりのぞいて入れてください');
   if (a.length > 5) throw err('項が多すぎます。5つまでにしてください');
   const vars = varsOf(e).sort();
   if (vars.length > 3) throw err('文字は3種類までにしてください');
-  if (a.some((t) => monoDeg(t.m) > 6)) throw err('次数が大きすぎます。1つの項の文字は、かけ合わせて6こまでにしてください');
+  if (a.some((t) => monoDeg(t.m) > 6)) throw err('次数が大きすぎます。1つの項の文字は、かけ合わせて6個までにしてください');
   if (!termFig(a, vars, { open: 2 })) throw err('式が長すぎて、図に入りません。項をへらしてください');
   if (ask === 'like' && a.length < 2) throw err('同類項をさがすには、2つ以上の項を入れてください');
   if (ask === 'coef' && !vars.length) throw err('文字のある式を入れてください');
@@ -55,7 +55,7 @@ export const askText = (p: PDeg): string =>
 
 const whyTerm = (p: PDeg): Why => {
   const n = p.ts.find((t) => t.c.n < 0);
-  return why('なぜ、符号も項に入れるの？', '多項式は、**単項式のたし算**の形で表した式。1つ1つの単項式を **項** という。ひき算は、負の数のたし算になおせる。', [
+  return why('なぜ、符号も項に入れるの？', '多項式は、**単項式のたし算**の形で表した式。1つ1つの単項式を **項** という。ひき算は、負の数のたし算に直せる。', [
     { lines: n ? [calc0('5-3=5+(-3)'), calc0(p.src === termMx(n) ? termMx(n) : sumMx(p.ts))] : [calc0(sumMx(p.ts))], note: 'たし算の記号 ＋ で、くぎって見る' },
     { text: n ? `だから、$${termMx(n)}$ は、$-$ までふくめて1つの項だよ。` : '$-$ のついた項があるときは、$-$ までふくめて1つの項だよ。' },
   ], '項を答えるとき、前の $-$ を落とすまちがいが多い。');
@@ -105,7 +105,7 @@ export function solveDeg(p: PDeg): KitSolution {
   if (ask === 'term') {
     const c = ts.find((t) => !monoDeg(t.m));
     if (n === 1) {
-      b.add(ctr(card(ts[0], true)), { label: '項は1つだけ', goal: '項がいくつあるか、たしかめる', desc: 'たし算・ひき算が無いので、式ぜんたいが1つの項', why: whyTerm(p), quiz: choose('この式の項は、いくつ？', '1つ', [['2つ', '数と文字は、かけ算でつながっているよ'], ['0', '項は、1つはあるよ']]), ...show({ open: 1 }) });
+      b.add(ctr(card(ts[0], true)), { label: '項は1つだけ', goal: '項がいくつあるか、確かめる', desc: 'たし算・ひき算が無いので、式全体が1つの項', why: whyTerm(p), quiz: choose('この式の項は、いくつ？', '1つ', [['2つ', '数と文字は、かけ算でつながっているよ'], ['0', '項は、1つはあるよ']]), ...show({ open: 1 }) });
     }
     b.add(ctr(ts.map((t) => card(t, true)).join('", "')), {
       label: '項をならべて答える',
@@ -135,12 +135,12 @@ export function solveDeg(p: PDeg): KitSolution {
           ? why(`$${termMx(one)}$ の係数は、いくつ？`.replace(/\$/g, '').replace(/-/g, '−').replace(/\^\{(\d)\}/g, (_, d: string) => '⁰¹²³⁴⁵⁶'[Number(d)]), `$${termMx(one)}$ には、数が見えない。でも、$1$ を**省いて書いている**だけ。係数は $${nMx(one.c, !!one.dec)}$。`, [{ lines: [calc0(`${termMx(one)}=${one.c.n < 0 ? '(-1)' : '1'}×${monoMx(one.m)}`)] }, { text: '「係数は無い」や「0」ではないよ。0 なら、項そのものが消えてしまう。' }])
           : over
             ? why('分数の形のときの係数は？', `$${termMx(over)}$ は、$${nMx(over.c, !!over.dec)}$ と $${monoMx(over.m)}$ をかけたもの。`, [{ lines: calc0(`${termMx(over)}=${over.c.n < 0 ? `(${nMx(over.c, !!over.dec)})` : nMx(over.c, !!over.dec)}×${monoMx(over.m)}`) }])
-            : why('なぜ、係数を調べるの？', '係数は、その文字が**何こ分あるか**を表す数。同類項をまとめるときに、この数を計算する。', [{ lines: [calc0('3x+2x'), calc0('=(3+2)x'), calc0('=5x')] }], '符号も、係数の一部。'),
+            : why('なぜ、係数を調べるの？', '係数は、その文字が**何個分あるか**を表す数。同類項をまとめるときに、この数を計算する。', [{ lines: [calc0('3x+2x'), calc0('=(3+2)x'), calc0('=5x')] }], '符号も、係数の一部。'),
         quiz: choose(`$${monoMx(m.m)}$ の係数は、どれ？`, M(nMx(m.c, !!m.dec)), [
           one ? ['$0$', '0 をかけると、項が消えてしまうよ'] : [M(nMx(Q(-m.c.n, m.c.d), !!m.dec)), '符号も、係数にふくめるよ'],
           m.c.n < 0 ? [M(nMx(qabs(m.c), !!m.dec)), '前の $-$ も、係数の一部だよ'] : null,
           monoDeg(m.m) > 1 ? [M(String(monoDeg(m.m))), 'それは次数。係数は、文字の前の数だよ'] : null,
-          m.c.d !== 1 && !m.dec ? [M(nMx(Q(m.c.d, 1))), '分母だけでなく、かけている数ぜんぶを見よう'] : null,
+          m.c.d !== 1 && !m.dec ? [M(nMx(Q(m.c.d, 1))), '分母だけでなく、かけている数全部を見よう'] : null,
           [M(nMx(Q(m.c.n + m.c.d, m.c.d), !!m.dec)), '文字にかけている数を、よく見よう'],
         ]),
         ...show({ open: 2, hot: 'coef' }),
@@ -148,7 +148,7 @@ export function solveDeg(p: PDeg): KitSolution {
     );
     answer = L.map((t) => `$${monoMx(t.m)}$ の係数は $${nMx(t.c, !!t.dec)}$`).join('、\n');
     check = `係数に文字をかけると、${list(L)} にもどる${c ? `。$${termMx(c)}$ は文字の無い項（定数項）なので、係数は考えない` : ''}`;
-    done = '係数がわかった！';
+    done = '係数が分かった！';
   } else if (ask === 'deg' || ask === 'name') {
     const m = ts[degs.indexOf(top)],
       hi = ts.find((t) => Object.values(t.m).some((k) => k > 1)) ?? m;
@@ -202,7 +202,7 @@ export function solveDeg(p: PDeg): KitSolution {
       b.add(ctr(card(m, true)), { label: '何次式か答える', goal: '次数から、式の名前を決める', desc: `次数が $${top}$ なので、${kan(top)}`, merge: {}, why: why('何次式って、どういう意味？', '次数が 1 の式を**一次式**、2 の式を**二次式**という。', [{ text: '$3x$ や $2x+y$ は一次式。$x^2$ や $xy+1$ は二次式だよ。' }]), quiz: choose('この式は、何次式？', kan(top), [[kan(top + 1), '文字の個数を数えよう'], [kan(top + 2), '数のカードは、数えないよ']]), ...show({ open: 2, hot: 'let', foot: [`"${top}次"`] }) });
     answer = ask === 'name' ? (top ? kan(top) : '文字の無い式（定数）') : `次数は $${top}$${n > 1 && top ? `（${kan(top)}）` : ''}`;
     check = n > 1 ? `いちばん次数の高い項は $${termMx(m)}$。文字を ${top} こかけている` : `文字を書きならべると ${top} こ。係数の $${nMx(m.c, !!m.dec)}$ は数えない`;
-    done = ask === 'name' ? '何次式かわかった！' : '次数がわかった！';
+    done = ask === 'name' ? '何次式か分かった！' : '次数が分かった！';
   } else if (ask === 'mono') {
     const one = n === 1;
     b.add(ctr(ts.map((t, i) => card(t, i === 0)).join('')), {
@@ -236,7 +236,7 @@ export function solveDeg(p: PDeg): KitSolution {
       goal: '数をのぞいて、文字の部分だけを見る',
       desc: ts.map((t) => (monoDeg(t.m) ? `$${termMx(t)}$ は $${monoMx(t.m)}$` : `$${termMx(t)}$ は文字なし`)).join('、'),
       merge: {},
-      why: why('なぜ、数は見なくていいの？', '係数は「何こ分か」。種類を決めているのは、**文字の部分**だけ。', [{ text: 'りんご3こと、りんご5こは、どちらもりんご。数がちがっても、種類は同じだね。' }], '文字の順番だけがちがう $ab$ と $ba$ は、同じ種類。'),
+      why: why('なぜ、数は見なくていいの？', '係数は「何個分か」。種類を決めているのは、**文字の部分**だけ。', [{ text: 'りんご3個と、りんご5個は、どちらもりんご。数がちがっても、種類は同じだね。' }], '文字の順番だけがちがう $ab$ と $ba$ は、同じ種類。'),
       ...show({ open: 2, hot: 'let' }),
     });
     const sq = ts.find((t) => ts.some((u) => Object.keys(u.m).join() === Object.keys(t.m).join() && monoKey(u.m) !== monoKey(t.m) && monoDeg(t.m)));

@@ -1,6 +1,6 @@
 /* 空間図形：答えを、単元のコードとは別のやり方で確かめる。
  *   展開図 … さいころを転がす／ふちを1組ずつとじる　　最短のひも … いちばん短い点を、数で細かくさがす
- *   辺の位置関係 … 座標から、平行・交わるを調べなおす　　面・辺・頂点の数 … オイラーの式 */
+ *   辺の位置関係 … 座標から、平行・交わるを調べ直す　　面・辺・頂点の数 … オイラーの式 */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { nodesStr } from '../../src/kit/vals.ts';
@@ -40,7 +40,7 @@ test('space：面・辺・頂点の数は、オイラーの式に合う', () => 
   assert.match(solveOf(theme, 'back', ['18'], ['e', 'y']).answer, /九角錐/);
 });
 
-test('space：辺と辺の位置関係を、座標から調べなおしても同じ', () => {
+test('space：辺と辺の位置関係を、座標から調べ直しても同じ', () => {
   type V3 = readonly [number, number, number];
   const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
     cr = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
@@ -75,7 +75,7 @@ test('space：辺と辺の位置関係を、座標から調べなおしても同
   assert.ok(seen > 20);
 });
 
-/** さいころを転がして、それぞれのますに、どの面が来るかを調べる */
+/** さいころを転がして、それぞれのマスに、どの面が来るかを調べる */
 function dice(cells: readonly (readonly [number, number])[]): string[] {
   const key = (c: readonly [number, number]): string => c.join();
   const at = new Map([[key(cells[0]), ['D', 'U', 'N', 'S', 'E', 'W']]]);
@@ -107,7 +107,7 @@ const canon = (cells: readonly (readonly [number, number])[]): string => {
   return out.sort()[0];
 };
 
-test('space：立方体の展開図は、11種類がぜんぶちがい、さいころを転がすと6つの面がそろう', () => {
+test('space：立方体の展開図は、11種類が全部ちがい、さいころを転がすと6つの面がそろう', () => {
   assert.equal(CUBE_KEYS.length, 11);
   assert.equal(new Set(CUBE_KEYS.map((k) => canon(netOf(k).cells!))).size, 11);
   for (const k of CUBE_KEYS) {
@@ -256,7 +256,7 @@ test('space：解けない入力は、画面に出せる文で断る', () => {
   throwsUser(theme, 'projr', [], ['c', 'a'], '円');
 });
 
-/* 前に、まちがいの選択肢がぜんぶ「ない」になる不具合があった（辺を、同じ物かどうかで見くらべていた）。すべての立体・辺・関係で確かめる */
+/* 前に、まちがいの選択肢が全部「ない」になる不具合があった（辺を、同じ物かどうかで見くらべていた）。すべての立体・辺・関係で確かめる */
 test('space：辺をえらぶ問いの、まちがいの選択肢は、辺のならびになっている', () => {
   let n = 0;
   for (const [k, b] of Object.entries(BODY))
@@ -275,7 +275,7 @@ test('space：辺をえらぶ問いの、まちがいの選択肢は、辺のな
   assert.ok(n > 200);
 });
 
-test('space：対角線とねじれの位置にある辺を、座標から調べなおしても同じ', () => {
+test('space：対角線とねじれの位置にある辺を、座標から調べ直しても同じ', () => {
   let n = 0;
   for (const k of ['cube', 'box'] as const) {
     const b = BODY[k];

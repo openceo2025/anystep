@@ -20,7 +20,7 @@ export function rTri(v: Parameters<Sub<unknown>['read']>[0], min: number, max: n
   for (const [n, x] of [['∠B', B], ['∠C', C], ['残りの ∠A', 180 - B - C]] as const) if (x < min || x > max) throw new UserError(`${n} が ${String(Math.round(x * 10) / 10)}° になります。どの角も ${min}° から ${max}° までにしてください（三角形が細長くなって、図が見えにくくなるため）`);
   return [B, C];
 }
-/** 三角形の頂点の名前（外がわに置く）と3辺 */
+/** 三角形の頂点の名前（外側に置く）と3辺 */
 export function triIts(A: P2, B: P2, C: P2): ReturnType<typeof ln>[] {
   const g: P2 = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3];
   return [ln('AB', A, B), ln('BC', B, C), ln('CA', C, A), pt('A', A, { bare: true, dir: dirOf(g, A) }), pt('B', B, { bare: true, dir: dirOf(g, B) }), pt('C', C, { bare: true, dir: dirOf(g, C) })];
@@ -42,7 +42,7 @@ function triPts(p: Tri): { ps: [P2, P2, P2]; h: number } {
   if (p.k !== 'med') {
     const [v, a, b] = SIDE[p.k],
       f = foot(t[v], t[a], t[b]);
-    /* 垂線の足と、その向こうがわ（弧の交点のぶん）も、紙に入れる */
+    /* 垂線の足と、その向こう側（弧の交点のぶん）も、紙に入れる */
     ex.push(f, at(f, to(t[v], f), Math.min(0.34, dist(t[v], f) * 0.5)));
   }
   const q = fitTo([...t, ...ex] as P2[], { x0: 40, y0: p.k === 'med' ? 62 : 34, x1: 303, y1: 200 });
@@ -102,9 +102,9 @@ export const tri: Sub<Tri> = {
         tail: '。$BC$ との交点が、中点 $M$',
       });
       const u = to(A.p, m);
-      w.group('A と M を結ぶ', '面積を2等分する直線を引く', '直線 $AM$ を引く', choose('左右の三角形で、同じなのは？', '底辺の長さと高さ', [!iso && ['3つの辺の長さ', '$AB$ と $AC$ の長さは、同じとはかぎらないよ'], !iso && ['まわりの長さ', 'まわりの長さは、面積とは関係がないよ。面積の公式を思い出そう'], ['底辺の長さだけ（高さはちがう）', '高さは、どちらも $A$ から $BC$ までのきょりだよ']]));
+      w.group('A と M を結ぶ', '面積を2等分する直線を引く', '直線 $AM$ を引く', choose('左右の三角形で、同じなのは？', '底辺の長さと高さ', [!iso && ['3つの辺の長さ', '$AB$ と $AC$ の長さは、同じとはかぎらないよ'], !iso && ['まわりの長さ', 'まわりの長さは、面積とは関係がないよ。面積の公式を思い出そう'], ['底辺の長さだけ（高さはちがう）', '高さは、どちらも $A$ から $BC$ までの距離だよ']]));
       w.hand('直線 $AM$ を引く', w.act([rule('ans', at(A.p, u, -Math.min(18, room(A.p, [-u[0], -u[1]], h, 6))), at(m, u, Math.min(40, room(m, u, h, 8))), 'e', 'ans')]), { label: 'A と M を結ぶ', desc: '$△ABM$ と $△ACM$ に分かれる' });
-      w.note([eq('BM', 'CM')], w.show({ add: [area('t1', [A.p, B.p, m], 'a', { fill: 0.18 }), area('t2', [A.p, m, C.p], 'b', { fill: 0.18 }), eqs('m1', B.p, m, 1, 'c'), eqs('m2', m, C.p, 1, 'c')], alt: '2つの三角形は、底辺の長さと高さが等しい' }), { label: '面積をくらべる', desc: '底辺が等しく、高さはどちらも $A$ から $BC$ までのきょり。だから面積が等しい', why: Y.halfArea() });
+      w.note([eq('BM', 'CM')], w.show({ add: [area('t1', [A.p, B.p, m], 'a', { fill: 0.18 }), area('t2', [A.p, m, C.p], 'b', { fill: 0.18 }), eqs('m1', B.p, m, 1, 'c'), eqs('m2', m, C.p, 1, 'c')], alt: '2つの三角形は、底辺の長さと高さが等しい' }), { label: '面積をくらべる', desc: '底辺が等しく、高さはどちらも $A$ から $BC$ までの距離。だから面積が等しい', why: Y.halfArea() });
       return w.done({ answer: '直線 $AM$（$M$ は $BC$ の中点）', check: '三角形の面積は、底辺×高さ÷2。$△ABM$ と $△ACM$ は、底辺も高さも同じだから、面積も同じになる。', doneGoal: '面積を2等分できた！' });
     }
     const [iv, ia, ib] = SIDE[p.k];
@@ -123,7 +123,7 @@ export const tri: Sub<Tri> = {
       need = outside || near < 20;
     w.start(`辺 ${M(side)} が底辺のときの、**高さ** をかく`, {
       label: '問題の図',
-      desc: `底辺が ${M(side)} のとき、高さは、向かいの頂点 ${M(V.n)} から底辺までの **きょり**`,
+      desc: `底辺が ${M(side)} のとき、高さは、向かいの頂点 ${M(V.n)} から底辺までの **距離**`,
       goal: this.start(p),
       why: Y.height(false),
     });
@@ -139,7 +139,7 @@ export const tri: Sub<Tri> = {
         ['三角形の中で、だいたい垂直な線を引く', '目分量では、垂直にならない。高さは、三角形の外に出ることもあるよ'],
         ['べつの辺を底辺にする', `問題は「${side} が底辺のとき」。底辺をふくむ直線で考えよう`],
       ]));
-      w.hand(`辺 ${M(side)} を、${M(right ? B.n : A.n)} の先へのばす`, w.act([rule('ex', from, end, 'k', 'line', true)]), { label: '底辺をのばす', desc: outside ? '高さは、底辺をふくむ直線までのきょり。三角形の外に出てもよい' : '弧と2か所で交わるように、のばしておく', why: outside ? Y.height(true) : undefined });
+      w.hand(`辺 ${M(side)} を、${M(right ? B.n : A.n)} の先へのばす`, w.act([rule('ex', from, end, 'k', 'line', true)]), { label: '底辺をのばす', desc: outside ? '高さは、底辺をふくむ直線までの距離。三角形の外に出てもよい' : '弧と2か所で交わるように、のばしておく', why: outside ? Y.height(true) : undefined });
       k = Math.min(k, room(H, u, h, 10), room(H, [-u[0], -u[1]], h, 10));
     }
     doOut(w, V, A.p, B.p, {
@@ -155,7 +155,7 @@ export const tri: Sub<Tri> = {
       quiz: choose('高さをかくには、どの作図を使う？', `${M(V.n)} を通る、${M(side)} の垂線`, [
         !iso && [`${M(side)} の垂直二等分線`, `それは ${M(side)} のまん中を通る線。${M(V.n)} を通るとはかぎらないよ`],
         !iso && [`${M(`∠${V.n}`)} の二等分線`, '角を半分にする線は、底辺に垂直とはかぎらないよ'],
-        [`${M(V.n)} を通る、${M(side)} に平行な線`, '平行な線は、底辺と交わらないよ。きょりをはかる線は、底辺に垂直だね'],
+        [`${M(V.n)} を通る、${M(side)} に平行な線`, '平行な線は、底辺と交わらないよ。距離をはかる線は、底辺に垂直だね'],
       ]),
       add: [pt('H', H, { pen: 'e', r: 4.4 })],
       tail: '。底辺との交点を $H$ とする',
@@ -165,7 +165,7 @@ export const tri: Sub<Tri> = {
       [M(V.n + B.n), `それは三角形の辺。${M(side)} と垂直ではないよ`],
     ]));
     w.note([ctr(`${V.n}H⊥${side}`)], w.show({ add: [ln('ans', V.p, H, { pen: 'e', w: 3.4, role: 'mark' }), square('r', at(H, u, -20), H, V.p), area('t', ps, 'a', { fill: 0.1 })], alt: `線分 ${V.n}H が、${side} を底辺とするときの高さ` }), { label: '高さを決める', desc: `${M(V.n)} から底辺${need ? 'をふくむ直線' : ''}までの、いちばん短い線${outside ? '。三角形の外にある' : ''}`, why: Y.reach() });
-    return w.done({ answer: `線分 ${M(V.n + 'H')} が、${M(side)} を底辺とするときの **高さ**`, check: `面積は、${M(side)} × ${M(V.n + 'H')} ÷ 2 で求められる。${M(V.n + 'H')} が底辺と垂直になっているか、紙の角（かど）を当ててたしかめよう。`, doneGoal: '高さがかけた！' });
+    return w.done({ answer: `線分 ${M(V.n + 'H')} が、${M(side)} を底辺とするときの **高さ**`, check: `面積は、${M(side)} × ${M(V.n + 'H')} ÷ 2 で求められる。${M(V.n + 'H')} が底辺と垂直になっているか、紙の角（かど）を当てて確かめよう。`, doneGoal: '高さがかけた！' });
   },
   make: (t, lv) =>
     until(() => {
@@ -255,8 +255,8 @@ export const para: Sub<Para> = {
         add: [square('r1', b, H, P, 'a'), square('r2', at(P, side, 30), P, H, 'e')],
         why: Y.parallel(),
       });
-      w.group('平行をたしかめる', '本当に平行か、たしかめる', '2本とも、同じ線に垂直', choose('2本の直線が平行といえるのは、なぜ？', '同じ1本の直線に、どちらも垂直だから', [['長さが同じだから', '直線は、どこまでものびている。長さではくらべられないよ'], ['見た目が平行だから', '見た目ではなく、角で考えよう']]));
-      w.note([ctr('ℓ//(P"を通る赤い直線")')], w.show({ add: [eqs('q1', at(P, side, 84), at(H, side, 84), 2, 'c', { dash: true })], alt: '2本の直線の間は、どこも同じ長さ' }), { label: '平行をたしかめる', desc: 'どちらの直線も、同じ線と $90°$ で交わっている。だから平行' });
+      w.group('平行を確かめる', '本当に平行か、確かめる', '2本とも、同じ線に垂直', choose('2本の直線が平行といえるのは、なぜ？', '同じ1本の直線に、どちらも垂直だから', [['長さが同じだから', '直線は、どこまでものびている。長さではくらべられないよ'], ['見た目が平行だから', '見た目ではなく、角で考えよう']]));
+      w.note([ctr('ℓ//(P"を通る赤い直線")')], w.show({ add: [eqs('q1', at(P, side, 84), at(H, side, 84), 2, 'c', { dash: true })], alt: '2本の直線の間は、どこも同じ長さ' }), { label: '平行を確かめる', desc: 'どちらの直線も、同じ線と $90°$ で交わっている。だから平行' });
       return w.done({ answer: '赤い直線が、点 $P$ を通り $ℓ$ に **平行な直線**', check: 'コンパスで、2本の直線の間の長さ（垂線の長さ）を、2か所でくらべてみよう。どこでも同じになる。', doneGoal: '平行線がかけた！' });
     }
     const r = 88,
@@ -272,7 +272,7 @@ export const para: Sub<Para> = {
     w.group('P から弧をかく', 'ひし形の、1つめの辺を決める', '$P$ を中心に、$ℓ$ と交わる弧をかく', choose('ひし形をつくるには、何を同じにする？', '4つの辺の長さ', [['4つの角の大きさ', '4つの角が同じだと長方形。ひし形は、どんな四角形だったかな？'], ['2本の対角線の長さ', 'ひし形の対角線は、長さがちがってもよいよ']]));
     const A1 = at(H, v, -Math.sqrt(Math.max(0, R * R - 68 * 68)));
     const B1 = at(A1, v, R);
-    w.hand('$P$ を中心に、$ℓ$ と交わる弧をかく', w.act([cut('a', P, [A1], 'a')], { add: [pt('A', A1)] }), { label: 'P から弧をかく', desc: '交点の1つを $A$ とする。この幅を、さいごまで変えない', why: Y.radius('P') });
+    w.hand('$P$ を中心に、$ℓ$ と交わる弧をかく', w.act([cut('a', P, [A1], 'a')], { add: [pt('A', A1)] }), { label: 'P から弧をかく', desc: '交点の1つを $A$ とする。この幅を、最後まで変えない', why: Y.radius('P') });
     w.group('同じ幅でひし形', '残りの2つの頂点を決める', '同じ幅で、$ℓ$ の上に $B$、つぎに $Q$ をとる', choose('$ℓ$ の上の点 $B$ は、どう決める？', '同じ幅で、$A$ を中心に弧をかく', [['幅を広げて、$A$ を中心に弧をかく', '$AB$ の長さも、$PA$ と同じにしたいね'], ['もう一度、$P$ を中心に弧をかく', '$AB$ の長さを決めるから、針は $A$ だね']]));
     w.hand('同じ幅で、$A$ を中心に弧をかいて、$ℓ$ の上に $B$ をとる', w.act([cut('b', A1, [B1], 'a')], { add: [pt('B', B1)] }), { label: 'B をとる', desc: '$AB=PA$' });
     w.hand('同じ幅で、$P$ と $B$ を中心に弧をかく', w.act([cut('c', P, [Q], 'a'), cut('d', B1, [Q], 'a')], { add: [pt('Q', Q)] }), { label: 'Q をとる', desc: '2つの弧の交点を $Q$ とする。$PQ=BQ=PA$', why: Y.sameWidth('P', 'B') });
@@ -343,7 +343,7 @@ export const two: Sub<Two> = {
       ['$AB$', '$AB$ は、中心と中心を結ぶ線。円の半径とはかぎらないよ'],
       ['$PQ$', '$PQ$ は、交点どうしを結ぶ線。半径ではないよ'],
     ]));
-    w.note([eq('AP', `AQ=${cm(p.a)}`)], w.show({ add: [eqs('e1', q.A, q.P, 1, 'a'), eqs('e2', q.A, q.Q, 1, 'a')], alt: 'AP と AQ は、円A の半径' }), { label: '円A の半径', desc: '$P$ も $Q$ も、円 $A$ の上の点。だから、$A$ からのきょりは同じ', why: Y.radius('A', 'なぜ、AP と AQ は同じ長さなの？', '$P$ と $Q$ は、同じ円の上の点。') });
+    w.note([eq('AP', `AQ=${cm(p.a)}`)], w.show({ add: [eqs('e1', q.A, q.P, 1, 'a'), eqs('e2', q.A, q.Q, 1, 'a')], alt: 'AP と AQ は、円A の半径' }), { label: '円A の半径', desc: '$P$ も $Q$ も、円 $A$ の上の点。だから、$A$ からの距離は同じ', why: Y.radius('A', 'なぜ、AP と AQ は同じ長さなの？', '$P$ と $Q$ は、同じ円の上の点。') });
     w.note([eq('BP', `BQ=${cm(p.b)}`)], w.show({ add: [eqs('e3', q.B, q.P, same ? 1 : 2, pb), eqs('e4', q.B, q.Q, same ? 1 : 2, pb)], alt: 'BP と BQ は、円B の半径' }), { label: '円B の半径', desc: '$P$ も $Q$ も、円 $B$ の上の点' });
     if (p.k !== 'qb') {
       w.group('対称の軸を見つける', '四角形APBQ が、どの線で折ると重なるか調べる', `直線 $AB$ が **対称の軸**`, choose('四角形 $APBQ$ は、どんな図形？', same ? '線対称で、点対称でもある図形（ひし形）' : '直線 $AB$ を対称の軸とする、線対称な図形', [

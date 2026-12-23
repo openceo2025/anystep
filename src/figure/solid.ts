@@ -1,6 +1,6 @@
 /* 立体の図：角柱・角錐・円柱・円錐・球の見取図、展開図がひらく動き、回転体。画面には依存しない。
  *
- * 立体の座標は [x, y, z]：x は右、y は奥、z は上。斜め上から見た平行投影で、平面の図（scene.ts）になおす。
+ * 立体の座標は [x, y, z]：x は右、y は奥、z は上。斜め上から見た平行投影で、平面の図（scene.ts）に直す。
  * 見える辺は実線、かくれる辺は点線（教科書の見取図と同じ）。
  *
  *   const s = prism([[0,0],[4,0],[4,3],[0,3]], 5);                     // 底面（上から見て反時計まわり）と高さ
@@ -98,7 +98,7 @@ export interface SolidOpt {
 export const edgeKey = (a: number, b: number): string => (a < b ? `${a}-${b}` : `${b}-${a}`);
 
 const cross3 = (a: P3, b: P3): P3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-/** へこみの無い立体か（どの面から見ても、ほかの頂点がぜんぶ内がわにある） */
+/** へこみの無い立体か（どの面から見ても、ほかの頂点が全部内側にある） */
 function convex(s: Solid): boolean {
   const size = Math.max(...s.v.map(len3), 1);
   return s.f.every((f) => {
@@ -487,7 +487,7 @@ export function openCyl(id: string, r: number, h: number, t: number, o: NetOpt =
   };
 }
 
-/** 円錐の側面を、おうぎ形にひらく（l は母線）。at：a（頂点）、p0 p1（弧の左右のはし）、m（弧の真ん中）、b（底面の中心）、br（底面の右はし） */
+/** 円錐の側面を、おうぎ形にひらく（l は母線）。at：a（頂点）、p0 p1（弧の左右のはし）、m（弧のまん中）、b（底面の中心）、br（底面の右はし） */
 export function openCone(id: string, r: number, l: number, t: number, o: NetOpt = {}): Net {
   const cam: Cam = { yaw: 0, pitch: (o.pitch ?? CAM.pitch) * (1 - t) };
   const al0 = Math.asin(r / l),
@@ -558,7 +558,7 @@ export function openPyr(id: string, base: readonly P2[], apex: P3, t: number, o:
 
 /* ---- 回転体 ---- */
 
-/** 平面の図形（軸からのきょり r と高さ z の点のならび）を、軸のまわりに turn（0〜1 回転）だけまわしたあと。
+/** 平面の図形（軸からの距離 r と高さ z の点のならび）を、軸のまわりに turn（0〜1 回転）だけまわしたあと。
  *  id：まわる図形 id-p、頂点の通ったあと id-c0…、軸 id-ax */
 export function revolve(id: string, prof: readonly P2[], turn: number, o: { cam?: Cam; pen?: Pen; axis?: boolean; ext?: number } = {}): El[] {
   const cam = o.cam ?? { yaw: 0, pitch: 20 };

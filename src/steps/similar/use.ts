@@ -108,7 +108,7 @@ function simStep(b: Builder, L: Land, alt: string, angs: AMk[], first: { line: s
     desc: right.desc,
     fresh: true,
     fig: L.scene({ alt, angs }),
-    quiz: choose('使った相似条件は？', '2組の角がそれぞれ等しい', [['3組の辺の比がすべて等しい', '辺の長さは、まだ、ぜんぶは分かっていないよ'], ['2組の辺の比とその間の角がそれぞれ等しい', '等しいと分かったのは、角かな、辺の比かな？'], ['1組の辺とその両端の角がそれぞれ等しい', 'それは、合同条件だよ。大きさがちがう三角形だね']]),
+    quiz: choose('使った相似条件は？', '2組の角がそれぞれ等しい', [['3組の辺の比がすべて等しい', '辺の長さは、まだ、全部は分かっていないよ'], ['2組の辺の比とその間の角がそれぞれ等しい', '等しいと分かったのは、角かな、辺の比かな？'], ['1組の辺とその両端の角がそれぞれ等しい', 'それは、合同条件だよ。大きさがちがう三角形だね']]),
     why: { title: 'なぜ、2組の角だけで言えるの？', rule: '三角形の内角の和は $180°$。2つの角が同じなら、**残りの角も同じ** になって、形が決まる。', blocks: [{ fig: L.scene({ alt, angs }), note: '同じ印の角が、2組そろった' }], warn: '「なんとなく似ている」ではなく、角や辺の比を理由にする。' },
   });
 }
@@ -258,7 +258,7 @@ const wall: Part = {
       start: '影の先を通る水平な線で、木を2つに分ける',
       solve() {
         const b = steps();
-        b.start([left(`"棒："${nv(o.a)}'m'"、影："${nv(o.s)}'m'`), left(`"木の影：地面"${nv(o.d)}'m'"、かべ"${nv(o.w)}'m'`)], { label: '図にかく', goal: '影の先を通る水平な線で、木を2つに分ける', desc: '影のとちゅうにかべがある。影の先 $D$ は、地面ではなく、かべの上にある', fig: L.scene({ alt, tri: false, labs: [...gl, ...wl], extra: rays([sky(P.P, P.R), [P.A, P.D]], 1) }) });
+        b.start([left(`"棒："${nv(o.a)}'m'"、影："${nv(o.s)}'m'`), left(`"木の影：地面"${nv(o.d)}'m'"、かべ"${nv(o.w)}'m'`)], { label: '図にかく', goal: '影の先を通る水平な線で、木を2つに分ける', desc: '影の途中にかべがある。影の先 $D$ は、地面ではなく、かべの上にある', fig: L.scene({ alt, tri: false, labs: [...gl, ...wl], extra: rays([sky(P.P, P.R), [P.A, P.D]], 1) }) });
         const f0 = (u: number): Scene => L.scene({ alt, tri: false, labs: [...wl, ...(u >= 1 ? [{ s: 'BH', v: nv(o.w), pen: 'd' as Pen, hot: true }, { s: 'HD', v: nv(o.d) }] : [])], extra: [...rays([[P.A, P.D]], 1), seg('cut', P.D, lerpP(P.D, P.H, u), { pen: 'b', w: 2.8, enter: 'none' })] });
         b.add([left(`#d{HB=DC=${nv(o.w)}'m'}`), left(`HD=BC=${nv(o.d)}'m'`)], {
           label: '水平な線をひく',
@@ -280,11 +280,11 @@ const wall: Part = {
         b.add([ctr(`AB=AH+HB=${nv(r.v)}+#d{${nv(o.w)}}=#e{${nv(all)}}`)], {
           label: 'かべの影の分をたす',
           goal: '上の部分と下の部分をたして、木の高さにする',
-          desc: `$AH$ は、$H$ より上の部分だけ。下の部分 $${nv(o.w)}'m'$ をたすと、木ぜんたいの高さ`,
+          desc: `$AH$ は、$H$ より上の部分だけ。下の部分 $${nv(o.w)}'m'$ をたすと、木全体の高さ`,
           fresh: true,
           fig: L.scene({ alt, labs: [{ s: 'AH', v: nv(r.v), pen: 'e' }, { s: 'HB', v: nv(o.w), pen: 'd', hot: true }] }),
           quiz: choose('木の高さは？', `$${nv(all)}'m'$`, [[`$${nv(r.v)}'m'$`, 'それは、$H$ より上の部分だけだよ。木は、地面から立っているね'], [`$${nv(qadd(r.v, o.d))}'m'$`, `$${nv(o.d)}'m'$ は、地面の影の長さだよ`], [`$${nv(o.w)}'m'$`, 'それは、かべにうつった影の高さだよ']]),
-          why: { title: '相似の計算だけで、終わりではないの？', rule: '比の式の $x$ は、$△AHD$ の辺 $AH$。きかれているのは、木 **ぜんたい** の高さ $AB$。', blocks: [{ fig: L.scene({ alt, labs: [{ s: 'AH', v: nv(r.v), pen: 'e' }, { s: 'HB', v: nv(o.w), pen: 'd' }] }), note: '赤と紫を合わせた長さが、木の高さ' }], warn: '答える前に、「$x$ は、図のどこの長さか」を見なおす。' },
+          why: { title: '相似の計算だけで、終わりではないの？', rule: '比の式の $x$ は、$△AHD$ の辺 $AH$。きかれているのは、木 **全体** の高さ $AB$。', blocks: [{ fig: L.scene({ alt, labs: [{ s: 'AH', v: nv(r.v), pen: 'e' }, { s: 'HB', v: nv(o.w), pen: 'd' }] }), note: '赤と紫を合わせた長さが、木の高さ' }], warn: '答える前に、「$x$ は、図のどこの長さか」を見直す。' },
         });
         const full = qdiv(qmul(all, o.s), o.a);
         return b.done({ answer: `$${nv(all)}'m'$`, check: `もし、かべが無ければ、木の影は $${nv(all)}×${nv(qdiv(o.s, o.a))}=${nv(full)}'m'$。かべより先にのびる分は $${nv(full)}-${nv(o.d)}=${nv(qsub(full, o.d))}'m'$ で、高さ ${M(o.w)} のかべの影の分 $${nv(o.w)}×${nv(qdiv(o.s, o.a))}$ と同じ！`, doneGoal: '木の高さが求められた！' });
@@ -464,7 +464,7 @@ const sca: Part = {
         const f = map ? scaFig(`${nv(x)}'cm'`, '？', 2) : scaFig('？', `${nv(x)}'m'`, 1);
         b.start([ctr(`"縮図"："実際"=1:${N}`.replace('：', ':')), left(map ? `"縮図の長さ："${nv(x)}'cm'` : `"実際の長さ："${nv(x)}'m'`)], { label: '縮尺を読む', goal: map ? '縮図の長さを、分母の数だけ何倍かする' : '単位をそろえてから、縮尺をかける', desc: `縮図は、実際の図形と相似。縮尺 $[1/${N}]$ は、相似比が $1:${N}$ ということ`, fig: f });
         const whyUnit: Why = { title: 'なぜ、単位を直すの？', rule: `$1'm'=100'cm'$。$'cm'$ と $'m'$ のまま計算すると、100倍のちがいが出てしまう。`, blocks: [{ lines: map ? [ctr("100'cm'=1'm'"), ctr(`${nv(qmul(x, n))}'cm'=${nv(qdiv(qmul(x, n), Q(100)))}'m'`)] : [ctr("1'm'=100'cm'"), ctr(`${nv(x)}'m'=${nv(qmul(x, Q(100)))}'cm'`)] }], warn: "$'cm'$ から $'m'$ は100でわる。$'m'$ から $'cm'$ は100をかける。" };
-        const whyN: Why = { title: '縮尺って、何？', rule: `実際の長さを、どれだけ縮めたかを表す割合。縮尺 $[1/${N}]$ なら、縮図の $1'cm'$ が、実際の $${N}'cm'$ にあたる。`, blocks: [{ fig: f, note: `実際は、縮図の $${N}$ 倍` }], warn: '長さが $1/500$ なら、縮図は実際より小さい。答えの大きさで、かけ算とわり算をたしかめよう。'.replace('$1/500$', `$[1/${N}]$`) };
+        const whyN: Why = { title: '縮尺って、何？', rule: `実際の長さを、どれだけ縮めたかを表す割合。縮尺 $[1/${N}]$ なら、縮図の $1'cm'$ が、実際の $${N}'cm'$ にあたる。`, blocks: [{ fig: f, note: `実際は、縮図の $${N}$ 倍` }], warn: '長さが $1/500$ なら、縮図は実際より小さい。答えの大きさで、かけ算とわり算を確かめよう。'.replace('$1/500$', `$[1/${N}]$`) };
         const cm = map ? qmul(x, n) : qmul(x, Q(100)),
           ans = map ? qdiv(cm, Q(100)) : toMap(x, n);
         if (map) {
@@ -473,7 +473,7 @@ const sca: Part = {
           return b.done({ answer: `$${nv(ans)}'m'$`, check: `縮図の $1'cm'$ は、実際の $${N}'cm'=${nv(qdiv(n, Q(100)))}'m'$。$${nv(qdiv(n, Q(100)))}×${nv(x)}=${nv(ans)}$ で、同じ答え！`, doneGoal: '実際の長さが分かった！' });
         }
         b.add([ctr(`${nv(x)}'m'=${nv(cm)}'cm'`)], { label: '単位を直す', goal: 'm を cm に直す', desc: "縮図は $'cm'$ ではかる。先に、単位をそろえておく", fresh: true, fig: scaFig('？', `${nv(cm)}'cm'`, 1), why: whyUnit, quiz: choose(`$${nv(x)}'m'$ は、何 $'cm'$？`, `$${nv(cm)}'cm'$`, [[`$${nv(qmul(x, Q(10)))}'cm'$`, "$1'm'$ は、何 $'cm'$ だったかな？"], [`$${nv(qmul(x, Q(1000)))}'cm'$`, "$1'm'$ は、何 $'cm'$ だったかな？"], [`$${nv(x)}'cm'$`, "$'m'$ と $'cm'$ は、同じ長さかな？"]]) });
-        b.add([ctr(`${nv(cm)}×[1/${N}]=#e{${nv(ans)}'cm'}`)], { label: '縮尺をかける', goal: `実際の長さを ${N} でわる`, desc: `縮図の長さは、実際の $[1/${N}]$。だから、$${N}$ でわる`, fresh: true, fig: scaFig(`${nv(ans)}'cm'`, `${nv(x)}'m'`, 1), why: whyN, quiz: choose('縮図の長さは？', `$${nv(ans)}'cm'$`, [[`$${nv(qdiv(x, n))}'cm'$`, "$'m'$ のまま、わっていないかな？"], [`$${nv(qmul(ans, Q(10)))}'cm'$`, 'わり算の位を、もう一度たしかめよう'], [`$${nv(qmul(cm, n))}'cm'$`, '縮図は、実際より大きいかな、小さいかな？']]) });
+        b.add([ctr(`${nv(cm)}×[1/${N}]=#e{${nv(ans)}'cm'}`)], { label: '縮尺をかける', goal: `実際の長さを ${N} でわる`, desc: `縮図の長さは、実際の $[1/${N}]$。だから、$${N}$ でわる`, fresh: true, fig: scaFig(`${nv(ans)}'cm'`, `${nv(x)}'m'`, 1), why: whyN, quiz: choose('縮図の長さは？', `$${nv(ans)}'cm'$`, [[`$${nv(qdiv(x, n))}'cm'$`, "$'m'$ のまま、わっていないかな？"], [`$${nv(qmul(ans, Q(10)))}'cm'$`, 'わり算の位を、もう一度確かめよう'], [`$${nv(qmul(cm, n))}'cm'$`, '縮図は、実際より大きいかな、小さいかな？']]) });
         return b.done({ answer: `$${nv(ans)}'cm'$`, check: `実際にもどすと、$${nv(ans)}×${N}=${nv(cm)}'cm'$、つまり $${nv(x)}'m'$。もとの長さと同じ！`, doneGoal: '縮図の長さが分かった！' });
       },
     };
@@ -693,7 +693,7 @@ const pond: Part = {
           desc: "$'m'$ を $'cm'$ に直してから、どちらにも同じ縮尺をかける",
           fresh: true,
           fig: pondFig(o, 'real', L0),
-          quiz: choose("$C′A′$ は、何 $'cm'$ にかく？", `$${nv(p)}'cm'$`, [[`$${nv(qdiv(o.a, o.n))}'cm'$`, "$'m'$ のまま、わっていないかな？"], [`$${nv(qmul(p, Q(10)))}'cm'$`, "$1'm'$ は、何 $'cm'$ だったかな？"], [`$${nv(qdiv(p, Q(10)))}'cm'$`, 'わり算の位を、もう一度たしかめよう']]),
+          quiz: choose("$C′A′$ は、何 $'cm'$ にかく？", `$${nv(p)}'cm'$`, [[`$${nv(qdiv(o.a, o.n))}'cm'$`, "$'m'$ のまま、わっていないかな？"], [`$${nv(qmul(p, Q(10)))}'cm'$`, "$1'm'$ は、何 $'cm'$ だったかな？"], [`$${nv(qdiv(p, Q(10)))}'cm'$`, 'わり算の位を、もう一度確かめよう']]),
           why: { title: 'なぜ、cm に直してからかけるの？', rule: "縮図は $'cm'$ ではかる。先に単位をそろえておくと、縮尺をかけるだけでよい。", blocks: [{ lines: [ctr(`${nv(o.a)}'m'=${nv(qmul(o.a, Q(100)))}'cm'`), ctr(`${nv(qmul(o.a, Q(100)))}÷${N}=${nv(p)}`)] }], warn: "$1'm'=100'cm'$ を、忘れないこと。" },
         });
         b.add([left(`C′A′=${nv(p)}'cm'、C′B′=${nv(q)}'cm'、∠C′=${o.deg}°`), left(`"はかると、"A′B′"は約"#e{${nv(r)}'cm'}`)], {

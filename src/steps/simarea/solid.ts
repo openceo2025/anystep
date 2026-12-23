@@ -267,7 +267,7 @@ function readSimq(v: Vals): Job {
     solve() {
       const b = steps();
       const line = (n: string, r: Ratio): string => `"${n}の比"=${R(r.raw)}${r.easy ? '' : `=${R(r.n)}`}`;
-      b.start([ctr('"P と Q は、相似？"')], { label: '問題の図', desc: '相似なら、**対応する長さの比が、ぜんぶ同じ**になるはず', goal: '2つの立体が、相似かどうかを調べる', fig: F({}) });
+      b.start([ctr('"P と Q は、相似？"')], { label: '問題の図', desc: '相似なら、**対応する長さの比が、全部同じ**になるはず', goal: '2つの立体が、相似かどうかを調べる', fig: F({}) });
       b.add([ctr(line('半径', rr))], {
         label: '半径の比を求める',
         goal: '対応する長さを、1つずつくらべる',
@@ -372,7 +372,7 @@ function readCone(v: Vals): Job {
       b.start([ctr(`"高さの比（上から）"=${R(r.raw)}`)], { label: '問題の図', desc: p === 3 ? '緑の数は、高さを分けた比' : '緑の数は、高さを分けた比。くらべるのは、まわりの側面の広さ', goal: `上と下の立体の、${W}の比を求める`, fig: cutFig({ kind, cuts: [a, c], marks: r.raw.map(nv) }) });
       sliceSteps(b, kind, r, L, true, p);
       b.add([ctr(`"上の${p === 3 ? TIP[kind] : '側面'}":"下の${p === 3 ? '立体' : '側面'}"=${A}:${B}`)], { label: `${W}の比を答える`, goal: '求めた2つの数を、比にならべる', desc: `上が $${A}$、下が $${B}$`, fig: cutFig({ kind, cuts: [a, c], gap: 1, tags: [A, B], legend: L({ top: A, bot: B, all: A + B }) }) });
-      return b.done({ answer: `$${A}:${B}$`, check: `長さを決めて、公式でたしかめる。全体は、${f(n)}。上は、${f(a)}。下は、ひいて $${m * B}${u}$。${m === 1 && !u ? '上と下は' : '簡単にすると'} $${A}:${B}$ で、合っている！`.replace('$1π$', '$π$'), doneGoal: `${W}の比が求められた！` });
+      return b.done({ answer: `$${A}:${B}$`, check: `長さを決めて、公式で確かめる。全体は、${f(n)}。上は、${f(a)}。下は、ひいて $${m * B}${u}$。${m === 1 && !u ? '上と下は' : '簡単にすると'} $${A}:${B}$ で、合っている！`.replace('$1π$', '$π$'), doneGoal: `${W}の比が求められた！` });
     },
   };
 }
@@ -383,7 +383,7 @@ function readConeV(v: Vals): Job {
     k2 = rOpt(v, 2, ks),
     r = rRatios(v, [0, 1], '高さの比', 12),
     val = rVal(v.f[2], '体積');
-  if (k1 === k2) throw new UserError('わかっている体積と、求める体積が同じです。ちがう立体をえらんでください');
+  if (k1 === k2) throw new UserError('分かっている体積と、求める体積が同じです。ちがう立体をえらんでください');
   const [a, c] = r.n,
     n = a + c,
     N: Record<Ck, number> = { top: a ** 3, all: n ** 3, bot: n ** 3 - a ** 3 },
@@ -401,7 +401,7 @@ function readConeV(v: Vals): Job {
     start: `${nm[k2]}の体積を求める`,
     solve() {
       const b = steps();
-      b.start([ctr(`"高さの比（上から）"=${R(r.raw)}`)], { label: '問題の図', desc: `わかっているのは、${nm[k1]}の体積。求めるのは、${nm[k2]}の体積`, goal: `${nm[k2]}の体積を求める`, fig: cutFig({ kind, cuts: [a, c], marks: r.raw.map(nv), legend: L()() }) });
+      b.start([ctr(`"高さの比（上から）"=${R(r.raw)}`)], { label: '問題の図', desc: `分かっているのは、${nm[k1]}の体積。求めるのは、${nm[k2]}の体積`, goal: `${nm[k2]}の体積を求める`, fig: cutFig({ kind, cuts: [a, c], marks: r.raw.map(nv), legend: L()() }) });
       sliceSteps(b, kind, r, L(), bot);
       const got = unitStep(b, {
         from: { name: `${nm[k1]}の体積`, n: N[k1], v: val },
@@ -442,8 +442,8 @@ function readCone3(v: Vals): Job {
         label: '3つの相似比を求める',
         goal: `頂点をふくむ3つの${nm}の、相似比を求める`,
         desc: `頂点からの高さは、$${p}$、$${x}+${y}=${q}$、$${q}+${z}=${s}$`,
-        why: why('なぜ、頂点からの高さで考えるの？', `相似なのは、**頂点をふくむ3つの${nm}**。真ん中と下の立体は、とがっていないので相似ではない。`, [{ play: [F({ hot: 0 }), F({ hot: 'all' })], note: '小さい立体を、頂点を動かさずに大きくすると、中・大になる' }]),
-        quiz: chooseR(`小・中・大の${nm}の相似比は？`, [p, q, s], [[[x, y, z], 'それは、分けた部分の高さ。どれも、頂点から測ろう'], [[s, q, p], '順番が逆になっているよ'], [T, 'それは体積の比だよ。まずは長さから'], [[p, q, s + 1], 'たし算を、もう一度たしかめよう']]),
+        why: why('なぜ、頂点からの高さで考えるの？', `相似なのは、**頂点をふくむ3つの${nm}**。まん中と下の立体は、とがっていないので相似ではない。`, [{ play: [F({ hot: 0 }), F({ hot: 'all' })], note: '小さい立体を、頂点を動かさずに大きくすると、中・大になる' }]),
+        quiz: chooseR(`小・中・大の${nm}の相似比は？`, [p, q, s], [[[x, y, z], 'それは、分けた部分の高さ。どれも、頂点から測ろう'], [[s, q, p], '順番が逆になっているよ'], [T, 'それは体積の比だよ。まずは長さから'], [[p, q, s + 1], 'たし算を、もう一度確かめよう']]),
         fig: F({ hot: 'all' }),
       });
       b.group({
@@ -457,10 +457,10 @@ function readCone3(v: Vals): Job {
       b.group({
         label: '3つの立体に分ける',
         goal: `大きい${nm}から、上の部分をひく`,
-        desc: `真ん中は $${T[1]}-${T[0]}=${S[1]}$、下は $${T[2]}-${T[1]}=${S[2]}$`,
+        desc: `まん中は $${T[1]}-${T[0]}=${S[1]}$、下は $${T[2]}-${T[1]}=${S[2]}$`,
         quiz: chooseR('3つの立体の体積の比（上から順）は？', S, [[T, `それは、重なった${nm}の比。上の部分をひこう`], [[p ** 3, q ** 3 - p ** 3, s ** 3 - p ** 3], '下の立体は、「中」をひいた残りだよ'], [[p * p, q * q - p * p, s * s - q * q], 'それは2乗で計算したときの比だよ'], [r.n, 'それは高さの比だよ']]),
       });
-      b.step([ctr(`"真ん中："${T[1]}-${T[0]}=${S[1]}`)], { label: '真ん中の立体を求める', desc: `「中」から「小」をひいた残り。$${T[1]}-${T[0]}=${S[1]}$`, why: whyRest3(kind, p, q, nm), fig: F({ gap: 1, hot: 1, tags: [S[0], S[1]], legend: L(1) }), fresh: true });
+      b.step([ctr(`"まん中："${T[1]}-${T[0]}=${S[1]}`)], { label: 'まん中の立体を求める', desc: `「中」から「小」をひいた残り。$${T[1]}-${T[0]}=${S[1]}$`, why: whyRest3(kind, p, q, nm), fig: F({ gap: 1, hot: 1, tags: [S[0], S[1]], legend: L(1) }), fresh: true });
       b.step([ctr(`"下："${T[2]}-${T[1]}=${S[2]}`)], { label: '下の立体を求める', desc: `全体から「中」をひいた残り。$${T[2]}-${T[1]}=${S[2]}$`, fig: F({ gap: 1, hot: 2, tags: S, legend: L(1) }), fresh: true });
       b.add([ctr(`"体積の比（上から）"=${R(S)}`)], { label: '体積の比を答える', goal: '3つの数を、上から順にならべる', desc: `上から順に $${R(S)}$`, fig: F({ gap: 1, tags: S }), fresh: true });
       return b.done({ answer: `上から順に $${R(S)}$`, check: `3つをたすと $${S.join('+')}=${T[2]}$。全体の $${s}^3=${T[2]}$ と同じ！`, doneGoal: '3つの体積の比が求められた！' });
@@ -573,7 +573,7 @@ function readWatR(v: Vals): Job {
     start: '入っている水の体積を求める',
     solve() {
       const b = steps();
-      b.start([ctr(`"水の深さ "${nv(deep)}'cm'","  "容器の深さ "${nv(full)}'cm'`)], { label: '問題の図', desc: 'わかっているのは、いっぱいのときの体積。深さの比から考えよう', goal: '入っている水の体積を求める', fig: F({ legend: L()() }) });
+      b.start([ctr(`"水の深さ "${nv(deep)}'cm'","  "容器の深さ "${nv(full)}'cm'`)], { label: '問題の図', desc: '分かっているのは、いっぱいのときの体積。深さの比から考えよう', goal: '入っている水の体積を求める', fig: F({ legend: L()() }) });
       watSteps(b, { r, L: L(), needRest: false, fig: F });
       const got = unitStep(b, {
         from: { name: '容器いっぱいの体積', n: f ** 3, v: val },
@@ -622,7 +622,7 @@ export const SOLID: Part[] = [
       sub: '一方の体積・表面積から、もう一方',
       form: '相似な2つの {a} P、Q\n相似比は {0} : {1}\n{b} の {c} が {2} のとき、\nもう一方は？',
       f: [{ name: 'P の比', ...RKEY }, { name: 'Q の比', ...RKEY }, { name: '体積や表面積', ...VKEY }],
-      o: [bodyOpt, { name: 'わかっているほう', items: [{ v: 'p', t: 'P' }, { v: 'q', t: 'Q' }] }, { name: 'わかっている量', items: [{ v: 'vol', t: '体積（cm³）' }, { v: 'surf', t: '表面積（cm²）' }] }],
+      o: [bodyOpt, { name: '分かっているほう', items: [{ v: 'p', t: 'P' }, { v: 'q', t: 'Q' }] }, { name: '分かっている量', items: [{ v: 'vol', t: '体積（cm³）' }, { v: 'surf', t: '表面積（cm²）' }] }],
       ex: [vals('vol', [2, 3, 40], ['cyl', 'p', 'vol']), vals('vol', [2, 3, 54], ['cone', 'q', 'surf']), vals('vol', [1, 2, '36π'], ['ball', 'p', 'vol'])],
       preview: pvBody,
     },
@@ -636,7 +636,7 @@ export const SOLID: Part[] = [
       sub: '相似比にもどしてから考える',
       form: '相似な2つの {a} P、Q\n{b} は、P が {0}、Q が {1}\n相似比と、\nもう一方の量の比は？',
       f: [{ name: 'P の量', ...VKEY }, { name: 'Q の量', ...VKEY }],
-      o: [bodyOpt, { name: 'わかっている量', items: [{ v: 'vol', t: '体積（cm³）' }, { v: 'surf', t: '表面積（cm²）' }] }],
+      o: [bodyOpt, { name: '分かっている量', items: [{ v: 'vol', t: '体積（cm³）' }, { v: 'surf', t: '表面積（cm²）' }] }],
       ex: [vals('vrev', [16, 54], ['cyl', 'vol']), vals('vrev', [36, 100], ['pyr', 'surf']), vals('vrev', ['36π', '288π'], ['ball', 'vol'])],
       note: '「体積の比が 8:27」のときは、8 と 27 を入れる',
       preview: pvQ(readVrev),
@@ -651,7 +651,7 @@ export const SOLID: Part[] = [
       sub: '体積の比 → 相似比 → 長さ',
       form: '相似な2つの {a} P、Q\n{b} は、P が {0}、Q が {1}\nP の高さが {2} cm のとき、\nQ の高さは？',
       f: [{ name: 'P の量', ...VKEY }, { name: 'Q の量', ...VKEY }, { name: 'P の高さ', ...RKEY }],
-      o: [{ name: '立体', items: TALLS.map((b) => ({ v: b, t: BODY[b] })) }, { name: 'わかっている量', items: [{ v: 'vol', t: '体積（cm³）' }, { v: 'surf', t: '表面積（cm²）' }] }],
+      o: [{ name: '立体', items: TALLS.map((b) => ({ v: b, t: BODY[b] })) }, { name: '分かっている量', items: [{ v: 'vol', t: '体積（cm³）' }, { v: 'surf', t: '表面積（cm²）' }] }],
       ex: [vals('vlen', [40, 135, 6], ['cyl', 'vol']), vals('vlen', [128, 50, 12], ['cone', 'surf']), vals('vlen', ['81π', '24π', 9], ['cone', 'vol'])],
       note: '底面の半径や母線の長さも、同じように求められる（高さのかわりに入れる）',
       preview: pvQ(readVLen),
@@ -695,7 +695,7 @@ export const SOLID: Part[] = [
       sub: '1つの体積から、ほかの体積',
       form: '{a} の高さを、頂点から順に\n{0} : {1} に分ける点を通り、\n底面に平行な平面で切る\n{b} の体積が {2} cm³ のとき、\n{c} の体積は？',
       f: [{ name: '上の高さ', ...RKEY }, { name: '下の高さ', ...RKEY }, { name: '体積', ...VKEY }],
-      o: [tipOpt, { name: 'わかっている立体', items: cks('上の立体') }, { name: '求める立体', items: [...cks('上の立体')].reverse() }],
+      o: [tipOpt, { name: '分かっている立体', items: cks('上の立体') }, { name: '求める立体', items: [...cks('上の立体')].reverse() }],
       ex: [vals('conev', [1, 1, '96π'], ['cone', 'all', 'bot']), vals('conev', [2, 1, 16], ['quad', 'top', 'bot']), vals('conev', [1, 2, 52], ['tri', 'bot', 'all'])],
       preview: pvCut,
     },
@@ -708,7 +708,7 @@ export const SOLID: Part[] = [
       group: G3,
       sub: '高さを3等分して切るとき など',
       form: '{a} の高さを、頂点から順に\n{0} : {1} : {2} に分けて、\n底面に平行な2つの平面で切る\n3つの立体の体積の比は？',
-      f: [{ name: '上の高さ', ...RKEY }, { name: '真ん中の高さ', ...RKEY }, { name: '下の高さ', ...RKEY }],
+      f: [{ name: '上の高さ', ...RKEY }, { name: 'まん中の高さ', ...RKEY }, { name: '下の高さ', ...RKEY }],
       o: [tipOpt],
       ex: [vals('cone3', [1, 1, 1], ['cone']), vals('cone3', [2, 1, 1], ['quad']), vals('cone3', [1, 2, 1], ['tri'])],
       preview: (v) => pv(() => cutFig({ kind: v.o[0] as Tip, cuts: rRatios(v, [0, 1, 2], '比', 9).n, marks: rRatios(v, [0, 1, 2], '比', 9).raw.map(nv) })),

@@ -94,7 +94,7 @@ function solveCross(t: Cross, g: string): KitSolution {
     ];
     const f2 = d.look({ fill: PY, labs: r1 });
     b.group({
-      label: '全体との比になおす',
+      label: '全体との比に直す',
       goal: 'ピラミッド形で使う、BE と BC の比を求める',
       desc: '$BC$ は、$BE$ と $EC$ を合わせた長さ',
       quiz: choose('$BE:BC$ は、どれ？', `$${m}:${m + n}$`, [[`$${m}:${n}$`, '$BC$ は全体の長さ。$EC$ とまちがえていないかな？'], [`$${n}:${m + n}$`, 'それは $EC$ と全体の比だよ'], [`$${m + n}:${m}$`, '比の順は、$BE$ が先、$BC$ があとだよ']]),
@@ -111,11 +111,11 @@ function solveCross(t: Cross, g: string): KitSolution {
       desc: `ピラミッド形で、$EF:CD$ は $BE:BC$ と同じ $${m}:${m + n}$`,
       look: { fill: PY },
       seen,
-      why: why('$EF$ と $AB$ を比べては、だめなの？', '$EF$ と $AB$ を比べるなら、頂点 $D$ のピラミッド形を使う。どちらを使っても、答えは同じ。', [{ fig: d.pic.scene({ fill: [{ id: 'q1', t: 'DAB', pen: 'b', f: 0.15 }, { id: 'q2', t: 'DEF', pen: 'a', f: 0.28 }] }), note: `こちらでは $EF:AB=${n}:${m + n}$ になる` }]),
-      quiz: choose('$EF$ を求める式は、どれ？', `$EF:CD=${m}:${m + n}$`, [[`$EF:CD=${m}:${n}$`, `$${n}$ は $EC$ にあたる数。$CD$ のある三角形の辺は、どこまで？`], [`$EF:CD=${m + n}:${m}$`, '$EF$ は $CD$ より短いよ。比の順をたしかめよう'], m !== n && [`$EF:CD=${n}:${m + n}$`, 'それは $C$ からはかった比。頂点は $B$ だよ']]),
+      why: why('$EF$ と $AB$ をくらべては、だめなの？', '$EF$ と $AB$ をくらべるなら、頂点 $D$ のピラミッド形を使う。どちらを使っても、答えは同じ。', [{ fig: d.pic.scene({ fill: [{ id: 'q1', t: 'DAB', pen: 'b', f: 0.15 }, { id: 'q2', t: 'DEF', pen: 'a', f: 0.28 }] }), note: `こちらでは $EF:AB=${n}:${m + n}$ になる` }]),
+      quiz: choose('$EF$ を求める式は、どれ？', `$EF:CD=${m}:${m + n}$`, [[`$EF:CD=${m}:${n}$`, `$${n}$ は $EC$ にあたる数。$CD$ のある三角形の辺は、どこまで？`], [`$EF:CD=${m + n}:${m}$`, '$EF$ は $CD$ より短いよ。比の順を確かめよう'], m !== n && [`$EF:CD=${n}:${m + n}$`, 'それは $C$ からはかった比。頂点は $B$ だよ']]),
       bad: [[qdiv(qadd(t.AB, t.CD), Q(2)), '$EF$ は、$AB$ と $CD$ のまん中の長さではないよ。図でも、どちらよりも短いね']],
     });
-    return b.done({ answer: `$x=${nv(x)}$`, check: `反対がわの頂点 $D$ から見ても、$EF=AB×[${n}/${m + n}]=${nv(t.AB)}×[${n}/${m + n}]=${nv(x)}$。同じ長さになった！`, doneGoal: '2つの形をつないで、求められた！' });
+    return b.done({ answer: `$x=${nv(x)}$`, check: `反対側の頂点 $D$ から見ても、$EF=AB×[${n}/${m + n}]=${nv(t.AB)}×[${n}/${m + n}]=${nv(x)}$。同じ長さになった！`, doneGoal: '2つの形をつないで、求められた！' });
   }
   /* AB か CD を求める：EF のある、分かっているほうのピラミッド形から始める */
   const isCD = t.x === 'CD';
@@ -161,14 +161,14 @@ function solveCross(t: Cross, g: string): KitSolution {
     desc: `対応する辺の比は、どれも $EF:${K}$ と同じ`,
     quiz: choose(`$${s1}:BD$ は、どの比と等しい？`, `$EF:${K}$`, [[`$${K}:EF$`, '小さい三角形と大きい三角形の、順をそろえよう'], [`$EF:${t.x}$`, `$${t.x}$ は、この形の辺ではないよ`]]),
   });
-  b.step(ctr(`#a{${s1}}:#d{BD}=#a{EF}:#d{${K}}`), { label: '比の式を書く', desc: `頂点 $${top}$ からはかった辺どうしを比べる`, fig: d.look({ fill: F1, hi: [{ s: segW, pen: 'd' }, { s: seg1, pen: 'a' }, { s: K, pen: 'd' }, { s: 'EF', pen: 'a' }] }) });
+  b.step(ctr(`#a{${s1}}:#d{BD}=#a{EF}:#d{${K}}`), { label: '比の式を書く', desc: `頂点 $${top}$ からはかった辺どうしをくらべる`, fig: d.look({ fill: F1, hi: [{ s: segW, pen: 'd' }, { s: seg1, pen: 'a' }, { s: K, pen: 'd' }, { s: 'EF', pen: 'a' }] }) });
   b.step(ctr(`#a{${s1}}:#d{BD}=#a{${nv(t.EF)}}:#d{${nv(kv)}}${isLow(t.EF, kv) ? '' : `=#a{${m}}:#d{${w}}`}`), { label: '長さを入れる', desc: `$BD$ 全体を $${w}$ とみると、$${s1}$ は $${m}$`, fig: d.look({ fill: F1, hi: [{ s: segW, pen: 'd' }, { s: seg1, pen: 'a', hot: true }], labs: [{ s: segW, r: `${w}`, rpen: 'd' }, { s: seg1, r: `${m}`, rpen: 'a' }] }) });
   const f2 = d.look({ fill: F2, labs: [{ s: segW, r: `${w}`, rpen: 'd' }, { s: seg1, r: `${m}`, rpen: 'g' }, { s: ff, r: `${l}`, rpen: 'a' }].slice(0, 2) as Lab[] });
   b.group({
-    label: '残りの比になおす',
+    label: '残りの比に直す',
     goal: `もう1つのピラミッド形で使う、${s2} の割合を求める`,
     desc: `$${s2}$ は、$BD$ から $${s1}$ をのぞいた長さ`,
-    quiz: choose(`$${s2}:BD$ は、どれ？`, `$${l}:${w}$`, [[`$${m}:${w}$`, `それは $${s1}$ と全体の比だよ`], [`$${m + w}:${w}$`, '一部は、全体より大きくならないよ'], [`$${l}:${m}$`, '比べる相手は、全体の $BD$ だよ']]),
+    quiz: choose(`$${s2}:BD$ は、どれ？`, `$${l}:${w}$`, [[`$${m}:${w}$`, `それは $${s1}$ と全体の比だよ`], [`$${m + w}:${w}$`, '一部は、全体より大きくならないよ'], [`$${l}:${m}$`, 'くらべる相手は、全体の $BD$ だよ']]),
   });
   b.step(ctr(`#a{△${sm2}}∽#b{△${big2}}`), { label: 'もう1つの形を見る', desc: `$EF//${t.x}$ なので、頂点 $${far}$ のピラミッド形も相似`, fig: f2, ...ghost(f2, d.pic.pts(sm2), d.pic.pts(big2), 'a') });
   b.step(ctr(`#a{${s2}}:#d{BD}=#a{(${w}-${m})}:#d{${w}}=#a{${l}}:#d{${w}}`), { label: '残りの比を出す', desc: `全体の $${w}$ から $${m}$ をひいて、$${l}$`, fig: d.look({ fill: F2, hi: [{ s: segW, pen: 'd' }, { s: ff, pen: 'a', hot: true }], labs: [{ s: segW, r: `${w}`, rpen: 'd' }, { s: ff, r: `${l}`, rpen: 'a' }] }), why: why('なぜ、残りの比がいるの？', `$${t.x}$ のある三角形の頂点は $${far}$。だから、**$${far}$ からはかった** $${s2}$ を使う。`, [{ fig: d.pic.scene({ fill: F2, hi: [{ s: ff, pen: 'a' }] }), note: `青の辺 $${s2}$ が、小さい三角形の辺` }]) });
@@ -177,7 +177,7 @@ function solveCross(t: Cross, g: string): KitSolution {
     desc: `$EF:${t.x}$ は、$${s2}:BD$ と同じ $${l}:${w}$`,
     look: { fill: F2 },
     seen,
-    quiz: choose(`$${t.x}$ を求める式は、どれ？`, `$EF:${t.x}=${l}:${w}$`, [[`$EF:${t.x}=${m}:${w}$`, `その比は $${s1}$ のほう。頂点 $${far}$ からはかろう`], [`$EF:${t.x}=${w}:${l}$`, `$EF$ は $${t.x}$ より短いよ。比の順をたしかめよう`]]),
+    quiz: choose(`$${t.x}$ を求める式は、どれ？`, `$EF:${t.x}=${l}:${w}$`, [[`$EF:${t.x}=${m}:${w}$`, `その比は $${s1}$ のほう。頂点 $${far}$ からはかろう`], [`$EF:${t.x}=${w}:${l}$`, `$EF$ は $${t.x}$ より短いよ。比の順を確かめよう`]]),
   });
   const [p, q] = low(t.AB, t.CD);
   return b.done({ answer: `$x=${nv(x)}$`, check: `砂時計形で見ると $AB:CD=${nv(t.AB)}:${nv(t.CD)}=${p}:${q}$。$EF=CD×[${p}/${p + q}]=${nv(t.CD)}×[${p}/${p + q}]=${nv(t.EF)}$ となり、はじめの長さと合っている！`, doneGoal: '2つの形をつないで、求められた！' });
@@ -304,7 +304,7 @@ function solveDiv(m: number, k: number, eqv: number): KitSolution {
     quiz: choose(
       '等しい間かくの目もりは、いくつとる？',
       `$${n}$ 個`,
-      eqv ? [[`$${n - 1}$ 個`, 'さいごの目もりは、$B$ と結ぶために使うよ。1つたりなくならないかな？'], [`$${n + 1}$ 個`, '$A$ から数えて、間の数を考えよう']] : [[`$${Math.max(m, k)}$ 個`, `全体は、$${m}$ と $${k}$ の両方が入る長さだよ`], m * k !== n && [`$${m * k}$ 個`, 'かけるのではなく、つないだ長さを考えよう'], [`$${n - 1}$ 個`, '$A$ から数えて、間がいくつあるかを考えよう']],
+      eqv ? [[`$${n - 1}$ 個`, '最後の目もりは、$B$ と結ぶために使うよ。1つたりなくならないかな？'], [`$${n + 1}$ 個`, '$A$ から数えて、間の数を考えよう']] : [[`$${Math.max(m, k)}$ 個`, `全体は、$${m}$ と $${k}$ の両方が入る長さだよ`], m * k !== n && [`$${m * k}$ 個`, 'かけるのではなく、つないだ長さを考えよう'], [`$${n - 1}$ 個`, '$A$ から数えて、間がいくつあるかを考えよう']],
     ),
     why: eqv
       ? why('間かくは、どうやってそろえるの？', 'コンパスの**開きを変えずに**、とった点から次の点へと、順に写していく。', [{ play: Array.from({ length: Math.min(n, 5) }, (_, i) => divFig(n, { ray: true, marks: i + 1 })), note: '開きを変えなければ、いつも同じ長さになる' }])

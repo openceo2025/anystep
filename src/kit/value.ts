@@ -133,7 +133,7 @@ function evalMx(src: string, env: Env): number {
     throw new Bad(`読めない字「${c}」：${src}`);
   };
   const v = sum('');
-  if (i < s.length) throw new Bad(`のこり：${src}`);
+  if (i < s.length) throw new Bad(`残り：${src}`);
   return v;
 }
 
@@ -225,7 +225,7 @@ export function numOf(v: string): number | null {
   }
 }
 
-/** '=' 値がぜんぶ等しい、'~' 同じ意味の等式、'' ちがう・くらべられない */
+/** '=' 値が全部等しい、'~' 同じ意味の等式、'' ちがう・くらべられない */
 export const sameValue = (a: string, b: string): '=' | '~' | '' => compare(a, b, false);
 /** ならんだ答えの、順番だけがちがうか（「$x=2$、$x=3$」と「$x=3$、$x=2$」） */
 export const sameSet = (a: string, b: string): boolean => compare(a, b, true) === '=';
@@ -233,5 +233,5 @@ export const sameSet = (a: string, b: string): boolean => compare(a, b, true) ==
 /** 選択肢を作る。値が正解と等しいまちがいと、同じ意味の等式になるまちがいを除く（choose と同じ使い方） */
 export const chooseVal = (q: string, ok: string, ng: readonly (Ng | null | undefined | false)[], good?: string): Quiz[] => choose(q, ok, ng, good, (a, b) => !!sameValue(a, b), (a, b) => sameValue(a, b) === '=');
 /** chooseVal と同じ。ただし、**順番がちがうだけの答え**（「$x=-3$、$x=3$」と「$x=3$、$x=-3$」）も、同じ答えとみなして除く。
- *  解をぜんぶ答える問いに使う。順番に意味がある問い（「小さい順に」「AとBの量は」）には使わない */
+ *  解を全部答える問いに使う。順番に意味がある問い（「小さい順に」「AとBの量は」）には使わない */
 export const chooseSet = (q: string, ok: string, ng: readonly (Ng | null | undefined | false)[], good?: string): Quiz[] => choose(q, ok, ng, good, (a, b) => !!sameValue(a, b) || sameSet(a, b), sameSet);

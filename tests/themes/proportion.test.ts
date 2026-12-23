@@ -1,7 +1,7 @@
 /* 比例：答えを、エンジンとは別の計算（JavaScript のふつうの数）で確かめる。
  *   1 共通の約束（lint）
  *   2 どの型の答えも、別の計算と合う（出題された問題と、入力の画面の例）
- *   3 途中の行・説明・たしかめ・なぜ？ に出てくる計算の「＝」が、ぜんぶ正しい
+ *   3 途中の行・説明・たしかめ・なぜ？ に出てくる計算の「＝」が、全部正しい
  *   4 特別な場合　5 解けない入力　6 まとめの、動かす図 */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -267,7 +267,7 @@ function eqOk(s: string, where: string): void {
     for (let i = 1; i < v.length; i++) if (v[i] !== null && v[i - 1] !== null) assert.ok(near(v[i]!, v[i - 1]!), `計算が合わない：${s}（${where}）`);
   }
 }
-test('比例：途中の行・説明・たしかめ・なぜ？の計算が、ぜんぶ正しい', () => {
+test('比例：途中の行・説明・たしかめ・なぜ？の計算が、全部正しい', () => {
   let n = 0;
   for (const lv of [1, 2, 3, 4])
     for (const { sol, code } of problems(theme, lv, 60, 'calc')) {

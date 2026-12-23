@@ -23,7 +23,7 @@ interface Form {
   /** 書きかえたあとの式 */
   out: string;
 }
-/** 文字に入れて、たしかめる数。分母が 0 にならないものをさがす */
+/** 文字に入れて、確かめる数。分母が 0 にならないものをさがす */
 function tryEnv(e: E): Env | null {
   const vs = [...varsOf(e)].sort();
   if (vs.includes('π')) return null;
@@ -133,7 +133,7 @@ export const write: Mod<Form> = {
     const many = t.length > 1;
     b.start(ctr(sumMx(t, PEN)), {
       label: '問題の式',
-      desc: many ? '＋ と − で区切って、項ごとに見る。#b{橙}は数、#a{青}は文字' : '#b{橙}は数、#a{青}は文字。分けて見ると、書きなおしやすい',
+      desc: many ? '＋ と − で区切って、項ごとに見る。#b{橙}は数、#a{青}は文字' : '#b{橙}は数、#a{青}は文字。分けて見ると、書き直しやすい',
       goal: '× や ÷ を使わない形で書く',
     });
     new Writer(b, t, { line: ctr }).run();

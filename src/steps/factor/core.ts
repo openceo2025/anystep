@@ -45,7 +45,7 @@ export interface PHsq {
   /** (rx±t)² の t（正） */
   t: Rat;
 }
-/** x²+□x+c が因数分解できる整数 □ をぜんぶ */
+/** x²+□x+c が因数分解できる整数 □ を全部 */
 export interface PCnt {
   k: 'cnt';
   c: number;
@@ -70,7 +70,7 @@ export const quad = (b: number, c: number, v: string = 'x'): string => `${v}^2${
 /** 因数分解する式を読む */
 function readExpr(a: Nodes, name: string): { its: MItem[]; s: string } {
   const s = nodesStr(a);
-  if (s.includes('.')) throw err('小数は、分数になおして入れてください（0.25 なら 1/4）');
+  if (s.includes('.')) throw err('小数は、分数に直して入れてください（0.25 なら 1/4）');
   if (s.includes('=')) throw err('= は使わずに、式だけを入れてください');
   const its = multOf(rExpr(a, name, { vars: VARS }));
   /* 65²−35² は、因数分解を使う数の計算。ここでは解けないので、どこで解けるかを言う */
@@ -177,11 +177,11 @@ export function askP(p: P): Ask {
     case 'pq':
       return { text: `かけて $${nMx(p.c)}$、たして $${nMx(p.b)}$ になる2つの整数を見つけよう。` };
     case 'tile':
-      return { text: `1辺が $x$ の正方形が1まい、たて $x$・よこ $1$ の長方形が $${p.b}$ まい、1辺が $1$ の正方形が $${p.c}$ まいある。\nぜんぶを、すきまなくならべて長方形を作ると、たてとよこの長さは？` };
+      return { text: `1辺が $x$ の正方形が1まい、たて $x$・よこ $1$ の長方形が $${p.b}$ まい、1辺が $1$ の正方形が $${p.c}$ まいある。\n全部を、すきまなくならべて長方形を作ると、たてとよこの長さは？` };
     case 'hole':
-      return { text: '□ と △ にあてはまる数を求めよう。', lines: L(`${holeL(p)}=${holeR(p)}`) };
+      return { text: '□ と △ に当てはまる数を求めよう。', lines: L(`${holeL(p)}=${holeR(p)}`) };
     case 'hsq':
-      return { text: '次の式が $(○+△)^2$ や $(○-△)^2$ の形に因数分解できるように、□ にあてはまる数を求めよう。', lines: L(hsqMx(p)) };
+      return { text: '次の式が $(○+△)^2$ や $(○-△)^2$ の形に因数分解できるように、□ に当てはまる数を求めよう。', lines: L(hsqMx(p)) };
     case 'cnt':
       return { text: '次の式が因数分解できるような、整数 □ をすべて求めよう。', lines: L(`x^2+□x${sMx(Q(p.c))}`) };
     case 'chk':
@@ -201,7 +201,7 @@ export function startP(p: P): string {
     case 'hsq':
       return '2乗の形になるように、□ をきめる';
     case 'cnt':
-      return '因数分解できる □ を、のこさず見つける';
+      return '因数分解できる □ を、残さず見つける';
     case 'chk':
       return '答えを展開して、もとの式とくらべる';
   }

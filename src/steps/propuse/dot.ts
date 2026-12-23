@@ -147,7 +147,7 @@ function solve(p: Dot): ReturnType<Mod<Dot>['solve']> {
     b.step(eq('#b{x}', `#b{${N(x)}}`), { label: '計算する', desc: `計算では、$x=${N(x)}$`, ...(ok ? sweep(0.01, num(x), { curve: 'all', lim: { x: E, t: N(end) }, eq: eqs, gx: N(x), gy: N(q), hot: true, yt: `${N(q)}${CM2}` }, `${T(N(x))}秒後に、面積が ${T(N(q))} cm²`) : {}) });
     b.add(ctr(ok ? `0≦${N(x)}≦${N(end)}` : `${N(x)}>${N(end)}`), {
       label: '変域に入るか見る',
-      goal: 'P が辺 BC の上にいる時間かを、たしかめる',
+      goal: 'P が辺 BC の上にいる時間かを、確かめる',
       desc: ok ? '変域に入っているので、答えにしてよい' : `P は $${N(end)}$ 秒で C に着く。面積は $${N(top)}$ cm² より大きくならない`,
       fresh: true,
       why: why('なぜ、変域を見るの？', '式の計算だけでは、**P が辺からはみ出した答え**も出てしまうから。', [{ fig: D.scene({ x: E, curve: 'all', lim: { x: E, t: N(end) }, yt: `${N(top)}${CM2}` }, 'PがCに着いたとき'), note: `いちばん大きい面積は、P が C に着いたときの $${N(top)}$ cm²` }]),
@@ -155,7 +155,7 @@ function solve(p: Dot): ReturnType<Mod<Dot>['solve']> {
     });
     return ok
       ? b.done({ answer: `$${N(x)}秒後$`, check: `$${N(x)}$ 秒後、BP＝$${N(qmul(v, x))}$ cm。面積は $[1/2]×${N(qmul(v, x))}×${N(h)}=${N(q)}$ cm² で、合っている！`, doneGoal: '時間が分かった！' })
-      : b.done({ answer: `**面積が $${N(q)}$ cm² になることはない**`, check: `P が C に着いたとき、面積は $[1/2]×${N(w)}×${N(h)}=${N(top)}$ cm²。これが、いちばん大きい`, doneGoal: '変域をたしかめられた！' });
+      : b.done({ answer: `**面積が $${N(q)}$ cm² になることはない**`, check: `P が C に着いたとき、面積は $[1/2]×${N(w)}×${N(h)}=${N(top)}$ cm²。これが、いちばん大きい`, doneGoal: '変域を確かめられた！' });
   }
   return b.done({ answer: `$${eqs}$（$0≦x≦${N(end)}$）\n$y$ の変域は $0≦y≦${N(top)}$`, check: `$x=${N(end)}$ のとき、三角形 ABP は${p.tri ? '三角形 ABC と同じ' : '長方形の半分'}。${p.tri ? `$[1/2]×${N(w)}×${N(h)}` : `$${N(h)}×${N(w)}×[1/2]`}=${N(top)}$ で、式の答えと合う！`, doneGoal: '式と変域が書けた！' });
 }

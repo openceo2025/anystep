@@ -73,7 +73,7 @@ const APP = {
   doneShown: false,
   /** やってみる か */
   tryIt: false,
-  /** 紙で解く か。peek：とちゅうを見たか、self：答え合わせで、自分でえらんだ結果 */
+  /** 紙で解く か。peek：途中を見たか、self：答え合わせで、自分でえらんだ結果 */
   paper: false,
   peek: false,
   self: null as 'ok' | 'ng' | null,
@@ -267,7 +267,7 @@ function renderDone(end: boolean): void {
   else if (APP.tryIt) {
     const all = APP.asked,
       ok = APP.first;
-    const head = !all ? '' : ok === all ? 'ぜんぶ1回目で正解！' : `1回目で正解：${ok} / ${all}`;
+    const head = !all ? '' : ok === all ? '全部1回目で正解！' : `1回目で正解：${ok} / ${all}`;
     const miss = APP.misses.length ? `<div class="check miss"><b>気をつけるところ</b><ul>${APP.misses.slice(0, 4).map((m) => `<li>${m}</li>`).join('')}</ul></div>` : '';
     el.innerHTML = card(
       `${head ? `<div class="score${ok === all ? ' full' : ''}">${head}</div>` : ''}${check}${miss}<div class="btns"><button class="btn pri" id="d-next">${nextText()}</button><button class="btn" id="d-replay">もう一度やる</button><button class="btn" id="d-mode">見るで確かめる</button>${share}</div>`,
@@ -311,14 +311,14 @@ function renderPaper(el: HTMLElement, card: (body: string) => string, check: str
     return;
   }
   const good = APP.self === 'ok';
-  const msg = !good ? 'どこでちがったかな？ 途中式を、上から1行ずつくらべてみよう' : APP.peek ? '合っていたね。次は、とちゅうを見ずに解けるかな？' : 'よくできました！';
+  const msg = !good ? 'どこでちがったかな？ 途中式を、上から1行ずつくらべてみよう' : APP.peek ? '合っていたね。次は、途中を見ずに解けるかな？' : 'よくできました！';
   el.innerHTML = card(
     `<div class="score${good && !APP.peek ? ' full' : ''}">${msg}</div>${check}<div class="btns">${good ? next(true) : see(true)}${good ? see(false) : '<button class="btn" id="d-mode">やってみるで練習</button>'}${good ? '<button class="btn" id="d-replay">もう一度解く</button>' : next(false)}${share}</div>`,
   );
   const r = document.getElementById('d-replay');
   if (r) r.onclick = () => openSolve(APP.lv, APP.p, APP.sol, 'paper');
 }
-/** 合っていたかどうかを、自分でえらぶ。とちゅうを見ずに合っていたら、クリア */
+/** 合っていたかどうかを、自分でえらぶ。途中を見ずに合っていたら、クリア */
 function gradeSelf(self: 'ok' | 'ng'): void {
   APP.self = self;
   record(def.id, APP.lv, 'try');
@@ -342,7 +342,7 @@ function peek(): void {
   }
   void advance();
 }
-/** 途中式と答えを、ぜんぶ出す */
+/** 途中式と答えを、全部出す */
 async function showAnswer(): Promise<void> {
   const run = APP.run;
   if (APP.busy) skipMove();
@@ -567,7 +567,7 @@ async function replayRow(i: number): Promise<void> {
       setFig(APP.lines[i - 1].si);
       await playRange(box, draw, APP.sol.S, APP.lines[i - 1].si, APP.lines[i].si, hintOf, alive, moveFig);
     }
-    /* 前のほうの行を見なおしたあとは、図をいまの行にもどす */
+    /* 前のほうの行を見直したあとは、図をいまの行にもどす */
     if (alive() && i !== APP.k - 1) {
       await sleep(RM ? 0 : 900);
       if (alive()) setFig(APP.lines[APP.k - 1].si);

@@ -146,12 +146,12 @@ export const theme: Theme<P> = {
       sub: '数を代入してえらぶ',
       form: '{0} のうち、\n{1} ＝ {2} の解はどれ',
       f: [
-        { name: 'しらべる数', keys: [',', 'frac'], ops: '-.', size: 'l' },
+        { name: '調べる数', keys: [',', 'frac'], ops: '-.', size: 'l' },
         { name: '左辺', keys: EQ, size: 'l' },
         { name: '右辺', keys: EQ, size: 'm' },
       ],
       ex: [vals('chk', ['-2,1,3,5', 'x^2-3x-10', '0']), vals('chk', ['-3,0,2,4', 'x^2', 'x+12']), vals('chk', ['-1,1,2', '2x^2-3x', '2'])],
-      note: 'しらべる数は、「,」でくぎって5つまで',
+      note: '調べる数は、「,」でくぎって5つまで',
     },
     {
       k: 'is',

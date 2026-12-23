@@ -1,7 +1,7 @@
 /* 三平方の定理の、共通の手。直角三角形の2辺から残りの辺を、1手ずつ求める。画面には依存しない。
- * 三平方の定理の単元のほか、立体の対角線・角錐の高さ・最短の道など、とちゅうで三平方の定理が出てくる所で使う。
+ * 三平方の定理の単元のほか、立体の対角線・角錐の高さ・最短の道など、途中で三平方の定理が出てくる所で使う。
  *
- * ■ 2辺から、残りの1辺（わからない辺は v を書かない。どの辺がわからなくてもよい）
+ * ■ 2辺から、残りの1辺（分からない辺は v を書かない。どの辺が分からなくてもよい）
  *     const x = pythag(b, {
  *       legs: [{ n: 'BH', v: 3 }, { n: 'AH' }],           // 直角をはさむ2辺。n は辺の名前（記法。'AB'・'x'・'h'）
  *       hyp: { n: 'AB', v: 5 },                           // 斜辺
@@ -87,7 +87,7 @@ const isRat = (x: Len): boolean => x.v.length === 0 || (x.v.length === 1 && x.v[
 export interface Side {
   /** 辺の名前（記法） */
   n: string;
-  /** 長さ。わからない辺には書かない */
+  /** 長さ。分からない辺には書かない */
   v?: LenSrc;
   /** 長さの書き方（省くと v から決める） */
   s?: string;
@@ -97,9 +97,9 @@ export type Stage = 'set' | 'move' | 'square' | 'sum' | 'root' | 'done';
 export interface PythagOpt {
   legs: readonly [Side, Side];
   hyp: Side;
-  /** 手ごとの図。now は、わからない辺の、いまの書き方（'AH'・'√{45}'・'3√{5}'）。null なら前の図のまま */
+  /** 手ごとの図。now は、分からない辺の、いまの書き方（'AH'・'√{45}'・'3√{5}'）。null なら前の図のまま */
   fig?: (st: Stage, now: string) => Scene | Pick<StepOpt, 'fig' | 'tween' | 'ms'> | null | undefined;
-  /** 2まとまりにする（ほかの問題のとちゅうで使うとき） */
+  /** 2まとまりにする（ほかの問題の途中で使うとき） */
   fold?: boolean;
   /** 「当てはめる」まとまりの、名前・目的・説明 */
   label?: string;
@@ -117,7 +117,7 @@ const isScene = (x: object): x is Scene => 'els' in x;
 export function pythag(b: Builder, o: PythagOpt): Len {
   const [pa, pc, ph] = o.pens ?? ['a', 'c', 'b'];
   const all = [o.legs[0], o.legs[1], o.hyp];
-  if (all.filter((s) => s.v === undefined).length !== 1) throw new Error('わからない辺は、ちょうど1つにする');
+  if (all.filter((s) => s.v === undefined).length !== 1) throw new Error('分からない辺は、ちょうど1つにする');
   const L = all.map((s) => (s.v === undefined ? null : lenOf(s.v, s.s)));
   const dec = L.some((l) => !!l && /\d\.\d/.test(l.s));
   const pens: Pen[] = [pa, pc, ph];
@@ -153,9 +153,9 @@ export function pythag(b: Builder, o: PythagOpt): Len {
         [
           [M(`${U}=${s0}+${s1}`), '辺の長さを、そのままたしていないかな。2乗した数どうしの関係だよ'],
           lenNum(L[1]!) > lenNum(L[0]!)
-            ? [M(`${u2}=${powMx(s1)}-${powMx(s0)}`), `$${U}$ は直角の向かいの辺。どの辺が斜辺かを、図でたしかめよう`]
+            ? [M(`${u2}=${powMx(s1)}-${powMx(s0)}`), `$${U}$ は直角の向かいの辺。どの辺が斜辺かを、図で確かめよう`]
             : lenNum(L[1]!) < lenNum(L[0]!)
-              ? [M(`${u2}=${powMx(s0)}-${powMx(s1)}`), `$${U}$ は直角の向かいの辺。どの辺が斜辺かを、図でたしかめよう`]
+              ? [M(`${u2}=${powMx(s0)}-${powMx(s1)}`), `$${U}$ は直角の向かいの辺。どの辺が斜辺かを、図で確かめよう`]
               : null,
           [M(`${u2}=(${s0}+${s1})^2`), 'たしてから2乗すると、大きくなりすぎるよ。1つずつ2乗しよう'],
         ],
@@ -183,7 +183,7 @@ export function pythag(b: Builder, o: PythagOpt): Len {
   /* 2. 2乗を計算して、x² を出す */
   const ansNg: (Ng | null)[] = [];
   const root = qnum(x2);
-  ansNg.push([M(`${U}=${num(x2)}`), `$${num(x2)}$ は、2乗したほうの数。長さになおそう`]);
+  ansNg.push([M(`${U}=${num(x2)}`), `$${num(x2)}$ は、2乗したほうの数。長さに直そう`]);
   if (hypo) {
     ansNg.push([M(`${U}=${isRat(L[0]!) && isRat(L[1]!) ? num(qadd(L[0]!.v[0].c, L[1]!.v[0].c)) : `${s0}+${s1}`}`), '2辺をそのままたした長さより、斜辺は短くなるよ']);
     const d = qsub(S[1], S[0]);
@@ -218,7 +218,7 @@ export function pythag(b: Builder, o: PythagOpt): Len {
   if (!hypo)
     b.step(eq(un2, `${p2(2)}&b@pt{-${p2(know)}}`), {
       label: '移項する',
-      desc: `${c(know, M(powMx(s0)))} を右辺へ。大きい正方形から、わかっている正方形をひいた残りになる`,
+      desc: `${c(know, M(powMx(s0)))} を右辺へ。大きい正方形から、分かっている正方形をひいた残りになる`,
       over: ['pt'],
       why: whyMinus({ known: s0, hyp: s1, x: U }),
       ...F('move', U),
@@ -241,7 +241,7 @@ export function pythag(b: Builder, o: PythagOpt): Len {
     });
   const line = (m: string): ReturnType<typeof eq> => eq(un, m);
   b.step(line(`√{${num(x2)}}`), {
-    label: '平方根になおす',
+    label: '平方根に直す',
     desc: `$${U}$ は長さだから正の数。2乗して $${num(x2)}$ になる正の数は $√{${num(x2)}}$`,
     why: whyPlus(U, num(x2), x.s),
     ...F('root', `√{${num(x2)}}`),

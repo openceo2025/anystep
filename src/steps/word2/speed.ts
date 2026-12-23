@@ -1,5 +1,5 @@
 /* 速さ・時間・道のり（1人で進む問題）。
- *   walk とちゅうで速さを変える（休む時間もふくむ） drive 時速と「2時間30分」の単位をそろえる   pass とうげをこえる往復 */
+ *   walk 途中で速さを変える（休む時間もふくむ） drive 時速と「2時間30分」の単位をそろえる   pass とうげをこえる往復 */
 import { UserError } from '../../core/step.ts';
 import { Road, StepTable, at, sheet, walker, type Block } from '../../figure/story.ts';
 import { dotp, poly, seg, txt, type El, type Pen, type Scene } from '../../figure/scene.ts';
@@ -17,7 +17,7 @@ export const whyTime = (v: number, u: string, t: string, x: 'x' | 'y' = 'x'): Wh
   why('時間は、なぜわり算なの？', '時間 ＝ 道のり ÷ 速さ。道のりの中に、**1' + t + 'で進む分が何回入るか**をかぞえる。', [
     { lines: ctr(`${v * 3}÷${v}=3`), note: `1${t}に ${v} ${u}進むなら、${v * 3} ${u}には3${t}かかる` },
     { lines: ctr(`${x}÷${v}=[${x}/${v}]`), note: `道のりが $${x}$ ${u}でも、同じように ${v} でわる` },
-  ], '「速さ ÷ 道のり」と逆にしないように。きょりが長いほど、時間も長くなるはず。'.replace('きょり', '道のり'));
+  ], '「速さ ÷ 道のり」と逆にしないように。距離が長いほど、時間も長くなるはず。'.replace('距離', '道のり'));
 export const whyDist = (v: number, u: string, t: string, x: 'x' | 'y' = 'x'): Why =>
   why('道のりは、なぜかけ算なの？', '道のり ＝ 速さ × 時間。**1' + t + 'で進む分が、時間の数だけ**ある。', [{ lines: ctr(`${v}×3=${v * 3}`), note: `1${t}に ${v} ${u}進むなら、3${t}では ${v * 3} ${u}` }, { lines: ctr(`${v}×${x}=${nx(v, x)}`), note: `$${x}$ ${t}でも、同じように書ける` }]);
 
@@ -117,7 +117,7 @@ function travel(p: Tr): KitSolution {
     ], { gap: 6 });
   };
   const total = `${hm ? `${hm[0] ? `${hm[0]} 時間` : ''}${hm[1] ? ` ${hm[1]} 分` : ''}`.trim() : `${td(T)} 分`}`;
-  f.draw({ fig: fig(0, {}, L), tween: (t) => fig(0, {}, pos(t)), ms: 2800, desc: `とちゅうで速さが変わる。どこで変わるかは、まだ分からない。全部で ${L} ${u}、${total}` });
+  f.draw({ fig: fig(0, {}, L), tween: (t) => fig(0, {}, pos(t)), ms: 2800, desc: `途中で速さが変わる。どこで変わるかは、まだ分からない。全部で ${L} ${u}、${total}` });
   const [X, Y] = dist ? [`${w1}道のり`, `${w2}道のり`] : [`${w1}時間`, `${w2}時間`];
   const [Xu, Yu] = dist ? [u, u] : [tu, tu];
   f.let(X, Xu, Y, Yu, {
@@ -217,15 +217,15 @@ function travel(p: Tr): KitSolution {
     vl = Math.min(v1, v2),
     slow = v1 <= v2;
   const time2 = dist ? qdiv(slow ? y : x, Q(vf)) : slow ? y : x;
-  return f.done(`べつの考え方：$${nMx(go)}$ ${tu}ぜんぶを、おそいほうの${vs} ${vl} ${u} で進むと、$${vl}×${nMx(go)}=${nd(qmul(Q(vl), go))}$（${u}）。たりない $${nd(qsub(Q(L), qmul(Q(vl), go)))}$ ${u} を、1${tu}に ${vf - vl} ${u} ずつかせぐので、速いほうの時間は $${nMx(time2)}$ ${tu}。答えと合う。`);
+  return f.done(`べつの考え方：$${nMx(go)}$ ${tu}全部を、おそいほうの${vs} ${vl} ${u} で進むと、$${vl}×${nMx(go)}=${nd(qmul(Q(vl), go))}$（${u}）。たりない $${nd(qsub(Q(L), qmul(Q(vl), go)))}$ ${u} を、1${tu}に ${vf - vl} ${u} ずつかせぐので、速いほうの時間は $${nMx(time2)}$ ${tu}。答えと合う。`);
 }
 export const walk: Word<Tr> = {
   kind: {
     k: 'walk',
-    name: 'とちゅうで速さを変える',
+    name: '途中で速さを変える',
     group: '速さ',
-    sub: '歩いて、とちゅうから走る',
-    form: '家から駅まで {0} m。\nはじめは分速 {1} m で歩き、\nとちゅうから分速 {2} m で走ると、\n全部で {3} 分かかった。\nそのうち休んだ時間は {4} 分。\n{a}を求める',
+    sub: '歩いて、途中から走る',
+    form: '家から駅まで {0} m。\nはじめは分速 {1} m で歩き、\n途中から分速 {2} m で走ると、\n全部で {3} 分かかった。\nそのうち休んだ時間は {4} 分。\n{a}を求める',
     f: [
       { name: '全部の道のり', ops: '', size: 'm' },
       { name: '歩く分速', ops: '', size: 's' },
@@ -254,7 +254,7 @@ export const walk: Word<Tr> = {
     return { L, v1, v2, T: Q(T), rest, how: rOpt(v, 0, ['dist', 'time'] as const), car: false };
   },
   text: (p) => `${p.L}mを分速${p.v1}mと分速${p.v2}mで${td(p.T)}分${p.rest ? `（休み${p.rest}分）` : ''}`,
-  ask: (p) => `家から ${p.L} m はなれた駅へ行く。はじめは分速 ${p.v1} m で歩き、とちゅうから分速 ${p.v2} m で走った。${p.rest ? `とちゅうで ${p.rest} 分休んだので、` : ''}家を出てから駅に着くまでに、全部で ${td(p.T)} 分かかった。${p.how === 'dist' ? '歩いた道のりと、走った道のりは、それぞれ何 m？' : '歩いた時間と、走った時間は、それぞれ何分？'}`,
+  ask: (p) => `家から ${p.L} m はなれた駅へ行く。はじめは分速 ${p.v1} m で歩き、途中から分速 ${p.v2} m で走った。${p.rest ? `途中で ${p.rest} 分休んだので、` : ''}家を出てから駅に着くまでに、全部で ${td(p.T)} 分かかった。${p.how === 'dist' ? '歩いた道のりと、走った道のりは、それぞれ何 m？' : '歩いた時間と、走った時間は、それぞれ何分？'}`,
   start: (p) => (p.how === 'dist' ? '歩いた道のりと走った道のりを求める' : '歩いた時間と走った時間を求める'),
   solve: travel,
 };

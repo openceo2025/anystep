@@ -284,8 +284,8 @@ export const rad2: Sub<Rad2P> = {
     const L = c.draw('OP');
     c.look(say('半径 $#b{OP}$ をひくと、**二等辺三角形が2つ** できる'), { label: '半径をひく', goal: '二等辺三角形を作る', desc: '$OA$、$OB$、$OP$ は、どれも円の半径。だから $△OAP$ も $△OBP$ も二等辺三角形', quiz: choose('どこに補助線をひくと、よい？', '$O$ と $P$ を結ぶ', [['$A$ と $B$ を結ぶ', '$∠OAP$ や $∠OBP$ と等しい角が、すぐには見つからないよ。半径がもう1本あると…？'], ['$P$ から $AB$ に垂線をひく', '分かっている角と、つながらないね。円では、半径をひくのが基本だよ']]), why: whyIso(120, ['A', 'P']), lines: [...L.map((l) => ({ ...l, tick: 1 })), ...tick(g, 'OA', 'OB')] }, ['OAP', 'OBP']);
     const Q = (k: string, o: string): ReturnType<typeof choose> => choose(`$∠${k}$ と等しい角は？`, `$∠${o}$`, [[`$∠${k[0]}O${k[1]}$`, 'それは頂角。等しいのは、2つの底角だよ'], [`$∠${o === 'OAP' ? 'OBP' : 'OAP'}$`, 'それは、べつの三角形の角だね']]);
-    c.base('OAP', 'APO', 'OAP', { eqs: 'OA=OP', label: '左の底角', goal: '∠APB の左がわの角を出す', lines: tick(g, 'OA', 'OP'), quiz: Q('APO', 'OAP'), why: whyIso(num(rest(twice(p.p))), ['A', 'P']) });
-    c.base('OBP', 'BPO', 'OBP', { eqs: 'OB=OP', label: '右の底角', goal: '∠APB の右がわの角を出す', lines: tick(g, 'OB', 'OP'), quiz: Q('BPO', 'OBP') });
+    c.base('OAP', 'APO', 'OAP', { eqs: 'OA=OP', label: '左の底角', goal: '∠APB の左側の角を出す', lines: tick(g, 'OA', 'OP'), quiz: Q('APO', 'OAP'), why: whyIso(num(rest(twice(p.p))), ['A', 'P']) });
+    c.base('OBP', 'BPO', 'OBP', { eqs: 'OB=OP', label: '右の底角', goal: '∠APB の右側の角を出す', lines: tick(g, 'OB', 'OP'), quiz: Q('BPO', 'OBP') });
     c.plus('APB', 'APO', 'BPO', { label: '2つの角をたす', goal: '円周角 ∠APB を求める', desc: `$∠APB$ は、$∠APO$ と $∠BPO$ を合わせた角`, why: { title: 'ほかの2つの角の和になるのは、なぜ？', rule: '二等辺三角形の底角が、$A$ と $B$ から、頂点 $P$ に **1つずつ集まる** から。', blocks: [{ lines: [say(`$∠APB=∠APO+∠BPO=∠OAP+∠OBP$`)], note: 'くさび形の図では、いつも、この式が成り立つ' }], warn: '中心 $O$ が $∠APB$ の **内側** にあるときの式。外側のときは、ひき算になる。' } });
     if (p.a === 'o') c.dbl('AOB', 'APB', 'AB', { why: whyHalf(num(twice(c.q('APB'))), 'in') });
     const x = c.q(j.x);
@@ -355,7 +355,7 @@ export const rad3: Sub<Rad3P> = {
     if (p.at === 'in') {
       const L = c.draw('OP');
       c.base('OAP', 'APO', 'OAP', { eqs: 'OA=OP', label: '半径をひく', goal: '二等辺三角形を作る', desc: '半径 $OP$ をひくと、$OA=OP$ の二等辺三角形ができる。2つの底角は等しい', lines: [...L.map((l) => ({ ...l, tick: 1 })), ...tick(g, 'OA')], quiz: choose('$O$ と $P$ を結ぶと、$∠OAP$ と等しい角は？', '$∠APO$', [['$∠AOP$', 'それは頂角。等しいのは、2つの底角だよ'], ['$∠BPO$', '$∠BPO$ は、$△OBP$ の角だね']]), why: whyIso(num(rest(twice(p.a))), ['A', 'P']) });
-      c.minus('BPO', ['APO'], { label: '残りの角を求める', goal: '∠APB の、右がわの角を出す', desc: '$∠APB$ から $∠APO$ をひくと、残りが $∠BPO$', from: { ex: c.v('APB'), v: c.q('APB'), key: 'APB' }, pen: 'c', why: { title: 'なぜ、分けて考えるの？', rule: '$OP$ をひくと、$∠APB$ は **2つの底角** に分かれる。片方が分かれば、もう片方はひき算で出る。', blocks: [{ lines: [say(`$∠APB=∠APO+∠BPO$`), say(`$${dg(half(p.c))}=${dg(p.a)}+∠BPO$`)] }], warn: 'どの角から、どの角をひくのかを、図で指さしてたしかめよう。' } });
+      c.minus('BPO', ['APO'], { label: '残りの角を求める', goal: '∠APB の、右側の角を出す', desc: '$∠APB$ から $∠APO$ をひくと、残りが $∠BPO$', from: { ex: c.v('APB'), v: c.q('APB'), key: 'APB' }, pen: 'c', why: { title: 'なぜ、分けて考えるの？', rule: '$OP$ をひくと、$∠APB$ は **2つの底角** に分かれる。片方が分かれば、もう片方はひき算で出る。', blocks: [{ lines: [say(`$∠APB=∠APO+∠BPO$`), say(`$${dg(half(p.c))}=${dg(p.a)}+∠BPO$`)] }], warn: 'どの角から、どの角をひくのかを、図で指さして確かめよう。' } });
       c.base('OBP', 'OBP', 'BPO', { eqs: 'OB=OP', lines: tick(g, 'OB', 'OP'), quiz: choose('$∠x$ と等しい角は？', '$∠BPO$', [['$∠APO$', 'それは、となりの $△OAP$ の角だよ'], ['$∠BOP$', 'それは頂角。等しいのは、2つの底角だよ']]), why: whyIso(num(rest(twice(x))), ['B', 'P']) });
     } else {
       c.plus('BQA', 'AOB', 'OAP', { label: '△OAQ の外角', goal: '2つの三角形に共通な角を出す', desc: '$∠BQA$ は、$△OAQ$ の **外角**。となりにない2つの内角の和', tri: 'OAQ', why: whyExt(p.c, p.a, '$∠BQA$'), quiz: undefined });

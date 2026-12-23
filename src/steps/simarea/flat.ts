@@ -96,7 +96,7 @@ function readSide(v: Vals): Job {
         label: '周の長さの比を求める',
         goal: '周の長さは、何の比になるかを調べる',
         desc: `周の長さも「長さ」。だから相似比と同じ $${a}:${b}$`,
-        why: why('周の長さの比は、なぜ相似比と同じ？', 'どの辺も同じ倍率なら、**ぜんぶたした長さも、同じ倍率**になる。', [
+        why: why('周の長さの比は、なぜ相似比と同じ？', 'どの辺も同じ倍率なら、**全部たした長さも、同じ倍率**になる。', [
           { lines: shape === 'tri' ? [ctr(`${a}x+${a}y+${a}z=${a}(x+y+z)`), ctr(`${b}x+${b}y+${b}z=${b}(x+y+z)`)] : [ctr(`${a}×(x+y+"…")`), ctr(`${b}×(x+y+"…")`)], note: `対応する辺を、それぞれ $${a}x$ と $${b}x$、$${a}y$ と $${b}y$、… とおくと、周の長さの比も $${a}:${b}$` },
         ]),
         quiz: chooseR('周の長さの比（P:Q）は、どれ？', [a, b], [[[a * a, b * b], 'それは面積の比。周の長さは「長さ」だよ'], [[b, a], '順番が逆になっているよ'], [[a * 2, b], '両方とも、同じように考えよう']]),
@@ -165,7 +165,7 @@ function readRev(v: Vals): Job {
     start: '面積から、相似比を求める',
     solve() {
       const b0 = steps();
-      b0.start([ctr(`"P の面積":"Q の面積"=${vv(p)}:${vv(q)}`)], { label: '問題の図', desc: 'わかっているのは面積。求めるのは、長さの比', goal: '面積から、相似比を求める', fig: fig({}) });
+      b0.start([ctr(`"P の面積":"Q の面積"=${vv(p)}:${vv(q)}`)], { label: '問題の図', desc: '分かっているのは面積。求めるのは、長さの比', goal: '面積から、相似比を求める', fig: fig({}) });
       if (!r.easy || p.pi)
         easyStep(b0, { ...r, easy: false }, { pi: p.pi, L: '"面積の比"', name: '面積の比', goal: '面積の比を、簡単な整数の比にする', fig: fig({ tags: [A, B] }), ng: [[[rootA, rootB].every(Number.isInteger) ? [rootA, rootB] : [A, B], '平方根をとるのは、次の手。まず、面積の比を簡単にしよう']] });
       const [x, y] = rootStep(b0, A, B, [fig({ tags: [A, B], glow: 'side', side: ['"?"', '"?"'] }), fig({ tags: [A, B], tile: whole, side: [sideRad(A, B)[0], sideRad(A, B)[1]] })]);
@@ -253,7 +253,7 @@ function cutRatio(v: Vals, i: number): CutR {
   const m = rOpt(v, i, ['db', 'ab', 'bc'] as const),
     r = rRatios(v, [0, 1], `${CM[m]} の比`, 40),
     [x, y] = r.n;
-  if (m !== 'db' && x >= y) throw new UserError(m === 'ab' ? 'D は辺 AB のとちゅうの点なので、AD は AB より短くなります。前の数を、あとの数より小さくしてください' : 'DE は △ABC の中にひいた線なので、BC より短くなります。前の数を、あとの数より小さくしてください');
+  if (m !== 'db' && x >= y) throw new UserError(m === 'ab' ? 'D は辺 AB の途中の点なので、AD は AB より短くなります。前の数を、あとの数より小さくしてください' : 'DE は △ABC の中にひいた線なので、BC より短くなります。前の数を、あとの数より小さくしてください');
   const [a, c] = m === 'db' ? [x, y] : [x, y - x];
   const F: CutR['F'] = (o, raw) => {
     const t = (raw ? r.raw.map(nv) : r.n.map(String)) as [string, string];
@@ -359,7 +359,7 @@ function readCutV(v: Vals): Job {
   const ks = ['ade', 'dbce', 'abc'] as const,
     k1 = rOpt(v, 0, ks),
     k2 = rOpt(v, 1, ks);
-  if (k1 === k2) throw new UserError('わかっている面積と、求める面積が同じです。ちがう図形をえらんでください');
+  if (k1 === k2) throw new UserError('分かっている面積と、求める面積が同じです。ちがう図形をえらんでください');
   const N: Record<Pc, number> = { ade: a * a, abc: n * n, dbce: n * n - a * a };
   const pens = { ade: 'a', abc: 'd', dbce: 'b' } as const;
   const legsV = (got?: string) => (k: Partial<Record<Pc, number>>, hot?: Pc): (Leg | false)[] =>
@@ -373,7 +373,7 @@ function readCutV(v: Vals): Job {
     start: `${PCN[k2].replace('台形', '台形 ')} の面積を求める`,
     solve() {
       const b = steps();
-      b.start([ctr(`DE//BC,"  "${LM}=${R(r.raw)}`)], { label: '問題の図', desc: `わかっているのは ${PCT[k1]} の面積。求めるのは ${PCT[k2]} の面積`, goal: `${PCN[k2].replace('台形', '台形 ')} の面積を求める`, fig: cr.F({ legend: legsV()({}) }, true) });
+      b.start([ctr(`DE//BC,"  "${LM}=${R(r.raw)}`)], { label: '問題の図', desc: `分かっているのは ${PCT[k1]} の面積。求めるのは ${PCT[k2]} の面積`, goal: `${PCN[k2].replace('台形', '台形 ')} の面積を求める`, fig: cr.F({ legend: legsV()({}) }, true) });
       cutSteps(b, cr, legsV(), rest);
       const F = (h: Pc, g?: string): Scene => cr.F({ tile: true, hot: hot(h), tags: [a * a, rest ? N.dbce : undefined], legend: legsV(g)(shown, h) });
       const got = unitStep(b, {
@@ -421,24 +421,24 @@ function readStrip(v: Vals): Job {
         goal: '重なった3つの三角形の、相似比を求める',
         desc: `$△ADE$、$△AFG$、$△ABC$ は相似。頂点 $A$ からの長さは $${p}$、$${a}+${c}=${q}$、$${q}+${d}=${s}$`,
         why: why('なぜ、A からの長さで考えるの？', '相似なのは、**頂点 A をもつ3つの三角形**。帯のような部分（台形）どうしは、相似ではない。', [{ play: [F({ hot: 0, marks: false }), F({ glow: [{ s: 'AF', pen: 'd' }], marks: false }), F({ glow: [{ s: 'AB', pen: 'd' }], hot: 'all', marks: false })], note: '小・中・大の3つの三角形が、$A$ の所で重なっている' }]),
-        quiz: chooseR('$△ADE$、$△AFG$、$△ABC$ の相似比は？', [p, q, s], [[[a, c, d], 'それは、分けた部分の長さ。それぞれ、頂点 $A$ から測ろう'], [[p, q, q + d + 1], 'たし算を、もう一度たしかめよう'], [[s, q, p], '順番が逆になっているよ'], [[p * p, q * q, s * s], 'それは面積の比だよ。まずは長さから']]),
+        quiz: chooseR('$△ADE$、$△AFG$、$△ABC$ の相似比は？', [p, q, s], [[[a, c, d], 'それは、分けた部分の長さ。それぞれ、頂点 $A$ から測ろう'], [[p, q, q + d + 1], 'たし算を、もう一度確かめよう'], [[s, q, p], '順番が逆になっているよ'], [[p * p, q * q, s * s], 'それは面積の比だよ。まずは長さから']]),
         fig: F({ hot: 'all', glow: [{ s: 'AB', pen: 'd' }] }),
       });
       b.group({
         label: '3つの三角形の面積の比',
         goal: '相似比を2乗して、面積の比にする',
         desc: `面積の比は2乗の比で $${p * p}:${q * q}:${s * s}$`,
-        quiz: chooseR('3つの三角形の、面積の比は？', [p * p, q * q, s * s], [[[p, q, s], 'それは長さの比だよ'], [S, 'それぞれ、頂点 $A$ をもつ三角形ぜんぶの面積だよ']]),
+        quiz: chooseR('3つの三角形の、面積の比は？', [p * p, q * q, s * s], [[[p, q, s], 'それは長さの比だよ'], [S, 'それぞれ、頂点 $A$ をもつ三角形全部の面積だよ']]),
       });
       b.step([ctr(`△ADE:△AFG:△ABC=${p}^2:${q}^2:${s}^2`)], { label: '相似比を2乗する', desc: '面積の比は、相似比の **2乗の比**', why: whySq(p, q), fig: F({ tile: true, hot: 'all' }) });
       b.step([ctr(`△ADE:△AFG:△ABC=${p * p}:${q * q}:${s * s}`)], { label: '2乗を計算する', desc: `上から順に、$${p * p}$、$${q * q}$、$${s * s}$`, fig: F({ tile: true, legend: legs(1) }) });
       b.group({
         label: '3つの部分に分ける',
         goal: '大きい三角形から、上の三角形をひく',
-        desc: `真ん中は $${q * q}-${p * p}=${S[1]}$、下は $${s * s}-${q * q}=${S[2]}$`,
+        desc: `まん中は $${q * q}-${p * p}=${S[1]}$、下は $${s * s}-${q * q}=${S[2]}$`,
         quiz: chooseR('3つの部分の面積の比（上から順）は？', S, [[[p * p, q * q, s * s], 'それは、重なった三角形の比。上の三角形をひこう'], [[a * a, c * c, d * d].map((x, i) => (i ? x + (eqv ? i : 0) : x)), '帯の部分は、三角形と相似ではないよ。ひき算で求めよう'], [[a, c, d], 'それは長さの比だよ'], [[p * p, q * q - p * p, s * s - p * p], '下の部分は、$△AFG$ をひいた残りだよ']]),
       });
-      b.step([ctr(`"真ん中："${q * q}-${p * p}=${S[1]}`)], { label: '真ん中の部分を求める', desc: `$△AFG$ から $△ADE$ をひいた残り。$${q * q}-${p * p}=${S[1]}$`, why: whyRest(p, q), fig: F({ tile: true, hot: 1, tags: [S[0], S[1]], legend: legs(1) }), fresh: true });
+      b.step([ctr(`"まん中："${q * q}-${p * p}=${S[1]}`)], { label: 'まん中の部分を求める', desc: `$△AFG$ から $△ADE$ をひいた残り。$${q * q}-${p * p}=${S[1]}$`, why: whyRest(p, q), fig: F({ tile: true, hot: 1, tags: [S[0], S[1]], legend: legs(1) }), fresh: true });
       b.step([ctr(`"下："${s * s}-${q * q}=${S[2]}`)], { label: '下の部分を求める', desc: `$△ABC$ から $△AFG$ をひいた残り。$${s * s}-${q * q}=${S[2]}$`, fig: F({ tile: true, hot: 2, tags: S, legend: legs(1) }), fresh: true });
       b.add([ctr(`"面積の比（上から）"=${R(S)}`)], { label: '面積の比を答える', goal: '3つの数を、上から順にならべる', desc: `上から順に $${R(S)}$`, fig: F({ tile: true, tags: S }), fresh: true });
       return b.done({ answer: `上から順に $${R(S)}$`, check: `3つをたすと $${S.join('+')}=${s * s}$。$△ABC$ 全体の $${s * s}$ と同じ！${eqv ? ' 小さい三角形の数で見ても、1個、3個、5個' : ''}`, doneGoal: '3つの部分の比が求められた！' });
@@ -506,7 +506,7 @@ function readPerp(v: Vals): Job {
   };
 }
 
-/* ---- 真ん中をぬくことをくり返す（フラクタル） ---- */
+/* ---- まん中をぬくことをくり返す（フラクタル） ---- */
 type Tri = readonly [P2, P2, P2];
 const cutTri = ([A, B, C]: Tri): Tri[] => {
   const [p, q, r] = [lerpP(A, B, 0.5), lerpP(B, C, 0.5), lerpP(C, A, 0.5)];
@@ -518,14 +518,14 @@ export function fracFig(n: number, o: { hot?: boolean; note?: string } = {}): Sc
   for (let i = 0; i < Math.min(n, 4); i++) ts = ts.flatMap(cutTri);
   const els: El[] = [poly('out', base, { pen: 'g', w: 1.4, fill: 0.05 }), ...ts.map((t, i) => poly(`k${i}`, t, { pen: 'a', fill: 0.42, line: n < 4, w: 1.4, ...(o.hot && i < 1 ? { hot: true } : {}) }))];
   if (o.note) els.push(txt('nt', [W2, 6], o.note, { size: 14, pen: 'a', bold: true }));
-  return frame(els, 184, n ? `正三角形の真ん中をぬくことを、${n}回くり返した図${n > 4 ? '（4回めまでをかいてある）' : ''}` : '正三角形');
+  return frame(els, 184, n ? `正三角形のまん中をぬくことを、${n}回くり返した図${n > 4 ? '（4回めまでをかいてある）' : ''}` : '正三角形');
 }
 const W2 = 327 / 2;
 function readFrac(v: Vals): Job {
   const n = rInt(v.f[0], 'くり返す回数', { min: 1, max: 5 });
   return {
-    text: `正三角形の真ん中をぬくことを${n}回くり返す`,
-    ask: { text: `正三角形の各辺の中点を結び、真ん中の三角形をぬく。残った三角形にも、同じことをくり返す。\n${n}回くり返すと、残った部分の面積は、はじめの何倍になる？ また、残った三角形は何個？` },
+    text: `正三角形のまん中をぬくことを${n}回くり返す`,
+    ask: { text: `正三角形の各辺の中点を結び、まん中の三角形をぬく。残った三角形にも、同じことをくり返す。\n${n}回くり返すと、残った部分の面積は、はじめの何倍になる？ また、残った三角形は何個？` },
     start: `${n}回くり返したあとの、面積と個数を求める`,
     solve() {
       const b = steps();
@@ -547,15 +547,15 @@ function readFrac(v: Vals): Job {
           quiz:
             i === 1
               ? chooseVal('1回めのあと、残った面積は、はじめの何倍？', '$[3/4]$', [['$[1/4]$', 'それは、ぬいた部分。残ったのは、いくつ分かな？'], ['$[1/2]$', '同じ大きさの4つのうち、いくつ残ったかな？'], ['$[2/3]$', '4つに分かれて、そのうち1つをぬいたよ']])
-              : chooseVal(`${i}回めのあと、残った面積は、はじめの何倍？`, `$[${N}/${D}]$`, [[`$[${3 * i}/${4 * i}]$`, `$[3/4]$ のままだよ。もう1回ぬくと、さらに $[3/4]$ 倍`], [`$[${3 ** (i - 1)}/${D}]$`, '残っている三角形は、どれも3つずつに分かれるよ'], [`$[${D - N}/${D}]$`, 'それは、ぬいた部分をぜんぶ合わせた大きさ']]),
+              : chooseVal(`${i}回めのあと、残った面積は、はじめの何倍？`, `$[${N}/${D}]$`, [[`$[${3 * i}/${4 * i}]$`, `$[3/4]$ のままだよ。もう1回ぬくと、さらに $[3/4]$ 倍`], [`$[${3 ** (i - 1)}/${D}]$`, '残っている三角形は、どれも3つずつに分かれるよ'], [`$[${D - N}/${D}]$`, 'それは、ぬいた部分を全部合わせた大きさ']]),
         });
         b.step([ctr(i === 1 ? '"面積"=1-[1/4]=[3/4]' : `"面積"=[${N / 3}/${D / 4}]×[3/4]=[${N}/${D}]`)], {
           label: '残った面積を求める',
-          desc: i === 1 ? '真ん中の1つ（$[1/4]$）をぬくので、$1-[1/4]=[3/4]$' : `前の $[${N / 3}/${D / 4}]$ が、また $[3/4]$ 倍になる`,
+          desc: i === 1 ? 'まん中の1つ（$[1/4]$）をぬくので、$1-[1/4]=[3/4]$' : `前の $[${N / 3}/${D / 4}]$ が、また $[3/4]$ 倍になる`,
           why:
             i === 1
               ? why('なぜ、4つに分かれるの？', '中点を結ぶと、**合同な正三角形が4つ**できる。どれも、1辺が半分で、面積は $[1/4]$。', [{ fig: nestFig({ cuts: [1, 1], tile: true, marks: false }), note: '上の $1$ と下の $3$ で、合わせて4つ' }])
-              : why('なぜ、また 3/4 倍になるの？', '残った三角形の**どれも**、同じように真ん中の $[1/4]$ をぬかれる。だから、全体の面積も $[3/4]$ 倍になる。', [{ play: [fracFig(i - 1), fracFig(i)], note: '形は小さくなっても、することは同じ' }]),
+              : why('なぜ、また 3/4 倍になるの？', '残った三角形の**どれも**、同じようにまん中の $[1/4]$ をぬかれる。だから、全体の面積も $[3/4]$ 倍になる。', [{ play: [fracFig(i - 1), fracFig(i)], note: '形は小さくなっても、することは同じ' }]),
           fig: fracFig(i),
           fresh: true,
         });
@@ -590,7 +590,7 @@ export const FLAT: Part[] = [
       sub: '一方の面積から、もう一方の面積',
       form: '相似な2つの {a} P、Q\n相似比は {0} : {1}\n{b} の面積が {2} cm² のとき、\nもう一方の面積は？',
       f: [{ name: 'P の比', ...RKEY }, { name: 'Q の比', ...RKEY }, { name: '面積', ...AKEY }],
-      o: [shapeOpt(), { name: '面積がわかっているほう', items: [{ v: 'p', t: 'P' }, { v: 'q', t: 'Q' }] }],
+      o: [shapeOpt(), { name: '面積が分かっているほう', items: [{ v: 'p', t: 'P' }, { v: 'q', t: 'Q' }] }],
       ex: [vals('area', [2, 3, 12], ['tri', 'p']), vals('area', [3, 5, 100], ['rect', 'q']), vals('area', [6, 9, '8π'], ['circ', 'p'])],
       preview: (v) => pv(() => pairFig({ a: two(v).n[0], b: two(v).n[1], shape: v.o[0] as Flat, side: [nv(two(v).raw[0]), nv(two(v).raw[1])] })),
     },
@@ -646,7 +646,7 @@ export const FLAT: Part[] = [
       sub: 'DE∥BC で切ったときの面積の比',
       form: '△ABC で、DE // BC\n{a} = {0} : {1}\n△ADE と台形 DBCE の\n面積の比は？',
       f: [{ name: '前の数', ...RKEY }, { name: 'あとの数', ...RKEY }],
-      o: [{ name: 'わかっている比', items: cmItems }],
+      o: [{ name: '分かっている比', items: cmItems }],
       ex: [vals('cut', [1, 1], ['db']), vals('cut', [2, 1], ['db']), vals('cut', [6, 9], ['bc']), vals('cut', [3, 5], ['ab'])],
       preview: (v) => pv(() => cutRatio(v, 0).F({}, true)),
     },
@@ -660,7 +660,7 @@ export const FLAT: Part[] = [
       sub: '1つの面積から、ほかの面積',
       form: '△ABC で、DE // BC\n{c} = {0} : {1}\n{a} の面積が {2} cm² のとき、\n{b} の面積は？',
       f: [{ name: '前の数', ...RKEY }, { name: 'あとの数', ...RKEY }, { name: '面積', ...AKEY }],
-      o: [{ name: 'わかっている図形', items: pcs }, { name: '求める図形', items: pcs }, { name: 'わかっている比', items: cmItems }],
+      o: [{ name: '分かっている図形', items: pcs }, { name: '求める図形', items: pcs }, { name: '分かっている比', items: cmItems }],
       ex: [vals('cutv', [1, 2, 5], ['ade', 'dbce', 'db']), vals('cutv', [2, 1, 45], ['abc', 'dbce', 'db']), vals('cutv', [6, 9, 40], ['dbce', 'ade', 'bc']), vals('cutv', [3, 5, 50], ['abc', 'ade', 'ab'])],
       preview: (v) => pv(() => cutRatio(v, 2).F({}, true)),
     },
@@ -697,8 +697,8 @@ export const FLAT: Part[] = [
       k: 'frac',
       name: 'フラクタル',
       group: G1,
-      sub: '真ん中をぬくことをくり返す図形',
-      form: '正三角形の真ん中をぬくことを、\n{0} 回くり返す\n残った面積と、三角形の個数は？',
+      sub: 'まん中をぬくことをくり返す図形',
+      form: '正三角形のまん中をぬくことを、\n{0} 回くり返す\n残った面積と、三角形の個数は？',
       f: [{ name: 'くり返す回数', ops: '', size: 's' }],
       ex: [vals('frac', [2]), vals('frac', [3]), vals('frac', [4])],
       preview: (v) => pv(() => fracFig(rInt(v.f[0], '回数', { min: 1, max: 5 }))),

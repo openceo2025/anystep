@@ -220,7 +220,7 @@ const MEASURE: Record<string, Ms> = {
   },
 };
 function zigOf(a: number, c: number): number {
-  /* ℓ は y＝0。A は原点。P は右。B は右がわ、C は m（C を通る水平線）の上 */
+  /* ℓ は y＝0。A は原点。P は右。B は右側、C は m（C を通る水平線）の上 */
   const A: P2 = [0, 0],
     B = polar(A, 10, -c),
     C = polar(A, 10, -c - a);
@@ -280,9 +280,9 @@ test('isosceles：角の型は、いろいろな数でも、はかった値と�
       assert.ok(n > 0, `${k} ${o} を1つも確かめていない`);
     }
 });
-test('isosceles：1つの内角だけが分かっているとき、頂角をぜんぶ答える', () => {
+test('isosceles：1つの内角だけが分かっているとき、頂角を全部答える', () => {
   for (const v of [20, 50, 60, 89, 90, 100, 150]) {
-    /* 3つの角の組をぜんぶためす：頂角 t、底角 (180−t)/2 のどこかに v がある t */
+    /* 3つの角の組を全部ためす：頂角 t、底角 (180−t)/2 のどこかに v がある t */
     const want = new Set<number>();
     for (let t = 1; t < 180; t++) if (t === v || (180 - t) / 2 === v) want.add(t);
     assert.deepEqual([...new Set(allNums(solveOf(theme, 'kase', [v]).answer))].sort((a, b) => a - b), [...want].sort((a, b) => a - b), `kase ${v}`);
@@ -354,10 +354,10 @@ test('isosceles：証明は、どの図・仮定・結論の組でも、根拠�
           }
           proved++;
           assert.deepEqual(checkProof(s.proof, 5), [], where);
-          /* 結論は、さいごの行にだけ出てくる */
+          /* 結論は、最後の行にだけ出てくる */
           const key = factKey(s.d, g.f);
           const at = s.proof.moves.findIndex((m) => factKey(s.d, m.f) === key);
-          assert.equal(at, s.proof.moves.length - 1, `${where}：結論が、とちゅうに出ている`);
+          assert.equal(at, s.proof.moves.length - 1, `${where}：結論が、途中に出ている`);
         }
   assert.ok(proved > 80 && short > 10, `${proved} / ${short}`);
 });

@@ -163,7 +163,7 @@ export function expandSum(b: Builder, ps: readonly Piece[], o: CalcOpt, sheet: L
   const ngX: Ng[] = [];
   vs.forEach((v, i) => {
     if (v.p.t !== undefined) return;
-    if (v.s < 0 && v.ts.length > 1) ngX.push([`$${vs.map((w, j) => (j === i ? '-' + plainMx(v.ts) : cellX(w, j, true))).join('')}$`, 'ひくのは、展開した式の**ぜんぶ**。かっこに入れておこう']);
+    if (v.s < 0 && v.ts.length > 1) ngX.push([`$${vs.map((w, j) => (j === i ? '-' + plainMx(v.ts) : cellX(w, j, true))).join('')}$`, 'ひくのは、展開した式の**全部**。かっこに入れておこう']);
     const F = terms0(v.p.sq ?? v.p.f!),
       G = terms0(v.p.sq ?? v.p.g!);
     if (v.p.k) {
@@ -215,13 +215,13 @@ export function expandSum(b: Builder, ps: readonly Piece[], o: CalcOpt, sheet: L
     ngS.push([`$${mxOf(w.map((t) => term1(t.c, t.m)))}$`, 'かっこの前が $-$ のときは、うしろの項の符号も変えよう']);
   }
   const low = p[p.length - 1];
-  if (p.length > 1) ngS.push([`$${mxOf(p.map((t, i) => term1(i === p.length - 1 ? qneg(t.c) : t.c, t.m)))}$`, '最後の項の符号を、もう一度たしかめよう']);
+  if (p.length > 1) ngS.push([`$${mxOf(p.map((t, i) => term1(i === p.length - 1 ? qneg(t.c) : t.c, t.m)))}$`, '最後の項の符号を、もう一度確かめよう']);
   if (low && !Object.keys(low.m).length && p.length > 1) ngS.push([`$${mxOf(p.slice(0, -1).map((t) => term1(t.c, t.m)))}$`, '数の項が、消えずに残っていないかな？']);
   const top = p[0];
   const num = open.some((t) => !Object.keys(t.m).length);
-  if (top && top.c.d === 1) ngS.push([`$${mxOf(p.map((t, i) => term1(i ? t.c : Q(t.c.n * 2, t.c.d), t.m)))}$`, Object.keys(top.m).length ? '同じ文字の項を、1つずつ数えなおそう' : '数の項を、1つずつたしかめよう']);
+  if (top && top.c.d === 1) ngS.push([`$${mxOf(p.map((t, i) => term1(i ? t.c : Q(t.c.n * 2, t.c.d), t.m)))}$`, Object.keys(top.m).length ? '同じ文字の項を、1つずつ数え直そう' : '数の項を、1つずつ確かめよう']);
   if (num) ngS.push([`$${mxOf(norm([...p, { c: Q(2), m: {} }]).map((t) => term1(t.c, t.m)))}$`, '数の項どうしを、もう一度たしてみよう']);
-  if (p.length === 1 && Object.keys(top.m).length) ngS.push([`$${mxOf([flip(term1(top.c, top.m))])}$`, '符号を、1つずつたしかめよう'], ['$0$', '消えない項が、残っていないかな？']);
+  if (p.length === 1 && Object.keys(top.m).length) ngS.push([`$${mxOf([flip(term1(top.c, top.m))])}$`, '符号を、1つずつ確かめよう'], ['$0$', '消えない項が、残っていないかな？']);
   if (!top) ngS.push(['$1$', '同じ項どうしが、ちょうど消えるかな？']);
   b.group({
     label: 'まとめる',
@@ -327,7 +327,7 @@ export class Proof {
       } else {
         const t = ts[0];
         if (t.c.n > 1) out.push([`$(${mxOf([term1(t.c.n * t.c.n, t.m)])})^2$`, 'かっこの中は、2乗する**前**の式だよ'], [`$${mxOf([t])}^2$`, '前の数も、2乗のかっこの中に入れよう']);
-        else out.push([`$(${mxOf([t])}+1)^2$`, '展開して、もとの式にもどるか、たしかめよう'], [`$(2${mxOf([t])})^2$`, '$(2n)^2=4n^2$ だよ。もとの式と同じかな？']);
+        else out.push([`$(${mxOf([t])}+1)^2$`, '展開して、もとの式にもどるか、確かめよう'], [`$(2${mxOf([t])})^2$`, '$(2n)^2=4n^2$ だよ。もとの式と同じかな？']);
       }
       return out;
     }
@@ -335,13 +335,13 @@ export class Proof {
     const tail = sh.t === 'rem' ? `+${sh.rest}` : '';
     const inn = src.map((t) => term1(Q(t.c.n, sh.k * t.c.d), t.m));
     const w = (ts: readonly Term[]): string => `$${sh.k}${par(mxOf(ts))}${tail}$`;
-    if (inn.length === 1) return [[`$${sh.k + 1}×${mxOf(inn)}${tail}$`, 'かけ算をして、もとの式にもどるか、たしかめよう'], [`$${sh.k}+${mxOf(inn)}$`, '数字と文字の間に省かれている記号は、何だった？'], [`$${sh.k}×${mxOf([term1(inn[0].c.n + 1, inn[0].m)])}$`, 'かけ算をして、もとの式にもどるか、たしかめよう']];
+    if (inn.length === 1) return [[`$${sh.k + 1}×${mxOf(inn)}${tail}$`, 'かけ算をして、もとの式にもどるか、確かめよう'], [`$${sh.k}+${mxOf(inn)}$`, '数字と文字の間に省かれている記号は、何だった？'], [`$${sh.k}×${mxOf([term1(inn[0].c.n + 1, inn[0].m)])}$`, 'かけ算をして、もとの式にもどるか、確かめよう']];
     const last = [...inn.slice(0, -1), term1(src[src.length - 1].c, src[src.length - 1].m)];
     const first = [term1(src[0].c, src[0].m), ...inn.slice(1)];
     return [
       [w(last), `うしろの項も、$${sh.k}$ でわってから書こう`],
       [w(first), `はじめの項も、$${sh.k}$ でわってから書こう`],
-      [w([...inn.slice(0, -1), flip(inn[inn.length - 1])]), '分配法則でもどして、符号をたしかめよう'],
+      [w([...inn.slice(0, -1), flip(inn[inn.length - 1])]), '分配法則でもどして、符号を確かめよう'],
     ];
   }
   /** わけと結論を書く */
@@ -367,7 +367,7 @@ export class Proof {
 /** 倍数だといえるわけを聞く問い */
 export const quizReason = (k: number, inner: string, is: string, rest = 0): Quiz[] =>
   choose(`${is}といえるのは、なぜ？`, `$${inner}$ が整数だから`, [
-    ['いくつかの例で、たしかめたから', '例は、いくつ調べても「たまたま」かもしれないよ。式の形から考えよう'],
+    ['いくつかの例で、確かめたから', '例は、いくつ調べても「たまたま」かもしれないよ。式の形から考えよう'],
     rest ? [`$${k}$ が式に入っているから`, `うしろに $+${rest}$ があるよ。そこも合わせて考えよう`] : [`$${inner}$ が${k}の倍数だから`, `$${inner}$ は、ただの整数。${k}の倍数なのは、${k} をかけた全体だよ`],
     ['式に文字が入っているから', '文字があるだけでは、わけにならないよ。何をかけた形かな？'],
   ]);

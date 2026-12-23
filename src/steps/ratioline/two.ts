@@ -29,7 +29,7 @@ const PARTS: Part3[] = ['u', 'l', 'w'];
 type Vals3 = Map<string, Rat>;
 const third = (p: Part3, a: Rat, b: Rat): Rat => (p === 'w' ? qadd(a, b) : qsub(a, b));
 
-/** 分かっている値から言えることを、ぜんぶ出す（図をかくときと、まちがいの式をえらぶときに使う） */
+/** 分かっている値から言えることを、全部出す（図をかくときと、まちがいの式をえらぶときに使う） */
 export function closure(o: Two, v: Vals3): { all: Vals3; r: Rat | null } {
   const all = new Map(v);
   let r: Rat | null = null; // u ÷ w
@@ -97,11 +97,11 @@ export function checkTwo(o: Two, v: Vals3, why: string): void {
     const [u, l, w] = PARTS.map((p) => v.get(x[p]));
     if (w && u && !less(u, w)) throw new UserError(`${x.u} は ${x.w} の一部です。${x.u} を ${x.w} より短くしてください`);
     if (w && l && !less(l, w)) throw new UserError(`${x.l} は ${x.w} の一部です。${x.l} を ${x.w} より短くしてください`);
-    if (u && l && w && !qeq(qadd(u, l), w)) throw new UserError(`${x.u} と ${x.l} をたすと ${nt(qadd(u, l))} で、${x.w} の ${nt(w)} と合いません。どれか1つを空にするか、長さを見なおしてください`);
+    if (u && l && w && !qeq(qadd(u, l), w)) throw new UserError(`${x.u} と ${x.l} をたすと ${nt(qadd(u, l))} で、${x.w} の ${nt(w)} と合いません。どれか1つを空にするか、長さを見直してください`);
   }
   if (o.base?.u && o.base.w) {
     const [u, w] = [v.get(o.base.u), v.get(o.base.w)];
-    if (u && w && !less(u, w)) throw new UserError(`${o.base.u} は ${o.base.w} より短くなります。長さを見なおしてください`);
+    if (u && w && !less(u, w)) throw new UserError(`${o.base.u} は ${o.base.w} より短くなります。長さを見直してください`);
   }
   let r: Rat | null = null,
     from = '';
@@ -111,7 +111,7 @@ export function checkTwo(o: Two, v: Vals3, why: string): void {
     const m = new Map(ks.map((p) => [x[p]!, v.get(x[p]!)!]));
     const q = closure({ rows: [x as Row3, x as Row3] }, m).r!;
     const nm = `${x[ks[0]]} と ${x[ks[1]]}`;
-    if (r && !qeq(r, q)) throw new UserError(`${from} の比と、${nm} の比が合わないので、${why}。長さを見なおしてください`);
+    if (r && !qeq(r, q)) throw new UserError(`${from} の比と、${nm} の比が合わないので、${why}。長さを見直してください`);
     [r, from] = [q, nm];
   }
 }
@@ -224,7 +224,7 @@ function convStep(b: Builder, d: Desk, v: Vals3, m: Extract<Move, { k: 'conv' }>
   const nm: Record<Part3, string> = { u: '上の部分', l: '下の部分', w: '全体' };
   const said = miss === 'w' ? `${cl('u', kk.u)} と ${cl('l', kk.l)} を合わせた ${cl('w', kk.w)} が、全体にあたる` : `全体の $${kk.w}$ から $${kk[miss === 'u' ? 'l' : 'u']}$ をひいた $${kk[miss]}$ が、残りにあたる`;
   b.group({
-    label: '使う比になおす',
+    label: '使う比に直す',
     goal: miss === 'w' ? '全体にあたる比の数を求める' : '残りの部分にあたる比の数を求める',
     desc: '比の数も、線分と同じように、たしたりひいたりできる',
     quiz: choose(`$${a}:${c}$ のとき、${nm[miss] === '全体' ? '全体' : '残り'}にあたる数は？`, `$${kk[miss]}$`, [
@@ -284,7 +284,7 @@ function propStep(b: Builder, d: Desk, v: Vals3, full: Vals3, m: Extract<Move, {
     .map((x): [string, string] => [mx(x), x[4]]);
   const quiz: Quiz[] = choose(`$${letter}$ を求める式は、どれ？`, mx(names), ng);
   const other = m.dst.w && m.dst.u && m.dst.l ? null : full.get(m.src.l ?? '');
-  /* DE:BC を AD:DB と比べてしまうまちがいの値 */
+  /* DE:BC を AD:DB とくらべてしまうまちがいの値 */
   const known = v.get(m.dst[m.known]!)!;
   const slip = t.slip && other && m.src.u && full.has(m.src.u) && m.pair[1] === 'w' ? (m.t === 'w' ? qdiv(qmul(known, other), full.get(m.src.u)!) : qdiv(qmul(known, full.get(m.src.u)!), other)) : null;
   return prop(b, d, [L[0], L[1], R[0], R[1]], {
@@ -294,6 +294,6 @@ function propStep(b: Builder, d: Desk, v: Vals3, full: Vals3, m: Extract<Move, {
     seen,
     ...use(why),
     quiz,
-    bad: [slip ? [slip, `$${m.dst.u}$ と $${m.dst.w}$ は、三角形の1辺どうし。$${m.src.u}$ と比べるのは、どの長さかな？`] : null],
+    bad: [slip ? [slip, `$${m.dst.u}$ と $${m.dst.w}$ は、三角形の1辺どうし。$${m.src.u}$ とくらべるのは、どの長さかな？`] : null],
   });
 }

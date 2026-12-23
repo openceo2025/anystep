@@ -218,7 +218,7 @@ export const sum: Part<Sum> = {
       quiz: chooseVal('面積の関係を表す式は、どれ？', `$${eqn}$`, [
         [`$x=${p.a.s}+${p.b.s}$`, `それは、${name}をたした式。たすのは面積だよ`],
         [`$x^2=(${p.a.s}+${p.b.s})^2$`, `たしてから2乗すると、${name}をたした大きな${shape}になってしまうよ`],
-        [`$x^2=${p.a.s}+${p.b.s}$`, `右がわは、${name}のままだよ。面積になおそう`],
+        [`$x^2=${p.a.s}+${p.b.s}$`, `右側は、${name}のままだよ。面積に直そう`],
       ]),
     });
     if (p.c)
@@ -228,7 +228,7 @@ export const sum: Part<Sum> = {
         desc: 'どの面積にも $π$ がかかっているので、$π$ でわると消える',
         why: whyPi(['3x', '3×4+3×5'], ['x', '4+5']),
       });
-    b.group({ label: '面積をたす', goal: '右がわを計算して、x² の値を出す', desc: `$${nMx(A)}+${nMx(B)}=${nMx(g)}$` });
+    b.group({ label: '面積をたす', goal: '右側を計算して、x² の値を出す', desc: `$${nMx(A)}+${nMx(B)}=${nMx(g)}$` });
     b.step(eq('x^2', `#a{${nMx(A)}}+#b{${nMx(B)}}`), { label: '2乗を計算する', desc: `$${sq(p.a)}=${nMx(A)}$${p.a.s === p.b.s ? '' : `、$${sq(p.b)}=${nMx(B)}$`}`, fig: fig(1, 'x'), why: whySquares(p) });
     b.step(eq('x^2', nMx(g)), { label: '面積をたす', desc: `合わせた面積が、1つの${shape}になる`, fig: fig(2, 'x') });
     const { r, v } = rootOut(b, nMx(g), g, { what: '長さ', fig: (now) => fig(2, mWidth(mx(now)) < 5 ? now : 'x') });
@@ -269,7 +269,7 @@ export const times: Part<Times> = {
       return timesFig(k === 's' ? 's' : 'c', n, [name, a.s], [name, '"？"'], 1);
     },
   },
-  /* レベル1は正方形の1辺と円の半径、レベル2からは直径（半径になおす手がふえる） */
+  /* レベル1は正方形の1辺と円の半径、レベル2からは直径（半径に直す手がふえる） */
   make: (t, lv) => {
     const k = lv < 2 ? t.pick(['s', 's', 'r'] as const) : t.pick(['d', 'p', 'p'] as const);
     if (k === 'p') return vals('times', [t.pick([2, 2, 2, 4]), t.pick([2, 3, 4, 5, 6, 8, 12])], [k]);
@@ -296,7 +296,7 @@ export const times: Part<Times> = {
       kind = p.k === 's' ? 's' : 'c';
     const name = p.k === 's' ? '1辺' : isD ? '直径' : '半径',
       shape = p.k === 's' ? '正方形' : '円';
-    /* 直径のときは、まず半径になおす（円の面積の公式は、半径で書くから） */
+    /* 直径のときは、まず半径に直す（円の面積の公式は、半径で書くから） */
     const half: Rad = isD ? rmul(p.a.v, [{ c: Q(1, 2), n: 1 }]) : p.a.v;
     const h = isD ? rMx(half) : p.a.s;
     /* 直径の問題でも、式の x は半径。図の名前も、式に合わせて「半径」にする */
@@ -316,7 +316,7 @@ export const times: Part<Times> = {
     });
     if (isD)
       b.add(ctr(`"もとの半径"=${wrapMx(p.a.s)}÷2=${h}`), {
-        label: '半径になおす',
+        label: '半径に直す',
         goal: '円の面積の公式で使う、半径を出す',
         desc: '半径は、直径の半分',
         fig: draw(1, 'x'),
@@ -382,7 +382,7 @@ export const times: Part<Times> = {
       }
     } else {
       const g = qmul(rmul(half, half)[0].c, Q(p.n, 1));
-      b.add(eq('x^2', nMx(g)), { label: '右がわを計算する', goal: '右がわを、1つの数にする', desc: `$${hs}×${p.n}=${nMx(g)}$`, fig: draw(2, 'x') });
+      b.add(eq('x^2', nMx(g)), { label: '右側を計算する', goal: '右側を、1つの数にする', desc: `$${hs}×${p.n}=${nMx(g)}$`, fig: draw(2, 'x') });
       const o = rootOut(b, nMx(g), g, { what: '長さ', fig: (now) => draw(2, short(now)) });
       v = o.v;
       ans = o.r.bare();
@@ -393,7 +393,7 @@ export const times: Part<Times> = {
       len = rmul(v, [{ c: Q(2, 1), n: 1 }]);
       answer = rMx(len);
       b.add(ctr(`"直径"=2×${ans}=${answer}`), {
-        label: '直径になおす',
+        label: '直径に直す',
         goal: '聞かれているのは直径なので、半径を2倍する',
         desc: `いま出した $x$ は半径。直径は、その2倍`,
         fig: timesFig(kind, p.n, [name, p.a.s], [name, answer], 2),

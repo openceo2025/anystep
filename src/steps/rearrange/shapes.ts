@@ -50,7 +50,7 @@ export const rectFig: Draw = (p) => {
       txt('ta', at(x0 - 16, y0 + h / 2), p.lab('a'), { pen: penV(p, 'a'), size: 17, bold: true, anchor: 'c' }),
       txt('tb', at(x0 + w / 2, y0 + h + 16), p.lab('b'), { pen: penV(p, 'b'), size: 17, bold: true }),
       txt('ts', at(x0 + w / 2, y0 + h / 2), p.lab('\\S'), { pen: 'c', size: 18, bold: true }),
-      isDiv(p) ? cap(`"面積を "#b{${o}}" でわると、のこりの辺"`) : from(p, 'div') ? cap(`#a{${p.t}}=[#c{\\S}/#b{${o}}]`) : cap('"たて × よこ ＝ 面積"'),
+      isDiv(p) ? cap(`"面積を "#b{${o}}" でわると、残りの辺"`) : from(p, 'div') ? cap(`#a{${p.t}}=[#c{\\S}/#b{${o}}]`) : cap('"たて × よこ ＝ 面積"'),
     ],
     `たて a、よこ b の長方形。面積は S。求めるのは ${p.t}`,
   );
@@ -439,7 +439,7 @@ export const roadFig: Draw = (p) => {
       ...dimEls('b', x0, x0 + w, y0 + h + 34, p.lab('b'), penV(p, 'b'), { hot: p.t === 'b' && from(p, 'role') }),
       ...(shift ? dimEls('in', x0, x1, y0 + h + 9, cutd ? '[\\S/a]' : 'b-x', 'c', {}).map((e) => (e.k === 'txt' ? { ...e, p: at((x0 + x1) / 2, y0 + h + 9), box: true, size: 14 } : e)) : []),
     ],
-    `たて a、よこ b の長方形の土地に、幅 x のまっすぐな道。${shift ? '道をはしへよせると、のこりは、たて a、よこ b−x の長方形' : 'のこりの面積は S'}`,
+    `たて a、よこ b の長方形の土地に、幅 x のまっすぐな道。${shift ? '道をはしへよせると、残りは、たて a、よこ b−x の長方形' : '残りの面積は S'}`,
   );
 };
 

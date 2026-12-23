@@ -23,7 +23,7 @@ export function quizMinus(nm: string, hi: Rat, lo: Rat, w: 'x' | 'y', other?: Ra
     lo.n < 0 && [`$${nMx(hi)}-${nMx(qneg(lo))}$`, `小さいほうの $${w}$ 座標は、負の数だよ。符号も見よう`],
     lo.n > 0 && [`$${nMx(hi)}+${nMx(lo)}$`, 'はなれている分だけを求めたい。たすと、長くなりすぎるよ'],
     !!other && other.n !== 0 && [`$${minus(hi, other)}$`, `$${w}$ 座標どうしをくらべているかな`],
-    [`$${minus(hi, lo)}+1$`, '目もりの線の数ではなく、間のます目の数を数えよう'],
+    [`$${minus(hi, lo)}+1$`, '目もりの線の数ではなく、間のマス目の数を数えよう'],
   ]);
 }
 /** ひき算の結果の説明（負の数をひくときは、たし算に直す所を書く） */
@@ -164,7 +164,7 @@ export interface LineO {
   /** 式が分かったあと、図に残すか */
   more?: readonly (readonly [Ln, string])[];
   w?: number;
-  /** さいごの行につける「なぜ？」（公式のわけなど） */
+  /** 最後の行につける「なぜ？」（公式のわけなど） */
   last?: Why;
 }
 const frac2 = (n: string, d: string, tall: boolean): string => (tall ? `(${n})÷(${d})` : `[${n}/${d}]`);

@@ -103,7 +103,7 @@ const sec: Part1 = {
             p: shape0, shape: '長方形',
             flat: { A: [0, N(bg)], B: [N(a), N(bg)], G: [N(a), 0], H: [0, 0] },
             labs: { AB: a.s, BG: bg.s },
-            label: '切り口を取り出す', goal: '切り口が、どんな四角形かをたしかめる',
+            label: '切り口を取り出す', goal: '切り口が、どんな四角形かを確かめる',
             desc: '$AB$ は右の面に垂直なので、$∠ABG=90°$。切り口は長方形',
             say: `切り口 $ABGH$ は、$AB=${a.s}$、$BG=${bg.s}$ の長方形`,
             why: whyPerp('AB', 'B', 'BG'),
@@ -129,7 +129,7 @@ const sec: Part1 = {
             p: shape0, shape: 'ひし形',
             flat: { A: [-p, 0], M: [0, -q], G: [p, 0], N: [0, q] },
             labs: { AG: { v: ag.s, pen: 'b' }, MN: { v: bd.s, pen: 'c' } },
-            label: '切り口を取り出す', goal: '切り口が、どんな四角形かをたしかめる',
+            label: '切り口を取り出す', goal: '切り口が、どんな四角形かを確かめる',
             desc: `4つの辺は、どれも、2辺が $${a.s}$ と $${halfOf(h).s}$ の直角三角形の斜辺。だから、長さが等しい`,
             say: '切り口 $AMGN$ は、4つの辺が等しい、ひし形',
             quiz: choose('切り口 $AMGN$ は、どんな四角形？', 'ひし形', [['正方形', '2つの対角線の長さは、同じかな。正方形なら等しくなるよ'], ['長方形', '長方形なら、対角線の長さが等しいはず。くらべてみよう'], ['台形', '平行な辺は1組だけかな。4つの辺の長さも調べよう']]),
@@ -162,7 +162,7 @@ const sec: Part1 = {
           p: shape0, shape: '台形', names: 'BDNM',
           flat: { B: [-u, z], D: [u, z], N: [w, 0], M: [-w, 0], K: [-w, z] },
           labs: { DK: null, BD: bd.s, MN: mn.s, BM: bm.s },
-          label: '切り口を取り出す', goal: '切り口が、どんな四角形かをたしかめる',
+          label: '切り口を取り出す', goal: '切り口が、どんな四角形かを確かめる',
           desc: '$BD//MN$ で、$BM=DN$。左右の形が同じ台形になる',
           say: '切り口 $BDNM$ は、$BM=DN$ の台形',
           quiz: choose('切り口 $BDNM$ は、どんな四角形？', '台形', [['長方形', '$BD$ と $MN$ の長さは、同じかな'], ['ひし形', '4つの辺の長さは、みんな同じかな']]),
@@ -188,13 +188,13 @@ function triArea(b: Builder, f: Fig, bd: Len, be: Len, eqi: boolean): { em: Len;
     flat: { B: [-N(hm), 0], D: [N(hm), 0], E: [0, N(e0)], M: [0, 0] },
     labs: { BE: { v: be.s, pen: 'b' }, BM: { v: hm.s, pen: 'a' } },
     label: '切り口を取り出す', goal: '面積を求めるために、高さを引く',
-    desc: `$E$ から $BD$ に垂線 $EM$ を引く。$M$ は真ん中なので、$BM=${hm.s}$`,
+    desc: `$E$ から $BD$ に垂線 $EM$ を引く。$M$ はまん中なので、$BM=${hm.s}$`,
     say: eqi ? '切り口は、正三角形 $BDE$' : '切り口は、$BE=DE$ の二等辺三角形 $BDE$',
-    why: why('なぜ、M は BD の真ん中なの？', '二等辺三角形では、頂点から底辺に引いた垂線が、**底辺を2等分**する。', [{ lines: [ctr(`BE=DE=${be.s}`), ctr(`BM=[1/2]×${bd.s}=${hm.s}`)], note: '$EM$ は共通。斜辺と他の1辺が等しいので、2つの直角三角形は合同' }], '底辺を半分にするのを、わすれやすい。'),
+    why: why('なぜ、M は BD のまん中なの？', '二等辺三角形では、頂点から底辺に引いた垂線が、**底辺を2等分**する。', [{ lines: [ctr(`BE=DE=${be.s}`), ctr(`BM=[1/2]×${bd.s}=${hm.s}`)], note: '$EM$ は共通。斜辺と他の1辺が等しいので、2つの直角三角形は合同' }], '底辺を半分にするのを、わすれやすい。'),
   });
   g.set({ lines: { EM: { pen: 'c', w: 2.6 } } });
   const em = quick(b, g, { legs: ['BM', 'EM'], hyp: 'BE', v: { BM: hm, BE: be }, label: '切り口の高さを求める', goal: '$△EMB$ で、高さ $EM$ を求める', desc: '$△EMB$ は $∠M=90°$。斜辺は $BE$' });
-  const S = calcG(b, `[1/2]×${bd.s}×${em.s}`, { label: '切り口の面積を求める', goal: '三角形の面積を求める', first: `底辺 $BD=${bd.s}$、高さ $EM=${em.s}$`, left: '\\S', unit: "'cm'^2", q: '切り口の面積は、どれ？', ng: [[`${bd.s}×${em.s}`, '三角形の面積だよ。半分にするのを、わすれていないかな'], [`[1/2]×${bd.s}×${be.s}`, '$BE$ は高さではないよ。$BD$ に垂直な $EM$ を使おう'], [`[1/2]×${hm.s}×${em.s}`, '底辺は、$BD$ ぜんぶの長さだよ']], fig: g.solo({ labs: { BM: null, BD: { v: bd.s, pen: 'a' } } }) });
+  const S = calcG(b, `[1/2]×${bd.s}×${em.s}`, { label: '切り口の面積を求める', goal: '三角形の面積を求める', first: `底辺 $BD=${bd.s}$、高さ $EM=${em.s}$`, left: '\\S', unit: "'cm'^2", q: '切り口の面積は、どれ？', ng: [[`${bd.s}×${em.s}`, '三角形の面積だよ。半分にするのを、わすれていないかな'], [`[1/2]×${bd.s}×${be.s}`, '$BE$ は高さではないよ。$BD$ に垂直な $EM$ を使おう'], [`[1/2]×${hm.s}×${em.s}`, '底辺は、$BD$ 全部の長さだよ']], fig: g.solo({ labs: { BM: null, BD: { v: bd.s, pen: 'a' } } }) });
   return { em, S };
 }
 
@@ -220,7 +220,7 @@ function divide(b: Builder, un: string, num: Len, den: Len, x: Len, last: Scene,
     if (n > 1) {
       step(`[${rt(p, m)}×√{${n}}/${rt(q, n)}×√{${n}}]`, { label: '分母を有理化する', desc: `分母と分子に $√{${n}}$ をかけて、分母の √ をなくす` });
       const raw = `[${fin(`${rt(p, m)}×√{${n}}`).s}/${q * n}]`;
-      step(raw === x.s ? raw : `${raw}=${x.s}`, { label: '計算する', desc: `$√{${n}}×√{${n}}=${n}$${raw === x.s ? '' : '。さいごに約分する'}` });
+      step(raw === x.s ? raw : `${raw}=${x.s}`, { label: '計算する', desc: `$√{${n}}×√{${n}}=${n}$${raw === x.s ? '' : '。最後に約分する'}` });
     }
     return;
   }
@@ -305,7 +305,7 @@ const dst: Part1 = {
         const v3 = fin(`${V.s}×3`);
         b.step(eq(`#e{${S.s}}×h`, v3.s), { label: '両辺に 3 をかける', desc: `$${V.s}×3=${v3.s}$` });
         divide(b, 'h', v3, S, x, f.solo({ ...f2, labs: { ...f2.labs, AK: { v: x.s, pen: 'c', hot: true } } }), '面積でわる');
-        return fits(b.done({ answer: cm(x.s), check: `$BD$ の真ん中を $M$ とすると、垂線は、直角三角形 $AEM$ の高さにもなる。面積の2倍を2通りで出すと、$AM×AE=${halfOf(bd).s}×${h.s}=${fin(`${halfOf(bd).s}×${h.s}`).s}$、$EM×h=${em.s}×${x.s}=${fin(`${em.s}×${x.s}`).s}$。同じになる！`, doneGoal: '距離が求まった！' }));
+        return fits(b.done({ answer: cm(x.s), check: `$BD$ のまん中を $M$ とすると、垂線は、直角三角形 $AEM$ の高さにもなる。面積の2倍を2通りで出すと、$AM×AE=${halfOf(bd).s}×${h.s}=${fin(`${halfOf(bd).s}×${h.s}`).s}$、$EM×h=${em.s}×${x.s}=${fin(`${em.s}×${x.s}`).s}$。同じになる！`, doneGoal: '距離が求まった！' }));
       },
     };
   },

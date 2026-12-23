@@ -143,7 +143,7 @@ interface Made {
   bad: string;
   ex: number[];
   let: string;
-  /** 文字の表のます・式 */
+  /** 文字の表のマス・式 */
   cells: string[];
   form: string;
   open: string;
@@ -200,14 +200,14 @@ function madeJob(id: MadeId, v: number): Job {
   const f0 = tab([heads, cells(numCells)], `${v} を位ごとに分けた表`, o),
     f1 = tab([heads, cells(half ? ['x', 'x'] : D.cells)], '位の数を文字にした表', o),
     f2 = tab([heads, cells(half ? D.cells : D.cells.map((c, i) => { const w = 10 ** (D.len - 1 - i); return w === 1 ? c : c.length > 1 ? `${w}(${c})` : `${w}${c}`; }))], '位の大きさをかけた表', { rowH: 40, size: 16 });
-  /* 計算に入ってからの表：同じ文字の項を、たてにそろえて集める → くくる形で書きなおす */
+  /* 計算に入ってからの表：同じ文字の項を、たてにそろえて集める → くくる形で書き直す */
   const vsM = [...new Set(p.flatMap((t) => Object.keys(t.m)))];
   const col = (mul: boolean): Scene => {
     const pn2 = (x: string): Pen => (x === 'b' ? 'c' : 'a');
     const rowsN = half ? heads : NAMES.slice(4 - D.len);
     const parts = half ? D.cells.map((c) => [c]) : D.cells.map((c, i) => [...c].filter((ch) => vsM.includes(ch)).map((ch) => { const w = 10 ** (D.len - 1 - i); return w === 1 ? ch : `${w}${ch}`; }));
     const tot = vsM.map((x) => p.find((t) => t.m[x])!).map((t, i) => ({ v: mul ? `${D.k}×${t.c.n / D.k === 1 ? '' : t.c.n / D.k}${vsM[i]}` : mxOf([t]), pen: pn2(vsM[i]), bold: true, fill: (mul ? 'c' : 'd') as Pen }));
-    return tab([['', ...vsM.map((x) => `"${x} の項"`)], ...parts.map((r, i) => [rowsN[i], ...vsM.map((x) => { const c = r.find((y) => y.endsWith(x)); return c ? { v: c, pen: pn2(x), bold: true } : null; })]), [mul ? `"${D.k} でくくる"` : '合計', ...tot]], mul ? `${D.k} をかけた形に書きなおした表` : '同じ文字の項を、たてに集めた表', { rowH: 27, head: 'both' });
+    return tab([['', ...vsM.map((x) => `"${x} の項"`)], ...parts.map((r, i) => [rowsN[i], ...vsM.map((x) => { const c = r.find((y) => y.endsWith(x)); return c ? { v: c, pen: pn2(x), bold: true } : null; })]), [mul ? `"${D.k} でくくる"` : '合計', ...tot]], mul ? `${D.k} をかけた形に書き直した表` : '同じ文字の項を、たてに集めた表', { rowH: 27, head: 'both' });
   };
   const is = six ? '7 でも 11 でも 13 でもわりきれる数' : multi(D.k);
   const what = D.t.startsWith('1331') ? '左右が同じ4けたの数' : D.t;
@@ -218,12 +218,12 @@ function madeJob(id: MadeId, v: number): Job {
     solve() {
       const b = steps(),
         S = new Shiki(b);
-      b.start(calc0(`${v}`), { label: '問題を読む', goal: '数の作り方を、つかむ', desc: id === 'mid' ? `$${d[0]}+${d[2]}=${d[1]}$ が、真ん中の位の数になっている` : id === 'same' ? `どの位の数字も $${d[0]}$` : half ? `$${numCells[0]}$ を、2回ならべた数` : `千の位と一の位が $${d[0]}$、百の位と十の位が $${d[1]}$`, fig: f0 });
+      b.start(calc0(`${v}`), { label: '問題を読む', goal: '数の作り方を、つかむ', desc: id === 'mid' ? `$${d[0]}+${d[2]}=${d[1]}$ が、まん中の位の数になっている` : id === 'same' ? `どの位の数字も $${d[0]}$` : half ? `$${numCells[0]}$ を、2回ならべた数` : `千の位と一の位が $${d[0]}$、百の位と十の位が $${d[1]}$`, fig: f0 });
       S.example(six ? [`${v}÷7=${v / 7}`, `${v}÷11=${v / 11}`, `${v}÷13=${v / 13}`] : ex.map((x) => `${x}=${D.k}×${x / D.k}`), {
         label: '例で調べる',
         desc: six ? '7 でも 11 でも 13 でも、わりきれた' : `どれも、${D.k} でわりきれる`,
         quiz: six
-          ? chooseVal(`$${v}÷7$ は？`, `$${v / 7}$`, [[`$${v / 7 + 10}$`, '十の位を、計算しなおそう'], [`$${v / 7 - 100}$`, '百の位を、計算しなおそう']])
+          ? chooseVal(`$${v}÷7$ は？`, `$${v / 7}$`, [[`$${v / 7 + 10}$`, '十の位を、計算し直そう'], [`$${v / 7 - 100}$`, '百の位を、計算し直そう']])
           : choose(`$${ex.join(', ')}$ に、共通するのは？`, multi(D.k), mulNg(ex, D.k, [2, 5, 9, 10, 4, 7])),
         why: whyExample(),
       });
@@ -239,7 +239,7 @@ function madeJob(id: MadeId, v: number): Job {
       if (six) {
         b.add([calc0('1001=7×11×13'), calc0('1001x=7×11×13×x')], {
           label: '1001を分ける', goal: '1001 を、かけ算の形にする', desc: '$7×11=77$、$77×13=1001$。1001 は、3つの素数の積になっている',
-          quiz: chooseVal('$1001$ を、素数のかけ算で表すと？', '$7×11×13$', [['$3×7×11×13$', '$7×11×13$ だけで、いくつになる？'], ['$7×11×11$', '計算して、1001 になるか、たしかめよう'], ['$9×11×13$', '9 は素数ではないよ。計算もたしかめよう']]),
+          quiz: chooseVal('$1001$ を、素数のかけ算で表すと？', '$7×11×13$', [['$3×7×11×13$', '$7×11×13$ だけで、いくつになる？'], ['$7×11×11$', '計算して、1001 になるか、確かめよう'], ['$9×11×13$', '9 は素数ではないよ。計算も確かめよう']]),
           why: why('なぜ、1001 が大事なの？', '3けたの数を2回ならべると、いつでも「もとの数の 1001 倍」になる。だから、1001 をわりきる数で、かならずわりきれる。', [{ lines: [calc0(`${v}=1001×${v / 1001}`), calc0(`${v}=7×11×13×${v / 1001}`)], note: '7、11、13 で順にわると、もとの3けたの数にもどる' }]),
           fresh: true,
         });
@@ -292,7 +292,7 @@ function divJob(v: number, by: 3 | 9 | 4): Job {
       const b = steps();
       b.start(calc0(`${v}`), { label: '問題を読む', goal: '数を、位ごとに分けて見る', desc: `タイルは、位の数字の数だけある`, fig: f(0) });
       const e1 = d.map((x, i) => (W[i] === 1 ? `${x}` : `${W[i]}×${x}`)).join('+');
-      b.add(calc0(`${v}=${e1}`), { label: '位ごとに分ける', goal: '位の大きさ × 位の数字 で書く', desc: '100 が何個、10 が何個、と見る', quiz: chooseVal(`$${v}$ を、位ごとに分けると？`, `$${e1}$`, [[`$${sum}$`, 'それは、位の数字をたした数だね'], [`$${d.map((x, i) => (W[i] === 1 ? `${x}` : `${W[i] / 10}×${x}`)).join('+')}$`, '計算して、もとの数になるか、たしかめよう']]), why: whyPlace(3, 5), fresh: true });
+      b.add(calc0(`${v}=${e1}`), { label: '位ごとに分ける', goal: '位の大きさ × 位の数字 で書く', desc: '100 が何個、10 が何個、と見る', quiz: chooseVal(`$${v}$ を、位ごとに分けると？`, `$${e1}$`, [[`$${sum}$`, 'それは、位の数字をたした数だね'], [`$${d.map((x, i) => (W[i] === 1 ? `${x}` : `${W[i] / 10}×${x}`)).join('+')}$`, '計算して、もとの数になるか、確かめよう']]), why: whyPlace(3, 5), fresh: true });
       if (by === 4) {
         const up = d.slice(0, n - 2);
         b.add(calc0(`${v}=${up.map((x, i) => `#a{4×${W[i] / 4}×${x}}`).join('+')}+#b{${low}}`), {
@@ -337,7 +337,7 @@ function divJob(v: number, by: 3 | 9 | 4): Job {
       A.push(...l2);
       b.add(l2, { label: '言葉で結ぶ', goal: '見分け方が正しいわけを、言葉で書く', desc: `残った部分が${by}の倍数でなければ、もとの数も${by}の倍数ではない`, quiz: choose(`もとの数が${by}の倍数になるのは、どんなとき？`, `${word}が${by}の倍数のとき`, [[`一の位の数が${by}の倍数のとき`, `$1${by}$ は、${by} でわりきれるかな？`], ['いつでも', `残った部分が、${by} でわりきれないときは？`]]), fresh: true });
       b.add(A, { label: '答案にまとめる', goal: 'テストに書く形に、つなげて書く', desc: '「文字で表す → 計算 → 理由 → 結論」の順', why: whySheet(), fresh: true });
-      return b.done({ answer: `${by}の倍数${yes ? 'である' : 'ではない'}（${word}は $${key}$）`, check: `わり算でたしかめると、$${v}÷${by}=${Math.floor(v / by)}$${yes ? '。たしかに、わりきれる' : ` 余り $${v % by}$。${word}を ${by} でわった余りとも、同じになっている`}。`, doneGoal: '見分け方のわけまで、分かった！' });
+      return b.done({ answer: `${by}の倍数${yes ? 'である' : 'ではない'}（${word}は $${key}$）`, check: `わり算で確かめると、$${v}÷${by}=${Math.floor(v / by)}$${yes ? '。たしかに、わりきれる' : ` 余り $${v % by}$。${word}を ${by} でわった余りとも、同じになっている`}。`, doneGoal: '見分け方のわけまで、分かった！' });
     },
   };
 }

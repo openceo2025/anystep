@@ -76,7 +76,7 @@ function evenPlane(pts: readonly P2[], h: number): Plane {
 export class Board {
   readonly g: Plane;
   private readonly T: Tr;
-  /** 動いている途中の文字が、図のはしから出ないように、内がわへずらす */
+  /** 動いている途中の文字が、図のはしから出ないように、内側へずらす */
   keepIn(e: El): El {
     const l = labelOf(e, this.T);
     if (!l || e.k !== 'txt') return e;
@@ -203,7 +203,7 @@ export class Board {
     else if (e.k === 'dot') for (const [dx, dy] of [[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5]]) out.push([T.x(e.p) + dx, T.y(e.p) + dy, w * 9]);
     return out;
   }
-  /** 軸の先の矢印。文字の下地でかくれると、軸がとちゅうで切れて見える */
+  /** 軸の先の矢印。文字の下地でかくれると、軸が途中で切れて見える */
   private tips(): [number, number, number][] {
     const { g, T } = this,
       out: [number, number, number][] = [];
@@ -226,7 +226,7 @@ export class Board {
       return l && labelRect(l);
     };
     const fixed = [...els, ...this.g.base().filter((e) => e.id === 'axxn' || e.id === 'axyn')].map(rectOf).filter((q) => !!q);
-    /* 先に置いた文字のせいで、あとの文字の場所が無くなることがある。重なったら、その文字を先に置いて、やりなおす */
+    /* 先に置いた文字のせいで、あとの文字の場所が無くなることがある。重なったら、その文字を先に置いて、やり直す */
     let order = reqs,
       done: { put: El[]; cost: number; pick: [string, number][] } | null = null;
     for (let turn = 0; turn < 5; turn++) {
@@ -353,7 +353,7 @@ export class Cx {
   }
 }
 
-/** 図の中の部品だけを、時間 t（0〜1）で動かす。文字の置き場所は、おわりの図のまま（毎回きめなおすと、文字がゆれる） */
+/** 図の中の部品だけを、時間 t（0〜1）で動かす。文字の置き場所は、おわりの図のまま（毎回きめ直すと、文字がゆれる） */
 export const moving =
   (end: Scene, f: (t: number) => Record<string, Partial<Record<string, unknown>>>): ((t: number) => Scene) =>
   (t) => {

@@ -65,8 +65,8 @@ export function readP(v: Vals): P {
     case 'sq':
       return { k: 'sq', b: rNum(v.f[0], 'x の係数', { nz: true, min: -60, max: 60 }) };
     case 'chk': {
-      const xs = rList(v.f[0], 'しらべる数', { minLen: 1, maxLen: 5, min: -30, max: 30 });
-      if (xs.some((x, i) => xs.findIndex((y) => qeq(x, y)) < i)) throw new UserError('しらべる数に、同じ数が2回入っています。ちがう数にしてください');
+      const xs = rList(v.f[0], '調べる数', { minLen: 1, maxLen: 5, min: -30, max: 30 });
+      if (xs.some((x, i) => xs.findIndex((y) => qeq(x, y)) < i)) throw new UserError('調べる数に、同じ数が2回入っています。ちがう数にしてください');
       const L = side(v.f[1], '左辺', 'x'),
         R = side(v.f[2], '右辺', 'x');
       const q = new Quad(L.e, R.e);
@@ -163,7 +163,7 @@ export function askP(p: P): Ask {
       return { text: by, lines: [eqL(p.L, p.R)] };
     }
     case 'sq':
-      return { text: '$□$ と $○$ にあてはまる数を求めよう', lines: [eq(sqMx(p.b), `(x${p.b.n < 0 ? '-' : '+'}○)^2`)] };
+      return { text: '$□$ と $○$ に当てはまる数を求めよう', lines: [eq(sqMx(p.b), `(x${p.b.n < 0 ? '-' : '+'}○)^2`)] };
     case 'chk':
       return { text: `${p.xs.map((x) => `$${nMx(x)}$`).join('、')} のうち、次の方程式の解はどれ？`, lines: [eqL(p.L, p.R)] };
     case 'is':
@@ -187,11 +187,11 @@ export function askP(p: P): Ask {
 export function startP(p: P): string {
   switch (p.k) {
     case 'eq':
-      return '等号が成り立つ x の値を、ぜんぶ求める';
+      return '等号が成り立つ x の値を、全部求める';
     case 'sq':
       return '□ と ○ に入る数を求める';
     case 'chk':
-      return '等号が成り立つ数を、ぜんぶ見つける';
+      return '等号が成り立つ数を、全部見つける';
     case 'is':
       return '整理して、x の2乗の項が残る式をえらぶ';
     case 'der':

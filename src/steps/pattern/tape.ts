@@ -99,7 +99,7 @@ export function solveTape(L: number, s: number, o: { n?: number; T?: number }): 
     return b.done({
       answer: `$n$ 枚のとき $(${f})$ cm\n$${n}$ 枚のとき $${v}$ cm`,
       check: `重ねない長さは $${L}×${n}=${L * n}$ cm。のりしろは $${n - 1}$ か所で $${s}×${n - 1}=${s * (n - 1)}$ cm。$${L * n}-${s * (n - 1)}=${v}$ で、同じ！`,
-      doneGoal: '全体の長さがわかった！',
+      doneGoal: '全体の長さが分かった！',
     });
   }
   const T = o.T!;
@@ -113,7 +113,7 @@ export function solveTape(L: number, s: number, o: { n?: number; T?: number }): 
   return b.done({
     answer: `ちょうど $${T}$ cm には、ならない`,
     check: `$${r.lo}$ 枚で $${a * r.lo + s}$ cm、$${r.lo + 1}$ 枚で $${a * (r.lo + 1) + s}$ cm。$${T}$ cm 以上にするには、$${r.lo + 1}$ 枚いる`,
-    doneGoal: 'ぴったりにならないことがわかった！',
+    doneGoal: 'ぴったりにならないことが分かった！',
   });
 }
 /** 枚数を入れて、長さを求める（「20番目」ではなく「20枚」と書く） */
@@ -124,7 +124,7 @@ function putN2(b: Builder, a: number, s: number, n: number, L: number): number {
     goal: `できた式の n に、${n} を入れる`,
     desc: `$${lin(a, s)}$ の $n$ に $${n}$ を入れると、$${v}$ cm`,
     quiz: chooseVal(`$${n}$ 枚つなぐと、全体は何 cm？`, `$${v}$ cm`, [
-      [`$${a * n}$ cm`, `$${a}×${n}$ のあとに、まだ計算がのこっているよ`],
+      [`$${a * n}$ cm`, `$${a}×${n}$ のあとに、まだ計算が残っているよ`],
       [`$${L * n}$ cm`, 'のりしろの分だけ、短くなるよ'],
       [`$${L * n - s * n}$ cm`, 'のりしろは、枚数より1か所少ないよ'],
     ]),

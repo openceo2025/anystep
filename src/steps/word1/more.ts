@@ -101,7 +101,7 @@ export const each: Word<Each> = {
       };
       return sheet(`${G.a}${n}${G.u}の代金${b ? `と${b}円` : ''}${c ? `と、おつり${c}円` : ''}を合わせると${T}円になる線分図`, [(y) => bars('e', [row], { y, h: 32 })]);
     };
-    s.draw(fig(0), { desc: `${G.a} $${n}$ ${G.u}は、どれも同じ値段。${c ? '出したお金は、代金とおつりに分かれる' : `ぜんぶ合わせて $${T}$ 円になる`}` });
+    s.draw(fig(0), { desc: `${G.a} $${n}$ ${G.u}は、どれも同じ値段。${c ? '出したお金は、代金とおつりに分かれる' : `全部合わせて $${T}$ 円になる`}` });
     s.let(`${one}の値段`, '円', {
       fig: fig(1),
       ng: [
@@ -240,6 +240,8 @@ export const split: Word<Split> = {
       S = SHARE[it],
       u = ` ${S.u}`,
       /* 「90 cm と」のように、英字の単位のあとに、かなが続くときの形 */
+      /* 図の中の単位（cm は、文字の式とまぎれないように、立った字にする） */
+      uf = it === 'tape' ? " 'cm'" : u,
       uk = ` ${uu(it)}`,
       more = it === 'tape' ? (d > 0 ? '長い' : '短い') : d > 0 ? '多い' : '少ない',
       s = new Story();
@@ -267,12 +269,12 @@ export const split: Word<Split> = {
               's',
               [
                 { name: '妹', parts: [{ n: X, v: n === 4 ? nd(x) : n ? '#a{x}' : '？', pen, id: 'a' }] },
-                { name: '姉', parts, ...(parts[parts.length - 1].dash ? { up: [{ of: [k - 1, k] as const, v: n === 4 ? nd(x) : n ? 'x' : '妹と同じ', pen }] } : {}), down: [{ of: [0, end] as const, v: n === 4 ? `${nd(z)}${u}` : n >= 2 ? `${ane}${u}` : `？${u}`, pen: 'd' as Pen, ...(n === 2 ? { hot: true } : {}) }] },
+                { name: '姉', parts, ...(parts[parts.length - 1].dash ? { up: [{ of: [k - 1, k] as const, v: n === 4 ? nd(x) : n ? 'x' : '妹と同じ', pen }] } : {}), down: [{ of: [0, end] as const, v: n === 4 ? `${nd(z)}${uf}` : n >= 2 ? `${ane}${uf}` : `？${uf}`, pen: 'd' as Pen, ...(n === 2 ? { hot: true } : {}) }] },
               ],
               { y, h: 30, gap: 12, nameW: 30 },
             ),
-/* 帯にすると、姉の帯と長さが合わないので、ことばだけで書く */
-          (y) => ({ els: [txt('t', at(PW / 2, y + 9), `妹 + 姉 = ${T}${u}`, { size: n === 3 ? 17 : 14, pen: 'b', bold: true })], h: y + 20 }),
+          /* 帯にすると、姉の帯と長さが合わないので、ことばだけで書く */
+          (y) => ({ els: [txt('t', at(PW / 2, y + 9), `妹 + 姉 = ${T}${uf}`, { size: n === 3 ? 17 : 14, pen: 'b', bold: true })], h: y + 20 }),
         ],
         { gap: 8 },
       );

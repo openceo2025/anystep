@@ -146,7 +146,7 @@ const CHECK: Record<string, (v: Vals, sol: KitSolution, tag: string) => void> = 
       e = { k3: 3, k2: 2, k1: 1, k0: 0, d1: -1, d2: -2, d3: -3 }[v.o![0]]!;
     const m = /^(.+)≦a<(.+)$/.exec(first(sol))!;
     const [lo, hi] = [js(m[1]), js(m[2])];
-    /* はしの、すぐ内がわと外がわを、ほんとうに四捨五入してみる */
+    /* はしの、すぐ内側と外側を、ほんとうに四捨五入してみる */
     const u = 10 ** e,
       round = (y: number): number => Math.floor(y / u + 0.5 + 1e-7) * u;
     near(round(lo), x, tag);
@@ -165,7 +165,7 @@ const CHECK: Record<string, (v: Vals, sol: KitSolution, tag: string) => void> = 
       mant = a.split('×')[0];
     assert.equal(mant.replace('.', '').length, k, `${tag} ${a}`);
     assert.ok(Number(mant) >= 1 && Number(mant) < 10, `${tag} ${a}`);
-    /* JavaScript の toExponential と比べる（四捨五入のはしは、少しだけ上へずらす） */
+    /* JavaScript の toExponential とくらべる（四捨五入のはしは、少しだけ上へずらす） */
     near(js(a), Number((x * (1 + 1e-12)).toExponential(k - 1)), tag);
   },
   pla(v, sol, tag) {

@@ -245,7 +245,7 @@ export function watFig(o: WatO): Scene {
     pt = (k: number, a: number): P2 => [cx + R * k * Math.cos(a), c(k)[1] + R * k * SP * Math.sin(a)];
   const PI = Math.PI,
     run = (k: number, a0: number, a1: number): P2[] => Array.from({ length: 33 }, (_, i) => pt(k, a0 + ((a1 - a0) * i) / 32));
-  /* 頂点が下なので、ふちの線は、だ円の手前がわに接する */
+  /* 頂点が下なので、ふちの線は、だ円の手前側に接する */
   const lo = PI + th,
     hi = 2 * PI - th;
   const els: El[] = [];
@@ -266,5 +266,5 @@ export function watFig(o: WatO): Scene {
   if (o.tags?.[0] !== undefined) els.push(...tag('tw', [cx, c(t)[1] - Math.min(24, HH * t * 0.42)], o.tags[0]!, { pen: 'a', hot: o.hot === 'water' }));
   if (o.tags?.[1] !== undefined) els.push(...tag('tr', [cx, (c(t)[1] + c(1)[1]) / 2], o.tags[1]!, { pen: 'b', hot: o.hot === 'rest' }));
   if (o.legend) els.push(...legend(o.legend, 208, H - 2));
-  return frame(els, H, o.alt ?? '頂点を下にした円錐の形の容器に、とちゅうまで水が入っている図');
+  return frame(els, H, o.alt ?? '頂点を下にした円錐の形の容器に、途中まで水が入っている図');
 }

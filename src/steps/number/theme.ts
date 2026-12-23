@@ -38,14 +38,14 @@ export interface P {
 }
 const sub = (k: string): Any => {
   const s = BY.get(k);
-  if (!s) throw new UserError('問題の種類を、えらびなおしてください');
+  if (!s) throw new UserError('問題の種類を、えらび直してください');
   return s;
 };
 
 /** 打っている間の図。解き方の1枚目と同じ図を見せる（答えは、まだ出ていない） */
 function preview(s: Any, v: Vals): Scene | null {
   if (s === (magic as Any)) {
-    /* 魔方陣は、とける前でも、打った数がどのますに入るかを見せる */
+    /* 魔方陣は、とける前でも、打った数がどのマスに入るかを見せる */
     const g = v.f.map((f) => (f.length && /^-?\d{1,3}(\.\d)?$/.test(nodesStr(f)) ? nodesStr(f) : null));
     return magicFig(g, { given: g.map(() => true) }, `魔方陣。${g.map((q) => (q ? T(q) : '空')).join('、')}`);
   }

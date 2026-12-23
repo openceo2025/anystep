@@ -1,5 +1,5 @@
 /* 円とおうぎ形：答えを、公式とは別の方法で確かめる。
- *   面積   … 図形を細かいますに分けて、「中に入っているます」を数える（円の面積の公式は使わない）
+ *   面積   … 図形を細かいますに分けて、「中に入っているマス」を数える（円の面積の公式は使わない）
  *   長さ   … 曲がった線を、短いまっすぐな線にこまかく分けて、たし合わせる
  *   ころがる・しばる・つなぐ … 点を本当に動かす／いちばん短い道をはかる */
 import assert from 'node:assert/strict';
@@ -26,7 +26,7 @@ function js(s: string): number {
   return Number(new Function(`return ${t}`)());
 }
 const N = 420;
-/** 四角い範囲を N×N のますに分けて、中に入っている分の面積を数える */
+/** 四角い範囲を N×N のマスに分けて、中に入っている分の面積を数える */
 function area(inside: (x: number, y: number) => boolean, x0: number, x1: number, y0: number, y1: number): number {
   let n = 0;
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (inside(x0 + ((x1 - x0) * (i + 0.5)) / N, y0 + ((y1 - y0) * (j + 0.5)) / N)) n++;
@@ -178,7 +178,7 @@ function truth(v: Vals): number | null {
       const far = (x: number, y: number): number => Math.hypot(Math.max(0, Math.abs(x) - c / 2), Math.max(0, Math.abs(y) - b / 2));
       const [X, Y] = [c / 2 + 2 * a, b / 2 + 2 * a];
       if (o[0] === 'area') return area((x, y) => far(x, y) > 0 && far(x, y) <= 2 * a, -X, X, -Y, Y);
-      /* 中心の道：四角形の中から見た各方向で、きょりがちょうど a の所をさがして、つなぐ */
+      /* 中心の道：四角形の中から見た各方向で、距離がちょうど a の所をさがして、つなぐ */
       return length((t) => {
         const [k, s] = [Math.cos(2 * Math.PI * t), Math.sin(2 * Math.PI * t)];
         let [lo, hi] = [0, b + c + 2 * a];
@@ -215,7 +215,7 @@ test('sector：入力の型の例が、別の計算と合う', () => {
       kinds.add(e.k);
       same(ansOf(theme.solve(theme.read(e)).answer), w, `${e.k} ${e.f.map(nodesStr).join()} ${e.o.join()}`);
     }
-  /* ことば（word）と作図（draw）のほかは、ぜんぶ数で確かめている */
+  /* ことば（word）と作図（draw）のほかは、全部数で確かめている */
   assert.equal(kinds.size, theme.kinds.length - 2);
 });
 
@@ -321,7 +321,7 @@ test('sector：角の大きさや分数で、図の文字がぶつかって断�
   assert.doesNotThrow(() => theme.read(vals('rope', [1, 20, 20], [])));
 });
 
-test('sector：中心角がわからない問題で、読み上げの文が中心角を言わない', () => {
+test('sector：中心角が分からない問題で、読み上げの文が中心角を言わない', () => {
   for (const [k, f, o] of [['sl', ['6π', 9], []], ['slr', ['6π', '27π'], ['r']], ['slr', ['6π', '27π'], ['a']]] as [string, (string | number)[], string[]][]) {
     const sol = solveOf(theme, k, f, o);
     const alt = sol.S[0].fig?.alt ?? '';

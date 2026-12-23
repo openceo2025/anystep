@@ -1,8 +1,8 @@
 /* 円周角の定理：答えを、解き方とは別の方法で確かめる。
  *   ・角 … 円の上に点を置いて、座標から角をはかる（円周角の定理も、内角の和の式も使わない）
- *   ・長さ … 円や三角形を座標でかいて、接点や交点までのきょりをはかる
+ *   ・長さ … 円や三角形を座標でかいて、接点や交点までの距離をはかる
  *   ・作図 … 図の中でできた点が、もとの条件（角の大きさ・接すること）に合うかをはかる
- *   ・証明 … 形を変えた図で、使った式がぜんぶ成り立つかを確かめる */
+ *   ・証明 … 形を変えた図で、使った式が全部成り立つかを確かめる */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { angleAt, circleCircle, circumcenter, dist, foot, lerpP, lineCircle, meet, polar, type P2 } from '../../src/figure/geom.ts';
@@ -18,7 +18,7 @@ import { N, checkTheme, problems, solveOf, throwsUser } from '../theme-kit.ts';
 
 checkTheme(theme);
 
-/** 答えの文の、さいごの「＝ のあとの数」（分数も） */
+/** 答えの文の、最後の「＝ のあとの数」（分数も） */
 function numIn(s: string): number {
   const t = richText(s).replace(/−/g, '-').replace(/(^|[^\d])π/g, '$11π'),
     m = [...t.matchAll(/(-?\d+(?:\.\d+)?)(?:\/(\d+))?(?=\s*(?:°|cm|π))/g)].pop();
@@ -262,7 +262,7 @@ const MEASURE: Record<string, Ms> = {
     const r = root((R) => t.reduce((s, x) => s + Math.atan(x / R), 0) - Math.PI, 1e-6, 1e3);
     const dir: number[] = [0];
     for (const x of [t[1], t[2], t[3]]) dir.push(dir.at(-1)! + (2 * Math.atan(x / r) * 180) / Math.PI);
-    /* 接点 P(AB)、Q(BC)、R(CD)、S(DA) を置いて、接線の交点どうしのきょりをはかる */
+    /* 接点 P(AB)、Q(BC)、R(CD)、S(DA) を置いて、接線の交点どうしの距離をはかる */
     const [P, Q, R, S] = dir.map((d) => polar(O, r, d));
     const A = tanX(S, P),
       B = tanX(P, Q),
@@ -327,7 +327,7 @@ const MEASURE: Record<string, Ms> = {
     return 2 * root((r) => dist([r, 0], [ah, ch]) - r, ah / 2, 1e5) - ah;
   },
   simb([db, de]) {
-    /* D を下に置き、DB=DC となる弦 BC と円を決め、D から上へ E を通る線をひく。BC までのきょりは自由なので、1つ選ぶ */
+    /* D を下に置き、DB=DC となる弦 BC と円を決め、D から上へ E を通る線をひく。BC までの距離は自由なので、1つ選ぶ */
     const m = de * 0.9,
       B: P2 = [-Math.sqrt(db * db - m * m), m],
       C: P2 = [-B[0], m],
@@ -364,7 +364,7 @@ for (const lv of [1, 2, 3, 4])
       near(numIn(sol.answer), w, code);
     }
   });
-test('circle：例の答えも、はかったものと合う。はかる型は、ぜんぶそろっている', () => {
+test('circle：例の答えも、はかったものと合う。はかる型は、全部そろっている', () => {
   for (const k of theme.kinds)
     for (const e of k.ex) {
       const m = MEASURE[k.k];
@@ -452,7 +452,7 @@ test('circle：作図でできた点が、もとの条件に合う', () => {
 });
 
 /* ---- 証明 ---- */
-test('circle：証明は、仮定と結論のどの組み合わせでも、使った式がぜんぶ正しい', () => {
+test('circle：証明は、仮定と結論のどの組み合わせでも、使った式が全部正しい', () => {
   let proved = 0;
   for (const f of FIGS)
     for (const g of f.goals) {
@@ -478,12 +478,12 @@ test('circle：証明は、仮定と結論のどの組み合わせでも、使�
         proved++;
         assert.deepEqual(checkProof(s.proof, 5), [], where);
         const key = factKey(s.d, g.f);
-        assert.equal(s.proof.moves.findIndex((m, i, all) => (i > 0 || all.length === 1) && factKey(s.d, m.f) === key), s.proof.moves.length - 1, `${where}：結論が、とちゅうに出ている`);
+        assert.equal(s.proof.moves.findIndex((m, i, all) => (i > 0 || all.length === 1) && factKey(s.d, m.f) === key), s.proof.moves.length - 1, `${where}：結論が、途中に出ている`);
       }
     }
   assert.ok(FIGS.length >= 8 && proved >= 20, `${proved}`);
 });
-test('circle：出題する証明は、ぜんぶ証明できて、弧の名前か直径が根拠に出てくる', () => {
+test('circle：出題する証明は、全部証明できて、弧の名前か直径が根拠に出てくる', () => {
   for (const f of FIGS)
     for (const e of f.ex) {
       const a = richText(theme.solve(theme.read(exOf(f, e))).answer);
@@ -519,7 +519,7 @@ test('circle：入れられない数は、わけを言って断る', () => {
 });
 
 /* ---- 見直しで見つかったまちがいが、もどってこないように ---- */
-/** 画面に出る文（記法のまま）を、ぜんぶ集める */
+/** 画面に出る文（記法のまま）を、全部集める */
 const textsOf = (sol: KitSolution): string => JSON.stringify([sol.S, sol.G, sol.answer, sol.check], (k, v) => (k === 'fig' || k === 'play' || k === 'tween' ? undefined : v));
 test('circle：角の名前に、同じ点が2回出てこない（∠AOO など）', () => {
   const see = (sol: KitSolution, code: string): void => {

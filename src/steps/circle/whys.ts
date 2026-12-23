@@ -5,7 +5,7 @@ import { eq, say, why, type Why } from './kitx.ts';
 
 /** 中心 O が、円周角の「辺の上・内側・外側」のどこにあるか */
 export type Where = 'in' | 'side' | 'out';
-/** 弧 AB（下がわ、中心角 c）と、円周の上の点 P */
+/** 弧 AB（下側、中心角 c）と、円周の上の点 P */
 export function cenPts(c: number, where: Where): Record<string, number> {
   const A = 270 - c / 2,
     B = 270 + c / 2;
@@ -104,7 +104,7 @@ export function arcFrames(a: number, k: number): Scene[] {
 export const whyArc = (note = '同じ長さの弧を1つたすたびに、円周角も $●$ が1つずつふえる'): Why =>
   why('なぜ、弧が2倍なら円周角も2倍なの？', '同じ長さの弧に対する中心角は等しい。だから、その半分の **円周角も等しい**。弧を2つならべると、角も2つならぶ。', [{ play: arcFrames(24, 3), note }], '比例するのは **弧の長さ**。まっすぐな **弦** の長さは、2倍にはならない。');
 export const whyWhole = (): Why =>
-  why('なぜ、円周ぜんぶで 180° なの？', '1周分の **中心角は $360°$**。円周角はその半分だから、円周ぜんぶの弧を集めても **$180°$**。', [
+  why('なぜ、円周全部で 180° なの？', '1周分の **中心角は $360°$**。円周角はその半分だから、円周全部の弧を集めても **$180°$**。', [
     { fig: triFig(), note: '円周を3つの弧に分けると、3つの円周角は、1つの三角形の3つの内角になる。たすと $180°$' },
   ], '円周角の合計を $360°$ としない。$360°$ は、中心角の合計。');
 function triFig(): Scene {
@@ -127,7 +127,7 @@ export function quadFrames(a: number): Scene[] {
 export const whyQuad = (a: number): Why =>
   why('なぜ、向かい合う角の和は 180° なの？', '2つの角が見ている弧を合わせると、**ちょうど円1周**。中心角の合計が $360°$ だから、円周角の合計は、その半分の $180°$。', [
     { play: quadFrames(a), note: '$●●+○○=360°$ だから、$●+○=180°$' },
-  ], '4つの頂点が **ぜんぶ円の上** にあるときだけ使える。');
+  ], '4つの頂点が **全部円の上** にあるときだけ使える。');
 
 /** 半径と接線 */
 export const whyPerp = (): Why => {
@@ -196,7 +196,7 @@ export const whyExt = (p: Rat | number, q: Rat | number, name = 'この角', bac
 };
 const q2 = (x: Rat | number): Rat => (typeof x === 'number' ? Q(Math.round(x * 10), 10) : x);
 export const whySum = (v: readonly string[]): Why =>
-  why('なぜ、180° からひくの？', '三角形の3つの内角をたすと、**いつも $180°$**。だから、2つが分かれば、残りはひき算で出る。', [{ lines: [eq(`${v.join('+')}+"残り"`, '180°'), eq('"残り"', `180°-${v.length > 1 ? `(${v.join('+')})` : v[0]}`)] }], 'どの三角形を見ているのかを、図に色をぬって、たしかめよう。');
+  why('なぜ、180° からひくの？', '三角形の3つの内角をたすと、**いつも $180°$**。だから、2つが分かれば、残りはひき算で出る。', [{ lines: [eq(`${v.join('+')}+"残り"`, '180°'), eq('"残り"', `180°-${v.length > 1 ? `(${v.join('+')})` : v[0]}`)] }], 'どの三角形を見ているのかを、図に色をぬって、確かめよう。');
 
 /** 直角三角形の、直角いがいの2つの角 */
 export const whyRight = (v: string): Why =>

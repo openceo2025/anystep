@@ -27,7 +27,7 @@ export const choose = (q: string, ok: string, ng: Parameters<typeof choose0>[2],
   });
 };
 
-/** 数を「$3$、$5$、$8$」のようにならべる。多いときは、とちゅうを省く */
+/** 数を「$3$、$5$、$8$」のようにならべる。多いときは、途中を省く */
 export function listT(vs: readonly string[], most: number = 12): string {
   if (vs.length <= most) return vs.map((v) => `$${v}$`).join('、');
   return `${vs
@@ -83,7 +83,7 @@ export function sumLines(vs: readonly string[], o: { room?: number; first?: 'cal
   const p = vs.map((v, i) => (v.startsWith('-') && i ? `(${v})` : v));
   return wrap(p, '+', o.room ?? 19.5).map((s, i) => (i === 0 && o.first === 'calc' ? calc(s) : calc0(s)));
 }
-/** 文の中に書く、短いたし算。項が多いときは、とちゅうを省く */
+/** 文の中に書く、短いたし算。項が多いときは、途中を省く */
 export function sumT(vs: readonly string[], most: number = 8): string {
   const p = vs.map((v, i) => (v.startsWith('-') && i ? `(${v})` : v));
   return p.length <= most ? p.join('+') : `${p.slice(0, 3).join('+')}+…+${p[p.length - 1]}`;
@@ -110,13 +110,13 @@ export const cutWhy = (q: Rat, dp: number): string => `${qdecPlaces(q) < 0 ? '�
 /** 「小数第2位を四捨五入」の「2」 */
 export const cutAt = (dp: number): string => `小数第${dp + 1}位を四捨五入`;
 /** 「10 mから」→「10 m から」。英字の単位のすぐあとに、ことばがつづくときは、少しあける。
- *  文をつなぐ所ごとに書くと、もれが出るので、できあがった文を、さいごにまとめて直す */
+ *  文をつなぐ所ごとに書くと、もれが出るので、できあがった文を、最後にまとめて直す */
 const gap = (s: string): string =>
   s
     .replace(/(\d\$? (?:cm|m|kg|g))(?=[\u3040-\u30ff\u4e00-\u9fff])/g, '$1 ')
     /* 「A のほう」は少しあけるけれど、「1組のほう」「A 班は」は、あけない */
     .replace(/([1-3][組年]|[AB] (?:班|さん|市)) (?=[\u3040-\u309f])/g, '$1')
-    /* 「B／さん」「キャップ／A」と、名前のとちゅうで行が折れないように、折れない空白（U+00A0）でつなぐ */
+    /* 「B／さん」「キャップ／A」と、名前の途中で行が折れないように、折れない空白（U+00A0）でつなぐ */
     .replace(/(^|[^A-Za-z])([AB]) (?=班|さん|市)/g, '$1$2\u00a0')
     .replace(/(キャップ|画びょう|コップ|さいころ|くじ) (?=[AB](?![A-Za-z]))/g, '$1\u00a0');
 export const airy = (s: string): string => stick(gap(s));
@@ -145,7 +145,7 @@ const airyWhy = (w: Why): Why => ({
   blocks: w.blocks.map((b) => ('text' in b ? { text: airy(b.text) } : b.note ? { ...b, note: airy(b.note) } : b)),
   ...(w.warn ? { warn: airy(w.warn) } : {}),
 });
-/** 解き方の中の文を、ぜんぶ直す */
+/** 解き方の中の文を、全部直す */
 export const airySol = (s: KitSolution): KitSolution => ({
   ...s,
   S: s.S.map((x) => ({ ...x, desc: airy(x.desc), ...(x.why ? { why: airyWhy(x.why) } : {}) })),
@@ -153,7 +153,7 @@ export const airySol = (s: KitSolution): KitSolution => ({
   answer: stick(gap(s.answer), true),
   ...(s.check ? { check: airy(s.check) } : {}),
 });
-/** まとめの1項目の文を、ぜんぶ直す（動かす図の言葉も） */
+/** まとめの1項目の文を、全部直す（動かす図の言葉も） */
 export const airyPoint = (p: Point): Point => ({
   ...p,
   text: airy(p.text),

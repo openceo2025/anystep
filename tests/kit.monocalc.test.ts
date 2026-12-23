@@ -58,7 +58,7 @@ function value(m: M, env: Env): number {
       let g = 1,
         n = 0;
       while (typeof t[i] === 'number') (g *= t[i++] as number), n++;
-      assert.ok(n > 0, '式のとちゅうに、数が無い');
+      assert.ok(n > 0, '式の途中に、数が無い');
       v = o === '×' ? v * g : v / g;
       if (t[i] !== '×' && t[i] !== '÷') break;
       o = t[i++] as '×' | '÷';

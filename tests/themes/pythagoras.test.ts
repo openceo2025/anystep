@@ -28,7 +28,7 @@ function fn(s: string): (x: number) => number {
   t = t.replace(/(^|[(+\-/*])\*(?!\*)/g, '$1').replace(/\)\(/g, ')*(');
   return new Function('x', `return ${t}`) as (x: number) => number;
 }
-/** 答えの文から、数を順にとり出す（「AC=…」は、右がわだけ） */
+/** 答えの文から、数を順にとり出す（「AC=…」は、右側だけ） */
 const nums = (answer: string): number[] =>
   mathIn(answer)
     .filter((m) => !/^['"]|^[A-C]\(|∠|△/.test(m) && /[\d√π]/.test(m) && !/^[A-Z=]+$/.test(m))
@@ -130,7 +130,7 @@ function want(v: Vals): number[] | null {
     case 'simp': return [Math.hypot(a - c, b * (c / a))];
     case 'moon': return o[0] === 'moon' ? [(a * b) / 2] : [a, b, hy].map((x) => (o[0] === 'tri' ? heron(x, x, x) : (Math.PI * (x / 2) ** 2) / 2));
     case 'two':
-      /* 座標に置いて、点と点のきょりではかる */
+      /* 座標に置いて、点と点の距離ではかる */
       if (o[0] === 'ht') return [Math.hypot(c, a * Math.sin(Math.acos(b / a)))];
       if (o[0] === 'quad') return [hy * Math.sin(Math.acos(c / hy))];
       return [a * Math.cos(Math.asin((b * Math.sin(Math.acos(c / b))) / a)) - c];
@@ -195,7 +195,7 @@ test('pythagoras：特別な場合', () => {
   /* よこ・たてにならぶ2点は、差だけ */
   assert.match(ans('dist', [-4, 2, 3, 2]), /7/);
   assert.match(ans('dist', [1, -3, 1, 5]), /8/);
-  /* 半径の等しい2円の外がわの接線は、中心の距離と同じ */
+  /* 半径の等しい2円の外側の接線は、中心の距離と同じ */
   assert.match(ans('ctan', [3, 3, 8], ['ext']), /AB=8/);
   /* 正三角形・二等辺三角形・直角三角形・鈍角三角形の3辺（底辺の外に足が出るときは、いちばん長い辺が底辺） */
   assert.match(ans('tri3', [6, 6, 6]), /高さ \$3√\{3\}/);
@@ -204,7 +204,7 @@ test('pythagoras：特別な場合', () => {
   assert.match(ans('tri3', [13, 4, 15]), /面積 \$24'/);
   /* 解が2つとも合う（3辺が 12−x、…）ことは無くても、負の解は捨てる */
   assert.match(ans('xeq', ['x', 'x+1', 'x+2']), /x=3/);
-  /* 斜辺の長さがわかっている（差・和・1辺）。和のときは、答えが2組 */
+  /* 斜辺の長さが分かっている（差・和・1辺）。和のときは、答えが2組 */
   assert.match(ans('xeq', ['x', 'x+2', 10], ['third']), /x=6/);
   assert.match(ans('xeq', ['x', 5, 13], ['third']), /x=12/);
   assert.match(ans('xeq', ['x', '14-x', 10], ['third']), /x=6.*のとき.*x=8/);

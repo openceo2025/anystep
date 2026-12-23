@@ -23,7 +23,7 @@ export interface P {
 }
 const of = (k: string): AnyWord => {
   const w = BY.get(k);
-  if (!w) throw new UserError('問題の種類を、えらびなおしてください');
+  if (!w) throw new UserError('問題の種類を、えらび直してください');
   return w;
 };
 

@@ -1,4 +1,4 @@
-/* 数と文字のカードの図（項のつくりを見る・文字に数を入れる・比を k のますで見る）。画面には依存しない。
+/* 数と文字のカードの図（項のつくりを見る・文字に数を入れる・比を k のマスで見る）。画面には依存しない。
  * 色は、式の札とそろえる：数はだいだい、1つめの文字は青、2つめは緑、3つめは紫。 */
 import { qabs, qeq, Q1 } from '../../core/rational.ts';
 import { PW, at, boxAt, paper } from '../../figure/chart.ts';
@@ -120,10 +120,10 @@ export function plugFig(ts: readonly Term[], vars: readonly string[], put: Reado
   return null;
 }
 
-/* ---- 比を k のますで見る ---- */
+/* ---- 比を k のマスで見る ---- */
 
 const RP: readonly Pen[] = ['a', 'c', 'd'];
-/** a、b、c の帯。known が false なら、ますの中身を書かない。top・bot は、分子・分母の帯（ますの数） */
+/** a、b、c の帯。known が false なら、マスの中身を書かない。top・bot は、分子・分母の帯（マスの数） */
 export function ratioFig(names: readonly string[], n: readonly number[], o: { k: boolean; parts?: readonly { name: string; n: number }[]; /** 下の帯（求める式）を、まだ「？」にしておく */ ask?: boolean }): Scene | null {
   const rows = [...names.map((v, i) => ({ id: v, name: v, n: n[i], pen: RP[i] })), ...(o.parts ?? []).map((p, i) => ({ id: `r${i}`, name: p.name, n: p.n, pen: (i ? 'g' : 'e') as Pen }))];
   if (rows.some((r) => r.n < 1 || r.n > 24)) return null;
@@ -145,5 +145,5 @@ export function ratioFig(names: readonly string[], n: readonly number[], o: { k:
       if (o.k && cell > 13) els.push(txt(`${r.id}k${j}`, at(nameW + (j + 0.5) * cell, y + 12), 'k', { size: Math.min(15, cell * 0.6), pen: r.pen }));
     }
   });
-  return paper(els, 16 + rows.length * 31 + (o.parts ? 10 : 0), `${rows.map((r) => `${plain(r.name)} は ${r.n} ます`).join('、')}の帯`);
+  return paper(els, 16 + rows.length * 31 + (o.parts ? 10 : 0), `${rows.map((r) => `${plain(r.name)} は ${r.n} マス`).join('、')}の帯`);
 }

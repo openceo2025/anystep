@@ -1,4 +1,4 @@
-/* データの分析：答えを、解き方とは別の方法（JavaScript の数で、はじめから数えなおす）で確かめる。
+/* データの分析：答えを、解き方とは別の方法（JavaScript の数で、はじめから数え直す）で確かめる。
  *
  * 解き方は分数（Rat）と累積度数を使っている。ここでは、値を100倍した整数にして、1つずつ数えて同じ答えになるかを見る。
  * 途中式も、行ごとに左右を計算して、＝ と ≒ が正しいかを調べる。 */
@@ -35,7 +35,7 @@ const bare = (s: string): string =>
       tail = z.replace(/['"\u00a0]/g, '');
     return `${a}$${m}$${/^[^、。，．？！」』）]/.test(tail) ? ' ' : ''}${tail}`;
   })
-    /* 名前のとちゅうの、折れない空白も、ふつうの空白にもどす */
+    /* 名前の途中の、折れない空白も、ふつうの空白にもどす */
     .replace(/\u00a0/g, ' ');
 /** 答えの文の $…$ の中の数 */
 const numsIn = (s: string): number[] => mathIn(s).map(num);
@@ -300,7 +300,7 @@ const CHECK: Record<string, Check> = {
   trial(v, a) {
     const n = ints(v, 0),
       h = ints(v, 1);
-    /* 「1の目が出る確率は、およそ 0.17」のように、答えの数はさいごに書いてある */
+    /* 「1の目が出る確率は、およそ 0.17」のように、答えの数は最後に書いてある */
     const g = mathIn(a).at(-1)!;
     close(num(g), h[h.length - 1] / n[n.length - 1], places(g), false, a);
   },
@@ -338,7 +338,7 @@ const CHECK: Record<string, Check> = {
   },
 };
 
-test('data：どのレベルの答えも、はじめから数えなおした結果と合う', () => {
+test('data：どのレベルの答えも、はじめから数え直した結果と合う', () => {
   const seen = new Set<string>();
   for (const lv of [1, 2, 3, 4])
     for (const { v, sol, code } of problems(theme, lv)) {
@@ -349,11 +349,11 @@ test('data：どのレベルの答えも、はじめから数えなおした結�
         throw new Error(`Lv${lv} ?q=${code}\n${(e as Error).message}`);
       }
     }
-  /* 4つのレベルを合わせると、型がぜんぶ出てくる */
+  /* 4つのレベルを合わせると、型が全部出てくる */
   same([...seen].sort().map((k) => theme.kinds.findIndex((x) => x.k === k)).sort((a, b) => a - b), theme.kinds.map((_, i) => i), '出題されない型がある');
 });
 
-test('data：入力の型の例も、数えなおした結果と合う', () => {
+test('data：入力の型の例も、数え直した結果と合う', () => {
   for (const k of theme.kinds) for (const v of k.ex) CHECK[k.k](v, bare(theme.solve(theme.read(v)).answer));
 });
 
@@ -423,7 +423,7 @@ function arithmetic(sol: KitSolution, code: string): number {
   return n;
 }
 
-test('data：途中式と説明の中の計算が、ぜんぶ正しい', () => {
+test('data：途中式と説明の中の計算が、全部正しい', () => {
   let n = 0;
   for (const lv of [1, 2, 3, 4]) for (const { sol, code } of problems(theme, lv, undefined, 'rows')) n += arithmetic(sol, code);
   for (const k of theme.kinds) for (const v of k.ex) n += arithmetic(theme.solve(theme.read(v)), k.k);
@@ -456,7 +456,7 @@ test('data：境目の値は、上の階級に入る', () => {
 });
 
 test('data：代表値の、まちがえやすい場合', () => {
-  /* ならべかえてから真ん中／偶数個なら2つの平均／最頻値は回数ではなく値 */
+  /* ならべかえてからまん中／偶数個なら2つの平均／最頻値は回数ではなく値 */
   assert.equal(ans('raw', ['9,1,5'], ['num', 'med']), '$5$');
   assert.equal(ans('raw', ['1,2,3,10'], ['num', 'med']), '$2.5$');
   assert.equal(ans('raw', ['6,8,8,8,2'], ['pt', 'mode']), '$8$ 点');
@@ -471,7 +471,7 @@ test('data：代表値の、まちがえやすい場合', () => {
   assert.match(ans('raw', ['1,2,2'], ['num', 'mean']), /^およそ \$1\.7\$/);
 });
 
-test('data：真ん中の2つが、ちがう階級に分かれるとき', () => {
+test('data：まん中の2つが、ちがう階級に分かれるとき', () => {
   const a = ans('freq', ['3,2,3,2', 0, 10], ['min', 'med']);
   same(clsIn(a, 0, 1000), [1, 2], a);
   assert.match(a, /境目の \$20\$/);
@@ -486,7 +486,7 @@ test('data：2つの分布の、ずれ・重なり・交わりを見分ける', 
   /* 50 m 走は、値が大きいほうが遅い */
   assert.match(ans('two', ['3,2,1', '1,2,3', '7.0', '0.5'], ['run', 'ab']), /B のほうが、50 m 走の記録が遅い/);
   /* 合計も度数も同じ */
-  assert.match(ans('two', ['3,8,6', '3,8,6', 0, 5], ['num', 'ab']), /度数までぜんぶ同じ/);
+  assert.match(ans('two', ['3,8,6', '3,8,6', 0, 5], ['num', 'ab']), /度数まで全部同じ/);
   /* ほんの少しのずれで「大きい傾向がある」と言わない */
   assert.match(ans('two', ['2,6,10,2', '5,15,24,6', -5, 5], ['temp', 'han']), /ほとんど同じ/);
 });
@@ -589,7 +589,7 @@ test('data：動いている途中で、前の図の目もりと、新しい目�
 });
 
 test('data：解けない入力は、どうすればよいかが分かる文で断る', () => {
-  throwsUser(theme, 'tbl', ['7,7,7,7,7', '0', '5'], ['num', 't'], 'ぜんぶ同じ値');
+  throwsUser(theme, 'tbl', ['7,7,7,7,7', '0', '5'], ['num', 't'], '全部同じ値');
   /* 表をつくる */
   throwsUser(theme, 'tbl', ['8,12,15,20,23', '10', '5'], ['ball', 't'], 'はじめの階級に入りません');
   throwsUser(theme, 'tbl', ['1,50,99,120,300', '0', '5'], ['num', 't'], '幅を大きくして');
@@ -601,7 +601,7 @@ test('data：解けない入力は、どうすればよいかが分かる文で�
   throwsUser(theme, 'raw', [''], ['num', 'mean']);
   throwsUser(theme, 'raw', ['3,,5'], ['num', 'mean']);
   throwsUser(theme, 'raw', ['3,5'], ['num', 'mean'], '3個以上');
-  /* わからない数 */
+  /* 分からない数 */
   throwsUser(theme, 'lack', ['7,8,6', '7'], ['num'], 'x を入れて');
   throwsUser(theme, 'lack', ['x,8,x', '7'], ['num'], '1つだけ');
   throwsUser(theme, 'miss', ['3,6,5', '10', '5', '25'], ['ball', 'sum'], 'x を入れて');
@@ -611,7 +611,7 @@ test('data：解けない入力は、どうすればよいかが分かる文で�
   throwsUser(theme, 'miss', ['2,x,2', '10', '5', '17.5'], ['ball', 'mean'], 'x が決まりません');
   /* 表を読む */
   throwsUser(theme, 'read', ['3,6,9', '10', '5', '40'], ['ball', 'cls'], '表の外');
-  throwsUser(theme, 'freq', ['0,0,0', '10', '5'], ['ball', 'mean'], 'ぜんぶ 0');
+  throwsUser(theme, 'freq', ['0,0,0', '10', '5'], ['ball', 'mean'], '全部 0');
   throwsUser(theme, 'freq', ['3,5', '10', '5'], ['ball', 'mean'], '3個以上');
   throwsUser(theme, 'freq', ['3,2.5,4', '10', '5'], ['ball', 'mean']);
   throwsUser(theme, 'pos', ['3,6,9', '10', '5', '19'], ['ball', 's', 'n'], '18 以下');
@@ -627,11 +627,11 @@ test('data：解けない入力は、どうすればよいかが分かる文で�
   throwsUser(theme, 'trial', ['50,100', '20,41'], ['cap'], '3個以上');
   throwsUser(theme, 'trial', ['50,100,200', '20,41'], ['cap']);
   throwsUser(theme, 'trial', ['100,50,200', '20,41,60'], ['cap'], '小さい順');
-  throwsUser(theme, 'trial', ['50,100,200', '20,18,60'], ['cap'], 'とちゅうまでの合計');
+  throwsUser(theme, 'trial', ['50,100,200', '20,18,60'], ['cap'], '途中までの合計');
   throwsUser(theme, 'trial', ['50,100,200', '5,60,70'], ['cap'], 'ふえ方');
   throwsUser(theme, 'sel', ['50', '51', '40', '20'], ['cap'], 'こえています');
   throwsUser(theme, 'rain', ['50', '60'], ['mean'], 'こえています');
-  throwsUser(theme, 'graph', ['0,0,0'], ['food'], 'ぜんぶ 0');
+  throwsUser(theme, 'graph', ['0,0,0'], ['food'], '全部 0');
 });
 
 test('data：共有リンクの値から、同じ問題にもどる', () => {

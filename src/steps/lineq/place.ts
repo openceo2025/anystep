@@ -4,7 +4,7 @@ import { Plane, planeFor } from '../../figure/graph.ts';
 import { BASE_W, sceneHeight, sceneProblems, transform, txt, type El, type P2, type Pen, type Scene, type SegEl, type Tr } from '../../figure/scene.ts';
 import { mWidth, mx } from '../../math/m.ts';
 
-/** 点がぜんぶ入る座標平面。小さい数のときは、方眼が正方形に近くなるようにする（傾きが、見た目どおりになるように）。
+/** 点が全部入る座標平面。小さい数のときは、方眼が正方形に近くなるようにする（傾きが、見た目どおりになるように）。
  *  tall は、分数の数（たてに長い）を下に書く点。図の下のふちで切れないように、その下をあける */
 export function fitPlane(pts: readonly P2[], o: { h?: number; least?: number; leastY?: number; tall?: readonly P2[] } = {}): Plane {
   let g = planeOf(pts, o);
@@ -109,7 +109,7 @@ function costs(g: Plane, t: Tag): { c: Spot; box: Box; cost: number }[] {
 /** 候補の中から、図のふち・ほかの部品（avoid）・軸に、いちばんかからない置き場所をえらぶ。候補は、使いたい順にならべる */
 export const spotAt = (g: Plane, p: P2, v: string, cands: readonly Spot[], avoid: readonly El[] = [], size: number = 14): Spot => costs(g, { p, v, cands, avoid, size }).reduce((a, b) => (b.cost < a.cost - 1e-9 ? b : a)).c;
 /** いくつかの名札の置き場所を、まとめて決める。1つずつ順に決めると、あとのものの場所が無くなることがあるので、
- *  ぜんぶの組み合わせの中から、たがいにもかさならないものをえらぶ */
+ *  全部の組み合わせの中から、たがいにもかさならないものをえらぶ */
 export function spotsAt(g: Plane, tags: readonly Tag[]): Spot[] {
   const all = tags.map((t) => costs(g, t));
   let best = all.map((a) => a[0].c),
@@ -164,14 +164,14 @@ export const offAxis = (els: readonly El[], k: { kx: number; ky: number }): El[]
     const end = Math.abs(s.b[0]) >= Math.abs(s.a[0]) ? s.b[0] : s.a[0];
     return { ...e, p: [Math.sign(end) * Math.min(Math.abs(end), Math.max(Math.abs(end) / 2, (half + 1) / k.kx)), e.p[1]] };
   });
-/** 階段の「＋○」が、軸の名前や点の名前にかさなるときは、矢印の反対がわや、矢印にそった別の所へ動かす。
+/** 階段の「＋○」が、軸の名前や点の名前にかさなるときは、矢印の反対側や、矢印にそった別の所へ動かす。
  *  make は、階段から図を作る関数。かさなりの無い置き方が見つかるまで、順にためす */
 export function neat(els: readonly El[], make: (els: El[]) => Scene): El[] {
   const hits = (q: readonly El[]): number => sceneProblems(make([...q])).filter((m) => /-[xy]t「/.test(m)).length;
   let best = [...els],
     m = hits(els);
   if (!m) return best;
-  /** 1つの文字の置き方：side は矢印の反対がわ、t は矢印にそった場所（0 が始まり、1 が先） */
+  /** 1つの文字の置き方：side は矢印の反対側、t は矢印にそった場所（0 が始まり、1 が先） */
   const put = (e: El, side: boolean, t: number | null): El => {
     const s = els.find((q) => q.id === e.id.slice(0, -1));
     if (e.k !== 'txt' || !s || s.k !== 'seg') return e;

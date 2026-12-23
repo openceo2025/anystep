@@ -9,7 +9,7 @@ const ECC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 
 const BLOCKS = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16];
 const MAX_VER = 20;
 
-/** その型で、データと誤り訂正に使えるます（位置をしめす模様などをのぞく） */
+/** その型で、データと誤り訂正に使えるマス（位置をしめす模様などをのぞく） */
 function rawBits(v: number): number {
   let n = (16 * v + 128) * v + 64;
   if (v >= 2) {
@@ -53,7 +53,7 @@ function remainder(data: readonly number[], div: readonly number[]): number[] {
   return r;
 }
 
-/** 文字 → ますのならび（true が黒）。まわりの白いふち（4ます分）は入れていない */
+/** 文字 → マスのならび（true が黒）。まわりの白いふち（4マス分）は入れていない */
 export function qr(text: string): boolean[][] {
   const bytes = [...new TextEncoder().encode(text)];
   let v = 1;

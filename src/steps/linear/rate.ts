@@ -181,9 +181,9 @@ function solveRateL(p: Rate, src: Src): ReturnType<Mod<Rate>['solve']> {
     quiz: choose(`$x=${N(x2)}$ のとき、$y$ の値は？`, `$y=${N(y2)}$`, [
       l.b.n !== 0 && [`$y=${N(qmul(l.a, x2))}$`, `$${S(l.b)}$ を、わすれずに計算しよう`],
       [`$y=${N(qadd(qadd(l.a, x2), l.b))}$`, `$${linMx({ ...l, b: Q0 })}$ は、$${N(l.a)}×x$ のことだよ`],
-      [`$y=${N(qneg(y2))}$`, '符号を、もう一度たしかめよう'],
+      [`$y=${N(qneg(y2))}$`, '符号を、もう一度確かめよう'],
       [`$y=${N(y1)}$`, `$x=${N(x2)}$ のほうを計算しよう`],
-      [`$y=${N(qadd(y2, l.a))}$`, 'かけ算を、もう一度たしかめよう'],
+      [`$y=${N(qadd(y2, l.a))}$`, 'かけ算を、もう一度確かめよう'],
     ]),
   });
   b.step(subRows(l, [x1]), { label: 'はじめの y を求める', desc: `式の $x$ に $${N(x1)}$ を入れる`, fig: F.scene({ y: [0], pick: { 0: 'b' }, hops: [hx], on: [...line, band], alt: `x が ${alt(N(x1))} のとき、y は ${alt(N(y1))}` }), fresh: true });
@@ -225,7 +225,7 @@ function solveRateL(p: Rate, src: Src): ReturnType<Mod<Rate>['solve']> {
   });
   b.step(calc0(`(変化の割合)=${RATE_WORDS}`), { label: '式を思い出す', desc: `下に $x$ の増加量、上に $y$ の増加量`, fresh: true });
   b.step(calc(overIs(dy, dx, l.a, dec)), {
-    label: 'あてはめて計算する',
+    label: '当てはめて計算する',
     desc: units ? `大きな階段を、よこ $1$ ずつに分けると、1段の高さは $${N(l.a)}$` : `$${N(dy)}$ を $${N(dx)}$ でわると $${N(l.a)}$`,
     fig: F.scene({ hops: [hx, hy], on: [...line, ...(units ? [...big({ t: false, faint: true }), ...small()] : big())], alt: units ? `右へ 1、たてへ ${alt(S(l.a))} の階段が ${alt(N(dx))} 段` : `右へ ${alt(S(dx))}、たてへ ${alt(S(dy))}` }),
     why: whyDivide(dx, dy, l.a, dec),
@@ -313,7 +313,7 @@ function solveRateI(p: Rate, k: Rat): ReturnType<Mod<Rate>['solve']> {
     desc: `$x=${N(x1)}$ のとき $y=${N(y1)}$、$x=${N(x2)}$ のとき $y=${N(y2)}$`,
     quiz: choose(`$x=${N(x2)}$ のとき、$y$ の値は？`, `$y=${N(y2)}$`, [
       [`$y=${N(qmul(k, x2))}$`, '分数の線は、わり算の意味だよ'],
-      [`$y=${N(qneg(y2))}$`, '符号を、もう一度たしかめよう'],
+      [`$y=${N(qneg(y2))}$`, '符号を、もう一度確かめよう'],
       [`$y=${N(y1)}$`, `$x=${N(x2)}$ のほうを計算しよう`],
       [`$y=${N(qsub(k, x2))}$`, 'ひくのではなく、わるよ'],
     ]),
@@ -455,7 +455,7 @@ function solveInc(p: Inc): ReturnType<Mod<Inc>['solve']> {
   const units = Number.isInteger(D) && D >= 2 && D <= 8;
   const one = (n: number): El[] => neat(stairsOn(g, 'u', f, Array.from({ length: n + 1 }, (_, i) => i), { tx: (i) => (i === 0 ? '+1' : undefined), ty: (i) => (i === n - 1 ? S(l.a) : undefined) }), (q) => g.scene(q, ''));
   const raw = (x0: number): El[] => g.stair('s', [x0, f(x0)], D, f(x0 + D) - f(x0), { tx: S(d), ty: S(dy) });
-  /* 「＋○」の場所は、すべり終わった所で決めて、とちゅうも同じ場所（矢印から見て）にする */
+  /* 「＋○」の場所は、すべり終わった所で決めて、途中も同じ場所（矢印から見て）にする */
   const end = raw(slide),
     good = neat(end, (q) => g.scene(q, ''));
   const stair = (x0: number): El[] =>
@@ -582,7 +582,7 @@ function previewRt(v: Parameters<Mod<Rt>['read']>[0]): Scene | null {
   if (!n || [...xs, ...ys].some((q) => Math.abs(qnum(q)) > 1000 || q.d > 100)) return null;
   const F = new FuncFig({ xs: Array.from({ length: n }, (_, i) => xs[i] ?? Q0), ys: Array.from({ length: n }, (_, i) => ys[i] ?? null), plane: false, dec: (nodesStr(v.f[0]) + nodesStr(v.f[1])).includes('.') });
   const s = F.scene({ y: ys.map((_, i) => i), alt: '入力した表' });
-  /* まだ打っていない x のますは、空にする */
+  /* まだ打っていない x のマスは、空にする */
   return { ...s, els: s.els.filter((e) => !(e.k === 'txt' && /^ft-0-/.test(e.id) && Number(e.id.slice(5)) > xs.length)) };
 }
 function solveRt(p: Rt): ReturnType<Mod<Rt>['solve']> {
@@ -635,7 +635,7 @@ function solveRt(p: Rt): ReturnType<Mod<Rt>['solve']> {
       i0 >= 0 && [`$${N(ys[i0])}$`, 'それは $x=0$ のときの $y$ の値。増え方ではないよ'],
       xs[1].n !== 0 && [`$${N(qdiv(ys[1], xs[1]))}$`, '値そのものではなく、**増加量**どうしをわるよ'],
       [`$${N(qneg(r[0]))}$`, '増えたか減ったかを、もう一度見よう'],
-      [`$${N(qadd(r[0], Q1))}$`, 'わり算を、もう一度たしかめよう'],
+      [`$${N(qadd(r[0], Q1))}$`, 'わり算を、もう一度確かめよう'],
     ]),
     fresh: true,
   });

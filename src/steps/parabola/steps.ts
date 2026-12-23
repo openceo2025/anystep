@@ -57,7 +57,7 @@ class StairFig {
 /** ● と ○ の意味 */
 const whyEnds = (F: StairFig, i: number, u: string): Why =>
   why('● と ○ は、何がちがうの？', '● は、その点を**ふくむ**。○ は、**ふくまない**。ちょうど境目の料金は、● のほうで読む。', [{ fig: F.scene(Math.min(i + 2, F.ys.length), '段の左のはしは白丸、右のはしは黒丸'), note: `ちょうど $${nMx(F.cuts[i + 1], true)}$ ${u}のときは、$${W(F.ys[i])}$ 円。それをこえると、次の段になる` }], '● と ○ を逆にすると、ちょうどのときの料金が、変わってしまうよ。');
-const whyFunc = (F: StairFig, u: string): Why => why('1本の線でなくても、関数なの？', `関数。$x$（${u}）を決めると、$y$（料金）が**ただ1つに決まる**から。`, [{ play: [F.scene(1, '1つめの段'), F.scene(F.ys.length, 'ぜんぶの段')], note: 'どの $x$ の所にも、点は1つだけ' }, { text: '反対に、$y$（料金）を決めても、$x$ は1つに決まらない。だから、$x$ は $y$ の関数ではない。' }], '「1つの式で表せないと関数ではない」は、まちがいだよ。');
+const whyFunc = (F: StairFig, u: string): Why => why('1本の線でなくても、関数なの？', `関数。$x$（${u}）を決めると、$y$（料金）が**ただ1つに決まる**から。`, [{ play: [F.scene(1, '1つめの段'), F.scene(F.ys.length, '全部の段')], note: 'どの $x$ の所にも、点は1つだけ' }, { text: '反対に、$y$（料金）を決めても、$x$ は1つに決まらない。だから、$x$ は $y$ の関数ではない。' }], '「1つの式で表せないと関数ではない」は、まちがいだよ。');
 
 interface Bill {
   F: StairFig;
@@ -182,13 +182,13 @@ export const postMod: Mod<PostP> = {
     form: '重さの上限（kg） {0}\n料金（円） {1}\n重さ {2} kg のときの料金',
     f: [{ name: '重さの上限', keys: [','], ops: '.', size: 'full' }, { name: '料金', keys: [','], ops: '', size: 'full' }, F1('重さ', true)],
     ex: [vals('post', ['2,5,10', '600,800,1100', 4]), vals('post', ['1,3,5', '500,700,900', 3]), vals('post', ['5,10,20,30', '800,1000,1300,1700', 12])],
-    note: '「,」で区切って、小さい順に2〜5こ',
+    note: '「,」で区切って、小さい順に2〜5個',
   },
   read: (v) => {
     const ws = rList(v.f[0], '重さの上限', { minLen: 2, maxLen: 5, pos: true, max: 1000 }),
       ys = rList(v.f[1], '料金', { minLen: 2, maxLen: 5, pos: true, int: true, max: 99999 }).map(qnum),
       x = rNum(v.f[2], '重さ', { pos: true, max: 1000 });
-    if (ws.length !== ys.length) throw new UserError(`重さの上限が ${ws.length}こ、料金が ${ys.length}こです。同じ数だけならべてください`);
+    if (ws.length !== ys.length) throw new UserError(`重さの上限が ${ws.length}個、料金が ${ys.length}個です。同じ数だけならべてください`);
     if (ws.some((w, i) => i > 0 && qnum(w) <= qnum(ws[i - 1]))) throw new UserError('重さの上限は、小さい順にならべてください');
     if (ys.some((y, i) => i > 0 && y <= ys[i - 1])) throw new UserError('料金は、小さい順にならべてください');
     const last = qnum(ws[ws.length - 1]);
@@ -225,7 +225,7 @@ function solveDbl(p: DblP): KitSolution {
     pw = (k: number): string => (a === 1 ? `2^${k > 9 ? `{${k}}` : k}` : `${a}×2^${k > 9 ? `{${k}}` : k}`);
   b.start(say(`はじめ（$x=0$）は $${a}$ ${s.yu}`), { label: 'はじめの数', goal: `${s.x}が1増えると、どうなるかを考える`, desc: `1${s.xu}ごとに、数が2倍になる`, fig: F.scene({ y: [0], mark: Object.fromEntries(xs.slice(1).map((i) => [i, '？'])), alt: `x が 0 のとき y は ${a}` }) });
   b.group({ label: '表をつくる', goal: '1つ前の数を、2倍していく', desc: `$${xs.map((x) => val(x)).join(', ')}$ と増える`, quiz: chooseVal('$x=3$ のとき、$y$ の値は？', `$${val(3)}$`, [[`$${a + 6}$`, '2ずつたすのではなく、2倍にするよ'], [`$${a * 6}$`, '$2×3$ ではなく、2を3回かけるよ'], [`$${val(2)}$`, 'もう1回、2倍しよう'], [`$${a * 9}$`, 'かけるのは、$3$ ではなく $2$ だよ']]) });
-  [1, 2, 3].forEach((x) => b.step(eq('y', `${val(x - 1)}×2=#c{${val(x)}}`), { label: `x＝${x} のとき`, desc: `1つ前の $${val(x - 1)}$ を2倍する`, fig: F.scene({ y: xs.slice(0, x + 1), mark: Object.fromEntries(xs.slice(x + 1).map((i) => [i, '？'])), pick: { [x]: 'b' }, hops: hopsAll('y', x + 1, '×2'), alt: `x が ${x} のとき y は ${val(x)}` }), fresh: true, ...(x === 1 ? { why: why('なぜ、「たす2」ではないの？', s.v === 'fold' ? '折ると、いま重なっている紙が**ぜんぶ二重**になる。だから、2枚増えるのではなく、2倍になる。' : 'いまある細胞が、**ぜんぶ2つに分かれる**。だから、2こ増えるのではなく、2倍になる。', [{ lines: [calc0(`${a}" → "${val(1)}" → "${val(2)}" → "${val(3)}`)], note: `増えた数は $${val(1) - val(0)}$、$${val(2) - val(1)}$、$${val(3) - val(2)}$。増え方も、2倍になっていく` }]) } : {}) }));
+  [1, 2, 3].forEach((x) => b.step(eq('y', `${val(x - 1)}×2=#c{${val(x)}}`), { label: `x＝${x} のとき`, desc: `1つ前の $${val(x - 1)}$ を2倍する`, fig: F.scene({ y: xs.slice(0, x + 1), mark: Object.fromEntries(xs.slice(x + 1).map((i) => [i, '？'])), pick: { [x]: 'b' }, hops: hopsAll('y', x + 1, '×2'), alt: `x が ${x} のとき y は ${val(x)}` }), fresh: true, ...(x === 1 ? { why: why('なぜ、「たす2」ではないの？', s.v === 'fold' ? '折ると、いま重なっている紙が**全部二重**になる。だから、2枚増えるのではなく、2倍になる。' : 'いまある細胞が、**全部2つに分かれる**。だから、2こ増えるのではなく、2倍になる。', [{ lines: [calc0(`${a}" → "${val(1)}" → "${val(2)}" → "${val(3)}`)], note: `増えた数は $${val(1) - val(0)}$、$${val(2) - val(1)}$、$${val(3) - val(2)}$。増え方も、2倍になっていく` }]) } : {}) }));
   b.add(say('はじめはゆっくり、あとから**急に**増える'), {
     label: 'グラフで見る',
     goal: '表の点をならべて、増え方を見る',

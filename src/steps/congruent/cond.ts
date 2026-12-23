@@ -1,8 +1,8 @@
 /* レベル2「合同条件」。
- *   cond 等しいとわかっている3つから、合同といえるかを調べる
- *   more 2つわかっているとき、あと1つ何があれば合同といえるか
+ *   cond 等しいと分かっている3つから、合同といえるかを調べる
+ *   more 2つ分かっているとき、あと1つ何があれば合同といえるか
  *
- * 核は「3つのことがわかれば、三角形は1つに決まる」。だから、どの問題でも、
+ * 核は「3つのことが分かれば、三角形は1つに決まる」。だから、どの問題でも、
  *   印をつける → 印の場所を見る → **その3つだけで三角形をかいてみる** → 条件を言う → 重ねる
  * の順に進む。合同といえない組（2組の辺と間にない角・3つの角）では、同じ3つをもつ、形のちがう三角形を、目の前で作って見せる。 */
 import { UserError } from '../../core/step.ts';
@@ -263,7 +263,7 @@ const facts = (x: readonly Six[]): string => x.map((s) => `$${s.m}$`).join('、'
 const askCount = (J: Judge): Quiz[] => {
   const T: Record<string, string> = { sss: '辺が 3組', sas: '辺が 2組と、角が 1組', ssa: '辺が 2組と、角が 1組', asa: '辺が 1組と、角が 2組', aas: '辺が 1組と、角が 2組', aaa: '角が 3組' };
   const ok = T[J.c];
-  return choose('等しいとわかっているのは、どれ？', ok, ['辺が 2組と、角が 1組', '辺が 1組と、角が 2組', '辺が 3組', '角が 3組'].filter((t) => t !== ok).map((t): [string, string] => [t, '図の印を数えよう。辺の印は「‖」、角の印は弧だよ']));
+  return choose('等しいと分かっているのは、どれ？', ok, ['辺が 2組と、角が 1組', '辺が 1組と、角が 2組', '辺が 3組', '角が 3組'].filter((t) => t !== ok).map((t): [string, string] => [t, '図の印を数えよう。辺の印は「‖」、角の印は弧だよ']));
 };
 /** 「間の角」「両はしの角」の場所を聞く */
 function askPlace(J: Judge, x: readonly Six[]): Quiz[] {
@@ -331,14 +331,14 @@ export function askWords(J: Judge, q: string = '使える合同条件は、ど�
               ]
             : [
                 ['3組の角がそれぞれ等しい', '印がついているのは、辺かな、角かな？'],
-                ['3つの辺がぜんぶ同じ長さ', 'それは、1つの三角形の3辺が等しいという意味になってしまう。「それぞれ」が大事だよ'],
+                ['3つの辺が全部同じ長さ', 'それは、1つの三角形の3辺が等しいという意味になってしまう。「それぞれ」が大事だよ'],
                 [COND.sas, cnt],
               ];
   return choose(q, ok, [...ng, ...(J.cond ? [[none, 'もう一度、印の数と場所を見よう。3つの条件の、どれかに当てはまるよ'] as [string, string]] : [])]);
 }
 const whyMark = (fig: Scene): Why => ({
   title: 'なぜ、同じ印をつけるの？',
-  rule: '印を見れば、**どことどこが等しいか** が、式を読みなおさなくても分かるから。',
+  rule: '印を見れば、**どことどこが等しいか** が、式を読み直さなくても分かるから。',
   blocks: [{ fig, note: '辺は「‖」の本数、角は弧の数が同じ所どうしが、等しい' }],
   warn: '印をつけてよいのは、等しいと **分かっている** 所だけ。等しそうに見える所には、つけない。',
 });
@@ -352,9 +352,9 @@ function whyPlace(J: Judge, x: readonly Six[], fig: Scene, D: Duo, mk: readonly 
       title: '「間の角」って、どこの角？',
       rule: `**2つの辺が出会う頂点** の角。$${p}$ と $${q}$ の、どちらにも入っている文字は $${U}$ だから、間の角は $∠${U}$。`,
       blocks: [
-        { fig: duoScene(D, '間の角の場所', [...two, { six: mid, n: J.c === 'sas' ? 1 : 2, pen: J.c === 'sas' ? 'c' : 'e', hot: true }]), note: J.c === 'sas' ? `$∠${U}$ が、2つの辺にはさまれている` : `間の角は、赤い $∠${U}$。わかっているのは $∠${NA[J.V]}$ なので、間の角ではない` },
+        { fig: duoScene(D, '間の角の場所', [...two, { six: mid, n: J.c === 'sas' ? 1 : 2, pen: J.c === 'sas' ? 'c' : 'e', hot: true }]), note: J.c === 'sas' ? `$∠${U}$ が、2つの辺にはさまれている` : `間の角は、赤い $∠${U}$。分かっているのは $∠${NA[J.V]}$ なので、間の角ではない` },
       ],
-      warn: '図の見た目ではなく、頂点の **文字** でたしかめると、まちがえない。',
+      warn: '図の見た目ではなく、頂点の **文字** で確かめると、まちがえない。',
     };
   }
   if (J.c === 'asa' || J.c === 'aas') {
@@ -367,7 +367,7 @@ function whyPlace(J: Judge, x: readonly Six[], fig: Scene, D: Duo, mk: readonly 
     };
   }
   return {
-    title: 'なぜ、6つぜんぶ調べなくていいの？',
+    title: 'なぜ、6つ全部調べなくていいの？',
     rule: '三角形には、辺が3つ、角が3つある。でも、**うまくえらんだ3つ** が決まると、残りの3つも、ひとりでに決まる。',
     blocks: [{ fig, note: J.c === 'sss' ? '3つの辺が決まると、3つの角も決まる' : 'では、3つの角だけを決めたら、どうだろう？ 次で、かいて確かめよう' }],
     warn: '3つなら何でもよい、というわけではない。使える組み合わせは、決まっている。',
@@ -417,7 +417,7 @@ const cond: Part = {
     sub: '等しいもの3つから見分ける',
     form: '△ABC と △DEF で、\n{a}\n{b}\n{c}\nこの2つは、合同といえる？\n（右の三角形は {d}）',
     f: [],
-    o: [0, 1, 2].map((i) => ({ name: `わかっていること${i + 1}`, items: [...SIX.slice(i), ...SIX.slice(0, i)].map(({ v, t }) => ({ v, t })) })).concat([TURNS]),
+    o: [0, 1, 2].map((i) => ({ name: `分かっていること${i + 1}`, items: [...SIX.slice(i), ...SIX.slice(0, i)].map(({ v, t }) => ({ v, t })) })).concat([TURNS]),
     ex: [vals('cond', [], ['ab', 'bc', 'bb', 'turn']), vals('cond', [], ['ab', 'bc', 'cc', 'flip']), vals('cond', [], ['bc', 'bb', 'cc', 'turn']), vals('cond', [], ['aa', 'bb', 'cc', 'same']), vals('cond', [], ['ab', 'aa', 'cc', 'flip'])],
     note: '辺と角を、好きに3つえらんでみよう',
     preview: (v) => {
@@ -450,7 +450,7 @@ function condJob(v: Vals): Job {
     solve() {
       const b = steps();
       const hot = (f: (m: Mk) => boolean): Mk[] => mk.map((m) => ({ ...m, hot: f(m) }));
-      b.start(x.map((s) => left(s.m)), { label: '問題を読む', goal: '2つの三角形が、合同といえるか調べる', desc: 'わかっているのは、この3つ。見た目は同じに見えるけれど、**理由** を言えるかな？', fig: duoScene(D, BASE_ALT) });
+      b.start(x.map((s) => left(s.m)), { label: '問題を読む', goal: '2つの三角形が、合同といえるか調べる', desc: '分かっているのは、この3つ。見た目は同じに見えるけれど、**理由** を言えるかな？', fig: duoScene(D, BASE_ALT) });
       markSteps(b, D, mk);
       placeSteps(b, D, J, x, mk);
       if (J.c === 'aas') restSteps(b, D, J, mk);
@@ -529,7 +529,7 @@ function placeSteps(b: Builder, D: Duo, J: Judge, x: readonly Six[], mk: readonl
     s = SA[sideNo(J.V, J.U)];
   const say2 = J.c === 'sas' ? `$∠${g}$ は、$${p}$ と $${q}$ の **間の角**` : J.c === 'ssa' ? `$∠${g}$ は、$${p}$ と $${q}$ の **間の角ではない**` : J.c === 'asa' ? `$${p}$ と $${q}$ は、$${s}$ の **両はしの角**` : `$∠${NA[J.out]}$ は、$${s}$ の **はしにない**`;
   b.group({ ...o, desc: say2, quiz: askPlace(J, x) });
-  b.step([say(two ? '等しいのは、**2組の辺** と **1組の角**' : '等しいのは、**1組の辺** と **2組の角**')], { label: '辺と角を数える', desc: '3つがそろったので、合同条件に当てはまるかもしれない。角の場所をたしかめよう', fig: hot((m) => m.six.side) });
+  b.step([say(two ? '等しいのは、**2組の辺** と **1組の角**' : '等しいのは、**1組の辺** と **2組の角**')], { label: '辺と角を数える', desc: '3つがそろったので、合同条件に当てはまるかもしれない。角の場所を確かめよう', fig: hot((m) => m.six.side) });
   const fig = hot((m) => !m.six.side || J.c === 'sas');
   b.step([say(say2)], {
     label: '角の場所を見る',
@@ -637,7 +637,7 @@ function clashSteps(b: Builder, D: Duo, J: Judge, mk: readonly Mk[]): void {
             const x = Math.min(FW - 27, Math.max(27, p[0] + 26 * Math.cos(r)));
             return [txt(`n${i}`, p, `#a{${NA[i]}}・#b{${ND[i]}}`, { dx: x - p[0], dy: Math.sin(r) >= 0 ? -18 : 18, size: 15, enter: 'none' })];
           }
-          /* 重ならない頂点：D は、△ABC の外がわに向けて書く */
+          /* 重ならない頂点：D は、△ABC の外側に向けて書く */
           const n = perp(unit(sub(p, D.a[at])));
           const s = dot(n, sub(ga, q2)) > 0 ? -14 : 14;
           return [vtx(`n${i}`, p, NA[i], ga, { pen: 'a', size: 15, d: 15, enter: 'none' }), txt(`m${i}`, q2, ND[i], { dx: s * n[0], dy: -s * n[1], pen: 'b', size: 15, enter: 'none' })];
@@ -684,7 +684,7 @@ const more: Part = {
     sub: '2つ分かっているとき',
     form: '△ABC と △DEF で、\n{a}\n{b}\nあと1つ、何が分かれば、\n合同といえる？\n（右の三角形は {c}）',
     f: [],
-    o: [0, 1].map((i) => ({ name: `わかっていること${i + 1}`, items: [...SIX.slice(i), ...SIX.slice(0, i)].map(({ v, t }) => ({ v, t })) })).concat([TURNS]),
+    o: [0, 1].map((i) => ({ name: `分かっていること${i + 1}`, items: [...SIX.slice(i), ...SIX.slice(0, i)].map(({ v, t }) => ({ v, t })) })).concat([TURNS]),
     ex: [vals('more', [], ['ab', 'bc', 'turn']), vals('more', [], ['bc', 'bb', 'flip']), vals('more', [], ['aa', 'bb', 'turn']), vals('more', [], ['bc', 'aa', 'turn'])],
     note: '答えは、1つとはかぎらない',
     preview: (v) => {
@@ -715,7 +715,7 @@ function moreJob(v: Vals): Job {
   const word = (J: Judge): string => (J.cond ? COND[J.cond].replace('がそれぞれ等しい', '') : J.c === 'aaa' ? '角ばかりになる' : '間の角でない');
   return {
     text: `${x.map((s) => s.t).join('、')} のとき、あと1つ何があれば合同？`,
-    ask: { text: `$△ABC$ と $△DEF$ で、${facts(x)} が分かっている。\n合同といえるには、あと1つ、何が分かればよい？ ぜんぶ答えよう。` },
+    ask: { text: `$△ABC$ と $△DEF$ で、${facts(x)} が分かっている。\n合同といえるには、あと1つ、何が分かればよい？ 全部答えよう。` },
     start: 'あと1つ、何が分かればよいか調べる',
     solve() {
       const b = steps();
@@ -750,7 +750,7 @@ function moreJob(v: Vals): Job {
             ? {
                 why: {
                   title: 'どうやって、もれなく見つけるの？',
-                  rule: '等しくできるものは、辺3つと角3つの **6つだけ**。わかっている2つをのぞいた、残りの4つを、順に調べればよい。',
+                  rule: '等しくできるものは、辺3つと角3つの **6つだけ**。分かっている2つをのぞいた、残りの4つを、順に調べればよい。',
                   blocks: [{ lines: [...lines] }, { text: '「辺が1つも無い」か「間にない角」になるものは、合同条件に当てはまらない。' }],
                   warn: '角を加えるときは、**どこの角か** で答えが変わる。',
                 },
@@ -776,15 +776,15 @@ function moreJob(v: Vals): Job {
       const g0 = good[0];
       b.add([say(`${good.map((c) => `$#c{${c.six.m}}$`).join('、')}\nの、**${one}**`)], {
         label: '答えをまとめる',
-        goal: '当てはまるものを、ぜんぶ書く',
+        goal: '当てはまるものを、全部書く',
         desc: `$○$ がついたのは ${good.length}つ。このうちの${one}が分かれば、合同といえる`,
         fig: duoScene(D, `${BASE_ALT}。加えればよい所を紫にしたところ`, [...mk, ...good.map((c) => nextMk(mk, c.six))]),
-        quiz: choose(`$${g0.six.m}$ を加えると、どの合同条件が使える？`, COND[g0.J.cond!], (['sas', 'asa', 'sss'] as const).map((c): [string, string] => [COND[c], '3つの印を見て、辺がいくつ、角がいくつ、どこにあるかを、たしかめよう'])),
+        quiz: choose(`$${g0.six.m}$ を加えると、どの合同条件が使える？`, COND[g0.J.cond!], (['sas', 'asa', 'sss'] as const).map((c): [string, string] => [COND[c], '3つの印を見て、辺がいくつ、角がいくつ、どこにあるかを、確かめよう'])),
       });
       return b.done({
         answer: `${good.map((c) => `$${c.six.m}$`).join('、')} の${one}`,
         check: `答えに入らないのは ${ng.map((c) => `$${c.six.m}$`).join('、')}。加えても、${J.c === 'aaa' ? '大きさが決まらない' : '間の角でないので、形が決まらない'}。`,
-        doneGoal: '足りない1つを、ぜんぶ見つけた！',
+        doneGoal: '足りない1つを、全部見つけた！',
       });
     },
   };

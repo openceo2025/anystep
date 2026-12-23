@@ -1,7 +1,7 @@
 /* 文字式の計算（中1）。ここには、入力の型と、画面に出す文を書く。
  *
  *   calc.ts    式を計算する（計算そのものは engine.ts）      pair.ts   A・B と名前をつけた2つの式
- *   parts.ts   項と係数・一次式を選ぶ                         back.ts   □ にあてはまる式・まちがいをなおす
+ *   parts.ts   項と係数・一次式を選ぶ                         back.ts   □ に当てはまる式・まちがいを直す
  *   make.ts    出題                                          points.ts まとめ
  *   tree.ts    打った式を、1手ずつ変えられる木にする          stage.ts・tiles.ts タイルの図
  *   whys.ts・quiz.ts・figs.ts・flow.ts  なぜ？・問い・説明の図 */
@@ -79,9 +79,9 @@ function text(p: P): string {
     case 'pick':
       return cut(`一次式を選ぶ：${p.es.map((e) => minus(e.s)).join('、')}`, '一次式を選ぶ');
     case 'back':
-      return cut(`□${p.op === 'add' ? '+' : '−'}(${minus(p.sp)})=${minus(p.sr)}`, '□ にあてはまる式');
+      return cut(`□${p.op === 'add' ? '+' : '−'}(${minus(p.sp)})=${minus(p.sr)}`, '□ に当てはまる式');
     default:
-      return cut(`${minus(p.sp)} を、まちがえて${p.op === 'add' ? 'ひいた' : 'たした'}計算`, '計算まちがいをなおす');
+      return cut(`${minus(p.sp)} を、まちがえて${p.op === 'add' ? 'ひいた' : 'たした'}計算`, '計算まちがいを直す');
   }
 }
 function ask(p: P): Ask {
@@ -99,7 +99,7 @@ function ask(p: P): Ask {
       return { text: 'つぎの中から、**一次式**をすべて選ぼう。', lines: pair.every((x) => mWidth(mx(x)) < 19) ? pair.map((x) => ctr(x)) : s.map((x) => ctr(x)) };
     }
     case 'back':
-      return { text: '□ にあてはまる式を求めよう。', lines: [ctr(`□${p.op === 'add' ? '+' : '-'}${wrap(p.sp)}=${p.sr}`)] };
+      return { text: '□ に当てはまる式を求めよう。', lines: [ctr(`□${p.op === 'add' ? '+' : '-'}${wrap(p.sp)}=${p.sr}`)] };
     default:
       return { text: p.op === 'add' ? `ある式に $${p.sp}$ をたすところを、まちがえて**ひいて**しまい、答えが $${p.sr}$ になった。正しい答えを求めよう。` : `ある式から $${p.sp}$ をひくところを、まちがえて**たして**しまい、答えが $${p.sr}$ になった。正しい答えを求めよう。` };
   }
@@ -107,7 +107,7 @@ function ask(p: P): Ask {
 /** 項が1つだけの正の式なら、（ ）は書かない */
 const wrap = (s: string): string => (/^[0-9.]*[a-z]?$/.test(s) || /^\[[^+-]*\][a-z]?$/.test(s) ? s : `(${s})`);
 
-/** 2文の説明が1行に入らないときは、文の切れ目で改行する（行がふえないときだけ）。文のとちゅうで折れるより、読みやすい */
+/** 2文の説明が1行に入らないときは、文の切れ目で改行する（行がふえないときだけ）。文の途中で折れるより、読みやすい */
 const LINE = 22;
 const wide = (s: string): number => s.split('$').reduce((w, p, i) => w + (i % 2 ? mWidth(mx(p)) : [...p.replace(/\*\*/g, '')].reduce((a, c) => a + (/[ -~]/.test(c) ? 0.56 : 1), 0)), 0);
 const rows = (s: string): number => Math.max(1, Math.ceil(wide(s) / LINE));
@@ -118,13 +118,13 @@ function tidy(s: string): string {
 
 function solve(p: P): KitSolution {
   const sol = p.k === 'calc' ? solveCalc(p) : 'A' in p ? solvePair(p) : p.k === 'terms' ? solveTerms(p) : p.k === 'pick' ? solvePick(p) : solveBack(p);
-  if (sol.S.length > MAX_ROWS) throw new UserError('とちゅうの行が多くなりすぎます。式を2つに分けて入れてください');
+  if (sol.S.length > MAX_ROWS) throw new UserError('途中の行が多くなりすぎます。式を2つに分けて入れてください');
   /* 問いが1つも作れなかったとき（0 になる式など）は、答えをたずねる */
   if (!sol.G.some((g) => g.quiz?.length)) {
     const q = choose('計算すると、どれ？', sol.answer.split('（')[0], [
       ['$1$', 'もう一度、順に計算してみよう'],
-      ['$x$', '文字の項が残るか、たしかめよう'],
-      ['$0$', '残る項が無いか、たしかめよう'],
+      ['$x$', '文字の項が残るか、確かめよう'],
+      ['$0$', '残る項が無いか、確かめよう'],
     ]);
     if (q.length) sol.G[sol.G.length - 1].quiz = q;
   }
@@ -138,7 +138,7 @@ function solve(p: P): KitSolution {
       if (ok.length && ok.length < all.length) b.lines = ok;
     }
   [...sol.S, ...sol.G].forEach((x) => (x.desc = tidy(x.desc)));
-  /* なぜ？の題は、ただの文字で出る。式のとちゅうや、「3x」と「は」のあいだで折れないように、折れない空白（U+00A0）にする */
+  /* なぜ？の題は、ただの文字で出る。式の途中や、「3x」と「は」のあいだで折れないように、折れない空白（U+00A0）にする */
   for (const { why } of sol.S) if (why) why.title = why.title.split('$').map((x, i) => (i % 2 ? plain(x).replace(/ /g, '\u00a0') : i ? x.replace(/^ /, '\u00a0') : x)).join('');
   return sol;
 }
@@ -235,10 +235,10 @@ export const theme: Theme<P> = {
     },
     {
       k: 'back',
-      name: '□にあてはまる式',
+      name: '□に当てはまる式',
       group: '逆に考える',
       sub: 'もとの式にもどる',
-      form: '□ {a} ( {0} )\n＝ {1}\nの □ にあてはまる式を求める',
+      form: '□ {a} ( {0} )\n＝ {1}\nの □ に当てはまる式を求める',
       f: [
         { name: '□ の右の式', keys: [...ALL], size: 'l' },
         { name: '答えの式', keys: [...ALL], size: 'l' },
@@ -257,7 +257,7 @@ export const theme: Theme<P> = {
     },
     {
       k: 'miss',
-      name: 'まちがいをなおす',
+      name: 'まちがいを直す',
       group: '逆に考える',
       sub: 'たす・ひくをまちがえた',
       form: '{0} を、ある式\n{a}\n答えが {1} になった。\n正しい答えを求める',
@@ -289,9 +289,9 @@ export const theme: Theme<P> = {
       case 'pick':
         return '一次式を、すべて見つける';
       case 'back':
-        return '□ にあてはまる式を求める';
+        return '□ に当てはまる式を求める';
       case 'miss':
-        return 'まちがいをなおして、正しい答えを求める';
+        return 'まちがいを直して、正しい答えを求める';
       default:
         return 'いちばん簡単な式にする';
     }

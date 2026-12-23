@@ -265,7 +265,7 @@ test('pythause：断る文の長さは、√ のままの数でも言う', () =>
   throwsUser(theme, 'map', ['4', '0', '0'], ['25000'], '高く');
 });
 
-/** 「なぜ？」の中の文字を、ぜんぶつなげる */
+/** 「なぜ？」の中の文字を、全部つなげる */
 const whyText = (k: string, f: string[], o: string[], i: number): string => JSON.stringify(solveOf(theme, k, f, o).S.flatMap((s) => (s.why ? [s.why] : []))[i]);
 test('pythause：「なぜ？」が、すぐあとの問いの答えを先に見せない', () => {
   /* 1つめの「なぜ？」に、2乗の式を書かない（このあとに「EG を求める式は？」の問いがある） */

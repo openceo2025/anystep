@@ -24,7 +24,7 @@ const KEY: Record<string, string> = { '∠P': 'APC', '∠BAD': 'BAD', '∠ABC': 
 const pOf = (p: OutP): Rat => qsub(p.a, p.b);
 const given = (p: OutP): readonly [Rat, Rat] => (p.w === 'p' ? [p.a, p.b] : p.w === 'a' ? [pOf(p), p.b] : [pOf(p), p.a]);
 
-/** 図の置き方。円の半径は、P までのきょりに合わせて決める（P が遠いほど、円を小さくする） */
+/** 図の置き方。円の半径は、P までの距離に合わせて決める（P が遠いほど、円を小さくする） */
 function place(p: OutP): { R: number; c: P2; at: Record<string, number>; P: P2 } {
   const a = num(p.a),
     b = num(p.b);

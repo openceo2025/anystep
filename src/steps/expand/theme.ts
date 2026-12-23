@@ -2,7 +2,7 @@
  * 核になる見方は「かけ算は、長方形の面積。分けて、たし合わせる」。
  *   core.ts    問題の形・打ったものの読みとり・タイトルと問題文
  *   flow.ts    式の展開・わり算・公式に入れる・長方形の面積   hole.ts  穴うめ
- *   hissan.ts  筆算                                         hunt.ts  係数だけを求める・合っているかをたしかめる
+ *   hissan.ts  筆算                                         hunt.ts  係数だけを求める・合っているかを確かめる
  *   make.ts    出題                                         points.ts まとめ
  * 1手ずつの流れは src/kit/multi.ts、面積の図は src/figure/areafig.ts（どちらも、ほかの単元でも使う共通の部品）。 */
 import { UserError } from '../../core/step.ts';

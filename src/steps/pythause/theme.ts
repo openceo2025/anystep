@@ -42,7 +42,7 @@ export const theme: Theme<Job> = {
       return p.solve();
     } catch (e) {
       /* 打った数には √ が無いのに「√ の中の数が…」と言われても、何を直すのか分からない。言いかえる */
-      if (e instanceof UserError && e.message.startsWith('√ の中の数が大きすぎ')) throw new UserError('計算のとちゅうの数が、こまかく（大きく）なりすぎます。もう少し、きりのよい数にしてください');
+      if (e instanceof UserError && e.message.startsWith('√ の中の数が大きすぎ')) throw new UserError('計算の途中の数が、こまかく（大きく）なりすぎます。もう少し、きりのよい数にしてください');
       if (!(e instanceof UserError) || !e.message.startsWith('けた数')) throw e;
       /* 図の文字がぶつかったときは、文字を小さくして、もう1回だけためす */
       tight.on = true;

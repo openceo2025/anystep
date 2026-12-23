@@ -146,7 +146,7 @@ export const PLACES: Place[] = [
     ux: '時間',
     uy: "'km'",
     y: '残りの道のり',
-    b0: 'ぜんぶの道のり',
+    b0: '全部の道のり',
     r0: '進んだ道のり',
     when: (n) => `${n} 時間後`,
     say: (b, r) => `${b} km はなれた町まで、時速 ${r} km で進む。`,
@@ -164,7 +164,7 @@ export const PLACES: Place[] = [
     ux: '分',
     uy: "'m'",
     y: '残りの道のり',
-    b0: 'ぜんぶの道のり',
+    b0: '全部の道のり',
     r0: '進んだ道のり',
     when: (n) => `${n} 分後`,
     say: (b, r) => `家から ${b} m はなれた駅まで、分速 ${r} m で進む。`,
@@ -290,7 +290,7 @@ class PlaceFig {
       size: 14,
     });
   }
-  /** 図にする。y 軸の目もりの数字は、いちばん左の棒にかくれないように、棒の外がわへ出す */
+  /** 図にする。y 軸の目もりの数字は、いちばん左の棒にかくれないように、棒の外側へ出す */
   private scene(v: FuncView): Scene {
     const s = this.F.scene(v),
       dx = -(BAR / 2) * this.F.board!.kx - 5;
@@ -393,7 +393,7 @@ const baseWhy = (p: Base, G: PlaceFig): Why => {
     `$x=0$ のとき、$y$ は 0 ではなく $${p.bs}$。**はじめの量から出発**して、増えたり減ったりする。`,
     [
       { play: [G.show(1), G.show(2, { hops: [hop('x', 0, 1, '+1'), hop('y', 0, 1, sOf(l, l.a))] }), G.show(p.n)], note: pl.dn ? '紫の点線が、はじめの量。そこから、点線の分だけ減っていく' : '紫の部分が、はじめの量。その上に、緑の部分がつみ重なる' },
-      { lines: [eq('y', `#d{${p.bs}}${sOf(l, l.a) === '+1' ? '+' : sOf(l, l.a) === '-1' ? '-' : `#c{${sOf(l, l.a)}}`}x`)], note: `はじめの量 $#d{${p.bs}}$ に、変わった分をあわせる` },
+      { lines: [eq('y', `#d{${p.bs}}${sOf(l, l.a) === '+1' ? '+' : sOf(l, l.a) === '-1' ? '-' : `#c{${sOf(l, l.a)}}`}x`)], note: `はじめの量 $#d{${p.bs}}$ に、変わった分を合わせる` },
     ],
     `$y=${linMx({ ...l, b: Q(0) })}$ だけだと、$x=0$ のとき $y=0$ になってしまう。`,
   );
@@ -707,7 +707,7 @@ function solveCtxr(p: Ctxr): ReturnType<Mod<Ctxr>['solve']> {
       'なぜ、$x$ に範囲があるの？',
       '式だけなら $x$ にどんな数でも入る。でも、**本当に起きること**には、始まりと終わりがある。',
       [
-        { fig: scene(g, [...g.line('f', A, B, { o: 0.3, dash: true }), ...R.at(2, { yt: [false, false], rays: [false, false] })], '変域の外がわは、うすい点線'), note: '点線の所は、計算はできても、起きないこと' },
+        { fig: scene(g, [...g.line('f', A, B, { o: 0.3, dash: true }), ...R.at(2, { yt: [false, false], rays: [false, false] })], '変域の外側は、うすい点線'), note: '点線の所は、計算はできても、起きないこと' },
         { text: `$x<0$ ${pl.before}。\n$x>${X}$ のときは、${pl.after}。` },
       ],
       '身のまわりの問題では、グラフも変域の中だけにする。',

@@ -35,12 +35,12 @@ interface A1 {
   x: Rat;
   qs: Rat[];
   ask: 'in' | 'out';
-  /** 「x」が1つだけで、ほかはぜんぶ数か（ひき算だけで求められる） */
+  /** 「x」が1つだけで、ほかは全部数か（ひき算だけで求められる） */
   plain: boolean;
 }
 /** 角の文字。数なら 110°、x だけなら x、式なら x+20 */
 const lab = (p: Poly): string => (pvars(p).length ? pMxs(p, true) : dg(coefOf(p, 'x', 0)));
-/** ぜんぶたした式 */
+/** 全部たした式 */
 const joined = (ps: readonly Poly[]): string => ps.map((q, i) => (i && !pMxs(q, true).startsWith('-') ? '+' : '') + pMxs(q, true)).join('');
 const isX = (p: Poly): boolean => pvars(p).length > 0;
 /** 色：分かっている角は順に、x の角は赤 */
@@ -98,13 +98,13 @@ export const mis: Sub<A1> = {
       S = ask === 'in' ? inSum(n) : 360,
       c = sumQ(...ps.map((p) => coefOf(p, 'x', 1))),
       k = sumQ(...ps.map((p) => coefOf(p, 'x', 0)));
-    if (c.n === 0) throw new UserError('x が消えてしまい、大きさが決まりません。x の数を見なおしてください');
+    if (c.n === 0) throw new UserError('x が消えてしまい、大きさが決まりません。x の数を見直してください');
     const x = qdiv(qsub(Q(S), k), c);
     const qs = ps.map((p) => qadd(qmul(coefOf(p, 'x', 1), x), coefOf(p, 'x', 0)));
     qs.forEach((q, i) => {
       if (num(q) <= 0)
-        throw new UserError(isX(ps[i]) && ps.filter(isX).length === 1 ? `ほかの角の和が ${dt(k)} で、もう${ask === 'in' ? `${gon(n)}の内角の和 ${S}°` : '外角の和 360°'} 以上あります。角を小さくしてください` : `${i + 1}つめの角が、0° 以下になってしまいます。角を見なおしてください`);
-      if (num(q) >= 180) throw new UserError(`${i + 1}つめの角が ${dt(q)} で、180° 以上になってしまいます。へこみのない多角形になるように、角を見なおしてください`);
+        throw new UserError(isX(ps[i]) && ps.filter(isX).length === 1 ? `ほかの角の和が ${dt(k)} で、もう${ask === 'in' ? `${gon(n)}の内角の和 ${S}°` : '外角の和 360°'} 以上あります。角を小さくしてください` : `${i + 1}つめの角が、0° 以下になってしまいます。角を見直してください`);
+      if (num(q) >= 180) throw new UserError(`${i + 1}つめの角が ${dt(q)} で、180° 以上になってしまいます。へこみのない多角形になるように、角を見直してください`);
       checkFig(ask === 'in' ? num(q) : 180 - num(q), `${i + 1}つめの角`);
     });
     const xs = ps.filter(isX);
@@ -160,7 +160,7 @@ export const mis: Sub<A1> = {
         quiz: chooseVal(`${gon(n)}の外角の和は？`, '$360°$', [
           [`$${inSum(n) === 360 ? 540 : inSum(n)}°$`, inSum(n) === 360 ? '外角を1か所に集めると、何周になる？' : 'それは**内角**の和。外角の和は、いつも同じだよ'],
           ['$180°$', '外角を1か所に集めると、ちょうど1周になるよ'],
-          [`$180°×${n}$`, 'それは、内角と外角を、ぜんぶたした角だよ'],
+          [`$180°×${n}$`, 'それは、内角と外角を、全部たした角だよ'],
         ]),
         why: whyWalk(Math.max(3, n), n > 6 ? '六角形の例。' : ''),
       });
@@ -175,15 +175,15 @@ export const mis: Sub<A1> = {
         parts: known,
         label: `${W}の和からひく`,
         goal: `${W}の和から、分かっている角をひく`,
-        desc: `${W}の和 $${S}°$ から、分かっている角をぜんぶひいた残りが ${M(X)}`,
+        desc: `${W}の和 $${S}°$ から、分かっている角を全部ひいた残りが ${M(X)}`,
         ng: [num(q360) > 0 && num(q360) < 180 && num(q360) !== num(p.x) && [M(dg(q360)), inn ? `$360°$ は外角の和。${gon(n)}の内角の和からひこう` : '内角の和ではなくて、**外角**の和からひこう']],
         first: inn ? {} : bd.show(f0),
         end: bd.show(misFig(p, { solved: true })),
-        why: why('なぜ、ひき算で出るの？', `${tu(n)}の${W}をぜんぶたすと $${S}°$。分かっている ${tu(n - 1)}をのぞけば、のこりは1つ分。`, [
+        why: why('なぜ、ひき算で出るの？', `${tu(n)}の${W}を全部たすと $${S}°$。分かっている ${tu(n - 1)}をのぞけば、残りは1つ分。`, [
           { lines: [eq(`#e{x}+${known.map((k) => k.s).join('+')}`, `${S}°`), eq(`#e{x}+${dg(sum)}`, `${S}°`)], note: 'たし算の式に書いてから、分かっている角を右へ移す、と考えてもよい' },
         ]),
       });
-      return b.done({ answer: M(`∠x=${dg(p.x)}`), check: `ぜんぶたすと、${M(`${p.qs.map((q) => dg(q)).join('+')}`)} で、ちょうど ${M(`${S}°`)}`, doneGoal: GOT });
+      return b.done({ answer: M(`∠x=${dg(p.x)}`), check: `全部たすと、${M(`${p.qs.map((q) => dg(q)).join('+')}`)} で、ちょうど ${M(`${S}°`)}`, doneGoal: GOT });
     }
     const join = joined(p.ps);
     /* 数だけの角は、先にたして1つにしておく（方程式の行が長くならず、どこを見ればよいかが分かる） */
@@ -192,15 +192,15 @@ export const mis: Sub<A1> = {
     const E = new LinEq([joined(p.ps.filter(isX)), ...(nums.length ? [nMx(total, true)] : [])].join('+'), `${S}`, { v: 'x' });
     b.add(eq(p.ps.map((q, i) => (i && !pMxs(q, true).startsWith('-') ? '+' : '') + col(pens[i], pMxs(q, true))).join(''), `${S}`), {
       label: '方程式を作る',
-      goal: `${W}をぜんぶたした式を作る`,
+      goal: `${W}を全部たした式を作る`,
       desc: `${tu(n)}の${W}をたすと $${S}°$（式では ° を省いて書く）`,
       ...bd.show(f0),
       quiz: chooseVal('どんな方程式ができる？', `$${join}=${S}$`, [
-        [`$${join}=${S === 360 ? 540 : 360}$`, inn ? (S === 360 ? '四角形の内角の和を、もう一度たしかめよう' : 'いつも $360°$ なのは、外角の和だよ') : '外角の和は、何角形でも同じだったね'],
-        [`$${join}=${S + 180}$`, `${W}の和を、もう一度たしかめよう`],
+        [`$${join}=${S === 360 ? 540 : 360}$`, inn ? (S === 360 ? '四角形の内角の和を、もう一度確かめよう' : 'いつも $360°$ なのは、外角の和だよ') : '外角の和は、何角形でも同じだったね'],
+        [`$${join}=${S + 180}$`, `${W}の和を、もう一度確かめよう`],
         [`$${join}=${n > 3 && inn && S - 180 !== 360 ? S - 180 : 180}$`, `角は ${tu(n)}あるよ。${W}の和は何度？`],
       ]),
-      why: why('なぜ、式が作れるの？', `どの角も、数か $x$ の式で書けている。${W}の和が $${S}°$ と分かっているから、**ぜんぶたした式**が作れる。`, [{ lines: p.ps.map((q, i) => eq(`"${i + 1}つめ"`, `#${pens[i]}{${lab(q)}}`)) }]),
+      why: why('なぜ、式が作れるの？', `どの角も、数か $x$ の式で書けている。${W}の和が $${S}°$ と分かっているから、**全部たした式**が作れる。`, [{ lines: p.ps.map((q, i) => eq(`"${i + 1}つめ"`, `#${pens[i]}{${lab(q)}}`)) }]),
     });
     if (nums.length > 1) b.add(E.line(), { label: '数の角をたす', goal: '分かっている角を、先に1つにまとめる', desc: `数だけの角をたすと ${M(nMx(total, true))}` });
     E.solve(b, { fold: '方程式を解く', goal: 'x の値を求める', fig: (done) => (done ? bd.show(misFig(p, { solved: true })) : null) });
@@ -251,7 +251,7 @@ function mixFig(p: A2, o: { conv?: number; solved?: boolean; xo?: string } = {})
   const ps = place(p.as.map((a) => num(outerOf(a))));
   let k = 0;
   const angs: AngSpec[] = [];
-  /* conv は、外角になおしおわった内角の数（1手で1つずつ、なおしていく） */
+  /* conv は、外角に直しおわった内角の数（1手で1つずつ、なおしていく） */
   const inner = p.as.filter((a) => a.t === 'in' && !a.x);
   const conv = p.as.map((a) => a.t === 'in' && (a.x ? o.xo !== undefined : inner.indexOf(a) < (o.conv ?? 0)));
   const rays = p.as.flatMap((a, i) => (a.t === 'out' || conv[i] ? [rayOf(ps, i, 34)] : []));
@@ -269,14 +269,14 @@ export const mix: Sub<A2> = {
     name: '内角と外角',
     group: '角を求める',
     sub: '内角と外角がまざった図',
-    form: '多角形の内角 {0}（度）、\n外角 {1}（度）が分かっている。\nのこりの1つの {a} の大きさは？',
+    form: '多角形の内角 {0}（度）、\n外角 {1}（度）が分かっている。\n残りの1つの {a} の大きさは？',
     f: [
       { name: '内角', keys: [','], ops: '.', size: 'l' },
       { name: '外角', keys: [','], ops: '.', size: 'l' },
     ],
     o: [
       {
-        name: 'のこりの角',
+        name: '残りの角',
         items: [
           { v: 'in', t: '内角' },
           { v: 'out', t: '外角' },
@@ -303,9 +303,9 @@ export const mix: Sub<A2> = {
       if (ins[i]) list.push({ q: ins[i], x: false, t: 'in' });
     }
     const xo = qsub(Q(360), sumQ(...list.map(outerOf)));
-    if (num(xo) <= 0) throw new UserError(`分かっている角を外角になおしてたすと ${dt(qsub(Q(360), xo))} で、もう 360° 以上あります。外角を小さくするか、内角を大きくしてください`);
-    if (num(xo) >= 180) throw new UserError(`のこりの外角が ${dt(xo)} で、180° 以上になってしまいます。角の数をふやすか、外角を大きくしてください`);
-    checkFig(180 - num(xo), 'のこりの角');
+    if (num(xo) <= 0) throw new UserError(`分かっている角を外角に直してたすと ${dt(qsub(Q(360), xo))} で、もう 360° 以上あります。外角を小さくするか、内角を大きくしてください`);
+    if (num(xo) >= 180) throw new UserError(`残りの外角が ${dt(xo)} で、180° 以上になってしまいます。角の数をふやすか、外角を大きくしてください`);
+    checkFig(180 - num(xo), '残りの角');
     list.splice(Math.floor((m + 1) / 2), 0, { q: ask === 'out' ? xo : qsub(Q(180), xo), x: true, t: ask });
     return { as: list, ask };
   },
@@ -327,7 +327,7 @@ export const mix: Sub<A2> = {
       fo = outerOf(f);
     b.group({
       label: '外角にそろえる',
-      goal: '内角を、となりの外角になおす',
+      goal: '内角を、となりの外角に直す',
       desc: '内角と外角がまざったままでは、たせない。和がいつも $360°$ の**外角**にそろえる',
       quiz: chooseVal(`内角 $${dg(f.q)}$ の、となりの外角は？`, M(dg(fo)), [
         [M(dg(f.q)), '等しくなるのは、$90°$ のときだけ。合わせて一直線になるよ'],
@@ -338,7 +338,7 @@ export const mix: Sub<A2> = {
     });
     ins.forEach((a, i) => {
       const s = `#${a.pen}{${dg(a.q)}}`;
-      b.step(eq(`${s}の"となり"`, `180°-${s}=${dg(outerOf(a))}`), { label: ins.length > 1 ? `内角をなおす（${i + 1}つめ）` : '内角をなおす', desc: `内角 ${M(s)} の、となりの外角は ${M(dg(outerOf(a)))}`, ...bd.show(mixFig(p, { conv: i + 1 })), ...(i === 0 ? { why: whyLine(n, 1) } : {}) });
+      b.step(eq(`${s}の"となり"`, `180°-${s}=${dg(outerOf(a))}`), { label: ins.length > 1 ? `内角を直す（${i + 1}つめ）` : '内角を直す', desc: `内角 ${M(s)} の、となりの外角は ${M(dg(outerOf(a)))}`, ...bd.show(mixFig(p, { conv: i + 1 })), ...(i === 0 ? { why: whyLine(n, 1) } : {}) });
     });
     const lhs = x.t === 'out' ? X : '#g{∠x"の外角"}';
     minus(b, {
@@ -347,7 +347,7 @@ export const mix: Sub<A2> = {
       parts: list.map((a) => ({ s: `#${a.pen}{${dg(outerOf(a))}}`, q: outerOf(a) })),
       label: '360° からひく',
       goal: '外角の和 360° から、分かっている外角をひく',
-      desc: '外角の和は、何角形でも $360°$。分かっている外角を、ぜんぶひく',
+      desc: '外角の和は、何角形でも $360°$。分かっている外角を、全部ひく',
       q: x.t === 'out' ? '$∠x$ の大きさは？' : '$∠x$ の、となりの外角は？',
       ng: [x.t === 'in' && [M(dg(x.q)), 'それは内角のほうの大きさ。まず、外角を求めているよ']],
       why: whyWalk(n, n > 6 ? '六角形の例。' : ''),

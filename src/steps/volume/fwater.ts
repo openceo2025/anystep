@@ -430,7 +430,7 @@ export class PourFig {
       if (q > 0.001) out.push(...round('lw', r, r, h * q, { at, side: WATER, top: { pen: 'a', fill: 0.22 }, pen: 'a', w: 1.4 }));
       out.push(...round('lg', r, r, h, { at, side: { fill: 0.02 }, top: { fill: 0 } }));
     } else {
-      /* 半球のおわん：水の量にあわせて、水面の高さを決める */
+      /* 半球のおわん：水の量に合わせて、水面の高さを決める */
       let lo = 0,
         hi = 1;
       for (let i = 0; i < 30; i++) {
@@ -495,7 +495,7 @@ export class PourFig {
   /** 左の水が、右の容器にうつっていく動き */
   move(from: Scene, d: string = 'x'): Shot {
     const f = this.f,
-      alt = '左の水を、ぜんぶ右の容器にうつした図';
+      alt = '左の水を、全部右の容器にうつした図';
     const fig = put(f, [this.left(0), this.right(1), this.labs({ d })], alt);
     const y0 = (this.from === 'half' ? this.r : this.h) * CP;
     const at = (u: number): Scene => {
@@ -700,7 +700,7 @@ export class RollFig {
     const low = k > 0 && lab.r2 ? [seg('r2l', [c[0] * k, c[1] * k], [e[0] * k, e[1] * k], { pen: 'b', w: 2.4 }), txt('r2t', [e[0] * k, e[1] * k], lab.r2, { pen: 'b', size: 14, dx: k > 0.5 ? -2 : 1, dy: -11, anchor: k > 0.5 ? 'c' : 'l' })] : [];
     return [seg('rl', c, e, { pen: 'b', w: 2.6 }), txt('rt', [3.08 * Math.cos(th), 3.08 * Math.sin(th)], lab.r, { pen: 'b', dx: 6, anchor: 'l' }), ...low];
   }
-  /** 紙コップの側面の長さ。コップの下がわのふちにそえる */
+  /** 紙コップの側面の長さ。コップの下側のふちにそえる */
   private side(): El[] {
     const { L, r, c, lab } = this;
     if (c <= 0) return [];

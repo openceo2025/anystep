@@ -101,7 +101,7 @@ export const CONS: Con[] = [
     goal: eqA('AOP', 'BOP'),
     means: '$OP$ が $∠XOY$ を2等分する',
     aid: ['AP', 'BP'],
-    aidNg: ['$AB$ だけ', '$OP$ の両がわに、三角形が1つずつできるかな？ $∠AOP$ と $∠BOP$ をふくむ三角形をつくろう'],
+    aidNg: ['$AB$ だけ', '$OP$ の両側に、三角形が1つずつできるかな？ $∠AOP$ と $∠BOP$ をふくむ三角形をつくろう'],
     ng: [
       ['$∠AOP=∠BOP$', 'それは、これから示すこと（結論）だよ。作図の **手順** に書いてあることをえらぼう'],
       ['$OA=AP$', '①と②で、コンパスの開きが同じとは、書いていないよ'],
@@ -129,7 +129,7 @@ export const CONS: Con[] = [
     goal: eqS('AM', 'BM'),
     means: '$M$ が $AB$ の中点になる',
     aid: ['AP', 'BP', 'AQ', 'BQ'],
-    aidNg: ['$AP$ と $AQ$ だけ', '三角形が、片がわにしかできないよ。くらべる相手が要るね'],
+    aidNg: ['$AP$ と $AQ$ だけ', '三角形が、片側にしかできないよ。くらべる相手が要るね'],
     ng: [
       ['$AM=BM$', 'それは、これから示すこと（結論）だよ。作図の **手順** に書いてあることをえらぼう'],
       ['$PQ=AB$', '$PQ$ と $AB$ の長さは、コンパスでくらべていないよ'],
@@ -157,7 +157,7 @@ export const CONS: Con[] = [
     goal: perpL('PQ', 'AB'),
     means: '$PQ$ が $AB$ に垂直になる',
     aid: ['AP', 'BP', 'AQ', 'BQ'],
-    aidNg: ['$AP$ と $AQ$ だけ', '三角形が、片がわにしかできないよ。くらべる相手が要るね'],
+    aidNg: ['$AP$ と $AQ$ だけ', '三角形が、片側にしかできないよ。くらべる相手が要るね'],
     ng: [
       ['$PQ⊥AB$', 'それは、これから示すこと（結論）だよ。作図の **手順** に書いてあることをえらぼう'],
       ['$PM=QM$', '図ではそう見えるけれど、手順には書いていないよ'],
@@ -185,7 +185,7 @@ export const CONS: Con[] = [
     goal: perpL('PQ', 'XY'),
     means: '$PQ$ が $XY$ に垂直になる',
     aid: ['QA', 'QB'],
-    aidNg: ['$QA$ だけ', '三角形が、片がわにしかできないよ。くらべる相手が要るね'],
+    aidNg: ['$QA$ だけ', '三角形が、片側にしかできないよ。くらべる相手が要るね'],
     ng: [
       ['$PQ⊥XY$', 'それは、これから示すこと（結論）だよ。作図の **手順** に書いてあることをえらぼう'],
       ['$PA=PQ$', '①と②では、コンパスの開きがちがうよ'],
@@ -213,7 +213,7 @@ export const CONS: Con[] = [
     goal: perpL('PQ', 'XY'),
     means: '$PQ$ が $XY$ に垂直になる',
     aid: ['PA', 'PB', 'QA', 'QB'],
-    aidNg: ['$PA$ と $QA$ だけ', '三角形が、片がわにしかできないよ。くらべる相手が要るね'],
+    aidNg: ['$PA$ と $QA$ だけ', '三角形が、片側にしかできないよ。くらべる相手が要るね'],
     ng: [
       ['$PQ⊥XY$', 'それは、これから示すこと（結論）だよ。作図の **手順** に書いてあることをえらぼう'],
       ['$PA=QA$', '①と②で、コンパスの開きが同じとは、書いていないよ'],
@@ -312,7 +312,7 @@ export function conScene(c: Con, F: ProofFig, k: number, alt: string): Scene {
   return F.scene({ alt, part: { segs, pts }, extra: [...els, ...ring] });
 }
 export const arcsOf = (c: Con): ArcDef[] => c.stages.flatMap((s) => s.arcs ?? []);
-/** 図の、いちばん外がわまで入るように、弧をあずけておく */
+/** 図の、いちばん外側まで入るように、弧をあずけておく */
 export const conFig = (c: Con, d: Dia): ProofFig => new ProofFig(d, { extra: arcEls(d.P, arcsOf(c), { faint: true }) });
 
 const con: Part = {
@@ -413,7 +413,7 @@ function conJob(c: Con): Job {
             ? {
                 why: {
                   title: 'コンパスの跡が、なぜ仮定になるの？',
-                  rule: '円は、中心から **同じきょり** の点の集まり。開きを変えなければ、とった長さは、かならず等しい。',
+                  rule: '円は、中心から **同じ距離** の点の集まり。開きを変えなければ、とった長さは、かならず等しい。',
                   blocks: [{ play: [all, ...c.hyps.map((_, k) => eqFig(k))], note: '緑の点線が、同じ開きでとった長さ' }],
                   warn: '「等しく見えるから」ではなく「**同じ半径だから**」と言う。作図の手順に書いてあることが、仮定。',
                 },
@@ -440,7 +440,7 @@ function conJob(c: Con): Job {
         fig: F.scene({ alt: altOf(d, alt, [...M, goalMark]), marks: [...M, goalMark] }),
         quiz: choose(`「${plainText(c.means)}」を、式で書くと？`, goal, [
           ...c.hyps.slice(0, 1).map((h): [string, string] => [`$${factMx(d, h.f)}$`, 'それは仮定。コンパスで等しくとった長さだよ']),
-          [goalNg(d, c.goal), '図の、どの部分の話かを、もう一度たしかめよう'],
+          [goalNg(d, c.goal), '図の、どの部分の話かを、もう一度確かめよう'],
           ...c.hyps.slice(1, 2).map((h): [string, string] => [`$${factMx(d, h.f)}$`, 'それは仮定。コンパスで等しくとった長さだよ']),
         ]),
         why: {

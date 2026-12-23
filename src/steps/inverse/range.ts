@@ -135,7 +135,7 @@ function solveRng(p: Rng): KitSolution {
     label: `両はしの ${B} を求める`,
     goal: `2つの端で、$${B}$ の値を計算する`,
     desc: `$${A}=${N(p.v[0])}$ のとき $${B}=${N(raw[0])}$、$${A}=${N(p.v[1])}$ のとき $${B}=${N(raw[1])}$`,
-    quiz: chooseVal(`$${A}=${N(p.v[0])}$ のとき、$${B}$ の値は？`, `$${B}=${N(raw[0])}$`, withSign(l.a.n < 0 || p.v[0].n < 0, `$${B}=${N(raw[0])}$`, [`$${B}=${N(qneg(raw[0]))}$`, '符号のきまりを、たしかめよう'], [
+    quiz: chooseVal(`$${A}=${N(p.v[0])}$ のとき、$${B}$ の値は？`, `$${B}=${N(raw[0])}$`, withSign(l.a.n < 0 || p.v[0].n < 0, `$${B}=${N(raw[0])}$`, [`$${B}=${N(qneg(raw[0]))}$`, '符号のきまりを、確かめよう'], [
       [`$${B}=${N(qmul(l.a, p.v[0]))}$`, 'かけるのではなく、わるよ'],
       [`$${B}=${N(raw[1])}$`, `それは $${A}=${N(p.v[1])}$ のとき。もう一方の端だよ`],
     ])),
@@ -167,7 +167,7 @@ function solveRng(p: Rng): KitSolution {
       why: whyFlip(l, sc(F.at(3), '両はしの点'), A, B, N(y[lo]), N(y[hi])),
       quiz: choose('$y$ がいちばん大きいのは、どこ？', up ? `右の端（$x=${N(x[1])}$）` : `左の端（$x=${N(x[0])}$）`, [
         [up ? `左の端（$x=${N(x[0])}$）` : `右の端（$x=${N(x[1])}$）`, '右へ行くと、曲線は上がるかな。下がるかな'],
-        ['まん中あたり', '曲線は、変域のとちゅうで向きを変えないよ'],
+        ['まん中あたり', '曲線は、変域の途中で向きを変えないよ'],
       ]),
     });
   const [aL, aH] = back ? [x[0], x[1]] : [y[lo], y[hi]],
@@ -200,7 +200,7 @@ function solveRng(p: Rng): KitSolution {
 function whyEnds(l: Inv, x: readonly Rat[], y: readonly Rat[]): Why {
   const N = (q: Rat): string => nOf(l, q),
     m = between(l, x[0], x[1]);
-  return why('なぜ、両はしだけ調べればいいの？', '曲線は、変域のとちゅうで**向きを変えない**。だから、いちばん大きい所と小さい所は、かならず両はしにある。', [{ lines: [x[0], m, x[1]].map((q) => ctr(`x=#b{${N(q)}}" のとき "y=#c{${N(yAt(l, q))}}`)), note: `間の $y=${N(yAt(l, m))}$ は、両はしの $${N(y[0])}$ と $${N(y[1])}$ の間に入っている` }], '$x=0$ をまたぐときは、グラフが切れているので、この方法は使えない。');
+  return why('なぜ、両はしだけ調べればいいの？', '曲線は、変域の途中で**向きを変えない**。だから、いちばん大きい所と小さい所は、かならず両はしにある。', [{ lines: [x[0], m, x[1]].map((q) => ctr(`x=#b{${N(q)}}" のとき "y=#c{${N(yAt(l, q))}}`)), note: `間の $y=${N(yAt(l, m))}$ は、両はしの $${N(y[0])}$ と $${N(y[1])}$ の間に入っている` }], '$x=0$ をまたぐときは、グラフが切れているので、この方法は使えない。');
 }
 /** 2つの数の間で、y がきりのよい数になる x */
 function between(l: Inv, a: Rat, b: Rat): Rat {
@@ -368,7 +368,7 @@ function solveRr(p: Rr): KitSolution {
     desc: `${e ? '右' : '左'}の端では、$x=${N(xe)}$、$y=${N(ye)}$。$a=x×y$ に入れる`,
     fresh: true,
     why: whyMulLite(l, xe, ye),
-    quiz: chooseVal('$a$ の値は、どれ？', `$a=${N(l.a)}$`, withSign(xe.n < 0 || ye.n < 0, `$a=${N(l.a)}$`, [`$a=${N(qneg(l.a))}$`, '符号を、もう一度たしかめよう'], [
+    quiz: chooseVal('$a$ の値は、どれ？', `$a=${N(l.a)}$`, withSign(xe.n < 0 || ye.n < 0, `$a=${N(l.a)}$`, [`$a=${N(qneg(l.a))}$`, '符号を、もう一度確かめよう'], [
       hole === null && [`$a=${N(other)}$`, '組にする端が、入れかわっていないかな'],
       [`$a=${N(qdiv(ye, xe))}$`, 'わり算ではなく、かけ算だよ'],
       [`$a=${N(qmul(x[0], x[1]))}$`, '$x$ どうしをかけていないかな。$x$ と $y$ をかけるよ'],

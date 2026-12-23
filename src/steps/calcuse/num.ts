@@ -105,7 +105,7 @@ type Plan =
   | { t: 'dist'; X: Rat; a: Rat; s: 1 | -1; v: Rat; k: Rat; front: boolean }
   | { t: 'order'; fs: Rat[]; i: number; j: number }
   | { t: 'dsq'; A: Rat; B: Rat; lit?: Rat }
-  /* re は、A²±2×A×B+B² の形に書きなおした式（打たれた形とちがうときだけ） */
+  /* re は、A²±2×A×B+B² の形に書き直した式（打たれた形とちがうときだけ） */
   | { t: 'psq'; A: Rat; B: Rat; s: 1 | -1; re?: string }
   | { t: 'dsq2'; ps: [Rat, Rat][] }
   /* 式の一部だけに公式が使える。i 番目の項の中の core を先に計算する。k は、いっしょにかかっている数 */
@@ -349,7 +349,7 @@ const whyRound = (X: Rat): Why =>
     `$${N(X)}$ は、2乗しても、ほかの数にかけても、けたをずらすだけで計算できる「きりのよい数」だから。`,
     [
       { lines: [ctr(`${N(X)}^2=${N(sq(X))}`), ctr(`${N(X)}×7=${N(qmul(X, Q(7)))}`)], note: '暗算でできる' },
-      { text: 'もとの数を「きりのよい数」と「小さい数」に分けると、のこりは小さい数の計算だけになる。' },
+      { text: 'もとの数を「きりのよい数」と「小さい数」に分けると、残りは小さい数の計算だけになる。' },
     ],
   );
 
@@ -381,7 +381,7 @@ function solvePM(b: Builder, p: Extract<Plan, { t: 'pm' }>): string {
   const order = p.first === 'lo' ? ['-', '+'] : ['+', '-'];
   if (!p.given) b.add(calc(`(#a{${xs}}${order[0]}#c{${as}})(#a{${xs}}${order[1]}#c{${as}})`), {
     label: 'きりのよい数で書く',
-    goal: `$${xs}$ を使って、公式の形に書きなおす`,
+    goal: `$${xs}$ を使って、公式の形に書き直す`,
     desc: `$${N(lo)}=${xs}-${as}$、$${N(hi)}=${xs}+${as}$ と書ける`,
     quiz: chooseVal('公式の使える形に書くと、どれ？', `$(${xs}${order[0]}${as})(${xs}${order[1]}${as})$`, [
       [`$(${xs}-${as})^2$`, `かける2つの数は、同じ数かな？ $${N(hi)}$ は、$${xs}$ より大きいよ`],
@@ -395,10 +395,10 @@ function solvePM(b: Builder, p: Extract<Plan, { t: 'pm' }>): string {
   const g = A.view({ swing: 1, cellT: (i, j) => (i || j ? null : `${xs}^2`) });
   const g1 = hideHole(g, `-${as}^2`);
   b.add(calc(`#a{${xs}}^2-#c{${as}}^2`), {
-    label: '公式にあてはめる',
+    label: '公式に当てはめる',
     goal: '和と差の積の公式で、2乗の差にする',
     desc: `長方形のはしを切って下に動かすと、1辺 $${xs}$ の正方形から、角の $${as}^2$ が欠けた形になる`,
-    quiz: chooseVal('公式にあてはめると、どれ？', `$${xs}^2-${as}^2$`, [
+    quiz: chooseVal('公式に当てはめると、どれ？', `$${xs}^2-${as}^2$`, [
       [`$${xs}^2+${as}^2$`, '図の角は、足りないかな？ あまっているかな？'],
       [`$${xs}^2-2×${xs}×${as}+${as}^2$`, `それは $(${xs}-${as})^2$ の公式だよ`],
       [`$${xs}^2-${as}$`, `欠けた角は、1辺が $${as}$ の正方形だよ`],
@@ -414,7 +414,7 @@ function solvePM(b: Builder, p: Extract<Plan, { t: 'pm' }>): string {
     ng: [
       [`$${N(qadd(sq(X), sq(a)))}$`, 'ひき算だよ。角が欠けている分をひこう'],
       !qeq(a, Q(1)) && [`$${N(qsub(sq(X), qmul(a, Q(2))))}$`, `$${as}^2$ は、$${as}$ を2倍した数ではないよ`],
-      [`$${N(qsub(sq(X), qmul(sq(a), Q(10))))}$`, 'ひく数の位を、たしかめよう'],
+      [`$${N(qsub(sq(X), qmul(sq(a), Q(10))))}$`, 'ひく数の位を、確かめよう'],
       [`$${N(qsub(ansV, qmul(X, Q(1))))}$`, `$${N(sq(X))}$ から、いくつひくのかな？`],
     ],
     figs: [A.view({ swing: 1 }), A.view({ swing: 1 })],
@@ -445,14 +445,14 @@ function solveSq(b: Builder, p: Extract<Plan, { t: 'sq' }>): string {
     pm = s < 0 ? '-' : '+';
   const T = nt(X, qmul(Q(s), a));
   const A = new AreaFig(T, T, { noTiles: true });
-  pickForm(b, s < 0 ? 'sqm' : 'sq', ['pm', 'com'], p.given ? `$${xs}${pm}${as}$ の、ぜんたいを2乗している` : `$${N(v)}$ は、きりのよい数 $${xs}$ より $${as}$ だけ${s < 0 ? '小さい' : '大きい'}`, { why: whyRound(X), extra: { pm: 'かけている2つの数は、同じ数だね。2乗の公式をさがそう', com: '項が1つだけの式だよ。2乗の形に目をつけよう' } });
+  pickForm(b, s < 0 ? 'sqm' : 'sq', ['pm', 'com'], p.given ? `$${xs}${pm}${as}$ の、全体を2乗している` : `$${N(v)}$ は、きりのよい数 $${xs}$ より $${as}$ だけ${s < 0 ? '小さい' : '大きい'}`, { why: whyRound(X), extra: { pm: 'かけている2つの数は、同じ数だね。2乗の公式をさがそう', com: '項が1つだけの式だよ。2乗の形に目をつけよう' } });
   if (!p.given) b.add(calc(`(#a{${xs}}${pm}#c{${as}})^2`), {
     label: 'きりのよい数で書く',
-    goal: `$${xs}$ を使って、公式の形に書きなおす`,
+    goal: `$${xs}$ を使って、公式の形に書き直す`,
     desc: `$${N(v)}=${xs}${pm}${as}$ と書ける`,
     quiz: chooseVal(`$${N(v)}^2$ を、公式の形に書くと？`, `$(${xs}${pm}${as})^2$`, [
       [`$(${xs}${s < 0 ? '+' : '-'}${as})^2$`, `$${N(v)}$ は、$${xs}$ より大きい？ 小さい？`],
-      [`$${xs}^2${pm}${as}^2$`, `2乗するのは、$${N(v)}$ ぜんたい。かっこに入れて考えよう`],
+      [`$${xs}^2${pm}${as}^2$`, `2乗するのは、$${N(v)}$ 全体。かっこに入れて考えよう`],
       [`$(${xs}+${as})(${xs}-${as})$`, 'かける2つの数は、どちらも同じ数だよ'],
     ]),
     fig: A.view({ cut: 'none' }),
@@ -465,10 +465,10 @@ function solveSq(b: Builder, p: Extract<Plan, { t: 'sq' }>): string {
   const un = A.view({ cellT: (i, j) => (i + j === 0 ? `${xs}^2` : i + j === 2 ? `${as}^2` : `${xs}×${as}`) });
   const naive = s < 0 ? qsub(v1, v3) : qadd(v1, v3);
   b.add(calc(`#a{${xs}}^2${pm}2×#a{${xs}}×#c{${as}}+#c{${as}}^2`), {
-    label: '公式にあてはめる',
+    label: '公式に当てはめる',
     goal: '2乗の公式で、3つの項に分ける',
     desc: s < 0 ? `$${xs}×${as}$ の帯を2本ひくと、角を2回ひいてしまう。だから $${as}^2$ をたしてもどす` : `$${xs}^2$ の正方形と、$${xs}×${as}$ の長方形が2つ、角の $${as}^2$ に分かれる`,
-    quiz: chooseVal('公式にあてはめると、どれ？', `$${xs}^2${pm}2×${xs}×${as}+${as}^2$`, [
+    quiz: chooseVal('公式に当てはめると、どれ？', `$${xs}^2${pm}2×${xs}×${as}+${as}^2$`, [
       [`$${xs}^2${pm}${as}^2$`, `図を見よう。$${xs}×${as}$ の長方形が、${s < 0 ? 'まだひかれていない' : 'まだ残っている'}よ`],
       [`$${xs}^2${pm}${xs}×${as}+${as}^2$`, `$${xs}×${as}$ の長方形は、図の中にいくつある？`],
       s < 0 && [`$${xs}^2-2×${xs}×${as}-${as}^2$`, '角は2回ひいてしまうので、最後はどうするとよいかな？'],
@@ -516,7 +516,7 @@ function solveAB(b: Builder, p: Extract<Plan, { t: 'ab' }>): string {
   pickForm(b, 'ab', ['pm', 'sq', 'com'], `$${N(p.p)}$ も $${N(p.q)}$ も、$${xs}$ に近い。$${xs}$ とのちがいは $${N(qabs(a))}$ と $${N(qabs(c))}$`, { why: whyRound(X) });
   if (!p.given) b.add(calc(`(#a{${xs}}#c{${sg(a)}})(#a{${xs}}#d{${sg(c)}})`), {
     label: 'きりのよい数で書く',
-    goal: `$${xs}$ を使って、公式の形に書きなおす`,
+    goal: `$${xs}$ を使って、公式の形に書き直す`,
     desc: `$${N(p.p)}=${xs}${sg(a)}$、$${N(p.q)}=${xs}${sg(c)}$ と書ける`,
     quiz: chooseVal('公式の使える形に書くと、どれ？', `$(${xs}${sg(a)})(${xs}${sg(c)})$`, [
       [`$(${xs}${sg(qneg(a))})(${xs}${sg(qneg(c))})$`, `$${xs}$ より大きいか、小さいかを、1つずつ見よう`],
@@ -527,17 +527,17 @@ function solveAB(b: Builder, p: Extract<Plan, { t: 'ab' }>): string {
   });
   const un = A.view({ cellT: (i, j) => (i + j === 0 ? `${xs}^2` : i && j ? `${N(qabs(a))}×${N(qabs(c))}` : `${xs}×${N(qabs(i ? a : c))}`) });
   b.add(calc(`#a{${xs}}^2+\\{#c{${N(a)}}+#d{${inn(c)}}\\}×#a{${xs}}+#c{${inn(a)}}×#d{${inn(c)}}`), {
-    label: '公式にあてはめる',
+    label: '公式に当てはめる',
     goal: '和と積を使って、3つの項に分ける',
     desc: `まん中は $${N(a)}$ と $${N(c)}$ の**和**、おわりは**積**`,
-    quiz: chooseVal('公式にあてはめると、どれ？', `$${xs}^2+(${N(a)}+${inn(c)})×${xs}+${inn(a)}×${inn(c)}$`, [
+    quiz: chooseVal('公式に当てはめると、どれ？', `$${xs}^2+(${N(a)}+${inn(c)})×${xs}+${inn(a)}×${inn(c)}$`, [
       [`$${xs}^2+${inn(a)}×${inn(c)}×${xs}+(${N(a)}+${inn(c)})$`, '和と積が、入れかわっていないかな？'],
       [`$${xs}^2+${inn(a)}×${inn(c)}$`, `$${xs}×$ の長方形が2つ、残っているよ`],
       [`$${xs}^2+(${N(a)}+${inn(c)})×${xs}+(${N(a)}+${inn(c)})$`, 'おわりは、2つの数の和ではなくて、何だった？'],
     ]),
     fig: un,
     why: why('まん中が和、おわりが積になるのは、なぜ？', `$${xs}$ をかける長方形が2つある。くっつけると、はばが**和**になる。角の長方形は、小さい数どうしの**積**。`, [
-      { fig: A.view(), note: `4つの部分に分けて、ぜんぶたす` },
+      { fig: A.view(), note: `4つの部分に分けて、全部たす` },
       { lines: [calc0(`${N(a)}×${xs}+${inn(c)}×${xs}`), calc(`\\{${N(a)}+${inn(c)}\\}×${xs}`)], note: '同じ数をかけているので、先にたせる' },
     ]),
   });
@@ -547,8 +547,8 @@ function solveAB(b: Builder, p: Extract<Plan, { t: 'ab' }>): string {
     ng: [
       [`$${N(qadd(sq(X), end))}$`, `まん中の $${xs}×$ の項を、たしたかな？`],
       [`$${N(qadd(qadd(sq(X), m), mid))}$`, 'おわりは、2つの小さい数の**積**だよ'],
-      [`$${N(qadd(qadd(sq(X), qneg(m)), end))}$`, 'まん中の項の符号を、たしかめよう'],
-      [`$${N(qsub(qadd(sq(X), m), end))}$`, 'おわりの項の符号を、たしかめよう'],
+      [`$${N(qadd(qadd(sq(X), qneg(m)), end))}$`, 'まん中の項の符号を、確かめよう'],
+      [`$${N(qsub(qadd(sq(X), m), end))}$`, 'おわりの項の符号を、確かめよう'],
     ],
     figs: [A.view(), A.view()],
   });
@@ -594,7 +594,7 @@ function solveDist(b: Builder, p: Extract<Plan, { t: 'dist' }>): string {
     desc: `$${N(qmul(X, k))}${pm}${N(qmul(a, k))}=${ans}$`,
     ng: [
       [`$${N(qadd(qmul(X, k), qmul(Q(s), a)))}$`, `$${ks}$ は、うしろの $${as}$ にもかけよう`],
-      [`$${N(qsub(qmul(X, k), qmul(Q(s), qmul(a, k))))}$`, 'たすのか、ひくのか、たしかめよう'],
+      [`$${N(qsub(qmul(X, k), qmul(Q(s), qmul(a, k))))}$`, 'たすのか、ひくのか、確かめよう'],
       [`$${N(qmul(X, k))}$`, 'ちがいの分も、計算に入れよう'],
     ],
     figs: [A.view(), A.view()],
@@ -623,7 +623,7 @@ function solveDSq(b: Builder, p: Extract<Plan, { t: 'dsq' }>, c?: Rat): string {
   ]);
   pickForm(b, 'dsq', ['sqm', c ? 'psq' : 'comm'], `${p.lit ? `$${N(p.lit)}=${bb}^2$ だから、` : ''}「$${a}$ の2乗」から「$${bb}$ の2乗」をひいている`, {
     fig: neg ? undefined : Lab(A, B, 0).fig,
-    extra: { sqm: `それは $${a}-${bb}$ の、ぜんたいの2乗の公式だよ` },
+    extra: { sqm: `それは $${a}-${bb}$ の、全体の2乗の公式だよ` },
   });
   if (p.lit) b.step(calc(`${a}^2-${bb}^2`), { label: '2乗の差で書く', desc: `$${N(p.lit)}$ を $${bb}^2$ と書く` });
   const f1 = neg ? {} : Lab(A, B, 1),
@@ -649,8 +649,8 @@ function solveDSq(b: Builder, p: Extract<Plan, { t: 'dsq' }>, c?: Rat): string {
     quiz: chooseVal('計算すると、いくつ？', `$${ans}$`, [
       [`$${N(qmul(sq(D), c ?? Q(1)))}$`, `$(${a}-${bb})^2$ を計算していないかな？`],
       c ? [`$${N(qmul(S, D))}$`, `前の $${N(c)}$ を、かけわすれていないかな？`] : [`$${N(qadd(S, D))}$`, '和と差は、たすのではなくて、かけるよ'],
-      [`$${N(qmul(qneg(ansV), Q(1)))}$`, '答えの符号を、たしかめよう'],
-      [`$${N(qmul(ansV, Q(10)))}$`, '位を、たしかめよう'],
+      [`$${N(qmul(qneg(ansV), Q(1)))}$`, '答えの符号を、確かめよう'],
+      [`$${N(qmul(ansV, Q(10)))}$`, '位を、確かめよう'],
     ]),
   });
   b.step(calc(rows[0]), { label: 'かっこの中を計算する', desc: `$${a}+${bb}=${N(S)}$、$${a}-${bb}=${N(D)}$`, why: why('2乗をそのまま計算するより、楽なの？', 'かけ算が1回ですむ。しかも、和か差が、きりのよい数になっていることが多い。', [{ lines: [calc0(`${a}^2-${bb}^2=${N(sq(A))}-${N(sq(B))}`), calc0(`${N(S)}×${N(D).startsWith('-') ? `(${N(D)})` : N(D)}`)], note: '上は2乗を2回計算する。下はかけ算が1回' }]), ...(neg ? {} : { fig: relabel(Lab(A, B, 2).fig!, { lb: N(S), ld: N(D) }) }) });
@@ -676,15 +676,15 @@ function solvePSq(b: Builder, p: Extract<Plan, { t: 'psq' }>): string {
     const m = N(qmul(Q(2), qmul(A, B)));
     b.add(calc(p.re), {
       label: '公式の形に書く',
-      goal: `まん中が $2×○×△$ になっているか、しらべる`,
-      desc: `2乗の数は $${a}^2$ と $${c}^2$${qeq(B, Q(1)) ? '（$1$ は $1^2$）' : ''}。のこりは $2×${a}×${c}=${m}$ で、ぴったり合う`,
+      goal: `まん中が $2×○×△$ になっているか、調べる`,
+      desc: `2乗の数は $${a}^2$ と $${c}^2$${qeq(B, Q(1)) ? '（$1$ は $1^2$）' : ''}。残りは $2×${a}×${c}=${m}$ で、ぴったり合う`,
       quiz: chooseVal(`$${m}$ になる、$2×○×△$ の形は？`, `$2×${a}×${c}$`, [
         [`$2×${a}×${N(sq(B))}$`, `△ は、2乗する**前**の数だよ`],
         [`$2×${a}×${a}$`, `○ は $${a}$。△ は、もう1つの2乗から見つけよう`],
         [`$2×${N(sq(A))}×${c}$`, `○ は、2乗する**前**の数だよ`],
       ]),
       fig: F.view({ cellT: (i, j) => (i + j === 0 ? `${a}^2` : i + j === 2 ? `${c}^2` : `${a}×${c}`) }),
-      why: why('この形に書きなおすのは、なぜ？', '2乗の公式は、**まん中が $2×○×△$** の形。もとの式のままだと、公式が使えることに気づきにくい。', [{ lines: [ctr(`${a}^2=${a}×${a}`), ctr(`${c}^2=${N(sq(B))}`), ctr(`2×${a}×${c}=${m}`)], note: '3つとも、もとの式の中にある' }]),
+      why: why('この形に書き直すのは、なぜ？', '2乗の公式は、**まん中が $2×○×△$** の形。もとの式のままだと、公式が使えることに気づきにくい。', [{ lines: [ctr(`${a}^2=${a}×${a}`), ctr(`${c}^2=${N(sq(B))}`), ctr(`2×${a}×${c}=${m}`)], note: '3つとも、もとの式の中にある' }]),
     });
   }
   pickForm(b, s < 0 ? 'psqm' : 'psq', ['dsq', 'com'], `はじめが $${a}^2$、おわりが $${c}^2$、まん中が $2×${a}×${c}$。2乗の公式の右辺と同じ形`, { extra: { dsq: '項が3つあるよ。まん中の $2×○×△$ に目をつけよう' } });
@@ -751,7 +751,7 @@ function solveCom(b: Builder, p: Extract<Plan, { t: 'com' }>, src: Mono1[]): str
     goal: 'かっこの中を先に計算して、かける',
     ng: [
       [`$${N(qadd(c, total))}$`, 'かっこの前は、かけ算だよ'],
-      [`$${N(qmul(ansV, Q(10)))}$`, '0 の数を、たしかめよう'],
+      [`$${N(qmul(ansV, Q(10)))}$`, '0 の数を、確かめよう'],
       [`$${t}$`, `前の $${cs}$ を、かけわすれていないかな？`],
     ],
     why: why('くふうすると、どれだけ楽になるの？', `大きい数のかけ算が、${rest.length} 回から **1回**にへる。しかも、$${t}$ をかけるだけ。`, [{ lines: [calc0(sumStr(src)), calc(src.map((r, i) => (r.s < 0 ? '-' : i ? '+' : '') + N(valOf([{ ...r, s: 1 }]))).join('')), calc(ans)], note: 'くふうしないで計算したとき。答えは同じでも、筆算が何回もいる' }]),
@@ -777,8 +777,8 @@ function solveOrder(b: Builder, p: Extract<Plan, { t: 'order' }>): string {
     mid: ['先にかける', 'きりのよい数になるかけ算を、先にする'],
     desc: `$${N(ten)}$ をかけると、けたが動くだけ。答えは $${ans}$`,
     ng: [
-      [`$${N(qmul(fs.reduce(qmul, Q(1)), Q(1, 10)))}$`, '0 の数を、たしかめよう'],
-      [`$${N(qmul(fs.reduce(qmul, Q(1)), Q(10)))}$`, '0 の数を、たしかめよう'],
+      [`$${N(qmul(fs.reduce(qmul, Q(1)), Q(1, 10)))}$`, '0 の数を、確かめよう'],
+      [`$${N(qmul(fs.reduce(qmul, Q(1)), Q(10)))}$`, '0 の数を、確かめよう'],
     ],
     why: why('10 や 100 をつくると、楽なのは、なぜ？', `$${N(ten)}$ をかける計算は、0 を書きたすか、小数点を動かすだけですむ。`, [{ lines: [ctr('2×5=10'), ctr('4×25=100'), ctr('8×125=1000')], note: 'おぼえておくと、すぐ見つかる組' }]),
   });
@@ -815,7 +815,7 @@ function solveNear(b: Builder, p: Extract<Plan, { t: 'near' }>): string {
     goal: '公式を使って、かっこをなくす',
     desc: `$(n-a)(n+a)=n^2-a^2$ を使う`,
     quiz: chooseVal('公式で展開すると？', `$${plain1(P, a).replace(/^\((.*)\)$/, '$1')}-${plain1(R2, c)}$`, [
-      [`$${plain1(P, a).replace(/^\((.*)\)$/, '$1')}-${plain1(R2, c).replace(/^\((.*)\)$/, '$1')}$`, c.n ? 'ひくのは、展開した式の**ぜんぶ**。かっこに入れておこう' : '展開すると、数の項はどうなる？'],
+      [`$${plain1(P, a).replace(/^\((.*)\)$/, '$1')}-${plain1(R2, c).replace(/^\((.*)\)$/, '$1')}$`, c.n ? 'ひくのは、展開した式の**全部**。かっこに入れておこう' : '展開すると、数の項はどうなる？'],
       [`$${plain1(P, a).replace(/-/, '+').replace(/^\((.*)\)$/, '$1')}-${plain1(R2, c).replace(/-/, '+')}$`, '和と差の積は、2乗の**差**になるよ'],
     ]),
     why: why('まん中の項が消えるのは、なぜ？', '$+$ と $-$ で、同じ大きさの項が1つずつできるから。', [{ lines: [calc0(`(n-1)(n+1)`), calc('n^2+n-n-1'), calc('n^2-1')] }]),
@@ -828,7 +828,7 @@ function solveNear(b: Builder, p: Extract<Plan, { t: 'near' }>): string {
     desc: `$n^2$ が消えて、$${ans}$ だけが残る。$n$ がどんな数でも同じ`,
     ng: [
       [`$${N(qneg(ansV))}$`, 'かっこをはずすとき、符号は変えたかな？'],
-      [`$${N(qadd(sq(a), sq(c)))}$`, '数の項の符号を、1つずつたしかめよう'],
+      [`$${N(qadd(sq(a), sq(c)))}$`, '数の項の符号を、1つずつ確かめよう'],
       [`$${xs}$`, '$n^2-n^2$ は、いくつになる？'],
     ],
     why: why('$n^2$ が消えるのは、なぜ？'.replace(/\$/g, '').replace('n^2', 'n²'), '同じ数から同じ数をひくと 0 になる。だから、大きい数の2乗を計算しなくてよかった。', [{ lines: [ctr(`${xs}^2-${xs}^2=0`)] }]),
@@ -844,7 +844,7 @@ function solveDSq2(b: Builder, p: Extract<Plan, { t: 'dsq2' }>): string {
   const w = (v: Rat): string => (v.n < 0 ? `(${N(v)})` : N(v));
   const sg = (v: Rat, i: number): string => (i && v.n >= 0 ? '+' : '') + N(v);
   const [f] = D;
-  pickForm(b, 'dsq', ['sqm', 'psq'], `前から2つずつ組にすると、どの組も「2乗−2乗」。まず $${f.a}^2-${f.b}^2$`, { extra: { sqm: `それは $${f.a}-${f.b}$ の、ぜんたいの2乗の公式だよ` }, why: why('なぜ、2乗の差に目をつけるの？', 'となりどうしの数は、差が小さい。和と差の積にすると、小さい数をかけるだけになる。', [{ lines: [calc0(`${f.a}^2-${f.b}^2`), calc(`(${f.a}+${f.b})×(${f.a}-${f.b})`), calc(`${N(f.s)}×${w(f.d)}`)] }]) });
+  pickForm(b, 'dsq', ['sqm', 'psq'], `前から2つずつ組にすると、どの組も「2乗−2乗」。まず $${f.a}^2-${f.b}^2$`, { extra: { sqm: `それは $${f.a}-${f.b}$ の、全体の2乗の公式だよ` }, why: why('なぜ、2乗の差に目をつけるの？', 'となりどうしの数は、差が小さい。和と差の積にすると、小さい数をかけるだけになる。', [{ lines: [calc0(`${f.a}^2-${f.b}^2`), calc(`(${f.a}+${f.b})×(${f.a}-${f.b})`), calc(`${N(f.s)}×${w(f.d)}`)] }]) });
   b.add(wrap(D.map((z, i) => `${i ? '+' : ''}(${z.a}+${z.b})(${z.a}-${z.b})`), calc), {
     label: '組ごとに因数分解する',
     goal: '2乗の計算をしないで、かけ算にする',
@@ -862,12 +862,12 @@ function solveDSq2(b: Builder, p: Extract<Plan, { t: 'dsq2' }>): string {
     quiz: chooseVal('計算すると、いくつ？', `$${ans}$`, [
       [`$${N(D[0].v)}$`, 'まだ、ほかの組が残っているよ'],
       [`$${N(D.reduce((x, z, i) => (i ? qsub(x, z.v) : z.v), Q(0)))}$`, '組と組の間は、たし算だよ。もとの式の符号を見よう'],
-      [`$${N(qadd(total, Q(10)))}$`, 'くり上がりを、たしかめよう'],
+      [`$${N(qadd(total, Q(10)))}$`, 'くり上がりを、確かめよう'],
     ]),
   });
   b.step(calc(D.map((z, i) => `${i ? '+' : ''}${w(z.s)}×${w(z.d)}`).join('')), { label: 'かっこの中を計算する', desc: `$${f.a}+${f.b}=${N(f.s)}$、$${f.a}-${f.b}=${N(f.d)}$` });
   b.step(calc(D.map((z, i) => sg(z.v, i)).join('')), { label: '組ごとにかける', desc: 'かけ算を、先に計算する' });
-  b.step(calc(ans), { label: '答えを出す', desc: `ぜんぶたして、$${ans}$` });
+  b.step(calc(ans), { label: '答えを出す', desc: `全部たして、$${ans}$` });
   return ans;
 }
 const coreOf = (b: Builder, p: Core): string => (p.t === 'pm' ? solvePM(b, p) : p.t === 'sq' ? solveSq(b, p) : p.t === 'ab' ? solveAB(b, p) : p.t === 'dist' ? solveDist(b, p) : solveOrder(b, p));
@@ -920,12 +920,12 @@ function solvePart(b: Builder, p: Extract<Plan, { t: 'part' }>, ms: Mono1[], v: 
     goal: only ? '$-$ の符号をつけて、答えにする' : '残りの計算をして、答えを出す',
     ...(only ? {} : { fig: partFig(p, ms, ans) }),
     desc: only ? `$${p.src}=${c}$ に、$-$ をつける` : `$${p.src}$ の所を $${c}$ にして、残りを計算する`,
-    quiz: chooseVal('さいごの答えは、いくつ？', `$${ans}$`, [
+    quiz: chooseVal('最後の答えは、いくつ？', `$${ans}$`, [
       only || !v.n ? null : [`$${N(coreV)}$`, 'もとの式に、まだ計算していない所があるよ'],
       only ? [`$${N(qneg(v))}$`, 'もとの式の、はじめの符号を見よう'] : null,
       other.length ? [`$${N(qsub(qmul(Q(2), qmul(Q(m.s), qmul(coreV, p.k ?? Q(1)))), v))}$`, 'たすのか、ひくのか、もとの式を見よう'] : null,
       p.k ? [`$${N(qadd(coreV, p.k))}$`, 'もとの式は、かけ算だよ'] : null,
-      [`$${N(qmul(v.n ? v : Q(1), Q(10)))}$`, '位を、たしかめよう'],
+      [`$${N(qmul(v.n ? v : Q(1), Q(10)))}$`, '位を、確かめよう'],
     ].filter((x): x is Ng => !!x)),
     fresh: true,
   });
@@ -965,11 +965,11 @@ function solveNum(s: string, e: E): KitSolution {
     return b.done({ answer: `$${ans}$`, check: `2乗を1つずつ計算しても、$${p.ps.map(([A, B], i) => `${i ? '+' : ''}${N(sq(A))}-${N(sq(B))}`).join('')}=${ans}$ で同じ`, doneGoal: '2乗の計算をせずに答えが出た！' });
   }
   if (p.t === 'part') {
-    start(ms!.length === 1 && !p.k ? coreFig(p.core, true) : partFig(p, ms!), 'ぜんぶを順に計算する前に、くふうできる所をさがそう');
+    start(ms!.length === 1 && !p.k ? coreFig(p.core, true) : partFig(p, ms!), '全部を順に計算する前に、くふうできる所をさがそう');
     const ans = solvePart(b, p, ms!, v);
     const w = pairOf(p.core);
     const sol = b.done({ answer: `$${ans}$`, check: w ? checkMul(...w).replace(/で同じ$/, 'になる') + `。残りの計算も合わせて、$${ans}$` : `左から順にかけても、$${ans}$ で同じ`, doneGoal: 'くふうして計算できた！' });
-    /* とちゅうの値なのに「答えを出す」と書くと、そこで終わりに見える */
+    /* 途中の値なのに「答えを出す」と書くと、そこで終わりに見える */
     sol.S = sol.S.map((x) => (x.label === '答えを出す' ? { ...x, label: 'この部分の値を出す' } : x));
     return sol;
   }
@@ -1038,8 +1038,8 @@ function solveNum(s: string, e: E): KitSolution {
   const small = nums.every((x) => x <= 20);
   const reason = hasSum(e) ? 'かっこの中が、先に計算できる。' : small ? '数が小さい。公式を使わなくても、すぐに計算できる。' : 'すぐに使えそうな公式は、見あたらない。';
   b.add(say(reason), {
-    label: '形をしらべる',
-    goal: '使える公式があるか、しらべる',
+    label: '形を調べる',
+    goal: '使える公式があるか、調べる',
     desc: '順番どおりに計算するほうが速いことも多い。それも正しい判断',
     fresh: true,
     why: why('くふうできる式は、どう見分けるの？', '**近くにきりのよい数があるか・2乗の差か・同じ数があるか**の3つを見る。', [
@@ -1052,11 +1052,11 @@ function solveNum(s: string, e: E): KitSolution {
   if (!b.asked)
     b.ask(
       chooseVal('計算すると、いくつ？', `$${N(v)}$`, [
-        [`$${N(qmul(v, Q(10)))}$`, '位を、たしかめよう'],
-        [`$${N(qadd(v, Q(10)))}$`, 'くり上がりを、たしかめよう'],
+        [`$${N(qmul(v, Q(10)))}$`, '位を、確かめよう'],
+        [`$${N(qadd(v, Q(10)))}$`, 'くり上がりを、確かめよう'],
       ]),
     );
-  return b.done({ answer: `$${N(v)}$`, check: `電卓でたしかめると、$${s}=${N(v)}$。公式を使うか、ふつうに計算するかを見分けるのも大切`, doneGoal: 'ふつうに計算して、答えが出た' });
+  return b.done({ answer: `$${N(v)}$`, check: `電卓で確かめると、$${s}=${N(v)}$。公式を使うか、ふつうに計算するかを見分けるのも大切`, doneGoal: 'ふつうに計算して、答えが出た' });
 }
 
 /* ---- 2けたの速算 ---- */
@@ -1077,7 +1077,7 @@ export function solveFast(x: number, y: number): KitSolution {
       goal: '2つの数の、十の位と一の位をくらべる',
       desc: '**十の位が同じ**で、**一の位の和が 10**。この形は、すぐに計算できる',
       quiz: choose(`$${x}$ と $${y}$ の、とくべつな所は？`, '十の位が同じで、一の位の和が 10', [
-        ['一の位が同じで、十の位の和が 10', '十の位と一の位を、指でさしてたしかめよう'],
+        ['一の位が同じで、十の位の和が 10', '十の位と一の位を、指でさして確かめよう'],
         ['2つの数の和が 100', `$${x}+${y}$ を計算してみよう`],
         ['2つの数の差が 10', `$${Math.max(x, y)}-${Math.min(x, y)}$ を計算してみよう`],
       ].filter(([a]) => !(a.includes('和が 100') && x + y === 100) && !(a.includes('差が 10') && Math.abs(x - y) === 10) && !(a.startsWith('一の位が') && o1 === o2 && t1 + t2 === 10)) as Ng[]),
@@ -1128,7 +1128,7 @@ export function solveFast(x: number, y: number): KitSolution {
         sm < 10 && [`$${t1 * (t1 + 1)}${sm}$`, `うしろは**2けた**で書くよ。$${sm}$ の前に 0 がいるね`],
         [`$${t1 * t1}${two}$`, `前は $${t1}×${t1}$ ではなくて、片方の十の位を 1 ふやすよ`],
         [`$${t1 * (t1 + 1) + sm}$`, '前の数は、百の位の数だよ。位をそろえてならべよう'],
-        [`$${ans + 100}$`, `$${t1}×${t1 + 1}$ を、たしかめよう`],
+        [`$${ans + 100}$`, `$${t1}×${t1 + 1}$ を、確かめよう`],
       ]),
       why: why('ならべて書くだけで、いいの？', `$${T}×${T + 10}$ は、$${t1}×${t1 + 1}$ の**100倍**。だから、下の2けたは $00$ で、そこに一の位の積がそのまま入る。`, [{ lines: [calc0(`${T}×${T + 10}+${o1}×${o2}`), calc(`${t1}×${t1 + 1}×100+${sm}`), calc(`${big}+${sm}`)] }], sm < 10 ? `一の位の積が1けたのときは、$${two}$ のように 0 を書く。` : undefined),
       fresh: true,
@@ -1146,7 +1146,7 @@ export function solveFast(x: number, y: number): KitSolution {
     goal: '2つの数の、十の位と一の位をくらべる',
     desc: '**十の位の和が 10** で、**一の位が同じ**。この形も、すぐに計算できる',
     quiz: choose(`$${x}$ と $${y}$ の、とくべつな所は？`, '一の位が同じで、十の位の和が 10', [
-      ['十の位が同じで、一の位の和が 10', '十の位と一の位を、指でさしてたしかめよう'],
+      ['十の位が同じで、一の位の和が 10', '十の位と一の位を、指でさして確かめよう'],
       ['2つの数の和が 100', `$${x}+${y}$ を計算してみよう`],
     ]),
     fig: A.view({ cut: 'none' }),
@@ -1183,7 +1183,7 @@ export function solveFast(x: number, y: number): KitSolution {
     quiz: chooseVal('答えは、いくつ？', `$${ans}$`, [
       o * o < 10 && [`$${h}${o * o}$`, `うしろは**2けた**で書くよ。$${o * o}$ の前に 0 がいるね`],
       [`$${t1 * t2}${two}$`, '前の数に、一の位の数をたしたかな？'],
-      [`$${ans + 100}$`, `$${t1}×${t2}+${o}$ を、たしかめよう`],
+      [`$${ans + 100}$`, `$${t1}×${t2}+${o}$ を、確かめよう`],
     ]),
     why: why('ならべて書くだけで、いいの？', `前の $${h}$ は「100 が $${h}$ 個」という意味。下の2けたは $00$ なので、$${o}×${o}$ がそのまま入る。`, [{ lines: [calc0(`${h}×100+${o * o}`), calc(`${ans}`)] }]),
     fresh: true,
@@ -1214,7 +1214,7 @@ export const NUM: Part[] = [
       form: 'くふうして計算する\n{0}',
       f: [{ name: '式', keys: ['sq', 'paren'], size: 'full' }],
       ex: ['99×101', '98^2', '65^2-35^2', '57^2-2×57×7+7^2', '2.5^2×3-1.5^2×3', '37×23+37×77', '98^2+4×98+4', '101×103', '98×37', '25×37×4', '102×98×2', '2026^2-2025×2027'].map((s) => vals('num', [s])),
-      note: '2乗は $x^2$ のキーで打つ。公式が使えるかどうかも、しらべる',
+      note: '2乗は $x^2$ のキーで打つ。公式が使えるかどうかも、調べる',
     },
     read(v: Vals): Job {
       const e = rExpr(v.f[0], '式', { digits: 5 });

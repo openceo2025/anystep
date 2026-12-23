@@ -51,13 +51,13 @@ export function solveProp(b: Builder, o: PropO): Rat {
   const root = qdiv(A, d);
   b.group({
     label: '外側と内側をかける',
-    goal: '比例式を、ふつうの方程式になおす',
+    goal: '比例式を、ふつうの方程式に直す',
     desc: `外側の $x$ と $${vs[3]}$、内側の $${vs[1]}$ と $${vs[2]}$ をかけて、＝ でむすぶ`,
     quiz: chooseVal(
       '外側どうし・内側どうしをかけた式は？',
       `$${f(0, 3)}=${f(1, 2)}$`,
       [
-        num(c) !== num(d) && [`$${f(0, 2)}=${f(1, 3)}$`, '前の数どうし・後ろの数どうしを、かけているよ。いちばん外の2つ、真ん中の2つを組にしよう'],
+        num(c) !== num(d) && [`$${f(0, 2)}=${f(1, 3)}$`, '前の数どうし・後ろの数どうしを、かけているよ。いちばん外の2つ、まん中の2つを組にしよう'],
         num(m) !== num(d) && [`$${f(0, 1)}=${f(2, 3)}$`, '1つの比の中で、かけているよ。＝ をはさんだ、外側・内側の組を見よう'],
         num(root) !== num(m) + num(c) - num(d) && [`$x+${vs[3]}=${vs[1]}+${vs[2]}$`, '組は合っているけれど、たし算ではなく、かけ算だよ'],
       ],
@@ -132,7 +132,7 @@ export function roundStep(b: Builder, x: Rat, r: Round, u: string, fig?: Scene):
     desc: `$x${x.d === 1 ? '' : `=${x.n}÷${x.d}`}${short(x, 3) ? '=' : '≒'}${plainX}$。${place}の $${dig}$ を四捨五入する`,
     why: whyRound(short(x, 3) ? plainX : fixed(x, 2), v, s),
     quiz: askNum(`$${plainX}${short(x, 3) ? '' : '…'}$ を${PLACE[r] || '一の位まで'}のがい数にすると？`, v, u, [
-      [other, dig >= 5 ? `${place}の数字は、5 以上かな？ 4 以下かな？ 切り上げか、切り捨てかをたしかめよう` : `${place}の数字を見て、切り上げか、切り捨てかを決めよう`],
+      [other, dig >= 5 ? `${place}の数字は、5 以上かな？ 4 以下かな？ 切り上げか、切り捨てかを確かめよう` : `${place}の数字を見て、切り上げか、切り捨てかを決めよう`],
       s > 1 ? [roundTo(x, 1) % s ? roundTo(x, 1) : null, `まだ、${PLACE[r]}の数になっていないよ`] : [roundTo(x, 10) !== v ? roundTo(x, 10) : null, 'それは、十の位までのがい数だよ'],
       s === 10 ? [roundTo(x, 100) || null, 'それは、百の位までのがい数だよ'] : s === 100 ? [roundTo(x, 10) % 100 ? roundTo(x, 10) : null, 'それは、十の位までのがい数だよ'] : null,
     ]),

@@ -34,7 +34,7 @@ function rEq(a: readonly EdNode[], name: string, vars: string = ALL): { L: Side;
   if (plain(sideMx(L)) === plain(sideMx(R))) throw new UserError('左辺と右辺が、同じ式です。ちがう式を入れてください');
   return { L, R, disp };
 }
-/** さいごまで解けるかを、先にためす（解けないときは、わけを書いた UserError になる） */
+/** 最後まで解けるかを、先にためす（解けないときは、わけを書いた UserError になる） */
 function tryIt(L: Side, R: Side, v: string): void {
   const { R: ans } = trial(L, R, v);
   if (mWidth(mx(`${v}=${sideMx(ans)}`)) > 20) throw new UserError('答えの式が長くなりすぎます。項の数や、数の大きさをへらしてください');
@@ -77,7 +77,7 @@ function readForm(f: Form, v: Vals): PForm {
     }
   });
   const none = lack.length === ls.length - 1;
-  if (!none && lack.length) throw new UserError(`${lack[0]}の数が空です。値を求めるときは、求める文字いがいの数を、ぜんぶ入れてください`);
+  if (!none && lack.length) throw new UserError(`${lack[0]}の数が空です。値を求めるときは、求める文字いがいの数を、全部入れてください`);
   const p: PForm = { k: 'form', f, n, m, t, vals: none ? null : got };
   if (f.k === 'road' && got.b && got.x && polyNum(got.b) <= polyNum(got.x)) throw new UserError('道の幅が、土地のよこの長さ以上になっています。道の幅を、よこの長さより小さくしてください');
   if (f.k === 'tape' && got.a && got.b && polyNum(got.a) <= polyNum(got.b)) throw new UserError('のりしろが、テープの長さ以上になっています。のりしろを、テープより短くしてください');

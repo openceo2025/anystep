@@ -45,7 +45,7 @@ const F: Record<string, (a: number, b: number) => number> = {
   ab2: (a, b) => a * b * b, a2b: (a, b) => a * a * b, ma: (a) => -a, mab: (a, b) => -(a * b), mb2: (_a, b) => -(b * b),
 };
 const SZ = [1, 2, 3, 5, 8];
-/** 符号と絶対値の条件に合う数をぜんぶ入れて、出てきた符号を集める */
+/** 符号と絶対値の条件に合う数を全部入れて、出てきた符号を集める */
 function signs(k: string, a: number, b: number, big: string): Set<number> {
   const out = new Set<number>();
   for (const x of SZ) for (const y of SZ) if (big === 'n' ? true : big === 'a' ? x > y : y > x) out.add(Math.sign(F[k](a * x, b * y)));
@@ -189,7 +189,7 @@ function check(v: Vals, ans: string, code: string): void {
       return ans.split('\n').forEach((l, i) => same(mathIn(l).map(num), want[i], `${code}：${l}`));
     }
     case 'set': {
-      /* −6 から 6 までの数を、ぜんぶ入れてみる（数全体のときは、0 でわる場合だけが計算できない） */
+      /* −6 から 6 までの数を、全部入れてみる（数全体のときは、0 でわる場合だけが計算できない） */
       const P = o[0] === 'nat' ? [1, 2, 3, 4, 5, 6] : [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6];
       const op: Record<string, (a: number, b: number) => number> = { add: (a, b) => a + b, sub: (a, b) => a - b, mul: (a, b) => a * b, div: (a, b) => a / b };
       const ok = P.every((a) => P.every((b) => (o[1] === 'div' && b === 0) || o[0] === 'num' || (Number.isInteger(op[o[1]](a, b)) && (o[0] === 'int' || op[o[1]](a, b) > 0))));
@@ -232,11 +232,11 @@ test('number：どのレベルの答えも、別の計算と合う', () => {
   for (const lv of [1, 2, 3, 4]) for (const { v, sol, code } of problems(theme, lv, Math.max(N, 200))) check(v, sol.answer, `?q=${code}`);
 });
 
-test('number：入力の画面の例と、選択のぜんぶの組み合わせも、別の計算と合う', () => {
+test('number：入力の画面の例と、選択の全部の組み合わせも、別の計算と合う', () => {
   for (const kind of theme.kinds) {
     for (const v of kind.ex) check(v, theme.solve(theme.read(v)).answer, `例 ${kind.k}`);
     if (kind.f.length) continue;
-    /* 欄の無い型は、選べるものをぜんぶためす */
+    /* 欄の無い型は、選べるものを全部ためす */
     let all: string[][] = [[]];
     for (const g of kind.o ?? []) all = all.flatMap((a) => g.items.map((i) => [...a, i.v]));
     for (const o of all) {
@@ -308,7 +308,7 @@ test('number：手で打ちそうな、いろいろな数', () => {
   }
 });
 
-test('number：魔方陣は、決まるものなら、どのますが空でもとける', () => {
+test('number：魔方陣は、決まるものなら、どのマスが空でもとける', () => {
   /* 答えが1通りに決まるかは、「まん中 c と、ずれ p・q」の3つの数についての連立方程式の階数で分かる */
   const R = [[1, 1, 0], [1, -1, -1], [1, 0, 1], [1, -1, 1], [1, 0, 0], [1, 1, -1], [1, 0, -1], [1, 1, 1], [1, -1, 0]];
   const rank = (rows: number[][]): number => {
@@ -361,7 +361,7 @@ test('number：魔方陣は、どうしても作れない数を、足りない�
 });
 
 test('number：問いの正解が2つにならない・答えが先に図に出ない', () => {
-  /* 絶対値の順：同じきょりの数を入れかえただけのものは、まちがいではない */
+  /* 絶対値の順：同じ距離の数を入れかえただけのものは、まちがいではない */
   for (const f of ['3,-3', '-3,3', '2,-3,3,-2', '-1,1,-1.5']) {
     const sol = solveOf(theme, 'comp', [f], ['ab']);
     for (const g of sol.G) for (const q of g.quiz ?? []) for (const [a] of q.ng.map((x) => (Array.isArray(x) ? x : [x.a]))) {
@@ -398,7 +398,7 @@ test('number：解けない入力は、画面に出せる文で断る', () => {
   throwsUser(theme, 'cyc', ['1', '5']);
   throwsUser(theme, 'cyc', ['3', '2.5']);
   throwsUser(theme, 'magic', ['1', '2', '', '', '', '', '', '', ''], [], '3つ以上');
-  throwsUser(theme, 'magic', ['1', '2', '3', '4', '5', '6', '7', '8', '9'], [], 'ぜんぶ');
+  throwsUser(theme, 'magic', ['1', '2', '3', '4', '5', '6', '7', '8', '9'], [], '全部');
   throwsUser(theme, 'magic', ['1', '2', '3', '4', '9', '', '', '', ''], [], '同じにはなりません');
   throwsUser(theme, 'magic', ['1', '', '', '', '5', '', '', '', '9'], [], '決まりません');
   throwsUser(theme, 'magic', ['1', '', '', '', '', '2', '', '4', ''], [], '同じにはなりません');

@@ -2,7 +2,7 @@
  *
  * 色のきまり（図・式・文で、いつも同じ）
  *   正の数・＋の向き：青 a ／ 負の数・−の向き：赤 e ／ 0：黒
- *   求めるもの・答え・絶対値：緑 c ／ 基準：だいだい b ／ とちゅうの動き：紫 d */
+ *   求めるもの・答え・絶対値：緑 c ／ 基準：だいだい b ／ 途中の動き：紫 d */
 import { Q, type Rat } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
 import { choose as choose0 } from '../../kit/build.ts';

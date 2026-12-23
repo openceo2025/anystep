@@ -157,11 +157,11 @@ export const latMod: Mod<Lat> = {
       b.add(arr.map((p) => ctr(pPen(p))).slice(0, 5), {
         label: '同じように続ける',
         goal: '見つけ方をくり返して、組をならべる',
-        desc: w === 'int' ? `反対がわへも、とべる。$x$ を $${d}$ 減らすと、$y$ は $${Math.abs(n)}$ ${down ? '増える' : '減る'}` : `右上がりの直線なので、$x$ も $y$ も、いくらでも大きくできる`,
+        desc: w === 'int' ? `反対側へも、とべる。$x$ を $${d}$ 減らすと、$y$ は $${Math.abs(n)}$ ${down ? '増える' : '減る'}` : `右上がりの直線なので、$x$ も $y$ も、いくらでも大きくできる`,
         fig: C.scene([...zone, ...C.line('f'), ...dots(shown.length)], '直線の上の、座標が整数の点'),
         why: why('答えは、いくつあるの？', '直線は、どこまでも続く。だから、整数の組も**数えきれないほど**ある。', [{ text: '「正の数」や「何以下」などの範囲があって、右下がりの直線のときは、組の数が決まる。' }]),
         fresh: true,
-        quiz: choose('合う組は、ぜんぶでいくつある？', '数えきれないほどある', [[`${arr.length}組だけ`, '直線は、まだ先まで続いているよ'], ['1組だけ', 'いま、2組目が見つかったよ']]),
+        quiz: choose('合う組は、全部でいくつある？', '数えきれないほどある', [[`${arr.length}組だけ`, '直線は、まだ先まで続いているよ'], ['1組だけ', 'いま、2組目が見つかったよ']]),
       });
       return b.done({ answer: `${ps(arr)} など、数えきれないほどある`, check: `どれも、$x$ が $${d}$ 増えるごとに、$y$ が $${Math.abs(n)}$ ${down ? '減って' : '増えて'}いる。${check1(e, arr[1])}`, doneGoal: '組の見つけ方が分かった！' });
     }
@@ -180,7 +180,7 @@ export const latMod: Mod<Lat> = {
       fig: C.scene([...zone, ...C.line('f'), ...dots(shown.length)], `${WORD[w]}の組の点が、${tsu(list.length)}`),
       why: why(`どこで、止めればいいの？`, `問題の「${WORD[w]}」が、範囲を決めている。${w === 'nat' ? '自然数は $1$、$2$、$3$、…。**$0$ も負の数も、ふくまない**。' : '**$0$ はふくむ**けれど、負の数はふくまない。'}`, [{ lines: [ctr(`${pMxy(list[list.length - 1])}" の次は "${pMxy(end)}`)], note: `$y$ 座標が $${nMx(end[1])}$ なので、範囲の外` }], '問題文の「自然数」「0以上」「正の整数」を、はじめに線を引いて確かめておこう。'),
       fresh: true,
-      quiz: choose('組は、ぜんぶで何組ある？', `${list.length}組`, [
+      quiz: choose('組は、全部で何組ある？', `${list.length}組`, [
         [`${list.length + 1}組`, zero ? '自然数に、$0$ は入るかな' : '範囲の外の組まで、数えていないかな'],
         list.length > 1 && [`${list.length - 1}組`, '1組目も、数えたかな'],
         ['数えきれないほどある', '右下がりの直線なので、$y$ はいつか範囲の外に出るよ'],
@@ -189,7 +189,7 @@ export const latMod: Mod<Lat> = {
     return b.done({
       answer: showAll ? `${ps(list)} の ${list.length}組` : `${ps(list.slice(0, 3))} … $${pMxy(list[list.length - 1])}$ の ${list.length}組`,
       check: `もとの式に入れて確かめる。${check1(e, list[list.length - 1])}`,
-      doneGoal: '組がぜんぶ見つかった！',
+      doneGoal: '組が全部見つかった！',
     });
   },
 };
@@ -208,7 +208,7 @@ function check1(e: Eqn, p: Pt): string {
 /** 整数の組が1つもないとき：左辺がいつも g の倍数になるのに、右辺はそうでない */
 function none(b: ReturnType<typeof steps>, t: Lat, C: Cvs): KitSolution {
   const { e, w } = t;
-  /* 係数を、整数だけの式になおす */
+  /* 係数を、整数だけの式に直す */
   const m = [e.A, e.B, e.C].reduce((x, q) => (x * q.d) / gcd(x, q.d), 1);
   let [A, B, K] = [e.A, e.B, e.C].map((q) => (q.n * m) / q.d);
   const h = gcd(gcd(Math.abs(A), Math.abs(B)), Math.abs(K)) || 1;

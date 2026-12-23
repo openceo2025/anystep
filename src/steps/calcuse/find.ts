@@ -48,7 +48,7 @@ function solveFacn(c: number): KitSolution {
     }),
   ];
   const alt = `かけて ${String(c).replace('-', '−')} になる組の表`;
-  b.start(ctr(`x^2+nx${cs}`), { label: '問題の式', goal: '因数分解できる n を、ぜんぶさがす', desc: `$n$ は自然数。${c > 0 ? '1つとはかぎらない' : '1つとはかぎらない。おわりの数は負の数'}`, fig: tabFig([rows(0)[0], ['"？"', '"？"', '']], alt) });
+  b.start(ctr(`x^2+nx${cs}`), { label: '問題の式', goal: '因数分解できる n を、全部さがす', desc: `$n$ は自然数。${c > 0 ? '1つとはかぎらない' : '1つとはかぎらない。おわりの数は負の数'}`, fig: tabFig([rows(0)[0], ['"？"', '"？"', '']], alt) });
   b.add(ctr(`x^2+(#c{p}+#d{q})x+#c{p}#d{q}=(x+#c{p})(x+#d{q})`), {
     label: '公式とくらべる',
     goal: 'n と、おわりの数の関係を見つける',
@@ -62,7 +62,7 @@ function solveFacn(c: number): KitSolution {
     label: '積の組を書き出す',
     goal: `かけて ${String(c).replace('-', '−')} になる組を、もれなく書く`,
     desc: `$1$ から順に、$${Math.abs(c)}$ の約数をさがす。${c > 0 ? '$n$ は自然数なので、どちらも正の数の組でよい' : '積が負なので、2つの数の符号はちがう。和が正になるように、大きいほうを正にする'}`,
-    quiz: choose(`かけて $${c}$ になる組は、いくつある？${c < 0 ? '（大きいほうが正）' : '（正の数）'}`, `${all.length} 組`, [[`${wrongN} 組`, all.length > 1 ? '$1×$ の組も、わすれずに数えたかな？' : '1から順に、わりきれるか、たしかめよう'], [`${all.length + 1} 組`, '同じ組を、2回数えていないかな？'], [`${all.length + 2} 組`, '順番を入れかえただけの組は、同じ組だよ']]),
+    quiz: choose(`かけて $${c}$ になる組は、いくつある？${c < 0 ? '（大きいほうが正）' : '（正の数）'}`, `${all.length} 組`, [[`${wrongN} 組`, all.length > 1 ? '$1×$ の組も、わすれずに数えたかな？' : '1から順に、わりきれるか、確かめよう'], [`${all.length + 1} 組`, '同じ組を、2回数えていないかな？'], [`${all.length + 2} 組`, '順番を入れかえただけの組は、同じ組だよ']]),
     fig: tabFig(rows(0), alt),
     why: why('もれなく書き出すには？', `小さいほうの数を、$1, 2, 3$…と順に大きくしていく。2つの数の大きさが入れかわったら、おわり。`, [{ fig: tabFig(rows(0).map((r) => [r[0]]), alt), note: '小さいほうが、上から順に大きくなっている' }], `$1×${Math.abs(c)}$ を書きわすれるまちがいが多い。`),
     fresh: true,
@@ -71,26 +71,26 @@ function solveFacn(c: number): KitSolution {
   const zero = c < 0 && all.some(([m, s]) => m === s);
   if (!ansN.length) {
     b.add(say('どの組も、和が自然数にならない。'), { label: '和を求める', goal: 'それぞれの組をたして、n を求める', desc: 'たすと $0$ になる組しかない。$0$ は自然数ではない', fig: tabFig(rows(1), alt), quiz: choose('$n$ にできる自然数は？', '1つも無い', [['$1$', '表の和を見よう'], ['どんな自然数でもよい', '表の組のほかには、整数の組は無かったね']]), why: why('0 は、答えに入らないの？', '自然数は、$1, 2, 3$…のこと。$0$ はふくまない。', [{ lines: [ctr(`x^2+0×x${cs}=x^2${cs}`)], note: '$n=0$ なら因数分解できるけれど、問題は「自然数」と言っている' }]), fresh: true });
-    return b.done({ answer: 'あてはまる自然数 $n$ は無い', check: `$n=0$ のときだけ、$x^2${cs}$ が因数分解できる`, doneGoal: '無いことが分かった' });
+    return b.done({ answer: '当てはまる自然数 $n$ は無い', check: `$n=0$ のときだけ、$x^2${cs}$ が因数分解できる`, doneGoal: '無いことが分かった' });
   }
   b.add(say(`$n=$ ${res.map((r) => `$${r.p < 0 ? `${r.q}-${-r.p}` : `${r.p}+${r.q}`}=${r.n}$`).join('、')}`), {
     label: 'それぞれ、たす',
     goal: '組ごとに和を求めて、n にする',
     desc: `組が決まると、$n$ も1つ決まる。${zero ? '和が $0$ の組は、自然数にならないのではずす。' : ''}`,
-    quiz: choose('$n$ にあてはまる自然数を、ぜんぶえらぶと？', ans, ([
-      ansN.length > 1 ? [ansN.slice(0, -1).map((n) => `$${n}$`).join('、'), `$1×${Math.abs(c)}$ の組も、たしかめたかな？`] : null,
+    quiz: choose('$n$ に当てはまる自然数を、全部えらぶと？', ans, ([
+      ansN.length > 1 ? [ansN.slice(0, -1).map((n) => `$${n}$`).join('、'), `$1×${Math.abs(c)}$ の組も、確かめたかな？`] : null,
       c < 0 ? [facnOf(-c).map((r) => `$${r.n}$`).join('、'), '積が負の数だよ。2つの数の符号は、どうなる？'] : null,
-      [`$${Math.abs(c)}$ の約数 ぜんぶ`, '約数そのものではなくて、組の**和**が $n$ だよ'],
+      [`$${Math.abs(c)}$ の約数 全部`, '約数そのものではなくて、組の**和**が $n$ だよ'],
       [[...ansN.slice(0, -1), ansN[ansN.length - 1] + 1].map((n) => `$${n}$`).join('、'), 'もう一度、1つずつたしてみよう'],
     ] as (Ng | null)[]).filter((x): x is Ng => !!x && x[0] !== ans && x[0] !== '')),
     fig: tabFig(rows(1), alt),
-    why: why('答えが、いくつもあっていいの？', '問題は「因数分解できる $n$ をぜんぶ」と聞いている。組の数だけ、式ができる。', [{ lines: res.slice(0, 3).map((r) => calc0(`x^2+${r.n === 1 ? '' : r.n}x${cs}=${r.p === r.q ? `(x+${r.p})^2` : `(x${r.p < 0 ? r.p : `+${r.p}`})(x+${r.q})`}`)), note: 'どれも、おわりの数は同じ。まん中だけがちがう' }]),
+    why: why('答えが、いくつもあっていいの？', '問題は「因数分解できる $n$ を全部」と聞いている。組の数だけ、式ができる。', [{ lines: res.slice(0, 3).map((r) => calc0(`x^2+${r.n === 1 ? '' : r.n}x${cs}=${r.p === r.q ? `(x+${r.p})^2` : `(x${r.p < 0 ? r.p : `+${r.p}`})(x+${r.q})`}`)), note: 'どれも、おわりの数は同じ。まん中だけがちがう' }]),
     fresh: true,
   });
   b.add(say(`$n=$ ${ans}`), {
     label: '答えをまとめる',
     goal: '小さい順にならべて、答える',
-    desc: '表の右の列のように、本当に因数分解できることも、たしかめておこう',
+    desc: '表の右の列のように、本当に因数分解できることも、確かめておこう',
     fig: tabFig(rows(2), alt),
     fresh: true,
   });
@@ -125,7 +125,7 @@ function solveDsq(N: number, mode: 'xy' | 'nk'): KitSolution {
     }),
   ];
   const Lf = (st: 0 | 1 | 2): Scene => Lfig(8, 4.4, st, { big: X, small: Y, diff: `${X}-${Y}`, sum: `${X}+${Y}`, ...(st === 0 ? { sqBig: `${N}`, sqSmall: `${Y}^2` } : {}), area: `${N}` }, st ? `よこ ${X}＋${Y}、たて ${X}−${Y}、面積 ${N} の長方形` : `1辺 ${X} の正方形から、1辺 ${Y} の正方形をとった残りの面積が ${N}`).fig!;
-  if (mode === 'xy') b.start(ctr(`x^2-y^2=${N}`), { label: '問題の式', goal: 'あてはまる自然数の組を、ぜんぶさがす', desc: 'L の形の面積が、分かっている数になる図', fig: Lf(0) });
+  if (mode === 'xy') b.start(ctr(`x^2-y^2=${N}`), { label: '問題の式', goal: '当てはまる自然数の組を、全部さがす', desc: 'L の形の面積が、分かっている数になる図', fig: Lf(0) });
   else {
     b.start(ctr(`n^2+${N}`), { label: '問題の式', goal: 'n²＋□ が整数の2乗になる n をさがす', desc: '「ある整数の2乗になる」を、式で書くことを考えよう', fig: Lf(0) });
     b.add([say('ある整数を $k$（自然数）とすると、'), ctr(`n^2+${N}=k^2`), ctr(`k^2-n^2=${N}`)], {
@@ -141,7 +141,7 @@ function solveDsq(N: number, mode: 'xy' | 'nk'): KitSolution {
     label: '積の形にする',
     goal: '左辺を因数分解して、かけ算の形にする',
     desc: '2乗の差は、和と差の積。L の形を切ってつなぐと、1つの長方形になる',
-    quiz: choose(`$${X}^2-${Y}^2$ を因数分解すると？`, `$(${X}+${Y})(${X}-${Y})$`, [[`$(${X}-${Y})^2$`, '展開すると、まん中の項が出てくるよ'], [`$(${X}+${Y})^2$`, '展開すると、まん中の項が出てくるよ'], [`$${X}${Y}(${X}-${Y})$`, '展開して、もとの式にもどるか、たしかめよう']]),
+    quiz: choose(`$${X}^2-${Y}^2$ を因数分解すると？`, `$(${X}+${Y})(${X}-${Y})$`, [[`$(${X}-${Y})^2$`, '展開すると、まん中の項が出てくるよ'], [`$(${X}+${Y})^2$`, '展開すると、まん中の項が出てくるよ'], [`$${X}${Y}(${X}-${Y})$`, '展開して、もとの式にもどるか、確かめよう']]),
     fig: Lf(2),
     tween: Lfig(8, 4.4, 2, { big: X, small: Y, diff: `${X}-${Y}`, sum: `${X}+${Y}`, area: `${N}` }, alt).tween,
     ms: 1700,
@@ -172,27 +172,27 @@ function solveDsq(N: number, mode: 'xy' | 'nk'): KitSolution {
   const why1 = all.some(([a, c]) => a === c) ? `和と差が同じ組は、$${Y}=0$ になり、自然数にならない。` : '';
   if (!res.length) {
     b.add(say('どの組も、自然数にならない。'), {
-      label: 'のこりの組も調べる',
+      label: '残りの組も調べる',
       goal: '自然数になる組だけを、答えにする',
       desc: why0 + why1,
-      quiz: choose('あてはまる自然数は、ある？', '1組も無い', [['1組ある', '表の数が、どちらも自然数になっている行は、あるかな？'], ['2組ある', '表の数が、どちらも自然数になっている行は、あるかな？']]),
+      quiz: choose('当てはまる自然数は、ある？', '1組も無い', [['1組ある', '表の数が、どちらも自然数になっている行は、あるかな？'], ['2組ある', '表の数が、どちらも自然数になっている行は、あるかな？']]),
       fig: tabFig(rows(1), alt),
       why: why('答えが無いことも、あるの？', '全部の組を調べて、1つも合わなければ「無い」といえる。もれなく調べたから、言い切れる。', [{ fig: tabFig(rows(1), alt) }]),
       fresh: true,
     });
-    return b.done({ answer: mode === 'xy' ? 'あてはまる自然数の組は無い' : 'あてはまる自然数 $n$ は無い', check: `$${N}$ の約数の組を、ぜんぶ調べた：${all.map(([a, c]) => `$${a}×${c}$`).join('、')}`, doneGoal: '無いことが分かった' });
+    return b.done({ answer: mode === 'xy' ? '当てはまる自然数の組は無い' : '当てはまる自然数 $n$ は無い', check: `$${N}$ の約数の組を、全部調べた：${all.map(([a, c]) => `$${a}×${c}$`).join('、')}`, doneGoal: '無いことが分かった' });
   }
   b.add([...res.map((r) => say(`$${r.a}×${r.b}$ → $${X}=${r.x}$、$${Y}=${r.y}$`))].slice(0, 8), {
-    label: 'のこりの組も調べる',
+    label: '残りの組も調べる',
     goal: '自然数になる組だけを、答えにする',
     desc: all.length === 1 ? '組は1つだけ。もう調べおわっている' : why0 + why1 || `どの組も、$${X}$ と $${Y}$ が自然数になる`,
-    quiz: choose(mode === 'xy' ? 'あてはまる自然数の組は、いくつある？' : 'あてはまる自然数 $n$ は、いくつある？', `${tsu(res.length)}`, ([[tsu(all.length), '$x$ も $y$ も自然数になるか、1組ずつたしかめよう'.replace('$x$', `$${X}$`).replace('$y$', `$${Y}$`)], [tsu(res.length + 1), '表を見て、数えなおそう'], res.length > 1 ? [tsu(res.length - 1), '$1×$ の組も、数えたかな？'] : [tsu(res.length + 2), '表を見て、数えなおそう']] as Ng[]).filter((x, i, a) => x[0] !== tsu(res.length) && a.findIndex((y) => y[0] === x[0]) === i)) as Quiz[],
+    quiz: choose(mode === 'xy' ? '当てはまる自然数の組は、いくつある？' : '当てはまる自然数 $n$ は、いくつある？', `${tsu(res.length)}`, ([[tsu(all.length), '$x$ も $y$ も自然数になるか、1組ずつ確かめよう'.replace('$x$', `$${X}$`).replace('$y$', `$${Y}$`)], [tsu(res.length + 1), '表を見て、数え直そう'], res.length > 1 ? [tsu(res.length - 1), '$1×$ の組も、数えたかな？'] : [tsu(res.length + 2), '表を見て、数え直そう']] as Ng[]).filter((x, i, a) => x[0] !== tsu(res.length) && a.findIndex((y) => y[0] === x[0]) === i)) as Quiz[],
     fig: tabFig(rows(1), alt),
     why: all.length > res.length ? why('使えない組があるのは、なぜ？', `和が奇数だと、$2${X}$ が奇数になり、$${X}$ が整数にならない。$${Y}=0$ も、自然数ではない。`, [{ fig: tabFig(rows(1), alt), note: '灰色の行は、使えない組' }]) : why('答えが、1つとはかぎらないの？', 'かけ算の組が1つ決まるごとに、答えが1つできる。だから、組を全部調べる。', [{ fig: tabFig(rows(1), alt) }]),
     fresh: true,
   });
   const ansL = mode === 'xy' ? res.map(good) : [list([...res].sort((x, y) => x.y - y.y).map((r) => r.y))];
-  if (mode === 'nk') b.add(say(`$n=$ ${ansL[0]}`), { label: '問題に答える', goal: '聞かれている n だけを答える', desc: `$k$ は、さがすために使った文字。答えるのは $n$ だけ`, quiz: choose('答えるのは、どの文字の値？', '$n$', [['$k$', '$k$ は、自分でおいた文字だよ。問題文を見なおそう'], ['$n$ と $k$ の両方', '問題文は、何を求めなさいと言っていたかな？']]), fresh: true });
+  if (mode === 'nk') b.add(say(`$n=$ ${ansL[0]}`), { label: '問題に答える', goal: '聞かれている n だけを答える', desc: `$k$ は、さがすために使った文字。答えるのは $n$ だけ`, quiz: choose('答えるのは、どの文字の値？', '$n$', [['$k$', '$k$ は、自分でおいた文字だよ。問題文を見直そう'], ['$n$ と $k$ の両方', '問題文は、何を求めなさいと言っていたかな？']]), fresh: true });
   const c = res[0];
   return b.done({
     answer: mode === 'xy' ? (res.length > 3 ? res.map((r) => `$(${r.x}, ${r.y})$`).join('、') : res.map(good).join('\n')) : `$n=$ ${ansL[0]}`,
@@ -209,14 +209,14 @@ export const FIND: Part[] = [
       name: '因数分解できる n',
       group: G,
       sub: 'x²＋nx＋12 の n をさがす',
-      form: 'x²＋nx＋□ が因数分解できる\n自然数 n をぜんぶ求める。\n□ ＝ {0}',
+      form: 'x²＋nx＋□ が因数分解できる\n自然数 n を全部求める。\n□ ＝ {0}',
       f: [{ name: '□の数', ops: '-', size: 's' }],
       ex: [vals('facn', [12]), vals('facn', [-6]), vals('facn', [16])],
     },
     read(v) {
       const c = rInt(v.f[0], '□の数', { min: -120, max: 120, nz: true });
       const s = `x²＋nx${c > 0 ? '＋' : '−'}${Math.abs(c)}`;
-      return { text: `${s} が因数分解できる自然数 n`, ask: { text: `$x^2+nx${c > 0 ? '+' : ''}${c}$ が、整数を使って因数分解できるような自然数 $n$ を、ぜんぶ求めよう。` }, start: '因数分解できる n を、ぜんぶさがす', solve: () => solveFacn(c), data: { c } };
+      return { text: `${s} が因数分解できる自然数 n`, ask: { text: `$x^2+nx${c > 0 ? '+' : ''}${c}$ が、整数を使って因数分解できるような自然数 $n$ を、全部求めよう。` }, start: '因数分解できる n を、全部さがす', solve: () => solveFacn(c), data: { c } };
     },
   },
   {
@@ -236,8 +236,8 @@ export const FIND: Part[] = [
       if (N === 0) throw new UserError(m === 'xy' ? '0 だと、x と y が同じ数なら、いくらでも成り立ってしまいます。1 以上の整数にしてください' : '0 だと、n² そのものなので、どんな n でもよくなってしまいます。1 以上の整数にしてください');
       return {
         text: m === 'xy' ? `x²−y²＝${N} をみたす自然数 x、y` : `n²＋${N} が整数の2乗になる自然数 n`,
-        ask: { text: m === 'xy' ? `$x^2-y^2=${N}$ をみたす自然数 $x$、$y$ の組を、ぜんぶ求めよう。` : `$n^2+${N}$ が、ある整数の2乗になるような自然数 $n$ を、ぜんぶ求めよう。` },
-        start: 'あてはまる自然数を、ぜんぶさがす',
+        ask: { text: m === 'xy' ? `$x^2-y^2=${N}$ をみたす自然数 $x$、$y$ の組を、全部求めよう。` : `$n^2+${N}$ が、ある整数の2乗になるような自然数 $n$ を、全部求めよう。` },
+        start: '当てはまる自然数を、全部さがす',
         solve: () => solveDsq(N, m),
         data: { N, m },
       };

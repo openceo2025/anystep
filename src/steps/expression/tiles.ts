@@ -12,13 +12,13 @@ import { PW, at, boxAt, paper } from '../../figure/chart.ts';
 import { ease, seg, txt, type El, type Pen, type Scene } from '../../figure/scene.ts';
 import { mWidth, mx } from '../../math/m.ts';
 
-/** タイルの種類：x（1つめの文字）、y（2つめの文字）、c（数の 1）、f（分数の帯の1ます） */
+/** タイルの種類：x（1つめの文字）、y（2つめの文字）、c（数の 1）、f（分数の帯の1マス） */
 export type Kd = 'x' | 'y' | 'c' | 'f';
 export interface Tl {
   id: string;
   kd: Kd;
   neg: boolean;
-  /** 帯のますの幅（px）。x を等分した1つ分のときも、ここに書く */
+  /** 帯のマスの幅（px）。x を等分した1つ分のときも、ここに書く */
   w?: number;
 }
 export const PEN: Record<Kd, Pen> = { x: 'a', y: 'c', c: 'b', f: 'd' };
@@ -31,7 +31,7 @@ export interface Size {
   /** 1 のタイルの1辺（どのタイルも、たての長さはこれ） */
   U: number;
   g: number;
-  /** わくの内がわの空き・まとまりのあいだ・項のあいだ・列のあいだ（省くと、ふつうの空き） */
+  /** わくの内側の空き・まとまりのあいだ・項のあいだ・列のあいだ（省くと、ふつうの空き） */
   pad?: number;
   zg?: number;
   bg?: number;
@@ -72,7 +72,7 @@ export interface Zone {
   off?: number;
   /** かっこの中の、まとまりのならび */
   kids?: readonly Zone[];
-  /** 分数の帯。帯1本が、分子の式1つ分。w は幅（px）、d は何等分、rows はぬったます */
+  /** 分数の帯。帯1本が、分子の式1つ分。w は幅（px）、d は何等分、rows はぬったマス */
   bars?: { w: number; d: number; rows: readonly (readonly Tl[])[] };
   /** rows の列の下に書く文字 */
   feet?: readonly { id: string; v: string; pen?: Pen }[];

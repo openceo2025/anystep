@@ -13,7 +13,7 @@ import { twoPart, type Ctx } from './twokind.ts';
 export const G_BIS = '二等分線';
 const num = (c: Ctx, n: string): number | null => (c.all.has(n) ? qnum(c.all.get(n)!) : null);
 /* 角の等しさが目で見えるように、たて・よこの割合は変えない（least をほとんど 0 にする） */
-/** 下がわは、BC 全体の長さを点 D の名前の下に書けるように、広めにあける */
+/** 下側は、BC 全体の長さを点 D の名前の下に書けるように、広めにあける */
 const BOX = { x0: 44, y0: 28, x1: 299, y1: 184 };
 /** 印の数が1つの、等しい2つの角 */
 const EQ = [
@@ -104,7 +104,7 @@ const bis = twoPart({
     desc: (_d, _s, pair) => (pair.includes('w') ? '全体 $BC$ をもとにして、比の式をつくる' : '角 $A$ をはさむ**2辺の比**が、$BC$ の**分かれ方**になる。左のがわと右のがわで組にする'),
     bad: (_d, _s, [x, y, z, w]) => [
       [x, y, w, z, '右の比だけ、順が逆になっているよ。左のがわどうしが、同じ場所に来るかな？'],
-      [x, w, y, z, '辺 $AB$ と $BD$ は、同じがわにある。組を図でたしかめよう'],
+      [x, w, y, z, '辺 $AB$ と $BD$ は、同じがわにある。組を図で確かめよう'],
       ['AB', 'BC', 'BD', 'DC', '使うのは、角 $A$ をはさむ2辺だよ'],
     ],
   }),
@@ -200,7 +200,7 @@ const inc: Part = {
         b.step(ctr(`#a{AI}:#b{ID}=#a{${nv(t.AB)}}:#b{${nv(BD)}}${isLow(t.AB, BD) ? '' : `=#a{${p}}:#b{${q}}`}`), { label: '長さを入れる', desc: 'いちばん簡単な整数の比にする', fig: d.look({ ...B2, hi: [{ s: 'AI', pen: 'a', hot: true }, { s: 'ID', pen: 'b', hot: true }], labs: [{ s: 'AI', r: `${p}`, rpen: 'a' }, { s: 'ID', r: `${q}`, rpen: 'b' }] }) });
         /* たしかめ：△ADC で、角 C の二等分線からも同じ比が出る */
         const DC = qsub(t.BC, BD);
-        return b.done({ answer: `$BD=${nv(BD)}'cm'$、$AI:ID=${p}:${q}$`, check: `$DC=${nv(DC)}$ なので、反対がわの $△ADC$ でも $CA:CD=${nv(t.CA)}:${nv(DC)}=${low(t.CA, DC).join(':')}$。同じ比になった！`, doneGoal: '二等分線を2回使って、比が求められた！' });
+        return b.done({ answer: `$BD=${nv(BD)}'cm'$、$AI:ID=${p}:${q}$`, check: `$DC=${nv(DC)}$ なので、反対側の $△ADC$ でも $CA:CD=${nv(t.CA)}:${nv(DC)}=${low(t.CA, DC).join(':')}$。同じ比になった！`, doneGoal: '二等分線を2回使って、比が求められた！' });
       },
     };
   },

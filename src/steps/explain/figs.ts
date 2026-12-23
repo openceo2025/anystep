@@ -15,7 +15,7 @@ export interface BarsOpt {
   k: number;
   /** となりとの差 */
   step: number;
-  /** いちばん小さい数の、青い部分からの +□（真ん中を n とおくときは負） */
+  /** いちばん小さい数の、青い部分からの +□（まん中を n とおくときは負） */
   off: number;
   /** 青い部分に書く字 */
   base: string;
@@ -77,7 +77,7 @@ export function bars(o: BarsOpt): Scene {
       els.push(txt(`b${i}`, at(cx(i), FLOOR - Math.min(h, hb) / 2), o.base, { pen: 'a', size: fitSize(o.base, bw), ...(o1 ? { o: o1 } : {}) }));
       if (low < 0 && !lvl) for (let p = low; p < 0; p++) els.push(ghost(i, p));
       for (let p = 0; p < units[i]; p++) {
-        /* ならすとき：平均より上の分は、反対がわの低い棒へ引っこす */
+        /* ならすとき：平均より上の分は、反対側の低い棒へ引っこす */
         const goes = lvl && p >= avg;
         const j = goes ? sel[sel.length - 1] + sel[0] - i : i;
         const q = goes ? units[j] + (p - avg) : p;
@@ -354,15 +354,15 @@ export function placeTiles(ds: readonly number[], stage: 0 | 1 | 2, by: 9 | 3 | 
 export interface CalOpt {
   /** 1段の個数 */
   w: number;
-  /** わくの中の、真ん中（2×2 のときは左上）からのずれ */
+  /** わくの中の、まん中（2×2 のときは左上）からのずれ */
   offs: readonly number[];
   /** その数の位置 */
   c: number;
-  /** 何を書くか：num 数、let 文字の式、flat ぜんぶ n */
+  /** 何を書くか：num 数、let 文字の式、flat 全部 n */
   stage: 'num' | 'let' | 'flat';
-  /** ますに書く字（let・flat のとき） */
+  /** マスに書く字（let・flat のとき） */
   names?: readonly string[];
-  /** ますの色 */
+  /** マスの色 */
   pens?: readonly (Pen | undefined)[];
   alt: string;
 }

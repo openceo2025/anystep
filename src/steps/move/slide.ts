@@ -107,7 +107,7 @@ function whyPar(K: Kit, ps: P2[], v: P2): Why {
     '結んだ線分が、どれも平行で等しいのは、なぜ？',
     'どの点も、**同じ向きに、同じ長さ**だけ動くから。1つでもちがう動き方をすると、形がくずれる。',
     [{ play: fr, note: `どの頂点からも、「${wayT(v)}」の線がのびる` }, { text: '同じ向きの線分は**平行**。動いた長さも同じだから、**長さも等しい**。' }],
-    onOne(ps, v) ? '動く向きと同じ向きの辺があるときは、線分どうしが、1つの直線の上に重なる。' : '1つの頂点だけ動かして、のこりを目分量でかくと、形が変わってしまう。どの頂点も、ますを数えよう。',
+    onOne(ps, v) ? '動く向きと同じ向きの辺があるときは、線分どうしが、1つの直線の上に重なる。' : '1つの頂点だけ動かして、残りを目分量でかくと、形が変わってしまう。どの頂点も、マスを数えよう。',
   );
 }
 function whyArrow(K: Kit, v: P2): Why {
@@ -118,9 +118,9 @@ function whyArrow(K: Kit, v: P2): Why {
     'ななめの動きは、**よこに動いてから、たてに動く**のと、着く所が同じ。',
     [
       { play: [base([]), base([seg('h1', P, [Q[0], P[1]], { pen: 'c', w: 2.6 })]), base([seg('h1', P, [Q[0], P[1]], { pen: 'c', w: 2.6 }), seg('h2', [Q[0], P[1]], Q, { pen: 'c', w: 2.6, ends: '>' })])], note: 'P から、よこ → たて と進んでも、Q に着く' },
-      { text: `だから、「矢印の分だけ動く」は、「${wayT(v)} 動く」と言いかえられる。これなら、方眼のますで数えられる。` },
+      { text: `だから、「矢印の分だけ動く」は、「${wayT(v)} 動く」と言いかえられる。これなら、方眼のマスで数えられる。` },
     ],
-    '数えるのは「ます」の数。点の数を数えると、1つ多くなってしまう。',
+    '数えるのは「マス」の数。点の数を数えると、1つ多くなってしまう。',
   );
 }
 const whyAll = (K: Kit, ps: P2[], v: P2): Why => {
@@ -129,7 +129,7 @@ const whyAll = (K: Kit, ps: P2[], v: P2): Why => {
     'なぜ、どの頂点も同じだけ動かすの？',
     '平行移動は、図形を**そのままの形で**ずらす移動。1つでも動き方がちがうと、形が変わる。',
     [
-      { fig: K.sh.scene([...orig(K, ps, { o: 0.5 }), shape('bad', bad, 'g', { dash: true }), shape('ok', K.im, 'e')], '正しくずらした図形と、点 B だけ1ます少なく動かして形がくずれた図形'), note: '灰色の点線は、$B$ だけ 1 ます少なく動かしたもの。形がくずれている' },
+      { fig: K.sh.scene([...orig(K, ps, { o: 0.5 }), shape('bad', bad, 'g', { dash: true }), shape('ok', K.im, 'e')], '正しくずらした図形と、点 B だけ1マス少なく動かして形がくずれた図形'), note: '灰色の点線は、$B$ だけ 1 マス少なく動かしたもの。形がくずれている' },
       { text: '頂点の行き先が決まれば、それを順に線で結ぶだけで、動かした図形がかける。' },
     ],
   );
@@ -151,11 +151,11 @@ export function solveSlide(p: SlideP): KitSolution {
     [
       [[ps[0][0] - v[0], ps[0][1] - v[1]], '向きが反対だよ。右と左、上と下を、もう一度見よう'],
       [v[0] && v[1] && Math.abs(v[0]) !== Math.abs(v[1]) ? [ps[0][0] + Math.sign(v[0]) * Math.abs(v[1]), ps[0][1] + Math.sign(v[1]) * Math.abs(v[0])] : null, 'よことたての数が、入れかわっているよ'],
-      [v[1] ? [im[0][0], ps[0][1] - v[1]] : [ps[0][0], ps[0][1] - v[0]], '上と下の向きを、たしかめよう'],
-      [v[0] ? [ps[0][0] - v[0], im[0][1]] : [ps[0][0] - v[1], ps[0][1]], '右と左の向きを、たしかめよう'],
-      [add2(im[0], [2 * Math.sign(v[0] || 1), 0]), 'ますの数を、もう一度数えよう。$A$ のとなりの線が「1」だよ'],
-      [add2(im[0], [0, 2]), 'ますの数を、もう一度数えよう'],
-      [add2(im[0], [0, -2]), 'ますの数を、もう一度数えよう'],
+      [v[1] ? [im[0][0], ps[0][1] - v[1]] : [ps[0][0], ps[0][1] - v[0]], '上と下の向きを、確かめよう'],
+      [v[0] ? [ps[0][0] - v[0], im[0][1]] : [ps[0][0] - v[1], ps[0][1]], '右と左の向きを、確かめよう'],
+      [add2(im[0], [2 * Math.sign(v[0] || 1), 0]), 'マスの数を、もう一度数えよう。$A$ のとなりの線が「1」だよ'],
+      [add2(im[0], [0, 2]), 'マスの数を、もう一度数えよう'],
+      [add2(im[0], [0, -2]), 'マスの数を、もう一度数えよう'],
     ],
     ps,
     K.segs.slice(0, ps.length),
@@ -172,7 +172,7 @@ export function solveSlide(p: SlideP): KitSolution {
   if (p.arrow && K.arr) {
     const [P] = K.arr;
     b.add([say(`矢印：${T}`)], {
-      label: '矢印を、ますで読む',
+      label: '矢印を、マスで読む',
       goal: '矢印の動きを、よこ と たて に分ける',
       desc: `矢印 $PQ$ は、$P$ から $Q$ まで、${T}。`,
       why: whyArrow(K, v),
@@ -180,7 +180,7 @@ export function solveSlide(p: SlideP): KitSolution {
       quiz: choose('矢印 $PQ$ は、どれだけ動くことを表している？', T, [
         !!(v[0] && v[1]) && Math.abs(v[0]) !== Math.abs(v[1]) && [wayT([Math.sign(v[0]) * Math.abs(v[1]), Math.sign(v[1]) * Math.abs(v[0])]), 'よこの数と、たての数を、もう一度見よう'],
         [wayT([-v[0], -v[1]]), '矢印の先（とがったほう）が、着く所だよ'],
-        [wayT([v[0] ? v[0] + Math.sign(v[0]) : 0, v[1] ? v[1] + Math.sign(v[1]) : 0]), '点の数ではなく、ますの数を数えよう'],
+        [wayT([v[0] ? v[0] + Math.sign(v[0]) : 0, v[1] ? v[1] + Math.sign(v[1]) : 0]), '点の数ではなく、マスの数を数えよう'],
       ]),
     });
   }
@@ -195,10 +195,10 @@ export function solveSlide(p: SlideP): KitSolution {
   });
   const rest = N.slice(1);
   b.group({
-    label: 'のこりの頂点も動かす',
+    label: '残りの頂点も動かす',
     goal: 'ほかの頂点の行き先を見つける',
     desc: `${rest.map((n) => `$${n}$`).join('・')} も、$A$ とまったく同じだけ動かす。`,
-    quiz: choose(`のこりの頂点 $${rest.join(', ')}$ は、どう動かす？`, `どれも ${T}`, [
+    quiz: choose(`残りの頂点 $${rest.join(', ')}$ は、どう動かす？`, `どれも ${T}`, [
       ['動かさずに、$A′$ と結ぶ', '$A$ だけ動かすと、形が変わってしまうよ'],
       [`どれも ${wayT([-v[0], -v[1]])}`, '$A$ と反対の向きに動かすと、形がくずれるよ'],
       [`$A′$ から見て ${T}`, '出発するのは、それぞれの頂点からだよ'],
@@ -223,13 +223,13 @@ export function solveSlide(p: SlideP): KitSolution {
   const pair = N.map((n) => `${n}${pr(n)}`);
   b.add([ctr(pair.join('//')), ctr(pair.join('='))], {
     label: '対応する点を結ぶ',
-    goal: '平行移動のきまりをたしかめる',
+    goal: '平行移動のきまりを確かめる',
     desc: `対応する点を結ぶ線分は、どれも**平行**で、**長さが等しい**。${line1 ? '（1つの直線の上に、重なるものもある）' : ''}`,
     fig: sh.scene([...orig(K, ps), ...img(K), ...ps.map((q, i) => link(`l${N[i]}`, q, im[i], { tick: 1, w: 2.2 }))], '対応する点を結ぶ3本の線分が、平行で同じ長さになっている図'),
     why: whyPar(K, ps, v),
     quiz: choose(`$${pair.join('$、$')}$ には、どんな関係がある？`, '平行で、長さが等しい', [
       ['長さは等しいが、平行ではない', 'どの点も、同じ向きに動いたよ'],
-      ['平行だが、長さはちがう', 'どの点も、同じますの数だけ動いたよ'],
+      ['平行だが、長さはちがう', 'どの点も、同じマスの数だけ動いたよ'],
       ['1つの点で交わる', '線分を、頭の中でのばしてみよう。交わるかな'],
     ]),
   });
@@ -247,15 +247,15 @@ export function figSlide(p: SlideP): Scene {
 const LR = { name: '左右', items: [{ v: 'r', t: '右' }, { v: 'l', t: '左' }] };
 const UD = { name: '上下', items: [{ v: 'u', t: '上' }, { v: 'd', t: '下' }] };
 export function rVec(v: Vals, i: number, oi: number): P2 {
-  const x = rInt(v.f[i] ?? [], '左右のますの数', { min: -9, max: 9 }),
-    y = rInt(v.f[i + 1] ?? [], '上下のますの数', { min: -9, max: 9 });
-  if (!x && !y) throw new UserError('0ますと 0ますでは、図形が動きません。どちらかを、1以上の数にしてください');
+  const x = rInt(v.f[i] ?? [], '左右のマスの数', { min: -9, max: 9 }),
+    y = rInt(v.f[i + 1] ?? [], '上下のマスの数', { min: -9, max: 9 });
+  if (!x && !y) throw new UserError('0マスと 0マスでは、図形が動きません。どちらかを、1以上の数にしてください');
   return [x * (rOpt(v, oi, ['r', 'l']) === 'r' ? 1 : -1) + 0, y * (rOpt(v, oi + 1, ['u', 'd']) === 'u' ? 1 : -1) + 0];
 }
 export const vecVals = (v: P2): { f: number[]; o: string[] } => ({ f: [Math.abs(v[0]), Math.abs(v[1])], o: [v[0] < 0 ? 'l' : 'r', v[1] < 0 ? 'd' : 'u'] });
 const FN = [
-  { name: '左右のますの数', ops: '-', size: 's' as const },
-  { name: '上下のますの数', ops: '-', size: 's' as const },
+  { name: '左右のマスの数', ops: '-', size: 's' as const },
+  { name: '上下のマスの数', ops: '-', size: 's' as const },
 ];
 /** 平行移動しても、もとの図形とあまり重ならない動き */
 export const apart = (ps: readonly P2[], v: P2): boolean => {
@@ -276,7 +276,7 @@ export const slide: Sub<SlideP> = {
     name: '平行移動した図',
     group: '1回の移動',
     sub: '右へ4、上へ2 ずらす',
-    form: '{a}を、{b}へ {0} ます、{c}へ {1} ます\n平行移動する（{d}）',
+    form: '{a}を、{b}へ {0} マス、{c}へ {1} マス\n平行移動する（{d}）',
     f: FN,
     o: [SHAPE_OPT, LR, UD, { name: '問題の出し方', items: [{ v: 'w', t: 'ことばで出す' }, { v: 'a', t: '矢印で出す' }] }],
     ex: [vals('slide', [4, 2], ['r', 'r', 'u', 'w']), vals('slide', [5, 1], ['s', 'r', 'd', 'a']), vals('slide', [6, 2], ['q', 'l', 'd', 'w']), vals('slide', [5, 0], ['t', 'r', 'u', 'a'])],
@@ -339,7 +339,7 @@ function solveRead(p: SlideV): KitSolution {
     quiz: choose(`$A$ に対応する点は、どれ？`, `点 ${kn[0]}`, im.slice(1).map((_, i) => [`点 ${kn[i + 1]}`, `その点は、$${N[i + 1]}$ と同じ場所にある点だよ`] as [string, string])),
     why: why('対応する点は、どう見分けるの？', '**平行移動では、向きが変わらない**。だから、図形の「上の点は上の点」「左の点は左の点」に動く。', [
       { play: [0, 0.5, 1].map((t) => sh.scene([...orig(K, ps, { o: 0.4 }), shape('w', ps.map((q) => slideBy(v)(q, t)), 'e'), spot('wa', slideBy(v)(ps[0], t), 'e', { hot: true })], '図形がずれて、頂点 A がどこへ着くかを示す図')), note: '点 $A$ の行き先を、目で追ってみよう' },
-      { text: `対応する点が分かれば、あとは、**その2つの点だけ**を見て、ますを数えればよい。` },
+      { text: `対応する点が分かれば、あとは、**その2つの点だけ**を見て、マスを数えればよい。` },
     ]),
   });
   /* よくあるまちがい：図形と図形の「すきま」を数えてしまう */
@@ -348,13 +348,13 @@ function solveRead(p: SlideV): KitSolution {
   const gap: P2 = [v[0] ? Math.sign(v[0]) * Math.max(0, gapX) : 0, gapY > 0 ? Math.sign(v[1]) * gapY : v[1]];
   b.group({
     label: '対応する点まで数える',
-    goal: 'A が、何ます動いたかを数える',
+    goal: 'A が、何マス動いたかを数える',
     desc: `$A$ から $A′$ まで、${T} 動いている。`,
     quiz: choose('$A$ から $A′$ まで、どれだけ動いた？', T, [
       v[0] !== gap[0] && (gap[0] || gap[1]) ? [wayT(gap), '図形と図形のすきまではなく、$A$ から $A′$ までを数えよう'] : null,
-      !!(v[0] && v[1]) && Math.abs(v[0]) !== Math.abs(v[1]) && [wayT([Math.sign(v[0]) * Math.abs(v[1]), Math.sign(v[1]) * Math.abs(v[0])]), 'よことたての数を、もう一度たしかめよう'],
+      !!(v[0] && v[1]) && Math.abs(v[0]) !== Math.abs(v[1]) && [wayT([Math.sign(v[0]) * Math.abs(v[1]), Math.sign(v[1]) * Math.abs(v[0])]), 'よことたての数を、もう一度確かめよう'],
       [wayT([-v[0], -v[1]]), 'それは、赤の図形から青の図形へもどる動きだよ'],
-      [wayT([v[0] ? v[0] + Math.sign(v[0]) : 0, v[1] ? v[1] + Math.sign(v[1]) : 0]), '点ではなく、ますの数を数えよう'],
+      [wayT([v[0] ? v[0] + Math.sign(v[0]) : 0, v[1] ? v[1] + Math.sign(v[1]) : 0]), '点ではなく、マスの数を数えよう'],
     ]),
   });
   if (v[0]) b.step([say(`よこ：${wayT([v[0], 0], 'c')}`)], { label: 'よこの動きを数える', desc: `まず、よこ。$A$ から ${wayT([v[0], 0])}。`, fig: g2(stairs('go', ps[0], [v[0], 0], sh, centroid(ps))) });
@@ -363,15 +363,15 @@ function solveRead(p: SlideV): KitSolution {
       label: 'たての動きを数える',
       desc: `${v[0] ? 'つぎに、たて。そこから' : '$A$ から'} ${wayT([0, v[1]])}で、$A′$ に着く。`,
       fig: g2(stairs('go', ps[0], v, sh, centroid(ps))),
-      why: why('すきまのますを数えては、だめなの？', '動いた長さは、**同じ点どうし**でくらべる。すきまは、図形の大きさの分だけ短くなってしまう。', [
+      why: why('すきまのマスを数えては、だめなの？', '動いた長さは、**同じ点どうし**でくらべる。すきまは、図形の大きさの分だけ短くなってしまう。', [
         { fig: g2(stairs('go', ps[0], v, sh, centroid(ps))), note: '$A$ から $A′$ までが、動いた分' },
         { text: `青の図形をずらすとき、どの点も同じだけ動く。だから、対応する点を1組えらんで数えればよい。` },
       ]),
     });
   const base = orig(K, ps);
   b.add([say(`$B$ → $B′$：${T}`)], {
-    label: 'ほかの頂点でたしかめる',
-    goal: 'B も同じだけ動いているかをたしかめる',
+    label: 'ほかの頂点で確かめる',
+    goal: 'B も同じだけ動いているかを確かめる',
     desc: `$B$ から $B′$ も、${T}。どの頂点も、同じだけ動いている。`,
     fig: g2([...stairs('go', ps[1], v, sh, centroid(ps)), ...ps.map((q, i) => link(`l${N[i]}`, q, im[i], { o: 0.55, dash: true, w: 1.5 }))]),
     ...tw(moving(sh, base, ps, slideBy(v), N, M, '青の図形が、赤の図形の場所まで、まっすぐずれていく図')),
@@ -394,7 +394,7 @@ export const slidev: Sub<SlideV> = {
     name: 'どれだけずれた？',
     group: '1回の移動',
     sub: '2つの図形から、動きを読む',
-    form: '{a}が、{b}へ {0} ます、{c}へ {1} ます\n動いた図から、動きを読みとる',
+    form: '{a}が、{b}へ {0} マス、{c}へ {1} マス\n動いた図から、動きを読みとる',
     f: FN,
     o: [SHAPE_OPT, LR, UD],
     ex: [vals('slidev', [5, 2], ['s', 'r', 'd']), vals('slidev', [6, 1], ['o', 'r', 'u']), vals('slidev', [4, 3], ['r', 'l', 'u'])],

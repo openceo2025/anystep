@@ -386,13 +386,13 @@ export const pickW: Word<{ s: PK }> = {
     const bag = `母集団：${P.pop.replace('すべての', '')}`;
     b.start([], { label: '図に整理する', desc: `知りたいのは、${P.aim}`, goal: '標本の選び方が、かたよっていないかを調べる', fig: sheet(pickTop(P, { out: false, seen: false, tray: '標本', bag: P.pop.replace('すべての', '') }), `${P.pop}の図`) });
     b.add(say(`母集団：**${P.pop}**`), {
-      label: '母集団をたしかめる',
-      goal: 'だれ（何）のようすを知りたいのかを、たしかめる',
+      label: '母集団を確かめる',
+      goal: 'だれ（何）のようすを知りたいのかを、確かめる',
       desc: `標本は、${P.pop}の小さな見本になっていてほしい`,
       fig: sheet(pickTop(P, { out: true, seen: false, tray: '標本', bag }), `${P.pop}から、標本が選ばれた図`),
       quiz: choose('この調査の母集団は？', P.pop, [
         [{ lib: '図書館にいた 40人', list: '選ばれた 40人', gate: 'はじめに通った 50人', club: '運動部の部員', lot: '引いたくじの 50人', class1: '調べた中学校の生徒', web: 'サイトで答えた人', first: '朝に作った 50個', mixline: '選んだ 50個', top: '上から取った 20個', stir: '取り出した 20個', noon: '電話に出た 200人', calc: '選ばれた 45人' }[s], 'それは、調べた人や物のほう。ようすを知りたいのは、どの全体？'],
-        [man ? '日本に住む、すべての人' : '世の中にある、同じ種類のもの全部', '広げすぎかも。「〜を調べたい」の文を読みなおそう'],
+        [man ? '日本に住む、すべての人' : '世の中にある、同じ種類のもの全部', '広げすぎかも。「〜を調べたい」の文を読み直そう'],
       ]),
       why: whyRandom(P.shape, P.f, P.trait),
     });
@@ -429,9 +429,9 @@ export const pickW: Word<{ s: PK }> = {
       b.add(say(`直し方：**${P.fix}**`), {
         label: '選び方を直す',
         goal: 'どれも同じように選ばれる方法を考える',
-        desc: '無作為に選びなおすと、標本の割合が母集団とそろってくる',
+        desc: '無作為に選び直すと、標本の割合が母集団とそろってくる',
         why: whyRatio(P.shape, P.f, P.trait),
-        fig: sheet([...pickTop(P, { out: true, seen: true, right: true, tray: '無作為な標本', bag }), ...strips(P.f, { l: wd(`標本：${P.trait}${ex}`) }, { l: wd(`母集団：${P.trait}${ex}`) })], '無作為に選びなおして、標本と母集団の割合がそろった図'),
+        fig: sheet([...pickTop(P, { out: true, seen: true, right: true, tray: '無作為な標本', bag }), ...strips(P.f, { l: wd(`標本：${P.trait}${ex}`) }, { l: wd(`母集団：${P.trait}${ex}`) })], '無作為に選び直して、標本と母集団の割合がそろった図'),
         quiz: choose('どう直せばよい？', P.fix, [
           ['同じ選び方で、数だけをふやす', '同じような人や物が、もっと集まるだけだよ'],
           ['話しやすい人や、取りやすい物を選ぶ', 'えらぶ人の都合が入ると、またかたよるよ'],
@@ -558,7 +558,7 @@ export const randW: Word<Rnd> = {
         fig: chipFig(chips((x) => (x === 'big' || x === 'same' ? x : 'new')), N, [], { split: true, alt: `2回目の ${same.join('、')} に、とばす印がついた図` }),
         quiz: choose(`「${s1}」が、また出てきた。どうする？`, 'もう選んだので、とばす', [
           [`${nn(s1)} 番の人を、2回数える`, '同じ人を2回調べても、分かることはふえないよ'],
-          ['はじめから、全部やりなおす', 'その数だけ、とばせばよいよ'],
+          ['はじめから、全部やり直す', 'その数だけ、とばせばよいよ'],
         ]),
       });
     const wrong = cs.filter((c) => Number(c) >= 1).slice(0, n).map(nn);
@@ -575,7 +575,7 @@ export const randW: Word<Rnd> = {
         wrong.join('、') !== g && [wrong.join('、'), 'とばすはずの数が、入っていないかな'],
         sorted.join('、') !== [...got].sort((a, z) => a - z).join('、') && [sorted.join('、'), '小さい順ではなく、出てきた順に、前から読むよ'],
         ws.length > n && [ws.slice(ws.length - n).join('、'), '後ろからではなく、はじめから順に読もう'],
-        [[...got.slice(0, -1), got[got.length - 1] < N ? got[got.length - 1] + 1 : got[got.length - 1] - 1].join('、'), 'さいごの番号を、もう一度見なおそう'],
+        [[...got.slice(0, -1), got[got.length - 1] < N ? got[got.length - 1] + 1 : got[got.length - 1] - 1].join('、'), '最後の番号を、もう一度見直そう'],
       ]),
     });
     return b.done({ answer: `${g} 番`, check: `どれも 1 から $${N}$ までの番号で、同じ番号は無い。人数も $${n}$ 人で合う！`, doneGoal: '無作為に選べた！' });

@@ -86,7 +86,7 @@ function trapSteps(b: Builder, r: Ratio, t: Trap, L: (show?: Partial<Record<Tk, 
   b.step([ctr(`△OAD:△OAB=OD:OB=${a}:${c}`)], {
     label: '高さが同じ三角形を見る',
     desc: '底辺を直線 $BD$ の上にとると、頂点 $A$ が共通。高さが同じなので、面積の比は底辺の比',
-    why: why('なぜ、ここでは2乗しないの？', '$△OAD$ と $△OAB$ は**相似ではなく**、**高さが同じ**三角形。だから、面積の比は底辺の比のまま。', [{ play: [t.F({ hot: ['oad'], high: [{ from: 'A', to: 'BD' }], glow: [{ s: 'OD', pen: 'a' }], diag: [String(a), String(c)] }), t.F({ hot: ['oab'], high: [{ from: 'A', to: 'BD' }], glow: [{ s: 'OB', pen: 'c' }], diag: [String(a), String(c)] })], note: `赤い点線が共通の高さ。底辺は $OD:OB=${a}:${c}$` }], '相似 → 2乗の比。高さが同じ → 底辺の比。どちらなのかを、いつもたしかめよう。'),
+    why: why('なぜ、ここでは2乗しないの？', '$△OAD$ と $△OAB$ は**相似ではなく**、**高さが同じ**三角形。だから、面積の比は底辺の比のまま。', [{ play: [t.F({ hot: ['oad'], high: [{ from: 'A', to: 'BD' }], glow: [{ s: 'OD', pen: 'a' }], diag: [String(a), String(c)] }), t.F({ hot: ['oab'], high: [{ from: 'A', to: 'BD' }], glow: [{ s: 'OB', pen: 'c' }], diag: [String(a), String(c)] })], note: `赤い点線が共通の高さ。底辺は $OD:OB=${a}:${c}$` }], '相似 → 2乗の比。高さが同じ → 底辺の比。どちらなのかを、いつも確かめよう。'),
     fig: t.F({ hot: ['oad', 'oab'], high: [{ from: 'A', to: 'BD' }], show: { oad: N.oad }, diag: [String(a), String(c)], legs: L({ oad: N.oad, obc: N.obc }) }),
   });
   b.step([ctr(`△OAB=${N.oad}×${fr(c, a)}=${N.oab}`)], { label: '△OAB の数を求める', desc: `$△OAD$ の $${N.oad}$ が、$${fr(c, a)}$ 倍になって $${N.oab}$`, fig: t.F({ hot: ['oab'], show: s1, legs: L(s1) }), fresh: true });
@@ -110,7 +110,7 @@ function trapSteps(b: Builder, r: Ratio, t: Trap, L: (show?: Partial<Record<Tk, 
     });
 }
 const trapEq = (r: Ratio): void => {
-  if (r.n[0] === r.n[1]) throw new UserError('AD と BC の長さが同じだと、平行四辺形になります（4つの三角形の面積は、ぜんぶ等しい）。ちがう長さにしてください');
+  if (r.n[0] === r.n[1]) throw new UserError('AD と BC の長さが同じだと、平行四辺形になります（4つの三角形の面積は、全部等しい）。ちがう長さにしてください');
 };
 const TRAP_T = '$AD//BC$ の台形 $ABCD$ があり、対角線の交点を $O$ とする。';
 function readTrap(v: Vals): Job {
@@ -139,7 +139,7 @@ function readTrapV(v: Vals): Job {
     k1 = rOpt(v, 0, TK),
     k2 = rOpt(v, 1, TK);
   trapEq(r);
-  if (k1 === k2) throw new UserError('わかっている面積と、求める面積が同じです。ちがう図形をえらんでください');
+  if (k1 === k2) throw new UserError('分かっている面積と、求める面積が同じです。ちがう図形をえらんでください');
   const t = new Trap(r.n[0], r.n[1]),
     N = t.N;
   const [a, c] = r.n;
@@ -156,7 +156,7 @@ function readTrapV(v: Vals): Job {
     start: `${TN[k2].replace('台形', '台形 ')} の面積を求める`,
     solve() {
       const b = steps();
-      b.start([ctr(`AD//BC,"  "AD:BC=${R(r.raw)}`)], { label: '問題の図', desc: `わかっているのは ${TT[k1]}、求めるのは ${TT[k2]}`, goal: `${TN[k2].replace('台形', '台形 ')} の面積を求める`, fig: t.F({ marks: r.raw.map(nv), legs: L()() }) });
+      b.start([ctr(`AD//BC,"  "AD:BC=${R(r.raw)}`)], { label: '問題の図', desc: `分かっているのは ${TT[k1]}、求めるのは ${TT[k2]}`, goal: `${TN[k2].replace('台形', '台形 ')} の面積を求める`, fig: t.F({ marks: r.raw.map(nv), legs: L()() }) });
       trapSteps(b, r, t, L(), { side, all });
       const got = unitStep(b, {
         from: { name: `${TT[k1]} の面積`, n: N[k1], v: val },
@@ -318,7 +318,7 @@ function readPara(v: Vals): Job {
             goal: '△BCD から、△BEF をひく',
             desc: `$△BCD$ も半分の $${half}$。そこから $△BEF$ の $${N.bef}$ をひく`,
             why: why('なぜ、ひき算で求めるの？', '四角形 $FECD$ は、相似な相手も、高さが同じ相手もない。**知っている三角形からひいて**求める。', [{ play: [F({ hot: ['BCD'] }), F({ hot: ['BCD', 'BEF'] }), F({ hot: ['FECD'] })], note: '$△BCD$ から、$△BEF$ をとりのぞく' }]),
-            quiz: chooseVal('四角形 $FECD$ は、いくつにあたる？', `$${N.fecd}$`, [[`$${half}$`, 'それは $△BCD$ ぜんぶ。$△BEF$ をのぞこう'], [`$${whole - N.afd - N.bef}$`, '$△ABF$ も、のぞかないといけないよ'], [`$${N.afd}$`, 'それは $△AFD$ の数だよ']]),
+            quiz: chooseVal('四角形 $FECD$ は、いくつにあたる？', `$${N.fecd}$`, [[`$${half}$`, 'それは $△BCD$ 全部。$△BEF$ をのぞこう'], [`$${whole - N.afd - N.bef}$`, '$△ABF$ も、のぞかないといけないよ'], [`$${N.afd}$`, 'それは $△AFD$ の数だよ']]),
             fig: F({ hot: ['FECD'], show: s2, legs: leg(undefined, N.fecd, whole) }),
             fresh: true,
           });
@@ -327,7 +327,7 @@ function readPara(v: Vals): Job {
           label: '全体の何倍かを答える',
           goal: '比の数を、全体の数でわる',
           desc: `${PT[k]} は $${N[k]}$、全体は $${whole}$。だから $${nv2(K)}$ 倍`,
-          quiz: chooseVal(`${PT[k]} は、平行四辺形の何倍？`, `$${nv2(K)}$`, [[`$${nv2(Q(N[k], half))}$`, 'それは、半分の三角形とくらべた数だよ。全体は、その2倍'], [`$${nv2(Q(whole - N[k], whole))}$`, 'それは、のこりの部分のほうだよ'], [`$[1/${whole}]$`, `${PT[k]} は、いくつにあたるかな？`]]),
+          quiz: chooseVal(`${PT[k]} は、平行四辺形の何倍？`, `$${nv2(K)}$`, [[`$${nv2(Q(N[k], half))}$`, 'それは、半分の三角形とくらべた数だよ。全体は、その2倍'], [`$${nv2(Q(whole - N[k], whole))}$`, 'それは、残りの部分のほうだよ'], [`$[1/${whole}]$`, `${PT[k]} は、いくつにあたるかな？`]]),
           fig: F({ show: s2, legs: leg(`${nv2(K)}"倍"`, undefined, whole) }),
         });
       }
@@ -422,16 +422,16 @@ function readParaF(v: Vals): Job {
         label: '全体から3つをひく',
         goal: '△AEF が、全体の何倍かを求める',
         desc: `全体を $1$ とみて、まわりの3つをひくと $${nv2(K)}$`,
-        quiz: chooseVal('$△AEF$ は、全体の何倍？', `$${nv2(K)}$`, [[`$${nv2(qsub(Q(1), K))}$`, 'それは、まわりの3つを合わせた大きさだよ'], [`$${nv2(qadd(K, kC))}$`, 'まわりの三角形は、3つあるよ'], [`$[1/3]$`, '3つに分かれていても、同じ大きさとはかぎらないよ'], [`$[1/2]$`, 'ひき算を、もう一度たしかめよう']]),
+        quiz: chooseVal('$△AEF$ は、全体の何倍？', `$${nv2(K)}$`, [[`$${nv2(qsub(Q(1), K))}$`, 'それは、まわりの3つを合わせた大きさだよ'], [`$${nv2(qadd(K, kC))}$`, 'まわりの三角形は、3つあるよ'], [`$[1/3]$`, '3つに分かれていても、同じ大きさとはかぎらないよ'], [`$[1/2]$`, 'ひき算を、もう一度確かめよう']]),
       });
-      b.step([ctr(`△AEF=1-${nv2(kA)}-${nv2(kD)}-${nv2(kC)}`)], { label: 'ひき算の式にする', desc: '全体を $1$ とおくと、のこりは「1 − まわり」', why: why('全体を1とみるって、どういうこと？', 'どの部分も「全体の何倍か」の分数で表したので、**全体は $1$**。だから、のこりは「1 − 部分」で求められる。', [{ play: [F({ on: ['ABE', 'AFD', 'ECF', 'AEF'] }), F({ on: ['AEF'] })], note: '4つを合わせると、ちょうど全体（$1$）' }]), fig: F({ ks: ['ABE', 'AFD', 'ECF'], on: ['ABE', 'AFD', 'ECF'] }), fresh: true });
+      b.step([ctr(`△AEF=1-${nv2(kA)}-${nv2(kD)}-${nv2(kC)}`)], { label: 'ひき算の式にする', desc: '全体を $1$ とおくと、残りは「1 − まわり」', why: why('全体を1とみるって、どういうこと？', 'どの部分も「全体の何倍か」の分数で表したので、**全体は $1$**。だから、残りは「1 − 部分」で求められる。', [{ play: [F({ on: ['ABE', 'AFD', 'ECF', 'AEF'] }), F({ on: ['AEF'] })], note: '4つを合わせると、ちょうど全体（$1$）' }]), fig: F({ ks: ['ABE', 'AFD', 'ECF'], on: ['ABE', 'AFD', 'ECF'] }), fresh: true });
       b.step([ctr(`△AEF=[${D}/${D}]-[${num(kA)}/${D}]-[${num(kD)}/${D}]-[${num(kC)}/${D}]`)], { label: '分母をそろえる', desc: `分母を $${D}$ にそろえる（通分）`, fig: F({ ks: ['ABE', 'AFD', 'ECF'], on: ['ABE', 'AFD', 'ECF', 'AEF'] }) });
       const raw = D - num(kA) - num(kD) - num(kC);
       b.step([ctr(`△AEF=[${raw}/${D}]${K.d === D ? '' : `=${nv2(K)}`}"（倍）"`)], { label: 'ひき算をする', desc: `$${D}-${num(kA)}-${num(kD)}-${num(kC)}=${raw}$`, fig: F({ ks: ['ABE', 'AFD', 'ECF'], hot: 'AEF', got: `${nv2(K)}"倍"` }) });
       const got = val && areaStep(b, { whole: val, k: K, wholeName: '平行四辺形', name: '$△AEF$', ng: [[qdiv(val.q, Q(2)), '$△AEF$ は、ちょうど半分とはかぎらないよ。求めた倍率を使おう']], fig: (g) => F({ hot: 'AEF', got: g }) });
       return b.done({
         answer: got ? `$${vu(got, 'cm2')}$（全体の $${nv2(K)}$ 倍）` : `$${nv2(K)}$ 倍`,
-        check: `数を決めてたしかめる。$AB=${w}'cm'$、$BC=${s}'cm'$ の長方形なら、全体は $${s * w}'cm'^2$。まわりは $${nv(Q(p * w, 2))}$、$${nv(Q(n * s, 2))}$、$${nv(Q(q * m, 2))}$ で、のこりは $${nv(qmul(K, Q(s * w)))}'cm'^2$。$${s * w}×${nv2(K)}$ と同じ！`,
+        check: `数を決めて確かめる。$AB=${w}'cm'$、$BC=${s}'cm'$ の長方形なら、全体は $${s * w}'cm'^2$。まわりは $${nv(Q(p * w, 2))}$、$${nv(Q(n * s, 2))}$、$${nv(Q(q * m, 2))}$ で、残りは $${nv(qmul(K, Q(s * w)))}'cm'^2$。$${s * w}×${nv2(K)}$ と同じ！`,
         doneGoal: val ? '面積が求められた！' : '何倍かが求められた！',
       });
     },
@@ -463,7 +463,7 @@ export const INNER: Part[] = [
       sub: '1つの三角形の面積から',
       form: 'AD // BC の台形 ABCD の\n対角線の交点を O とする\nAD : BC = {0} : {1}\n{a} の面積が {2} cm² のとき、\n{b} の面積は？',
       f: [{ name: 'AD', ...RKEY }, { name: 'BC', ...RKEY }, { name: '面積', ...AKEY, keys: ['frac'] }],
-      o: [{ name: 'わかっている図形', items: trapItems }, { name: '求める図形', items: [...trapItems].reverse() }],
+      o: [{ name: '分かっている図形', items: trapItems }, { name: '求める図形', items: [...trapItems].reverse() }],
       ex: [vals('trapv', [2, 3, 8], ['oad', 'all']), vals('trapv', [1, 2, 6], ['oad', 'oab']), vals('trapv', [3, 5, 128], ['all', 'obc'])],
       preview: (v) => pv(() => new Trap(pr(v, 0).n[0], pr(v, 0).n[1]).F({ marks: pr(v, 0).raw.map(nv) })),
     },
@@ -479,7 +479,7 @@ export const INNER: Part[] = [
       f: [{ name: 'BE', ...RKEY }, { name: 'EC', ...RKEY }, { name: '平行四辺形の面積', ...AKEY, keys: ['frac'] }],
       o: [{ name: '求める図形', items: PK.map((k) => ({ v: k, t: PN[k] })) }],
       ex: [vals('para', [1, 1, ''], ['bef']), vals('para', [1, 2, 48], ['fecd']), vals('para', [2, 1, ''], ['abe'])],
-      note: '全体の面積がわからないときは、空のままでよい（何倍かを答える）',
+      note: '全体の面積が分からないときは、空のままでよい（何倍かを答える）',
       preview: (v) => pv(() => paraFig(pr(v, 0).n[0], pr(v, 0).n[1], { k: rOpt(v, 0, PK), marks: [nv(pr(v, 0).raw[0]), nv(pr(v, 0).raw[1])] })),
     },
     read: readPara,
@@ -493,7 +493,7 @@ export const INNER: Part[] = [
       form: '平行四辺形 ABCD の\n辺 BC 上に E、辺 CD 上に F\nBE : EC = {0} : {1}\nCF : FD = {2} : {3}\n△AEF は全体の何倍？\n全体の面積 {4} cm²',
       f: [{ name: 'BE', ...RKEY }, { name: 'EC', ...RKEY }, { name: 'CF', ...RKEY }, { name: 'FD', ...RKEY }, { name: '平行四辺形の面積', ...AKEY, keys: ['frac'] }],
       ex: [vals('paraf', [1, 1, 1, 1, '']), vals('paraf', [2, 1, 1, 1, 36]), vals('paraf', [1, 2, 1, 2, ''])],
-      note: '全体の面積がわからないときは、空のままでよい（何倍かを答える）',
+      note: '全体の面積が分からないときは、空のままでよい（何倍かを答える）',
       preview: pvQ(readParaF),
     },
     read: readParaF,

@@ -5,7 +5,7 @@
  *   負の項は、色をぬらない「うら返し」のタイル（− の印つき）。表とうらが重なると、消えて 0 になる。中1の「文字式の計算」と同じ約束。
  *
  * タイル1枚ずつに id があるので、式の項が動くと、同じタイルがいっしょに動く。
- * 幅に入らないときは TooWide、タイルにできない式（分数・小数・大きい数）は NoFig を投げる。使う側は、小さいタイルか、図なしで解きなおす。 */
+ * 幅に入らないときは TooWide、タイルにできない式（分数・小数・大きい数）は NoFig を投げる。使う側は、小さいタイルか、図なしで解き直す。 */
 import { PW, at, boxAt, paper } from '../../figure/chart.ts';
 import { seg, txt, type El, type Pen, type Scene } from '../../figure/scene.ts';
 import { termMx, type Term } from '../../kit/algebra.ts';
@@ -50,7 +50,7 @@ export interface Zone {
   dim?: readonly number[];
   /** 中に大きく書く文字（空の（　）など） */
   word?: string;
-  /** 外がわのわく（かっこの中のかっこ）。同じ id のものが、1つのわくに入る。head は、外がわのわくの前の記号 */
+  /** 外側のわく（かっこの中のかっこ）。同じ id のものが、1つのわくに入る。head は、外側のわくの前の記号 */
   wrap?: { id: string; head?: string };
 }
 export interface Size {
@@ -275,7 +275,7 @@ export class Stage {
     if (!count && !zs.some((z) => z.word)) out.push(txt('zero', at(PW / 2, base - mh / 2), '0', { size: 26, bold: true, pen: 'b' }));
     return { s: paper(out, h, alt), h };
   }
-  /** つぎの図。via は、とちゅうで通る形（重なってから消える、など） */
+  /** つぎの図。via は、途中で通る形（重なってから消える、など） */
   show(zs: readonly Zone[], alt: string, via?: readonly Zone[]): Pick<StepOpt, 'fig' | 'tween' | 'ms'> {
     const b = this.board(zs, alt),
       a = this.last;

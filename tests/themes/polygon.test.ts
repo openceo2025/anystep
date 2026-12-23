@@ -259,7 +259,7 @@ test('polygon：すべての型の例の答えが合う', () => {
     for (const v of k.ex) same(v, theme.solve(theme.read(v)).answer, `${v.k} ${v.f.map((x) => nodesStr(x)).join('/')} ${v.o.join()}`);
 });
 
-test('polygon：角の数を 3 から 24 まで、ぜんぶためす', () => {
+test('polygon：角の数を 3 から 24 まで、全部ためす', () => {
   for (let n = 3; n <= 24; n++) {
     for (const [k, o] of [
       ['sum', 'sum'],

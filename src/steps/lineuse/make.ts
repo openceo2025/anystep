@@ -279,7 +279,7 @@ const gap: Mk = (t) =>
     return isHalf(y / va) ? vals('gap', [va, late, vb, y], ['when']) : null;
   });
 
-/* ---- 4：とちゅうで変わる ---- */
+/* ---- 4：途中で変わる ---- */
 
 const tank: Mk = (t) =>
   until(() => {

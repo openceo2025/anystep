@@ -2,7 +2,7 @@
  *   race  … 動きだす電車（y＝ax²）と、一定の速さのバス。追いつくのは何秒後か
  *   gap   … 同時に出発して、何秒後に何 m はなれているか
  *   baton … リレーのバトンパス（前の走者が近づいてきたら走りだす）
- *   coast … はじめは y＝ax²、とちゅうから一定の速さ（ジェットコースターなど）
+ *   coast … はじめは y＝ax²、途中から一定の速さ（ジェットコースターなど）
  * 図は、上に道（2つの物）、下にグラフ。同じ時刻で、同時に動く。 */
 import { Q0, qadd, qdiv, qeq, qmul, qneg, qsub, type Rat } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
@@ -70,7 +70,7 @@ export class RaceFig {
 }
 const lin = (v: Rat, h: Rat, dec: boolean): string => coefMx(v, 'x', true, dec) + (h.n ? sMx(h, dec) : '');
 const whyMeet = (F: RaceFig, t: number, na: string, nb: string): Why =>
-  why('交わる点は、何を表すの？', '交わる点では、**時間も距離も同じ**。つまり、2つが同じ時刻に、同じ場所にいる ＝ 追いついた所。', [{ play: [0.5, 0.8, 1].map((k) => F.scene({ t: t * k }, `${na}と${nb}の、${k === 1 ? '追いついた' : 'とちゅうの'}ときの場所とグラフ`)), note: '上の道で横にならんだとき、下のグラフの2つの点が重なる' }], 'グラフの上下のはなれ方は、道の上の前後のはなれ方を表しているよ。');
+  why('交わる点は、何を表すの？', '交わる点では、**時間も距離も同じ**。つまり、2つが同じ時刻に、同じ場所にいる ＝ 追いついた所。', [{ play: [0.5, 0.8, 1].map((k) => F.scene({ t: t * k }, `${na}と${nb}の、${k === 1 ? '追いついた' : '途中の'}ときの場所とグラフ`)), note: '上の道で横にならんだとき、下のグラフの2つの点が重なる' }], 'グラフの上下のはなれ方は、道の上の前後のはなれ方を表しているよ。');
 
 /* ---- 追いつく（race・baton） ---- */
 
@@ -125,12 +125,12 @@ function solveRace(p: RaceP): ReturnType<Mod<RaceP>['solve']> {
     ...(hit ? { quiz: choose(`${baton ? 'ならぶ' : '追いつく'}のは、グラフのどこ？`, '2つのグラフの交点（原点いがい）', [['グラフが、いちばん高い所', '「同じ時刻に、同じ場所」なのは、どこかな'], [`$x$ 軸と交わる所`, '$x$ 軸の上は、距離が $0$ の所だよ'], ['2つのグラフが、いちばんはなれた所', 'たてにはなれているほど、道の上でもはなれているよ']]).map((z) => (h.n ? { ...z, ok: '2つのグラフの交点' } : z)) } : {}),
   });
   const Eq = new Quad(sqMx(q), Ls);
-  b.add(Eq.line(), { label: '方程式をつくる', goal: '2つの $y$ が等しい、という式にする', desc: `$y=${sqMx(q)}$ と $y=${Ls}$ の、$y$ が同じになる $x$ を求める`, fresh: true, quiz: chooseVal('どの方程式になる？', `$${sqMx(q)}=${Ls}$`, [h.n !== 0 && [`$${sqMx(q)}=${coefMx(v, 'x', true, q.dec)}$`, 'はじめのはなれ方が、入っていないよ'], [`$${sqMx(q)}=${N(v)}$`, '右がわも、**距離**にそろえよう'], [`$${sqMx(q)}+${Ls}=0$`, '「同じ場所」だから、2つを等号で結ぶよ']]) });
+  b.add(Eq.line(), { label: '方程式をつくる', goal: '2つの $y$ が等しい、という式にする', desc: `$y=${sqMx(q)}$ と $y=${Ls}$ の、$y$ が同じになる $x$ を求める`, fresh: true, quiz: chooseVal('どの方程式になる？', `$${sqMx(q)}=${Ls}$`, [h.n !== 0 && [`$${sqMx(q)}=${coefMx(v, 'x', true, q.dec)}$`, 'はじめのはなれ方が、入っていないよ'], [`$${sqMx(q)}=${N(v)}$`, '右側も、**距離**にそろえよう'], [`$${sqMx(q)}+${Ls}=0$`, '「同じ場所」だから、2つを等号で結ぶよ']]) });
   Eq.solve(b, { fold: '方程式を解く', goal: '$x$ を求める' });
   if (!hit) return b.done({ answer: '**追いつけない**', check: `方程式を解くと、√ の中が負の数になる。交わる点が無い、というグラフのようすと合っている。`, doneGoal: '追いつけないことが分かった！' });
   const others = R.xs.filter((s) => s !== hit.s);
   b.add(ctr(`x=${hit.s}`), {
-    label: 'あてはまる x をえらぶ',
+    label: '当てはまる x をえらぶ',
     goal: '場面に合う答えをえらぶ',
     desc: baton && pos.length > 1 ? `はじめてならぶのは、小さいほうの $x=${hit.s}$` : !others.length ? `答えは1つ。$x=${hit.s}$ で、ちょうど1回だけならぶ` : !h.n ? '$x=0$ は、出発したとき。追いつくのは、そのあと' : `時間は正の数。だから $x=${hit.s}$`,
     fig: F.scene({ t: hit.n, on: [seg('mx', [hit.n, 0], [hit.n, F.fa(hit.n)], { pen: 'd', dash: true, w: 1.8 }), txt('mt', [hit.n, 0], hit.s, { pen: 'd', dy: -13, dx: -6, anchor: 'r', bold: true, size: 14, box: true })] }, `x が ${alt(hit.s)} の所で交わる`),
@@ -268,7 +268,7 @@ export const gapMod: Mod<GapP> = {
   solve: solveGap,
 };
 
-/* ---- とちゅうから一定の速さ（coast） ---- */
+/* ---- 途中から一定の速さ（coast） ---- */
 
 interface CoastP {
   k: 'coast';
@@ -296,7 +296,7 @@ function solveCoast(p: CoastP): ReturnType<Mod<CoastP>['solve']> {
   const num1 = (px: number, py: number, s: string): El => txt('hv', [px, py], `${s}'m'`, { dx: -10, dy: -12, anchor: 'r', size: 14, pen: 'c', bold: true, box: true });
   const fig = (o: { pt?: boolean; cut?: boolean; on?: El[]; t?: number }, a: string): Scene =>
     paper([...baseOf(B), ...B.put([g.fn('c1', f, { pen: 'a', from: 0, to: T0 }), g.fn('c2', f, { pen: 'd', from: T0, to: X * 1.12 }), ...(o.cut ? [seg('ct', [T0, 0], [T0, g.y1], { pen: 'g', dash: true, w: 1.8 }), dotp('cp', [T0, YT], { pen: 'e', r: 5.5 })] : [])]), ...clearScale(B.put([...(o.on ?? []), ...(o.t !== undefined ? [dotp('now', [o.t, f(o.t)], { pen: 'b', r: 6, hot: true })] : [])]))], 222, a, isScaleNum);
-  b.start([ctr(`0≦x≦${N(t)}" のとき  "y=${sqPen(q)}`), ctr(`"そのあと  秒速 "#d{${N(v)}}'m'`)], { label: '2つの区間', goal: `$${N(x)}$ 秒後までに進む距離を求める`, desc: 'はじめは、だんだん速くなる。そのあとは、ずっと同じ速さ', fig: fig({}, 'はじめは曲線、とちゅうから直線になるグラフ') });
+  b.start([ctr(`0≦x≦${N(t)}" のとき  "y=${sqPen(q)}`), ctr(`"そのあと  秒速 "#d{${N(v)}}'m'`)], { label: '2つの区間', goal: `$${N(x)}$ 秒後までに進む距離を求める`, desc: 'はじめは、だんだん速くなる。そのあとは、ずっと同じ速さ', fig: fig({}, 'はじめは曲線、途中から直線になるグラフ') });
   b.add(say(`$x=${N(x)}$ は、${early ? `$${N(t)}$ 秒までの**曲線**の区間` : `$${N(t)}$ 秒をこえた**直線**の区間`}`), {
     label: 'どの区間かを決める',
     goal: `$${N(x)}$ 秒が、どちらの区間に入るかを見る`,
@@ -315,14 +315,14 @@ function solveCoast(p: CoastP): ReturnType<Mod<CoastP>['solve']> {
   b.add(eq('y', subLine(q, t)), { label: '境目までの距離', goal: `はじめの $${N(t)}$ 秒間に進む距離を求める`, desc: `$${N(t)}$ 秒後に、$#c{${N(yt)}}$ m の所にいる`, fig: fig({ cut: true, on: [seg('h1', [0, YT], [T0, YT], { pen: 'c', dash: true, w: 1.8 }), num1(T0, YT, N(yt))], t: T0 }, `境目の点の高さは ${alt(N(yt))}`), fresh: true, quiz: chooseVal(`はじめの $${N(t)}$ 秒間に進む距離は？`, `$${N(yt)}'m'$`, [[`$${N(qmul(q.a, t))}'m'$`, '$x$ を2乗するのを、わすれていないかな'], [`$${N(yAt(q, x))}'m'$`, `この式が使えるのは、$${N(t)}$ 秒までだよ`], [`$${N(qmul(v, t))}'m'$`, 'はじめは、一定の速さではないよ']]) });
   b.add(ctr(`${N(v)}×(${N(x)}-${N(t)})=#c{${N(more)}}`), { label: 'そのあとの距離', goal: `残りの $${N(rest)}$ 秒間に進む距離を求める`, desc: `残りは $${N(x)}-${N(t)}=${N(rest)}$ 秒。秒速 $${N(v)}$ m で $#c{${N(more)}}$ m 進む`, fig: fig({ cut: true, on: [seg('s1', [T0, YT], [x0, YT], { pen: 'b', w: 2.4, ends: '>' }), seg('s2', [x0, YT], [x0, f(x0)], { pen: 'c', w: 2.4, ends: '>' })], t: x0 }, `横の矢印が ${alt(N(rest))}秒、たての矢印が ${alt(N(more))} m`), fresh: true, why: why(`なぜ、${alt(N(x))}秒をかけないの？`, `秒速 $${N(v)}$ m で走ったのは、境目の**あと**だけ。はじめの $${N(t)}$ 秒は、もう計算してある。`, [{ lines: ctr(`${N(x)}-${N(t)}=${N(rest)}`), note: '全部の時間から、境目までの時間をひく' }]), quiz: chooseVal('一定の速さで進む距離は？', `$${N(more)}'m'$`, [[`$${N(qmul(v, x))}'m'$`, 'はじめから、一定の速さだったかな'], [`$${N(qmul(v, t))}'m'$`, '一定の速さで進むのは、境目のあとの時間だよ'], [`$${N(qadd(v, rest))}'m'$`, '距離は、速さ×時間だよ']]) });
   b.add(ctr(`${N(yt)}+${N(more)}=#c{${N(ans)}}`), { label: '2つをたす', goal: '曲線の区間と、直線の区間をたす', desc: `全部で $#c{${N(ans)}}$ m`, fig: fig({ cut: true, on: [seg('hh', [0, f(x0)], [x0, f(x0)], { pen: 'c', dash: true, w: 1.8 }), num1(x0, f(x0), N(ans))], t: x0 }, `${alt(N(x))}秒後の距離は ${alt(N(ans))} m`), fresh: true });
-  return b.done({ answer: `$${N(ans)}'m'$`, check: `ずっと $y=${sqMx(q)}$ なら $${N(yAt(q, x))}$ m。とちゅうから速さが増えなくなるので、${qnum(ans) <= qnum(yAt(q, x)) ? 'それより短い' : 'ちがう距離'}。グラフの高さとも合っている。`, doneGoal: '2つの区間を分けて、求められた！' });
+  return b.done({ answer: `$${N(ans)}'m'$`, check: `ずっと $y=${sqMx(q)}$ なら $${N(yAt(q, x))}$ m。途中から速さが増えなくなるので、${qnum(ans) <= qnum(yAt(q, x)) ? 'それより短い' : 'ちがう距離'}。グラフの高さとも合っている。`, doneGoal: '2つの区間を分けて、求められた！' });
 }
 export const coastMod: Mod<CoastP> = {
   kind: {
     k: 'coast',
     name: '一定の速さになる',
     group: 'グラフの利用',
-    sub: 'とちゅうで進み方が変わる',
+    sub: '途中で進み方が変わる',
     form: 'はじめの {1} 秒は $y=$ {0}\nそのあとは秒速 {2} m\n{3} 秒後までに進む距離',
     f: [EQF, T('境目の時間'), T('一定の速さ'), T('時間')],
     ex: [vals('coast', ['2x^2', 4, 16, 10]), vals('coast', ['[1/2]x^2', 8, 8, 6]), vals('coast', ['x^2', 5, 10, 12])],

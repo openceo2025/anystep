@@ -60,7 +60,7 @@ test('factor：答えは、もとの式と同じ値で、かけ算だけの形�
   assert.ok(n > 400);
 });
 
-test('factor：2つの数・タイル・穴うめ・□ をぜんぶ・まちがいさがしも、別の計算と合う', () => {
+test('factor：2つの数・タイル・穴うめ・□ を全部・まちがいさがしも、別の計算と合う', () => {
   const seen = new Set<string>();
   for (const lv of [1, 2, 3, 4])
     for (const { v, sol, code } of problems(theme, lv, 200, 'other')) {
@@ -105,7 +105,7 @@ test('factor：2つの数・タイル・穴うめ・□ をぜんぶ・まちが
   for (const k of ['pq', 'tile', 'hole', 'hsq', 'cnt', 'chk']) assert.ok(seen.has(k), `${k} が一度も出ない`);
 });
 
-test('factor：教科書と入試の形が、ぜんぶ解ける', () => {
+test('factor：教科書と入試の形が、全部解ける', () => {
   for (const [s, a] of [
     ['ax+ay', 'a(x+y)'],
     ['6x^2y-9xy^2', '3xy(2x-3y)'],

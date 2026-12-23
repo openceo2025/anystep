@@ -20,7 +20,7 @@ export interface FlipP {
   ax: AxK;
 }
 export const axT: Record<AxK, string> = { r: '右にある、たての直線', l: '左にある、たての直線', t: '上にある、よこの直線', b: '下にある、よこの直線', d: '右上がりのななめの直線', u: '右下がりのななめの直線' };
-/** 図形から gap ますはなれた軸 */
+/** 図形から gap マスはなれた軸 */
 export function axisOf(ps: readonly P2[], ax: AxK, gap: number): { a: P2; d: P2 } {
   const b = bounds(ps);
   if (ax === 'r') return { a: [b.x1 + gap, 0], d: [0, 1] };
@@ -69,12 +69,12 @@ function kit(p: FlipP): Kit {
 const axEls = (K: Kit, o: { hot?: boolean } = {}): El[] => [seg('ax', K.ax[0], K.ax[1], { pen: 'b', w: 2.6, ...o }), K.sh.lab('ell', { pen: 'b' })];
 const orig = (K: Kit, ps: P2[], o: { o?: number } = {}): El[] => [shape('org', ps, 'a', o), ...K.sh.labs(K.N, { pen: 'a', ...o })];
 const img = (K: Kit): El[] => [shape('img', K.im, 'e'), ...K.sh.labs(K.M.filter((m, i) => m !== K.N[i]), { pen: 'e' })];
-/** 点と、垂線の足との間のますの数（ななめの軸では、ますの対角線で数える） */
+/** 点と、垂線の足との間のマスの数（ななめの軸では、マスの対角線で数える） */
 const cells = (p: P2, f: P2): number => Math.max(Math.abs(p[0] - f[0]), Math.abs(p[1] - f[1]));
 const diag = (p: FlipP): boolean => p.ax === 'd' || p.ax === 'u';
 const cnt = (p: FlipP, q: P2, f: P2, pen = true): string => {
   const c = n1(cells(q, f)),
-    v = pen ? `#c{$${c}$ます}` : `$${c}$ます`;
+    v = pen ? `#c{$${c}$マス}` : `$${c}$マス`;
   return diag(p) ? `ななめに ${v}` : v;
 };
 /** 長さの数の札 */
@@ -108,15 +108,15 @@ function whyPerp(p: FlipP, K: Kit, i: number): Why {
         spot('wM', M, 'b'),
         ...(t === 1 ? [square('wq', A, M, K.ax[1]), K.sh.lab(K.M[i], { pen: 'e' })] : []),
       ],
-      '点から軸へ下ろした垂直な線が、軸で折り返されて、反対がわに重なる図',
+      '点から軸へ下ろした垂直な線が、軸で折り返されて、反対側に重なる図',
     );
   return why(
     `$${n}${pr(n)}$ が軸と垂直になるのは、なぜ？`,
-    '紙を折ると、軸の**両がわの角がぴったり重なる**。2つ合わせて $180°$ だから、1つは $90°$ になる。',
+    '紙を折ると、軸の**両側の角がぴったり重なる**。2つ合わせて $180°$ だから、1つは $90°$ になる。',
     [
-      { play: [fr(0), fr(0.3), fr(0.7), fr(1)], note: `$${n}$ から軸へ引いた線が、折ると反対がわへ重なる` },
+      { play: [fr(0), fr(0.3), fr(0.7), fr(1)], note: `$${n}$ から軸へ引いた線が、折ると反対側へ重なる` },
       { lines: [ctr('180°÷2=90°')], note: '重なる2つの角は等しい。合わせると一直線の角だから、半分ずつ' },
-      { text: `折り目からの長さも、折る前と同じ。だから、軸は $${n}${pr(n)}$ の**真ん中**を通る。` },
+      { text: `折り目からの長さも、折る前と同じ。だから、軸は $${n}${pr(n)}$ の**まん中**を通る。` },
     ],
     '軸がななめのときも同じ。たて・よこではなく、**軸に垂直な向き**に進もう。',
   );
@@ -128,16 +128,16 @@ function whyFold(p: FlipP, K: Kit): Why {
     '対称移動すると、なぜ裏返しになるの？',
     '折り目で折ると、**紙の表と裏が入れかわる**。だから、右回りだったならびは、左回りになる。',
     [
-      { play: [0, 0.25, 0.5, 0.75, 1].map((t) => K.sh.scene([...axEls(K), ...orig(K, ps, { o: 0.45 }), shape('w', ps.map((q) => P(q, t)), 'e')], '図形が、軸を折り目にして、反対がわへ折り返される図')), note: '軸を折り目にして、パタンと折ったようす' },
+      { play: [0, 0.25, 0.5, 0.75, 1].map((t) => K.sh.scene([...axEls(K), ...orig(K, ps, { o: 0.45 }), shape('w', ps.map((q) => P(q, t)), 'e')], '図形が、軸を折り目にして、反対側へ折り返される図')), note: '軸を折り目にして、パタンと折ったようす' },
       { text: `$${K.N.join('→')}$ と回る向きと、$${K.N.map((n) => pr(n)).join('→')}$ と回る向きは、反対になっている。` },
     ],
-    'そのままの向きで軸の反対がわに写すと、平行移動になってしまう。',
+    'そのままの向きで軸の反対側に写すと、平行移動になってしまう。',
   );
 }
 const whyCount = (p: FlipP, K: Kit, i: number): Why =>
   why(
-    '点と軸のきょりは、どこをはかるの？',
-    '点と直線の**きょり**は、点から直線へ**垂直に**引いた線分の長さ。いちばん短い長さになる。',
+    '点と軸の距離は、どこをはかるの？',
+    '点と直線の**距離**は、点から直線へ**垂直に**引いた線分の長さ。いちばん短い長さになる。',
     [
       {
         fig: K.sh.scene(
@@ -146,7 +146,7 @@ const whyCount = (p: FlipP, K: Kit, i: number): Why =>
         ),
         note: '灰色のななめの線より、#c{垂直な線}のほうが短い',
       },
-      { text: diag(p) ? '45°のななめの軸では、垂直な線は、**ますの対角線**にそって進む。' : 'たて・よこの軸では、垂直な線は、**方眼の線**にそって進む。' },
+      { text: diag(p) ? '45°のななめの軸では、垂直な線は、**マスの対角線**にそって進む。' : 'たて・よこの軸では、垂直な線は、**方眼の線**にそって進む。' },
     ],
   );
 
@@ -168,7 +168,7 @@ export function solveFlip(p: FlipP): KitSolution {
   const D = diag(p);
   const base = [...orig(K, ps), ...axEls(K)];
   const scene = (els: El[], alt: string): Scene => sh.scene([...base, ...els], alt);
-  /* ますの数え方をまちがえた点・そのままずらした点・軸に垂直に進まなかった点 */
+  /* マスの数え方をまちがえた点・そのままずらした点・軸に垂直に進まなかった点 */
   const off = sub(A2, A),
     un: P2 = [Math.sign(off[0]), Math.sign(off[1])];
   const pick = pickPoint(
@@ -177,9 +177,9 @@ export function solveFlip(p: FlipP): KitSolution {
     A2,
     [
       [D ? (p.ax === 'd' ? [A[1] - p.a[1] + (A[1] - p.a[1] - A[0]), A[1]] : [p.a[1] - A[1] + (p.a[1] - A[1] - A[0]), A[1]]) : null, 'よこに進んでいるよ。**軸に垂直**な向きに進もう'],
-      [[A2[0] + 2 * un[0], A2[1] + 2 * un[1]], '軸からの長さが、反対がわのほうが長くなっているよ'],
+      [[A2[0] + 2 * un[0], A2[1] + 2 * un[1]], '軸からの長さが、反対側のほうが長くなっているよ'],
       [D ? [A[0], p.ax === 'd' ? 2 * (A[0] + p.a[1]) - A[1] : 2 * (p.a[1] - A[0]) - A[1]] : null, 'たてに進んでいるよ。**軸に垂直**な向きに進もう'],
-      [cells(A, M0) > 2 ? [A2[0] - 2 * un[0], A2[1] - 2 * un[1]] : null, '軸からの長さが、反対がわのほうが短くなっているよ'],
+      [cells(A, M0) > 2 ? [A2[0] - 2 * un[0], A2[1] - 2 * un[1]] : null, '軸からの長さが、反対側のほうが短くなっているよ'],
       [D ? null : p.d[0] ? [A2[0] + 2, A2[1]] : [A2[0], A2[1] - 2], '軸に垂直に進んだ所かな。ななめにずれているよ'],
       [D ? null : p.d[0] ? [A2[0] - 2, A2[1]] : [A2[0], A2[1] + 2], '軸に垂直に進んだ所かな。ななめにずれているよ'],
       [M0, 'そこは軸の上。軸をこえて、同じ長さだけ進もう'],
@@ -192,12 +192,12 @@ export function solveFlip(p: FlipP): KitSolution {
   b.start([], {
     label: '問題の図',
     desc: `図形を、1つの直線を折り目にして**折り返す**移動を **対称移動** という。折り目の直線 #b{$ℓ$} が **対称の軸**。`,
-    goal: '頂点が、軸の反対がわのどこへうつるかを調べる',
+    goal: '頂点が、軸の反対側のどこへうつるかを調べる',
     fig: scene([], `方眼の上の図形と、対称の軸 ℓ（${axT[p.ax]}）`),
   });
   b.add([say(`$${n0}$ から $ℓ$ まで：${cnt(p, A, M0)}`)], {
     label: `${n0} から軸へ垂直な線`,
-    goal: `${n0} と軸とのきょりを調べる`,
+    goal: `${n0} と軸との距離を調べる`,
     desc: `$${n0}$ から、軸 $ℓ$ に**垂直に**進む。軸まで ${cnt(p, A, M0, false)}。`,
     fig: scene([seg('h0', A, M0, { pen: 'c', w: 2.8 }), square('q0', A, M0, K.ax[1]), lenTag(sh, 'c0', A, M0, n1(cells(A, M0))), ...pick.els(sh)], `${n0} から軸へ、垂直な線を引いた図`),
     why: whyCount(p, K, i0),
@@ -216,28 +216,28 @@ export function solveFlip(p: FlipP): KitSolution {
     ...(tag && Math.hypot(ps[i][0] - f[i][0], ps[i][1] - f[i][1]) * sh.k >= 22 ? [lenTag(sh, 'c0', ps[i], f[i], n1(cells(ps[i], f[i]))), lenTag(sh, 'c1', f[i], im[i], n1(cells(ps[i], f[i])))] : []),
   ];
   b.add([say(`$ℓ$ から $${M[i0]}$ まで：${cnt(p, A, M0)}`)], {
-    label: '反対がわへ同じだけ進む',
+    label: '反対側へ同じだけ進む',
     goal: `${n0} に対応する点を見つける`,
     desc: `軸をこえて、同じ長さ（${cnt(p, A, M0, false)}）だけ進んだ点が $${M[i0]}$。`,
-    fig: scene([...path(i0, true), ...doneEls(1)], `軸の反対がわの、同じ長さの所に ${M[i0]} がある図`),
+    fig: scene([...path(i0, true), ...doneEls(1)], `軸の反対側の、同じ長さの所に ${M[i0]} がある図`),
     why: whyPerp(p, K, i0),
     quiz: pick.quiz,
   });
   const rest = idx.slice(1);
   if (rest.length || fix.length) {
     b.group({
-      label: 'のこりの頂点もうつす',
+      label: '残りの頂点もうつす',
       goal: 'ほかの頂点に対応する点を見つける',
-      desc: `ほかの頂点も、「軸まで垂直に → 反対がわへ同じだけ」。${fix.length ? `軸の上にある $${fix.join(', ')}$ は、動かない。` : ''}`,
+      desc: `ほかの頂点も、「軸まで垂直に → 反対側へ同じだけ」。${fix.length ? `軸の上にある $${fix.join(', ')}$ は、動かない。` : ''}`,
       quiz: fix.length
         ? choose(`軸の上にある点 $${fix[0]}$ は、どこへうつる？`, '動かない', [
-            ['軸の反対がわ', '軸までの長さが 0 だから、反対がわへも 0 だけ進むよ'],
+            ['軸の反対側', '軸までの長さが 0 だから、反対側へも 0 だけ進むよ'],
             ['軸にそって、少しずれる', '折り目の上の点は、折ってもそのままの場所だよ'],
           ])
-        : choose(`$${N[rest[0]]}$ に対応する点は、軸から何ます？`, `$${n1(cells(ps[rest[0]], f[rest[0]]))}$ます`, [
-            cells(ps[rest[0]], f[rest[0]]) !== cells(A, M0) && [`$${n1(cells(A, M0))}$ます`, `それは $${n0}$ の数。$${N[rest[0]]}$ から軸まで、数えなおそう`],
-            [`$${n1(cells(ps[rest[0]], f[rest[0]]) * 2)}$ます`, 'それは、もとの点からの長さ。軸からの長さは、その半分だよ'],
-            [`$${n1(cells(ps[rest[0]], f[rest[0]]) + 1)}$ます`, `$${N[rest[0]]}$ から軸までのますを、もう一度数えよう`],
+        : choose(`$${N[rest[0]]}$ に対応する点は、軸から何マス？`, `$${n1(cells(ps[rest[0]], f[rest[0]]))}$マス`, [
+            cells(ps[rest[0]], f[rest[0]]) !== cells(A, M0) && [`$${n1(cells(A, M0))}$マス`, `それは $${n0}$ の数。$${N[rest[0]]}$ から軸まで、数え直そう`],
+            [`$${n1(cells(ps[rest[0]], f[rest[0]]) * 2)}$マス`, 'それは、もとの点からの長さ。軸からの長さは、その半分だよ'],
+            [`$${n1(cells(ps[rest[0]], f[rest[0]]) + 1)}$マス`, `$${N[rest[0]]}$ から軸までのマスを、もう一度数えよう`],
           ]),
     });
     if (fix.length)
@@ -247,10 +247,10 @@ export function solveFlip(p: FlipP): KitSolution {
         fig: scene([...doneEls(1), ...fix.map((n) => spot(`s${n}`, ps[N.indexOf(n)], 'b', { hot: true, r: 5 }))], '軸の上の頂点は動かないことを示す図'),
       });
     rest.forEach((i, j) =>
-      b.step([say(`$${N[i]}$ → 軸まで ${cnt(p, ps[i], f[i])} → 反対がわへ ${cnt(p, ps[i], f[i])}`)], {
+      b.step([say(`$${N[i]}$ → 軸まで ${cnt(p, ps[i], f[i])} → 反対側へ ${cnt(p, ps[i], f[i])}`)], {
         label: `頂点 ${N[i]} をうつす`,
-        desc: `$${N[i]}$ から軸まで ${cnt(p, ps[i], f[i], false)}。反対がわへも、同じだけ進んで $${M[i]}$。`,
-        fig: scene([...path(i, true), ...doneEls(j + 2)], `${N[i]} を軸の反対がわにうつした図`),
+        desc: `$${N[i]}$ から軸まで ${cnt(p, ps[i], f[i], false)}。反対側へも、同じだけ進んで $${M[i]}$。`,
+        fig: scene([...path(i, true), ...doneEls(j + 2)], `${N[i]} を軸の反対側にうつした図`),
       }),
     );
   }
@@ -258,24 +258,24 @@ export function solveFlip(p: FlipP): KitSolution {
     label: '頂点を順に結ぶ',
     goal: '折り返したあとの図形をかく',
     desc: '頂点を順に結ぶ。軸で折ると、2つの図形は**ぴったり重なる**。向きは、裏返しになる。',
-    fig: scene(img(K), '軸の両がわに、折り返した形の図形がならんでいる図'),
+    fig: scene(img(K), '軸の両側に、折り返した形の図形がならんでいる図'),
     ...tw(moving(sh, base, ps, foldOver(K.ax[0], K.ax[1], centroid(ps)), N, M.map((m, i) => (m === N[i] ? N[i] : m)), '図形が、軸を折り目にして折り返される図'), 2200),
     why: whyFold(p, K),
   });
   const X = `${n0}${M[i0]}`;
   b.add([ctr(`${X}⊥ℓ`), ctr(`${n0}"から"ℓ"まで"=${M[i0]}"から"ℓ"まで"`)], {
     label: '対応する点を結ぶ',
-    goal: '対称移動のきまりをたしかめる',
-    desc: `軸 $ℓ$ は、$${idx.map((i) => N[i] + M[i]).join(', ')}$ の**真ん中を通り、垂直**に交わる。このような直線を、線分の **垂直二等分線** という。`,
+    goal: '対称移動のきまりを確かめる',
+    desc: `軸 $ℓ$ は、$${idx.map((i) => N[i] + M[i]).join(', ')}$ の**まん中を通り、垂直**に交わる。このような直線を、線分の **垂直二等分線** という。`,
     fig: scene([...img(K), ...idx.flatMap((i) => [seg(`u${i}`, ps[i], f[i], { pen: 'c', w: 2, tick: (idx.indexOf(i) % 3) + 1 }), seg(`v${i}`, f[i], im[i], { pen: 'c', w: 2, tick: (idx.indexOf(i) % 3) + 1 }), square(`q${i}`, ps[i], f[i], K.ax[1])])], '対応する点を結ぶ線分が、どれも軸と垂直に交わり、軸で半分に分かれている図'),
-    quiz: choose(`線分 $${X}$ と、軸 $ℓ$ の関係は？`, '$ℓ$ は真ん中を通り、垂直', [
-      ['$ℓ$ は真ん中を通るが、垂直ではない', '交わる所の角を、方眼で見てみよう'],
-      ['垂直だが、真ん中は通らない', `$${n0}$ と $${M[i0]}$ から軸までの長さを、くらべてみよう`],
+    quiz: choose(`線分 $${X}$ と、軸 $ℓ$ の関係は？`, '$ℓ$ はまん中を通り、垂直', [
+      ['$ℓ$ はまん中を通るが、垂直ではない', '交わる所の角を、方眼で見てみよう'],
+      ['垂直だが、まん中は通らない', `$${n0}$ と $${M[i0]}$ から軸までの長さを、くらべてみよう`],
       ['平行', '線分は、軸と交わっているよ'],
     ]),
   });
   return b.done({
-    answer: `$${idx.map((i) => M[i]).join(', ')}$ は、軸 $ℓ$ をはさんで $${idx.map((i) => N[i]).join(', ')}$ と反対がわの、同じきょりの点${fix.length ? `（$${fix.join(', ')}$ は動かない）` : ''}`,
+    answer: `$${idx.map((i) => M[i]).join(', ')}$ は、軸 $ℓ$ をはさんで $${idx.map((i) => N[i]).join(', ')}$ と反対側の、同じ距離の点${fix.length ? `（$${fix.join(', ')}$ は動かない）` : ''}`,
     check: `軸 $ℓ$ を折り目にして折ると、2つの図形はぴったり重なる。$${N[0]}→${N[1]}→${N[2]}$ と回る向きは、反対になっている。`,
     doneGoal: '対称移動した図がかけた！',
   });
@@ -286,13 +286,13 @@ export function figFlip(p: FlipP): Scene {
 }
 
 const AX_OPT = { name: '軸の場所', items: AXK.map((v) => ({ v, t: axT[v].replace('にある、', 'の、').replace('のななめ', '、ななめ') })) };
-const GAP = { name: '図形から軸までのます', ops: '', size: 's' as const };
+const GAP = { name: '図形から軸までのマス', ops: '', size: 's' as const };
 const readFlip = (v: Vals): FlipP => {
   const ps = shapeOf(v.o[0]),
     ax = rOpt(v, 1, AXK);
-  const gap = rInt(v.f[0] ?? [], '図形から軸までのます', { min: 0, max: 9 });
+  const gap = rInt(v.f[0] ?? [], '図形から軸までのマス', { min: 0, max: 9 });
   const p = { ps, ax, ...axisOf(ps, ax, gap) };
-  if (gap > (ax === 't' || ax === 'b' ? 4 : 6)) throw new UserError(`図が大きすぎて、方眼に入りきりません。図形から軸までのますは、${ax === 't' || ax === 'b' ? 4 : 6} 以下にしてください`);
+  if (gap > (ax === 't' || ax === 'b' ? 4 : 6)) throw new UserError(`図が大きすぎて、方眼に入りきりません。図形から軸までのマスは、${ax === 't' || ax === 'b' ? 4 : 6} 以下にしてください`);
   return p;
 };
 const size = (p: FlipP): number => {
@@ -309,11 +309,11 @@ export const flip: Sub<FlipP> = {
     name: '対称移動した図',
     group: '1回の移動',
     sub: '軸で折り返す',
-    form: '{a}を、図形から {0} ます はなれた\n{b}を軸として対称移動する',
+    form: '{a}を、図形から {0} マス はなれた\n{b}を軸として対称移動する',
     f: [GAP],
     o: [SHAPE_OPT, AX_OPT],
     ex: [vals('flip', [1], ['s', 'r']), vals('flip', [1], ['o', 'b']), vals('flip', [1], ['r', 'd']), vals('flip', [0], ['q', 'r']), vals('flip', [2], ['s', 'u'])],
-    note: '0 ますなら、軸は図形にふれる',
+    note: '0 マスなら、軸は図形にふれる',
   },
   read: readFlip,
   fig: figFlip,
@@ -339,7 +339,7 @@ function solveAxis(p: FlipP): KitSolution {
     { sh, im, N, M, f } = K,
     b = steps();
   const idx = N.map((_, i) => i).filter((i) => M[i] !== N[i]);
-  /* 1組目は A、2組目は、真ん中の点が1組目とちがう頂点。無ければ、軸の上の頂点を使う */
+  /* 1組目は A、2組目は、まん中の点が1組目とちがう頂点。無ければ、軸の上の頂点を使う */
   const i0 = idx[0],
     i1 = [...idx.slice(1), ...N.map((_, i) => i).filter((i) => M[i] === N[i])].find((i) => dist(f[i], f[i0]) > 0.2);
   const base = [...orig(K, ps), ...img(K)];
@@ -367,15 +367,15 @@ function solveAxis(p: FlipP): KitSolution {
   });
   const mid0 = [seg('h0', ps[i0], f[i0], { pen: 'c', w: 2.4, tick: 1 }), seg('h1', f[i0], im[i0], { pen: 'c', w: 2.4, tick: 1 }), spot('sm', f[i0], 'b', { r: 5 }), sh.lab('m0', { pen: 'b' })];
   b.add([ctr(`${n0}M=${M[i0]}M`)], {
-    label: '真ん中の点をとる',
-    goal: '対応する点の、真ん中を見つける',
-    desc: `線分の真ん中の点を **中点** という。$${X}$ の中点 $M$ は、$${n0}$ から ${cnt(p, ps[i0], f[i0], false)}の所。`,
-    fig: scene(mid0, `${X} の真ん中に点 M をとった図`),
+    label: 'まん中の点をとる',
+    goal: '対応する点の、まん中を見つける',
+    desc: `線分のまん中の点を **中点** という。$${X}$ の中点 $M$ は、$${n0}$ から ${cnt(p, ps[i0], f[i0], false)}の所。`,
+    fig: scene(mid0, `${X} のまん中に点 M をとった図`),
     why: whyPerp(p, K, i0),
-    quiz: choose(`軸は、線分 $${X}$ のどこを通る？`, '真ん中の点', [
-      [`$${n0}$ の所`, `軸は、$${n0}$ と $${M[i0]}$ から同じきょりにあるよ`],
-      [`$${M[i0]}$ の所`, `軸は、$${n0}$ と $${M[i0]}$ から同じきょりにあるよ`],
-      ['線分と交わらない所', '折り目をはさんで、反対がわどうしの点だよ'],
+    quiz: choose(`軸は、線分 $${X}$ のどこを通る？`, 'まん中の点', [
+      [`$${n0}$ の所`, `軸は、$${n0}$ と $${M[i0]}$ から同じ距離にあるよ`],
+      [`$${M[i0]}$ の所`, `軸は、$${n0}$ と $${M[i0]}$ から同じ距離にあるよ`],
+      ['線分と交わらない所', '折り目をはさんで、反対側どうしの点だよ'],
     ]),
   });
   const two = i1 === undefined ? [] : fixed.includes(N[i1]) ? [spot('sn', f[i1], 'b', { r: 5 })] : [seg('g0', ps[i1], f[i1], { pen: 'c', w: 2.4, tick: 2 }), seg('g1', f[i1], im[i1], { pen: 'c', w: 2.4, tick: 2 }), spot('sn', f[i1], 'b', { r: 5 }), sh.lab('m1', { pen: 'b' })];
@@ -403,17 +403,17 @@ function solveAxis(p: FlipP): KitSolution {
     ]),
   });
   b.add([say('軸で折ると、ぴったり重なる')], {
-    label: '折ってたしかめる',
-    goal: '軸で折ると重なることをたしかめる',
+    label: '折って確かめる',
+    goal: '軸で折ると重なることを確かめる',
     desc: '#b{$ℓ$} を折り目にして折ると、#a{青の図形}が #e{赤の図形}にぴったり重なる。',
-    fig: scene(axEls(K, { hot: true }), '軸 ℓ の両がわに、折り返した形の図形がならんでいる図'),
+    fig: scene(axEls(K, { hot: true }), '軸 ℓ の両側に、折り返した形の図形がならんでいる図'),
     ...tw(moving(sh, [...orig(K, ps), ...axEls(K), shape('goal', im, 'e', { o: 0.35 })], ps, foldOver(K.ax[0], K.ax[1], centroid(ps)), N, M, '図形が、軸を折り目にして折り返される図'), 2200),
     why: whyFold(p, K),
   });
-  const where = diag(p) ? '' : `（$${n0}$ から ${({ r: '右', l: '左', t: '上', b: '下' } as Record<string, string>)[p.ax]}へ $${n1(cells(ps[i0], f[i0]))}$ますの所の、${p.d[0] ? 'よこ' : 'たて'}の直線）`;
+  const where = diag(p) ? '' : `（$${n0}$ から ${({ r: '右', l: '左', t: '上', b: '下' } as Record<string, string>)[p.ax]}へ $${n1(cells(ps[i0], f[i0]))}$マスの所の、${p.d[0] ? 'よこ' : 'たて'}の直線）`;
   return b.done({
-    answer: `線分 $${X}$ の**垂直二等分線**。真ん中を通り、垂直な直線${where}`,
-    check: `ほかの頂点でも、軸までのきょりが、両がわで等しくなっている。`,
+    answer: `線分 $${X}$ の**垂直二等分線**。まん中を通り、垂直な直線${where}`,
+    check: `ほかの頂点でも、軸までの距離が、両側で等しくなっている。`,
     doneGoal: '対称の軸が見つかった！',
   });
 }
@@ -423,7 +423,7 @@ export const axis: Sub<FlipP> = {
     name: '対称の軸をさがす',
     group: '1回の移動',
     sub: '2つの図形から、軸をかく',
-    form: '{a}と、それを {0} ます はなれた\n{b}で折り返した図形から、軸をさがす',
+    form: '{a}と、それを {0} マス はなれた\n{b}で折り返した図形から、軸をさがす',
     f: [GAP],
     o: [SHAPE_OPT, AX_OPT],
     ex: [vals('axis', [1], ['s', 'r']), vals('axis', [1], ['r', 'd']), vals('axis', [1], ['o', 't'])],

@@ -105,15 +105,15 @@ function distJob(a: Pt, b: Pt): Job {
       };
       if (flat || tall) {
         diff(flat ? 'x' : 'y');
-        return o.done({ answer: `距離 $${nMx(flat ? dx.v : dy.v)}$`, check: `2点の ${flat ? '$y$' : '$x$'}座標が同じなので、線分 $AB$ は${flat ? 'よこ' : 'たて'}にまっすぐ。三平方の定理を使わなくても、座標の差だけで求められる。`, doneGoal: '2点間の距離がわかった！' });
+        return o.done({ answer: `距離 $${nMx(flat ? dx.v : dy.v)}$`, check: `2点の ${flat ? '$y$' : '$x$'}座標が同じなので、線分 $AB$ は${flat ? 'よこ' : 'たて'}にまっすぐ。三平方の定理を使わなくても、座標の差だけで求められる。`, doneGoal: '2点間の距離が分かった！' });
       }
       f.look = f.mix({ help: ['AC', 'BC'], names: 'ABC', angs: [{ a: 'ACB', right: true }] });
       o.add(say(`$A$ からよこへ、$B$ からたてへ線をひき、交わる点を $C$ とする`), {
         label: '直角三角形をかく',
         goal: '$AB$ を斜辺とする直角三角形を作る',
         desc: `$C$ の座標は $${xy(c)}$。$AC$ は $x$軸に、$BC$ は $y$軸に平行`,
-        quiz: quiz('$AB$ の長さを求めるために、どんな図形をかく？', '$AB$ を斜辺とする直角三角形', [['$AB$ を直径とする円', '半径がわからないので、長さは出ないよ'], ['$AB$ を1辺とする正三角形', '正三角形をかいても、$AB$ の長さはわからないよ']]),
-        why: why('なぜ、直角三角形をかくの？', 'ななめの長さは、方眼では直接はかれない。よこ と たて の長さなら、座標からわかる。', [{ fig: f.at({ fills: [{ p: 'ABC', pen: 'b' }] }), note: '方眼の線にそって進むので、$C$ の角は $90°$' }], '$AB$ の長さは、よこ＋たて ではない。'),
+        quiz: quiz('$AB$ の長さを求めるために、どんな図形をかく？', '$AB$ を斜辺とする直角三角形', [['$AB$ を直径とする円', '半径が分からないので、長さは出ないよ'], ['$AB$ を1辺とする正三角形', '正三角形をかいても、$AB$ の長さは分からないよ']]),
+        why: why('なぜ、直角三角形をかくの？', 'ななめの長さは、方眼では直接はかれない。よこ と たて の長さなら、座標から分かる。', [{ fig: f.at({ fills: [{ p: 'ABC', pen: 'b' }] }), note: '方眼の線にそって進むので、$C$ の角は $90°$' }], '$AB$ の長さは、よこ＋たて ではない。'),
         fig: f.at({ fills: [{ p: 'ABC', pen: 'b' }] }),
       });
       diff('x');
@@ -121,7 +121,7 @@ function distJob(a: Pt, b: Pt): Job {
       const x = tri(o, f, { legs: ['AC', 'BC'], hyp: 'AB', v: { AC: num(dx.v), BC: num(dy.v) }, label: '三平方の定理を使う', goal: '直角三角形 $ABC$ で、斜辺 $AB$ を求める' });
       const s = v2(dx.v) + v2(dy.v);
       const nt = tripleNote(num(dx.v), num(dy.v), x);
-      return o.done({ answer: `$AB=${x.s}$`, check: `まっすぐ進むので、よこ＋たての $${nMx(qadd(dx.v, dy.v))}$ より短いはず。$AB$ は${ap(N(x), v2(dx.v) + v2(dy.v))}${s ? 'なので、合っている' : ''}。${nt ? `\n${nt}。` : ''}`, doneGoal: '2点間の距離がわかった！' });
+      return o.done({ answer: `$AB=${x.s}$`, check: `まっすぐ進むので、よこ＋たての $${nMx(qadd(dx.v, dy.v))}$ より短いはず。$AB$ は${ap(N(x), v2(dx.v) + v2(dy.v))}${s ? 'なので、合っている' : ''}。${nt ? `\n${nt}。` : ''}`, doneGoal: '2点間の距離が分かった！' });
     },
   };
 }
@@ -194,11 +194,11 @@ function shapeJob(ps: readonly [Pt, Pt, Pt]): Job {
       });
       const [i, j] = ot;
       const sumN = nMx(qadd(sq[i], sq[j]));
-      o.group({ label: '直角があるか調べる', goal: 'いちばん長い辺の2乗と、残りの2乗の和をくらべる', desc: right ? `等しいので、三平方の定理の逆より $∠${rv}=90°$` : '等しくないので、直角三角形ではない', quiz: all ? quiz('この三角形に、直角はある？', '無い', [['$∠A$ が直角', '正三角形の角は、どれも $60°$ だよ'], ['$∠B$ が直角', '正三角形の角は、どれも $60°$ だよ']]) : quiz('どの角が直角になる？', right ? `$∠${rv}$` : '直角は無い', [...['A', 'B', 'C'].filter((c) => !(right && c === rv)).map((c): Ng => [`$∠${c}$`, right ? '直角は、いちばん長い辺の向かいにあるよ' : '2乗の和が、いちばん長い辺の2乗と等しいか、たしかめよう']), ...(right ? [['直角は無い', '2乗の和を、計算してみよう'] as Ng] : [])].slice(0, 3)) });
+      o.group({ label: '直角があるか調べる', goal: 'いちばん長い辺の2乗と、残りの2乗の和をくらべる', desc: right ? `等しいので、三平方の定理の逆より $∠${rv}=90°$` : '等しくないので、直角三角形ではない', quiz: all ? quiz('この三角形に、直角はある？', '無い', [['$∠A$ が直角', '正三角形の角は、どれも $60°$ だよ'], ['$∠B$ が直角', '正三角形の角は、どれも $60°$ だよ']]) : quiz('どの角が直角になる？', right ? `$∠${rv}$` : '直角は無い', [...['A', 'B', 'C'].filter((c) => !(right && c === rv)).map((c): Ng => [`$∠${c}$`, right ? '直角は、いちばん長い辺の向かいにあるよ' : '2乗の和が、いちばん長い辺の2乗と等しいか、確かめよう']), ...(right ? [['直角は無い', '2乗の和を、計算してみよう'] as Ng] : [])].slice(0, 3)) });
       const cp: Look = { more: [{ s: S[mx], pen: 'b', w: 3.4 }, { s: S[i], pen: 'a', w: 3.4 }, { s: S[j], pen: 'c', w: 3.4 }] };
-      o.step(eq(`#a{${S[i]}^2}+#c{${S[j]}^2}`, `${nMx(sq[i])}+${nMx(sq[j])}=${sumN}`), { label: '2乗をたす', desc: right || !(near(n[mx], n[i]) || near(n[mx], n[j])) ? `いちばん長いのは $${S[mx]}$ なので、残りの2辺でたす` : `いちばん長い辺の1つ $${S[mx]}$ をのぞいて、残りの2辺でたす`, fresh: true, fig: f.at(cp), why: why('なぜ、直角とわかるの？', '**三平方の定理の逆**：2辺の2乗の和が、いちばん長い辺の2乗と等しければ、その三角形は直角三角形。', [{ fig: f.at(cp), note: `だいだいの $${S[mx]}$ が、いちばん長い辺` }], '直角は、いちばん長い辺の**向かい**の角。') });
+      o.step(eq(`#a{${S[i]}^2}+#c{${S[j]}^2}`, `${nMx(sq[i])}+${nMx(sq[j])}=${sumN}`), { label: '2乗をたす', desc: right || !(near(n[mx], n[i]) || near(n[mx], n[j])) ? `いちばん長いのは $${S[mx]}$ なので、残りの2辺でたす` : `いちばん長い辺の1つ $${S[mx]}$ をのぞいて、残りの2辺でたす`, fresh: true, fig: f.at(cp), why: why('なぜ、直角と分かるの？', '**三平方の定理の逆**：2辺の2乗の和が、いちばん長い辺の2乗と等しければ、その三角形は直角三角形。', [{ fig: f.at(cp), note: `だいだいの $${S[mx]}$ が、いちばん長い辺` }], '直角は、いちばん長い辺の**向かい**の角。') });
       o.step(ctr(right ? `${S[i]}^2+${S[j]}^2=${S[mx]}^2` : `${S[i]}^2+${S[j]}^2≠${S[mx]}^2`), { label: 'くらべる', desc: right ? `$#b{${S[mx]}^2}=${nMx(sq[mx])}$ と等しい` : `$#b{${S[mx]}^2}=${nMx(sq[mx])}$ と、等しくない`, fresh: true, fig: f.at({ ...cp, ...(right ? { angs: [{ a: S[mx][0] + rv + S[mx][1], right: true, pen: 'e' }] } : {}) }) });
-      return o.done({ answer: ans, check: `3辺の長さは $AB=${L[0].s}$、$BC=${L[1].s}$、$CA=${L[2].s}$。${right ? `面積は、直角をはさむ2辺を使って ${M(nMx(qmul(Q(1, 2), rootSq(sq[i], sq[j]))))} と求めることもできる。` : `いちばん長い辺は、残りの2辺の和より短いので、ちゃんと三角形になる。`}`, doneGoal: '三角形の形がわかった！' });
+      return o.done({ answer: ans, check: `3辺の長さは $AB=${L[0].s}$、$BC=${L[1].s}$、$CA=${L[2].s}$。${right ? `面積は、直角をはさむ2辺を使って ${M(nMx(qmul(Q(1, 2), rootSq(sq[i], sq[j]))))} と求めることもできる。` : `いちばん長い辺は、残りの2辺の和より短いので、ちゃんと三角形になる。`}`, doneGoal: '三角形の形が分かった！' });
     },
   };
 }
@@ -267,7 +267,7 @@ function ptlJob(m: Rat, k: Rat): Job {
         fresh: true,
       });
       const h = twoWays(o, f, { c: 'O', a: 'A', b: 'B', h: 'H', p: oa, q: ob });
-      return o.done({ answer: `距離 $${h.s}$`, check: `距離は、$OA=${oa.s}$ と $OB=${ob.s}$ のどちらよりも短いはず。$OH$ は${ap(N(h), N(oa), N(ob))}なので、合っている。`, doneGoal: '原点から直線までの距離がわかった！' });
+      return o.done({ answer: `距離 $${h.s}$`, check: `距離は、$OA=${oa.s}$ と $OB=${ob.s}$ のどちらよりも短いはず。$OH$ は${ap(N(h), N(oa), N(ob))}なので、合っている。`, doneGoal: '原点から直線までの距離が分かった！' });
     },
   };
 }
@@ -299,7 +299,7 @@ function paraJob(a: Rat): Job {
       o.start([], { label: '問題の図', desc: '放物線は $y$軸について対称なので、$AB$ は $x$軸に平行', goal: '正三角形になるような、点 $A$ の座標を求める', fig: f.at({}) });
       f.look = f.mix({ help: ['AH', 'OH'], names: 'OABH', angs: [{ a: 'OHA', right: true }], labs: { AH: 't', OH: coefMx(a, 't^2') } });
       o.add(say(`$A(t, ${coefMx(a, 't^2')})$ とおく`), {
-        label: '点Aをtで表す', goal: 'わからない座標を、文字で表す', desc: `$x$座標を $t$ とすると、$y$座標は、放物線の式に代入して $${coefMx(a, 't^2')}$`,
+        label: '点Aをtで表す', goal: '分からない座標を、文字で表す', desc: `$x$座標を $t$ とすると、$y$座標は、放物線の式に代入して $${coefMx(a, 't^2')}$`,
         quiz: chooseVal('$A$ の $x$座標を $t$ とすると、$y$座標は？', M(coefMx(a, 't^2')), [[M(coefMx(a, 't')), '放物線の式は、$x$ を**2乗**しているよ'], [M(coefMx(qmul(a, Q(2)), 't')), '2倍と2乗は、ちがうよ'], ...(near(v2(a), 1) ? [] : ([[M(near(v2(a), 1) ? '2t^2' : 't^2'), `$${nMx(a)}$ をかけるのを、わすれていないかな`]] as Ng[]))]),
         why: why('なぜ、文字1つでよいの？', '点 $A$ は放物線の上にあるので、$x$座標が決まれば、$y$座標も決まる。', [{ fig: f.at({}), note: `よこが $t$、たてが $${coefMx(a, 't^2')}$` }]),
         fig: f.at({}),
@@ -312,7 +312,7 @@ function paraJob(a: Rat): Job {
       });
       const src = coefMx(a, 't^2');
       const ts = t.s;
-      o.group({ label: '方程式を解く', goal: '比の関係を式にして、$t$ を求める', desc: `$t=${ts}$`, quiz: chooseVal('$t$ の値は、どれ？', M(`t=${ts}`), [[M(`t=${lenOf(rmul(rroot(3), rq(a))).s}`), `$${nMx(a)}$ は、かけるのではなく、わるよ`], [M(`t=${y.s}`), 'それは、$y$座標のほうだよ'], [M(`t=${lenOf(rmul(rroot(3), rq(qdiv(Q(1, 2), a)))).s}`), '比をもう一度たしかめよう']]) });
+      o.group({ label: '方程式を解く', goal: '比の関係を式にして、$t$ を求める', desc: `$t=${ts}$`, quiz: chooseVal('$t$ の値は、どれ？', M(`t=${ts}`), [[M(`t=${lenOf(rmul(rroot(3), rq(a))).s}`), `$${nMx(a)}$ は、かけるのではなく、わるよ`], [M(`t=${y.s}`), 'それは、$y$座標のほうだよ'], [M(`t=${lenOf(rmul(rroot(3), rq(qdiv(Q(1, 2), a)))).s}`), '比をもう一度確かめよう']]) });
       o.step(eq(src, '√{3}t'), { label: '式を立てる', desc: '$OH$ は $AH$ の $√{3}$ 倍', fresh: true });
       o.step(eq(coefMx(a, 't'), '√{3}'), { label: '両辺をtでわる', desc: '$A$ は原点ではないので、$t$ は $0$ ではない。だから、$t$ でわってよい' });
       if (!near(v2(a), 1)) o.step(eq('t', ts), { label: 'tの係数でわる', desc: a.n === 1 ? `両辺に $${nMx(qdiv(Q(1), a))}$ をかける` : `両辺を $${nMx(a)}$ でわる` });
@@ -320,7 +320,7 @@ function paraJob(a: Rat): Job {
       o.group({ label: 'Aの座標を求める', goal: '$y$座標も求めて、座標にする', desc: `$A(${ts}, ${y.s})$` });
       o.step(eq('y', a.n === 1 && a.d === 1 ? `${powMx(ts)}=${y.s}` : `${nMx(a)}×${powMx(ts)}=${y.s}`), { label: '式に代入する', desc: `$y=${cf}$ に、$x=${ts}$ を代入する`, fresh: true, fig: f.at({}) });
       const s = calcG(o, `[1/2]×${lenOf(rmul(t.v, rq(2))).s}×${y.s}`, { label: '面積を求める', goal: '$△OAB$ の面積を求める', first: `底辺は $AB=2t=${lenOf(rmul(t.v, rq(2))).s}$、高さは $OH=${y.s}$`, q: '$△OAB$ の面積は、どれ？', ng: [[`[1/2]×${ts}×${y.s}`, '$AB$ は、$AH$ の2つ分だよ'], [`${lenOf(rmul(t.v, rq(2))).s}×${y.s}`, '三角形なので、半分にしよう']], fig: f.at({ fills: [{ p: 'OAB', pen: 'b' }] }), why: why('底辺は、どこ？', '$AB$ は $x$軸に平行なので、底辺にすると、高さが $OH$（$y$座標）になる。', [{ fig: f.at({ more: [{ s: 'AB', pen: 'a', w: 3.6 }, { s: 'OH', pen: 'c', w: 3.6, dash: false }] }), note: '青が底辺、緑が高さ' }]) });
-      return o.done({ answer: `$A(${ts}, ${y.s})$、面積 $${s.s}$`, check: `$OA^2=${powMx(ts)}+${powMx(y.s)}=${nMx(sqOf(hypOf(t, y)))}$、$AB^2=${powMx(lenOf(rmul(t.v, rq(2))).s)}=${nMx(qmul(Q(4), sqOf(t)))}$。等しいので、たしかに正三角形。`, doneGoal: '点の座標と面積がわかった！' });
+      return o.done({ answer: `$A(${ts}, ${y.s})$、面積 $${s.s}$`, check: `$OA^2=${powMx(ts)}+${powMx(y.s)}=${nMx(sqOf(hypOf(t, y)))}$、$AB^2=${powMx(lenOf(rmul(t.v, rq(2))).s)}=${nMx(qmul(Q(4), sqOf(t)))}$。等しいので、たしかに正三角形。`, doneGoal: '点の座標と面積が分かった！' });
     },
   };
 }
@@ -341,7 +341,7 @@ function spinJob(ps: readonly [Pt, Pt, Pt]): Job {
   const nd = d2.map(v2);
   const far = nd.indexOf(Math.max(...nd));
   const nearV = nd.indexOf(Math.min(...nd));
-  /* いちばん近い点が、辺のとちゅう（垂線の足）にあるか */
+  /* いちばん近い点が、辺の途中（垂線の足）にあるか */
   let ft: { s: string; h2: Rat; p: P2; cr: Rat; l2: Rat } | null = null;
   if (!inside)
     for (let i = 0; i < 3; i++) {
@@ -394,7 +394,7 @@ function spinJob(ps: readonly [Pt, Pt, Pt]): Job {
       o.add(say(inside ? '通る部分は、**円**になる' : '通る部分は、**ドーナツの形**になる'), {
         label: '1回転させてみる',
         goal: 'どんな形になるかを、図で考える',
-        desc: inside ? '原点が三角形の中（または辺の上）にあるので、真ん中に穴はあかない' : 'いちばん遠い点と、いちばん近い点が、2つの円をえがく',
+        desc: inside ? '原点が三角形の中（または辺の上）にあるので、まん中に穴はあかない' : 'いちばん遠い点と、いちばん近い点が、2つの円をえがく',
         quiz: quiz('どんな形を通る？', inside ? '穴のない円' : '大きい円から、小さい円をのぞいた形', [[inside ? '大きい円から、小さい円をのぞいた形' : '穴のない円', inside ? '原点は、三角形の中か、辺の上にあるよ' : '原点は、三角形の外にあるよ'], ['おうぎ形', '1回転なので、ぐるっと一周するよ']]),
         why: why('なぜ、2つの円で決まるの？', '回しても、原点からの**距離は変わらない**。だから、いちばん遠い点といちばん近い点の円が、はしになる。', [{ play: [0, 90, 180, 270, 345].map((d) => f.at({ extra: ghost(d, d > 0) })), note: '三角形が、原点のまわりを1周するところ' }]),
         fig: sw,
@@ -410,12 +410,12 @@ function spinJob(ps: readonly [Pt, Pt, Pt]): Job {
       o.add(nm.map((n, i) => eq(`O${n}^2`, `${sq(i)}=${nMx(d2[i])}`)), {
         label: 'いちばん遠い点', goal: '大きい円の半径を決める', desc: `いちばん遠いのは ${tie ? nm.filter((_, i) => near(nd[i], nd[far])).map((n) => `$${n}$`).join(' と ') : `$${nm[far]}$`}。大きい円の半径の2乗は $${Rm}$`,
         quiz: tie ? undefined : quiz('原点から、いちばん遠い点は？', `$${nm[far]}$`, nm.filter((_, i) => i !== far).map((n): Ng => [`$${n}$`, '原点からの距離の2乗を、くらべてみよう'])),
-        why: why('なぜ、2乗のままでいいの？', '円の面積は $π×(半径)^2$。半径の**2乗**がわかれば、√ になおさなくても計算できる。'.replace('(半径)', '"半径"'), [{ text: `$O${nm[far]}^2=${Rm}$ なので、大きい円の面積は $${piMx(d2[far])}'cm'^2$。` }]),
+        why: why('なぜ、2乗のままでいいの？', '円の面積は $π×(半径)^2$。半径の**2乗**が分かれば、√ になおさなくても計算できる。'.replace('(半径)', '"半径"'), [{ text: `$O${nm[far]}^2=${Rm}$ なので、大きい円の面積は $${piMx(d2[far])}'cm'^2$。` }]),
         fig: f.at({ more: lnO, ...rings({ far: true }) }), fresh: true,
       });
       if (inside) {
-        o.add(eq('\\S', piMx(d2[far])), { label: '円の面積を求める', goal: '通る部分の面積を求める', desc: `半径の2乗が $${Rm}$ の円の面積`, quiz: chooseVal('面積は、どれ？', M(piMx(d2[far])), [[M(piMx(qmul(d2[far], Q(2)))), '円の面積の公式を、たしかめよう'], [M(piMx(qmul(d2[far], d2[far]))), `$${Rm}$ は、もう半径の2乗だよ`]]), fig: f.set({ ...rings({ far: true }), extra: (ff): El[] => [circ('ring', ff([0, 0]), R * len(ff([0, 0]), ff([1, 0])), { pen: 'b', fill: 0.18, w: 0.01, enter: 'fade' })] }), fresh: true });
-        return o.done({ answer: `$${piMx(d2[far])}'cm'^2$`, check: '原点が三角形の中か辺の上にあるとき、いちばん近い距離は $0$。小さい円は無いので、ひくものが無い。', doneGoal: '通る部分の面積がわかった！' });
+        o.add(eq('\\S', piMx(d2[far])), { label: '円の面積を求める', goal: '通る部分の面積を求める', desc: `半径の2乗が $${Rm}$ の円の面積`, quiz: chooseVal('面積は、どれ？', M(piMx(d2[far])), [[M(piMx(qmul(d2[far], Q(2)))), '円の面積の公式を、確かめよう'], [M(piMx(qmul(d2[far], d2[far]))), `$${Rm}$ は、もう半径の2乗だよ`]]), fig: f.set({ ...rings({ far: true }), extra: (ff): El[] => [circ('ring', ff([0, 0]), R * len(ff([0, 0]), ff([1, 0])), { pen: 'b', fill: 0.18, w: 0.01, enter: 'fade' })] }), fresh: true });
+        return o.done({ answer: `$${piMx(d2[far])}'cm'^2$`, check: '原点が三角形の中か辺の上にあるとき、いちばん近い距離は $0$。小さい円は無いので、ひくものが無い。', doneGoal: '通る部分の面積が分かった！' });
       }
       if (ft) {
         const [a, b] = ft.s.split('');
@@ -424,9 +424,9 @@ function spinJob(ps: readonly [Pt, Pt, Pt]): Job {
           tall = near(P[a][0], P[b][0]);
         f.look = f.mix({ help: ['OH'], names: 'ABCOH', angs: [{ a: `OH${a}`, right: true }] });
         const H2 = rootLen(ft.h2);
-        const q = quiz('原点から、いちばん近い点は？', `$O$ から辺 $${ft.s}$ にひいた垂線の足 $H$`, [[`頂点 $${nm[nearV]}$`, '頂点とはかぎらない。辺のとちゅうの点も、考えてみよう'], [`辺 $${ft.s}$ の真ん中`, 'いちばん短いのは、垂直にひいた線だよ']]);
+        const q = quiz('原点から、いちばん近い点は？', `$O$ から辺 $${ft.s}$ にひいた垂線の足 $H$`, [[`頂点 $${nm[nearV]}$`, '頂点とはかぎらない。辺の途中の点も、考えてみよう'], [`辺 $${ft.s}$ のまん中`, 'いちばん短いのは、垂直にひいた線だよ']]);
         const wy = why('なぜ、頂点ではないの？', `点から線分までで、いちばん短いのは**垂線**。垂線の足 $H$ が辺 $${ft.s}$ の上にあるので、$H$ がいちばん近い。`, [{ fig: f.at({ more: [{ s: `O${nm[nearV]}`, pen: 'e', dash: true }] }), note: `赤い $O${nm[nearV]}$ より、$OH$ のほうが短い` }], '「いちばん近い点は頂点」と、決めつけないこと。');
-        if (flat || tall) o.add(eq('OH', H2.s), { label: 'いちばん近い点', goal: '小さい円の半径を決める', desc: `辺 $${ft.s}$ は $${flat ? 'x' : 'y'}$軸に平行。$OH$ は、${flat ? '$y$' : '$x$'}座標からわかる`, quiz: q, why: wy, fig: f.at(rings({ far: true, near: true })), fresh: true });
+        if (flat || tall) o.add(eq('OH', H2.s), { label: 'いちばん近い点', goal: '小さい円の半径を決める', desc: `辺 $${ft.s}$ は $${flat ? 'x' : 'y'}$軸に平行。$OH$ は、${flat ? '$y$' : '$x$'}座標から分かる`, quiz: q, why: wy, fig: f.at(rings({ far: true, near: true })), fresh: true });
         else {
           o.add([say(`$O$ から辺 $${ft.s}$ に、垂線 $OH$ をひく`), eq(`${ft.s}`, L.s)], { label: 'いちばん近い点', goal: '小さい円の半径を決める', desc: `$H$ は辺 $${ft.s}$ の上にある。$${ft.s}$ は、2点間の距離で求める`, quiz: q, why: wy, fig: f.at(rings({ far: true })), fresh: true });
           f.look = f.mix({ more: [`O${a}`, `O${b}`].map((s) => ({ s, dash: true, w: 2 })) });
@@ -448,12 +448,12 @@ function spinJob(ps: readonly [Pt, Pt, Pt]): Job {
         const cp = (rr: number): P2[] => Array.from({ length: 49 }, (_, i) => [c[0] + rr * k * Math.cos((i * Math.PI) / 24), c[1] + rr * k * Math.sin((i * Math.PI) / 24)]);
         return [poly('ring', [...cp(R), ...cp(r).reverse()], { pen: 'b', fill: 0.2, line: false, enter: 'fade' })];
       };
-      o.group({ label: '2つの円の差', goal: '大きい円から、小さい円をひく', desc: `面積は $${piMx(ans)}'cm'^2$`, quiz: chooseVal('通る部分の面積は、どれ？', M(piMx(ans)), [[M(piMx(d2[far])), '真ん中の穴の部分を、ひこう'], [M(piMx(qadd(d2[far], r2))), 'たすのではなく、穴の分をひこう'], [M(piMx(qmul(ans, Q(2)))), '円の面積の公式を、たしかめよう']]) });
+      o.group({ label: '2つの円の差', goal: '大きい円から、小さい円をひく', desc: `面積は $${piMx(ans)}'cm'^2$`, quiz: chooseVal('通る部分の面積は、どれ？', M(piMx(ans)), [[M(piMx(d2[far])), 'まん中の穴の部分を、ひこう'], [M(piMx(qadd(d2[far], r2))), 'たすのではなく、穴の分をひこう'], [M(piMx(qmul(ans, Q(2)))), '円の面積の公式を、確かめよう']]) });
       const bg = piMx(d2[far]),
         sm = piMx(r2);
       o.step(eq('\\S', `${bg}-${sm}`), { label: '式を立てる', desc: '円の面積は、$π×(半径の2乗)$'.replace('(半径の2乗)', '"（半径の2乗）"'), fresh: true, fig: f.set({ ...rings({ far: true, near: true }), extra: ring }) });
       o.step(eq('\\S', piMx(ans)), { label: '計算する', desc: 'π をふくむ項どうしを、まとめる' });
-      return o.done({ answer: `$${piMx(ans)}'cm'^2$`, check: `大きい円の半径は${ap(R, r)}、小さい円の半径は${ap(r, R)}。三角形の3つの頂点は、どれもこの2つの円の間（か、円の上）にある。`, doneGoal: '通る部分の面積がわかった！' });
+      return o.done({ answer: `$${piMx(ans)}'cm'^2$`, check: `大きい円の半径は${ap(R, r)}、小さい円の半径は${ap(r, R)}。三角形の3つの頂点は、どれもこの2つの円の間（か、円の上）にある。`, doneGoal: '通る部分の面積が分かった！' });
     },
   };
 }

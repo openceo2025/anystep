@@ -139,7 +139,7 @@ export function minus(b: Builder, o: MinusOpt): Rat {
       ...(o.ng ?? []),
       many && [M(dg(qadd(r, last.q))), `${M(last.s)} も、ひくのをわすれずに`],
       many && num(sum) < 180 && [M(dg(sum)), `それは、分かっている角の和。${M(dg(o.from.q))} からの残りを考えよう`],
-      num(r) > 10 && [M(dg(qsub(r, Q(10)))), 'ひいた数は、合っているかな？ もう一度たしかめよう'],
+      num(r) > 10 && [M(dg(qsub(r, Q(10)))), 'ひいた数は、合っているかな？ もう一度確かめよう'],
       num(r) < 170 && [M(dg(qadd(r, Q(10)))), 'ひき算を、もう一度ていねいにしてみよう'],
     ]),
   });

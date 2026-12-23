@@ -1,5 +1,5 @@
 /* レベル2 直線と平面：
- *   plane 平面が1つに決まる条件　　pair 2つの辺の位置関係　　edge 平行・垂直・ねじれの辺をぜんぶ
+ *   plane 平面が1つに決まる条件　　pair 2つの辺の位置関係　　edge 平行・垂直・ねじれの辺を全部
  *   diag 対角線とねじれの位置にある辺　　lface 辺と面　　face 面と、面・辺　　dist 点と平面の距離　　truth 「〜ならば〜」は正しいか */
 import { UserError } from '../../core/step.ts';
 import { far3, prism, rect } from '../../figure/solid.ts';
@@ -39,13 +39,13 @@ export const whySkew: Why = why(
   [
     { play: [skewView(40, 66, '上から見ると、2直線が交わって見える'), skewView(40, 40, 'ななめから見た2直線'), skewView(30, 14, '横から見ると、2直線がはなれている')], note: '道路と、その上をまたぐ橋のようなもの。上から見ると交わって見えても、横から見ると**高さがちがう**' },
   ],
-  '「はなれている辺」がぜんぶ、ねじれの位置ではない。平行な辺や、のばすと交わる辺はちがう。',
+  '「はなれている辺」が全部、ねじれの位置ではない。平行な辺や、のばすと交わる辺はちがう。',
 );
 const whyPar = (b: Body, e: Edge, g: Edge): Why => {
   const fit = bodyFit(b),
     [x, y] = [eName(b, e), eName(b, g)];
   const q = [b.s.v[e[0]], b.s.v[e[1]], b.s.v[g[1]], b.s.v[g[0]]];
-  return why('平行かどうかは、どうたしかめるの？', '2つの辺が**同じ平面の上**にあって、どこまでのばしても**交わらない**とき、平行。', [{ fig: bodyFig(b, fit, { e: { [x]: 'a', [y]: 'c' }, more: (cam) => [poly('pl', q.map((p) => view3(p, cam)), { pen: 'c', fill: 0.22, line: false })] }, `${x} と ${y} を通る平面に色をつけた図`), note: `${C('a', x)} と ${C('c', y)} を結ぶと、平らな四角形になる` }]);
+  return why('平行かどうかは、どう確かめるの？', '2つの辺が**同じ平面の上**にあって、どこまでのばしても**交わらない**とき、平行。', [{ fig: bodyFig(b, fit, { e: { [x]: 'a', [y]: 'c' }, more: (cam) => [poly('pl', q.map((p) => view3(p, cam)), { pen: 'c', fill: 0.22, line: false })] }, `${x} と ${y} を通る平面に色をつけた図`), note: `${C('a', x)} と ${C('c', y)} を結ぶと、平らな四角形になる` }]);
 };
 const whyExt = (b: Body, e: Edge, g: Edge): Why => {
   const [x, y] = [eName(b, e), eName(b, g)],
@@ -57,7 +57,7 @@ const whyPerp = (b: Body, e: Edge, g: Edge): Why => {
   const [x, y] = [eName(b, e), eName(b, g)];
   const box = ['cube', 'box'].includes(b.k);
   const up = e[1] - e[0] === b.s.v.length / 2 || g[1] - g[0] === b.s.v.length / 2;
-  return why('垂直かどうかは、どう分かるの？', box ? '直方体と立方体の面は、どれも**長方形（正方形）**。だから、となりあう辺はぜんぶ垂直に交わる。' : up ? '角柱の側面は**長方形**。だから、たての辺と底面の辺は垂直に交わる。' : '2つの辺がのっている面の**形**を見る。その角が $90°$ かどうかで決まる。', [{ fig: bodyFig(b, bodyFit(b), { e: { [x]: 'a', [y]: 'b' }, ra: raOf(b, e, g) }, `${x} と ${y} が垂直に交わる図`), note: '見取図では、直角が $90°$ に見えないことがある。見た目ではなく、**面の形**で考えよう' }], '見取図で直角に見えるかどうかで、決めない。');
+  return why('垂直かどうかは、どう分かるの？', box ? '直方体と立方体の面は、どれも**長方形（正方形）**。だから、となりあう辺は全部垂直に交わる。' : up ? '角柱の側面は**長方形**。だから、たての辺と底面の辺は垂直に交わる。' : '2つの辺がのっている面の**形**を見る。その角が $90°$ かどうかで決まる。', [{ fig: bodyFig(b, bodyFit(b), { e: { [x]: 'a', [y]: 'b' }, ra: raOf(b, e, g) }, `${x} と ${y} が垂直に交わる図`), note: '見取図では、直角が $90°$ に見えないことがある。見た目ではなく、**面の形**で考えよう' }], '見取図で直角に見えるかどうかで、決めない。');
 };
 /** 2つの辺の、交わる頂点での直角の印 */
 function raOf(b: Body, e: Edge, g: Edge): Hi['ra'] {
@@ -158,7 +158,7 @@ const pair: Sub<P2E> = {
       desc: r === 'skew' ? '平行でもなく、交わりもしない。立体を回して見ると、よく分かる' : r === 'par' ? '同じ平面の上にあって、交わらない。だから平行' : r === 'ext' ? '見た目がはなれていても、のばすと交わる。ねじれの位置ではない' : '交わる点と角度から、関係が決まった',
       ...(sk ?? { fig: fig(r === 'perp' ? { ra: raOf(b, e, g) } : r === 'ext' ? { ext: [[e, g, 'e']] } : {}) }),
       quiz: choose('2つの辺の位置関係は？', ans, (r === 'ext' ? ['ねじれの位置', '平行'] : ['ねじれの位置', '平行', '垂直に交わる', '交わる（垂直ではない）']).map((a) => [a, says[a]] as Pair)),
-      why: r === 'skew' ? why('2直線の関係は、ぜんぶで何通り？', '**交わる・平行・ねじれの位置**の3通り。交わるか、同じ平面の上にあるか、の2つを調べれば決まる。', [{ lines: [ctr('"交わる" → "同じ平面の上"'), ctr('"平行" → "同じ平面の上"'), ctr('"ねじれの位置" → "同じ平面の上にない"')] }]) : whySkew,
+      why: r === 'skew' ? why('2直線の関係は、全部で何通り？', '**交わる・平行・ねじれの位置**の3通り。交わるか、同じ平面の上にあるか、の2つを調べれば決まる。', [{ lines: [ctr('"交わる" → "同じ平面の上"'), ctr('"平行" → "同じ平面の上"'), ctr('"ねじれの位置" → "同じ平面の上にない"')] }]) : whySkew,
     });
     return st.done({ answer: `**${ans}**`, check: r === 'skew' ? `向きがちがうので平行ではない。同じ頂点もなく、のばしても出あわない` : r === 'par' ? `${M(x)} と ${M(y)} は、同じ向きにまっすぐのびている` : r === 'ext' ? '2つの辺は、同じ底面の上にある。平行でない2直線なので、のばすと必ず交わる' : `2つの辺の名前に、どちらも $${b.names[shared!]}$ が入っている`, doneGoal: '2つの辺の関係が分かった' });
   },
@@ -178,7 +178,7 @@ const whyPerp2 = (b: Body, e: Edge, g: Edge, perp: boolean): Why =>
     : why('90° でないことは、どう分かるの？', `2つの辺は、${b.k === 'pyr' || b.k === 'tetra' ? '三角錐・四角錐の**側面の三角形**や底面' : 'この立体の**底面**'}にのっている。その面の角が $90°$ ではない。`, [{ fig: bodyFig(b, bodyFit(b), { e: { [eName(b, e)]: 'a', [eName(b, g)]: 'e' }, f: { [fName(b, b.s.f.findIndex((f) => [...e, ...g].every((i) => f.includes(i))))]: 'b' } }, '2つの辺がのっている面に色をつけた図'), note: '色のついた面の形を見よう。長方形なら直角、三角形や六角形なら直角とはかぎらない' }]);
 const pairFit = (p: P2E): Fit => bodyFit(p.b, rel(p.b.s, p.e, p.g) === 'ext' ? [meetAt(p.b.s, p.e, p.g)] : []);
 
-/* ======== edge：平行・垂直・ねじれの辺をぜんぶ ======== */
+/* ======== edge：平行・垂直・ねじれの辺を全部 ======== */
 
 interface E1 {
   b: Body;
@@ -197,7 +197,7 @@ function split(b: Body, e: Edge): Record<'par' | 'perp' | 'meet' | 'ext' | 'skew
 }
 /** 辺のならびの、まちがいの選択肢：1つ落とす・よけいなものを入れる */
 function edgeNg(b: Body, ok: readonly Edge[], extra: readonly (readonly [readonly Edge[], string])[], drop: string): Pair[] {
-  /* 辺は、よぶたびに新しい配列になる。番号の組で見くらべる（同じ物かどうかで比べると、いつも「ない」になってしまう） */
+  /* 辺は、よぶたびに新しい配列になる。番号の組で見くらべる（同じ物かどうかでくらべると、いつも「ない」になってしまう） */
   const nm = (l: readonly Edge[]): string => listJ(allEdges(b).filter((g) => l.some((h) => h[0] === g[0] && h[1] === g[1])).map((g) => eName(b, g)));
   const out: Pair[] = [];
   for (const [l, s] of extra) if (l.length) out.push([nm([...ok, ...l]), s]);
@@ -274,7 +274,7 @@ const edge: Sub<E1> = {
         goal: `${x} と同じ向きの辺を見つける`,
         desc: s.par.length ? `${X} と同じ向きの辺は ${listJ(nm(s.par), 'c')}` : `${X} と同じ向きの辺は、1つもない`,
         fig: fig({ e: { ...(d === 'par' ? {} : penE(nm(meets), 'b')), ...penE(nm(s.par), 'c') } }, `辺 ${x} と平行な辺に色をつけた図`),
-        quiz: quizIt && !s.par.length ? quiz(`$${x}$ と平行な辺は、ある？`, '1本もない', [['ある', `$${x}$ と同じ向きの辺が、見つかるかな？ 1本ずつくらべよう`]]) : quizIt ? edgeQ(b, `$${x}$ と平行な辺は？`, s.par, [[s.ext.slice(0, 1), 'のばすと交わる辺がまざっているよ。向きをくらべよう'], [s.skew.slice(0, 1), '向きがちがう辺がまざっていないかな？'], [meets.slice(0, 1), `$${x}$ と交わる辺は、平行ではないよ`]], '反対がわにある、見えにくい辺もさがそう') : [],
+        quiz: quizIt && !s.par.length ? quiz(`$${x}$ と平行な辺は、ある？`, '1本もない', [['ある', `$${x}$ と同じ向きの辺が、見つかるかな？ 1本ずつくらべよう`]]) : quizIt ? edgeQ(b, `$${x}$ と平行な辺は？`, s.par, [[s.ext.slice(0, 1), 'のばすと交わる辺がまざっているよ。向きをくらべよう'], [s.skew.slice(0, 1), '向きがちがう辺がまざっていないかな？'], [meets.slice(0, 1), `$${x}$ と交わる辺は、平行ではないよ`]], '反対側にある、見えにくい辺もさがそう') : [],
         why: s.par.length ? whyPar(b, e, s.par[s.par.length - 1]) : why('平行かどうかは、何を見るの？', '平行な2直線は、**同じ平面の上**にあって、**同じ向き**。どこまでのばしても、間のはばが変わらない。', [{ play: nm([...meets, ...s.skew]).slice(0, 4).map((g) => fig({ e: { [g]: 'd' } }, `辺 ${x} と辺 ${g} をくらべる図`)), note: '1本ずつくらべても、同じ向きの辺が見つからない' }], '見取図では、奥へのびる辺がななめに見える。見た目の長さだけで決めない。'),
       });
     };
@@ -286,10 +286,10 @@ const edge: Sub<E1> = {
         far = s.par.filter((g) => !near.includes(g));
       st.add(say(s.par.length ? `同じ面の上：${listJ(nm(near), 'c')}\nはなれた所：${listJ(nm(far), 'c')}` : '平行な辺は、**ない**'), {
         label: '見落としを調べる',
-        goal: '見落としがないかを、たしかめる',
-        desc: far.length ? `同じ面の上だけでなく、立体の反対がわにも ${listJ(nm(far), 'c')} がある` : s.par.length ? 'ほかの辺は、どれも向きがちがう' : 'どの辺も、向きがちがうか、頂点で交わっている',
+        goal: '見落としがないかを、確かめる',
+        desc: far.length ? `同じ面の上だけでなく、立体の反対側にも ${listJ(nm(far), 'c')} がある` : s.par.length ? 'ほかの辺は、どれも向きがちがう' : 'どの辺も、向きがちがうか、頂点で交わっている',
         ...sway(b, fit, { e: { [x]: 'a', ...penE(nm(s.par), 'c') } }, `辺 ${x} と、平行な辺`),
-        why: why('どうすれば、見落とさないの？', `辺の数は、ぜんぶで ${all}本。${s.par.length ? '平行な辺は、はなれていても**同じ向き**。' : ''}交わる辺・平行な辺・残りの辺に分けると、数え落とさない。`, [{ lines: [eq('"交わる"', `${meets.length + s.ext.length}"本"`), eq('"平行"', `${s.par.length}"本"`), eq('"ねじれの位置"', `${s.skew.length}"本"`), eq(`${x}"自身"`, '1"本"')], note: `合わせて ${all}本` }]),
+        why: why('どうすれば、見落とさないの？', `辺の数は、全部で ${all}本。${s.par.length ? '平行な辺は、はなれていても**同じ向き**。' : ''}交わる辺・平行な辺・残りの辺に分けると、数え落とさない。`, [{ lines: [eq('"交わる"', `${meets.length + s.ext.length}"本"`), eq('"平行"', `${s.par.length}"本"`), eq('"ねじれの位置"', `${s.skew.length}"本"`), eq(`${x}"自身"`, '1"本"')], note: `合わせて ${all}本` }]),
       });
     } else if (d === 'perp') {
       ans = s.perp;
@@ -297,7 +297,7 @@ const edge: Sub<E1> = {
       st.add([eq('"垂直に交わる辺"', listM(nm(s.perp), 'b')), ...(s.meet.length ? [eq('"垂直でない辺"', listM(nm(s.meet)))] : [])], {
         label: '角度を調べる',
         goal: '交わる角が 90° のものだけを残す',
-        desc: s.meet.length ? (s.perp.length ? `面の形を見る。${listJ(nm(s.meet))} とは、$90°$ で交わらない` : 'どの面でも、交わる角は $90°$ ではない') : '面はどれも長方形（正方形）なので、交わる角はぜんぶ $90°$',
+        desc: s.meet.length ? (s.perp.length ? `面の形を見る。${listJ(nm(s.meet))} とは、$90°$ で交わらない` : 'どの面でも、交わる角は $90°$ ではない') : '面はどれも長方形（正方形）なので、交わる角は全部 $90°$',
         fig: fig({ e: penE(nm(s.perp), 'b'), ra: s.perp.flatMap((g) => raOf(b, e, g) ?? []) }, `辺 ${x} と垂直に交わる辺に、直角の印をつけた図`),
         quiz: edgeQ(b, `$${x}$ と**垂直に**交わる辺は？`, s.perp, [[s.meet.length ? s.meet : [], '交わる角が $90°$ でない辺があるよ。面の形を見よう'], [s.par.slice(0, 1), '平行な辺がまざっているよ'], [s.skew.slice(0, 1), `$${x}$ と交わっていない辺がまざっているよ`]], '両はしの頂点を、どちらも調べたかな？'),
         why: s.perp.length ? whyPerp(b, e, s.perp[0]) : whyPerp2(b, e, s.meet[0], false),
@@ -307,7 +307,7 @@ const edge: Sub<E1> = {
       doMeet(true);
       doPar(true);
       doExt();
-      const w = why('なぜ、残りがねじれの位置なの？', '2つの直線の関係は、**交わる・平行・ねじれの位置**の3つだけ。交わる辺と平行な辺をのぞけば、残りがぜんぶ、ねじれの位置。', whySkew.blocks, whySkew.warn);
+      const w = why('なぜ、残りがねじれの位置なの？', '2つの直線の関係は、**交わる・平行・ねじれの位置**の3つだけ。交わる辺と平行な辺をのぞけば、残りが全部、ねじれの位置。', whySkew.blocks, whySkew.warn);
       st.add(eq('"残りの辺"', listM(nm(s.skew), 'e')), {
         label: '残りがねじれの位置',
         goal: '交わる辺と平行な辺をのぞいて、残りを見る',
@@ -343,7 +343,7 @@ function diagEls(p: D2, pen: Pen): NonNullable<Hi['more']> {
   return (cam) => {
     let front = false;
     if (p.on) {
-      /* 面の真ん中が、立体の真ん中より手前なら、見えている面 */
+      /* 面のまん中が、立体のまん中より手前なら、見えている面 */
       front = far3(cen3([...p.on].map((c) => p.b.s.v[p.b.names.indexOf(c)])), cam) < far3(cen3(p.b.s.v), cam);
     }
     return [seg('dg', view3(u, cam), view3(w, cam), { pen, w: 3.4, dash: !front })];
@@ -365,7 +365,7 @@ const diag: Sub<D2> = {
     const b = bodyOf(rOpt(v, 0, ['box', 'cube'])),
       [x, y] = [rLet(v, 1), rLet(v, 2)];
     const [i, j] = [b.names.indexOf(x), b.names.indexOf(y)];
-    if (i < 0 || j < 0) throw new UserError(`${b.name}の頂点は A から H までです。図を見て、えらびなおしてください`);
+    if (i < 0 || j < 0) throw new UserError(`${b.name}の頂点は A から H までです。図を見て、えらび直してください`);
     if (i === j) throw new UserError('対角線の両はしは、ちがう頂点をえらんでください');
     if (allEdges(b).some((g) => g.includes(i) && g.includes(j))) throw new UserError(`${x} と ${y} を結ぶ線は、対角線ではなく辺です。辺の問題は「辺をすべて答える」の型で調べられます`);
     const f = allFaces(b).find((k) => b.s.f[k].includes(i) && b.s.f[k].includes(j));
@@ -412,7 +412,7 @@ const diag: Sub<D2> = {
       goal: '交わらず、平行でもない辺を残す',
       desc: `辺は12本。交わる${meet.length}本をのぞいた、残りの${skew.length}本が、ねじれの位置にある`,
       ...sway(b, fit, hi({ e: penE(nm(skew), 'e') }), `対角線 ${x} とねじれの位置にある辺`),
-      quiz: edgeQ(b, `対角線 $${x}$ と、**ねじれの位置**にある辺は？`, skew, [[meet.slice(0, 1), `$${x[0]}$ か $${x[1]}$ を通る辺は、対角線と交わっているよ`]], '残りの辺を、もう一度数えよう。反対がわの辺もさがそう'),
+      quiz: edgeQ(b, `対角線 $${x}$ と、**ねじれの位置**にある辺は？`, skew, [[meet.slice(0, 1), `$${x[0]}$ か $${x[1]}$ を通る辺は、対角線と交わっているよ`]], '残りの辺を、もう一度数えよう。反対側の辺もさがそう'),
       why: whySkew,
     });
     return st.done({ answer: listJ(nm(skew), 'e'), check: `交わる辺${meet.length}本、平行な辺0本、ねじれの位置の辺${skew.length}本。合わせて12本で、辺の数と合う`, doneGoal: '対角線とねじれの位置にある辺が分かった' });
@@ -443,7 +443,7 @@ interface L1 {
 const LD = { par: '平行な面', perp: '垂直な面', in: 'ふくむ面' };
 /** 名前が多いとき（六角柱の側面など）は、4つずつ2行に分ける */
 const rows = (name: string, a: readonly string[], pen: Pen): ReturnType<typeof eq>[] => (a.length > 5 ? [eq(name, listM(a.slice(0, 4), pen)), eq('""', listM(a.slice(4), pen))] : [eq(name, listM(a, pen))]);
-const whyIn: Why = why('辺をふくむ面は、平行ではないの？', '面の上に**のっている**辺は、面と何か所も（ぜんぶの点で）くっついている。平行は「**どこまでのばしても交わらない**」こと。', [{ fig: tableFig('in'), note: '机（面）の上に、ぴったり置いたえんぴつ#a{青}と、宙にうかせて持った#c{緑}。平行なのは#c{緑}' }], 'その辺をふくむ面を、平行な面に入れない。');
+const whyIn: Why = why('辺をふくむ面は、平行ではないの？', '面の上に**のっている**辺は、面と何か所も（全部の点で）くっついている。平行は「**どこまでのばしても交わらない**」こと。', [{ fig: tableFig('in'), note: '机（面）の上に、ぴったり置いたえんぴつ#a{青}と、宙にうかせて持った#c{緑}。平行なのは#c{緑}' }], 'その辺をふくむ面を、平行な面に入れない。');
 /** 机と、えんぴつの図 */
 function tableFig(k: 'in' | 'perp' | 'lean'): Scene {
   const c: Cam = { yaw: 28, pitch: 24 };
@@ -455,7 +455,7 @@ function tableFig(k: 'in' | 'perp' | 'lean'): Scene {
   return put(f, [top, seg('m', v([-1.9, 0, 0]), v([1.9, 0, 0]), { pen: 'b', w: 2.4 }), seg('n', v([0, -1.5, 0]), v([0, 1.5, 0]), { pen: 'c', w: 2.4 }), seg('l', v([0, 0, 0]), v(tip), { pen: 'a', w: 4 }), dotp('o', v([0, 0, 0]), { r: 4 })], k === 'perp' ? '机にまっすぐ立てたえんぴつ' : '机に、かたむけて立てたえんぴつ');
 }
 export const whyPlanePerp: Why = why(
-  '面に垂直かは、どうたしかめるの？',
+  '面に垂直かは、どう確かめるの？',
   '交わる点を通る、面の上の**2本の直線**と垂直なら、その面に垂直。1本だけでは足りない。',
   [{ play: [tableFig('lean'), tableFig('perp'), tableFig('lean')], note: 'かたむいたえんぴつも、#b{横の線}とは $90°$ になれる。#c{もう1本}とも $90°$ なら、まっすぐ立っている' }],
   '面の上の1本の直線に垂直なだけで、面に垂直だと決めない。',
@@ -494,7 +494,7 @@ const lface: Sub<L1> = {
     const hit = [...g.perp, ...g.cross];
     const fig = (h: Hi, alt: string): Scene => bodyFig(b, fit, { ...h, e: { [x]: 'a', ...h.e } }, alt);
     const Q = (q: string, ok: string[], ex: [string[], string][], drop: string): Quiz[] => choose(q, faceJ(ok), listNg(all, ok, ex, drop, faceJ));
-    st.start([], { label: '問題の図', goal: this.start(p), desc: `辺 ${X} に色をつけた。面は、ぜんぶで ${tsu(all.length)}ある`, ...sway(b, fit, { e: { [x]: 'a' } }, this.fig(p).alt) });
+    st.start([], { label: '問題の図', goal: this.start(p), desc: `辺 ${X} に色をつけた。面は、全部で ${tsu(all.length)}ある`, ...sway(b, fit, { e: { [x]: 'a' } }, this.fig(p).alt) });
     st.add(eq('"ふくむ面"', listM(g.in, 'd')), {
       label: '辺をふくむ面を見る',
       goal: `${x} がのっている面を見つける`,
@@ -509,7 +509,7 @@ const lface: Sub<L1> = {
         goal: d === 'perp' ? `${x} と 90° でぶつかる面を見つける` : `${x} をのばすとぶつかる面を、よけておく`,
         desc: d === 'perp' ? (g.perp.length ? `${X} は、${faceJ(g.perp, 'b')} の上の2本の辺と、どちらも $90°$ で交わる` : `${X} が $90°$ でぶつかる面は、1つもない`) : hit.length ? `${X} をのばすと、${faceJ(hit, 'b')} を通りぬける` : `${X} とぶつかる面はない`,
         fig: fig({ f: penF(d === 'perp' ? g.perp : hit, 'b') }, `辺 ${x} と${d === 'perp' ? '垂直な' : '交わる'}面に色をつけた図`),
-        quiz: d === 'perp' ? Q(`$${x}$ に**垂直な**面は？`, g.perp, [[g.in.slice(0, 1), `$${x}$ がのっている面は、垂直ではないよ`], [g.cross.slice(0, 1), 'ぶつかるけれど、$90°$ かな？ 面の上の2本の辺で、たしかめよう'], [g.par.slice(0, 1), 'その面とは、ぶつからないよ']], '反対がわのはしでも、面とぶつかっていないかな？') : [],
+        quiz: d === 'perp' ? Q(`$${x}$ に**垂直な**面は？`, g.perp, [[g.in.slice(0, 1), `$${x}$ がのっている面は、垂直ではないよ`], [g.cross.slice(0, 1), 'ぶつかるけれど、$90°$ かな？ 面の上の2本の辺で、確かめよう'], [g.par.slice(0, 1), 'その面とは、ぶつからないよ']], '反対側のはしでも、面とぶつかっていないかな？') : [],
         why: whyPlanePerp,
       });
     }
@@ -525,7 +525,7 @@ const lface: Sub<L1> = {
     else
       st.add(eq('"答え"', listM(g[d], d === 'in' ? 'd' : 'b')), {
         label: '見落としを調べる',
-        goal: 'ほかの面が、ちがうことをたしかめる',
+        goal: 'ほかの面が、ちがうことを確かめる',
         desc: d === 'in' ? `残りの面は、${X} と1点でぶつかるか、はなれている` : `残りの面は、${X} がのっているか、${g.cross.length ? 'ななめにぶつかるか、' : ''}はなれている`,
         ...sway(b, fit, { e: { [x]: 'a' }, f: penF(g[d], d === 'in' ? 'd' : 'b') }, `辺 ${x} と、答えの面`),
       });
@@ -620,8 +620,8 @@ const face: Sub<F1> = {
           goal: 'どこまで広げても交わらない面をさがす',
           desc: g.par.length ? `${FF} と向かい合っていて、広げても交わらないのは ${faceJ(g.par, 'c')}` : off.length ? `${faceJ(off)} は、はなれているけれど、広げると交わる。平行な面はない` : 'どの面とも、辺で交わっている。平行な面はない',
           ...sway(b, fit, { f: { [F]: 'a', ...penF(g.par, 'c') } }, `面 ${F} と平行な面`),
-          quiz: Q(`面 $${F}$ に**平行な**面は？`, g.par, [[off.filter((x) => !g.par.includes(x)).slice(0, 1), 'はなれていても、広げると交わる面があるよ'], [adj.slice(0, 1), `面 $${F}$ と、辺で交わっている面がまざっているよ`]], '反対がわを見てみよう'),
-          why: why('はなれている面は、ぜんぶ平行？', '平行なのは、どこまで**広げても交わらない**面。角柱の2つの底面は、いつも平行。', [{ fig: fig({ f: penF(g.par, 'c') }, `面 ${F} と、平行な面の図`), note: g.par.length ? '2つの面の間のはばは、どこでも同じ' : 'この面に平行な面は、ない' }]),
+          quiz: Q(`面 $${F}$ に**平行な**面は？`, g.par, [[off.filter((x) => !g.par.includes(x)).slice(0, 1), 'はなれていても、広げると交わる面があるよ'], [adj.slice(0, 1), `面 $${F}$ と、辺で交わっている面がまざっているよ`]], '反対側を見てみよう'),
+          why: why('はなれている面は、全部平行？', '平行なのは、どこまで**広げても交わらない**面。角柱の2つの底面は、いつも平行。', [{ fig: fig({ f: penF(g.par, 'c') }, `面 ${F} と、平行な面の図`), note: g.par.length ? '2つの面の間のはばは、どこでも同じ' : 'この面に平行な面は、ない' }]),
         });
       else {
         st.add([...rows('"垂直な面"', g.perp, 'b'), ...(g.cross.length ? [eq('"垂直でない面"', listM(g.cross))] : [])], {
@@ -662,8 +662,8 @@ const face: Sub<F1> = {
         goal: 'のばしても面と交わらない辺を残す',
         desc: g.par.length ? `${listJ(g.par, 'c')} は、どこまでのばしても ${FF} と交わらない` : '残る辺はない',
         ...sway(b, fit, { f: { [F]: 'a' }, e: penE(g.par, 'c') }, `面 ${F} と平行な辺`),
-        quiz: Q(`面 $${F}$ に**平行な**辺は？`, g.par, [[g.in.slice(0, 1), '面の上にのっている辺は、平行に入れないよ'], [hit.slice(0, 1), '面とぶつかる辺がまざっているよ']], '反対がわの辺を、1本ずつ数えよう'),
-        why: why('反対がわの辺は、ぜんぶ平行？', `平行な面の上にある直線は、もとの面と**ぶつからない**。だから、平行な面の上の辺は、ぜんぶ平行。`, [{ fig: fig({ e: penE(g.par, 'c') }, `面 ${F} と平行な辺に色をつけた図`), note: `面の${g.par.length ? '反対がわにある' : '反対がわに、平行な'}辺を見よう` }]),
+        quiz: Q(`面 $${F}$ に**平行な**辺は？`, g.par, [[g.in.slice(0, 1), '面の上にのっている辺は、平行に入れないよ'], [hit.slice(0, 1), '面とぶつかる辺がまざっているよ']], '反対側の辺を、1本ずつ数えよう'),
+        why: why('反対側の辺は、全部平行？', `平行な面の上にある直線は、もとの面と**ぶつからない**。だから、平行な面の上の辺は、全部平行。`, [{ fig: fig({ e: penE(g.par, 'c') }, `面 ${F} と平行な辺に色をつけた図`), note: `面の${g.par.length ? '反対側にある' : '反対側に、平行な'}辺を見よう` }]),
       });
     else
       st.add([eq('"垂直な辺"', listM(g.perp, 'b')), ...(g.cross.length ? [eq('"ななめの辺"', listM(g.cross))] : [])], {
@@ -810,7 +810,7 @@ const line3 = (id: string, p: string, q: string, pen: Pen, label: string) => (ca
     b = view3(s.s.v[s.names.indexOf(q)], cam);
   return [seg(id, a, b, { pen, w: 3.4 }), txt(`${id}t`, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], label, { pen, size: 16, bold: true, box: true, dy: -3 })];
 };
-const whyOne: Why = why('成り立つ例があっても、だめなの？', '「ならば」が正しいといえるのは、**いつでも**成り立つときだけ。成り立たない例が**1つでも**あれば、正しくない。', [{ text: 'たとえば「2でわりきれる数は、4でもわりきれる」。$8$ は成り立つけれど、$6$ は成り立たない。だから、正しくない。' }, { text: '空間では、平面のときに正しかったことが、成り立たないことがある。直方体の辺や面にあてはめて、たしかめよう。' }]);
+const whyOne: Why = why('成り立つ例があっても、だめなの？', '「ならば」が正しいといえるのは、**いつでも**成り立つときだけ。成り立たない例が**1つでも**あれば、正しくない。', [{ text: 'たとえば「2でわりきれる数は、4でもわりきれる」。$8$ は成り立つけれど、$6$ は成り立たない。だから、正しくない。' }, { text: '空間では、平面のときに正しかったことが、成り立たないことがある。直方体の辺や面に当てはめて、確かめよう。' }]);
 const TR: Record<string, St> = {
   a: { t: 'ℓ⊥P、m⊥P ならば ℓ//m', c: 'ℓ⊥P, m⊥P', r: 'ℓ//m', ok: true, demo: [D({ e: { BF: 'a', CG: 'b' }, f: { EFGH: 'g' }, tag: tg(['BF', 'ℓ', 'a'], ['CG', 'm', 'b'], ['EFGH', 'P', 'k']) }, true, '床 $P$ に、2本の柱がまっすぐ立っている。同じ向きなので平行'), D({ e: { BF: 'a', DH: 'b' }, f: { EFGH: 'g' }, tag: tg(['BF', 'ℓ', 'a'], ['DH', 'm', 'b'], ['EFGH', 'P', 'k']) }, true, '$m$ を別の柱にしても、やっぱり平行')], why: why('なぜ、いつでも平行になるの？', '同じ床に**まっすぐ立てた柱**は、どれも真上を向く。向きが同じなので、平行。', [{ text: '電柱がならんでいるようすを思いうかべよう。どの電柱も、地面に垂直。だから、電柱どうしは平行。' }]) },
   b: { t: 'ℓ//P、m//P ならば ℓ//m', c: 'ℓ//P, m//P', r: 'ℓ//m', ok: false, demo: [D({ e: { AB: 'a', CD: 'b' }, f: { EFGH: 'g' }, tag: tg(['AB', 'ℓ', 'a'], ['CD', 'm', 'b'], ['EFGH', 'P', 'k']) }, true, 'このえらび方だと、$ℓ//m$ になっている'), D({ e: { AB: 'a', BC: 'b' }, f: { EFGH: 'g' }, tag: tg(['AB', 'ℓ', 'a'], ['BC', 'm', 'b'], ['EFGH', 'P', 'k']) }, false, '$ℓ$ も $m$ も $P$ に平行。でも、$ℓ$ と $m$ は**交わっている**')], why: whyOne },
@@ -847,7 +847,7 @@ const truth: Sub<{ k: string }> = {
   read: (v) => ({ k: rOpt(v, 0, Object.keys(TR)) }),
   fig: () => bodyFig(BOX, TF, { bare: true }, '調べるのに使う直方体の見取図'),
   text: (p) => `「${TR[p.k].t}」は正しい？`,
-  ask: (p) => ({ text: '空間で、次のことは**いつも正しい**？ 直方体の辺や面にあてはめて考えよう。', lines: [ctr(TR[p.k].c), eq('"ならば"', TR[p.k].r, '')] }),
+  ask: (p) => ({ text: '空間で、次のことは**いつも正しい**？ 直方体の辺や面に当てはめて考えよう。', lines: [ctr(TR[p.k].c), eq('"ならば"', TR[p.k].r, '')] }),
   start: () => 'いつも正しいかを、直方体で調べる',
   solve(p) {
     const s = TR[p.k],
@@ -855,10 +855,10 @@ const truth: Sub<{ k: string }> = {
       N = s.demo.length;
     const strip = (h: Hi): Hi => h;
     const L = [ctr(s.c), eq('"ならば"', s.r, '')];
-    st.start(L, { label: '調べる文', goal: 'いつも正しいかを、直方体で調べる', desc: '頭の中だけだと、むずかしい。直方体の**辺を直線**、**面を平面**と考えて、あてはめよう', ...sway(BOX, TF, { bare: true }, '調べるのに使う直方体の見取図') });
+    st.start(L, { label: '調べる文', goal: 'いつも正しいかを、直方体で調べる', desc: '頭の中だけだと、むずかしい。直方体の**辺を直線**、**面を平面**と考えて、当てはめよう', ...sway(BOX, TF, { bare: true }, '調べるのに使う直方体の見取図') });
     const d0 = s.demo[0],
       dn = s.demo[N - 1];
-    st.add(say(`条件に合う辺や面を、えらぶ`), { label: '条件にあてはめる', goal: '条件に合う辺や面を、直方体からさがす', desc: `$${s.c}$ が成り立つように、色をつけた`, ...sway(BOX, TF, strip(d0.hi), '条件に合う辺や面に色をつけた直方体', 28), why: why('なぜ、直方体で考えるの？', '直方体には、**平行**な辺や面、**垂直**な辺や面、**ねじれの位置**の辺が、ぜんぶそろっているから。', [{ text: 'へや（床・かべ・天井・柱）でもよい。形のはっきりしたもので考えると、まちがえにくい。' }]) });
+    st.add(say(`条件に合う辺や面を、えらぶ`), { label: '条件に当てはめる', goal: '条件に合う辺や面を、直方体からさがす', desc: `$${s.c}$ が成り立つように、色をつけた`, ...sway(BOX, TF, strip(d0.hi), '条件に合う辺や面に色をつけた直方体', 28), why: why('なぜ、直方体で考えるの？', '直方体には、**平行**な辺や面、**垂直**な辺や面、**ねじれの位置**の辺が、全部そろっているから。', [{ text: 'へや（床・かべ・天井・柱）でもよい。形のはっきりしたもので考えると、まちがえにくい。' }]) });
     st.add(say(d0.ok ? `この図では、${M(s.r.replace(/ ?".*/, ''))} が成り立つ` : `この図では、${M(s.r.replace(/ ?".*/, ''))} が#e{成り立たない}`), { label: '結論を調べる', goal: 'この図で、結論が成り立つかを見る', desc: d0.say, fig: bodyFig(BOX, TF, { ...d0.hi, hot: Object.keys(d0.hi.e ?? {}) }, '結論が成り立つかを調べた直方体'), why: whyOne });
     if (N > 1)
       st.add(say(dn.ok ? '別のえらび方でも、成り立つ' : `別のえらび方だと、#e{成り立たない}`), {

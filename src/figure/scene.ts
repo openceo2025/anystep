@@ -104,7 +104,7 @@ export interface TxtEl extends Base {
   /** 文字のまわりを、地の色でふちどる。どうしても線の上に来てしまう文字を、読めるようにする（box とちがって、線はほとんど消えない） */
   halo?: boolean;
 }
-/** 寸法（長さを示す、ふくらんだ点線と文字）。off はふくらみ（px）。a から b を見て左がわが正 */
+/** 寸法（長さを示す、ふくらんだ点線と文字）。off はふくらみ（px）。a から b を見て左側が正 */
 export interface DimEl extends Base {
   k: 'dim';
   a: P2;
@@ -178,7 +178,7 @@ export function angTxt(id: string, a: P2, o: P2, b: P2, v: string, opt: Opt<TxtE
   const dir = ((m.a0 + m.a1) / 2) * (Math.PI / 180);
   return { k: 'txt', id, p: o, v, dx: need * Math.cos(dir), dy: -need * Math.sin(dir), ...rest };
 }
-/** 頂点の名前。from（ふつうは図形の重心）から見て、外がわに置く */
+/** 頂点の名前。from（ふつうは図形の重心）から見て、外側に置く */
 export function vtx(id: string, p: P2, name: string, from: P2, opt: Opt<TxtEl> & { d?: number } = {}): TxtEl {
   const { d = 14, ...rest } = opt;
   const dir = dist(p, from) < 1e-9 ? 90 : dirOf(from, p);
@@ -186,7 +186,7 @@ export function vtx(id: string, p: P2, name: string, from: P2, opt: Opt<TxtEl> &
   return { k: 'txt', id, p, v: name, dx: d * Math.cos(r), dy: -d * Math.sin(r), ...rest };
 }
 /** 点の名前を、まわりの線にいちばん重ならない向きに置く。lines は図の線、k は「座標の 1 が、画面で何 px になるか」の見積もり。
- *  from を書くと、できるだけ from の反対がわ（外がわ）をえらぶ */
+ *  from を書くと、できるだけ from の反対側（外側）をえらぶ */
 export function vtxFree(id: string, p: P2, name: string, lines: readonly (readonly [P2, P2])[], k: number, opt: Opt<TxtEl> & { d?: number; from?: P2 } = {}): TxtEl {
   const { d = 13, from, ...rest } = opt;
   const want = from && dist(p, from) > 1e-9 ? dirOf(from, p) : null;
@@ -209,7 +209,7 @@ export function vtxFree(id: string, p: P2, name: string, lines: readonly (readon
   const r = (best.a * Math.PI) / 180;
   return { k: 'txt', id, p, v: name, dx: d * Math.cos(r), dy: -d * Math.sin(r), ...rest };
 }
-/** 辺の長さなどの文字。辺の真ん中から、from の反対がわ（外がわ）へ d px ずらして置く */
+/** 辺の長さなどの文字。辺のまん中から、from の反対側（外側）へ d px ずらして置く */
 export function sideTxt(id: string, a: P2, b: P2, v: string, from: P2, opt: Opt<TxtEl> & { d?: number; at?: number } = {}): TxtEl {
   const { d = 15, at = 0.5, ...rest } = opt;
   const m = lerpP(a, b, at);
@@ -286,7 +286,7 @@ function arcD(cx: number, cy: number, rx: number, ry: number, a0: number, a1: nu
   return pie ? `M${f1(cx)} ${f1(cy)}L${f1(x0)} ${f1(y0)}${a}Z` : `M${f1(x0)} ${f1(y0)}${a}`;
 }
 
-/** 1つの部品（文字いがい）を SVG にする。draw（0〜1）は「どこまで描いたか」。色は外がわの <g> の color */
+/** 1つの部品（文字いがい）を SVG にする。draw（0〜1）は「どこまで描いたか」。色は外側の <g> の color */
 export function elSVG(e: El, T: Tr, draw: number = 1): string {
   const st = (w: number | undefined, dash: boolean | undefined, fill: number | undefined, line: boolean | undefined): string => {
     const f = fill ? ` fill="currentColor" fill-opacity="${f1(fill * (draw < 1 ? draw : 1))}"` : ' fill="none"';
@@ -360,7 +360,7 @@ export function elSVG(e: El, T: Tr, draw: number = 1): string {
     case 'ang': {
       const cx = T.x(e.c),
         cy = T.y(e.c);
-      /* 縮尺がたてとよこでちがう図でも、辺にぴったり合うように、画面の上の角になおす */
+      /* 縮尺がたてとよこでちがう図でも、辺にぴったり合うように、画面の上の角に直す */
       const px = (a: number): number => (T.sx === T.sy ? a : Math.atan2(Math.sin(a * RD) * T.sy, Math.cos(a * RD) * T.sx) / RD);
       const a0 = px(e.a0),
         a1 = T.sx === T.sy ? e.a1 : a0 + ((((px(e.a1) - a0) % 360) + 360) % 360);
@@ -404,7 +404,7 @@ function dimGeo(e: DimEl, T: Tr): { x0: number; y0: number; x1: number; y1: numb
     y1 = T.y(e.b),
     L = Math.hypot(x1 - x0, y1 - y0) || 1,
     off = e.off ?? 16;
-  /* 画面では y が下向きなので、a から b を見て左がわ = (dy, -dx) の向き */
+  /* 画面では y が下向きなので、a から b を見て左側 = (dy, -dx) の向き */
   const nx = (y1 - y0) / L,
     ny = -(x1 - x0) / L,
     mx0 = (x0 + x1) / 2,
@@ -682,7 +682,7 @@ const tidied = new WeakMap<Scene, Scene>();
 /** 図の文字が重なる・わくから出るときだけ、少しずらして読めるようにする。だいじょうぶな図は、そのまま返す。
  *
  *  単元の図は、ふつうの数なら重ならないように作ってある。これは、めずらしい数（とても近い2点、けた数の多い数）が
- *  打たれたときのための、最後の手当て。Builder の done が、ぜんぶの図にかける。
+ *  打たれたときのための、最後の手当て。Builder の done が、全部の図にかける。
  *  動かすのは文字だけ（線や点は動かさない）。寸法（dim）の文字は動かさず、相手のほうを動かす。 */
 export function tidy(s: Scene): Scene {
   const was = tidied.get(s);
@@ -774,7 +774,7 @@ function tidyUp(s: Scene, W: number): Scene {
     }),
   };
 }
-/** tidy で文字をずらした図 to へ向かう動きでも、文字がとちゅうで飛ばないように、ずれを少しずつ足す */
+/** tidy で文字をずらした図 to へ向かう動きでも、文字が途中で飛ばないように、ずれを少しずつ足す */
 export function tidyTween(f: (t: number) => Scene, to: Scene): (t: number) => Scene {
   const end = tidy(to);
   if (end === to) return f;

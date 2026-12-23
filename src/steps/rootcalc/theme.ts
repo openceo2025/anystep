@@ -40,7 +40,7 @@ export interface P {
 }
 const of = (k: string): AnyPart => {
   const x = BY.get(k);
-  if (!x) throw new UserError('問題の種類を、えらびなおしてください');
+  if (!x) throw new UserError('問題の種類を、えらび直してください');
   return x;
 };
 

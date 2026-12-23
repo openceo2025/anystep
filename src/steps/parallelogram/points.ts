@@ -45,8 +45,8 @@ const sayLab = (b: number, w: number): string => {
     sq = w === LAB;
   const head = `$#d{∠A=∠C=${180 - b}°}$、$#b{∠B=∠D=${b}°}$。となり合う角の和は $180°$。`;
   if (b === 90 && sq) return `${head}角も辺もそろって、**正方形** になった。`;
-  if (b === 90) return `${head}角がぜんぶ直角で、**長方形** になった。対角線の長さも等しい。`;
-  if (sq) return `${head}辺がぜんぶ等しくて、**ひし形** になった。対角線は垂直に交わる。`;
+  if (b === 90) return `${head}角が全部直角で、**長方形** になった。対角線の長さも等しい。`;
+  if (sq) return `${head}辺が全部等しくて、**ひし形** になった。対角線は垂直に交わる。`;
   return `${head}対角線は、どちらもまん中で交わるが、長さは $AC=${cmOf(ac)}$、$BD=${cmOf(bd)}$ で **ちがう**。`;
 };
 const diaTable = (): Scene => {
@@ -135,7 +135,7 @@ export const points: Point[] = [
   },
   {
     title: '平行線と面積',
-    text: '底辺が共通で、頂点が **底辺に平行な線の上** にあれば、三角形の面積は等しい。高さが、平行線の間のきょりで同じだから。',
+    text: '底辺が共通で、頂点が **底辺に平行な線の上** にあれば、三角形の面積は等しい。高さが、平行線の間の距離で同じだから。',
     lab: {
       params: [{ id: 'x', name: '頂点 A の場所', min: 40, max: 302, step: 2, init: 120, fmt: (v) => String(Math.round((v - 40) / 2.62)) }],
       scene: (v) => railFig(v.x, { h: "6'cm'", b: "7'cm'", drag: dotp('drag', [v.x, 156], { pen: 'a', r: 8 }) }),

@@ -87,7 +87,7 @@ export class Tate {
     const k = this.ms.length - 1 - (t.m[this.v] ?? 0);
     return this.x1 - (this.ms.length - 1 - k) * this.cw - 6;
   }
-  /** 段の高さ：0 上の式、1 下の式、2〜 かけた段、さいごが合計。上の式と下の式の間は、矢印が引けるように広くあける */
+  /** 段の高さ：0 上の式、1 下の式、2〜 かけた段、最後が合計。上の式と下の式の間は、矢印が引けるように広くあける */
   private y(row: number): number {
     if (this.tall) return row === 0 ? 44 : row === 1 ? 94 : 137 + (row - 2) * this.step + (row >= 2 + this.G.length ? 6 : 0);
     return row === 0 ? 36 : row === 1 ? 78 : 113 + (row - 2) * this.step + (row >= 2 + this.G.length ? 6 : 0);
@@ -147,7 +147,7 @@ const demoNum = new Tate(termsOf('x+2'), termsOf('x+3'), 'x', true),
   demoX = new Tate(termsOf('x+2'), termsOf('x+3'), 'x');
 const LAST: TateView = { low: true, rows: 2, sum: true, cols: true };
 const whyAlign = (): Why =>
-  why('なぜ、次数でそろえるの？', '同じ次数の項は**同類項**。たてにそろえておけば、さいごは**たてにたすだけ**で、まとまる。', [{ fig: demoX.view(LAST), note: '$(x+2)(x+3)$ の筆算。係数の $1$・$5$・$6$ は、$12×13=156$ の $1$・$5$・$6$ と同じ' }, { text: '数の筆算の「位」のかわりに、$x^2$・$x$・数 の**列**をつくる。$x$ に $10$ を入れると、数の筆算と同じになる。' }], '項がぬけている次数は、場所をあけておこう。つめて書くと、ちがう種類の項をたしてしまう。');
+  why('なぜ、次数でそろえるの？', '同じ次数の項は**同類項**。たてにそろえておけば、最後は**たてにたすだけ**で、まとまる。', [{ fig: demoX.view(LAST), note: '$(x+2)(x+3)$ の筆算。係数の $1$・$5$・$6$ は、$12×13=156$ の $1$・$5$・$6$ と同じ' }, { text: '数の筆算の「位」のかわりに、$x^2$・$x$・数 の**列**をつくる。$x$ に $10$ を入れると、数の筆算と同じになる。' }], '項がぬけている次数は、場所をあけておこう。つめて書くと、ちがう種類の項をたしてしまう。');
 function whyShift(g: Term, f: Term, prev: Term): Why {
   const a = expandProd([f], [prev])[0],
     c = expandProd([f], [g])[0];
@@ -155,7 +155,7 @@ function whyShift(g: Term, f: Term, prev: Term): Why {
     'なぜ、この段は左にずれるの？',
     `${tx(g)} をかけると、${tx(prev)} をかけたときより、**次数が上がる**から。`,
     [{ lines: [ctr(`${px(f)}×${px(prev)}=${termMx(a, true)}`), ctr(`${px(f)}×${px(g)}=${termMx(c, true)}`)], note: `上の答えは、${colName(a.m)}に。下の答えは、${colName(c.m)}に書く` }, { text: '数の筆算で、十の位をかけた段を、1けた左に書くのと同じ。' }],
-    'いつも「この項は、何の列？」とたしかめながら書こう。',
+    'いつも「この項は、何の列？」と確かめながら書こう。',
   );
 }
 
@@ -178,7 +178,7 @@ export function solveCol(p: PCol): KitSolution {
     goal: '数の筆算のように、たてに書いて計算する',
     desc: `$${sumMx(F)}$ を上に、$${sumMx(G)}$ を下に書く`,
     fig: T.view(),
-    why: why('どうして、筆算でできるの？', '筆算は「**下の1つずつを、上の全部にかけて、さいごにたす**」計算。展開と、まったく同じことをしている。', [{ play: [demoNum.view({ low: true }), demoNum.view({ low: true, rows: 1, now: 0 }), demoNum.view({ low: true, rows: 2, now: 1 }), demoNum.view(LAST)], note: '$12×13$ の筆算。1段ずつかけて、さいごにたす' }], 'かけもれや、同類項の見落としをふせげるのが、筆算のよい所。'),
+    why: why('どうして、筆算でできるの？', '筆算は「**下の1つずつを、上の全部にかけて、最後にたす**」計算。展開と、まったく同じことをしている。', [{ play: [demoNum.view({ low: true }), demoNum.view({ low: true, rows: 1, now: 0 }), demoNum.view({ low: true, rows: 2, now: 1 }), demoNum.view(LAST)], note: '$12×13$ の筆算。1段ずつかけて、最後にたす' }], 'かけもれや、同類項の見落としをふせげるのが、筆算のよい所。'),
   });
   b.add(say(`上に $${sumMx(F)}$、下に $${sumMx(G)}$ を書く`), {
     label: 'たてにそろえて書く',
@@ -247,11 +247,11 @@ function quizRow(F: readonly Term[], g: Term, row: readonly Term[]): Quiz[] {
     `$(${sumMx(F)})×${px(g)}$ は、どれ？`,
     `$${sumMx(row)}$`,
     [
-      two >= 0 && [`$${sumMx(row.map((t, i) => (i === two ? neg(t) : t)))}$`, `$${px(F[two])}×${px(g)}$ の符号を、たしかめよう。負の数が2つあるよ`],
+      two >= 0 && [`$${sumMx(row.map((t, i) => (i === two ? neg(t) : t)))}$`, `$${px(F[two])}×${px(g)}$ の符号を、確かめよう。負の数が2つあるよ`],
       [`$${sumMx(row.map((t, i) => (i === last ? F[last] : t)))}$`, `${tx(g)} は、${tx(F[last])} にもかけるよ`],
-      one >= 0 && [`$${sumMx(row.map((t, i) => (i === one ? neg(t) : t)))}$`, `$${px(F[one])}×${px(g)}$ の符号を、たしかめよう`],
+      one >= 0 && [`$${sumMx(row.map((t, i) => (i === one ? neg(t) : t)))}$`, `$${px(F[one])}×${px(g)}$ の符号を、確かめよう`],
       [`$${sumMx(row.map((t, i) => (i === 0 ? F[0] : t)))}$`, `${tx(g)} は、${tx(F[0])} にもかけるよ`],
-      g.c.n === 1 && g.c.d === 1 && monoDeg(g.m) > 0 && [`$${sumMx(row.map((t, i) => (i === last ? neg(t) : t)))}$`, 'さいごの項の符号を、たしかめよう'],
+      g.c.n === 1 && g.c.d === 1 && monoDeg(g.m) > 0 && [`$${sumMx(row.map((t, i) => (i === last ? neg(t) : t)))}$`, '最後の項の符号を、確かめよう'],
     ],
     undefined,
     sameMul,
@@ -271,7 +271,7 @@ function quizSumCol(T: Tate): Quiz[] {
     [
       !!g && [swap((t) => (monoKey(t.m) === k ? { ...t, c: abs } : t)), `$${sumMx(g)}$ を、符号に気をつけて計算しよう`],
       !!g && [swap((t) => (monoKey(t.m) === k ? neg(t) : t)), `$${sumMx(g)}$ は、正の数？ 負の数？`],
-      [swap((t) => (t === S[S.length - 1] ? neg(t) : t)), 'いちばん右の列の符号を、たしかめよう'],
+      [swap((t) => (t === S[S.length - 1] ? neg(t) : t)), 'いちばん右の列の符号を、確かめよう'],
       !!g && [swap((t) => (monoKey(t.m) === k ? { ...t, c: g[0].c } : t)), 'その列には、項が2つならんでいるよ'],
     ],
     undefined,

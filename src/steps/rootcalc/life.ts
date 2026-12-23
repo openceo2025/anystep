@@ -30,7 +30,7 @@ export const cut: Part<Cut> = {
     sub: '対角線から、正方形の1辺を出す',
     form: '{a} {0} cm\n中にとれる、いちばん大きい正方形の1辺を求める',
     f: [{ name: '長さ', keys: ['root'], ops: '', size: 's' }],
-    o: [{ name: 'わかっている長さ', items: [{ v: 'd', t: CUT.d }, { v: 'r', t: CUT.r }, { v: 'q', t: CUT.q }] }],
+    o: [{ name: '分かっている長さ', items: [{ v: 'd', t: CUT.d }, { v: 'r', t: CUT.r }, { v: 'q', t: CUT.q }] }],
     ex: [vals('cut', [20], ['d']), vals('cut', [15], ['r']), vals('cut', [6], ['q']), vals('cut', [9], ['d'])],
     note: '丸太の切り口は円、角材の切り口は正方形とする',
     preview: (v) => {
@@ -97,7 +97,7 @@ export const cut: Part<Cut> = {
       ]),
     });
     b.add(eq('x^2', nMx(N)), {
-      label: '右がわを計算する',
+      label: '右側を計算する',
       goal: '正方形の面積を、1つの数にする',
       desc: `$${dd}×${dd}=${nMx(D2)}$。その半分だから $${nMx(N)}$`,
       fig: cutFig({ d, side: 'x', turn: 45, frame: 1, circle, ...(nMx(N).length < 5 ? { area: nMx(N) } : {}) }),

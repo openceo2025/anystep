@@ -55,7 +55,7 @@ export const whyRandom = (shape: Shape, f: number, hit: string): Why =>
     '「無作為」は「てきとうに、好きなものを取る」ことではないよ。',
   );
 
-/** 何本かの帯をならべた図（標本を取りなおすと、少しずつちがう） */
+/** 何本かの帯をならべた図（標本を取り直すと、少しずつちがう） */
 export function trials(rows: readonly { f: number; l: string; r: string }[], alt: string): Scene {
   const els: El[] = [];
   rows.forEach((q, i) => {
@@ -75,14 +75,14 @@ export function whyAbout(o: { n: number; k: number; hit: string; u: string; est:
   const ks = [o.k, o.k - d, o.k + d].filter((v) => v >= 1 && v <= o.n);
   return why(
     'なぜ、答えに「およそ」をつけるの？',
-    '標本を取りなおすと、中身は少し変わる。だから、推定した数は**ぴったりではなく、およその数**。',
+    '標本を取り直すと、中身は少し変わる。だから、推定した数は**ぴったりではなく、およその数**。',
     [
       {
         fig: trials(
           ks.map((k, i) => ({ f: k / o.n, l: `${i + 1}回目 ${o.hit} ${k}${o.u}`, r: `→ およそ ${Math.round(o.est(k))}${o.u}` })),
-          `標本を取りなおすと、${o.hit}の数が ${ks.join('、')} と変わり、推定も変わることを表す帯`,
+          `標本を取り直すと、${o.hit}の数が ${ks.join('、')} と変わり、推定も変わることを表す帯`,
         ),
-        note: `もし取りなおして、${o.hit}が ${ks.slice(1).join('・')} ${o.u}になったら、${o.what}の推定も変わる（2回目からは、例の数）`,
+        note: `もし取り直して、${o.hit}が ${ks.slice(1).join('・')} ${o.u}になったら、${o.what}の推定も変わる（2回目からは、例の数）`,
       },
       { text: 'でも、大きくは外れない。ようすを知るには、じゅうぶん役に立つ。' },
     ],
@@ -125,7 +125,7 @@ export function whyBig(p: number, n: number): Why {
 /** 全部は調べないわけ */
 export const whyAll = (N: string, u: string): Why => {
   const m = Number(N);
-  /* 分だけだと、どれくらい大変か分からないので、時間や日になおす */
+  /* 分だけだと、どれくらい大変か分からないので、時間や日に直す */
   const long = m >= 2880 ? `休まずに続けて、およそ ${Math.round(m / 1440)} 日` : m >= 300 ? `休まずに続けて、およそ ${Math.round(m / 60)} 時間` : '数がふえるほど、もっと長くなる';
   return why(
     'なぜ、全部を調べないの？',

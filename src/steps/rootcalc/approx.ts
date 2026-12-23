@@ -151,11 +151,11 @@ export const apv: Part<Apv> = {
       const slip = (q: Rat): string => `$${dec(q)}$`;
       b.ask(
         chooseVal('計算すると、いくつ？', `$${ans}$`, [
-          [slip(qmul(total, Q(1, 10))), '小数点の場所を、たしかめよう。だいたいの大きさは？'],
-          !one && [slip(qadd(total, qmul(termQ(rt, p), Q(-2)))), '＋ と − を、たしかめよう'],
+          [slip(qmul(total, Q(1, 10))), '小数点の場所を、確かめよう。だいたいの大きさは？'],
+          !one && [slip(qadd(total, qmul(termQ(rt, p), Q(-2)))), '＋ と − を、確かめよう'],
           k.d > 1 && [slip(qmul(total, Q(k.d))), '分母でわるのを、わすれていないかな'],
           k.n > 1 && one && [slip(qadd(total, qmul(p.q, Q(-1, k.d)))), `$${p.s}$ を何倍するのか、式をもう一度見よう`],
-          [slip(qmul(total, Q(10))), '小数点の場所を、たしかめよう。だいたいの大きさは？'],
+          [slip(qmul(total, Q(10))), '小数点の場所を、確かめよう。だいたいの大きさは？'],
         ]),
       );
       /* 分子のかけ算だけ先に（2×1.732/3 → 3.464/3） */
@@ -176,7 +176,7 @@ export const apv: Part<Apv> = {
     const val = total.n / total.d,
       sq = qmul(p.v[0].c, qmul(p.v[0].c, Q(p.n)));
     const check = one
-      ? `2乗して、たしかめよう。$${plain(p.e) === plain(form) ? form : `${p.e}=${form}`}$ を2乗すると ${exact(sq) ? '' : '約 '}$${dec(sq)}$。\n$${val < 0 ? `(${ans})` : ans}^2≒${(val * val).toFixed(4)}$ で、とても近い！`
+      ? `2乗して、確かめよう。$${plain(p.e) === plain(form) ? form : `${p.e}=${form}`}$ を2乗すると ${exact(sq) ? '' : '約 '}$${dec(sq)}$。\n$${val < 0 ? `(${ans})` : ans}^2≒${(val * val).toFixed(4)}$ で、とても近い！`
       : `もっとくわしい $√{${p.n}}=${Math.sqrt(p.n).toFixed(5)}"…"$ で計算すると、約 $${rnum(p.v).toFixed(3)}$。\n$${ans}$ と、とても近い！`;
     return b.done({ answer: rough ? `約 $${ans}$` : `$${ans}$`, check, doneGoal: '√の値が、小数で分かった！' });
   },

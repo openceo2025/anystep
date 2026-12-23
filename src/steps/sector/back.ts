@@ -15,7 +15,7 @@ type AW = 'arc' | 'area';
 const WN = { arc: '弧の長さ', area: '面積' } as const;
 const UN = { arc: CM, area: CM2 } as const;
 const col = (w: AW): string => (w === 'arc' ? 'b' : 'c');
-const WO = { name: 'わかっているもの', items: [{ v: 'arc', t: '弧の長さ（cm）' }, { v: 'area', t: '面積（cm²）' }] };
+const WO = { name: '分かっているもの', items: [{ v: 'arc', t: '弧の長さ（cm）' }, { v: 'area', t: '面積（cm²）' }] };
 const partsOf = (s: Rat): number | undefined => (s.d <= 24 && s.d > 1 ? s.d : undefined);
 
 /* ---- cen：中心角を求める ---- */
@@ -82,7 +82,7 @@ export const cenK: Def<Cen> = {
       b = steps(),
       C = f.pi(c),
       A = f.n(a);
-    b.start([], { label: '問題の図', desc: `わかっているのは、#a{半径}と${w === 'arc' ? '#b{弧の長さ}' : '#c{面積}'}。中心角を $#e{x}°$ とする`, goal: '中心角を求める', fig: cenFig(d) });
+    b.start([], { label: '問題の図', desc: `分かっているのは、#a{半径}と${w === 'arc' ? '#b{弧の長さ}' : '#c{面積}'}。中心角を $#e{x}°$ とする`, goal: '中心角を求める', fig: cenFig(d) });
     const all = wholeRows(b, r, w, f, cenFig(d, { whole: w === 'arc' ? 'len' : 'area' })),
       Al = f.pi(all);
     const k = col(w);
@@ -101,7 +101,7 @@ export const cenK: Def<Cen> = {
     b.group({
       label: '比例式を解く',
       goal: 'x だけにする',
-      desc: `外がわの積 = 内がわの積 で、$x=${A}$`,
+      desc: `外側の積 = 内側の積 で、$x=${A}$`,
       quiz: ask('x は、どれ？', A, [
         [f.n(qdiv(a, Q(2))), 'もとにする角は、180° ではなく 360° だよ'],
         [f.n(qdiv(R360, Q(s.n === 1 ? s.d + 1 : s.d))), `$360÷${s.d}×${s.n}$ を、計算してみよう`],
@@ -110,7 +110,7 @@ export const cenK: Def<Cen> = {
     });
     b.step(eq(`#e{x}×#d{${s.d}}`, `360×#${k}{${s.n}}`), {
       label: 'たすきにかける',
-      desc: `比例式 $a:b=c:d$ では、$a×d=b×c$。外がわどうし、内がわどうしをかける`,
+      desc: `比例式 $a:b=c:d$ では、$a×d=b×c$。外側どうし、内側どうしをかける`,
       fresh: true,
       why: why('なぜ、外と内の積が等しいの？', '比が等しいとき、**比の値**（わり算した分数）も等しい。分母をはらうと、かけ算の形になる。', [{ lines: [eq('[x/360]', `[${s.n}/${s.d}]`), eq(`x×${s.d}`, `360×${s.n}`)], note: `両辺に $360$ と $${s.d}$ をかけた形` }]),
     });
@@ -171,7 +171,7 @@ export const radK: Def<Rad> = {
       k = col(w),
       nm = w === 'arc' ? '円周' : '円の面積',
       inv = qdiv(Q(1), s);
-    b.start([], { label: '問題の図', desc: `わかっているのは、#e{中心角}と${w === 'arc' ? '#b{弧の長さ}' : '#c{面積}'}。半径を $#a{x}$ cm とする`, goal: '半径を求める', fig: radFig(d) });
+    b.start([], { label: '問題の図', desc: `分かっているのは、#e{中心角}と${w === 'arc' ? '#b{弧の長さ}' : '#c{面積}'}。半径を $#a{x}$ cm とする`, goal: '半径を求める', fig: radFig(d) });
     shareRows(b, a, f, { a: qnum(a), rl: 'x', al: `${f.n(a)}°`, ...mark(w, C + UN[w], undefined) });
     b.group({
       label: `${nm}にもどす`,
@@ -196,7 +196,7 @@ export const radK: Def<Rad> = {
         fresh: true,
         why: whyLen(r, f),
         quiz: ask2('方程式は、どれ？', `2πx=${Al}`, [
-          [`πx^2=${Al}`, 'それは面積の公式。いまわかったのは、円周だよ'],
+          [`πx^2=${Al}`, 'それは面積の公式。いま分かったのは、円周だよ'],
           [`2πx=${C}`, `$${C}$ は弧だけの長さ。$2πx$ は円1周分だよ`],
           [`πx=${Al}`, '円周は「直径×π」。半径の2つ分だよ'],
         ]),
@@ -222,7 +222,7 @@ export const radK: Def<Rad> = {
         fresh: true,
         why: whyArea(r, f),
         quiz: ask2('方程式は、どれ？', `πx^2=${Al}`, [
-          [`2πx=${Al}`, 'それは円周の公式。いまわかったのは、面積だよ'],
+          [`2πx=${Al}`, 'それは円周の公式。いま分かったのは、面積だよ'],
           [`πx^2=${C}`, `$${C}$ はおうぎ形だけの面積。$πx^2$ は円全体だよ`],
           [`πx=${Al}`, '面積は、半径を2回かけるよ'],
         ]),
@@ -278,7 +278,7 @@ export const slK: Def<Sl> = {
       v = half(qmul(l, r)),
       Ls = f.pi(l),
       R = f.n(r);
-    b.start([], { label: '問題の図', desc: 'わかっているのは、#b{弧の長さ}と#a{半径}。中心角は、わかっていない', goal: 'おうぎ形の面積を求める', fig: slFig(d) });
+    b.start([], { label: '問題の図', desc: '分かっているのは、#b{弧の長さ}と#a{半径}。中心角は、分かっていない', goal: 'おうぎ形の面積を求める', fig: slFig(d) });
     b.group({
       label: '面積の公式をえらぶ',
       goal: '弧と半径だけで使える公式をえらぶ',
@@ -309,7 +309,7 @@ export const slK: Def<Sl> = {
       label: '計算する',
       desc: `面積は $#c{${f.pi(v)}${CM2}}$`,
       fig: slFig(d, { hot: 's', sl: f.pi(v) + CM2, bl: undefined }),
-      why: why('なぜ、中心角がなくても求められるの？', '弧の長さと半径がわかると、中心角はもう決まっている。だから、中心角を調べなくても、面積が出せる。', [
+      why: why('なぜ、中心角がなくても求められるの？', '弧の長さと半径が分かると、中心角はもう決まっている。だから、中心角を調べなくても、面積が出せる。', [
         { lines: [eq('"割合"', `[#b{${Ls}}/2π×#a{${R}}]=${frMx(qdiv(l, dbl(r)))}`), eq('"面積"', `π×${f.sq(r)}×${frMx(qdiv(l, dbl(r)))}=${f.pi(v)}`)], note: '割合を使う求め方。同じ答えになる' },
       ]),
     });
@@ -365,11 +365,11 @@ export const slrK: Def<Slr> = {
       h = half(l),
       H = f.pi(h),
       R = f.n(r);
-    b.start([], { label: '問題の図', desc: 'わかっているのは、#b{弧の長さ}と#c{面積}。半径を $#a{x}$ cm とする', goal: slrK.start(d), fig: slrFig(d) });
+    b.start([], { label: '問題の図', desc: '分かっているのは、#b{弧の長さ}と#c{面積}。半径を $#a{x}$ cm とする', goal: slrK.start(d), fig: slrFig(d) });
     b.add(eq(`[1/2]×#b{${Ls}}×#a{x}`, `#c{${Ss}}`), {
       label: '面積の式をつくる',
       goal: 'S = ½ℓr を使って、方程式にする',
-      desc: '$\\S=[1/2]ℓr$ に、わかっている弧と面積を入れる',
+      desc: '$\\S=[1/2]ℓr$ に、分かっている弧と面積を入れる',
       fig: slrFig(d, { hot: 's' }),
       why: whyHalf(l, r, qnum(s) * 360, f),
       quiz: ask2('方程式は、どれ？', `[1/2]×${Ls}×x=${Ss}`, [
@@ -477,11 +477,11 @@ export const slaK: Def<Sla> = {
       l = qdiv(dbl(S), r),
       Ls = f.pi(l),
       one = qeq(h, Q(1));
-    b.start([], { label: '問題の図', desc: 'わかっているのは、#a{半径}と#c{面積}。弧の長さを $#b{x}$ cm とする', goal: slaK.start(d), fig: slaFig(d) });
+    b.start([], { label: '問題の図', desc: '分かっているのは、#a{半径}と#c{面積}。弧の長さを $#b{x}$ cm とする', goal: slaK.start(d), fig: slaFig(d) });
     b.add(eq(`[1/2]×#b{x}×#a{${R}}`, `#c{${Ss}}`), {
       label: '面積の式をつくる',
       goal: 'S = ½ℓr を使って、方程式にする',
-      desc: '$\\S=[1/2]ℓr$ に、わかっている面積と半径を入れる',
+      desc: '$\\S=[1/2]ℓr$ に、分かっている面積と半径を入れる',
       fig: slaFig(d, { hot: 's' }),
       why: whyHalf(l, r, qnum(s) * 360, f),
       quiz: ask2('方程式は、どれ？', `[1/2]×x×${R}=${Ss}`, [

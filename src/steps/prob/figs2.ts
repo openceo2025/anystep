@@ -73,7 +73,7 @@ export function latFig(hit: (a: number, b: number) => boolean, st: LatSt, xs: (g
 export const VN = 'ABCDEFGH';
 /** 正多角形の頂点（A が上。反時計まわりに A, B, C, …） */
 export const polyPts = (n: number, c: P2, r: number): P2[] => Array.from({ length: n }, (_, i) => polar(c, r, 90 + (360 * i) / n + (n === 4 ? 45 : 0)));
-/** 頂点を k 歩進んだ所。歩いた数を、頂点の外がわに書く */
+/** 頂点を k 歩進んだ所。歩いた数を、頂点の外側に書く */
 export function walkFig(n: number, k: number, st: { goal?: number; table?: { v: string; to: string; hit: boolean }[]; hits?: boolean }, alt: string): Scene {
   const H = 178,
     cx = st.table ? 86 : PW / 2,

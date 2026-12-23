@@ -276,7 +276,7 @@ const fourth: Make = (t) => {
     v = t.pick(['x', 'a']);
   return ex(t.chance(0.5) ? `(${v}+${n})(${v}-${n})(${v}^2+${n * n})` : `(${v}+${n})(${v}^2+${n * n})(${v}-${n})`);
 };
-/** 合っているかをたしかめる。まちがいの答えは、よくあるまちがいからつくる */
+/** 合っているかを確かめる。まちがいの答えは、よくあるまちがいからつくる */
 const check: Make = (t) =>
   until(() => {
     const src = t.chance(0.65) ? t.pick([sq, ab, pm, sqCoef, abCoef])(t) : combine(t);

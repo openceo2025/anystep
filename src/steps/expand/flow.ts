@@ -32,12 +32,12 @@ function whyStart(p: PEx): Why {
   if (d && quotNeg(d))
     return why(
       'わり算を、表でどう見るの？',
-      'かけ算の表では、左と上をかけると、ますになる。わり算は、ますと左から、**上に入る式**を求める計算。',
+      'かけ算の表では、左と上をかけると、マスになる。わり算は、マスと左から、**上に入る式**を求める計算。',
       [
-        { play: [demoTab.view({ heads: 0 }), demoTab.view({ heads: 0, hotHead: { row: 0 } }), demoTab.view({ heads: 1, hotHead: { col: 0 } })], note: '左が $3$、ますが $12$ なら、上に入るのは $12÷3=4$' },
-        { text: `この問題では、左が $${sumMx([d.by])}$、ますが ${d.ts.map((t) => `$${sumMx([t])}$`).join('、')}。上に入る式が、答えになる。` },
+        { play: [demoTab.view({ heads: 0 }), demoTab.view({ heads: 0, hotHead: { row: 0 } }), demoTab.view({ heads: 1, hotHead: { col: 0 } })], note: '左が $3$、マスが $12$ なら、上に入るのは $12÷3=4$' },
+        { text: `この問題では、左が $${sumMx([d.by])}$、マスが ${d.ts.map((t) => `$${sumMx([t])}$`).join('、')}。上に入る式が、答えになる。` },
       ],
-      `ますが $${d.ts.length}$ つあるので、上に入る項も $${d.ts.length}$ つになるよ。`,
+      `マスが $${d.ts.length}$ つあるので、上に入る項も $${d.ts.length}$ つになるよ。`,
     );
   if (d)
     return why(
@@ -56,9 +56,9 @@ function whyStart(p: PEx): Why {
       '**展開（かけ算）が先**、たし算・ひき算はあと。',
       [
         { lines: [calc0('20-2×3'), calc('20-6'), calc('14')], note: '数の計算と同じ順番。$20-2$ を先にしてはいけない' },
-        { text: `この式では、${p.its.filter((x) => x.k !== 't').length === 1 ? 'かっこのある所を先に展開' : 'かっこのある所を1つずつ展開'}して、さいごに同類項をまとめる。` },
+        { text: `この式では、${p.its.filter((x) => x.k !== 't').length === 1 ? 'かっこのある所を先に展開' : 'かっこのある所を1つずつ展開'}して、最後に同類項をまとめる。` },
       ],
-      minus ? 'ひく式の展開は、**かっこに入れたまま**書くと、符号のまちがいをふせげるよ。' : '一度にぜんぶやろうとせず、1つずつ進めよう。',
+      minus ? 'ひく式の展開は、**かっこに入れたまま**書くと、符号のまちがいをふせげるよ。' : '一度に全部やろうとせず、1つずつ進めよう。',
     );
   }
   const n = one.fs.length;
@@ -67,13 +67,13 @@ function whyStart(p: PEx): Why {
       'どこから、かければいいの？',
       'かけ算だけの式は、**どこから計算してもよい**。公式が使える2つを先にかけると、らくになる。',
       [{ lines: ctr('2×7×5=(2×5)×7=70'), note: '$2×5=10$ を先に計算すると、らくになるのと同じ' }],
-      'かけたあとの式には、かっこをつけておこう。次のかっこを、ぜんぶにかけるためだよ。',
+      'かけたあとの式には、かっこをつけておこう。次のかっこを、全部にかけるためだよ。',
     );
   if (n === 2 && !(one.c.n === 1 && one.c.d === 1 && !Object.keys(one.m).length)) {
     const h = sumMx([{ ...termsOf('1')[0], c: one.c, m: one.m }]);
     return why(
       'かっこの前の数は、いつかけるの？',
-      '**かっこどうしを先に展開**して、さいごに前の数をかける。',
+      '**かっこどうしを先に展開**して、最後に前の数をかける。',
       [
         { lines: [calc0('2×3^2'), calc('2×9'), calc('18')], note: '$2×3$ を先に計算して $6^2=36$ とすると、ちがう答えになる' },
         { text: `2乗は、**すぐ左のかっこだけ**についている。前の $${h}$ は、2乗しない。` },
@@ -98,12 +98,12 @@ function whyStart(p: PEx): Why {
 function descStart(p: PEx, pic: PicKind | null): string {
   const one = alone(p.its);
   const d = p.its[0];
-  if (!one) return p.its.length === 1 ? d.k === 'd' && quotNeg(d) ? '左にわる式、ますにわられる式を書いた、**かけ算の表**。上に入る式が答え' : 'わる式を、長方形の**たて**とみると、答えは**よこ**の長さになる' : '展開してから、同類項をまとめる。表は、同じ文字の項を、たてにそろえたもの';
+  if (!one) return p.its.length === 1 ? d.k === 'd' && quotNeg(d) ? '左にわる式、マスにわられる式を書いた、**かけ算の表**。上に入る式が答え' : 'わる式を、長方形の**たて**とみると、答えは**よこ**の長さになる' : '展開してから、同類項をまとめる。表は、同じ文字の項を、たてにそろえたもの';
   const k = one.fs.length;
   if (k > 2) return 'かっこが3つ以上。まず、2つをえらんで展開する';
   if (k === 1) {
     const h = { ...termsOf('1')[0], c: one.c, m: one.m };
-    return one.c.n > 0 && fits([h], one.fs[0]) ? `たて $${sumMx([h])}$、よこ $${sumMx(one.fs[0])}$ の、長方形の面積と同じ` : `かっこの前の $${sumMx([h])}$ は、$${sumMx(one.fs[0])}$ の**ぜんぶ**にかかる`;
+    return one.c.n > 0 && fits([h], one.fs[0]) ? `たて $${sumMx([h])}$、よこ $${sumMx(one.fs[0])}$ の、長方形の面積と同じ` : `かっこの前の $${sumMx([h])}$ は、$${sumMx(one.fs[0])}$ の**全部**にかかる`;
   }
   const sq = !!one.pw,
     [F, G] = one.fs.map(sumMx);
@@ -122,7 +122,7 @@ export function solveEx(p: PEx): KitSolution {
     calcs = p.its.length > 1 || p.its[0].k === 'd';
   b.start(typed ? calc0(p.s) : M.line(), {
     label: '問題の式',
-    goal: p.its.length > 1 ? 'まず、かけ算の所を展開する' : p.its[0].k === 'd' ? 'わり算を、かけ算になおして計算する' : 'かけ算の式を、項のたし算の形に書きかえる',
+    goal: p.its.length > 1 ? 'まず、かけ算の所を展開する' : p.its[0].k === 'd' ? 'わり算を、かけ算に直して計算する' : 'かけ算の式を、項のたし算の形に書きかえる',
     desc: descStart(p, M.picKind),
     why: whyStart(p),
     fig: M.fig(),
@@ -160,7 +160,7 @@ export function solveFx(p: PFx): KitSolution {
     long = /^([a-z]|\d+)$/.test(X) ? A : X;
   b.start([ctr(`${f.L}=${f.R}`), ctr(`${maru}{○}"→"${maru}{${X}}"、　"#c{△}"→"#c{${A}}`)], {
     label: '使う公式',
-    goal: '公式の ○ と △ に、何を入れるかをたしかめる',
+    goal: '公式の ○ と △ に、何を入れるかを確かめる',
     desc: `${FORMULA_NAME[p.f]}。○ に $${X}$、△ に $${A}$ を入れる`,
     why: why(
       '公式に、どんな式を入れてもいいの？',
@@ -255,7 +255,7 @@ export function solveRect(p: PRect): KitSolution {
     fig: M.fig(),
     why: why(
       'どうして、かっこがいるの？',
-      `たての長さは、$${tate}$ の**ぜんぶ**。かっこは「ひとまとまり」の印。`,
+      `たての長さは、$${tate}$ の**全部**。かっこは「ひとまとまり」の印。`,
       [
         { lines: [calc0('(10+2)×10'), calc('12×10'), calc('120')], note: 'たて $10+2$ (cm)、よこ $10$ (cm) の長方形の面積。先に、たての長さを出す' },
         { lines: [calc0('10+2×10'), calc('10+20'), calc('30')], note: 'かっこが無いと、かけ算が先になって、ちがう計算になる' },

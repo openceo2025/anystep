@@ -1,6 +1,6 @@
 /* 一次関数の利用の、どの型でも使う道具。
  *
- *   Pc    … とちゅうで変わる関数の、1区間分（y＝ax＋b、x0≦x≦x1）
+ *   Pc    … 途中で変わる関数の、1区間分（y＝ax＋b、x0≦x≦x1）
  *   Duo   … 上に絵（道・水そう・図形）、下にグラフ。同じ時刻 t で、両方をいっしょに動かす
  *   line  … 式の書き方
  *
@@ -111,7 +111,7 @@ export interface Look {
   /** 「いま」の点を出す線 */
   now?: readonly string[];
   marks?: readonly (Mark | null | undefined | false)[];
-  /** 名前を出す線（省くと、かいてある線ぜんぶ） */
+  /** 名前を出す線（省くと、かいてある線全部） */
   names?: readonly string[];
   /** 階段などの文字を大きく置く図。軸の名前とぶつかったら、軸の名前のほうを消す */
   loose?: boolean;

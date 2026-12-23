@@ -1,5 +1,5 @@
 /* 2つのちがうものから、1つずつとる問題：2つのふくろのカード・2つのふくろの玉・硬貨とさいころ。くじを同時に2本ひく問題も、ここに置く。
- * 2つのさいころと同じで、「たての数 × よこの数」のますの表に、全部の場合をならべる。 */
+ * 2つのさいころと同じで、「たての数 × よこの数」のマスの表に、全部の場合をならべる。 */
 import { steps, why, type Builder } from '../../kit/build.ts';
 import { ctr } from '../../kit/line.ts';
 import type { Quiz, Why } from '../../kit/theme.ts';
@@ -34,7 +34,7 @@ interface Two {
   /** 数えるものの単位（枚・個・通り） */
   why: Why;
 }
-/** 「表をつくる」：1行 → 全部のます */
+/** 「表をつくる」：1行 → 全部のマス */
 function growTwo(b: Builder, o: Two): void {
   const nr = o.g.rows.length,
     nc = o.g.cols.length,
@@ -43,7 +43,7 @@ function growTwo(b: Builder, o: Two): void {
   b.group({
     label: '表をつくる',
     goal: o.goal,
-    desc: `表のます1つが1通り。全部で #a{$${tot}$ 通り}`,
+    desc: `表のマス1つが1通り。全部で #a{$${tot}$ 通り}`,
     quiz: askN('全部で、何通り？', tot, [
       [nr + nc, 'たすのではなく、「1つめのそれぞれに、2つめが何通りずつ」と考えよう'],
       [nc, `それは、${o.second}だけの数だよ`],
@@ -130,13 +130,13 @@ const bag2 = kd<Bags>({
     b.start([pEq(null, null)], { label: '2つのふくろ', desc: 'A から1枚、B から1枚。A をたて、B をよこにした表に整理しよう', goal: 'とり出し方が、全部で何通りか数える', fig: twoRows(g.rows, g.cols, ['ふくろ A', 'ふくろ B'], 'ふくろ A と、ふくろ B のカード') });
     growTwo(b, { g, first: 'A のカード', second: 'B のカード', goal: 'とり出し方が、全部で何通りか数える', why: whyTimes(g, 'A のカード', 'B のカード') });
     const miss: [number, string][] = [[tot - hit, 'それは、当てはまらないほうの数だよ']];
-    if (p.c && (p.c.c === 'ge' || p.c.c === 'le')) miss.unshift([pairsOf({ ...g, hit: (i, j) => g.hit(i, j) && f(p.a[i], p.b[j]) !== p.c!.n }).length, `ちょうど $${p.c.n}$ のますも、入るよ`]);
+    if (p.c && (p.c.c === 'ge' || p.c.c === 'le')) miss.unshift([pairsOf({ ...g, hit: (i, j) => g.hit(i, j) && f(p.a[i], p.b[j]) !== p.c!.n }).length, `ちょうど $${p.c.n}$ のマスも、入るよ`]);
     if (!p.c) miss.unshift([pairsOf({ ...g, hit: (i, j) => p.a[i] >= p.b[j] }).length, '同じ数のときは、「大きい」に入らないよ']);
-    b.group({ label: '当てはまるますを数える', goal: `「${ev}」のは、何通りか数える`, desc: `${ev}のは #b{$${hit}$ 通り}`, quiz: askN(`${ev}のは、何通り？`, hit, miss, '通り', '表を、上の行から順に見ていこう') });
-    b.step([pEq(null, S(tot))], { label: 'ますに書く', desc: p.c ? (p.op === 'two' ? `できる整数を、ますに書く。A が $${x0}$、B が $${y0}$ なら $${f(x0, y0)}$` : `2つの数の${nm}を、ますに書く。たとえば $${one}$`) : '(A の数, B の数) の順に、ますに書く', fig: gridFig(g, { vals: true }) });
+    b.group({ label: '当てはまるマスを数える', goal: `「${ev}」のは、何通りか数える`, desc: `${ev}のは #b{$${hit}$ 通り}`, quiz: askN(`${ev}のは、何通り？`, hit, miss, '通り', '表を、上の行から順に見ていこう') });
+    b.step([pEq(null, S(tot))], { label: 'マスに書く', desc: p.c ? (p.op === 'two' ? `できる整数を、マスに書く。A が $${x0}$、B が $${y0}$ なら $${f(x0, y0)}$` : `2つの数の${nm}を、マスに書く。たとえば $${one}$`) : '(A の数, B の数) の順に、マスに書く', fig: gridFig(g, { vals: true }) });
     b.step(hitLine(g, hit), {
       label: '色をつけて数える',
-      desc: hit ? `${ev}のは #b{$${hit}$ 通り}` : `${ev}ますは、1つもない`,
+      desc: hit ? `${ev}のは #b{$${hit}$ 通り}` : `${ev}マスは、1つもない`,
       fig: gridFig(g, { vals: true, hits: true }),
       why: p.c
         ? why('同じ数が何回出てもいいの？', `よい。${nm}が同じでも、**A と B のカードの組がちがえば、別の1通り**。`, [{ fig: gridFig(g, { vals: true, hits: true }), note: `${condHint(p.c, g.rows.some((_, i) => g.cols.some((_c, j) => f(p.a[i], p.b[j]) === 0)))}` }], `${nm}の種類の数だけを数えると、起こりやすさがそろわなくなる。`)
@@ -224,7 +224,7 @@ const bball = kd<Balls>({
     const parts = p.to === 'rr' ? [ctr(`${p.a[0]}×${p.b[0]}=#b{${rr}}"（通り）"`)] : [ctr(`${n1}+${n2}=#b{${hit}}"（通り）"`)];
     const [q1, q2] = p.to === 'diff' ? [`${p.a[0]}×${p.b[1]}=${rw}`, `${p.a[1]}×${p.b[0]}=${wr}`] : [`${p.a[0]}×${p.b[0]}=${rr}`, `${p.a[1]}×${p.b[1]}=${ww}`];
     b.add(parts, {
-      label: '当てはまるますを数える',
+      label: '当てはまるマスを数える',
       goal: `「${ev}」のは、何通りか数える`,
       desc: p.to === 'rr' ? `赤の行と、赤の列が重なる所。#b{$${hit}$ 通り}` : `「${l1}」が $${n1}$ 通り、「${l2}」が $${n2}$ 通り`,
       fig: gridFig(g, { hits: true }),
@@ -272,13 +272,13 @@ const cdie = kd<CD>({
     b.start([pEq(null, null)], { label: '硬貨とさいころ', desc: '硬貨をたて、さいころの目をよこにした表に整理しよう', goal: '出方が、全部で何通りか数える', fig: showFig([{ L: { t: 'coin', v: p.side }, cap: '"硬貨"' }, { L: { t: 'die', n: ds[0] ?? 1 }, cap: '"さいころ"' }], '硬貨1枚と、さいころ1つ', { s: 52 }) });
     growTwo(b, { g, first: '硬貨の面', second: 'さいころの目', goal: '出方が、全部で何通りか数える', why: whyTimes(g, '硬貨の面', 'さいころの目') });
     b.add([cntLine(hit)], {
-      label: '当てはまるますを数える',
-      goal: `「${ev}」ますを数える`,
+      label: '当てはまるマスを数える',
+      goal: `「${ev}」マスを数える`,
       desc: hit ? `${p.side}の行だけを見る。目は ${listT(ds.map(S))} の #b{$${hit}$ 通り}` : 'その条件に合う目は、1つもない',
       fig: gridFig(g, { vals: true, hits: true }),
       fresh: true,
-      why: why('なぜ、1行だけを見ればいいの？', `「${p.side}が出て、**しかも** ${condT(p.c)}の目」だから。両方に当てはまるますだけに、色がつく。`, [{ play: [gridFig({ ...g, hit: (_i, j) => ok(p.c, j + 1) }, { vals: true, hits: true, foot: '"目の条件だけに合うます"' }), gridFig(g, { vals: true, hits: true, foot: '"両方の条件に合うます"' })], ms: 1100, note: `${condHint(p.c)}` }], '片方の条件だけに合うますは、数えない。'),
-      quiz: askN(`${ev}のは、何通り？`, hit, [[2 * hit, `硬貨が${p.side}のますだけを数えよう`], [6, `さいころの目の条件も、確かめよう`]], '通り', `${p.side}の行を、左から順に見ていこう`),
+      why: why('なぜ、1行だけを見ればいいの？', `「${p.side}が出て、**しかも** ${condT(p.c)}の目」だから。両方に当てはまるマスだけに、色がつく。`, [{ play: [gridFig({ ...g, hit: (_i, j) => ok(p.c, j + 1) }, { vals: true, hits: true, foot: '"目の条件だけに合うマス"' }), gridFig(g, { vals: true, hits: true, foot: '"両方の条件に合うマス"' })], ms: 1100, note: `${condHint(p.c)}` }], '片方の条件だけに合うマスは、数えない。'),
+      quiz: askN(`${ev}のは、何通り？`, hit, [[2 * hit, `硬貨が${p.side}のマスだけを数えよう`], [6, `さいころの目の条件も、確かめよう`]], '通り', `${p.side}の行を、左から順に見ていこう`),
     });
     const a = finish(b, hit, 12);
     return b.done({ answer: `$${a}$`, check: chk(hit, 12), doneGoal: '硬貨とさいころの確率が出た！' });

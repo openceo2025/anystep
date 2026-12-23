@@ -1,4 +1,4 @@
-/* 文字式のきまりで書く手（×をはぶく・÷を分数にする など）と、その逆（×・÷ を使って書きなおす）。画面には依存しない。
+/* 文字式のきまりで書く手（×をはぶく・÷を分数にする など）と、その逆（×・÷ を使って書き直す）。画面には依存しない。
  *
  * 1つの手（Phase）は「1つの項を、少しだけ書きかえる」関数。Writer が、式の中のすべての項に順に当てて、行にする。
  * 数量を文字で表す型（代金・速さ など）の最後の「きまりどおりに書く」も、ここを使う。 */
@@ -40,7 +40,7 @@ const with1 = (t: Term, f: Fac, s: string): string => bodyMx(t, { pen: false, fa
 const flip = (t: Term): string => `[${t.dn ? listMx(t.dn, PLAIN) : '1'}/${listMx(t.up, PLAIN)}]`;
 /** かっこの中が、項1つ（かけ算・わり算だけ）のかたまりか */
 const product = (x: It): boolean => isG(x) && x.f.a.length === 1 && x.f.e === 1;
-/** ならびの記号をそろえる。先頭には何も書かない。× が1つでもあれば、ぜんぶ × を書く */
+/** ならびの記号をそろえる。先頭には何も書かない。× が1つでもあれば、全部 × を書く */
 function reop(a: It[]): void {
   const o: Op = a.some((x, i) => i > 0 && x.o === '×') || a[0]?.o === '×' ? '×' : '';
   a.forEach((x, i) => (x.o = i ? o : ''));
@@ -50,9 +50,9 @@ function reop(a: It[]): void {
 
 const inv: Phase = {
   label: 'わり算をかけ算にする',
-  goal: '分数や小数でわる所を、かけ算になおす',
-  all: '÷ のうしろの数を逆数にして、かけ算になおす',
-  q: 'わり算を、かけ算になおすと？',
+  goal: '分数や小数でわる所を、かけ算に直す',
+  all: '÷ のうしろの数を逆数にして、かけ算に直す',
+  q: 'わり算を、かけ算に直すと？',
   f: ({ t }) => {
     const x = t.up.find((y) => y.o === '÷' && isN(y) && (y.f.dec || y.f.v.d !== 1));
     if (!x || !isN(x)) return null;
@@ -90,10 +90,10 @@ const open: Phase = {
   },
 };
 const frac: Phase = {
-  label: '÷ を分数になおす',
+  label: '÷ を分数に直す',
   goal: '÷ を使わずに、分数の形で書く',
   all: '÷ のうしろのものを、分母（線の下）に書く',
-  q: '÷ を分数になおすと、どれ？',
+  q: '÷ を分数に直すと、どれ？',
   f: ({ t, top, only }) => {
     if (!t.up.some((x) => x.o === '÷' || x.f.k === 'f' || (x.f.k === 'g' && product(x) && !!x.f.a[0].dn))) return null;
     const src = t.up,
@@ -145,7 +145,7 @@ const frac: Phase = {
     if (both.length) throw err(`分子と分母に同じ文字 ${both[0]} がある式は、中2で習います。ちがう文字にしてください`);
     const ng: Bad[] = [];
     if (more && under.length === 1) ng.push({ body: `[${before}/${under[0]}×${after.join('×')}]`, why: '分母に行くのは、÷ のすぐ後ろのものだけだよ' });
-    if (paren && under.length === 1 && dn.length > 1) ng.push({ body: `[${listMx([...up, { ...dn[1], o: '×' }], PLAIN)}/${facTxt(dn[0].f)}]`, why: 'かっこの中は、ぜんぶいっしょに分母へ行くよ' });
+    if (paren && under.length === 1 && dn.length > 1) ng.push({ body: `[${listMx([...up, { ...dn[1], o: '×' }], PLAIN)}/${facTxt(dn[0].f)}]`, why: 'かっこの中は、全部いっしょに分母へ行くよ' });
     if (isG(up[0]) && up.length === 1 && top && only && up[0].f.a.length > 1) {
       const a = up[0].f.a,
         l = a[a.length - 1];
@@ -215,7 +215,7 @@ const calcN: Phase = {
         why: wCalc,
         ng: [
           ...(ns.length > 1 && add.n && add.n !== v.n ? [{ body: with1(t, f, w(add)), why: 'たし算ではなく、かけ算をするよ' }] : []),
-          { body: with1(t, f, w(Q(-v.n, v.d))), why: '負の数の個数を数えて、符号をたしかめよう' },
+          { body: with1(t, f, w(Q(-v.n, v.d))), why: '負の数の個数を数えて、符号を確かめよう' },
         ],
       };
     }
@@ -304,7 +304,7 @@ const omit: Phase = {
       if (!t.dn && n.v.n < 0) ng.push({ body: `${k}-${r}`, why: 'かけ算だよ。$-$ は、数の前につく符号' });
       if (!t.dn) ng.push({ body: `${n.v.n < 0 && !n.open ? `(${nMx(n.v, n.dec)})` : nMx(n.v, n.dec)}+${r}`, why: 'はぶけるのは × だけ。＋ に変えてはいけないよ' });
     } else if (rest.length > 1 && !t.dn) ng.push({ body: rest.map((x) => facTxt(x.f)).join('+'), why: 'かけ算だから、＋ にはならないよ' });
-    if (t.dn) ng.push({ body: `[${a === t.up ? rest.map((x) => facTxt(x.f)).join('+') || '1' : listMx(t.up, PLAIN)}/${a === t.dn ? rest.map((x) => facTxt(x.f)).join('+') : listMx(t.dn, PLAIN)}]`, why: 'はぶけるのは × だけ。数や記号は、のこすよ' });
+    if (t.dn) ng.push({ body: `[${a === t.up ? rest.map((x) => facTxt(x.f)).join('+') || '1' : listMx(t.up, PLAIN)}/${a === t.dn ? rest.map((x) => facTxt(x.f)).join('+') : listMx(t.dn, PLAIN)}]`, why: 'はぶけるのは × だけ。数や記号は、残すよ' });
     return { desc: '記号の × を消して、くっつけて書く', why: wOmit, ng };
   },
 };
@@ -372,7 +372,7 @@ const one: Phase = {
     return null;
   },
 };
-/** 数の分子・分母を、約分する。1回めは線を引く、2回めは書きなおす */
+/** 数の分子・分母を、約分する。1回めは線を引く、2回めは書き直す */
 const cut: Phase = {
   label: '約分する',
   goal: '数の部分を、約分する',
@@ -449,10 +449,10 @@ export const WRITE: readonly Phase[] = [inv, open, frac, front, calcN, abc, pow,
 import { wBackFrac, wBackMul, wBackOne, wBackPow } from './backwhys.ts';
 
 export const bFrac: Phase = {
-  label: '分数を ÷ になおす',
-  goal: '分数の線を、÷ になおす',
-  all: '分数の線を、÷ になおす',
-  q: '分数を ÷ になおすと、どれ？',
+  label: '分数を ÷ に直す',
+  goal: '分数の線を、÷ に直す',
+  all: '分数の線を、÷ に直す',
+  q: '分数を ÷ に直すと、どれ？',
   f: ({ t, top, only }) => {
     const i = t.dn ? -1 : t.up.findIndex((x) => x.f.k === 'f');
     if (!t.dn && i < 0) return null;
@@ -470,7 +470,7 @@ export const bFrac: Phase = {
     } else t.up.splice(i, 1, ...out.map((x, j) => (j ? x : { ...x, o: t.up[i].o })));
     const ng: Bad[] = [];
     if (sum && isG(n[0]) && top && only) ng.push({ body: `${plainOf(n[0].f.a)}÷${facTxt(w)}`, why: 'これでは、うしろの項だけをわることになるよ' });
-    if (many && d.length > 1) ng.push({ body: listMx([...n, ...d.map((x, j) => ({ ...x, o: (j ? '×' : '÷') as Op }))], PLAIN), why: '分母のものは、ぜんぶわる数。まとめるしるしが要るよ' });
+    if (many && d.length > 1) ng.push({ body: listMx([...n, ...d.map((x, j) => ({ ...x, o: (j ? '×' : '÷') as Op }))], PLAIN), why: '分母のものは、全部わる数。まとめるしるしが要るよ' });
     ng.push({ body: `${facTxt(w)}÷${listMx(n, PLAIN)}`, why: '上（分子）÷ 下（分母）の順だよ' });
     return {
       desc: sum || many ? `分数の線は、かっこの代わりをしていた。÷ で書くときは、かっこをつける` : `上（分子）÷ 下（分母）の形に書く`,
@@ -617,7 +617,7 @@ function likeOnce(a: Sum): Hit | null {
 export interface WriterOpt {
   /** 式 → 行 */
   line: (mx: string) => Line;
-  /** ぜんぶの手を、1つのまとまりにする（数量を表す型で使う） */
+  /** 全部の手を、1つのまとまりにする（数量を表す型で使う） */
   fold?: { label?: string; goal: string; desc: string; q?: string };
   /** 最後に、同じ文字の項をまとめる */
   collect?: boolean;
@@ -657,13 +657,13 @@ export class Writer {
     if (!this.folded) this.b.group({ label: f.label ?? '文字式のきまりで書く', goal: f.goal, desc: f.desc });
     this.folded = true;
   }
-  /** 手をぜんぶ当てる。1つでも書きかえたら true */
+  /** 手を全部当てる。1つでも書きかえたら true */
   run(): boolean {
     const before = this.text;
     let any = false;
     for (const ph of this.o.phases ?? WRITE) {
       const rows: { line: Line; hit: Hit; t: Term }[] = [];
-      /* 1つ書きかえるたびに木が変わるので、そのつど、はじめから見なおす */
+      /* 1つ書きかえるたびに木が変わるので、そのつど、はじめから見直す */
       for (let guard = 0; guard < 40; guard++) {
         let done = true;
         for (const at of allTerms(this.a)) {

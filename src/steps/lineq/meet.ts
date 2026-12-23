@@ -65,9 +65,9 @@ export function solveCross(b: Builder, S: Simul, C: Cvs, l: Ln, m: Ln, names: re
     fresh: true,
     quiz: choose('交点の座標は、どれ？', `$${pMxy(X)}$`, [
       !qeq(X[0], X[1]) && [`$${pMxy([X[1], X[0]])}$`, '先に書くのが、$x$ 座標だよ'],
-      X[1].n !== 0 && [`$${pMxy([X[0], qneg(X[1])])}$`, '$y$ の値の符号を、たしかめよう'],
+      X[1].n !== 0 && [`$${pMxy([X[0], qneg(X[1])])}$`, '$y$ の値の符号を、確かめよう'],
       X[0].n !== 0 && [`$${pMxy([X[0], Q0])}$`, '$y$ の値も求めたよ。組にして書こう'],
-      [`$${pMxy([qadd(X[0], Q1), X[1]])}$`, '$x$ の値を、たしかめよう'],
+      [`$${pMxy([qadd(X[0], Q1), X[1]])}$`, '$x$ の値を、確かめよう'],
     ]),
   });
 }

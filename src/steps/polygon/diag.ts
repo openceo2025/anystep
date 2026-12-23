@@ -10,7 +10,7 @@ import { EXACT, H, fan, frames, shape } from './figs.ts';
 import { whyTimes, whyTwo } from './whys.ts';
 
 const NAMES = 'ABCDEFGHIJKL';
-/** 対角線をぜんぶかいた図。from は、色をつけて目立たせる頂点。two は、A と C を結ぶ対角線を赤くする */
+/** 対角線を全部かいた図。from は、色をつけて目立たせる頂点。two は、A と C を結ぶ対角線を赤くする */
 export function allFig(n: number, o: { from?: number; two?: boolean; h?: number } = {}): FigSpec {
   if (n > EXACT) return fan(n, 1);
   const s = shape(n, { x0: 50, y0: 26, x1: 293, y1: (o.h ?? H) - 26 }),
@@ -23,7 +23,7 @@ export function allFig(n: number, o: { from?: number; two?: boolean; h?: number 
         red = o.two && i === 0 && j === 2;
       ds.push({ id: `d${i}-${j}`, a: s.ps[i], b: s.ps[j], pen: red ? 'e' : mine || (o.from === undefined && !o.two) ? 'b' : 'g', w: red ? 3.2 : mine ? 2.6 : 1.5, o: red || mine || (o.from === undefined && !o.two) ? 1 : 0.35, hot: red });
     }
-  return { h: o.h ?? H, lines: [...s.sides, ...ds], names: s.ps.map((p, i) => ({ p, v: NAMES[i], from: g, dot: true })), alt: `${gon(n)}に、対角線をぜんぶひいた図${o.two ? '。A と C を結ぶ対角線が目立つ' : ''}` };
+  return { h: o.h ?? H, lines: [...s.sides, ...ds], names: s.ps.map((p, i) => ({ p, v: NAMES[i], from: g, dot: true })), alt: `${gon(n)}に、対角線を全部ひいた図${o.two ? '。A と C を結ぶ対角線が目立つ' : ''}` };
 }
 /** 1つの頂点からだけ */
 function oneFig(n: number, from: number, h = 170): FigSpec {
@@ -67,7 +67,7 @@ export const diag: Sub<D1> = {
       ONE = '"1つの頂点から"',
       k = n - 3,
       all = (n * k) / 2;
-    b.start(eq('対角線', '"？"'), { label: '問題の図', goal: '対角線の本数を求める', desc: `**対角線**は、となりあわない2つの頂点を結ぶ線分${n > EXACT ? '（図は、とちゅうを「…」で省いてある）' : ''}`, ...bd.show(fan(n, 0)) });
+    b.start(eq('対角線', '"？"'), { label: '問題の図', goal: '対角線の本数を求める', desc: `**対角線**は、となりあわない2つの頂点を結ぶ線分${n > EXACT ? '（図は、途中を「…」で省いてある）' : ''}`, ...bd.show(fan(n, 0)) });
     b.group({
       label: '1つの頂点から数える',
       goal: 'まず、頂点 A からひける本数を数える',
@@ -94,25 +94,25 @@ export const diag: Sub<D1> = {
       b.add(eq('三角形の数', `${k}+1=${tuM(n - 2)}`), { label: '三角形の数とくらべる', goal: '線の数と、三角形の数のちがいを見る', desc: k ? `線を ${k}本ひくと、三角形は ${tu(n - 2)}。線の数より、1つ多い` : '線がないから、三角形は、もとのままで 1つ', ...bd.show(fan(n, 2)), why: whyTwo(n) });
       return b.done({ answer: `$${k}"本"$`, check: k ? `三角形に分けると ${tu(n - 2)}。間の線の数は、それより 1 少ない ${k}本で、合っている` : '三角形には、対角線がない', doneGoal: '対角線の本数が分かった' });
     }
-    b.add(eq('ぜんぶの頂点から', `${k}×${n}=${k * n}"本"`), {
+    b.add(eq('全部の頂点から', `${k}×${n}=${k * n}"本"`), {
       label: 'どの頂点からも数える',
       goal: '頂点が全部でいくつあるかを考える',
       desc: `どの頂点からも ${k}本ずつ。頂点は ${tu(n)}だから、${M(`${k}×${n}=${k * n}`)}`,
       ...bd.show(allFig(n)),
       ms: 2400,
-      quiz: chooseVal('ぜんぶの頂点から数えた本数をたすと？', `$${k}×${n}$`, [
+      quiz: chooseVal('全部の頂点から数えた本数をたすと？', `$${k}×${n}$`, [
         [`$${k}+${n}$`, `${k}本ずつが、${tu(n)}の頂点にあるよ`],
         [`$${n - 2}×${n}$`, '1つの頂点からひけるのは、何本だったかな？'],
       ]),
     });
     b.group({
       label: '2 でわる',
-      goal: '同じ線を2回数えた分をなおす',
+      goal: '同じ線を2回数えた分を直す',
       desc: '$A$ から $C$ への線と、$C$ から $A$ への線は**同じ1本**。どの線も、2回ずつ数えている',
       quiz: chooseVal('対角線は全部で何本？', `$${all}"本"$`, [
         [`$${k * n}"本"$`, '$A$ から $C$ と、$C$ から $A$。同じ線を、2回数えていないかな？'],
-        [`$${k * n - n}"本"$`, '2回数えているのは、頂点の数だけではなくて、**ぜんぶの線**だよ'],
-        [`$${k * 2}"本"$`, '1つの頂点からの本数を、ぜんぶの頂点で数えてから考えよう'],
+        [`$${k * n - n}"本"$`, '2回数えているのは、頂点の数だけではなくて、**全部の線**だよ'],
+        [`$${k * 2}"本"$`, '1つの頂点からの本数を、全部の頂点で数えてから考えよう'],
       ]),
     });
     b.step(eq('全部で', `${k * n}÷2`), {
@@ -165,7 +165,7 @@ export const diagr: Sub<D2> = {
       n = k + 3,
       b = steps(),
       bd = new Board();
-    b.start(eq('対角線', `${k}"本"`), { label: '問題の図', goal: this.start(p), desc: `頂点 $A$ から、対角線が ${k}本。角の数は、まだ分からない（図は、とちゅうを「…」にしてある）`, ...bd.show(fan(null, 1)) });
+    b.start(eq('対角線', `${k}"本"`), { label: '問題の図', goal: this.start(p), desc: `頂点 $A$ から、対角線が ${k}本。角の数は、まだ分からない（図は、途中を「…」にしてある）`, ...bd.show(fan(null, 1)) });
     b.add(eq('三角形の数', `${k}+1=${tuM(k + 1)}`), {
       label: '三角形の数を出す',
       goal: '対角線で、三角形がいくつできるかを見る',

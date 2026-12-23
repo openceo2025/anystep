@@ -2,7 +2,7 @@
  *
  * どの文字について解くときも、ほかの文字は「ただの数」と同じにあつかう。
  * だから、項は「数 × 文字やかっこ ÷ 文字やかっこ」の形（Tm）で持ち、分母に文字が来ても、同じ道具で計算できるようにする。
- * 画面に出す大文字（面積 S・体積 V）と ℓ は、読みこむときに、その書き方（\S など）になおしておく。 */
+ * 画面に出す大文字（面積 S・体積 V）と ℓ は、読みこむときに、その書き方（\S など）に直しておく。 */
 import { Q, Q1, gcd, lcm, qadd, qdiv, qeq, qmul, qneg, type Rat } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
 import { tid } from '../../kit/algebra.ts';
@@ -40,7 +40,7 @@ export interface Mul {
   n: number;
   up: Fac[];
 }
-/** 等式の片方の辺。dn があれば、ぜんぶの項を1つの分母にのせた形 */
+/** 等式の片方の辺。dn があれば、全部の項を1つの分母にのせた形 */
 export interface Side {
   ts: Tm[];
   dn?: Mul | null;
@@ -408,7 +408,7 @@ export const plugS = (s: Side, env: PEnv): string => (s.dn ? `[${plugTs(s.ts, en
 
 const plainL = (s: string): string => s.replace(/ℓ/g, 'l');
 /** 選択肢を作る。値が正解と等しい・同じ意味の等式になる「まちがい」を除き、まちがいどうしの重なりも除く。
- *  （kit の chooseVal と同じ考え。ℓ が読めないので、くらべるときだけ l になおす） */
+ *  （kit の chooseVal と同じ考え。ℓ が読めないので、くらべるときだけ l に直す） */
 export function pick(q: string, ok: string, ng: readonly (Ng | null | undefined | false)[], good?: string): Quiz[] {
   const same = (a: string, b: string): boolean => sameValue(plainL(a), plainL(b)) !== '';
   const keep: Ng[] = [];

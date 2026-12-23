@@ -292,7 +292,7 @@ const tri60: FigDef = {
 
 /** 長さが分かっている図（2組の辺の比とその間の角）。長さどおりにかく */
 export function rarDef(ab: number, ac: number, ad: number, ae: number, cross: boolean): FigDef {
-  /* D・E が辺のまん中あたりにあると、辺ぜんたいの長さの数と重なる。名前を、数の下へ下げる */
+  /* D・E が辺のまん中あたりにあると、辺全体の長さの数と重なる。名前を、数の下へ下げる */
   const near = (r: number): boolean => Math.abs(r - 0.5) < 0.12;
   const dir: Record<string, number> = { ...(near(ad / ab) ? { D: 195 } : {}), ...(near(ae / ac) ? { E: 345 } : {}) };
   return {

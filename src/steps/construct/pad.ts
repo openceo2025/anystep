@@ -6,7 +6,7 @@
  *   b.start(行, { …, ...pad.show() });
  *   b.add(行, { …, ...pad.act([cut('a1', A, [P, Q], 'a')], { add: [pt('P', P), pt('Q', Q)] }) });   // コンパス
  *   b.add(行, { …, ...pad.act([rule('l', P, Q, 'e', true)]) });                                      // 定規
- *   pad.finish();     // さいごに1回。点の名前や角の数を、どの線にも重ならない所に置く
+ *   pad.finish();     // 最後に1回。点の名前や角の数を、どの線にも重ならない所に置く
  *
  * 見え方のきまり：もとの図は黒。いまの手は濃く光る。前の手でかいた線は、消さずに、うすく残す（作図の線は消さない）。
  * 色のきまり：コンパスの「同じ幅」でかいた弧は、同じ色。答えの線は赤。 */
@@ -197,7 +197,7 @@ interface MeasS {
 }
 export type Stroke = ArcS | RuleS | MeasS;
 
-/** 針 c から、点 to のそばだけに弧をかく。どの点も c から同じきょりにあること */
+/** 針 c から、点 to のそばだけに弧をかく。どの点も c から同じ距離にあること */
 export function cut(id: string, c: P2, to: readonly P2[], pen: Pen, wide: number = 17): Stroke {
   const r = dist(c, to[0]),
     half = (wide / r) * (180 / Math.PI);
@@ -227,7 +227,7 @@ export function sweep(id: string, c: P2, p1: P2, p2: P2, pen: Pen, more: number 
   const s = cut(id, c, [p1, p2], pen, more) as ArcS;
   return { ...s, rs: [[s.rs[0][0], s.rs[s.rs.length - 1][1]] as [number, number]] };
 }
-/** 円をぜんぶかく */
+/** 円を全部かく */
 export const round = (id: string, c: P2, tip: P2, pen: Pen, ans: boolean = false): Stroke => {
   const a = dirOf(c, tip);
   return { k: 'arc', id, c, r: dist(c, tip), rs: [[a, a + 360]], pen, tip, ans };
@@ -298,7 +298,7 @@ function sideOf(c: P2, p: P2, h: number): 1 | -1 {
 /** 定規の絵（目もりは無い）と、鉛筆 */
 function ruler(a: P2, b: P2, k: number, pen: Pen | undefined, o: number, draw: boolean): El[] {
   const u = unit([b[0] - a[0], b[1] - a[1]]);
-  /* 線の下がわに置く（たての線なら右がわ） */
+  /* 線の下側に置く（たての線なら右側） */
   let n: P2 = [u[1], -u[0]];
   if (n[1] > 0.02 || (Math.abs(n[1]) <= 0.02 && n[0] < 0)) n = [-n[0], -n[1]];
   const q = (p: P2, s: number, d: number): P2 => [p[0] + u[0] * s + n[0] * d, p[1] + u[1] * s + n[1] * d];
@@ -481,7 +481,7 @@ export class Pad {
     return { fig, tween, ms: o.ms ?? Math.round(500 + all * 620) };
   }
 
-  /** 自分で動きを書く手（紙を折るなど）。at(t) は、図の上に足す部品。keep は、もとの部品のこさ */
+  /** 自分で動きを書く手（紙を折るなど）。at(t) は、図の上に足す部品。keep は、もとの部品残さ */
   play(at: (t: number) => El[], o: ActO & { ms: number }): Shown {
     const s = this.act([], o);
     const fig = s.fig;
@@ -496,7 +496,7 @@ export class Pad {
     s.els = s.els.map((e) => (e.k === 'txt' && this.pos.has(e.id) ? { ...e, p: this.pos.get(e.id)! } : e));
     return s;
   }
-  /** 文字の置き場所を決めて、いままでの図ぜんぶに入れる。1つの点の名前は、はじめから終わりまで同じ所 */
+  /** 文字の置き場所を決めて、いままでの図全部に入れる。1つの点の名前は、はじめから終わりまで同じ所 */
   finish(): void {
     const pts: P2[] = [...this.avoid];
     const line = (a: P2, b: P2): void => {

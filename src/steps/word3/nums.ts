@@ -247,7 +247,7 @@ export const numw: Word<NumP> = {
       e = plus('x', sd),
       tr = op === 'add' ? 'たした' : 'ひいた',
       F = (n: number, r?: Rt, ok?: boolean): Scene => numFig(p, n, r, ok);
-    s.draw(F(0), { desc: `左から順に計算すると、さいごに $${nd(N)}$ になる。はじめの数が分からない` });
+    s.draw(F(0), { desc: `左から順に計算すると、最後に $${nd(N)}$ になる。はじめの数が分からない` });
     s.let('もとの数', '', {
       fig: F(1),
       ng: [
@@ -433,7 +433,7 @@ export const sp: Word<Sp> = {
       goal: `${sum ? '和' : '差'}を使って、もう1つの数を x で書く`,
       desc: sum ? `合わせて $${nd(S)}$ だから、$${nd(S)}$ から $x$ をひく` : `$x$ より $${nd(S)}$ 大きい`,
       fig: F('x', e, { hot: 0 }),
-      quiz: askE('もう1つの数は、どれ？', e, sum ? [[plus('x', S), 'それだと、和ではなく差になってしまうよ'], [plus('x', qmul(S, Q(-1))), `ひく順番に気をつけよう。2つをたすと $${nd(S)}$ になるかな？`], [`[${nd(S)}/2]`, '半分ずつとは、かぎらないよ。1つの数が $x$ なら、のこりは？']] : [[`${nd(S)}-x`, `それだと、2つの和が $${nd(S)}$ になってしまうよ`], [`x-${nd(S)}`, 'それは、$x$ より小さい数だよ。大きいほうは？'], [nx(S), '差は、何倍かではなく、たし算で書くよ']]),
+      quiz: askE('もう1つの数は、どれ？', e, sum ? [[plus('x', S), 'それだと、和ではなく差になってしまうよ'], [plus('x', qmul(S, Q(-1))), `ひく順番に気をつけよう。2つをたすと $${nd(S)}$ になるかな？`], [`[${nd(S)}/2]`, '半分ずつとは、かぎらないよ。1つの数が $x$ なら、残りは？']] : [[`${nd(S)}-x`, `それだと、2つの和が $${nd(S)}$ になってしまうよ`], [`x-${nd(S)}`, 'それは、$x$ より小さい数だよ。大きいほうは？'], [nx(S), '差は、何倍かではなく、たし算で書くよ']]),
     });
     const L = sum && S.n === 0 ? 'x×(-x)' : `x(${e})`,
       R = nd(Pr);
@@ -446,7 +446,7 @@ export const sp: Word<Sp> = {
         [`x^2=${R}`, `かける相手は、$x$ ではなく $${e}$ だよ`],
         [`x(${sum ? plus('x', S) : `${nd(S)}-x`})=${R}`, 'もう1つの数は、どう書いたかな？'],
       ]),
-      why: why(`なぜ、${sum ? '和' : '差'}の式ではなく、積の式を作るの？`, `${sum ? '和' : '差'}は、もう1つの数を表すのに**使いおわった**から。のこっている「積」で式を作る。`, [{ lines: ctr(sum ? `x+(${e})=${nd(S)}` : `(${e})-x=${nd(S)}`), note: `${sum ? '和' : '差'}で式を作ると、$x$ が消えてしまい、何も分からない` }]),
+      why: why(`なぜ、${sum ? '和' : '差'}の式ではなく、積の式を作るの？`, `${sum ? '和' : '差'}は、もう1つの数を表すのに**使いおわった**から。残っている「積」で式を作る。`, [{ lines: ctr(sum ? `x+(${e})=${nd(S)}` : `(${e})-x=${nd(S)}`), note: `${sum ? '和' : '差'}で式を作ると、$x$ が消えてしまい、何も分からない` }]),
     });
     const both = (r: Rt): [string, number] => (sum ? [r.lin(-1, S), num(S) - r.v] : [r.lin(1, S), r.v + num(S)]);
     const good = solvePick(s, new Quad(L, R), {
@@ -525,7 +525,7 @@ const calFig = ({ rel, N }: Cal, o: { col: number; at?: number; cards: [string |
     const [c, r] = pos(k);
     els.push(lab(`d${k}`, X0 + W * (c + 0.5), Y0 + H * (r + 0.5), String(k), { size: 12.5, enter: 'none' }));
   }
-  /* 右がわに、2つのますを大きくして見せる */
+  /* 右側に、2つのマスを大きくして見せる */
   const w = 48,
     h = 38,
     cx = 270,
@@ -537,7 +537,7 @@ const calFig = ({ rel, N }: Cal, o: { col: number; at?: number; cards: [string |
   els.push(lab('sum', cx, 128, `積 #b{${N}}`, { size: 15, bold: true, enter: 'none' }));
   if (o.ok !== undefined) els.push(stamp(cx, 12, o.ok));
   /* 「何大きいか」は問いになるので、式を書くまでは、読み上げの文にも入れない */
-  return sheet(`カレンダーと、その中の2つのます。青いますと、その${REL[rel].t}${o.cards[1] === null ? '' : `。${REL[rel].t}は ${d} 大きい`}${o.ok === undefined ? '' : o.ok ? '。解を入れると、カレンダーの中におさまる' : '。解を入れると、カレンダーに無い数になる'}`, [() => ({ els, h: Y0 + H * 5 + 6 })]);
+  return sheet(`カレンダーと、その中の2つのマス。青いますと、その${REL[rel].t}${o.cards[1] === null ? '' : `。${REL[rel].t}は ${d} 大きい`}${o.ok === undefined ? '' : o.ok ? '。解を入れると、カレンダーの中におさまる' : '。解を入れると、カレンダーに無い数になる'}`, [() => ({ els, h: Y0 + H * 5 + 6 })]);
 };
 export const cal: Word<Cal> = {
   kind: {
@@ -571,7 +571,7 @@ export const cal: Word<Cal> = {
     const col = firstCol(rel, hit === undefined ? [demo, demo + 7] : [hit, demo, demo + 7]);
     const F = (cards: [string | null, string | null], o: { at?: number; ok?: boolean; hot?: boolean } = {}): Scene => calFig(p, { col, cards, ...o });
     const e = `x+${d}`;
-    s.draw(F([null, null], { at: demo }), { desc: `青いますと緑のますの、2つの数の積が $${N}$。どこに置いたときか、まだ分からない` });
+    s.draw(F([null, null], { at: demo }), { desc: `青いますと緑のマスの、2つの数の積が $${N}$。どこに置いたときか、まだ分からない` });
     s.let('ある数', '', {
       fig: F(['x', null], { at: demo }),
       ng: [

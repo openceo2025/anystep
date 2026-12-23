@@ -3,7 +3,7 @@
  *   ・「解はない」「無数にある」は、2つの式の係数の比を、数で調べる
  *   ・自然数の解・解えらび・解かどうかは、しらみつぶしに数を入れて調べる
  *   ・途中のどの行の式も、答えの値を入れると成り立つかを見る
- * あわせて、ほかの単元も使う共通の手 src/kit/simul.ts を、いろいろな形の式でためす。 */
+ * 合わせて、ほかの単元も使う共通の手 src/kit/simul.ts を、いろいろな形の式でためす。 */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Q } from '../../src/core/rational.ts';
@@ -171,7 +171,7 @@ function wrong(v: Vals, sol: KitSolution): string | null {
   return `調べ方を書いていない型 ${v.k}`;
 }
 
-/** 途中の行をたしかめるときの、文字の値。式の数で解が決まらない問題（表・組えらびなど）は null */
+/** 途中の行を確かめるときの、文字の値。式の数で解が決まらない問題（表・組えらびなど）は null */
 function valuesOf(v: Vals, sol: KitSolution): Env | null {
   const f = fields(v),
     env = envOf(loose(sol.answer));
@@ -223,7 +223,7 @@ test('simul：どのレベルの答えも、途中のどの行も、もとの式
       if (env) assert.deepEqual(falseLines(sol, env), [], `?q=${code}`);
       if (env) quizCheck(sol, env, code);
     }
-  /* 出題に、入力できる型がぜんぶ出てくること */
+  /* 出題に、入力できる型が全部出てくること */
   assert.deepEqual([...kinds].sort(), theme.kinds.map((k) => k.k).sort());
 });
 
@@ -347,7 +347,7 @@ test('simul：x＝2、y＝3 のように、はじめから値が分かってい�
     assert.deepEqual(lintSolution(solveOf(theme, k, [...g], k === 'sys' ? ['auto'] : [])), [], g.join(' ; '));
 });
 
-test('simul：レベル1に、式ぜんぶを同じ数でわれる問題を出さない', () => {
+test('simul：レベル1に、式全部を同じ数でわれる問題を出さない', () => {
   const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
   for (let i = 0; i < 400; i++) {
     const v = theme.make(1, makeTools(seeded(`prim/${i}`)));

@@ -3,7 +3,7 @@
  *   itemsFig  さいころの目・カード・玉を、1列（何列か）にならべる（1回だけの問題）
  *   gridFig   たてとよこの表（2つのさいころ・くじ・2回とりだす玉）
  *   treeFig   樹形図（硬貨・じゃんけん・ならべ方）。左から右へ、1段ずつのびる
- *   wallFig   たくさんの場合を、小さなますにぜんぶ書く（120通りまで）
+ *   wallFig   たくさんの場合を、小さなマスに全部書く（120通りまで）
  * 色のきまり：#a{青} 全部の場合、#b{だいだい} 当てはまる場合。式の色とそろえる。 */
 import { boxAt, paper as paper0, at, PW } from '../../figure/chart.ts';
 import { circ, seg, txt, type El, type Pen, type Scene } from '../../figure/scene.ts';
@@ -35,7 +35,7 @@ export const wOf = (v: string, size: number): number => mWidth(mx(v)) * size;
 /** 文字を、幅 w に入る大きさにする */
 export const fit = (v: string, size: number, w: number, min: number = 9): number => Math.max(min, Math.min(size, (size * w) / Math.max(1, wOf(v, size))));
 
-/** もの1つ。(x, y) が真ん中、s が大きさ（px） */
+/** もの1つ。(x, y) がまん中、s が大きさ（px） */
 export function draw(id: string, L: Look, x: number, y: number, s: number, o: number = 1): El[] {
   const op = o < 1 ? { o } : {};
   switch (L.t) {
@@ -125,7 +125,7 @@ export interface GridDef {
   /** たての見出し・よこの見出しの名前（3字まで） */
   rn: string;
   cn: string;
-  /** ますの中身（mx） */
+  /** マスの中身（mx） */
   val: (i: number, j: number) => string;
   hit: (i: number, j: number) => boolean;
   /** 'x' ありえないます（同じカードを2回など）、'd' 順番だけちがう同じ組 */
@@ -133,11 +133,11 @@ export interface GridDef {
   alt: string;
 }
 export interface GridSt {
-  /** 全部のますを青くする行の数（省くと全部） */
+  /** 全部のマスを青くする行の数（省くと全部） */
   rows?: number;
   vals?: boolean;
   hits?: boolean;
-  /** 'd' のますを、うすくする */
+  /** 'd' のマスを、うすくする */
   dup?: boolean;
   /** 図の下のことば */
   foot?: string;
@@ -185,7 +185,7 @@ export function gridFig(g: GridDef, st: GridSt): Scene {
   if (st.foot) els.push(txt('foot', at(PW / 2, H + 13), st.foot, { size: 13.5 }));
   return paper(els, H + (st.foot ? 24 : 2), g.alt);
 }
-/** 表の、条件に合うますの数を、行ごとに数えたもの */
+/** 表の、条件に合うマスの数を、行ごとに数えたもの */
 export const rowCounts = (g: GridDef): number[] => g.rows.map((_, i) => g.cols.filter((_c, j) => !g.off?.(i, j) && g.hit(i, j)).length);
 
 /* ---- 樹形図 ---- */
@@ -306,7 +306,7 @@ export function treeFig(roots: readonly TN[], st: TreeSt, o: { heads?: readonly 
   return paper(els, H + (st.foot ? 24 : 4), o.alt);
 }
 
-/* ---- たくさんの場合を、ぜんぶ書く ---- */
+/* ---- たくさんの場合を、全部書く ---- */
 
 export function wallFig(items: readonly { v: string; hit: boolean }[], cols: number, st: { hits?: boolean; upto?: number; foot?: string }, alt: string): Scene {
   const rows = Math.ceil(items.length / cols),
@@ -326,7 +326,7 @@ export function wallFig(items: readonly { v: string; hit: boolean }[], cols: num
 
 /* ---- なぜ？に使う小さな図 ---- */
 
-/** 全部を同じ大きさのますに分けて、当てはまる分をぬる */
+/** 全部を同じ大きさのマスに分けて、当てはまる分をぬる */
 export function massFig(hit: number, tot: number, o: { foot?: string; cols?: number } = {}): Scene {
   const cols = o.cols ?? (tot <= 12 ? tot : tot <= 36 ? 12 : tot <= 72 ? 18 : 27),
     rows = Math.ceil(tot / cols),
@@ -335,7 +335,7 @@ export function massFig(hit: number, tot: number, o: { foot?: string; cols?: num
     x0 = (PW - cw * cols) / 2;
   const els: El[] = Array.from({ length: tot }, (_, i) => boxAt(`f${i}`, x0 + (i % cols) * cw + 1, Math.floor(i / cols) * rh + 1, cw - 2, rh - 2, { pen: i < hit ? 'b' : 'a', fill: i < hit ? 0.5 : 0.12, w: 1 }));
   if (o.foot) els.push(txt('foot', at(PW / 2, rows * rh + 14), o.foot, { size: 14 }));
-  return paper(els, rows * rh + (o.foot ? 26 : 2), `全部で${tot}のます。そのうち${hit}に色がついている`);
+  return paper(els, rows * rh + (o.foot ? 26 : 2), `全部で${tot}のマス。そのうち${hit}に色がついている`);
 }
 /** 帯：同じ長さの帯を、tot 個に分けたときと、d 個に分けたとき */
 export function barsFig(hit: number, tot: number, n: number, d: number, both: boolean): Scene {
@@ -347,7 +347,7 @@ export function barsFig(hit: number, tot: number, n: number, d: number, both: bo
   return paper(
     [...bar('p', 26, hit, tot), txt('pt', at(0, 12), `"全部を"${tot}"に分けた"${hit}"こ分"`, { size: 13.5, anchor: 'l' }), ...(both ? [...bar('q', 92, n, d), txt('qt', at(0, 78), `"全部を"${d}"に分けた"${n}"こ分"`, { size: 13.5, anchor: 'l' })] : [])],
     124,
-    `${tot}こに分けた${hit}こ分と、${d}こに分けた${n}こ分は、同じ長さ`,
+    `${tot}個に分けた${hit}個分と、${d}個に分けた${n}個分は、同じ長さ`,
   );
 }
 /** 全体 1 を、「起こる」と「起こらない」に分けた帯 */

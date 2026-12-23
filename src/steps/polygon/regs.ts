@@ -18,7 +18,7 @@ const IN = '#a{"1つの内角"}',
   OUT = '#c{"1つの外角"}';
 /** 割り切れない角の、およその大きさ */
 const about = (q: Rat): string => (dg(q).includes('/') ? `（およそ ${M(`${nMx(Math.round(num(q) * 10) / 10, true)}°`)}）` : '');
-/** 図：角が少なければ正多角形ぜんたい、多ければ1つの頂点のまわり */
+/** 図：角が少なければ正多角形全体、多ければ1つの頂点のまわり */
 const regOr = (n: number, v: { inV?: string; outV?: string }): FigSpec => (n <= EXACT ? regFig(n, v) : corner({ e: 360 / n, ...v, h: H, alt: `${reg(n)}の、1つの頂点のまわりの図` }));
 
 /* ======== 正 n 角形の1つの角 ======== */
@@ -59,7 +59,7 @@ export const reg1: Sub<R1> = {
       e = outOf(n),
       i = inOf(n),
       wantIn = p.ask === 'in';
-    b.start(eq(wantIn ? IN : OUT, '"？"'), { label: '問題の図', goal: this.start(p), desc: `${reg(n)}は、辺の長さも角の大きさも、ぜんぶ等しい${n > EXACT ? '（図は、1つの頂点のまわりだけ）' : ''}${rough(360 / n)}`, ...bd.show(regOr(n, wantIn ? { inV: '"？"' } : { outV: '"？"' })) });
+    b.start(eq(wantIn ? IN : OUT, '"？"'), { label: '問題の図', goal: this.start(p), desc: `${reg(n)}は、辺の長さも角の大きさも、全部等しい${n > EXACT ? '（図は、1つの頂点のまわりだけ）' : ''}${rough(360 / n)}`, ...bd.show(regOr(n, wantIn ? { inV: '"？"' } : { outV: '"？"' })) });
     if (wantIn)
       b.add(eq(IN, `180°-${OUT}`), {
         label: '外角に目をつける',
@@ -89,11 +89,11 @@ export const reg1: Sub<R1> = {
       b.ask([
         ...chooseVal('1つの外角の大きさは？', M(dg(e)), [
           [M(dg(i)), 'それは、1つの**内角**の大きさだよ'],
-          n !== 4 && [M('360°'), 'それは、外角**ぜんぶ**の和。1つ分にするには？'],
+          n !== 4 && [M('360°'), 'それは、外角**全部**の和。1つ分にするには？'],
           [M(dg(outOf(n + 1))), `わる数は ${n}。もう一度、わり算をしてみよう`],
         ]),
       ]);
-      b.add(eq(IN, `180°-${dg(e)}=${dg(i)}`), { label: '内角も出してみる', goal: '内角の大きさと見くらべて、たしかめる', desc: `となりの内角は ${M(dg(i))}。合わせて $180°$ になっている`, ...bd.show(regOr(n, { inV: dg(i), outV: dg(e) })), why: whyLine(n) });
+      b.add(eq(IN, `180°-${dg(e)}=${dg(i)}`), { label: '内角も出してみる', goal: '内角の大きさと見くらべて、確かめる', desc: `となりの内角は ${M(dg(i))}。合わせて $180°$ になっている`, ...bd.show(regOr(n, { inV: dg(i), outV: dg(e) })), why: whyLine(n) });
       return b.done({ answer: M(dg(e)), check: `内角の和からも確かめられる。${M(`180°×(${n}-2)÷${n}=${dg(i)}`)} で、外角は ${M(`180°-${dg(i)}=${dg(e)}`)}`, doneGoal: '1つの外角が分かった' });
     }
     b.group({
@@ -103,7 +103,7 @@ export const reg1: Sub<R1> = {
       quiz: chooseVal('1つの内角の大きさは？', M(dg(i)), [
         [M(dg(e)), 'それは**外角**。求めるのは、となりの内角だよ'],
         [M(dg(qsub(Q(360), e))), '内角と外角は、合わせて一直線。$360°$ ではないよ'],
-        [M(dg(inSum(n))), 'それは、内角**ぜんぶ**の和だよ'],
+        [M(dg(inSum(n))), 'それは、内角**全部**の和だよ'],
         [M(dg(qadd(i, Q(10)))), 'ひき算を、もう一度ていねいにしてみよう'],
       ]),
     });
@@ -208,7 +208,7 @@ export const find: Sub<R2> = {
       const m = Q(p.s.n, 180),
         ok = qint(m),
         n = num(m) + 2;
-      b.start(eq('内角の和', S), { label: '問題の図', goal: '何角形かを求める', desc: '角の数は、まだ分からない（図は、とちゅうを「…」にしてある）', ...bd.show(fan(null, 0)) });
+      b.start(eq('内角の和', S), { label: '問題の図', goal: '何角形かを求める', desc: '角の数は、まだ分からない（図は、途中を「…」にしてある）', ...bd.show(fan(null, 0)) });
       b.add(eq('内角の和', '180°×三角形の数'), {
         label: '三角形に分けて考える',
         goal: '内角の和と、三角形の数をつなげる',
@@ -260,7 +260,7 @@ export const find: Sub<R2> = {
     b.start(eq(wantIn ? IN : OUT, S), { label: '問題の図', goal: '正何角形かを求める', desc: `角の数がまだ分からないから、1つの頂点のまわりだけをかいた${rough(E)}`, ...bd.show(f(wantIn ? { inV: S } : { outV: S })) });
     if (wantIn)
       b.add(eq(OUT, `180°-${S}=${dg(e)}`), {
-        label: '外角になおす',
+        label: '外角に直す',
         goal: '和が決まっている、外角のほうを使う',
         desc: `内角のとなりの外角は ${M(`180°-${S}=${dg(e)}`)}`,
         ...bd.show(f({ inV: S, outV: dg(e) })),
@@ -277,7 +277,7 @@ export const find: Sub<R2> = {
         ],
         why: whyLine(5),
       });
-    else b.add(eq('外角の和', '360°'), { label: '外角の和を使う', goal: '何角形でも決まっている和を使う', desc: '正多角形の外角は、ぜんぶ等しい。そして、たすといつも $360°$', quiz: quiz('外角の和は、何度？', '$360°$', [['$180°$', '$180°$ は、三角形の**内角**の和だよ'], ['角の数で変わる', '内角の和は変わるけれど、外角の和はどうだったかな？']]), why: whyWalk(6, '六角形の例。') });
+    else b.add(eq('外角の和', '360°'), { label: '外角の和を使う', goal: '何角形でも決まっている和を使う', desc: '正多角形の外角は、全部等しい。そして、たすといつも $360°$', quiz: quiz('外角の和は、何度？', '$360°$', [['$180°$', '$180°$ は、三角形の**内角**の和だよ'], ['角の数で変わる', '内角の和は変わるけれど、外角の和はどうだったかな？']]), why: whyWalk(6, '六角形の例。') });
     const n = 360 / E;
     return count(b, bd, e, { inV: dg(qsub(Q(180), e)), check: Number.isInteger(n) ? `${reg(n)}の内角の和は ${M(`${inSum(n)}°`)}。${M(`${inSum(n)}°÷${n}=${dg(inOf(n))}`)} で、1つの内角は ${M(dg(inOf(n)))}、外角は ${M(dg(outOf(n)))}` : '' });
   },
@@ -343,7 +343,7 @@ export const ratio: Sub<{ a: number; b: number }> = {
         [M(dg(qsub(Q(180), e))), `それは、${tu(a)}分の**内角**のほうだよ`],
         c > 1 && [M(dg(one)), `それは 1つ分。外角は ${tu(c)}分だよ`],
         [M(dg(Q(360 * c, a + c))), '$180°$ を分けた 1つ分から考えよう'],
-        [M(dg(qadd(e, Q(10)))), '1つ分の大きさを、もう一度たしかめよう'],
+        [M(dg(qadd(e, Q(10)))), '1つ分の大きさを、もう一度確かめよう'],
       ]),
     });
     const n = 360 / E;
@@ -488,7 +488,7 @@ export const tile: Sub<{ n: number }> = {
     b.ask(
       chooseVal(`${reg(n)}の1つの内角は？`, M(dg(i)), [
         [M(dg(e)), 'それは**外角**のほうだよ'],
-        [M(dg(inSum(n))), 'それは、内角ぜんぶの和だよ'],
+        [M(dg(inSum(n))), 'それは、内角全部の和だよ'],
         [M(dg(qsub(i, Q(10)))), '外角を求めてから、$180°$ からひいてみよう'],
       ]),
     );
@@ -500,7 +500,7 @@ export const tile: Sub<{ n: number }> = {
       ms: 2400,
       quiz: quiz('しきつめられるかどうかは、何で決まる？', '1つの内角で、$360°$ がわり切れるか', [
         ['1つの外角で、$360°$ がわり切れるか', '正多角形の外角なら、いつもわり切れる。点のまわりに集まるのは、内角と外角のどちら？'],
-        ['内角の和が、$360°$ より大きいか', '1つの点に集まるのは、1つの図形の角ぜんぶではなくて、となりあう図形の角**1つずつ**だよ'],
+        ['内角の和が、$360°$ より大きいか', '1つの点に集まるのは、1つの図形の角全部ではなくて、となりあう図形の角**1つずつ**だよ'],
       ]),
       why: whyRound(),
     });

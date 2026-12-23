@@ -1,10 +1,10 @@
 /* この単元のどの型も使うもの：型ごとの部品（Sub）の形、方眼の図をかく台（Sheet）、動かし方、ことば。
  *
  * 色のきまり（図・式・文で、いつも同じ）
- *   もとの図形：青 a　／　動かしたあとの図形：赤 e　／　2回動かすときの、とちゅうの図形：紫 d
+ *   もとの図形：青 a　／　動かしたあとの図形：赤 e　／　2回動かすときの、途中の図形：紫 d
  *   対称の軸・回転の中心：だいだい b　／　対応する点を結ぶ線・長さ・角の印：緑 c
  *
- * 座標は「ます」。中1のこの時期は、まだ座標を習っていないので、画面の言葉は「右へ 4、上へ 2」のように書く。 */
+ * 座標は「マス」。中1のこの時期は、まだ座標を習っていないので、画面の言葉は「右へ 4、上へ 2」のように書く。 */
 import { UserError } from '../../core/step.ts';
 import { centroid, dist, dot, foot, reflect, rot, sub, unit, type P2 } from '../../figure/geom.ts';
 import { ang, dotp, gridEl, poly, seg, txt, type El, type Pen, type Scene } from '../../figure/scene.ts';
@@ -31,7 +31,7 @@ export type Seg2 = readonly [P2, P2];
 export type Tw = (t: number) => Scene;
 export const add2 = (a: P2, b: P2): P2 => [a[0] + b[0], a[1] + b[1]];
 export const same = (a: P2, b: P2): boolean => dist(a, b) < 1e-6;
-/** 小数のごみをとる（1.9999999 → 2）。ますに乗っているかを見るときに使う */
+/** 小数のごみをとる（1.9999999 → 2）。マスに乗っているかを見るときに使う */
 export const clean = (p: P2): P2 => [Math.round(p[0] * 1e6) / 1e6 + 0, Math.round(p[1] * 1e6) / 1e6 + 0];
 export const onGrid = (p: P2): boolean => Number.isInteger(p[0]) && Number.isInteger(p[1]);
 /** 多角形の辺 */
@@ -43,7 +43,7 @@ export const shapeN = (names: readonly string[]): string => (names.length === 3 
 
 /* ---- 方眼の図をかく台 ---- */
 
-/** 名前をつける点。from は図形のまん中（なるべく、その反対がわに名前を置く） */
+/** 名前をつける点。from は図形のまん中（なるべく、その反対側に名前を置く） */
 export interface Nm {
   id: string;
   p: P2;
@@ -61,7 +61,7 @@ interface Rect {
 const PADX = 9,
   PADY = 7,
   MAXH = 216;
-/** ますがこれより小さくなると、名前が読めない（px） */
+/** マスがこれより小さくなると、名前が読めない（px） */
 const MIN_CELL = 14.5;
 
 /** 線分の上の点を、4px おきにならべる（px の座標） */
@@ -77,13 +77,13 @@ export const arcSegs = (o: P2, q: P2, deg: number): Seg2[] => {
 
 export class Sheet {
   readonly box: Rect;
-  /** 1ますの大きさ（px） */
+  /** 1マスの大きさ（px） */
   readonly k: number;
   private readonly rows: number;
   private readonly off = new Map<string, { p: P2; v: string; dx: number; dy: number; r: Rect; size: number }>();
   private readonly grid: boolean;
 
-  /** fit に書いた点が、ぜんぶ入る大きさの方眼をつくる */
+  /** fit に書いた点が、全部入る大きさの方眼をつくる */
   constructor(fit: readonly P2[], o: { minW?: number; minH?: number; margin?: number; grid?: boolean } = {}) {
     const m = o.margin ?? 1;
     this.grid = o.grid !== false;
@@ -93,7 +93,7 @@ export class Sheet {
       x1 = Math.ceil(Math.max(...xs) + m - 1e-6),
       y0 = Math.floor(Math.min(...ys) - m + 1e-6),
       y1 = Math.ceil(Math.max(...ys) + m - 1e-6);
-    /* たりない分を、両がわに同じくらいずつ足す */
+    /* たりない分を、両側に同じくらいずつ足す */
     const grow = (a: number, b: number, n: number): [number, number] => {
       const d = Math.max(0, n - (b - a));
       return [a - Math.floor(d / 2), b + Math.ceil(d / 2)];
@@ -102,7 +102,7 @@ export class Sheet {
     [y0, y1] = grow(y0, y1, o.minH ?? 7);
     const wide = 343 - PADX * 2;
     this.k = Math.min(wide / (x1 - x0), MAXH / (y1 - y0));
-    if (this.k < MIN_CELL) throw new UserError('図が大きすぎて、方眼に入りきりません。動かすますの数を、小さくしてください');
+    if (this.k < MIN_CELL) throw new UserError('図が大きすぎて、方眼に入りきりません。動かすマスの数を、小さくしてください');
     [x0, x1] = grow(x0, x1, Math.floor(wide / this.k + 1e-6));
     this.box = { x0, y0, x1, y1 };
     this.rows = y1 - y0;
@@ -304,9 +304,9 @@ export const tw = (tween: Tw, ms = 1900): Pick<StepOpt, 'tween' | 'ms'> => ({ tw
 
 /** 数の書き方：1.5 のような半分もある */
 export const n1 = (v: number): string => String(Math.round(v * 100) / 100).replace('-', '−');
-/** 「右へ 4ます、上へ 2ます」。動かないほうは書かない。数と「ます」が行の終わりで分かれないように、1つの式にまとめる */
+/** 「右へ 4マス、上へ 2マス」。動かないほうは書かない。数と「マス」が行の終わりで分かれないように、1つの式にまとめる */
 export function wayT(v: P2, pen?: Pen): string {
-  const one = (n: number, a: string, b: string): string => (n === 0 ? '' : `${n > 0 ? a : b}へ ${pen ? `#${pen}{$${n1(Math.abs(n))}"ます"$}` : `$${n1(Math.abs(n))}"ます"$`}`);
+  const one = (n: number, a: string, b: string): string => (n === 0 ? '' : `${n > 0 ? a : b}へ ${pen ? `#${pen}{$${n1(Math.abs(n))}"マス"$}` : `$${n1(Math.abs(n))}"マス"$`}`);
   return [one(v[0], '右', '左'), one(v[1], '上', '下')].filter(Boolean).join('、');
 }
 /** ただの文字（題・読み上げに） */

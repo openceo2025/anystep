@@ -163,7 +163,7 @@ export const crossM: Mod<Cross> = {
     return { k: 'cross', a, b, r };
   },
   text: (p) => `y＝${T(pr(p.a))} と y＝${T(hy(p.b))} のグラフの交点`,
-  ask: (p) => ({ text: '次の2つのグラフの交点の座標を、ぜんぶ求めよう。', lines: [ctr(`y=${pr(p.a)}`, { tag: '①' }), ctr(`y=${hy(p.b)}`, { tag: '②' })] }),
+  ask: (p) => ({ text: '次の2つのグラフの交点の座標を、全部求めよう。', lines: [ctr(`y=${pr(p.a)}`, { tag: '①' }), ctr(`y=${hy(p.b)}`, { tag: '②' })] }),
   start: () => '2つのグラフの交点を求める',
   solve(p) {
     const { a, b, r } = p,
@@ -215,17 +215,17 @@ export const crossM: Mod<Cross> = {
         !qeq(qdiv(sq, Q(2)), r) && [`$${F(qdiv(sq, Q(2)))}$ だけ`, '2でわるのではなく、同じ数を2回かけるよ'],
         [`$${F(qneg(r))}$ だけ`, '正の数でも、ためしてみよう'],
       ]),
-      why: why('なぜ、交点が2つあるの？', '比例のグラフも反比例のグラフも、**原点について対称**。だから、交点も反対がわにもう1つある。', [{ play: [C.scene(C.pt('A', A, '"A"', { hot: true }), '交点A', { nums: false }), C.scene([...C.pt('A', A, '"A"'), ...C.g.line('ab', num(a), 0, { from: Math.min(-num(r), num(r)), to: Math.max(-num(r), num(r)), pen: 'e' }), ...C.pt('B', B, '"B"', { hot: true })], '原点の反対がわにある交点B', { nums: false })], note: '原点を中心に、半回転させると重なる', ms: 1400 }]),
+      why: why('なぜ、交点が2つあるの？', '比例のグラフも反比例のグラフも、**原点について対称**。だから、交点も反対側にもう1つある。', [{ play: [C.scene(C.pt('A', A, '"A"', { hot: true }), '交点A', { nums: false }), C.scene([...C.pt('A', A, '"A"'), ...C.g.line('ab', num(a), 0, { from: Math.min(-num(r), num(r)), to: Math.max(-num(r), num(r)), pen: 'e' }), ...C.pt('B', B, '"B"', { hot: true })], '原点の反対側にある交点B', { nums: false })], note: '原点を中心に、半回転させると重なる', ms: 1400 }]),
     });
     s.group({
       label: 'y座標を求める',
       goal: 'それぞれの $x$ を、①の式に入れる',
       desc: `$x=${F(r)}$ のとき $y=${F(A[1])}$、$x=${F(B[0])}$ のとき $y=${F(B[1])}$`,
-      quiz: chooseVal(`$x=${F(r)}$ のときの $y$ は？`, `$${F(A[1])}$`, [A[1].n < 0 && [`$${F(qneg(A[1]))}$`, '符号を、もう一度たしかめよう'], [`$${F(qadd(a, r))}$`, `$${pr(a)}$ は、$${F(a)}×x$ のこと。たすのではないよ`], [`$${F(qdiv(r, a))}$`, 'わるのではなく、比例定数をかけるよ'], [`$${F(sq)}$`, 'それは、$x×x$ の値だよ']]),
+      quiz: chooseVal(`$x=${F(r)}$ のときの $y$ は？`, `$${F(A[1])}$`, [A[1].n < 0 && [`$${F(qneg(A[1]))}$`, '符号を、もう一度確かめよう'], [`$${F(qadd(a, r))}$`, `$${pr(a)}$ は、$${F(a)}×x$ のこと。たすのではないよ`], [`$${F(qdiv(r, a))}$`, 'わるのではなく、比例定数をかけるよ'], [`$${F(sq)}$`, 'それは、$x×x$ の値だよ']]),
     });
     s.step(eq('#c{y}', `${F(a)}×#b{${pMx(r)}}=#c{${F(A[1])}}`), { label: 'Aのy座標', desc: `①に $x=${F(r)}$ を入れる`, fresh: true, fig: C.scene([...C.guide(A, F(A[0]), F(A[1])), ...C.pt('A', A, `"A"${pm(A)}`, { hot: true }), ...C.pt('B', B, '"B"')], `点A ${pTxt(A)}`) });
     s.step(eq('#c{y}', `${F(a)}×#b{${pMx(B[0])}}=#c{${F(B[1])}}`), { label: 'Bのy座標', desc: `①に $x=${F(B[0])}$ を入れる。A と、符号が両方とも反対になる`, fresh: true, fig: C.scene([...C.pt('A', A, `"A"${pm(A)}`), ...C.pt('B', B, `"B"${pm(B)}`, { hot: true })], `点A ${pTxt(A)} と点B ${pTxt(B)}`), why: why('②の式に入れても、同じになる？', '交点は、どちらのグラフの上にもある。だから、**②に入れても、同じ $y$** になる。', [{ lines: [ctr(`②"："${F(b)}÷${pMx(r)}=${F(A[1])}`), ctr(`②"："${F(b)}÷${pMx(B[0])}=${F(B[1])}`)] }]) });
-    return s.done({ answer: `$${pm(A)}$ と $${pm(B)}$`, check: `②でもたしかめる。$${F(r)}×${pMx(A[1])}=${F(b)}$、$(${F(B[0])})×${pMx(B[1])}=${F(b)}$。どちらも $xy=${F(b)}$ に合う！`, doneGoal: '交点が、2つとも分かった！' });
+    return s.done({ answer: `$${pm(A)}$ と $${pm(B)}$`, check: `②でも確かめる。$${F(r)}×${pMx(A[1])}=${F(b)}$、$(${F(B[0])})×${pMx(B[1])}=${F(b)}$。どちらも $xy=${F(b)}$ に合う！`, doneGoal: '交点が、2つとも分かった！' });
   },
 };
 
@@ -255,7 +255,7 @@ export function stepY(b: Builder, C: Cv, A: Pt, form: string, sub: string, only:
     label: '点Aのy座標を求める',
     goal: '式の分かっているグラフから、点A の座標を決める',
     desc: `$${form}$ に $x=${F(A[0])}$ を入れると、$y=${F(A[1])}$`,
-    quiz: chooseVal('点A の $y$ 座標は？', `$${F(A[1])}$`, [...wrong.map((w): [string, string] => [`$${F(w)}$`, '式の $x$ の所に入れて、もう一度計算しよう']), (A[0].n < 0 || A[1].n < 0) && [`$${F(qneg(A[1]))}$`, '符号を、もう一度たしかめよう'], [`$${F(A[0])}$`, 'それは $x$ 座標だよ']]),
+    quiz: chooseVal('点A の $y$ 座標は？', `$${F(A[1])}$`, [...wrong.map((w): [string, string] => [`$${F(w)}$`, '式の $x$ の所に入れて、もう一度計算しよう']), (A[0].n < 0 || A[1].n < 0) && [`$${F(qneg(A[1]))}$`, '符号を、もう一度確かめよう'], [`$${F(A[0])}$`, 'それは $x$ 座標だよ']]),
   });
   b.step(eq('#c{y}', sub), { label: 'xに代入する', desc: `点A は $${form}$ の上にある。$x$ の所に $${F(A[0])}$ を入れる`, fresh: true, fig: C.scene([...C.guide(A, F(A[0]), ''), ...C.pt('A', A, '"A"', { hot: true })], `点Aの x 座標は ${T(F(A[0]))}`, { only, names }) });
   b.step(eq('#c{y}', `#c{${F(A[1])}}`), { label: '計算する', desc: `点A の座標は $${pm(A)}$`, fig: C.scene([...C.guide(A, F(A[0]), F(A[1])), ...C.pt('A', A, `"A"${pm(A)}`, { hot: true })], `点A ${pTxt(A)}`, { only, names }) });
@@ -353,11 +353,11 @@ export const crosspM: Mod<CrossP> = {
       At = `"A"${pm(A)}`;
     C.hold(() => [...C.pt('A', A, At), ...C.pt('B', B, `"B"${pm(B)}`)], C.guide(A, F(x), F(y)));
     b.start([ctr('y=#a{ax}'), ctr('y=#d{[b/x]}')], { label: '2つの式をおく', goal: '2つの式と、点Bの座標を求める', desc: '比例定数がちがうので、比例のほうを $a$、反比例のほうを $b$ とする', fig: C.scene([...C.guide(A, F(x), F(y)), ...C.pt('A', A, At)], `点A ${pTxt(A)} で交わる2つのグラフ`, { names: { l: 'y=ax', h: 'y=[b/x]' } }) });
-    b.group({ label: '比例の式を求める', goal: '点A を通る比例の式をつくる', desc: `$a=${F(y)}÷${pMx(x)}=${F(a)}$ だから、$${l}$`, quiz: chooseVal('比例の、比例定数 $a$ は？', `$${F(a)}$`, [[`$${F(k)}$`, 'かけるのは反比例のとき。比例は $a=y÷x$ だよ'], [`$${F(qdiv(x, y))}$`, 'わる数と、わられる数が逆だよ'], (x.n < 0 || y.n < 0) && [`$${F(qneg(a))}$`, '符号を、もう一度たしかめよう'], [`$${F(qadd(y, qneg(x)))}$`, 'ひくのではなく、わるよ']]) });
+    b.group({ label: '比例の式を求める', goal: '点A を通る比例の式をつくる', desc: `$a=${F(y)}÷${pMx(x)}=${F(a)}$ だから、$${l}$`, quiz: chooseVal('比例の、比例定数 $a$ は？', `$${F(a)}$`, [[`$${F(k)}$`, 'かけるのは反比例のとき。比例は $a=y÷x$ だよ'], [`$${F(qdiv(x, y))}$`, 'わる数と、わられる数が逆だよ'], (x.n < 0 || y.n < 0) && [`$${F(qneg(a))}$`, '符号を、もう一度確かめよう'], [`$${F(qadd(y, qneg(x)))}$`, 'ひくのではなく、わるよ']]) });
     b.step(eq(`#c{${F(y)}}`, `a×#b{${pMx(x)}}`), { label: 'Aの座標を入れる', desc: `点A は $y=ax$ の上にあるから、$x=${F(x)}$、$y=${F(y)}$ を入れる`, fresh: true, fig: C.scene([...C.guide(A, F(x), F(y)), ...C.pt('A', A, At, { hot: true })], '比例の直線が点Aを通る', { only: ['l'], names: { l: 'y=ax' } }), why: whyMeet(C, A, 'y=ax', 'y=[b/x]') });
     b.step(eq('a', `#c{${F(y)}}÷#b{${pMx(x)}}=#a{${F(a)}}`), { label: 'aを求める', desc: `両辺を $${F(x)}$ でわる` });
     b.step(eq('y', `#a{${pr(a)}}`), { label: '比例の式', desc: `比例の式は $${l}$`, fresh: true, fig: C.scene(C.pt('A', A, At), `${T(l)} のグラフ`, { only: ['l'], names: { l } }) });
-    b.group({ label: '反比例の式を求める', goal: '点A を通る反比例の式をつくる', desc: `$b=${F(x)}×${pMx(y)}=${F(k)}$ だから、$${h}$`, quiz: chooseVal('反比例の、比例定数 $b$ は？', `$${F(k)}$`, [[`$${F(a)}$`, 'わるのは比例のとき。反比例は $b=xy$ だよ'], (x.n < 0 || y.n < 0) && [`$${F(qneg(k))}$`, '符号を、もう一度たしかめよう'], [`$${F(Q(x.n * y.d + y.n * x.d, x.d * y.d))}$`, 'たすのではなく、かけるよ']]) });
+    b.group({ label: '反比例の式を求める', goal: '点A を通る反比例の式をつくる', desc: `$b=${F(x)}×${pMx(y)}=${F(k)}$ だから、$${h}$`, quiz: chooseVal('反比例の、比例定数 $b$ は？', `$${F(k)}$`, [[`$${F(a)}$`, 'わるのは比例のとき。反比例は $b=xy$ だよ'], (x.n < 0 || y.n < 0) && [`$${F(qneg(k))}$`, '符号を、もう一度確かめよう'], [`$${F(Q(x.n * y.d + y.n * x.d, x.d * y.d))}$`, 'たすのではなく、かけるよ']]) });
     b.step(eq(`#c{${F(y)}}`, `[b/#b{${F(x)}}]`), { label: 'Aの座標を入れる', desc: `点A は $y=[b/x]$ の上にもある`, fresh: true, fig: C.scene([...C.guide(A, F(x), F(y)), ...C.pt('A', A, At, { hot: true })], '反比例の曲線が点Aを通る', { only: ['h'], names: { h: 'y=[b/x]' } }) });
     b.step(eq('b', `#b{${F(x)}}×#c{${pMx(y)}}=#d{${F(k)}}`), { label: 'bを求める', desc: `両辺に $${F(x)}$ をかける`, why: why('比例と反比例で、計算がちがうのは？', '比例は**商** $y÷x$、反比例は**積** $x×y$ が、いつも同じだから。', [{ lines: [ctr(`"比例："${F(y)}÷${pMx(x)}=${F(a)}`), ctr(`"反比例："${F(x)}×${pMx(y)}=${F(k)}`)], note: '同じ点A から、2つの比例定数が出る' }]) });
     b.step(eq('y', `#d{${hy(k)}}`), { label: '反比例の式', desc: `反比例の式は $${h}$`, fresh: true, fig: C.scene(C.pt('A', A, At), `${T(l)} と ${T(h)} のグラフ`, { names: { l, h } }) });
@@ -367,7 +367,7 @@ export const crosspM: Mod<CrossP> = {
       desc: '2つのグラフは、どちらも原点について対称。だから、A の座標の符号を、両方とも反対にする',
       fresh: true,
       fig: C.scene([...C.pt('A', A, At), ...C.pt('B', B, `"B"${pm(B)}`, { hot: true })], `点B ${pTxt(B)}`),
-      why: why('なぜ、符号を反対にすればよいの？', '原点を中心に**半回転させると、どちらのグラフも自分自身に重なる**。だから、A を半回転させた点が B。', [{ play: [C.scene(C.pt('A', A, '"A"'), '点A'), C.scene([...C.pt('A', A, '"A"'), ...C.g.line('ab', num(a), 0, { from: Math.min(P(A)[0], P(B)[0]), to: Math.max(P(A)[0], P(B)[0]), pen: 'e' }), ...C.pt('B', B, '"B"', { hot: true })], '原点をはさんで反対がわの点B')], note: 'A から原点を通って、同じ長さだけ進んだ所が B', ms: 1500 }], '符号を片方だけ変えると、軸について対称な点になってしまう。'),
+      why: why('なぜ、符号を反対にすればよいの？', '原点を中心に**半回転させると、どちらのグラフも自分自身に重なる**。だから、A を半回転させた点が B。', [{ play: [C.scene(C.pt('A', A, '"A"'), '点A'), C.scene([...C.pt('A', A, '"A"'), ...C.g.line('ab', num(a), 0, { from: Math.min(P(A)[0], P(B)[0]), to: Math.max(P(A)[0], P(B)[0]), pen: 'e' }), ...C.pt('B', B, '"B"', { hot: true })], '原点をはさんで反対側の点B')], note: 'A から原点を通って、同じ長さだけ進んだ所が B', ms: 1500 }], '符号を片方だけ変えると、軸について対称な点になってしまう。'),
       quiz: choose('点B の座標は？', `$${pm(B)}$`, [[`$${pm([B[0], A[1]])}$`, 'それは、$y$ 軸について対称な点だよ'], [`$${pm([A[0], B[1]])}$`, 'それは、$x$ 軸について対称な点だよ'], [`$${pm([A[1], A[0]])}$`, '$x$ と $y$ を入れかえるのではないよ']]),
     });
     return b.done({ answer: `$${l}$、$${h}$、$"B"${pm(B)}$`, check: `点B の座標を入れる。$${F(a)}×${pMx(B[0])}=${F(B[1])}$、$${F(k)}÷${pMx(B[0])}=${F(B[1])}$。どちらの式にも合う！`, doneGoal: '式も、もう1つの交点も分かった！' });

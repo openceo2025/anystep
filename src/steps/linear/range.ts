@@ -47,9 +47,9 @@ const whyMark = (g: Plane, els: readonly El[], x: string, y: string): Why =>
 const whyEnds = (l: Lin): Why =>
   why(
     'なぜ、両はしだけ調べればいいの？',
-    '一次関数のグラフは直線。とちゅうで向きが変わらないので、いちばん大きい所も小さい所も、かならず**はし**に出る。',
-    [{ play: [stairsFig(l, { show: 1 }), stairsFig(l, { show: 2 }), stairsFig(l)], note: l.a.n < 0 ? 'ずっと下がりつづける。とちゅうで上がることはない' : 'ずっと上がりつづける。とちゅうで下がることはない' }],
-    'グラフがとちゅうで曲がる関数では、端だけでは分からないこともある。直線だから、これでよい。',
+    '一次関数のグラフは直線。途中で向きが変わらないので、いちばん大きい所も小さい所も、かならず**はし**に出る。',
+    [{ play: [stairsFig(l, { show: 1 }), stairsFig(l, { show: 2 }), stairsFig(l)], note: l.a.n < 0 ? 'ずっと下がりつづける。途中で上がることはない' : 'ずっと上がりつづける。途中で下がることはない' }],
+    'グラフが途中で曲がる関数では、端だけでは分からないこともある。直線だから、これでよい。',
   );
 
 /* ---- x の変域 → y の変域（rng） ---- */
@@ -103,10 +103,10 @@ function solveRng(p: Rng): ReturnType<Mod<Rng>['solve']> {
     goal: '左の端と右の端で、$y$ の値を計算する',
     desc: `$x=${N(x[0])}$ のとき $y=${N(y[0])}$、$x=${N(x[1])}$ のとき $y=${N(y[1])}$`,
     quiz: choose(`$x=${N(x[0])}$ のとき、$y$ の値は？`, `$y=${N(y[0])}$`, [
-      x[0].n !== 0 && [`$y=${N(qadd(qneg(qmul(l.a, x[0])), l.b))}$`, '負の数をかけるときの符号を、たしかめよう'],
+      x[0].n !== 0 && [`$y=${N(qadd(qneg(qmul(l.a, x[0])), l.b))}$`, '負の数をかけるときの符号を、確かめよう'],
       l.b.n !== 0 && [`$y=${N(qmul(l.a, x[0]))}$`, `$${sOf(l, l.b)}$ を、わすれずに計算しよう`],
       [`$y=${N(y[1])}$`, `それは $x=${N(x[1])}$ のとき。左の端の数を入れよう`],
-      [`$y=${N(qneg(y[0]))}$`, '符号を、もう一度たしかめよう'],
+      [`$y=${N(qneg(y[0]))}$`, '符号を、もう一度確かめよう'],
     ]),
   });
   b.step(subRows(l, [x[0]]), { label: '左の端の y を求める', desc: `$x=${N(x[0])}$ を式に入れる`, fig: sc(R.at(2, { yt: [true, false], rays: [true, false] }), `左の端の点から、y 軸の ${alt(N(y[0]))} へ`), fresh: true });
@@ -122,7 +122,7 @@ function solveRng(p: Rng): ReturnType<Mod<Rng>['solve']> {
     why: whyFlip(g, R, l, [N(x[0]), N(x[1])], [N(y[0]), N(y[1])]),
     quiz: choose('$y$ がいちばん大きいのは、どこ？', neg ? `左の端（$x=${N(x[0])}$）` : `右の端（$x=${N(x[1])}$）`, [
       [neg ? `右の端（$x=${N(x[1])}$）` : `左の端（$x=${N(x[0])}$）`, 'グラフは、右上がりかな。右下がりかな'],
-      ['まん中', '直線は、とちゅうで向きを変えないよ'],
+      ['まん中', '直線は、途中で向きを変えないよ'],
       qnum(x[0]) < 0 && qnum(x[1]) > 0 && ['$y$ 軸と交わる所', '切片は、いつもいちばん大きいとは限らないよ'],
     ]),
   });
@@ -219,7 +219,7 @@ function solveRback(p: Rback): ReturnType<Mod<Rback>['solve']> {
   const R = new RangeFig(g, { f: fOf(l), x: [qnum(xl), qnum(xh)], inc: xInc, xt: [N(xl), N(xh)], yt: [N(y[L]), N(y[H])], from: 'y' });
   const line = g.line('f', qnum(l.a), qnum(l.b), { o: 0.35 });
   const sc = (els: readonly El[], a: string): Scene => g.scene([...line, ...els], a);
-  /** 端の点から x 軸へ下ろした線と、その数。さいごの図（帯が x 軸にうつった形）と同じ部品を使うので、数が動かない */
+  /** 端の点から x 軸へ下ろした線と、その数。最後の図（帯が x 軸にうつった形）と同じ部品を使うので、数が動かない */
   const last = R.at(4);
   const drop = (i: 0 | 1): El[] => {
     const q: P2 = [qnum(xs[i]), qnum(y[i])],
@@ -386,7 +386,7 @@ export function findB(b: Builder, l: Lin, p: readonly [Rat, Rat], q: readonly [R
         : choose('切片 $b$ は、いくつ？', `$b=${N(c)}$`, [
             [`$b=${N(qadd(p[1], ax))}$`, '移項したら、符号が変わるよ'],
             [`$b=${N(p[1])}$`, `それは $x=${N(p[0])}$ のときの $y$。$x=0$ のときではないよ`],
-            [`$b=${N(qneg(c))}$`, '符号を、もう一度たしかめよう'],
+            [`$b=${N(qneg(c))}$`, '符号を、もう一度確かめよう'],
           ]),
   });
   b.step(eq(`${N(ax)}+b`, N(p[1])), { label: 'かけ算をして、左右を入れかえる', desc: `$${A}×${pMx(p[0], l.dec)}=${N(ax)}$`, fresh: true });
@@ -456,7 +456,7 @@ function solveRrng(p: Rrng): ReturnType<Mod<Rrng>['solve']> {
   };
   /* 階段の「＋○」の場所も、あけておく */
   const keep: El[] = SG.flatMap(stairOf).filter((e) => e.k === 'txt');
-  /* 軸が長方形の中を通るときは、数を長方形の外がわに書く（ふちの上に書くと、階段の矢印がかくれてしまう） */
+  /* 軸が長方形の中を通るときは、数を長方形の外側に書く（ふちの上に書くと、階段の矢印がかくれてしまう） */
   const inX = X[0] < -1e-9 && X[1] > 1e-9,
     inY = Y[0] < -1e-9 && Y[1] > 1e-9;
   const tags = nums.map(([, q, v], i): Tag => {

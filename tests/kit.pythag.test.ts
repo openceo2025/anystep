@@ -11,7 +11,7 @@ import { sameValue } from '../src/kit/value.ts';
 import { rroot } from '../src/math/radical.ts';
 import { mText } from '../src/math/m.ts';
 
-/** 途中の行の = の両辺を、数にする（わからない辺 x に、答えを入れる） */
+/** 途中の行の = の両辺を、数にする（分からない辺 x に、答えを入れる） */
 function val(s: string, x: number): number {
   const t = s
     .replace(/\s/g, '')
@@ -32,7 +32,7 @@ const check = (l: Line, x: number): void => {
   assert.ok(Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(a)), `${lineText(l)}（x=${x}）：${a} と ${b}`);
 };
 
-test('pythag：どの辺がわからなくても、答えと途中の等式が正しい', () => {
+test('pythag：どの辺が分からなくても、答えと途中の等式が正しい', () => {
   const vs: { v: Side['v']; s?: string }[] = [{ v: 3 }, { v: 4 }, { v: 1 }, { v: 5 }, { v: 12 }, { v: 7 }, { v: Q(5, 2) }, { v: Q(3, 2), s: '1.5' }, { v: rroot(3) }, { v: rroot(5, 2) }, { v: rroot(3), s: '√{3}' }];
   let n = 0;
   for (const p of vs)

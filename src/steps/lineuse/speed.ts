@@ -1,7 +1,7 @@
 /* 進むようすのグラフ（ダイヤグラム）。
  *   meet  … 向かい合って進んで、出会う        chase … あとから追いかけて、追いつく
  *   read  … 1人のグラフから、速さ・止まった時間を読む
- *   rest  … 1人のグラフの、とちゅうの時刻や場所を、式で求める
+ *   rest  … 1人のグラフの、途中の時刻や場所を、式で求める
  *   bus   … 往復するバスと、歩く人              gap   … 2人の間の道のり
  * 上の道の絵と、下のグラフが、同じ時刻で動く。よこの道のりが、グラフではたての高さになる。 */
 import { UserError } from '../../core/step.ts';
@@ -211,8 +211,8 @@ function crossing(b: Builder, F: RoadFig, A: Pc, B: Pc, x: Rat, y: Rat, word: st
       ]),
       ...chooseVal('方程式は、どれ？', `$${ex}=${ey}$`, [
         [`$${ex}=${lin(B.a, Q(0))}$`, '2人の式を、そのまま ＝ でむすぼう。切片もわすれずに'],
-        [`$${ex}=${lin(qneg(B.a), B.b)}$`, 'B さんの傾きの符号を、たしかめよう'],
-        [`$${ex}=${lin(B.a, qneg(B.b))}$`, 'B さんの切片の符号を、たしかめよう'],
+        [`$${ex}=${lin(qneg(B.a), B.b)}$`, 'B さんの傾きの符号を、確かめよう'],
+        [`$${ex}=${lin(B.a, qneg(B.b))}$`, 'B さんの切片の符号を、確かめよう'],
         [`$${lin(qadd(A.a, B.a), B.b)}=${lin(qmul(B.b, Q(2)), Q(0))}$`, 'たすのではなく、2人の $y$ を ＝ でむすぼう'],
       ]),
     ],
@@ -287,7 +287,7 @@ const meetBase: Mod<Meet> = {
     const F = roadFig({ len: qnum(d), lanes: 1, places: home, who: [A, B], X: Math.max(qnum(pa.x1), qnum(pb.x1)), Y: qnum(d), wide: [d, y] });
     const b = steps();
     const D0 = mk(t, d, { id: 'st', pen: 'd' });
-    b.start([], { label: '動きをたしかめる', goal: '2人がどこから、どちらへ進むかを見る', desc: `A さんは家（$y=0$）から、B さんは駅（$y=${N(d)}$）から進む`, fig: F.D.at(F.look(0, { upto: { A: -1, B: -1 }, marks: [mk(Q(0), Q(0), { id: 'sa', pen: 'a', yt: null }), D0] })) });
+    b.start([], { label: '動きを確かめる', goal: '2人がどこから、どちらへ進むかを見る', desc: `A さんは家（$y=0$）から、B さんは駅（$y=${N(d)}$）から進む`, fig: F.D.at(F.look(0, { upto: { A: -1, B: -1 }, marks: [mk(Q(0), Q(0), { id: 'sa', pen: 'a', yt: null }), D0] })) });
     fromHome(ctxOf(b, F, 'A', [pa], ['A']), { ...A, name: 'A さん' }, va, F, { B: -1 });
     const cb = ctxOf(b, F, 'B', [pb], ['B']);
     const whyDown = why('なぜ、B さんの線は右下がりなの？', '$y$ は「家からの道のり」。家へ近づくと、$y$ は小さくなっていくから。', [
@@ -322,14 +322,14 @@ const meetBase: Mod<Meet> = {
       const same = qeq(t, ta);
       b.add([say(`A さんは ${mins(ta)}後に駅に着く`)], {
         label: '2本の線をくらべる',
-        goal: '2本の線が、とちゅうで交わるかを見る',
+        goal: '2本の線が、途中で交わるかを見る',
         desc: same ? 'A さんが駅に着いた時に、ちょうど B さんが出発する' : 'B さんが出発する前に、A さんはもう駅に着いている',
-        quiz: choose('2人は、道のとちゅうで出会う？', '出会わない', [['出会う', '2本の線が、道のとちゅうで交わっているかな']]),
-        why: why('線が交わらないと、どうなるの？', '同じ時刻に、同じ場所にいることがない。だから、道のとちゅうでは出会わない。', [{ play: [0, 0.5, 1].map((k) => F.D.at(F.look(F.X * k, { now: ['A', 'B'] }))), ms: 1100, note: '時刻を進めて、2人の場所を見てみよう' }]),
+        quiz: choose('2人は、道の途中で出会う？', '出会わない', [['出会う', '2本の線が、道の途中で交わっているかな']]),
+        why: why('線が交わらないと、どうなるの？', '同じ時刻に、同じ場所にいることがない。だから、道の途中では出会わない。', [{ play: [0, 0.5, 1].map((k) => F.D.at(F.look(F.X * k, { now: ['A', 'B'] }))), ms: 1100, note: '時刻を進めて、2人の場所を見てみよう' }]),
         ...F.D.run(0, F.X, (u) => F.look(u, { now: ['A', 'B'] }), 2200),
         fresh: true,
       });
-      return b.done({ answer: same ? `道のとちゅうでは**出会わない**（$${N(ta)}$ ${U.t}後に、駅で会う）` : '**出会わない**（B さんが出発する前に、A さんが駅に着く）', check: `A さんは $${N(d)}÷${N(va)}=${N(ta)}$（${U.t}）で駅に着く。B さんの出発は ${mins(t)}後。`, doneGoal: 'グラフから読み取れた！' });
+      return b.done({ answer: same ? `道の途中では**出会わない**（$${N(ta)}$ ${U.t}後に、駅で会う）` : '**出会わない**（B さんが出発する前に、A さんが駅に着く）', check: `A さんは $${N(d)}÷${N(va)}=${N(ta)}$（${U.t}）で駅に着く。B さんの出発は ${mins(t)}後。`, doneGoal: 'グラフから読み取れた！' });
     }
     crossing(b, F, pa, pb, x, y, '出会う');
     const bGo = qmul(vb, qsub(x, t));
@@ -384,7 +384,7 @@ const chaseBase: Mod<Chase> = {
       B: Who = { id: 'B', name: 'B', pen: 'd', by: byOf(qnum(vb)), pcs: [pb], lane: 1 };
     const F = roadFig({ len: qnum(d), lanes: 2, places: home, who: [A, B], X: Math.max(qnum(pa.x1), qnum(pb.x1)), Y: ok ? Math.max(qnum(yAt(pa, pa.x1)), qnum(yAt(pb, pb.x1))) : qnum(d), wide: [d, y] });
     const b = steps();
-    b.start([], { label: '動きをたしかめる', goal: '2人が、いつ・どこから進むかを見る', desc: `どちらも家から駅へ。B さんは ${mins(t)}おくれて出発する`, fig: F.D.at(F.look(0, { upto: { A: -1, B: -1 }, marks: [mk(Q(0), Q(0), { id: 'sa', pen: 'a', yt: null })] })) });
+    b.start([], { label: '動きを確かめる', goal: '2人が、いつ・どこから進むかを見る', desc: `どちらも家から駅へ。B さんは ${mins(t)}おくれて出発する`, fig: F.D.at(F.look(0, { upto: { A: -1, B: -1 }, marks: [mk(Q(0), Q(0), { id: 'sa', pen: 'a', yt: null })] })) });
     fromHome(ctxOf(b, F, 'A', [pa], ['A']), { ...A, name: 'A さん' }, va, F, { B: -1 });
     lineThrough(ctxOf(b, F, 'B', [pb], ['B']), 0, {
       label: 'B さんの式をつくる',
@@ -547,7 +547,7 @@ const readBase: Mod<ReadP> = {
     sub: '速さ・止まっていた時間',
     form: '折れ目の点の、単位は {b}\n時間 {0}\n家からの道のり {1}\n{a}',
     f: tripF,
-    o: [{ name: '求めるもの', items: [{ v: 'stop', t: '止まっていた時間' }, { v: 'first', t: 'はじめの速さ' }, { v: 'last', t: 'さいごの速さ' }, { v: 'fast', t: 'いちばん速い所' }] }, unitOpt],
+    o: [{ name: '求めるもの', items: [{ v: 'stop', t: '止まっていた時間' }, { v: 'first', t: 'はじめの速さ' }, { v: 'last', t: '最後の速さ' }, { v: 'fast', t: 'いちばん速い所' }] }, unitOpt],
     ex: [vals('read', ['0,10,15,25', '0,600,600,1400'], ['stop', 'm']), vals('read', ['0,15,25,40', '0,900,900,0'], ['last', 'm']), vals('read', ['0,12,20,30', '0,720,720,1920'], ['fast', 'm']), vals('read', ['0,2,3,4.5', '0,8,8,26'], ['last', 'km'])],
     note: '時間と道のりを、同じ数だけ「,」で区切ってならべる。時間は 0 から始める',
   },
@@ -557,11 +557,11 @@ const readBase: Mod<ReadP> = {
       q = rOpt(v, 0, ['stop', 'first', 'last', 'fast'] as const);
     if (q === 'stop' && !t.pcs.some((p) => p.a.n === 0)) throw new UserError('このグラフには、止まっている所（同じ道のりがつづく所）がありません。道のりを見直すか、ほかの問いを選んでください');
     if (q === 'first' && t.pcs[0].a.n === 0) throw new UserError('はじめの区間は、止まっています。ほかの問いを選んでください');
-    if (q === 'last' && t.pcs[t.pcs.length - 1].a.n === 0) throw new UserError('さいごの区間は、止まっています。ほかの問いを選んでください');
+    if (q === 'last' && t.pcs[t.pcs.length - 1].a.n === 0) throw new UserError('最後の区間は、止まっています。ほかの問いを選んでください');
     return { ...t, q, u };
   },
-  text: ({ ts, ds, q }) => `${{ stop: '止まっていた時間', first: 'はじめの速さ', last: 'さいごの速さ', fast: 'いちばん速い所' }[q]}を読む（${T(ts[ts.length - 1])}${U.t}で${T(ds[ds.length - 1])}${U.d}の所）`,
-  ask: (p) => ({ text: `${tripAsk(p)}\n${{ stop: `A さんが止まっていたのは、何${U.span}？`, first: `はじめの区間の速さは、${U.per}何 ${U.d}？`, last: `さいごの区間の速さは、${U.per}何 ${U.d}？`, fast: 'いちばん速く進んだのは、いつ？ その速さは？' }[p.q]}` }),
+  text: ({ ts, ds, q }) => `${{ stop: '止まっていた時間', first: 'はじめの速さ', last: '最後の速さ', fast: 'いちばん速い所' }[q]}を読む（${T(ts[ts.length - 1])}${U.t}で${T(ds[ds.length - 1])}${U.d}の所）`,
+  ask: (p) => ({ text: `${tripAsk(p)}\n${{ stop: `A さんが止まっていたのは、何${U.span}？`, first: `はじめの区間の速さは、${U.per}何 ${U.d}？`, last: `最後の区間の速さは、${U.per}何 ${U.d}？`, fast: 'いちばん速く進んだのは、いつ？ その速さは？' }[p.q]}` }),
   start: () => 'グラフから、動きを読み取る',
   solve(p) {
     const F = tripFig(p),
@@ -613,7 +613,7 @@ const readBase: Mod<ReadP> = {
       return b.done({ answer: `**${ties.map((i) => names[i]).join('**と**')}**、${mPer(v)}`, check: `ほかの区間は、${ix.filter((i) => !ties.includes(i)).map((i) => mPer(absQ(p.pcs[i].a))).join('、') || '同じ速さ'}。${ties.length === ix.length ? '' : `$${N(v)}$ がいちばん大きい！`}`, doneGoal: 'グラフから速さが読めた！' });
     }
     const i = p.q === 'first' ? 0 : p.pcs.length - 1;
-    const v = speedStep(b, F, p, c, i, `${p.q === 'first' ? 'はじめ' : 'さいご'}の線の傾きから、速さを求める`);
+    const v = speedStep(b, F, p, c, i, `${p.q === 'first' ? 'はじめ' : '最後'}の線の傾きから、速さを求める`);
     const q = p.pcs[i];
     return b.done({ answer: `**${U.per} $${N(v)}$ ${U.d}**${q.a.n < 0 ? '（家のほうへもどっている）' : ''}`, check: `${mPer(v)} で $${N(qsub(q.x1, q.x0))}$ ${U.t}進むと、$${N(v)}×${N(qsub(q.x1, q.x0))}=${N(qmul(v, qsub(q.x1, q.x0)))}$ ${U.d}。グラフのたての変化と合う！`, doneGoal: 'グラフから速さが読めた！' });
   },
@@ -629,7 +629,7 @@ const restBase: Mod<RestP> = {
     k: 'rest',
     name: '休む・往復する',
     group: '速さとグラフ',
-    sub: 'とちゅうの時刻や場所を式で',
+    sub: '途中の時刻や場所を式で',
     form: '折れ目の点の、単位は {b}\n時間 {0}\n家からの道のり {1}\n{a}\nその時間か、道のり：{2}',
     f: [...tripF, { name: '時間か道のり', ops: '.', size: 's' }],
     o: [{ name: '求めるもの', items: [{ v: 'at', t: 'その時間にいる場所' }, { v: 'when', t: 'その道のりの所にいる時' }] }, unitOpt],
@@ -652,7 +652,7 @@ const restBase: Mod<RestP> = {
   },
   text: ({ ts, ds, v, askX }) => `${T(ts[ts.length - 1])}${U.span}の動きのグラフ：${askX ? `${T(v)}${U.d}の所にいる時` : `${T(v)}${U.t}後にいる場所`}（最高${T(ds.reduce((a, b) => (lt(a, b) ? b : a)))}${U.d}）`,
   ask: (p) => ({ text: `${tripAsk(p)}\n${p.askX ? `家から ${mm(p.v)} の所にいるのは、出発してから何${U.t}後？ すべて答えよう。` : `出発してから ${mins(p.v)}後に、A さんは家から何 ${U.d} の所にいる？`}` }),
-  start: ({ askX }) => (askX ? 'その場所にいる時を、ぜんぶ求める' : 'その時刻にいる場所を求める'),
+  start: ({ askX }) => (askX ? 'その場所にいる時を、全部求める' : 'その時刻にいる場所を求める'),
   solve(p) {
     const F = tripFig(p, p.askX ? [p.v] : [yAt(p.pcs[pieceAt(p.pcs, p.v)], p.v)]),
       b = steps(),
@@ -751,7 +751,7 @@ const busBase: Mod<Bus> = {
     const x = qdiv(pt.b, qsub(v, pt.a)),
       y = qmul(v, x);
     const ok = le(x, ta) && le(pt.x0, x) && le(x, pt.x1);
-    /* グラフは、バスが着く所か、止まっている間で終わらせる（とちゅうで切れた短い線を残さない） */
+    /* グラフは、バスが着く所か、止まっている間で終わらせる（途中で切れた短い線を残さない） */
     const need = Math.max(qnum(pt.x1), Math.min(qnum(ta), qnum(pt.x1) + qnum(s) * 0.8));
     const pcs: Pc[] = [];
     for (let k = 0; k < 9 && qnum(seg(k).x0) < need - 1e-9; k++) {
@@ -797,9 +797,9 @@ const busBase: Mod<Bus> = {
     if (!ok) {
       b.add([say(`A さんは ${mins(ta)}後に公園に着く`)], {
         label: '線が交わるかを見る',
-        goal: `「${names[target]}」の線と交わるかを、たしかめる`,
+        goal: `「${names[target]}」の線と交わるかを、確かめる`,
         desc: `バスの「${names[target]}」が A さんの所へ来る前に、A さんは公園に着いている`,
-        quiz: choose(`A さんは、とちゅうで${over ? '次のバスに追いこされる' : 'もどるバスと出会う'}？`, `${word}ことはない`, [[`${word}`, '2本の線が交わっているかを、グラフで見よう']]),
+        quiz: choose(`A さんは、途中で${over ? '次のバスに追いこされる' : 'もどるバスと出会う'}？`, `${word}ことはない`, [[`${word}`, '2本の線が交わっているかを、グラフで見よう']]),
         why: why('線が交わらないと、どうなるの？', '同じ時刻に、同じ場所にいることがない。', [{ play: [0.3, 0.7, 1].map((k) => F.D.at(F.look(F.X * k, { now: ['A', 'B'] }))), ms: 1100, note: '時刻を進めて、場所を見くらべよう' }]),
         ...F.D.run(0, F.X, (t) => F.look(t, { now: ['A', 'B'] }), 2600),
         fresh: true,
@@ -922,7 +922,7 @@ const gapBase: Mod<Gap> = {
     });
     const b = steps();
     const c: Ctx = { ...ctxOf(b, F, 'f', pcs, ['A さんだけが進む間', 'B さんが追いかける間']), yn: '2人の間の道のり' };
-    b.start([], { label: '動きをたしかめる', goal: '何を $y$ とするのかを、たしかめる', desc: '緑のしるしが、2人の間の道のり。これを $y$ とする', fig: F.D.at(F.look(qnum(t) * 0.6, { upto: { f: -1 } })) });
+    b.start([], { label: '動きを確かめる', goal: '何を $y$ とするのかを、確かめる', desc: '緑のしるしが、2人の間の道のり。これを $y$ とする', fig: F.D.at(F.look(qnum(t) * 0.6, { upto: { f: -1 } })) });
     const pr = (u: number, up: Record<string, number>): Look => F.look(u, { upto: up, now: ['f'] });
     b.add([ctr(`y=${lin(va, Q(0))}\u3000(${dom(pcs[0])})`)], {
       label: 'A さんだけが進む間の式',

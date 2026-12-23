@@ -6,7 +6,7 @@
  * 1. 分数の式の和・差（fracSum）：通分 → 1つの分数 → 分子のかっこ → 集める → まとめる → 約分
  *      const its = itemsOf('[2x-y/3]-[x+3y/2]');                      // algebra.ts で読む
  *      b.start(calc0(fracCards(its)), { … });                          // はじめの行（問題の式）は、使う単元が出す
- *      const r = fracSum(b, its, { line: calc });                      // あとの行をぜんぶ足す
+ *      const r = fracSum(b, its, { line: calc });                      // あとの行を全部足す
  *      return b.done({ answer: `$${r.mx}$`, … });                      // r.mx は '[x-11y/6]'
  *    出てくる行：
  *        [(2x-y)×2/3×2]-[(x+3y)×3/2×3]     分母と分子に、同じ数をかける
@@ -35,7 +35,7 @@
  *      fracSum(b, its, { line: calc, pic });                           // pic を渡すと、fine: true と同じ細かさになる
  *    ・fracPic   帯を分母の数だけに切り分けて、分子の数だけぬる。通分すると、同じ所がもっと細かく切れる（大きさは変わらない）。
  *                1つの分数にまとめると、ぬった所が分子の上に集まり、分母が1つに重なる。
- *    ・coefPic   [1/2]x+[1/3]x や 1.5x-0.3x の、係数のたし算・ひき算を、ます目の数で見せる（同じ文字の項だけ、3項まで）。
+ *    ・coefPic   [1/2]x+[1/3]x や 1.5x-0.3x の、係数のたし算・ひき算を、マス目の数で見せる（同じ文字の項だけ、3項まで）。
  *                collectFrac(b, ts, { line, pic: coefPic(ts) })。小数のときは first・over・end を、使う単元が手につける。
  *    ・passing(前の図, [[図, 時間の割合], …]) … 図を順に通る動き（tween）を作る。同じ図を2回続けると、その間は止まって見える。
  *
@@ -48,7 +48,7 @@
  *   ・timesFrac の fig: (k) => ({ fig, tween, ms }) で、約分した手（'cut'）と、（ ）をつけた手（'par'）に、自分の図をつけられる。
  *
  * ---- できないこと ----
- *   ・分母に文字がある式、分子に小数がある式（小数は、先に分数になおしてから渡す）、入れ子のかっこ。
+ *   ・分母に文字がある式、分子に小数がある式（小数は、先に分数に直してから渡す）、入れ子のかっこ。
  *   ・fracPic は、項や分数が3つまで、分母が24まで。coefPic は、文字の項だけ。
  *   ・図のある問題で pic を渡さないと、前の図がそのまま残る。 */
 import { Q, Q0, gcd, lcm, qabs, qadd, qeq, qmul, qneg, type Rat } from '../core/rational.ts';
@@ -239,7 +239,7 @@ export function pickEnv(vars: readonly string[], f: (env: Env) => Rat, ok: (v: R
 
 /** 画面から渡ってくる t は、もう ease がかかっている。何段階かに分けて動かすために、もとの時間の割合にもどす */
 const unease = (u: number): number => (u < 0.5 ? Math.cbrt(u / 4) : 1 - Math.cbrt(2 * (1 - u)) / 2);
-/** とちゅうの形を、1枚の図にする（線は、引かれている途中の長さにする） */
+/** 途中の形を、1枚の図にする（線は、引かれている途中の長さにする） */
 function still(a: Scene, b: Scene, t: number): Scene {
   const f = frameAt(a, b, t);
   const els = f.els.flatMap(({ e, draw }): El[] => {
@@ -277,7 +277,7 @@ interface Strip {
   neg: boolean;
   /** 帯1本分の大きさを表す式 */
   whole: string;
-  /** はじめに d 等分して a こぬる。通分すると、1ますが f こに切れる */
+  /** はじめに d 等分して a こぬる。通分すると、1マスが f こに切れる */
   a: number;
   d: number;
   f: number;
@@ -485,7 +485,7 @@ export function fracPic(its: readonly Item[], look?: Look): FracPic | null {
   return p.ok ? p : null;
 }
 
-/* ---- 図：係数を、ます目の数で見せる ---- */
+/* ---- 図：係数を、マス目の数で見せる ---- */
 
 const CX = 4,
   CW = 236,
@@ -494,7 +494,7 @@ const CX = 4,
 /** 係数が分数・小数の項のたし算・ひき算の図。1本の帯が、文字1つ分。負の項は、色をぬらないます */
 export class CoefPic {
   readonly first: Scene;
-  /** 1ますは、文字の L 分の1 */
+  /** 1マスは、文字の L 分の1 */
   readonly L: number;
   private readonly ts: readonly Term[];
   private readonly l: string;
@@ -523,24 +523,24 @@ export class CoefPic {
   of(ts: readonly Term[]): boolean {
     return ts.length === this.ts.length && ts.every((t) => this.ts.some((u) => u.id === t.id && qeq(u.c, t.c)));
   }
-  /** 図にできるか（ますが細かすぎないか） */
+  /** 図にできるか（マスが細かすぎないか） */
   get ok(): boolean {
     return this.W / this.L >= 6;
   }
-  /** 通分した：ますが細かくなって、大きさがそろう */
+  /** 通分した：マスが細かくなって、大きさがそろう */
   same(): Shot {
     const s = this.bars(true);
     this.last = s;
     return { fig: s, ms: 1400 };
   }
-  /** 1本の帯に集める。負のますは、正のますに重なって、うち消し合う */
+  /** 1本の帯に集める。負のマスは、正のマスに重なって、うち消し合う */
   over(): Shot {
     const a = this.last,
       s = this.one(true);
     this.last = s;
     return { fig: s, tween: passing(a, [[this.one(false), 0.6], [s, 0.4]]), ms: 2200 };
   }
-  /** 残ったますを数える。den は、1ますの大きさ（省くと、通分したまま） */
+  /** 残ったマスを数える。den は、1マスの大きさ（省くと、通分したまま） */
   end(r: Term, den: number = this.L): Shot {
     const a = this.last,
       s = this.rest(r, den);
@@ -569,7 +569,7 @@ export class CoefPic {
     const u = this.W / den;
     return boxAt(id, CX + j * u, this.y(i), u, CH, k === 'gone' ? { pen: 'g', fill: 0.1, w: 1.2, dash: true } : { pen: this.pen, fill: k === 'neg' ? 0.05 : 0.42, w: 1.6 });
   }
-  /** 1ますが 1/den のとき、何ます分か */
+  /** 1マスが 1/den のとき、何マス分か */
   private count(t: Term, den: number): number {
     return (Math.abs(t.c.n) * den) / t.c.d;
   }
@@ -587,12 +587,12 @@ export class CoefPic {
         txt(`n${i}`, at(CX + CW + 9, this.y(i) + CH / 2), this.label(t, den), { size: 15, anchor: 'l', pen: this.pen }),
       ];
     });
-    return this.paper(els, `${this.ts.map((t) => plainL(nMx(t.c, this.dec)) + plainL(this.l)).join(' と ')} を、帯のますの数で表した図`);
+    return this.paper(els, `${this.ts.map((t) => plainL(nMx(t.c, this.dec)) + plainL(this.l)).join(' と ')} を、帯のマスの数で表した図`);
   }
   private cells(neg: boolean): string[] {
     return this.ts.flatMap((t, i) => (t.c.n < 0 === neg ? Array.from({ length: this.count(t, this.L) }, (_, j) => `c${i}-${this.L}-${j}`) : []));
   }
-  /** 1本の帯に重ねた形。gone なら、うち消し合うますに、ななめ線を引く */
+  /** 1本の帯に重ねた形。gone なら、うち消し合うマスに、ななめ線を引く */
   private one(gone: boolean): Scene {
     const P = this.cells(false),
       M = this.cells(true),
@@ -609,7 +609,7 @@ export class CoefPic {
       ...(gone ? less.map((_, j) => seg(`x${j}`, at(CX + (m + j) * u + 1.5, y + CH - 2), at(CX + (m + j + 1) * u - 1.5, y + 2), { pen: 'e', w: 1.7, enter: 'fade' })) : []),
       txt('sum', at(CX + CW / 2, this.y(1) + CH / 2), coefSum(this.ts), { size: 16, pen: this.pen }),
     ];
-    return this.paper(els, '係数のますを、1本の帯に集めた図。正と負のますは、重なって打ち消し合う');
+    return this.paper(els, '係数のマスを、1本の帯に集めた図。正と負のマスは、重なって打ち消し合う');
   }
   private rest(r: Term, den: number): Scene {
     const P = this.cells(false),
@@ -621,7 +621,7 @@ export class CoefPic {
       ...Array.from({ length: n }, (_, j) => this.box(den === this.L ? big[j] : `e${den}-${j}`, 0, j, den, r.c.n < 0 ? 'neg' : 'on')),
       txt('sum', at(CX + CW / 2, this.y(1) + CH / 2), this.label(r, den), { size: 16, pen: this.pen }),
     ];
-    return this.paper(els, `残ったますは ${n} こ`);
+    return this.paper(els, `残ったマスは ${n} こ`);
   }
 }
 /** 係数が分数・小数の項（同じ文字の、2〜3項）の図。図にできなければ null */
@@ -672,7 +672,7 @@ export function whyNumPar(its: readonly Item[]): Why {
       note: f > 1 ? `分子の ${eachOf(g.ts)} にも、$${f}$ をかけることになる` : '分子は、ひとまとまりの式',
     },
   ];
-  if (env && badV && k > 1 && !qeq(badV, env.v)) blocks.push({ text: `${env.text} を入れて、たしかめよう。\n$${from}$ は $${nMx(env.v)}$、$${good}$ も $${nMx(env.v)}$ で同じ。（ ）を忘れた $${bad}$ は $${nMx(badV)}$ になって、ちがう値だよ。` });
+  if (env && badV && k > 1 && !qeq(badV, env.v)) blocks.push({ text: `${env.text} を入れて、確かめよう。\n$${from}$ は $${nMx(env.v)}$、$${good}$ も $${nMx(env.v)}$ で同じ。（ ）を忘れた $${bad}$ は $${nMx(badV)}$ になって、ちがう値だよ。` });
   else blocks.push({ text: `$${from}$ は $(${plainMx(g.ts)})÷${g.c.d}$ のこと。分子は、もともと（ ）に入っているのと同じだよ。` });
   return why(
     'なぜ、分子に（ ）をつけるの？',
@@ -1018,7 +1018,7 @@ function finish(N: Num, ts0: Term[], B: string, D: string, o: FracOpt): FracRes 
       label: '− を分数の前に出す',
       goal: '見やすい形にする',
       desc: '分子の $-$ は、分数の前に書いてもよい',
-      why: why('なぜ、− を前に出していいの？', '負の数を正の数でわると、答えは負の数。だから、**分数ぜんたいが負**になる。', [{ lines: [calc0(`[${termMx(ts[0])}/${d}]`), calc(`(${termMx(ts[0])})÷${d}`), calc(`-[${termMx(t)}/${d}]`)] }]),
+      why: why('なぜ、− を前に出していいの？', '負の数を正の数でわると、答えは負の数。だから、**分数全体が負**になる。', [{ lines: [calc0(`[${termMx(ts[0])}/${d}]`), calc(`(${termMx(ts[0])})÷${d}`), calc(`-[${termMx(t)}/${d}]`)] }]),
     });
   }
   return resOf(ts, d);
@@ -1148,12 +1148,12 @@ function quizCoef(g: readonly Term[], n: Term): Quiz[] {
   const nn = g.reduce((a, t) => a + t.c.n, 0),
     dd = g.reduce((a, t, i) => (i ? a + (t.c.n < 0 ? -t.c.d : t.c.d) : t.c.d), 0);
   const w = g.slice(1).reduce((a, t) => qadd(a, qneg(t.c)), g[0].c);
-  /* 項が多いときは、問いの文に式ぜんぶを書かない */
+  /* 項が多いときは、問いの文に式全部を書かない */
   return choose(g.length > 4 || emOf(plainMx(g)) > 18 ? '係数をまとめると、どれ？' : `$${plainMx(g)}$ は、どれ？`, show(n.c), [
     dd !== 0 && nn !== 0 && [show(Q(nn, dd)), '分母どうし・分子どうしを、そのまま計算しないよ。先に通分しよう'],
     w.n !== 0 && [show(w), '符号も、係数といっしょに計算しよう'],
     l !== '' && n.c.n !== 0 && [show(n.c, false), `計算したのは係数だけ。$${l}$ は、そのまま残るよ`],
-    n.c.n !== 0 && [show(qneg(n.c)), '通分したあとの分子の符号を、たしかめよう'],
+    n.c.n !== 0 && [show(qneg(n.c)), '通分したあとの分子の符号を、確かめよう'],
     l !== '' && [show(qadd(n.c, Q(1))), '通分して、分子どうしを計算しよう'],
   ], undefined, sameExpr);
 }
@@ -1221,6 +1221,6 @@ function quizTimes(m: Rat, g: Group, out: Group): Quiz[] {
   return choose(k.d === 1 ? '約分すると、どれ？' : '計算すると、どれ？', `$${plainMx([out])}$`, [
     k.d === 1 && !qeq(k, Q(1)) && [`$${s}${s ? `(${plainMx(first)})` : plainMx(first)}$`, '分子は、ひとまとまり。（ ）をつけて、全部の項にかけよう'],
     [`$${s}${Math.abs(m.n)}(${plainMx(g.ts)})$`, `分母の $${g.c.d}$ でわるのを、忘れずに`],
-    [`$${plainMx([{ ...out, c: qneg(out.c) }])}$`, '前の符号を、もう一度たしかめよう'],
+    [`$${plainMx([{ ...out, c: qneg(out.c) }])}$`, '前の符号を、もう一度確かめよう'],
   ], undefined, sameExpr);
 }

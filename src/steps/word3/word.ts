@@ -194,7 +194,7 @@ export const ansSet = (s: string): string =>
     .filter(Boolean)
     .sort()
     .join('|');
-/** さいごの問い「きかれたことに、どう答える？」。ならべる順番だけがちがう、正しい答えは、まちがいから自動で除く */
+/** 最後の問い「きかれたことに、どう答える？」。ならべる順番だけがちがう、正しい答えは、まちがいから自動で除く */
 export const askAns = (ok: string, ng: (Ng | null | undefined | false)[]): Quiz[] => choose('きかれたことに、どう答える？', ok, ng.filter((n): n is Ng => !!n && ansSet(n[0]) !== ansSet(ok)));
 
 /* ---- 図の小さな部品（座標は px。左上が (0, 0)） ---- */
@@ -249,7 +249,7 @@ function tieAns(s: string): string {
   return wide > 9 && s.split('、').length === 2 ? s.replace('、', '、\n') : s;
 }
 const tieWhy = (w: Why): Why => ({ ...w, title: tie(w.title), rule: tie(w.rule), ...(w.warn ? { warn: tie(w.warn) } : {}), blocks: w.blocks.map((b) => ('text' in b ? { text: tie(b.text) } : b.note ? { ...b, note: tie(b.note) } : b)) });
-/** 1問の中の文を、ぜんぶ tie にとおす */
+/** 1問の中の文を、全部 tie にとおす */
 export const tieAll = (s: KitSolution): KitSolution => ({
   ...s,
   S: s.S.map((r) => ({ ...r, desc: tie(r.desc), ...(r.why ? { why: tieWhy(r.why) } : {}) })),

@@ -228,7 +228,7 @@ function read(v: Vals): P {
         const side = s.side[1] + 1;
         if (c > 48 || (f.length > 1 && !gridFits(side, c / side))) err(`${a} の約数は ${c} 個もあり、画面に書ききれません。「個数だけ」をえらぶか、もっと小さい数にしてください`);
       }
-      return { text: `${a} の約数${w === 'all' ? 'をすべて' : 'の個数'}`, ask: { text: w === 'all' ? `$${a}$ の約数を、すべて求めよう。` : `$${a}$ の約数は、何個あるかな？` }, start: w === 'all' ? `${a} の約数を ぜんぶ見つける` : `${a} の約数の個数を求める`, solve: () => solveDivs(a, w) };
+      return { text: `${a} の約数${w === 'all' ? 'をすべて' : 'の個数'}`, ask: { text: w === 'all' ? `$${a}$ の約数を、すべて求めよう。` : `$${a}$ の約数は、何個あるかな？` }, start: w === 'all' ? `${a} の約数を 全部見つける` : `${a} の約数の個数を求める`, solve: () => solveDivs(a, w) };
     }
     case 'gcm': {
       const a = readList(v),
@@ -280,7 +280,7 @@ function read(v: Vals): P {
       if (L % G) err('最小公倍数は、最大公約数の倍数になるはずです。数を見直してください');
       if (L === G) err('最大公約数と最小公倍数が同じなら、2つの数も同じ数です。ちがう数を入れてください');
       if (pairsGl(G, L).length > 8) err('組が多すぎます。もっと小さい数にしてください');
-      return { text: `最大公約数 ${G}、最小公倍数 ${L} の2つの数`, ask: { text: `最大公約数が $${G}$、最小公倍数が $${L}$ になる2つの自然数の組を、すべて求めよう。` }, start: '2つの数の組を ぜんぶ求める', solve: () => solveGl2(G, L) };
+      return { text: `最大公約数 ${G}、最小公倍数 ${L} の2つの数`, ask: { text: `最大公約数が $${G}$、最小公倍数が $${L}$ になる2つの自然数の組を、すべて求めよう。` }, start: '2つの数の組を 全部求める', solve: () => solveGl2(G, L) };
     }
     case 'rem': {
       const M = n(0, '1つめの数', 2, 10000),
@@ -304,7 +304,7 @@ function read(v: Vals): P {
       if (r >= Math.min(a, c)) err('あまりは、わる数より小さい数にしてください');
       if (lcmAll([a, c]) > 1e6) err('公倍数が大きくなりすぎます。もっと小さい数にしてください');
       if (lremAns(a, c, r, min) < 1) err('答えが 0 になってしまいます。「何以上」を大きくしてください');
-      return { text: `${a} でも ${c} でも ${r} あまる、${min} 以上の数`, ask: { text: `$${a}$ でわっても $${c}$ でわっても $${r}$ あまる自然数がある。\n$${min}$ 以上で、いちばん小さい数を求めよう。` }, start: '□ にあてはまる数を求める', solve: () => solveLrem(a, c, r, min) };
+      return { text: `${a} でも ${c} でも ${r} あまる、${min} 以上の数`, ask: { text: `$${a}$ でわっても $${c}$ でわっても $${r}$ あまる自然数がある。\n$${min}$ 以上で、いちばん小さい数を求めよう。` }, start: '□ に当てはまる数を求める', solve: () => solveLrem(a, c, r, min) };
     }
     case 'tile': {
       const H = n(0, 'たて', 1, 1000),
@@ -366,7 +366,7 @@ function read(v: Vals): P {
       return { text: `みかん${A}個とりんご${B}個を分ける`, ask: { text: `みかん $${A}$ 個と、りんご $${B}$ 個を、何人かに同じ数ずつ分ける。\n${how}\n人数をできるだけ多くすると、何人に分けられるかな？` }, start: 'できるだけ多い人数を求める', solve: () => solveShare(q) };
     }
     default:
-      return err('この問題は開けませんでした。型をえらびなおしてください');
+      return err('この問題は開けませんでした。型をえらび直してください');
   }
 }
 

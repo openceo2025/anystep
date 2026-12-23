@@ -27,7 +27,7 @@ interface AbO {
   m?: number;
   /** y 座標の大きさの上限 */
   y?: number;
-  /** y 軸の両がわ（true）／同じがわ（false）／どちらでも */
+  /** y 軸の両側（true）／同じがわ（false）／どちらでも */
   opp?: boolean;
   /** 左右対称（p＝−q）でもよい */
   even?: boolean;

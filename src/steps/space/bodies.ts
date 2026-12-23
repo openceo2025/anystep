@@ -1,6 +1,6 @@
 /* 立体の計算：名前のついた立体（直方体・三角柱など）と、辺・面の位置関係、正多面体。画面には依存しない。
  *
- * 位置関係は、ぜんぶ座標から計算する（「AB と平行なのは DC」のような表を手で書かない。書きまちがいを防ぐため）。 */
+ * 位置関係は、全部座標から計算する（「AB と平行なのは DC」のような表を手で書かない。書きまちがいを防ぐため）。 */
 import { UserError } from '../../core/step.ts';
 import { add3, edgeKey, mul3, prism, pyramid, rect, regular, type Cam, type P3, type Solid } from '../../figure/solid.ts';
 import type { P2 } from '../../figure/geom.ts';
@@ -39,7 +39,7 @@ export const BODY: Record<BodyK, Body> = {
 };
 export const bodyOf = (k: string): Body => {
   const b = BODY[k as BodyK];
-  if (!b) throw new UserError('立体を、えらびなおしてください');
+  if (!b) throw new UserError('立体を、えらび直してください');
   return b;
 };
 
@@ -140,7 +140,7 @@ export function relFF(s: Solid, f: number, g: number): FF {
 
 /* ---- 正多面体 ---- */
 
-/** 頂点の集まりから、いちばん外がわの面をさがして立体にする（面が3角形でなくてもよい） */
+/** 頂点の集まりから、いちばん外側の面をさがして立体にする（面が3角形でなくてもよい） */
 export function hull(v: P3[]): Solid {
   const fs = new Map<string, number[]>();
   const n = v.length;

@@ -1,4 +1,4 @@
-/* 二等分線と長さの応用。2つの二等分線の交点を通る平行線（まわりの長さ）と、直角三角形の合同でわかる「点と直線の距離」（面積）。 */
+/* 二等分線と長さの応用。2つの二等分線の交点を通る平行線（まわりの長さ）と、直角三角形の合同で分かる「点と直線の距離」（面積）。 */
 import { Q, qadd, qmul, qsub, type Rat } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
 import { angleScene, carry, wedge, type AngSpec, type LineSpec } from '../../figure/anglefig.ts';
@@ -133,8 +133,8 @@ export const peri: Sub<PeriP> = {
       tween: carry(f(1), f(2), [{ id: 'b3', from: 'b2', via: 'slide-turn', spin: 180 }]),
       ms: 2000,
       quiz: choose('$DE//BC$ から、$∠IBC$ と等しい角は？', '$∠DIB$', [
-        ['$∠EIC$', '$∠IBC$ の錯角は、線分 $BI$ をはさんだ反対がわ。$CI$ の角ではないよ'],
-        ['$∠ADI$', '$∠ADI$ は、$∠B$ **ぜんたい** の同位角だよ'],
+        ['$∠EIC$', '$∠IBC$ の錯角は、線分 $BI$ をはさんだ反対側。$CI$ の角ではないよ'],
+        ['$∠ADI$', '$∠ADI$ は、$∠B$ **全体** の同位角だよ'],
       ]),
       why: why('なぜ、錯角は等しいの？', '平行な2直線に $BI$ が交わると、$I$ と $B$ に **同じ傾きの角** ができる。', [{ fig: f(2), note: '$∠IBC$ を $BI$ にそってすべらせ、半回転させると、$∠DIB$ にぴったり重なる' }]),
     });
@@ -150,7 +150,7 @@ export const peri: Sub<PeriP> = {
       why: why('なぜ、角が等しいと、辺も等しいの？', '$D$ の角を2等分する線で折ると、2つの ● が重なり、$DB$ と $DI$ も重なる。', [{ lines: [eq('∠DBI=∠DIB', 'DB=DI', '→')], note: '2つの角が等しい三角形は、二等辺三角形' }], '等しい辺は、等しい角の**向かいの辺**。'),
     });
     b.add(ctr('#d{∠EIC}=#d{∠ICB}'), {
-      label: '右がわも、同じように',
+      label: '右側も、同じように',
       goal: '右の三角形でも、等しい角をさがす',
       desc: '$DE//BC$ で、こんどは $CI$ をはさんだ錯角。3つめの ○ がつく',
       fig: f(4),
@@ -196,8 +196,8 @@ export const peri: Sub<PeriP> = {
       quiz: choose('$△ADE$ のまわりの長さは？', M(cm(sum)), ngv(sum, [
         [cm(half(sum)), half(sum), '半分にする所は、どこにも無いよ。$AB+AC$ のままでよい'],
         [cm(twice(sum)), twice(sum), '2倍にする所は、どこにも無いよ。$AB+AC$ のままでよい'],
-        [cm(qadd(sum, Q(1))), qadd(sum, Q(1)), 'たし算を、もう一度たしかめよう'],
-        [cm(p.ab), p.ab, 'それは $AB$ だけ。右がわの $AC$ もたそう'],
+        [cm(qadd(sum, Q(1))), qadd(sum, Q(1)), 'たし算を、もう一度確かめよう'],
+        [cm(p.ab), p.ab, 'それは $AB$ だけ。右側の $AC$ もたそう'],
       ])),
     });
     return b.done({ answer: M(cm(sum)), check: `$DE=DB+EC$ だから、${M('AD+DE+EA=AB+AC')}。$BC$ の長さを使わなくても求められる`, doneGoal: 'まわりの長さが分かった' });
@@ -238,7 +238,7 @@ function areaGeo(p: AreaP): { P: Record<string, P2>; exact: boolean } {
 interface AreaFig {
   /** 1 二等分線、2 垂線、3 合同、4 DH の長さ、5 面積 */
   st: number;
-  /** BD で折っているとちゅう（0〜1） */
+  /** BD で折っている途中（0〜1） */
   k?: number;
   blank?: boolean;
 }
@@ -258,7 +258,7 @@ function areaFig(p: AreaP, o: AreaFig): Scene {
   }
   const h = st >= 4,
     out = Math.atan2(P.H[1] - P.D[1], P.H[0] - P.D[0]);
-  /* DH の長さは、線の下がわ（B のほう）に、文字の分だけ離して書く */
+  /* DH の長さは、線の下側（B のほう）に、文字の分だけ離して書く */
   const m = mid(P.D, P.H),
     hp: P2 = [m[0] - 20 * Math.sin(out), m[1] + 20 * Math.cos(out)];
   return angleScene({

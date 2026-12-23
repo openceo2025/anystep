@@ -78,9 +78,9 @@ function solveHalf(p: Half): ReturnType<Mod<Half>['solve']> {
     fig: sc(R.at(2, { yt: on, rays: on }), `端の点から、y 軸の ${alt(N(y))} へ`),
     fresh: true,
     quiz: choose(`$x=${N(x)}$ のとき、$y$ の値は？`, `$y=${N(y)}$`, [
-      x.n !== 0 && [`$y=${N(qadd(qneg(qmul(l.a, x)), l.b))}$`, '負の数をかけるときの符号を、たしかめよう'],
+      x.n !== 0 && [`$y=${N(qadd(qneg(qmul(l.a, x)), l.b))}$`, '負の数をかけるときの符号を、確かめよう'],
       l.b.n !== 0 && [`$y=${N(qmul(l.a, x))}$`, `$${sOf(l, l.b)}$ を、わすれずに計算しよう`],
-      [`$y=${N(qneg(y))}$`, '符号を、もう一度たしかめよう'],
+      [`$y=${N(qneg(y))}$`, '符号を、もう一度確かめよう'],
       [`$y=${N(qadd(y, Q(1)))}$`, 'もう一度、ていねいに計算してみよう'],
     ]),
   });

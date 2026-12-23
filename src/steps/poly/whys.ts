@@ -61,7 +61,7 @@ export function whyCoef(g: readonly Term[], others: readonly Term[]): Why {
     one = g.find((t) => qeq(qabs(t.c), Q1));
   if (!l) return why('数の項は、どう計算するの？', '文字の無い項（定数項）も、同類項どうし。ふつうの正負の数の計算をする。', [{ lines: [calc0(plainMx(g)), calc(termMx(r))] }]);
   const o = others.find((t) => monoDeg(t.m) && monoKey(t.m) !== monoKey(g[0].m));
-  return why('なぜ、係数だけを計算するの？', `$${l}$ が**何こ分あるか**を数えている。だから、計算するのは係数だけで、$${l}$ はそのまま。`, [
+  return why('なぜ、係数だけを計算するの？', `$${l}$ が**何個分あるか**を数えている。だから、計算するのは係数だけで、$${l}$ はそのまま。`, [
     { lines: [calc0(plainMx(g)), calc(coefSum(g)), ...(coefSum(g) === termMx(r) ? [] : [calc(r.c.n === 0 ? '0' : termMx(r))])], note: one ? `$${termMx(one)}$ の係数は $${nMx(one.c)}$。1 を書かないだけで、ちゃんとある` : `$${l}$ を1つのまとまりと見る` },
     ...(o ? [{ text: `$${l}$ と $${monoMx(o.m)}$ は、${monoKey(o.m).replace(/[0-9]/g, '') === monoKey(g[0].m).replace(/[0-9]/g, '') ? '指数' : '文字'}がちがう。べつべつに数えよう。` }] : []),
   ], `$${l}$ どうしをたしても、$${l}$ の指数はふえない。`);
@@ -81,7 +81,7 @@ export function whyStop(ts: readonly Term[]): Why {
   const v1 = valOf(s, env),
     v2 = valOf(wrong, env);
   return why(y ? `なぜ、${plain(x)} と ${plain(y)} はまとめられないの？` : `なぜ、${plain(x)} と数はまとめられないの？`, '文字の部分がちがう項は、**種類がちがうもの**。1つの項にはできない。', [
-    ...films(vars, (st) => [{ zs: [{ id: 'z', rows: [[st.blk(a), st.blk(b)]] }], alt: `${plain(s)} のタイル。形がちがう` }], '形がちがうタイルは、まとめて「何こ」と数えられない'),
+    ...films(vars, (st) => [{ zs: [{ id: 'z', rows: [[st.blk(a), st.blk(b)]] }], alt: `${plain(s)} のタイル。形がちがう` }], '形がちがうタイルは、まとめて「何個」と数えられない'),
     ...(qeq(v1, v2) ? [] : [{ text: `${vars.map((v) => `$${v}=${nMx(env[v])}$`).join('、')} を入れると、$${s}$ は $${nMx(v1)}$。$${wrong}$ だと $${nMx(v2)}$ になって、ちがう式だと分かるよ。` }]),
   ], `$${wrong}$ とまとめないように。`);
 }

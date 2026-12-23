@@ -50,7 +50,7 @@ function preview(s: Any, v: Vals): Scene | null {
     return s.fig(s.read(v));
   } catch (e) {
     if (!(e instanceof UserError)) throw e;
-    /* 欄がぜんぶうまっているのに読めないときは、前の図のまま */
+    /* 欄が全部うまっているのに読めないときは、前の図のまま */
     if (v.f.length && v.f.every((f) => f.length)) return null;
     for (const ex of s.kind.ex) {
       try {

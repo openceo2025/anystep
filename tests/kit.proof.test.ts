@@ -65,7 +65,7 @@ const proofOf = (c: Case): Proof => {
   return q.proof;
 };
 const pick = (t: string): Proof => proofOf(CASES.find((c) => c.t === t)!);
-/** 途中式ぜんぶ。言えないときは、足りないものをさがす途中式 */
+/** 途中式全部。言えないときは、足りないものをさがす途中式 */
 function solve(c: Case, cand: readonly Fact[] = []): KitSolution {
   const q = prepare(c.g, c.h, c.goal, c.packs);
   assert.ok(q, `図をかけない：${c.t}`);
@@ -77,7 +77,7 @@ function solve(c: Case, cand: readonly Fact[] = []): KitSolution {
   w.all();
   return b.done({ answer: '証明できた', check: checkText(q.proof), doneGoal: '仮定から結論まで、つながった！' });
 }
-/** 途中式の中の、文と式ぜんぶ（図の中の文字は、のぞく） */
+/** 途中式の中の、文と式全部（図の中の文字は、のぞく） */
 function words(x: unknown): string[] {
   if (typeof x === 'string') return [x];
   if (Array.isArray(x)) return x.flatMap(words);
@@ -144,7 +144,7 @@ test('部品：長さの数は、点の名前やほかの数をかくさない',
     const sides = [...new Map(sidesOf(a, b).flatMap((f) => [f.a, f.b!]).map((s) => [d.segKey(s), s])).values()];
     const marks = sides.map((s, i): Mark => ({ f: lenS(s, V[i % V.length]), role: 'given' }));
     const F = new ProofFig(d);
-    /* 1つずつのときも、ぜんぶ書いたときも */
+    /* 1つずつのときも、全部書いたときも */
     for (const ms of [...marks.map((m) => [m]), marks])
       for (const [s, u] of [[F.scene({ alt: '図', marks: ms }), t], [F.apart(a, b, { alt: '図', marks: ms }), `${t}（取り出した図）`]] as const) {
         assert.ok(s.els.filter(isLen).length >= ms.length, `${u}：数が出ていない`);
@@ -210,7 +210,7 @@ test('部品：取り出す動き・重ねる動きの途中で、名前どう�
         for (const x of L) for (const y of L) if (x.e.id < y.e.id) assert.ok(gap(x.r, y.r) >= -1, `${t}：${way}動きの ${i / 50} で、${x.e.id} と ${y.e.id} が重なる`);
       }
     }
-    /* 取り出したあとは、2つの三角形の名前が、ぜんぶ見える */
+    /* 取り出したあとは、2つの三角形の名前が、全部見える */
     assert.equal(tagsOf(F.pull(a, b, look)(1)).filter((x) => /^[ab]v\d/.test(x.e.id)).length, 6, t);
   }
 });

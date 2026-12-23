@@ -7,7 +7,7 @@
  *   ・ひく       …… 下の式のタイルが1枚ずつ裏返って（点線の、負のタイルになって）、上の式と重なり、同じ文字が消える
  *   ・代入する   …… y のタイル1枚1枚が、つつみ（2x−3 など）に変わる。y が2枚なら、つつみも2つ
  *   ・係数でわる …… 数の箱が同じ数に分かれて、1組だけが残る
- *   ・値が分かる …… もとの式のタイルが数に変わり、さいごは2つの式とも数だけになって、たしかめになる
+ *   ・値が分かる …… もとの式のタイルが数に変わり、最後は2つの式とも数だけになって、たしかめになる
  *
  * 書く人は「この手のあと、どの行に、どの項があるか」（TileView）を渡すだけでよい。前の図の同じ id の項から、動きを自動で作る。
  * タイルが多くて入らない問題では、字を1枚ずつ書かずに帯にし、それでも入らなければ、1つの項を1枚の札にする。 */
@@ -111,7 +111,7 @@ interface Cell {
   v?: string;
   fs?: number;
   o: number;
-  /** 字のこさ */
+  /** 字残さ */
   lo?: number;
   hot?: boolean;
 }
@@ -184,7 +184,7 @@ interface Move {
   /** はじめ・おわりの形。a が無ければ新しく出る、b が無ければ消える */
   a?: Cell;
   b?: Cell;
-  /** 消えるときに向かう所、とちゅうで寄る所 */
+  /** 消えるときに向かう所、途中で寄る所 */
   dest?: Cell;
   via?: Cell;
   /** 動く時間（0〜1 の中の、どこからどこまで） */
@@ -216,12 +216,12 @@ export class TileFig {
   private readonly vars: readonly string[];
   private readonly look: (m: Mono) => TermKind;
   readonly size: Size;
-  /** 左の、番号と符号の幅。図ぜんたいを真ん中に寄せるための、よこのずれ */
+  /** 左の、番号と符号の幅。図全体をまん中に寄せるための、よこのずれ */
   private readonly left: number;
   private readonly dx: number;
   private last: Pic | null = null;
 
-  /** views は、この問題で出てくる図のぜんぶ。どれも入る大きさを、はじめに決める（途中で大きさが変わらないように） */
+  /** views は、この問題で出てくる図の全部。どれも入る大きさを、はじめに決める（途中で大きさが変わらないように） */
   constructor(vars: readonly string[], look: (m: Mono) => TermKind, views: readonly TileView[]) {
     this.vars = vars;
     this.look = look;
@@ -290,7 +290,7 @@ export class TileFig {
         const v = val ? nMx(t.c.n < 0 ? { n: -val.n, d: val.d } : val) : t.c.n < 0 ? `-${name[0]}` : name[0];
         return { w: n * z.u - 2, cells: Array.from({ length: n }, (_, i) => this.tile(`${key}.${i}`, i * z.u, z.u - 2, pen, neg, v, z)) };
       }
-      /* 帯：字は真ん中に1つ（1枚だけなら、しきりの線が無いので、字の下を白くしない）。符号のちがう帯でも同じ長さになるように、−をつけた字の幅を見ておく */
+      /* 帯：字はまん中に1つ（1枚だけなら、しきりの線が無いので、字の下を白くしない）。符号のちがう帯でも同じ長さになるように、−をつけた字の幅を見ておく */
       const v = termMx(t),
         need = tw(`-${termMx({ ...t, c: { n, d: 1 } })}`, z.fs) + 8,
         u = Math.max(z.u, need / n),
@@ -676,7 +676,7 @@ class Conv {
     if (w && !done) rows.push({ id: 'w', L: gone ? [] : w.L, R: w.R, line: 2, ...(v.at === 'back' ? { known } : {}), ...(v.at === 'zero' ? { eq: '=' } : {}) });
     const alt0 = `タイルの図。${e0.tag}は ${say(e0)}、${e1.tag}は ${say(e1)}`;
     if (done) {
-      /* さいごは、求めた2つの値を、下の行にならべる */
+      /* 最後は、求めた2つの値を、下の行にならべる */
       const xs = [92, 232],
         [p, q] = S.vars;
       const last = this.work ?? { L: [], R: [] };
@@ -738,7 +738,7 @@ export interface SimulTiles {
 /** 1つの連立方程式の、手ごとのタイルの図。o は S.solve に渡すものと同じにする。
  *  before は、解く前（や解いたあと）に出す図。大きさを決めるのに使い、before[0] が、はじめの図になる。look は、before に S に無い文字があるときの色 */
 export function tilesFor(S: Simul, o: SimulSolveOpt = {}, before: readonly TileView[] = [], look: (m: Mono) => TermKind = S.look): SimulTiles {
-  /* 1回、図なしで解いてみて、出てくる形をぜんぶ集める（タイルの大きさを、はじめに決めるため） */
+  /* 1回、図なしで解いてみて、出てくる形を全部集める（タイルの大きさを、はじめに決めるため） */
   const seen: SimulView[] = [];
   const dry = steps().start(S.lines(), { label: '問題', goal: '解く', desc: '' });
   S.solve(dry, {
@@ -758,7 +758,7 @@ export function tilesFor(S: Simul, o: SimulSolveOpt = {}, before: readonly TileV
     start,
     tiles,
     fig: (v) => {
-      /* 解が1組に決まらないときは、さいごに2直線のグラフを出す */
+      /* 解が1組に決まらないときは、最後に2直線のグラフを出す */
       if (v.at === 'none' || v.at === 'many') return { fig: S.graph(), ms: 1500 };
       return tiles.next(c2.to(v));
     },

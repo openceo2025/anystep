@@ -106,7 +106,7 @@ export function whenSeen(el: HTMLElement, f: () => void): void {
 function mountLab(box: HTMLElement, st: Stage, lab: Lab): void {
   const v: Record<string, number> = Object.fromEntries(lab.params.map((p) => [p.id, p.init]));
   const show = (x: number, p: Lab['params'][number]): string => (p.fmt ? p.fmt(x) : String(Math.round(x * 1000) / 1000)).replace(/^-/, '−');
-  /* 名前と値が長いと、つまみの線が短くなって動かしにくい。そのときは、名前と値を上の段に出して、つまみを1段ぜんぶの幅にする */
+  /* 名前と値が長いと、つまみの線が短くなって動かしにくい。そのときは、名前と値を上の段に出して、つまみを1段全部の幅にする */
   const em = (s: string): number => [...s].reduce((n, c) => n + (c < '\u0250' ? 0.56 : 1), 0);
   const roomy = (p: Lab['params'][number]): string => {
     const w = em(richText(p.name)) * 14.5 + Math.max(...[p.min, p.init, p.max].map((x) => em(show(x, p)))) * 18;

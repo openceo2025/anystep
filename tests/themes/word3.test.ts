@@ -1,5 +1,5 @@
 /* 二次方程式の文章題：答えを、二次方程式を使わずに確かめる。
- *   ・答えの数を、問題の文のとおりに JavaScript で計算しなおして、合うかを見る（エンジンの方程式や計算は使わない）
+ *   ・答えの数を、問題の文のとおりに JavaScript で計算し直して、合うかを見る（エンジンの方程式や計算は使わない）
  *   ・答えの数が足りない（2つとも合うのに1つしか答えない）・多すぎることも、数をこまかくためして見つける */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -33,7 +33,7 @@ const inputs = (v: Vals): number[] => v.f.map((f) => (f.length ? toNum(nodesStr(
 const same = (a: number, b: number): boolean => Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
 const int = (v: number): boolean => same(v, Math.round(v));
 const isNone = (s: KitSolution): boolean => /合うかまで/.test(s.doneGoal ?? '');
-/** f(x) が 0 になる x を、a〜b の間でぜんぶさがす（細かく区切って、符号の変わる所を二分法で。ちょうど 0 にふれるだけの所も見る） */
+/** f(x) が 0 になる x を、a〜b の間で全部さがす（細かく区切って、符号の変わる所を二分法で。ちょうど 0 にふれるだけの所も見る） */
 function zeros(f: (x: number) => number, a: number, b: number): number[] {
   const n = 4000,
     out: number[] = [];

@@ -11,11 +11,11 @@
  *   run() のあとに読めるもの：F.fac 答え（下の Fac）／F.result 答えの記法（$ なし）／F.answer 答えの欄の形（$ つき）／
  *   F.none 1つも分解できなかったか（x²+9 など。「できない」説明の手は、run が足している）。
  *
- * ■ ほかの計算のとちゅうで使う（1まとまりにする）
+ * ■ ほかの計算の途中で使う（1まとまりにする）
  *     // 二次方程式 x²−5x+6=0 の左辺だけを因数分解する。行は「(x−2)(x−3) = 0」の形で出る
  *     const F = new Factor(b, 'x^2-5x+6', { fold: '左辺を因数分解する', line: (m) => eq(m, '0') });
  *     const f = F.run();                         // f.fs[0].ts は、項のならび x, −2
- *   ・fold：ぜんぶの手を1まとまりにする（文字を書くと、まとまりの名前。18字まで）。goal：そのまとまりの目的。
+ *   ・fold：全部の手を1まとまりにする（文字を書くと、まとまりの名前。18字まで）。goal：そのまとまりの目的。
  *   ・line：式をどんな行にするか（省くと「= 式」）。これを書くと、公式や「かけて・たして」だけの行は出さず、式の行だけで進む。
  *   ・fold と fig の両方を書くと、「2つの数を見つける」手が1つ増える（組の表を見せるため）。
  *   ・fig を書かないと、図は付かない。quiz: false で、問いも出さない。
@@ -38,7 +38,7 @@
  *     abFig({ b: 7, c: 10, … }, 状態)      かけて・たしての表。小さい正の数なら、左にタイルもつく
  *     tileScene(b, c, p, q, 'loose' | 'rect')   x²・x・1 のタイル。ばらばら → 長方形
  *     stripFig({ g, t, cof }, 0〜2)       共通因数：高さの同じ長方形が、くっついて1つになる
- *     sqFig(…, 0〜3)                      2乗の形か、まん中をたしかめる図
+ *     sqFig(…, 0〜3)                      2乗の形か、まん中を確かめる図
  *     signTable(b, c)                     積と和の符号 → 2つの数の符号（3つめに true で、どの行も同じ濃さ）
  *     問いの選択肢は chooseMul(問い, 正解, まちがい)。等しい式を、まちがいに出さない
  *   手だけを使う：pairSteps(b, 7, 10, { fig })  「かけて10、たして7」の2つの数をさがす1まとまり（無いときは、無いことを見せる）
@@ -466,7 +466,7 @@ export function tiles(b: number, c: number, p: number, q: number, st: 'loose' | 
 export function tileScene(b: number, c: number, p: number, q: number, st: 'loose' | 'rect'): Scene {
   return paper(tiles(b, c, p, q, st, 88, 2), 170, tileAlt(b, c, p, q, st));
 }
-const tileAlt = (b: number, c: number, p: number, q: number, st: 'loose' | 'rect'): string => (st === 'loose' ? `x² のタイル1まい、x のタイル${b}まい、1のタイル${c}まいが、ばらばらに置いてある` : `ぜんぶのタイルで、たて x+${Math.min(p, q)}、よこ x+${Math.max(p, q)} の長方形ができた`);
+const tileAlt = (b: number, c: number, p: number, q: number, st: 'loose' | 'rect'): string => (st === 'loose' ? `x² のタイル1まい、x のタイル${b}まい、1のタイル${c}まいが、ばらばらに置いてある` : `全部のタイルで、たて x+${Math.min(p, q)}、よこ x+${Math.max(p, q)} の長方形ができた`);
 /** 1 のタイルを d×e にならべてみたとき、x のタイルが足りるか（なぜ？ の図） */
 export function tryScene(b: number, d: number, e: number): Scene {
   const L = 54,
@@ -576,7 +576,7 @@ export function abFig(a: AbSpec, st: AbState = {}): Scene {
 /** 表の行の数 */
 export const abRows = (b: number, c: number): number => Math.min(MAXR, pairsOf(b, c).rows.length);
 
-/** 2乗の形か、しらべる図。0 項だけ、1 はじめとおわりが何の2乗か、2 まん中をたしかめる、3 (○±△)² */
+/** 2乗の形か、調べる図。0 項だけ、1 はじめとおわりが何の2乗か、2 まん中を確かめる、3 (○±△)² */
 export function sqFig(m: { X: Term; Y: Term; s: 1 | -1; ts: readonly Term[] }, st: 0 | 1 | 2 | 3): Scene {
   const tl = one(T(m.X.c)) && /^[a-z]$/.test(tx(m.X)) && !monoDeg(m.Y.m) && m.Y.c.d === 1 && m.s > 0 && tileOk(m.Y.c.n * 2, m.Y.c.n ** 2);
   const x0 = tl ? 160 : 10,
@@ -604,7 +604,7 @@ export function sqFig(m: { X: Term; Y: Term; s: 1 | -1; ts: readonly Term[] }, s
     els.push(txt('mid', at(cx[1], y + 76), `2×#a{${px(m.X)}}×#c{${px(m.Y)}}`, { size: fitSize(s, cw + (tl ? 26 : 34), 16, 10), bold: true, hot: st === 2, box: true }));
   }
   if (st === 3) els.push(txt('foot', at(x0 + w / 2, y + 110), `(#a{${tx(m.X)}}${m.s > 0 ? '+' : '-'}#c{${tx(m.Y)}})^2`, { size: 20, bold: true, hot: true }));
-  return paper(els, 176, `3つの項を、${st < 2 ? 'はじめ・まん中・おわりに分けた図' : 'まん中が2倍の形になっているか、たしかめる図'}`);
+  return paper(els, 176, `3つの項を、${st < 2 ? 'はじめ・まん中・おわりに分けた図' : 'まん中が2倍の形になっているか、確かめる図'}`);
 }
 
 /** 2乗の差：t = 0 角が欠けた正方形、1 長方形。数や文字が入らないときは、AreaFig の側で文字を小さくする */
@@ -791,15 +791,15 @@ function whyCf(s: Strip, g: Term, ts: readonly Term[], rest: readonly Term[]): W
       { play: [stripFig(s, 0), stripFig(s, 1), stripFig(s, 2)], note: '高さが同じ長方形は、くっつけて1つの長方形にできる' },
       { lines: [calc0(`${preMx(g)}(${sumMx(rest)})`), calc(sumMx(ts))], note: '展開すると、もとの式にもどる。だから、同じ式' },
     ],
-    u >= 0 ? `$${tx(ts[u])}÷${px(g)}=${tx(rest[u])}$。ぜんぶくくり出した項は、なくならずに $${nMx(qabs(rest[u].c))}$ が残るよ。` : '数も文字も、できるだけ大きくくくり出そう。のこっていないか、かっこの中をもう一度見よう。',
+    u >= 0 ? `$${tx(ts[u])}÷${px(g)}=${tx(rest[u])}$。全部くくり出した項は、なくならずに $${nMx(qabs(rest[u].c))}$ が残るよ。` : '数も文字も、できるだけ大きくくくり出そう。残っていないか、かっこの中をもう一度見よう。',
   );
 }
 function whyFirst(ts: readonly Term[], g: Term, rest: readonly Term[]): Why {
   return why(
     'なぜ、共通因数を先に出すの？',
     'かっこの中の数が小さくなって、**公式が見つけやすくなる**から。',
-    [{ lines: [ctr(sumMx(ts)), ctr(`${preMx(g)}(#a{${sumMx(rest)}})`)], note: '上のままでは、公式の形に見えない。下の青い所なら、公式が使えそう' }, { text: '先に出しておくと、分解しのこしもふせげる。だから、いつも**いちばんはじめ**に共通因数をさがそう。' }],
-    `$${preMx(g)}$ で「わって消す」のではないよ。前に出して、さいごまで書いておこう。`,
+    [{ lines: [ctr(sumMx(ts)), ctr(`${preMx(g)}(#a{${sumMx(rest)}})`)], note: '上のままでは、公式の形に見えない。下の青い所なら、公式が使えそう' }, { text: '先に出しておくと、分解し残しもふせげる。だから、いつも**いちばんはじめ**に共通因数をさがそう。' }],
+    `$${preMx(g)}$ で「わって消す」のではないよ。前に出して、最後まで書いておこう。`,
   );
 }
 const whyMinus = (ts: readonly Term[], rest: readonly Term[]): Why =>
@@ -807,7 +807,7 @@ const whyMinus = (ts: readonly Term[], rest: readonly Term[]): Why =>
     'なぜ、− を前に出すの？',
     'はじめの項を**正**にすると、公式の形とくらべやすくなる。',
     [{ lines: [calc0(sumMx(ts)), calc(`-(${sumMx(rest)})`)], note: '− をくくり出すと、かっこの中は**どの項も**符号が変わる' }, { lines: [calc0(`-(${sumMx(rest)})`), calc(sumMx(ts))], note: 'かっこをはずすと、もとにもどる' }],
-    'はじめの項だけでなく、ぜんぶの項の符号を変えよう。',
+    'はじめの項だけでなく、全部の項の符号を変えよう。',
   );
 function whyForm(X: Term, Y: Term): Why {
   const x = tx(X),
@@ -845,7 +845,7 @@ function whyPairs(b: number, c: number, tl: boolean): Why {
     [
       ...(tl && P.pick >= 0 && some.length ? [{ play: [...some.map(([d, e]) => tryScene(b, d, e)), tryScene(b, ...P.rows[P.pick])], note: '1 のタイルの、ならべ方をかえてみた。x のタイルがぴったり合うのは、1とおりだけ', ms: 1500 } as WhyBlock] : []),
       { lines: [ctr(`${ex.join('　')}　…`)], note: `たして $${nMx(b)}$ になる組は、このように、どこまでもつづく` },
-      { text: `だから、先に「かけて $${nMx(c)}$」の組をぜんぶ書き出して、その中から「たして $${nMx(b)}$」をえらぶ。` },
+      { text: `だから、先に「かけて $${nMx(c)}$」の組を全部書き出して、その中から「たして $${nMx(b)}$」をえらぶ。` },
     ],
     k > 0 ? '頭の中だけで考えずに、紙に組を書き出すと、見落としがなくなるよ。' : '負の数どうしの和は、絶対値をたして − をつける。',
   );
@@ -858,9 +858,9 @@ function whyBackAb(X: Term, Y: Term, p: number, q: number): Why {
   const area = p > 0 && q > 0 && p <= 9 && q <= 9 && fits(F, G);
   const fig = area ? new AreaFig(F, G).view() : new BoxFig(F, G).view();
   return why(
-    '合っているかを、たしかめるには？',
+    '合っているかを、確かめるには？',
     '展開して、**もとの式にもどれば**正しい。因数分解と展開は、逆の計算。',
-    [{ fig, note: '4つのますを合わせると、もとの式になる' }, { lines: [calc0(`(${sumMx(F)})(${sumMx(G)})`), calc(sumMx(a)), calc(sumMx(tidy(a)))] }],
+    [{ fig, note: '4つのマスを合わせると、もとの式になる' }, { lines: [calc0(`(${sumMx(F)})(${sumMx(G)})`), calc(sumMx(a)), calc(sumMx(tidy(a)))] }],
     '答えを書いたあとで、また展開した式を答えにしないように。かけ算の形が答えだよ。',
   );
 }
@@ -869,7 +869,7 @@ function whyMid(m: SqM): Why {
   const x = tx(m.X),
     y = tx(m.Y);
   return why(
-    'なぜ、まん中もたしかめるの？',
+    'なぜ、まん中も確かめるの？',
     'はじめとおわりが2乗でも、まん中が **2×○×△** でなければ、2乗の形にはならない。',
     [
       { lines: [calc0('x^2+6x+9'), calc('(x+3)^2')], note: '$2×x×3=6x$。まん中も合うので、2乗の形' },
@@ -982,7 +982,7 @@ export function pairSteps(B: Builder, b: number, c: number, o: PairOpt = {}): [n
   B.step(hit ? [ctr(`#c{${pMx(p)}}×#d{${pMx(q)}}=${nMx(c)}`), ctr(`#c{${pMx(p)}}+#d{${pMx(q)}}=${nMx(b)}`)] : ctr(`"たして" ${nMx(b)}" になる組は 無い"`), {
     fresh: true,
     label: hit ? 'たして合う組をえらぶ' : 'たして合う組が無い',
-    desc: hit ? `たして $${nMx(b)}$ になるのは、$#c{${nMx(p)}}$ と $#d{${nMx(q)}}$` : `ぜんぶの組をたしてみても、$${nMx(b)}$ になるものは無い`,
+    desc: hit ? `たして $${nMx(b)}$ になるのは、$#c{${nMx(p)}}$ と $#d{${nMx(q)}}$` : `全部の組をたしてみても、$${nMx(b)}$ になるものは無い`,
     ...move({ rows: r, sums: r, hit, sign }, (t) => ({ rows: r, sums: Math.floor(t * (r + 0.6)), sign })),
   });
   return hit ? [p, q] : null;
@@ -997,7 +997,7 @@ export interface FactorOpt {
   quiz?: boolean;
   /** 図をつける（省くと、つけない） */
   fig?: boolean;
-  /** ぜんぶの手を1まとまりにする。文字を書くと、まとまりの名前になる */
+  /** 全部の手を1まとまりにする。文字を書くと、まとまりの名前になる */
   fold?: boolean | string;
   /** fold のときの、いまの目的 */
   goal?: string;
@@ -1213,7 +1213,7 @@ export class Factor {
     }
     return `$${this.result}$ を展開すると、\n$${v}$。\n${raw ? 'もとの式にもどった！' : 'もとの式を展開した形と、同じになった！'}${s}`;
   }
-  /** 手をぜんぶ足して、答えを返す */
+  /** 手を全部足して、答えを返す */
   run(): Fac {
     if (this.ran) return this.fac;
     this.ran = true;
@@ -1320,7 +1320,7 @@ export class Factor {
       this.group({ label: '同じかっこを、2乗で書く', goal: '同じものの積を、まとめて書く', desc: `$(${sumMx(out.find((f) => f.n > 1)!.ts)})$ が2つあるので、2乗で書く` });
       this.step(this.cur(), {
         desc: '$a×a=a^2$ と同じ',
-        why: why('なぜ、2乗で書けるの？', '同じものを2回かけることを、**2乗**と書くから。', [{ lines: [ctr('3×3=3^2'), ctr('(x+1)(x+1)=(x+1)^2')] }], 'かっこの中がぜんぶ同じときだけ。符号もたしかめよう。'),
+        why: why('なぜ、2乗で書けるの？', '同じものを2回かけることを、**2乗**と書くから。', [{ lines: [ctr('3×3=3^2'), ctr('(x+1)(x+1)=(x+1)^2')] }], 'かっこの中が全部同じときだけ。符号も確かめよう。'),
       });
     }
   }
@@ -1338,7 +1338,7 @@ export class Factor {
     const letters = monoDeg(g.m) > 0,
       gt = tx(g);
     if (minus) {
-      this.group({ label: '− をくくり出す', goal: 'はじめの項を、正の数にする', desc: '− を前に出して、かっこの中の符号をぜんぶ変える', quiz: chooseMul('− をくくり出すと、どれ？', `$-(${sumMx(rest)})$`, [[`$-(${sumMx([rest[0], ...ts.slice(1)])})$`, 'うしろの項の符号も、変わるはずだよ'], [`$${sumMx(rest)}$`, '前に出した − が、なくなっているよ'], [`$-(${sumMx([...rest.slice(0, -1), negT(rest[rest.length - 1])])})$`, 'さいごの項の符号を、もう一度見てみよう']]) });
+      this.group({ label: '− をくくり出す', goal: 'はじめの項を、正の数にする', desc: '− を前に出して、かっこの中の符号を全部変える', quiz: chooseMul('− をくくり出すと、どれ？', `$-(${sumMx(rest)})$`, [[`$-(${sumMx([rest[0], ...ts.slice(1)])})$`, 'うしろの項の符号も、変わるはずだよ'], [`$${sumMx(rest)}$`, '前に出した − が、なくなっているよ'], [`$-(${sumMx([...rest.slice(0, -1), negT(rest[rest.length - 1])])})$`, '最後の項の符号を、もう一度見てみよう']]) });
       this.pre = mulT(this.pre, n % 2 ? T(-1) : T(1));
       this.fs[i] = { ...this.fs[i], ts: rest };
       this.step(this.cur(i, this.cardsMx(rest)), { desc: '− を前に出すと、かっこの中は、どの項も符号が変わる', fig: nx ? this.figOf(nx, rest) : undefined, why: whyMinus(ts, rest) });
@@ -1356,9 +1356,9 @@ export class Factor {
       [`$${tx(T(qmul(a, Q(3)), g.m))}$`, 'わり切れない項があるよ'],
     ]);
     const q2 = chooseMul('くくり出すと、どれ？', wrongIn(rest), [
-      zero >= 0 && rest.length > 1 ? [wrongIn(rest.filter((_, j) => j !== zero)), `$${tx(ts[zero])}$ は $${px(g)}×${px(rest[zero])}$。ぜんぶくくり出しても、$1$ が残るよ`] : null,
-      [wrongIn(rest.map((t, j) => (j ? negT(t) : t))), 'かっこの中の符号を、たしかめよう。展開して、もとにもどるかな？'],
-      [wrongIn(rest.map((t, j) => (j === rest.length - 1 ? ts[j] : t))), 'さいごの項も、共通因数でわってから書こう'],
+      zero >= 0 && rest.length > 1 ? [wrongIn(rest.filter((_, j) => j !== zero)), `$${tx(ts[zero])}$ は $${px(g)}×${px(rest[zero])}$。全部くくり出しても、$1$ が残るよ`] : null,
+      [wrongIn(rest.map((t, j) => (j ? negT(t) : t))), 'かっこの中の符号を、確かめよう。展開して、もとにもどるかな？'],
+      [wrongIn(rest.map((t, j) => (j === rest.length - 1 ? ts[j] : t))), '最後の項も、共通因数でわってから書こう'],
       [`$${sumMx(rest)}$`, 'わって消してはいけないよ。共通因数は、前に書いておこう'],
     ]);
     this.group({
@@ -1385,7 +1385,7 @@ export class Factor {
       fig: stripFig(S, 2),
       ...(left ? { why: whyFirst(ts, g, rest) } : {}),
     });
-    /* かっこの中が、項1つになることはない（共通因数はぜんぶ出してある） */
+    /* かっこの中が、項1つになることはない（共通因数は全部出してある） */
   }
 
   /* ==== 2乗の差 ==== */
@@ -1398,7 +1398,7 @@ export class Factor {
       y = tx(m.Y),
       start = this.pmFig(m, 1),
       end = this.pmFig(m, 0);
-    /* x²−A² のように、もう2乗の差の形で書いてあるときは、書きなおす手を出さない */
+    /* x²−A² のように、もう2乗の差の形で書いてあるときは、書き直す手を出さない */
     const flat = (s: string): string => s.replace(/[{}]/g, '');
     const plainSq = flat(pw(m.X)) === flat(tx(m.ts[0])) && flat(pw(m.Y)) === flat(tx(negT(m.ts[1]))) && (this.used > 0 || this.letters.length > 0);
     if (!plainSq) this.group({ label: '2乗の差とみる', goal: '2つの項が、何の2乗かを見つける', desc: `$${tx(m.ts[0])}$ は $${x}$ の2乗、$${tx(negT(m.ts[1]))}$ は $${y}$ の2乗`, quiz: this.which('pm', 2) });
@@ -1423,14 +1423,14 @@ export class Factor {
       desc: `$○$ が $${x}$、$△$ が $${y}$`,
       quiz: [...(plainSq ? this.which('pm', 2) : []), ...chooseMul('因数分解すると、どれ？', w(P, M), [
         [`$${this.cur(i, `(${sumMx(M)})^2`, { prod: true })}$`, `$(${sumMx(M)})^2$ を展開すると、まん中の項が出てくるよ。同じ式になるかな？`],
-        [w(raw, [raw[0], negT(raw[1])]), `何の2乗かを、たしかめよう。かっこの中は、2乗する**前**のものだよ`],
-        [`$${this.cur(i, `(${sumMx(P)})^2`, { prod: true })}$`, '展開して、まん中の項がどうなるかを、たしかめてみよう'],
+        [w(raw, [raw[0], negT(raw[1])]), `何の2乗かを、確かめよう。かっこの中は、2乗する**前**のものだよ`],
+        [`$${this.cur(i, `(${sumMx(P)})^2`, { prod: true })}$`, '展開して、まん中の項がどうなるかを、確かめてみよう'],
         [w([T(1, m.X.m), m.Y], [T(1, m.X.m), negT(m.Y)]), `$${tx(m.ts[0])}$ は、何の2乗かな？ 前の数も見よう`],
       ])],
     });
     this.note([`#a{○^2}-#c{△^2}=(#a{○}+#c{△})(#a{○}-#c{△})`], { label: '公式を思い出す', desc: '2乗の差は、**和**と**差**のかけ算になる', ...(plainSq ? start : {}) });
     const s = `(#a{${x}}+#c{${y}})(#a{${x}}-#c{${y}})`;
-    this.step(this.cur(i, s, { prod: true }), { label: '公式にあてはめる', desc: `$○=${x}$、$△=${y}$ を入れる`, ...end, why: whyPm(m) });
+    this.step(this.cur(i, s, { prod: true }), { label: '公式に当てはめる', desc: `$○=${x}$、$△=${y}$ を入れる`, ...end, why: whyPm(m) });
     this.put(i, [{ ts: P, n: 1, part: true }, { ts: M, n: 1, part: true }]);
     this.unbrace(n);
   }
@@ -1449,9 +1449,9 @@ export class Factor {
       x = tx(m.X),
       y = tx(m.Y),
       mid = mulT(T(2), mulT(m.X, m.Y));
-    this.group({ label: '2乗の形かを、しらべる', goal: 'はじめ・おわり・まん中を、順に見る', desc: `$${tx(m.ts[0])}$ は $${x}$ の2乗、$${tx(m.ts[2])}$ は $${y}$ の2乗。まん中も合う`, quiz: this.which('sq', 3) });
+    this.group({ label: '2乗の形かを、調べる', goal: 'はじめ・おわり・まん中を、順に見る', desc: `$${tx(m.ts[0])}$ は $${x}$ の2乗、$${tx(m.ts[2])}$ は $${y}$ の2乗。まん中も合う`, quiz: this.which('sq', 3) });
     this.step(this.cur(i, `${pw(m.X, 'a')}${m.ts[1].c.n > 0 ? '+' : ''}${tx(m.ts[1])}+${pw(m.Y, 'c')}`), { label: 'はじめとおわりを見る', desc: `$${tx(m.ts[0])}$ は $#a{${x}}$ の2乗、$${tx(m.ts[2])}$ は $#c{${y}}$ の2乗`, fig: sqFig(m, 1) });
-    this.step(this.cur(i, `${pw(m.X, 'a')}${sg}2×#a{${px(m.X)}}×#c{${px(m.Y)}}+${pw(m.Y, 'c')}`), { label: 'まん中をたしかめる', desc: `$2×${px(m.X)}×${px(m.Y)}=${tx(mid)}$。まん中の項と、ぴったり合う`, fig: sqFig(m, 2), why: whyMid(m) });
+    this.step(this.cur(i, `${pw(m.X, 'a')}${sg}2×#a{${px(m.X)}}×#c{${px(m.Y)}}+${pw(m.Y, 'c')}`), { label: 'まん中を確かめる', desc: `$2×${px(m.X)}×${px(m.Y)}=${tx(mid)}$。まん中の項と、ぴったり合う`, fig: sqFig(m, 2), why: whyMid(m) });
     const w = (a: Term[]): string => `$${this.cur(i, `(${sumMx(a)})^2`, { prod: true })}$`;
     this.group({
       label: '2乗の形にする',
@@ -1517,11 +1517,11 @@ export class Factor {
       quiz: choose('因数分解すると、どれ？', w(p, q), [
         [w(-p, -q), '2つの数の符号が、逆になっているよ'],
         y ? [w(p, q, {}), `おわりは $${y}^2$ のついた項だよ。$${y}$ は、どこへ行ったかな？`] : null,
-        [`$${this.cur(i, `${xs}(${sumMx([m.X, bx])})${tx(m.ts[2], false)}`)}$`, `さいごに $${tx(m.ts[2], false)}$ が残っているよ。ぜんぶを**かけ算だけ**の形にしよう`],
-        o ? [w(...o), `たすと $${nMx(o[0] + o[1])}$ だよ。まん中の数と合うかな？`] : [w(p, -q), '符号を、もう一度たしかめよう'],
+        [`$${this.cur(i, `${xs}(${sumMx([m.X, bx])})${tx(m.ts[2], false)}`)}$`, `最後に $${tx(m.ts[2], false)}$ が残っているよ。全部を**かけ算だけ**の形にしよう`],
+        o ? [w(...o), `たすと $${nMx(o[0] + o[1])}$ だよ。まん中の数と合うかな？`] : [w(p, -q), '符号を、もう一度確かめよう'],
       ]),
     });
-    /* 中に負の数のかっこがあるときは、外がわを中かっこにする（ほかのかっこの中に入るときは、そのまま） */
+    /* 中に負の数のかっこがあるときは、外側を中かっこにする（ほかのかっこの中に入るときは、そのまま） */
     const alone = one(this.pre) && this.fs.length === 1 && this.fs[0].n === 1,
       [lb, rb] = q < 0 && alone ? ['\\{', '\\}'] : ['(', ')'];
     this.step(this.cur(i, `${pw(m.X)}+${lb}#c{${nMx(p)}}+#d{${pMx(q)}}${rb}${xs}${y}+#c{${pMx(p)}}×#d{${pMx(q)}}${y ? `${y.length > 1 ? `(${y})` : y}^2` : ''}`), { label: '2つの数で書く', desc: `$${nMx(m.b)}$ を $${nMx(p)}+${pMx(q)}$、$${nMx(m.c)}$ を $${nMx(p)}×${pMx(q)}$ と書く`, fig: f({ rows: r, sums: r, hit: true, sign: true }) });
@@ -1585,9 +1585,9 @@ export class Factor {
       neg &&
       why(
         '− でくくると、符号はどうなる？',
-        'かっこの中の符号が、**ぜんぶ変わる**。',
-        [{ lines: [calc0(sumMx(m.sets[its.indexOf(neg)].ts)), calc(itemMx(neg, true))], note: 'かっこをはずすと、もとにもどる。たしかめてみよう' }],
-        'かっこの中のさいごの項の符号を、変えわすれることが多いよ。',
+        'かっこの中の符号が、**全部変わる**。',
+        [{ lines: [calc0(sumMx(m.sets[its.indexOf(neg)].ts)), calc(itemMx(neg, true))], note: 'かっこをはずすと、もとにもどる。確かめてみよう' }],
+        'かっこの中の最後の項の符号を、変えわすれることが多いよ。',
       );
     const shown = (n: number): string => m.sets.map((s, k) => (k < n ? `#${col(k)}{${itemMx(s.it, k === 0)}}` : s.ts.map((t, j) => tx(t, k === 0 && j === 0)).join(''))).join('');
     const many = m.sets.filter((s) => s.it.k === 'p').length;
@@ -1597,14 +1597,14 @@ export class Factor {
       goal: '同じかっこや、2乗の形ができるように組にする',
       desc: `${m.sets.filter((s) => s.ts.length > 1).map((s) => `$${sumMx(s.ts)}$`).join(' と ')} を、${many > 1 ? 'それぞれ' : '1つの組に'}まとめる`,
       quiz: chooseMul('組にしてくくると、どれ？', `$${itemsMx(its)}$`, [
-        flip ? [`$${itemsMx(its.map((it) => (it === neg ? flip : it)))}$`, '− でくくると、かっこの中の符号は、ぜんぶ変わるよ'] : null,
+        flip ? [`$${itemsMx(its.map((it) => (it === neg ? flip : it)))}$`, '− でくくると、かっこの中の符号は、全部変わるよ'] : null,
         neg ? [`$${itemsMx(its.map((it) => (it === neg ? { ...neg, c: qneg(neg.c) } : it)))}$`, 'うしろの組の符号を、もう一度見てみよう'] : null,
-        ...its.map((it, k): [string, string] | null => (it.k === 'p' && k === 0 ? [`$${itemsMx(its.map((u, j) => (j ? u : { ...it, fs: it.fs.map((f) => f.map((t, z) => (z ? negT(t) : t))) })))}$`, 'はじめの組を展開して、もとにもどるか、たしかめよう'] : null)),
+        ...its.map((it, k): [string, string] | null => (it.k === 'p' && k === 0 ? [`$${itemsMx(its.map((u, j) => (j ? u : { ...it, fs: it.fs.map((f) => f.map((t, z) => (z ? negT(t) : t))) })))}$`, 'はじめの組を展開して、もとにもどるか、確かめよう'] : null)),
         its[1].k === 't' ? [`$${itemsMx([its[0], negT(its[1])])}$`, '組に入れなかった項の符号は、そのままだよ'] : null,
-        its[0].k === 't' && its[1].k === 'p' ? [`$${itemsMx([its[0], { ...its[1], fs: [its[1].fs[0]], pw: [1] } as MItem])}$`, '3つの項の組は、何の形になるかな？ 展開して、たしかめてみよう'] : null,
-        its[0].k === 'p' && its[0].pw?.[0] === 2 && its[1].k === 't' ? [`$${itemsMx([{ ...its[0], fs: [its[0].fs[0]], pw: [1] } as MItem, its[1]])}$`, '3つの項の組は、何の形になるかな？ 展開して、たしかめてみよう'] : null,
+        its[0].k === 't' && its[1].k === 'p' ? [`$${itemsMx([its[0], { ...its[1], fs: [its[1].fs[0]], pw: [1] } as MItem])}$`, '3つの項の組は、何の形になるかな？ 展開して、確かめてみよう'] : null,
+        its[0].k === 'p' && its[0].pw?.[0] === 2 && its[1].k === 't' ? [`$${itemsMx([{ ...its[0], fs: [its[0].fs[0]], pw: [1] } as MItem, its[1]])}$`, '3つの項の組は、何の形になるかな？ 展開して、確かめてみよう'] : null,
         its[0].k === 'p' && its[0].fs.length === 2 ? [`$${itemsMx([{ ...its[0], fs: [its[0].fs[1], its[0].fs[1]], pw: [2] } as MItem, ...its.slice(1)])}$`, `$(${sumMx(its[0].fs[1])})^2$ を展開すると、まん中の項が出てくるよ`] : null,
-        its[1].k === 'p' ? [`$${itemsMx([its[0], { ...its[1], c: qmul(its[1].c, Q(2)) } as MItem, ...its.slice(2)])}$`, 'うしろの組を展開して、たしかめてみよう'] : null,
+        its[1].k === 'p' ? [`$${itemsMx([its[0], { ...its[1], c: qmul(its[1].c, Q(2)) } as MItem, ...its.slice(2)])}$`, 'うしろの組を展開して、確かめてみよう'] : null,
       ]),
     });
     if (!sameOrder(ts, m.ts)) {
@@ -1755,15 +1755,15 @@ export class Factor {
       this.group({
         label: '同じかっこを作る',
         goal: 'かっこの中を、同じ式にそろえる',
-        desc: pl.tail ? `${listT(pl.tail)} をくくると、$(${sumMx(B)})$ ができる` : `符号がぜんぶ逆のかっこは、− を前に出すと同じになる`,
+        desc: pl.tail ? `${listT(pl.tail)} をくくると、$(${sumMx(B)})$ ができる` : `符号が全部逆のかっこは、− を前に出すと同じになる`,
       });
       const fg = pl.k === 'common' ? stripFig(this.stripB(pl.its, pl.B), 0) : letFig(pl.its, pl.letters, 0);
       this.step(this.cur(i, itemsMx(pl.its)), {
         desc: pl.tail ? `$${sumMx(pl.tail)}=${itemMx(pl.its.find((it) => it.k === 'p' && !src.includes(it))!, true)}$` : `$(${sumMx(pl.flipped!)})=-(${sumMx(plusFirst(negs(pl.flipped!)))})$ だから、かっこの前の符号が変わる`,
         fig: fg,
         why: pl.tail
-          ? why('なぜ、くくると同じになるの？', '残りの項の中に、同じ式がかくれているから。', [{ lines: [calc0(sumMx(pl.tail)), calc(itemMx(pl.its.find((it) => it.k === 'p' && !src.includes(it))!, true))] }], '− でくくるときは、かっこの中の符号を、ぜんぶ変えよう。')
-          : why('符号が逆のかっこは、どうする？', 'かっこの中の符号がぜんぶ逆なら、**−1 倍**の関係。', [{ lines: [calc0(sumMx(pl.flipped!)), calc(`-(${sumMx(plusFirst(negs(pl.flipped!)))})`)], note: 'たとえば $3-5=-2$、$5-3=2$。順番を逆にすると、符号だけが変わる' }], 'かっこの前の符号も、いっしょに変わるよ。'),
+          ? why('なぜ、くくると同じになるの？', '残りの項の中に、同じ式がかくれているから。', [{ lines: [calc0(sumMx(pl.tail)), calc(itemMx(pl.its.find((it) => it.k === 'p' && !src.includes(it))!, true))] }], '− でくくるときは、かっこの中の符号を、全部変えよう。')
+          : why('符号が逆のかっこは、どうする？', 'かっこの中の符号が全部逆なら、**−1 倍**の関係。', [{ lines: [calc0(sumMx(pl.flipped!)), calc(`-(${sumMx(plusFirst(negs(pl.flipped!)))})`)], note: 'たとえば $3-5=-2$、$5-3=2$。順番を逆にすると、符号だけが変わる' }], 'かっこの前の符号も、いっしょに変わるよ。'),
       });
     }
     if (pl.k === 'common') this.runCommon(i, pl.its, pl.B, box);
@@ -1797,9 +1797,9 @@ export class Factor {
       desc: `どちらにも $(${b})$ があるので、前に出す`,
       quiz: chooseMul('くくり出すと、どれ？', w(kept), [
         u >= 0 && kept.length > 1 ? [w(kept.filter((t) => !same([t], [rest[u] as Term]))), `$(${b})$ がそのまま残っている所は、$1×(${b})$ とみよう`] : null,
-        kept.length > 1 ? [w(kept.map((t, j) => (j ? negT(t) : t))), 'かっこの中の符号を、たしかめよう'] : null,
+        kept.length > 1 ? [w(kept.map((t, j) => (j ? negT(t) : t))), 'かっこの中の符号を、確かめよう'] : null,
         [`$${this.cur(i, `(${b})^2(${sumMx(kept)})`, { prod: true })}$`, `$(${b})$ をくくり出すと、前に**1つ**だけ書くよ`],
-        [w([...kept.slice(0, -1), T(qmul(kept[kept.length - 1].c, Q(2)), kept[kept.length - 1].m)]), 'もう一度、残った数をたしかめよう'],
+        [w([...kept.slice(0, -1), T(qmul(kept[kept.length - 1].c, Q(2)), kept[kept.length - 1].m)]), 'もう一度、残った数を確かめよう'],
       ]),
     });
     const again = this.used > 1 && itemsMx(its, B, true).replace(/#d\{(\([^()]*\))\}/g, '$1') === itemsMx(its);
@@ -1807,7 +1807,7 @@ export class Factor {
     if (simple) this.step(this.cur(i, `#d{(${b})}(${sumMx(kept)})`, { prod: true }), { label: 'かっこを前に出す', desc: `残りの $${sumMx(kept)}$ を、もう1つのかっこに入れる`, fig: g(2), ...(again ? { why: wy } : {}) });
     else {
       this.step(this.cur(i, `#d{(${b})}\\{${itemsMx(rest)}\\}`, { prod: true }), { label: 'かっこを前に出す', desc: '残りを、中かっこに入れる', fig: g(2), ...(again ? { why: wy } : {}) });
-      this.step(this.cur(i, kept.length > 1 ? `#d{(${b})}(${sumMx(kept)})` : `${tx(kept[0])}(${b})`, { prod: true }), { label: 'かっこの中を整理する', desc: `$${itemsMx(rest)}=${sumMx(kept)}$`, why: why('中かっこの中は、どうするの？', 'かっこをはずして、**同じ文字の項**をまとめる。', [{ lines: [calc0(itemsMx(rest)), calc(sumMx(kept))] }], '前に − があるかっこは、はずすと中の符号がぜんぶ変わるよ。') });
+      this.step(this.cur(i, kept.length > 1 ? `#d{(${b})}(${sumMx(kept)})` : `${tx(kept[0])}(${b})`, { prod: true }), { label: 'かっこの中を整理する', desc: `$${itemsMx(rest)}=${sumMx(kept)}$`, why: why('中かっこの中は、どうするの？', 'かっこをはずして、**同じ文字の項**をまとめる。', [{ lines: [calc0(itemsMx(rest)), calc(sumMx(kept))] }], '前に − があるかっこは、はずすと中の符号が全部変わるよ。') });
     }
     if (kept.length > 1) this.put(i, [{ ts: B, n: 1 }, { ts: kept, n: 1 }]);
     else {
@@ -1832,7 +1832,7 @@ export class Factor {
         [`$${mid.s.replace(mid.prod, `2${mid.prod}`)}$`, 'かっこの前に、数はついていたかな？'],
       ]) : chooseMul(`${say} とおくと、どんな式になる？`, `$${this.cur(i, sumMx(ts))}$`, [
         !same(bad, ts) ? [`$${this.cur(i, sumMx(bad))}$`, 'かっこの2乗は、$\\A$ の2乗になるよ'] : null,
-        [`$${this.cur(i, sumMx(ts.map((t, k) => (k === ts.length - 1 ? negT(t) : t))))}$`, 'さいごの項の符号は、そのままだよ'],
+        [`$${this.cur(i, sumMx(ts.map((t, k) => (k === ts.length - 1 ? negT(t) : t))))}$`, '最後の項の符号は、そのままだよ'],
         [`$${this.cur(i, sumMx(ts.map((t, k) => (k ? T(t.c, t.m) : T(qmul(t.c, Q(2)), t.m)))))}$`, '2乗は、$2$ をかけることではないよ'],
       ]),
     });
@@ -1844,7 +1844,7 @@ export class Factor {
         `なぜ、${name} とおくの？`,
         'かっこのかたまりを**1つの文字**にすると、いつもの公式と同じ形に見えるから。',
         [{ play: [letFig(its, letters, 0), letFig(its, letters, 1)], note: '同じ箱を、同じ文字に書きかえただけ' }, { text: '展開してから考えてもできるけれど、項がふえて、たいへんになる。' }],
-        `さいごに、$\\A$ を**もとの式にもどす**のを、わすれないように。`,
+        `最後に、$\\A$ を**もとの式にもどす**のを、わすれないように。`,
       ),
     });
     if (mid)
@@ -1905,9 +1905,9 @@ export class Factor {
       desc: `${Ls.map((l) => `$\\${l.L}$ を $${sumMx(l.B)}$`).join('、')} にもどす`,
       quiz: chooseMul('もとにもどすと、どれ？', ansOf(now), [
         [`$${facMx({ c: this.pre.c, m: this.pre.m, fs: old })}$`, `$\\A$ は、自分で決めた文字。もとの式にもどして答えよう`],
-        neg ? [ansOf(old.map((f) => (has(f.ts) ? { ...f, ts: this.badMinus(f.ts, Ls) } : f))), '− のあとのかっこをはずすと、中の符号がぜんぶ変わるよ'] : null,
+        neg ? [ansOf(old.map((f) => (has(f.ts) ? { ...f, ts: this.badMinus(f.ts, Ls) } : f))), '− のあとのかっこをはずすと、中の符号が全部変わるよ'] : null,
         [ansOf(bad), '$\\A$ の中の項が、ぬけているよ'],
-        [ansOf(now.map((f) => ({ ...f, ts: f.ts.map((t) => (monoDeg(t.m) ? t : negT(t))) }))), '数の項の符号を、もう一度たしかめよう'],
+        [ansOf(now.map((f) => ({ ...f, ts: f.ts.map((t) => (monoDeg(t.m) ? t : negT(t))) }))), '数の項の符号を、もう一度確かめよう'],
       ]),
     });
     this.step(show((f) => `\\{${back(f.ts)}\\}${f.n > 1 ? `^${f.n}` : ''}`), {
@@ -1922,7 +1922,7 @@ export class Factor {
       single = up1.fs.length < now.length;
     this.pre = up1.pre;
     this.fs = up1.fs;
-    this.step(single || this.cur(-1).startsWith('&') ? this.plain : show((f) => `(${sumMx(now[old.indexOf(f)].ts)})${f.n > 1 ? `^${f.n}` : ''}`), { label: 'かっこの中を整理する', desc: neg ? '− のあとのかっこは、符号をぜんぶ変えてはずす' : '中のかっこをはずして、同じ種類の項をまとめる' });
+    this.step(single || this.cur(-1).startsWith('&') ? this.plain : show((f) => `(${sumMx(now[old.indexOf(f)].ts)})${f.n > 1 ? `^${f.n}` : ''}`), { label: 'かっこの中を整理する', desc: neg ? '− のあとのかっこは、符号を全部変えてはずす' : '中のかっこをはずして、同じ種類の項をまとめる' });
     this.tidyUp();
   }
   private dropB(ts: readonly Term[]): Term[] {
@@ -1958,19 +1958,19 @@ export class Factor {
       minus = two && c < 0,
       whole = one(T(X.c)) ? '' : `$${tx(X)}$ をひとまとまりとみる。`;
     this.group({
-      label: '分けられるか、しらべる',
+      label: '分けられるか、調べる',
       goal: `かけて ${nTxt(c)}、たして ${nTxt(b)} になる整数があるか見る`,
       desc: `どの組も、たして $${nMx(b)}$ にならない。だから、整数の範囲では分けられない`,
       quiz: choose(`$${s}$ は、因数分解できる？`, '整数の範囲では、できない', [
-        plus ? [`できる。$(${sumMx([rt(ts[0]), rt(ts[1])])})^2$`, '展開すると、まん中の項が出てくるよ。同じ式になるかな？'] : [`できる。$${sumMx([T(1, monoRoot(ts[0].m) ?? {}), T(near[0]?.[0] ?? 1)]).replace(/^(.*)$/, '($1)')}${sumMx([T(1, monoRoot(ts[0].m) ?? {}), T(near[0]?.[1] ?? 1)]).replace(/^(.*)$/, '($1)')}$`, '展開して、まん中の項をたしかめてみよう'],
-        plus ? [`できる。$(${sumMx([rt(ts[0]), rt(ts[1])])})(${sumMx([rt(ts[0]), negT(rt(ts[1]))])})$`, 'それは2乗の**差**だよ。符号を見てみよう'] : minus ? [`できる。$(${sumMx([X, T(-c)])})(${sumMx([X, T(c)])})$`, `$${-c}$ は、何かの整数の2乗かな？ 展開して、たしかめてみよう`] : [`できる。$(${sumMx([T(1, monoRoot(ts[0].m) ?? {}), T(b || 1)])})^2$`, '2乗の形なら、おわりの数は何かの2乗になるよ'],
+        plus ? [`できる。$(${sumMx([rt(ts[0]), rt(ts[1])])})^2$`, '展開すると、まん中の項が出てくるよ。同じ式になるかな？'] : [`できる。$${sumMx([T(1, monoRoot(ts[0].m) ?? {}), T(near[0]?.[0] ?? 1)]).replace(/^(.*)$/, '($1)')}${sumMx([T(1, monoRoot(ts[0].m) ?? {}), T(near[0]?.[1] ?? 1)]).replace(/^(.*)$/, '($1)')}$`, '展開して、まん中の項を確かめてみよう'],
+        plus ? [`できる。$(${sumMx([rt(ts[0]), rt(ts[1])])})(${sumMx([rt(ts[0]), negT(rt(ts[1]))])})$`, 'それは2乗の**差**だよ。符号を見てみよう'] : minus ? [`できる。$(${sumMx([X, T(-c)])})(${sumMx([X, T(c)])})$`, `$${-c}$ は、何かの整数の2乗かな？ 展開して、確かめてみよう`] : [`できる。$(${sumMx([T(1, monoRoot(ts[0].m) ?? {}), T(b || 1)])})^2$`, '2乗の形なら、おわりの数は何かの2乗になるよ'],
       ]),
     });
     /* 1まとまりのときや、行の形が決まっているときは、式の行のまま進める */
     const eqOnly = !!(this.o.line || this.o.fold),
       put = (ls: string[], o: StepOpt & Move): void => (eqOnly ? this.step(this.plain, o) : this.note(ls, o)),
       it = shownRows(P, b).rows.slice(0, 6).map(([u, v]) => `${pMx(u)}×${pMx(v)}`);
-    put(it.length > 3 ? [it.slice(0, 3).join('　'), it.slice(3).join('　')] : [it.join('　')], { label: 'かけ算の組を書き出す', desc: `${whole}かけて $${nMx(c)}$ になる整数の組を、ぜんぶ書き出す${b === 0 && c > 0 ? '（どちらも負の組も、符号が変わるだけ）' : ''}`, fig: f1, tween: (t) => (t >= 1 ? f1 : abFig({ b, c }, { noFoot: true, rows: Math.floor(t * (r + 0.6)) })), ms: 500 + 380 * r });
+    put(it.length > 3 ? [it.slice(0, 3).join('　'), it.slice(3).join('　')] : [it.join('　')], { label: 'かけ算の組を書き出す', desc: `${whole}かけて $${nMx(c)}$ になる整数の組を、全部書き出す${b === 0 && c > 0 ? '（どちらも負の組も、符号が変わるだけ）' : ''}`, fig: f1, tween: (t) => (t >= 1 ? f1 : abFig({ b, c }, { noFoot: true, rows: Math.floor(t * (r + 0.6)) })), ms: 500 + 380 * r });
     put([`"たして" ${nMx(b)}" になる組は 無い"`], {
       label: 'たして合う組が無い',
       desc: `たして $${nMx(b)}$ になる組は、1つも無い。整数の範囲では、これ以上因数分解できない`,
@@ -1989,9 +1989,9 @@ export class Factor {
               'ひき算なのに、なぜ分けられないの？',
               `$${-c}$ は、**整数を2回かけた数ではない**から。`,
               [{ lines: [ctr(`${sqBelow(-c)}^2=${sqBelow(-c) ** 2}`), ctr(`${sqBelow(-c) + 1}^2=${(sqBelow(-c) + 1) ** 2}`)], note: `$${-c}$ は、この2つの間。2乗して $${-c}$ になる整数は無い` }],
-              '「2乗の差」の公式を使う前に、どちらも何かの2乗になっているかをたしかめよう。',
+              '「2乗の差」の公式を使う前に、どちらも何かの2乗になっているかを確かめよう。',
             )
-          : why('分けられない式も、あるの？', '数に**素数**があるように、式にも、これ以上分けられないものがある。', [{ fig: f2, note: 'かけ算の組をぜんぶ調べても、たして合う組が無い' }], 'さがしのこしがないように、$1$ から順に、組をぜんぶ書き出そう。'),
+          : why('分けられない式も、あるの？', '数に**素数**があるように、式にも、これ以上分けられないものがある。', [{ fig: f2, note: 'かけ算の組を全部調べても、たして合う組が無い' }], 'さがし残しがないように、$1$ から順に、組を全部書き出そう。'),
     });
     this.stuck.push(s);
   }
@@ -2027,11 +2027,11 @@ export function facMistakes(f: Fac): [string, string][] {
   const S = (fs: Fac['fs'], c: Rat = f.c): string => `$${facMx({ c, m: f.m, fs })}$`,
     fl = (ts: readonly Term[]): Term[] => ts.map((t, i) => (i ? negT(t) : t));
   return [
-    [S(f.fs.map((x) => ({ ...x, ts: fl(x.ts) }))), 'かっこの中の符号を、たしかめよう。展開して、もとにもどるかな？'],
+    [S(f.fs.map((x) => ({ ...x, ts: fl(x.ts) }))), 'かっこの中の符号を、確かめよう。展開して、もとにもどるかな？'],
     one ? [S([{ ts: one, n: 1 }, { ts: fl(one), n: 1 }]), '展開すると、まん中の項が消えてしまうよ。2つのかっこの符号を見よう'] : null,
-    one ? [S([{ ts: one.map((t, i) => (i ? T(qmul(qmul(t.c, t.c), Q(t.c.n < 0 ? -1 : 1)), t.m) : t)), n: 2 }]), 'かっこの中は、2乗する**前**の数だよ。展開して、たしかめよう'] : null,
-    f.fs.length === 2 && f.fs.every((x) => x.n === 1) ? [S([{ ts: f.fs[0].ts, n: 2 }]), '2つのかっこが、いつも同じになるとはかぎらないよ。展開して、たしかめよう'] : [S(f.fs.map((x, i) => (i ? x : { ...x, ts: fl(x.ts) }))), '展開して、もとの式にもどるか、たしかめよう'],
-    !qeq(f.c, Q1) ? [S(f.fs, Q1), '前の数を消してはいけないよ。さいごまで書いておこう'] : [S(f.fs.map((x, i) => (i ? { ...x, ts: fl(x.ts) } : x))), '2つの数を、たして・かけて、たしかめよう'],
+    one ? [S([{ ts: one.map((t, i) => (i ? T(qmul(qmul(t.c, t.c), Q(t.c.n < 0 ? -1 : 1)), t.m) : t)), n: 2 }]), 'かっこの中は、2乗する**前**の数だよ。展開して、確かめよう'] : null,
+    f.fs.length === 2 && f.fs.every((x) => x.n === 1) ? [S([{ ts: f.fs[0].ts, n: 2 }]), '2つのかっこが、いつも同じになるとはかぎらないよ。展開して、確かめよう'] : [S(f.fs.map((x, i) => (i ? x : { ...x, ts: fl(x.ts) }))), '展開して、もとの式にもどるか、確かめよう'],
+    !qeq(f.c, Q1) ? [S(f.fs, Q1), '前の数を消してはいけないよ。最後まで書いておこう'] : [S(f.fs.map((x, i) => (i ? { ...x, ts: fl(x.ts) } : x))), '2つの数を、たして・かけて、確かめよう'],
   ].filter((x): x is [string, string] => !!x);
 }
 

@@ -179,8 +179,8 @@ const misSign = (s: string): string => (/[^(×÷-]-/.test(s) ? s.replace(/([^(×
 const askFactor = (p: Poly, f: Form): Quiz[] => {
   const { g, p: a, q: b } = f;
   return choose(`$${pMxs(p)}$ を、かけ算の形にすると？`, `$${f.s}$`, [
-    a === b ? [`$${formMx(g, -a, -a)}$`, `展開すると、まん中の項が $${pm(-2 * a * g)}x$ になってしまうよ`] : a === -b ? [`$${formMx(g, b < 0 ? b : a, b < 0 ? b : a)}$`, `展開すると、$x$ の項が出てきてしまうよ`] : [`$${formMx(g, -a, -b)}$`, '展開して、$x$ の項の符号をたしかめよう'],
-    a === b ? [`$${formMx(g, a, -a)}$`, '展開すると、$x$ の項が消えてしまうよ'] : a && b ? [`$${formMx(g, 1, a * b)}$`, `たして $x$ の係数、かけて数の項になる2つの数をさがそう`] : [`$${g > 1 ? g : ''}x(x${-b > 0 ? '+' : '-'}${Math.abs(b)})$`, '展開して、符号をたしかめよう'],
+    a === b ? [`$${formMx(g, -a, -a)}$`, `展開すると、まん中の項が $${pm(-2 * a * g)}x$ になってしまうよ`] : a === -b ? [`$${formMx(g, b < 0 ? b : a, b < 0 ? b : a)}$`, `展開すると、$x$ の項が出てきてしまうよ`] : [`$${formMx(g, -a, -b)}$`, '展開して、$x$ の項の符号を確かめよう'],
+    a === b ? [`$${formMx(g, a, -a)}$`, '展開すると、$x$ の項が消えてしまうよ'] : a && b ? [`$${formMx(g, 1, a * b)}$`, `たして $x$ の係数、かけて数の項になる2つの数をさがそう`] : [`$${g > 1 ? g : ''}x(x${-b > 0 ? '+' : '-'}${Math.abs(b)})$`, '展開して、符号を確かめよう'],
     a + b && a && b ? [`$x(${g > 1 ? g : ''}x${pm(g * (a + b))})$`, '最後の数の項が、ぬけているよ'] : null,
     a === -b ? [`$${formMx(g, b < 0 ? a : b, b < 0 ? a : b)}$`, `展開すると、$x$ の項が出てきてしまうよ`] : null,
     a && !b ? [`$${g > 1 ? g : ''}x(x${a > 0 ? '+' : '-'}${Math.abs(a) > 1 ? Math.abs(a) : ''}x)$`, 'くくり出した $x$ は、うしろの項からもとるよ'] : null,
@@ -241,7 +241,7 @@ export const val: Part<Val> = {
     /* x の値も、式も、左からそろえて書く（あとの「= …」の行とも、左がそろう） */
     b.start([calc0(`x=${p.x.s}`), calc0(p.s)], {
       label: '問題の式',
-      desc: p.f ? `すぐに入れないで、式の形をよく見よう` : `式の $x$ を、ぜんぶ $${p.x.s}$ に入れかえる`,
+      desc: p.f ? `すぐに入れないで、式の形をよく見よう` : `式の $x$ を、全部 $${p.x.s}$ に入れかえる`,
       goal: this.start(p),
       ...(fig ? { fig } : {}),
     });
@@ -520,7 +520,7 @@ export const val2: Part<Val2> = {
         : why('どうして、$xy$ をひくの？', '$(x+y)^2$ を展開すると、$x^2$ と $y^2$ のほかに **$2xy$ が出てくる**。'.replace('**$2xy$ が出てくる**', '$2xy$ も出てくる'), [{ lines: [calc0('(x+y)^2'), calc('x^2+2xy+y^2')], note: `余分な $xy$ の分を、ひいて合わせる` }], '$x^2+y^2$ と $(x+y)^2$ は、同じではないよ。'),
       quiz: f.factor
         ? choose(`$${p.s}$ を、かけ算の形にすると？`, `$${f.s}$`, [
-            f.s === '(x+y)(x-y)' ? ['$(x-y)^2$', '展開すると、$xy$ の項が出てきてしまうよ'] : f.s.endsWith('^2') ? [`$${f.s.includes('+') ? f.s.replace('+', '-') : f.s.replace('-', '+')}$`, '展開すると、$xy$ の項の符号が、反対になってしまうよ'] : [`$${f.s.replace(/([+-])y\)$/, (_, c: string) => `${c === '+' ? '-' : '+'}y)`)}$`, '展開して、符号をたしかめよう'],
+            f.s === '(x+y)(x-y)' ? ['$(x-y)^2$', '展開すると、$xy$ の項が出てきてしまうよ'] : f.s.endsWith('^2') ? [`$${f.s.includes('+') ? f.s.replace('+', '-') : f.s.replace('-', '+')}$`, '展開すると、$xy$ の項の符号が、反対になってしまうよ'] : [`$${f.s.replace(/([+-])y\)$/, (_, c: string) => `${c === '+' ? '-' : '+'}y)`)}$`, '展開して、符号を確かめよう'],
             f.s.endsWith('^2') ? ['$(x+y)(x-y)$', '展開すると、$xy$ の項が消えてしまうよ'] : f.s.includes('xy(') ? ['$x(xy+y)$', '$y$ も、かっこの外へ出せるよ'] : null,
             f.s === '(x+y)(x-y)' ? ['$(x+y)^2$', '展開すると、$y^2$ の符号が $+$ になってしまうよ'] : null,
             /^x\(x[+-]y\)$/.test(f.s) ? [`$${f.s.replace('y)', 'xy)')}$`, 'くくり出した $x$ は、うしろの項からもとるよ'] : null,
@@ -530,7 +530,7 @@ export const val2: Part<Val2> = {
     for (const u of f.use) {
       if (u === 'P') {
         const src = `${wrap(p.x)}${isTwo(p.x) && isTwo(p.y) ? '' : '×'}${wrap(p.y)}`;
-        /* = でそろえると、右がわが長くて字が小さくなるので、左から書く */
+        /* = でそろえると、右側が長くて字が小さくなるので、左から書く */
         const c = new RootCalc(b, src, { line: (m) => calc0(`xy=${m}`), fold: true });
         b.group({ label: 'xy を計算する', goal: '式の中で使う、xy の値を出す', desc: `$xy=${rMx(rmulx(p.x.v, p.y.v))}$` });
         b.step(c.line(true), { label: 'xy の式を作る', desc: '$x$ と $y$ を、かっこに入れてかける', fresh: true, ...(base ? { fig: base } : {}) });
@@ -546,7 +546,7 @@ export const val2: Part<Val2> = {
         label: plus ? 'x＋y を計算する' : 'x−y を計算する',
         goal: `式の中で使う、${plus ? 'x＋y' : 'x−y'} の値を出す`,
         desc: `$${name}=${rMx(w)}$`,
-        quiz: choose(`$${name}$ の値は、どれ？`, `$${rMx(w)}$`, [[`$${rMx(o)}$`, `それは、$${plus ? 'x-y' : 'x+y'}$ の値だよ`], w.length ? [`$${rMx(w.map((t) => ({ c: t.c, n: t.n * 2 })))}$`, '√の中の数は、たさないよ'] : null, [`$0$`, `ぜんぶの項が消えるわけでは、ないよ`]], undefined, sameRoot),
+        quiz: choose(`$${name}$ の値は、どれ？`, `$${rMx(w)}$`, [[`$${rMx(o)}$`, `それは、$${plus ? 'x-y' : 'x+y'}$ の値だよ`], w.length ? [`$${rMx(w.map((t) => ({ c: t.c, n: t.n * 2 })))}$`, '√の中の数は、たさないよ'] : null, [`$0$`, `全部の項が消えるわけでは、ないよ`]], undefined, sameRoot),
       });
       b.step(calc0(`${name}=(${p.x.s})${plus ? '+' : '-'}(${p.y.s})`), { label: `${plus ? 'x＋y' : 'x−y'} の式を作る`, desc: `$x$ と $y$ を、かっこに入れて${plus ? 'たす' : 'ひく'}`, fresh: true });
       const g = pairFig(p.x, p.y, plus ? 'S' : 'D');
@@ -556,7 +556,7 @@ export const val2: Part<Val2> = {
         ...(g ? { fig: g } : {}),
         why: plus
           ? why('どうして、片方の√だけが残るの？', '$x$ と $y$ は、**符号が1か所だけちがう**。そこをたすと、ちょうど $0$ になる。', [{ lines: [calc0(open(p.x, p.y, 1)), calc(rMx(w))], note: g ? '図でも、$x$ のうしろの帯が、$y$ の切りとられた所をうめている' : '同じ大きさで、符号が反対の項が消える' }])
-          : why('ひき算のかっこは、どうはずすの？', 'かっこの前が $-$ のときは、**中の符号をぜんぶ変えて**はずす。', [{ lines: [calc0(open(p.x, p.y, -1)), calc(rMx(w))], note: '同じ項が消えて、うしろの項が2つ残る' }], 'うしろの項の符号を変えわすれると、答えが $0$ や、ちがう数になってしまうよ。'),
+          : why('ひき算のかっこは、どうはずすの？', 'かっこの前が $-$ のときは、**中の符号を全部変えて**はずす。', [{ lines: [calc0(open(p.x, p.y, -1)), calc(rMx(w))], note: '同じ項が消えて、うしろの項が2つ残る' }], 'うしろの項の符号を変えわすれると、答えが $0$ や、ちがう数になってしまうよ。'),
       });
     }
     const g = parts(p.x, p.y);

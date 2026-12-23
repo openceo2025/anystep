@@ -237,7 +237,7 @@ export function whyLike(g: readonly Term[], r: Term): Why {
     /* 文字の部分が ab のときに「aab+bab」と書くと、意味が分からない */
     `分配法則：$${/[ab]/.test(l) ? `m×${l}+n×${l}=(m+n)×${l}` : `a${l}+b${l}=(a+b)${l}`}$。**係数どうし**を計算して、文字はそのまま。`,
     [
-      { lines: [calc0(plainMx(g)), calc(coefSum(g)), calc(termMx(r))], note: `$${l}$ が、あわせて何個ぶんあるかを数えている` },
+      { lines: [calc0(plainMx(g)), calc(coefSum(g)), calc(termMx(r))], note: `$${l}$ が、合わせて何個ぶんあるかを数えている` },
       { text: `$${l}$ の項と数だけの項は、**種類がちがう**ので、まとめられない。` },
     ],
     `$${l}$ の部分は変わらない。$${l}$ を2回たしても、$${l}$ が2乗になったりはしないよ。`,
@@ -344,7 +344,7 @@ export function quizSum(g: readonly Term[], r: readonly Term[], q: string = 'ま
     if (t.length < 2) continue;
     const c = qneg(t.reduce((s, x) => qadd(s, x.c), Q0));
     const w = swap(k, c);
-    if (w.length && c.n !== 0) ng.push([`$${plainMx(w)}$`, `$${coefSum(t)}$ の符号を、もう一度たしかめよう`]);
+    if (w.length && c.n !== 0) ng.push([`$${plainMx(w)}$`, `$${coefSum(t)}$ の符号を、もう一度確かめよう`]);
   }
   return choose(q, `$${plainMx(r)}$`, ng, undefined, sameExpr);
 }
@@ -383,7 +383,7 @@ export function whyExpand(g: Group): Why {
 }
 const nMxT = (t: Term): string => (t.c.n < 0 ? `(${termMx(t)})` : termMx(t));
 
-/** かっこをぜんぶはずす（1まとまり）。はずしたあとの項を返す。かっこが無ければ何もしない */
+/** かっこを全部はずす（1まとまり）。はずしたあとの項を返す。かっこが無ければ何もしない */
 export function expand(b: Builder, its: readonly Item[], o: CollectOpt): Term[] {
   const gs = its.filter((t): t is Group => t.k === 'g');
   const out = expandAll(its);
@@ -413,7 +413,7 @@ export function quizExpand(its: readonly Item[], g: Group): Quiz[] {
   return choose('かっこをはずすと、どれ？', `$${ok}$`, [
     neg && [`$${wrong((t, i) => (i ? { ...t, c: qneg(t.c) } : t))}$`, 'うしろの項にも、前の $-$ をかけよう。符号が変わるよ'],
     !qeq(qabs(g.c), Q1) && [`$${wrong((t, i) => (i ? { ...t, c: g.c.n < 0 ? qneg(g.ts[i].c) : g.ts[i].c } : t))}$`, `$${headTxt(g)}$ は、うしろの項にもかけるよ`],
-    neg && [`$${wrong((t) => ({ ...t, c: qneg(t.c) }))}$`, 'かっこの前は $-$。符号をたしかめよう'],
+    neg && [`$${wrong((t) => ({ ...t, c: qneg(t.c) }))}$`, 'かっこの前は $-$。符号を確かめよう'],
     !neg && [`$${wrong((t, i) => (i ? { ...t, c: qneg(t.c) } : t))}$`, 'かっこの前は正の数。中の符号は変わらないよ'],
   ], undefined, sameExpr);
 }
@@ -432,7 +432,7 @@ export interface SolveOpt {
   /** 分母をはらわずに、分数のまま移項する（9/2＋b＝1 のように、求める文字の係数が 1 のとき、手が2つへる） */
   keepFrac?: boolean;
 }
-/** 「この方程式の解は？」のまちがい。生徒が本当に出しそうな、整数のまちがいから先に出す（x＝1/7 のような数は、さいごの手段） */
+/** 「この方程式の解は？」のまちがい。生徒が本当に出しそうな、整数のまちがいから先に出す（x＝1/7 のような数は、最後の手段） */
 export function wrongRoots(v: string, x: Rat, list: readonly (false | null | readonly [value: Rat | null, why: string])[], miss?: (q: Rat) => string): Ng[] {
   const got: { q: Rat; why: string; i: number }[] = [];
   list.forEach((c, i) => {
@@ -539,9 +539,9 @@ export class LinEq {
           ? {
               quiz: choose('この方程式の解は、どれ？', ok, wrongRoots(v, x, [
                 [w2, '移項したら、符号が変わるよ'],
-                r.a.n !== 0 && [w1, `$${v}$ の項を移項したときの符号を、たしかめよう`],
+                r.a.n !== 0 && [w1, `$${v}$ の項を移項したときの符号を、確かめよう`],
                 !qeq(qabs(a), Q1) && [qadd(qadd(r.b, qneg(l.b)), qneg(a)), `$${coefMx(a, v)}$ は、$${nMx(a)}×${v}$ のこと。ひくのではなく、わるよ`],
-                x.n !== 0 && [qneg(x), '符号を、もう一度たしかめよう'],
+                x.n !== 0 && [qneg(x), '符号を、もう一度確かめよう'],
                 !qeq(qabs(a), Q1) && [w3, `$${v}$ の係数で、両辺をわるよ`],
               ], miss(l, r))),
             }
@@ -609,7 +609,7 @@ export class LinEq {
       const names = (ts: readonly string[], to: string): string[] =>
         [...new Set(ts)].map((x) => {
           const n = ts.filter((y) => y === x).length;
-          return `$${x}$ を${n === 2 ? '2つとも' : n > 2 ? 'ぜんぶ' : ''}${to}`;
+          return `$${x}$ を${n === 2 ? '2つとも' : n > 2 ? '全部' : ''}${to}`;
         });
       const say = [...names(cL.map((t) => termMx(t)), '右辺へ'), ...names(xR.map((t) => termMx(t)), '左辺へ')].join('、');
       const t0 = cL[0] ?? xR[0],
@@ -663,8 +663,8 @@ export class LinEq {
         parts.join('、'),
         { merge: { ...a.merge, ...c.merge }, why: why('ここは、何をしているの？', '方程式の操作ではなく、左辺の中・右辺の中だけの**ふつうの計算**。', [{ lines: [p, snap()] }]) },
         choose('計算すると、どれ？', `$${eqTxt(a.ts, c.ts)}$`, [
-          wrongR && wrongR.n !== 0 && [`$${eqTxt(a.ts, [{ ...(c.ts[0] as Term), c: wrongR }])}$`, '右辺の計算を、たしかめよう'],
-          wrongL && wrongL.n !== 0 && [`$${eqTxt([{ ...(a.ts[0] as Term), c: wrongL }], c.ts)}$`, '左辺の計算を、たしかめよう'],
+          wrongR && wrongR.n !== 0 && [`$${eqTxt(a.ts, [{ ...(c.ts[0] as Term), c: wrongR }])}$`, '右辺の計算を、確かめよう'],
+          wrongL && wrongL.n !== 0 && [`$${eqTxt([{ ...(a.ts[0] as Term), c: wrongL }], c.ts)}$`, '左辺の計算を、確かめよう'],
         ], undefined, sameEq(v)),
       );
     }
@@ -680,7 +680,7 @@ export class LinEq {
       this.L = [{ ...xt, c: Q1 }];
       this.R = [r];
       const at = nMx(A);
-      /* わりきれないときに「12000÷7＝12000/7」と書くと、同じことの言いなおしになる。分数にするわけと、約分する前の形を言う */
+      /* わりきれないときに「12000÷7＝12000/7」と書くと、同じことの言い直しになる。分数にするわけと、約分する前の形を言う */
       const frac = x.d !== 1 && !r.dec && nt.c.d === 1 && A.d === 1;
       const how = !frac
         ? `$${nMx(nt.c)}÷${pMx(A)}=${nMx(x)}$`
@@ -705,7 +705,7 @@ export class LinEq {
           `$${v}=${nMx(x)}$`,
           wrongRoots(v, x, [
             nt.c.n !== 0 && [qdiv(A, nt.c), `わるのは、$${v}$ の係数の $${at}$ のほうだよ`],
-            x.n !== 0 && [qneg(x), 'わり算の符号を、たしかめよう'],
+            x.n !== 0 && [qneg(x), 'わり算の符号を、確かめよう'],
             [qadd(nt.c, qneg(A)), `$${termMx(xt)}$ は $${at}×${v}$ のこと。ひくのではなく、わるよ`],
           ], miss({ a: A, b: Q(0) }, { a: Q(0), b: nt.c })),
         ),

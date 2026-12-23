@@ -125,7 +125,7 @@ export function rQ(a: readonly EdNode[], name: string, max: number = 100): Rat {
 }
 export const rPt = (v: Vals, i: number, name: string = '点'): Pt => [rQ(v.f[i], `${name}の x 座標`), rQ(v.f[i + 1], `${name}の y 座標`)];
 
-/** 打った方程式。Ax＋By＝C になおした係数と、直線 */
+/** 打った方程式。Ax＋By＝C に直した係数と、直線 */
 export interface Eqn {
   s: string;
   L: Item[];
@@ -217,13 +217,13 @@ export interface CvsOpt {
   leastY?: number;
 }
 type Dot = { t?: boolean; hot?: boolean; pen?: Pen; hollow?: boolean; o?: number; r?: number; v?: string };
-/** 1つの問題の図。はじめに点・直線・階段をぜんぶ登録しておくと、名札の置き場所が1回で決まり、手が進んでも動かない */
+/** 1つの問題の図。はじめに点・直線・階段を全部登録しておくと、名札の置き場所が1回で決まり、手が進んでも動かない */
 export class Cvs {
   readonly g: Plane;
   readonly o: CvsOpt;
   private readonly spots: Record<string, Spot> = {};
   private readonly st: Record<string, El[]> = {};
-  /** 直線の名札。ほかの文字とぶつかったら、場面を作るときに置きなおす（moved は置きなおした場所。次の場面でも同じ所に出す） */
+  /** 直線の名札。ほかの文字とぶつかったら、場面を作るときに置き直す（moved は置き直した場所。次の場面でも同じ所に出す） */
   private readonly tags = new Map<string, { key: string; seg: SegEl; v: string; o: { pen: NonNullable<LineOpt['pen']>; low?: boolean } }>();
   private readonly moved = new Map<string, El[]>();
 
@@ -274,7 +274,7 @@ export class Cvs {
         avoid: [...base.filter((e) => e.id !== `_${k}`), ...guides.filter((q) => pts[q]).flatMap((q) => this.guide(q))],
       };
     });
-    /* 点が多いときは、1つずつ順に決める（ぜんぶの組をためすと時間がかかる） */
+    /* 点が多いときは、1つずつ順に決める（全部の組をためすと時間がかかる） */
     const set = (list: readonly Tag[]): void => {
       if (list.length <= 4) spotsAt(this.g, list).forEach((p, i) => (this.spots[ks[i]] = p));
       else {
@@ -288,7 +288,7 @@ export class Cvs {
     };
     const bad = (): number => sceneProblems(this.g.scene(ks.flatMap((k) => this.dot(k)), '')).length;
     set(tags);
-    /* となりあう2点で、座標の文字がかさなったままのときは、少しはなれた所も使って決めなおす */
+    /* となりあう2点で、座標の文字がかさなったままのときは、少しはなれた所も使って決め直す */
     const n = bad();
     if (n) {
       const old = { ...this.spots };
@@ -372,7 +372,7 @@ export class Cvs {
       m.set(e.id, e);
     }
     const hit = (e: El, f: El): boolean => boxesOf(this.g, e).some((b) => boxesOf(this.g, f).some((a) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]));
-    /* 点の名札とぶつかる「軸の上の数」は、書かない（名札に同じ数が書いてある）。階段の数は、置きなおす */
+    /* 点の名札とぶつかる「軸の上の数」は、書かない（名札に同じ数が書いてある）。階段の数は、置き直す */
     const labs = [...m.values()].filter((e) => e.k === 'txt' && /-t$/.test(e.id) && !/g-/.test(e.id));
     for (const e of [...m.values()]) if (e.k === 'txt' && /g-g[xy]t$/.test(e.id) && labs.some((q) => hit(e, q))) m.delete(e.id);
     for (const k of Object.keys(this.st)) {
@@ -394,7 +394,7 @@ export class Cvs {
       if (!me) continue;
       const rest = [...m.values()].filter((e) => e.id !== id && e.id !== id.slice(0, -1)),
         box = boxesOf(this.g, me);
-      /* ほかの文字や点だけでなく、ほかの直線にのっているときも、置きなおす（どの直線の名札か分からなくなる） */
+      /* ほかの文字や点だけでなく、ほかの直線にのっているときも、置き直す（どの直線の名札か分からなくなる） */
       const bodies = new Set([...this.tags.keys()].map((k) => k.slice(0, -1)));
       if (!rest.some((e) => (e.k === 'seg' ? bodies.has(e.id) : e.k !== 'poly') && boxesOf(this.g, e).some((b) => box.some((a) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1])))) continue;
       const put = nameSeg(this.g, id, t.seg, t.v, { ...t.o, avoid: rest.filter((e) => e.k !== 'poly') });

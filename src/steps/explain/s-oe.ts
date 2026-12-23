@@ -149,7 +149,7 @@ export function pairFlow(S: Shiki, A: Qr, B: Qr, op: Op, o: FlowOpt): FlowOut {
   });
   /* 余りが無いときは、分けても式が変わらないので、この手は出さない */
   if (up && rest) S.b.step(calc(`${q}m×(${eb})+${r1 * q}n+${c - rest}+#b{${rest}}`), { label: '数を分ける', desc: `$${c}$ を、$${q}$ の倍数の $${c - rest}$ と、残りの $${rest}$ に分ける` });
-  S.b.step(calc(`#c{${q}}\\{${inn}\\}${rest ? `+#b{${rest}}` : ''}`), { label: 'かっこの外に出す', desc: `どの項からも $${q}$ を外に出す${rest ? '' : `（$${c}=${q}×${up}$）`}。かっこが二重になるので、外がわは中かっこにする`, why: c >= q ? whyCarry(q, c, 'かけた') : undefined });
+  S.b.step(calc(`#c{${q}}\\{${inn}\\}${rest ? `+#b{${rest}}` : ''}`), { label: 'かっこの外に出す', desc: `どの項からも $${q}$ を外に出す${rest ? '' : `（$${c}=${q}×${up}$）`}。かっこが二重になるので、外側は中かっこにする`, why: c >= q ? whyCarry(q, c, 'かけた') : undefined });
   S.A.push(calc(full));
   return { k, rest, is, inner: inn, full };
 }
@@ -232,7 +232,7 @@ function modJob({ A, B, op, oe }: Spec): Job {
         S.example([0, 1, 2].map(show), {
           desc: `答えは $${rs.join(', ')}$。どれも${is}だ`,
           quiz: choose(`$${rs[0]}$、$${rs[1]}$、$${rs[2]}$ に、共通するのは？`, is, [
-            [rest ? '偶数' : '奇数', '2でわりきれるか、たしかめよう'],
+            [rest ? '偶数' : '奇数', '2でわりきれるか、確かめよう'],
             ...[3, 4, 5].filter((x) => rs.some((v) => v % x)).map((x) => [multi(x), `$${rs.find((v) => v % x)}$ は、${x} でわりきれるかな？`] as Ng),
           ]),
           why: whyExample(),

@@ -14,7 +14,7 @@ import { canTwo, checkTwo, closure, solveTwo, type Two, type TwoLook } from './t
 export interface Ctx {
   /** 打った長さ */
   given: Map<string, Rat>;
-  /** 言えることをぜんぶ足した長さ */
+  /** 言えることを全部足した長さ */
   all: Map<string, Rat>;
   /** [線分, 書き方] */
   xs: [string, string][];
@@ -75,7 +75,7 @@ export function twoPart(o: TwoKind): Part {
     if (!can.ok) throw new UserError('この長さだけでは求められません。同じ線の上の長さを2つと、x と同じ線の上の長さを1つ入れてください');
     if (can.onlySum) throw new UserError('この問題は、たし算・ひき算だけで求められます。比を使う問題になるように、もう1本の線の長さも入れてください');
     const { all, r } = closure(two, given);
-    for (const [, x] of all) if (x.n <= 0) throw new UserError('長さが 0 以下になってしまいます。長さを見なおしてください');
+    for (const [, x] of all) if (x.n <= 0) throw new UserError('長さが 0 以下になってしまいます。長さを見直してください');
     for (const [n, x] of all) if (x.n / x.d > 999) throw new UserError(`${n} がとても長くなってしまいます。もっと近い長さにしてください`);
     const c: Ctx = { given, all, xs, r: r!.n / r!.d, opts: v.o };
     o.check?.(c);

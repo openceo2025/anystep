@@ -159,7 +159,7 @@ const para = mk(
       z = rLen(v, 2, k);
     if (w === 'ab' && !less(AD, x)) throw new UserError('D は辺 AB の上の点です。AD は、AB より短くしてください');
     const AB = w === 'ab' ? x : qadd(AD, x);
-    /* 3つめの辺を、大きい三角形のほうの長さになおして、AB とくらべる */
+    /* 3つめの辺を、大きい三角形のほうの長さに直して、AB とくらべる */
     const big = qnum(qdiv(k === 'DE' || k === 'AE' ? qdiv(qmul(z, AB), AD) : z, AB));
     return { d: def('para'), p: qnum(qdiv(AD, AB)), q: k === 'DE' || k === 'BC' ? big : -big, given: [['AD', AD], [w === 'ab' ? 'AB' : 'DB', x], [k, z]], rel: ['ADB', 'AEC'], ask: [{ DE: 'BC', BC: 'DE', AE: 'AC', AC: 'AE' }[k]!], brief: true };
   },
@@ -305,7 +305,7 @@ const rar = mk(
     if (!less(bc, qadd(ab, ac)) || !less(ab, qadd(bc, ac)) || !less(ac, qadd(ab, bc))) throw new UserError('AB、AC、BC の長さでは、三角形ができません。1つの辺が、ほかの2つの和より短くなるようにしてください');
     const flat = same(qmul(ad, ac), qmul(ae, ab)),
       cross = same(qmul(ad, ab), qmul(ae, ac));
-    if (!flat && !cross) throw new UserError('この長さでは、比が等しくなる2組の辺が見つかりません。△ADE と △ABC は相似とはいえないので、長さを見なおしてください');
+    if (!flat && !cross) throw new UserError('この長さでは、比が等しくなる2組の辺が見つかりません。△ADE と △ABC は相似とはいえないので、長さを見直してください');
     return { d: rarDef(qnum(ab), qnum(ac), qnum(ad), qnum(ae), !flat), given: [['AB', ab], ['AC', ac], ['AD', ad], ['AE', ae], ['BC', bc]], ask: ['DE'] };
   },
   (o) => tl(o, ''),

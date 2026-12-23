@@ -59,7 +59,7 @@ function solvePair(p: Pair): ReturnType<Mod<Pair>['solve']> {
       fig: F.scene({ y: 'all', pick: { [i1]: 'c' }, side, on: line, eq: `y=${proPen(l)}`, alt: `x＝${alt(N(q))} のとき y＝${alt(N(y1))}。点は直線の上に落ちる` }),
       why: why('式があると、何がうれしいの？', '1組の値しか分からなくても、式ができれば、**どんな** $x$ **でも** $y$ が計算できる。', [{ lines: [ctr(`x=${N(x0)}" のとき "y=${N(y0)}`), ctr(`x=${N(q)}" のとき "y=${N(y1)}`)], note: `どちらの点も、同じ直線の上にある` }]),
       quiz: choose(`$x=${N(q)}$ のとき、$y$ の値は？`, `$y=${N(y1)}$`, [
-        y1.n !== 0 && [`$y=${N(qneg(y1))}$`, '符号のきまりを、たしかめよう'],
+        y1.n !== 0 && [`$y=${N(qneg(y1))}$`, '符号のきまりを、確かめよう'],
         [`$y=${N(qdiv(q, l.a))}$`, 'わるのではなく、かけるよ。$x$ に入れる数を見直そう'],
         [`$y=${nMx(Q(l.a.n * q.d + q.n * l.a.d, l.a.d * q.d), l.dec)}$`, '$ax$ は「$a$ かける $x$」だよ'],
         [`$y=${N(y0)}$`, `それは $x=${N(x0)}$ のときだよ`],
@@ -81,7 +81,7 @@ function solvePair(p: Pair): ReturnType<Mod<Pair>['solve']> {
       desc: `$y$ に $#c{${N(q)}}$ を入れて、$x$ を求める。$x=#b{${N(X)}}$`,
       quiz: choose(`$y=${N(q)}$ となる $x$ の値は？`, `$x=${N(X)}$`, [
         [`$x=${N(yAt(l, q))}$`, `$${N(q)}$ は $y$ の値だよ。$x$ に入れていないかな`],
-        [`$x=${N(qneg(X))}$`, '符号を、たしかめよう'],
+        [`$x=${N(qneg(X))}$`, '符号を、確かめよう'],
         [`$x=${nMx(qdiv(l.a, q))}$`, 'わる向きが逆だよ。$x$ にかかっている数でわろう'],
         [`$x=${nMx(Q(q.n * l.a.d - l.a.n * q.d, q.d * l.a.d), l.dec)}$`, 'ひくのではなく、わるよ'],
       ]),
@@ -120,7 +120,7 @@ export const pairMod: Mod<Pair> = {
     ],
     o: [{ name: 'ほかに求めるもの', items: [{ v: 'x', t: 'yの値 … x＝' }, { v: 'y', t: 'xの値 … y＝' }, { v: 'e', t: '無し（式だけ）' }] }],
     ex: [vals('pair', [-4, 12, 6], ['x']), vals('pair', [2, 10, ''], ['e']), vals('pair', [3, -6, 8], ['y']), vals('pair', [6, 4, -9], ['x'])],
-    note: '「無し（式だけ）」のときは、さいごの欄は空でよい',
+    note: '「無し（式だけ）」のときは、最後の欄は空でよい',
   },
   read(v) {
     const want = rOpt(v, 0, ['x', 'y', 'e']),
@@ -211,7 +211,7 @@ const readRd = (v: Parameters<Mod<Rd>['read']>[0]): Rd => {
   if (!y0.n) throw new UserError('x 軸の上の点（原点のほか）を通ると、グラフは x 軸と重なり、比例になりません。y 座標を 0 でない数にしてください');
   const a = qdiv(y0, x0);
   if (Math.abs(a.n) > 12 || a.d > 12) throw new UserError('方眼の中で、交点がはっきり読めないグラフになります。12 までの整数の座標にしてください');
-  /* 打った点が方眼の交点なら、右がわで読む点として使う。そうでなければ、原点にいちばん近い交点を使う */
+  /* 打った点が方眼の交点なら、右側で読む点として使う。そうでなければ、原点にいちばん近い交点を使う */
   const ok = x0.d === 1 && y0.d === 1 && Math.abs(x0.n) <= 12 && Math.abs(y0.n) <= 12;
   const s = x0.n < 0 ? -1 : 1;
   return { k: 'read', l: { a, dec: false }, p: ok ? [s * x0.n, s * y0.n] : [a.d, a.n] };

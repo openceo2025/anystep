@@ -13,7 +13,7 @@ const n = (f: Vals['f'][number]): number => {
   const q = rNum(f, '欄');
   return q.n / q.d;
 };
-/** 文の中の数を、順にぜんぶ取り出す。[a/b] は分数、−は負の数、比例の 2x の x は無視 */
+/** 文の中の数を、順に全部取り出す。[a/b] は分数、−は負の数、比例の 2x の x は無視 */
 const nums = (s: string): number[] => [...s.replace(/−/g, '-').matchAll(/(-?)\[(-?[\d.]+)\/([\d.]+)\]|-?\d+(?:\.\d+)?/g)].map((m) => (m[2] !== undefined ? ((m[1] ? -1 : 1) * Number(m[2])) / Number(m[3]) : Number(m[0])));
 const near = (a: number, b: number): boolean => Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b));
 

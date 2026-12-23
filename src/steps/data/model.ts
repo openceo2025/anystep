@@ -1,6 +1,6 @@
 /* データの分析（中1）：問題の形（P）と、データから数えて分かること。画面には依存しない。
  *
- * 計算は、ぜんぶ分数（Rat）で行う。0.1+0.2 のようなずれが出ると、境目の値を入れる階級をまちがえるため。 */
+ * 計算は、全部分数（Rat）で行う。0.1+0.2 のようなずれが出ると、境目の値を入れる階級をまちがえるため。 */
 import { Q, Q0, qadd, qdecPlaces, qdiv, qeq, qmul, qsub, type Rat } from '../../core/rational.ts';
 import { UserError, type EdNode } from '../../core/step.ts';
 import type { OptDef } from '../../kit/theme.ts';
@@ -169,7 +169,7 @@ export function edgeAt(T: Tab, q: Rat): number {
   const r = qdiv(qsub(q, T.lo), T.w);
   return r.d === 1 && r.n >= 0 && r.n <= K(T) ? r.n : -1;
 }
-/** 度数がいちばん大きい階級（同じなら、ぜんぶ） */
+/** 度数がいちばん大きい階級（同じなら、全部） */
 export const topCls = (T: Tab): number[] => T.f.map((_, i) => i).filter((i) => T.f[i] === Math.max(...T.f));
 /** 階級値を使った平均値 */
 export const tabMean = (T: Tab): Rat => qdiv(T.f.reduce((s, f, i) => qadd(s, qmul(midQ(T, i), Q(f))), Q0), Q(T.N));
@@ -214,7 +214,7 @@ function rEdges(v: Vals, i: number, name: string = '階級の幅'): { lo: Rat; w
 /** 度数の列を読む */
 export function rFreq(a: readonly EdNode[], name: string): number[] {
   const f = rList(a, name, { int: true, min: 0, max: 9999, minLen: 3, maxLen: 10 }).map((q) => q.n);
-  if (!f.some((x) => x > 0)) throw err(`${name}がぜんぶ 0 です。1つ以上のデータが入る表にしてください`);
+  if (!f.some((x) => x > 0)) throw err(`${name}が全部 0 です。1つ以上のデータが入る表にしてください`);
   return f;
 }
 export function rTab(v: Vals, i: number, c: Ctx): Tab {
@@ -232,7 +232,7 @@ export function tabOf(D: Data, lo: Rat, w: Rat): Tab {
   const r = qdiv(qsub(max, lo), w),
     k = Math.floor(r.n / r.d) + 1;
   if (k > 10) throw err(`階級が ${k}個になります。幅を大きくして、10個までにしてください`);
-  if (qeq(min, max)) throw err('データが、ぜんぶ同じ値です。ちがう値もまぜて入れてください');
+  if (qeq(min, max)) throw err('データが、全部同じ値です。ちがう値もまぜて入れてください');
   if (k < 2) throw err('全部が1つの階級に入ってしまいます。階級の幅を小さくしてください');
   const f = Array.from({ length: k }, () => 0);
   for (const q of D.v) {
@@ -362,7 +362,7 @@ export interface Raw {
 export interface Lack {
   k: 'lack';
   c: Ctx;
-  /** わからない所は null */
+  /** 分からない所は null */
   v: (Rat | null)[];
   m: Rat;
   dp: number;
@@ -396,7 +396,7 @@ export interface Rel {
 export interface Miss {
   k: 'miss';
   T: Tab;
-  /** わからない階級の番号（T.f では 0 にしてある） */
+  /** 分からない階級の番号（T.f では 0 にしてある） */
   at: number;
   by: 'sum' | 'rel' | 'mean';
   g: Rat;
@@ -493,8 +493,8 @@ function rListX(a: readonly EdNode[], name: string, read: (p: EdNode[], nm: stri
   if (ps.length < min) throw err(`${name}は、${min}個以上入れてください（「,」で区切ります）`);
   if (ps.length > max) throw err(`${name}は、${max}個までにしてください`);
   const n = ps.filter(isX).length;
-  if (n === 0) throw err(`${name}の、わからない所に x を入れてください（例：3,x,8）`);
-  if (n > 1) throw err(`x は1つだけにしてください。わからない所が2つあると、1つに決まりません`);
+  if (n === 0) throw err(`${name}の、分からない所に x を入れてください（例：3,x,8）`);
+  if (n > 1) throw err(`x は1つだけにしてください。分からない所が2つあると、1つに決まりません`);
   return ps.map((p, i) => (isX(p) ? null : read(p, `${name}の${i + 1}つめ`)));
 }
 /** 確かめて数を読む：回数（自然数） */
@@ -512,7 +512,7 @@ export function readP(v: Vals): P {
       const tp = TOPIC.find((x) => x.v === rOpt(v, 0, TOPIC.map((y) => y.v)))!;
       if (tp.kind === 'q') {
         const f = rList(v.f[0], '人数', { int: true, min: 0, max: 999, minLen: 2, maxLen: tp.cats.length });
-        if (!f.some((q) => q.n > 0)) throw err('人数がぜんぶ 0 です。1人以上の種類を入れてください');
+        if (!f.some((q) => q.n > 0)) throw err('人数が全部 0 です。1人以上の種類を入れてください');
         return { k: 'graph', tp, v: f, dp: 0 };
       }
       if (tp.kind === 's') {
@@ -593,9 +593,9 @@ export function readP(v: Vals): P {
       const { lo, w } = rEdges(v, 1);
       const at = fs.indexOf(null),
         T = mkTab(c, lo, w, fs.map((q) => (q ? q.n : 0)));
-      if (!T.N) throw err('わかっている度数が、ぜんぶ 0 です。ほかの階級の度数も入れてください');
+      if (!T.N) throw err('分かっている度数が、全部 0 です。ほかの階級の度数も入れてください');
       const g = rNum(v.f[3], by === 'sum' ? '度数の合計' : by === 'rel' ? '相対度数' : '平均値', by === 'sum' ? { int: true, pos: true, max: 99999 } : by === 'rel' ? { min: 0 } : { noFrac: true });
-      if (by === 'sum' && g.n < T.N) throw err(`わかっている度数だけで ${T.N} あります。合計は ${T.N} 以上にしてください`);
+      if (by === 'sum' && g.n < T.N) throw err(`分かっている度数だけで ${T.N} あります。合計は ${T.N} 以上にしてください`);
       if (by === 'rel' && qnum(g) >= 1) throw err('相対度数は、1 より小さい数にしてください（ほかの階級にもデータがあるため）');
       if (by === 'mean') {
         const M = qnum(g),
@@ -653,7 +653,7 @@ export function readP(v: Vals): P {
       n.forEach((x, i) => {
         if (i && x <= n[i - 1]) throw err('ためした回数は、小さい順に入れてください（例：50,100,200）');
         if (h[i] > x) throw err(`${i + 1}つめの起こった回数 ${h[i]} が、ためした回数 ${x} をこえています`);
-        if (i && h[i] < h[i - 1]) throw err('起こった回数は、とちゅうまでの合計を入れてください（あとのほうが少なくなることはありません）');
+        if (i && h[i] < h[i - 1]) throw err('起こった回数は、途中までの合計を入れてください（あとのほうが少なくなることはありません）');
         if (i && h[i] - h[i - 1] > x - n[i - 1]) throw err(`${i + 1}つめは、ふえた回数より、起こった回数のふえ方が多くなっています。数を確認してください`);
       });
       return { k: 'trial', w, n, h };

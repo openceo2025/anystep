@@ -273,7 +273,7 @@ export function sectorPart(l: string, deg: number, a: string, c: string): Scene 
     { maxH: 190 },
   );
 }
-/** 平行四辺形の、はみ出した三角形を切って、反対がわへ動かすと、長方形になる。x は上の辺のずれ */
+/** 平行四辺形の、はみ出した三角形を切って、反対側へ動かすと、長方形になる。x は上の辺のずれ */
 export function paraCut(a: number, h: number, x: number, la: string, lh: string): Scene[] {
   const d = 0.12 * a;
   const at = (t: number): El[] => flat([
@@ -295,7 +295,7 @@ export function rhombHalf(a: number, h: number, la: string, lh: string): Scene[]
   const f = frameOf([[...base, poly('_', [[0, 0], [a, h]], { open: true, line: false }), dim('la', [0, 0], [a, 0], la, { off: -14 }), dim('lh', [a, h], [a, 0], lh, { off: 16 })]], BOX);
   return [
     put(f, [...base, dim('la', [0, 0], [a, 0], la, { pen: 'b', off: -14 }), dim('lh', [a, h], [a, 0], lh, { pen: 'b', off: 16 })], 'ひし形と、2本の対角線'),
-    put(f, [...C.map((c, i) => poly(`c${i}`, c, { pen: 'a', fill: 0.2, w: 1.7, dash: true })), ...base, dim('la', [0, 0], [a, 0], la, { pen: 'b', off: -14 }), dim('lh', [a, h], [a, 0], lh, { pen: 'b', off: 16 })], 'ひし形の外がわに、同じ直角三角形が4つある図'),
+    put(f, [...C.map((c, i) => poly(`c${i}`, c, { pen: 'a', fill: 0.2, w: 1.7, dash: true })), ...base, dim('la', [0, 0], [a, 0], la, { pen: 'b', off: -14 }), dim('lh', [a, h], [a, 0], lh, { pen: 'b', off: 16 })], 'ひし形の外側に、同じ直角三角形が4つある図'),
   ];
 }
 /** L字の形：大きい長方形から、欠けた所をひく／2つの長方形に分ける */

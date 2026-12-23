@@ -83,7 +83,7 @@ const RAWTO = { q: '四分位数', iqr: '範囲と四分位範囲', box: '箱ひ
 /** ただの文字にする（$ をとり、マイナスをそろえる） */
 const flat = (s: string): string => s.replace(/[$*]/g, '').replace(/(点|分|冊|℃|人|個|日) (?=以)/g, '$1').replace(/\s+/g, ' ').replace(/-/g, '−');
 const short = (s: string, n: number = 44): string => ([...s].length > n ? `${[...s].slice(0, n - 1).join('')}…` : s);
-/** わからない値を、データの中の順にならべる */
+/** 分からない値を、データの中の順にならべる */
 const names = <U extends { r: number }>(u: readonly U[]): U[] => [...u].sort((a, b) => a.r - b.r);
 function text(p: P): string {
   switch (p.k) {
@@ -112,7 +112,7 @@ function text(p: P): string {
     case 'judge':
       return flat(`「${U(p.v, p.c)} ${p.dir === 'ge' ? '以上' : '以下'}は ${p.m}${p.c.c}以上」は正しい？`);
     case 'claim':
-      return short(flat(`「${claimT(p)}」は図からわかる？`));
+      return short(flat(`「${claimT(p)}」は図から分かる？`));
     case 'word':
       return short(flat(`「${wordT(p)}」は正しい？`));
     case 'concl':
@@ -124,7 +124,7 @@ function text(p: P): string {
     case 'back':
       return `${NAME5[p.k2]}が ${X(p.t)} になる x を求める`;
     case 'gap':
-      return `箱ひげ図から、わからない値 ${names(p.un).map((u) => u.v).join('、')} を求める`;
+      return `箱ひげ図から、分からない値 ${names(p.un).map((u) => u.v).join('、')} を求める`;
   }
 }
 const about = (c: Ctx, n?: number): string => (c.v === 'none' ? (n ? `$${n}$個のデータ` : 'あるデータ') : `${n ? `$${n}$${c.c === '日' ? '日間' : c.c}の` : ''}${c.t}`);
@@ -158,9 +158,9 @@ function ask(p: P): { text?: string; lines?: ReturnType<typeof listRows> } {
     case 'least':
       return { text: `図は、${about(p.c, p.n)}の箱ひげ図。${U(p.v, p.c)} ${p.dir === 'ge' ? '以上' : '以下'}の${whoOf(p.c)}は、少なくとも何${p.c.c}${p.c.c === '人' ? 'いる' : 'ある'}と言える？` };
     case 'judge':
-      return { text: `図は、${about(p.c, p.n)}の箱ひげ図。「${U(p.v, p.c)} ${p.dir === 'ge' ? '以上' : '以下'}の${whoOf(p.c)}は、$${p.m}$${p.c.c}以上${p.c.c === '人' ? 'いる' : 'ある'}」は、正しい？ 正しくない？ この図からはわからない？` };
+      return { text: `図は、${about(p.c, p.n)}の箱ひげ図。「${U(p.v, p.c)} ${p.dir === 'ge' ? '以上' : '以下'}の${whoOf(p.c)}は、$${p.m}$${p.c.c}以上${p.c.c === '人' ? 'いる' : 'ある'}」は、正しい？ 正しくない？ この図からは分からない？` };
     case 'claim':
-      return { text: `図は、${about(p.c, p.n)}の箱ひげ図。「${claimT(p)}」は、正しい？ 正しくない？ この図からはわからない？` };
+      return { text: `図は、${about(p.c, p.n)}の箱ひげ図。「${claimT(p)}」は、正しい？ 正しくない？ この図からは分からない？` };
     case 'word':
       return { text: `図は、${about(p.c, p.n)}の箱ひげ図。「${wordT(p)}」は、正しい？` };
     case 'concl':
@@ -173,7 +173,7 @@ function ask(p: P): { text?: string; lines?: ReturnType<typeof listRows> } {
       return { text: `次の $${p.n}$個のデータの${NAME5[p.k2]}は $${T(p.t)}$。$x$ の値を求めよう。`, lines: listRows([...p.known.v.slice(0, p.ix).map(T), '#c{x}', ...p.known.v.slice(p.ix).map(T)]) };
     case 'gap':
       return {
-        text: `小さい順にならべた $${p.n}$個のデータの一部が、わからなくなった。箱ひげ図の5つの値は、図の中の表のとおり。${names(p.un).map((u) => `$${u.v}$`).join('、')} は、どんな値？`,
+        text: `小さい順にならべた $${p.n}$個のデータの一部が、分からなくなった。箱ひげ図の5つの値は、図の中の表のとおり。${names(p.un).map((u) => `$${u.v}$`).join('、')} は、どんな値？`,
         lines: listRows(p.S.map((q, i) => { const u = p.un.find((x) => x.r === i + 1); return u ? `#c{${u.v}}` : T(q); })),
       };
   }
@@ -183,7 +183,7 @@ const START: Record<P['k'], (p: never) => string> = {
   pos: () => '四分位数が、何番目かを求める',
   five: (p: { to: 'box' | 'iqr' }) => (p.to === 'box' ? '箱ひげ図をかく' : '範囲と四分位範囲を求める'),
   read: () => '箱ひげ図の目もりを読む',
-  rate: () => 'あてはまる割合と数を求める',
+  rate: () => '当てはまる割合と数を求める',
   two: (p: { to: 'high' | 'spread' }) => (p.to === 'high' ? '全体の傾向をくらべる' : '散らばりの大きさをくらべる'),
   months: () => '3つの箱ひげ図をくらべる',
   which: () => '図から言えるものを、すべてえらぶ',
@@ -191,13 +191,13 @@ const START: Record<P['k'], (p: never) => string> = {
   match: () => 'ヒストグラムに合う箱ひげ図を見つける',
   least: () => 'かならず言える数を求める',
   judge: () => 'この文が正しいかを調べる',
-  claim: () => 'この文が、図からわかることかを調べる',
+  claim: () => 'この文が、図から分かることかを調べる',
   word: () => 'この文が正しいかを調べる',
   concl: () => 'この結論が、図から言えるかを調べる',
   add: () => '値を加えたあとの箱ひげ図を求める',
   fix: () => '値を直したあとの箱ひげ図を求める',
   back: () => '$x$ の値を求める',
-  gap: () => 'わからない値を求める',
+  gap: () => '分からない値を求める',
 };
 
 /* ---- 入力の型 ---- */
@@ -363,12 +363,12 @@ const kinds: Kind[] = [
     k: 'judge',
     name: '○人以上いる？',
     group: G5,
-    sub: '正しい・正しくない・わからない',
+    sub: '正しい・正しくない・分からない',
     form: `{a}、全部で {0}\n${form5(1)}\n「{6} {b} は、{7} 以上いる（ある）」は正しい？`,
     f: [NN, ...F5, { name: '基準の値', ops: '.-', size: 's' }, { name: '文の中の数', ops: '', size: 's' }],
     o: [CTX_OPT, DIR],
     ex: [vals('judge', [35, 5, 12, 18, 26, 40, 26, 9], ['min', 'ge']), vals('judge', [32, 8, 15, 21, 30, 38, 21, 20], ['ball', 'ge']), vals('judge', [40, 10, 22, 31, 38, 48, 22, 25], ['pt', 'le'])],
-    note: '「正しい」「正しくない」「この図からはわからない」のどれかを、人数の限りから決める',
+    note: '「正しい」「正しくない」「この図からは分からない」のどれかを、人数の限りから決める',
     preview,
   },
   {
@@ -386,7 +386,7 @@ const kinds: Kind[] = [
     k: 'claim',
     name: '平均値は○？',
     group: G5,
-    sub: '図からわかること・わからないこと',
+    sub: '図から分かること・分からないこと',
     form: `{a}、全部で {0}\n${form5(1)}\n「{b} {6}」は正しい？`,
     f: [NN, ...F5, { name: '文の中の値', ops: '.-', size: 's' }],
     o: [CTX_OPT, opt('文の内容', [['mean', '平均値は'], ['med', '中央値は'], ['range', '範囲は'], ['iqr', '四分位範囲は'], ['exist', 'かならずあるデータの値は']])],
@@ -411,34 +411,34 @@ const kinds: Kind[] = [
     sub: 'データから言える結論か',
     form: '{a} の、1つめの5つの値\n{0}\n2つめの5つの値\n{1}\n結論「{b}」は、図から言える？',
     f: [{ ...LIST5, name: '1つめ' }, { ...LIST5, name: '2つめ' }],
-    o: [CTX_OPT, opt('結論', [['tend', '2つめのほうが、大きい傾向'], ['all', '2つめは、どれも1つめより大きい'], ['mean', '平均値は、2つめのほうが大きい'], ['max', 'いちばん大きい値は、2つめ'], ['spread', '真ん中の半分は、2つめのほうが散らばっている'], ['cause', 'ちがう理由は、これだ']])],
+    o: [CTX_OPT, opt('結論', [['tend', '2つめのほうが、大きい傾向'], ['all', '2つめは、どれも1つめより大きい'], ['mean', '平均値は、2つめのほうが大きい'], ['max', 'いちばん大きい値は、2つめ'], ['spread', 'まん中の半分は、2つめのほうが散らばっている'], ['cause', 'ちがう理由は、これだ']])],
     ex: [vals('concl', ['8,14,20,26,38', '12,21,27,30,36'], ['pt', 'tend']), vals('concl', ['8,14,20,26,38', '12,21,27,30,36'], ['pt', 'all']), vals('concl', ['10,16,22,28,35', '14,20,26,31,40'], ['min', 'mean']), vals('concl', ['8,14,20,26,38', '12,21,27,30,36'], ['ball', 'cause'])],
     note: NOTE_5,
     preview,
   },
   {
     k: 'gap',
-    name: 'わからない値',
+    name: '分からない値',
     group: G6,
     sub: '小さい順の列の x、y を求める',
-    form: '小さい順にならべた {a} のデータ\n{0}\nの、箱ひげ図の5つの値が\n{1}\nのとき、わからない値を求める',
+    form: '小さい順にならべた {a} のデータ\n{0}\nの、箱ひげ図の5つの値が\n{1}\nのとき、分からない値を求める',
     f: [{ ...DATA, keys: [',', 'x', 'y', 'z'] }, LIST5],
     o: [CTX_OPT],
     ex: [vals('gap', ['3,x,8,9,12,y,17,20', '3,6,10.5,16,20'], ['pt']), vals('gap', ['5,8,x,12,15,y,21,24,26,30', '5,10,17,24,30'], ['ball']), vals('gap', ['x,6,9,11,14,18,y', '2,6,11,18,25'], ['none'])],
-    note: 'わからない所に $x$、$y$、$z$ を入れる（$3$つまで）',
+    note: '分からない所に $x$、$y$、$z$ を入れる（$3$つまで）',
     preview,
   },
   {
     k: 'back',
     name: '四分位数から x',
     group: G6,
-    sub: 'どこに入るかわからない x を求める',
-    form: '{a} のデータ（わからない所は x）\n{0}\nの {b} が {1} のとき、x を求める',
+    sub: 'どこに入るか分からない x を求める',
+    form: '{a} のデータ（分からない所は x）\n{0}\nの {b} が {1} のとき、x を求める',
     f: [
       { ...DATA, keys: [',', 'x'] },
       { name: '四分位数の値', ops: '.-', size: 'm' },
     ],
-    o: [CTX_OPT, opt('わかっている値', [['q1', '第1四分位数'], ['q2', '中央値'], ['q3', '第3四分位数']])],
+    o: [CTX_OPT, opt('分かっている値', [['q1', '第1四分位数'], ['q2', '中央値'], ['q3', '第3四分位数']])],
     ex: [vals('back', ['12,x,7,15,9,20,4,18', 13], ['pt', 'q2']), vals('back', ['21,16,x,30,25,19,28,33,24', 30], ['ball', 'q3']), vals('back', ['8,3,12,x,6,10,5', 5], ['book', 'q1'])],
     note: `$x$ は1つだけ。${NOTE_D}（$x$ もふくめて $6$〜$25$個）`,
     preview,

@@ -1,4 +1,4 @@
-/* 図形の移動：答えと図を、解き方とは別の方法（座標の計算・図の上で角をはかる・ぜんぶためす）で確かめる。 */
+/* 図形の移動：答えと図を、解き方とは別の方法（座標の計算・図の上で角をはかる・全部ためす）で確かめる。 */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { El, Scene } from '../../src/figure/scene.ts';
@@ -49,7 +49,7 @@ const ends = (sc: Scene, id: string): [P, P] => {
   const e = find(sc, id) as unknown as { a: P; b: P };
   return [e.a, e.b];
 };
-/** 「右へ 4ます、上へ 2ます」を、数の組に */
+/** 「右へ 4マス、上へ 2マス」を、数の組に */
 const way = (s: string): [number, number] => {
   const t = plain(s).replace(/−/g, '-');
   const g = (c: string): number => Number(new RegExp(`${c}へ ?([0-9.]+)`).exec(t)?.[1] ?? 0);
@@ -112,7 +112,7 @@ function moveBy(F: (typeof PATS)['sq'], t: readonly P[], txt: string): number[][
     const [a, b] = m ? [at(m[1]), at(m[2])] : [at(n![1]), [(at(n![2])[0] + at(n![3])[0]) / 2, (at(n![2])[1] + at(n![3])[1]) / 2]];
     return t.map((q) => fold(q, a, b));
   }
-  const m = /線分 ([A-Z])([A-Z]) の真ん中/.exec(s),
+  const m = /線分 ([A-Z])([A-Z]) のまん中/.exec(s),
     k = /三角形 (.)・(.)・(.) の集まる点/.exec(s);
   let o: P;
   if (k) {
@@ -135,7 +135,7 @@ const tilesetC: Chk = (p, s) => {
     S = F.tiles[p.s],
     names = [...'アイウエオカキクケコサシスセソタチツ'];
   const cand: ((q: P) => number[])[] = [];
-  /* ありうる動きを、ぜんぶためす */
+  /* ありうる動きを、全部ためす */
   if (p.m === 's') F.tiles.forEach((T) => [0, 1, 2].forEach((i) => cand.push((q) => [q[0] + T[i][0] - S[0][0], q[1] + T[i][1] - S[0][1]])));
   if (p.m === 'r') for (let d = 5; d < 360; d += 5) cand.push((q) => spin(q, [0, 0], d));
   if (p.m === 'f') {
@@ -185,7 +185,7 @@ const twomixC: Chk = (p, s) => {
     w = way(p.k === 'sr' ? s.answer.split('から')[1] : s.answer);
   a.forEach((q, i) => assert.ok(same(p.k === 'sr' ? [2 * (O[0] + w[0]) - q[0], 2 * (O[1] + w[1]) - q[1]] : [q[0] + w[0], q[1] + w[1]], b[i]), s.answer));
 };
-/** 2回動かした図：図の軸・中心から、1回ずつ座標で動かして、さいごの図とくらべる */
+/** 2回動かした図：図の軸・中心から、1回ずつ座標で動かして、最後の図とくらべる */
 const comboC: Chk = (p, s) => {
   const f = figs(s),
     end = last(s),
@@ -214,7 +214,7 @@ const relC: Chk = (p, s) => {
   assert.ok(near(num(s.answer), v * r[p.k]), `${s.answer} と ${v * r[p.k]}`);
 };
 const symC: Chk = (_p, s) => {
-  /* 図の多角形を、軸の向き・回す角をぜんぶためして調べる */
+  /* 図の多角形を、軸の向き・回す角を全部ためして調べる */
   const q = pts(figs(s)[0], 'org'),
     n = q.length,
     c = [q.reduce((t, x) => t + x[0], 0) / n, q.reduce((t, x) => t + x[1], 0) / n];
@@ -269,7 +269,7 @@ const CHK: Record<string, Chk> = {
   flip: flipC,
   axis: (p, s, v) => {
     flipC(p, s, v);
-    /* 軸は、対応する点のどの組からも、同じきょり */
+    /* 軸は、対応する点のどの組からも、同じ距離 */
     const a = pts(last(s), 'org'),
       b = pts(last(s), 'img');
     a.forEach((q, i) => assert.ok(near(len(q, p.a), len(b[i], p.a))));
@@ -354,7 +354,7 @@ test('move：解けない入力は、画面に出せる文で断る', () => {
   throwsUser(theme, 'free', ['1', '1', '2', '2'], ['cw']);
 });
 
-test('move：しきつめの図で「重ならない」と言う移動は、本当に無い（ぜんぶの組）', () => {
+test('move：しきつめの図で「重ならない」と言う移動は、本当に無い（全部の組）', () => {
   const g = (t: readonly P[]): number[] => [0, 1].map((k) => (t[0][k] + t[1][k] + t[2][k]) / 3);
   for (const f of ['sq', 'rh', 'hex', 'asa'] as const)
     PATS[f].tiles.forEach((S, i) =>

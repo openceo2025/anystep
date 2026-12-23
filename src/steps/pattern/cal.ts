@@ -111,7 +111,7 @@ export function solveCal(id: string, w: number, T: number): KitSolution {
   ];
   b.add(rowsOf(id), {
     label: `${mid}を n とする`,
-    goal: 'かこんだ数を、ぜんぶ n で表す',
+    goal: 'かこんだ数を、全部 n で表す',
     desc: `右へ行くと $1$、下へ行くと $7$ 大きくなる。${mid}を #b{$n$} として、ほかの数を表す`,
     fig: exprFig(id),
     why: why7(w),
@@ -122,23 +122,23 @@ export function solveCal(id: string, w: number, T: number): KitSolution {
   const pairs = [...new Set(others.map((a) => Math.abs(off(a))))].sort((x, y) => x - y);
   b.group({
     label: '和を式にする',
-    goal: 'かこんだ数をぜんぶたして、短い式にする',
+    goal: 'かこんだ数を全部たして、短い式にする',
     desc: c === 0 ? `和は $${S}$。いつも、${mid}の $${m}$ 倍` : `和は $${S}$`,
     quiz: chooseVal('かこんだ数の和を、計算すると？', `$${S}$`, [
-      c === 0 ? [`$${m}n+${pairs.reduce((x, y) => x + y, 0)}$`, `ひく数と、たす数を見くらべよう。たすと、いくつになるかな`] : [`$${m}n$`, 'のこった数を、たしわすれていないかな'],
+      c === 0 ? [`$${m}n+${pairs.reduce((x, y) => x + y, 0)}$`, `ひく数と、たす数を見くらべよう。たすと、いくつになるかな`] : [`$${m}n$`, '残った数を、たしわすれていないかな'],
       [`$n+${c || m}$`, `$n$ は、いくつあるかな`],
-      c !== 0 && [`$${m}n+${c - 7}$`, 'たす数を、もう一度ぜんぶ計算しよう'],
+      c !== 0 && [`$${m}n+${c - 7}$`, 'たす数を、もう一度全部計算しよう'],
       m > 3 && [`$3n${c ? `+${c}` : ''}$`, '$n$ は、いくつあるかな。1つずつ数えよう'],
       c === 0 && [`$${m}n-${pairs[pairs.length - 1]}$`, 'ひく数と、同じ大きさのたす数があるよ'],
     ]),
   });
-  b.step(sumLines(id), { label: 'ぜんぶたす', desc: `${m} つの数を、たし算の式にする`, fig: exprFig(id, { sum: true }), fresh: true });
+  b.step(sumLines(id), { label: '全部たす', desc: `${m} つの数を、たし算の式にする`, fig: exprFig(id, { sum: true }), fresh: true });
   b.step([eq('"和"', S)], {
     label: '短くまとめる',
-    desc: c === 0 ? `${pairs.map((k) => `$-${k}$ と $+${k}$`).join('、')} で $0$ になる。のこるのは、$n$ が $${m}$ つ` : `$n$ が $${m}$ つで $${m}n$。数は $${others.map((a) => off(a)).join('+')}=${c}$`,
+    desc: c === 0 ? `${pairs.map((k) => `$-${k}$ と $+${k}$`).join('、')} で $0$ になる。残るのは、$n$ が $${m}$ つ` : `$n$ が $${m}$ つで $${m}n$。数は $${others.map((a) => off(a)).join('+')}=${c}$`,
     fresh: true,
     why: c === 0
-      ? why(`和が、いつもまん中の ${m} 倍になるのは？`, `まん中より小さい分と、大きい分が、**ちょうど同じ**だから。ならすと、ぜんぶまん中の数になる。`, [
+      ? why(`和が、いつもまん中の ${m} 倍になるのは？`, `まん中より小さい分と、大きい分が、**ちょうど同じ**だから。ならすと、全部まん中の数になる。`, [
           { fig: calFig(w, id, ex) },
           { lines: [eq('"たすと"', `${eg.reduce((x, y) => x + y, 0)}`), eq(`"まん中の "${m}"倍"`, `${ex}×${m}=${ex * m}`)], note: `$${eg.join('$、$')}$ で確かめると、ぴったり同じ` },
         ])
@@ -150,7 +150,7 @@ export function solveCal(id: string, w: number, T: number): KitSolution {
   /* 3) 解く */
   const W: Word = { idx: mid, self: 'かこんだ数の和', whole: 'かこんだ数の和', nm: (n) => `${mid}が $${n}$ のとき`, lb: (n) => `n=${n}"のとき"` };
   const r = solveRev(b, { a: m, b: c, T, unit: '', baseT: `数の部分の $${c}$ `, word: W });
-  if (r.n === null) return b.done({ answer: `和が $${T}$ になる場所は、ない`, check: `和は $${S}$ だから、${c ? `$${c}$ をひくと、` : ''}いつも $${m}$ でわり切れる。$${T}$ では、わり切れない`, doneGoal: 'かこめないことがわかった！' });
+  if (r.n === null) return b.done({ answer: `和が $${T}$ になる場所は、ない`, check: `和は $${S}$ だから、${c ? `$${c}$ をひくと、` : ''}いつも $${m}$ でわり切れる。$${T}$ では、わり切れない`, doneGoal: 'かこめないことが分かった！' });
   const n = r.n;
   const st = fits(id, w, n);
   const ds = f.at.map((a) => n + off(a));
@@ -163,13 +163,13 @@ export function solveCal(id: string, w: number, T: number): KitSolution {
       fresh: true,
       fig: calFig(w, id, n),
       quiz: chooseVal(`$n=${n}$ のとき、かこんだ数のうち、いちばん大きい数は？`, `$${Math.max(...ds)}$`, [
-        [`$${n}$`, `$${sample.join('$、$')}$ に入れて、ぜんぶの数を出してみよう`],
-        [`$${n + 1}$`, `$${sample.join('$、$')}$ に入れて、ぜんぶの数を出してみよう`],
-        [`$${n + 7}$`, `$${sample.join('$、$')}$ に入れて、ぜんぶの数を出してみよう`],
-        [`$${Math.max(...ds) + 1}$`, `$${sample.join('$、$')}$ に入れて、ぜんぶの数を出してみよう`],
+        [`$${n}$`, `$${sample.join('$、$')}$ に入れて、全部の数を出してみよう`],
+        [`$${n + 1}$`, `$${sample.join('$、$')}$ に入れて、全部の数を出してみよう`],
+        [`$${n + 7}$`, `$${sample.join('$、$')}$ に入れて、全部の数を出してみよう`],
+        [`$${Math.max(...ds) + 1}$`, `$${sample.join('$、$')}$ に入れて、全部の数を出してみよう`],
       ]),
     });
-    return b.done({ answer: `$${ds.join('$、$')}$（${mid}は $${n}$）`, check: `ぜんぶたすと、$${ds.join('+')}=${T}$。問題と合う！`, doneGoal: 'かこむ場所がわかった！' });
+    return b.done({ answer: `$${ds.join('$、$')}$（${mid}は $${n}$）`, check: `全部たすと、$${ds.join('+')}=${T}$。問題と合う！`, doneGoal: 'かこむ場所が分かった！' });
   }
   const bad = ds.filter((d) => d < 1 || d > DAYS);
   const t = st === 'edge' ? `$${n}$ は、カレンダーのはしにある。${f.name}かこむと、はみ出してしまう` : `$${bad.length ? bad.join('$、$') : n}$ 日は、このカレンダーに無い`;
@@ -180,9 +180,9 @@ export function solveCal(id: string, w: number, T: number): KitSolution {
     fresh: true,
     fig: calFig(w, st === 'edge' ? id : null, n, { bad: true }),
     quiz: [{ q: `$n=${n}$ のとき、このカレンダーで、かこめる？`, ok: 'かこめない', ng: [{ a: 'かこめる', why: `${mid}が $${n}$ のとき、ほかの数がカレンダーのどこにあるか、見てみよう` }] }],
-    why: why('計算できたのに、答えにならないの？', '式は「数の和」だけを表している。**カレンダーの形**（1段は7日、1日から31日まで）は、自分で確かめないといけない。', [{ fig: calFig(w, st === 'edge' ? id : null, n, { bad: true }), note: st === 'edge' ? 'はしの数のとなりは、ちがう段に行ってしまう' : `このカレンダーは、$1$ 日から $31$ 日まで` }], '文章題では、さいごに「その答えは、本当にありえるか」を確かめよう。'),
+    why: why('計算できたのに、答えにならないの？', '式は「数の和」だけを表している。**カレンダーの形**（1段は7日、1日から31日まで）は、自分で確かめないといけない。', [{ fig: calFig(w, st === 'edge' ? id : null, n, { bad: true }), note: st === 'edge' ? 'はしの数のとなりは、ちがう段に行ってしまう' : `このカレンダーは、$1$ 日から $31$ 日まで` }], '文章題では、最後に「その答えは、本当にありえるか」を確かめよう。'),
   });
-  return b.done({ answer: `和が $${T}$ になるようには、かこめない`, check: `式では $n=${n}$ になる。でも、${t}`, doneGoal: 'かこめないことがわかった！' });
+  return b.done({ answer: `和が $${T}$ になるようには、かこめない`, check: `式では $n=${n}$ になる。でも、${t}`, doneGoal: 'かこめないことが分かった！' });
 }
 /** 段ごとに分けて書いた、n の式 */
 function rowsOf(id: string): Line[] {

@@ -51,7 +51,7 @@ function solveAng(p: AngP): KitSolution {
       goal: 'となり合う角の和 180° を使う',
       desc: `${M(c.t(F))} と ${M(c.t(K))} は、となり合う角。たすと $180°$`,
       why: whyAdj(c.t(F), '∠x', dg(p.q)),
-      ng: [[dg(p.q), p.q, '等しいのは、向かい合う角だよ。この2つは、となり合っているね'], [`360°-${dg(p.q)}`, qsub(Q(360), p.q), '$360°$ は、4つの角ぜんぶの和だよ']],
+      ng: [[dg(p.q), p.q, '等しいのは、向かい合う角だよ。この2つは、となり合っているね'], [`360°-${dg(p.q)}`, qsub(Q(360), p.q), '$360°$ は、4つの角全部の和だよ']],
     });
   if (p.w === 'e') {
     const parAB = c.hl(['AB', 'DC'], 'b', { par: 1 }),
@@ -70,7 +70,7 @@ function solveAng(p: AngP): KitSolution {
         label: cor ? '同位角は等しい' : '錯角は等しい',
         goal: '平行線の角のきまりで、角を写す',
         desc: cor ? '$AB//DC$ だから、**同位角** は等しい。$∠B$ をそのまま横へすべらせると、$∠x$ に重なる' : '$AD//BC$ だから、**錯角** は等しい。$∠D$ と $∠x$ は、Z の形の位置にある',
-        quiz: choose(`${M(gn)} と $∠x$ は、どんな位置の角？`, cor ? '同位角' : '錯角', [[cor ? '錯角' : '同位角', cor ? '同じ向きにならんでいるね。すべらせるだけで重なるよ' : 'Z の形になっているかを、たしかめよう'], ['対頂角', '対頂角は、2本の直線が交わった所の、向かい合う角だよ']]),
+        quiz: choose(`${M(gn)} と $∠x$ は、どんな位置の角？`, cor ? '同位角' : '錯角', [[cor ? '錯角' : '同位角', cor ? '同じ向きにならんでいるね。すべらせるだけで重なるよ' : 'Z の形になっているかを、確かめよう'], ['対頂角', '対頂角は、2本の直線が交わった所の、向かい合う角だよ']]),
         why: cor ? why('なぜ、同位角は等しいの？', '平行な線は、**同じだけかたむいている** から。', [{ text: `$AB$ を右へすべらせると、$DC$ に重なる。だから $∠B$ も $∠DCE$ に重なり、どちらも ${M(dg(p.q))}。` }], '同位角が等しいのは、2直線が **平行なときだけ**。') : whyAlt('$AD//BC$', '$∠D$', '$∠x$'),
       }, cor ? { via: 'slide' } : { about: mid(P.C, P.D), spin: 180 });
     } else {
@@ -93,11 +93,11 @@ function solveAng(p: AngP): KitSolution {
     c.look(say(`${M(gn)} と $#e{∠x}$ は、**向かい合う角**`), {
       label: '角の位置を見る',
       goal: '向かい合う角か、となり合う角かを見る',
-      desc: '平行四辺形の角は、まず位置をたしかめる。間に頂点が1つはさまっているのが、向かい合う角',
+      desc: '平行四辺形の角は、まず位置を確かめる。間に頂点が1つはさまっているのが、向かい合う角',
       quiz: choose(`${M(gn)} と $∠x$ は、どんな位置にある？`, '向かい合う角', [['となり合う角', 'となり合う角は、1つの辺の両はしにある2つの角だよ']]),
       why: why('なぜ、はじめに位置を見るの？', '使うきまりが、**位置で決まる** から。', [{ lines: [say('向かい合う角 → **等しい**'), say('となり合う角 → **たすと** $180°$')] }], '見た目の大きさで決めない。とがっているか、開いているかだけでも、大きなまちがいに気づける。'),
     }, [g, KEY[p.w]]);
-    c.copy(KEY[p.w], g, { label: '向かい合う角は等しい', goal: '同じ大きさの角を写す', desc: `半回転させると、${M(gn)} は $∠x$ に **ぴったり重なる**`, why: whyOpp(bq), quiz: choose('$∠x$ の大きさは？', M(dg(p.q)), ngd(p.q, [[rest(p.q), '$180°$ からひくのは、となり合う角のときだよ'], [half(p.q), '半分にする理由は、図の中にあるかな？'], [qsub(Q(360), p.q), '$360°$ は、4つの角ぜんぶの和だよ']])) }, { about: O, spin: 180 });
+    c.copy(KEY[p.w], g, { label: '向かい合う角は等しい', goal: '同じ大きさの角を写す', desc: `半回転させると、${M(gn)} は $∠x$ に **ぴったり重なる**`, why: whyOpp(bq), quiz: choose('$∠x$ の大きさは？', M(dg(p.q)), ngd(p.q, [[rest(p.q), '$180°$ からひくのは、となり合う角のときだよ'], [half(p.q), '半分にする理由は、図の中にあるかな？'], [qsub(Q(360), p.q), '$360°$ は、4つの角全部の和だよ']])) }, { about: O, spin: 180 });
   } else {
     c.look(say(`${M(gn)} と $#e{∠x}$ は、**となり合う角**`), {
       label: '角の位置を見る',
@@ -111,7 +111,7 @@ function solveAng(p: AngP): KitSolution {
   const four = p.w === 'e' ? [] : same(p.k, 'a') ? [p.q, rest(p.q)] : [rest(p.q), p.q];
   return b.done({
     answer: X(v),
-    check: p.w === 'e' ? `$∠B$ は、$∠x$ の同位角で ${M(dg(v))}。となりの $∠A$ とたすと、$${dg(v)}+${dg(rest(v))}=180°$ になっている。` : `4つの角は、順に $${dg(four[0])}$、$${dg(four[1])}$、$${dg(four[0])}$、$${dg(four[1])}$。ぜんぶたすと $360°$ で、四角形の内角の和に合う。`,
+    check: p.w === 'e' ? `$∠B$ は、$∠x$ の同位角で ${M(dg(v))}。となりの $∠A$ とたすと、$${dg(v)}+${dg(rest(v))}=180°$ になっている。` : `4つの角は、順に $${dg(four[0])}$、$${dg(four[1])}$、$${dg(four[0])}$、$${dg(four[1])}$。全部たすと $360°$ で、四角形の内角の和に合う。`,
     doneGoal: GOT,
   });
 }
@@ -229,7 +229,7 @@ export const adg: Sub<AdgP> = {
       A = p.w === 'cad' ? qadd(p.a, v) : null;
     return b.done({
       answer: X(v),
-      check: A ? `$∠A$ ぜんぶは $${dg(p.a)}+${dg(v)}=${dg(A)}$。となりの $∠B$ とたすと $${dg(A)}+${dg(p.b)}=180°$ になり、合っている。` : p.w === 'acb' ? `$∠C$ ぜんぶは $${dg(v)}+${dg(p.a)}=${dg(qadd(v, p.a))}$（$∠ACD=∠BAC$）。$∠B$ とたすと $180°$ になり、合っている。` : `$∠ACB=180°-(${dg(p.b)}+${dg(p.a)})=${dg(rest(p.a, p.b))}$ だから、$∠C=${dg(qadd(rest(p.a, p.b), v))}$。$∠B$ とたすと $180°$ になり、合っている。`,
+      check: A ? `$∠A$ 全部は $${dg(p.a)}+${dg(v)}=${dg(A)}$。となりの $∠B$ とたすと $${dg(A)}+${dg(p.b)}=180°$ になり、合っている。` : p.w === 'acb' ? `$∠C$ 全部は $${dg(v)}+${dg(p.a)}=${dg(qadd(v, p.a))}$（$∠ACD=∠BAC$）。$∠B$ とたすと $180°$ になり、合っている。` : `$∠ACB=180°-(${dg(p.b)}+${dg(p.a)})=${dg(rest(p.a, p.b))}$ だから、$∠C=${dg(qadd(rest(p.a, p.b), v))}$。$∠B$ とたすと $180°$ になり、合っている。`,
       doneGoal: GOT,
     });
   },
@@ -478,7 +478,7 @@ export const aec: Sub<AecP> = {
     c.base('ABE', 'AEB', 'ABC', { eqs: 'AB=AE', lines: [{ id: 'AB', a: P.B, b: P.A, pen: 'b', w: 4, tick: 1 }, { id: 'AE', a: P.A, b: P.E, pen: 'b', w: 4, tick: 1 }] });
     c.apex('ABE', 'ABC', { pen: 'c' });
     c.drop('CDA', 'ABC', 'AEB');
-    c.plus('BAC', 'BAE', 'EAC', { label: '2つの角をたす', goal: '∠BAC の大きさを出す', desc: '$∠BAC$ は、$∠BAE$ と $∠EAC$ を合わせた角', pen: 'b', quiz: choose('$∠BAC$ を求める式は？', M(`${dg(rest(p.d, p.d))}+${dg(p.e)}`), ngv(qadd(rest(p.d, p.d), p.e), [[`${dg(p.d)}+${dg(p.e)}`, qadd(p.d, p.e), `${M(dg(p.d))} は $∠B$ の大きさ。いまほしいのは、点 $A$ のところの角だよ`], [`180°-(${dg(rest(p.d, p.d))}+${dg(p.e)})`, rest(rest(p.d, p.d), p.e), '$∠BAC$ は、2つの角を **合わせた** ものだよ'], [`180°-${dg(p.d)}×2`, rest(p.d, p.d), 'それは $∠BAE$ だけの大きさ。$∠EAC$ も合わせよう'], [`180°-${dg(p.d)}`, rest(p.d), 'それは $∠A$ ぜんぶの大きさ。$∠CAD$ は、いらないよ']])) });
+    c.plus('BAC', 'BAE', 'EAC', { label: '2つの角をたす', goal: '∠BAC の大きさを出す', desc: '$∠BAC$ は、$∠BAE$ と $∠EAC$ を合わせた角', pen: 'b', quiz: choose('$∠BAC$ を求める式は？', M(`${dg(rest(p.d, p.d))}+${dg(p.e)}`), ngv(qadd(rest(p.d, p.d), p.e), [[`${dg(p.d)}+${dg(p.e)}`, qadd(p.d, p.e), `${M(dg(p.d))} は $∠B$ の大きさ。いまほしいのは、点 $A$ のところの角だよ`], [`180°-(${dg(rest(p.d, p.d))}+${dg(p.e)})`, rest(rest(p.d, p.d), p.e), '$∠BAC$ は、2つの角を **合わせた** ものだよ'], [`180°-${dg(p.d)}×2`, rest(p.d, p.d), 'それは $∠BAE$ だけの大きさ。$∠EAC$ も合わせよう'], [`180°-${dg(p.d)}`, rest(p.d), 'それは $∠A$ 全部の大きさ。$∠CAD$ は、いらないよ']])) });
     c.drop('BAE', 'EAC');
     c.copy('ACD', 'BAC', { label: '錯角は等しい', goal: '∠BAC を、∠x へ写す', desc: '$AB//DC$ の **錯角** だから等しい。方針のとおり、$∠x$ が出た', lines: c.hl(['AB', 'DC'], 'b', { par: 1, tick: 0 }), quiz: choose('$∠x$ の大きさは？', M(dg(sumQ(rest(p.d, p.d), p.e))), ngd(sumQ(rest(p.d, p.d), p.e), [[rest(p.d, sumQ(rest(p.d, p.d), p.e)), 'それは $∠ACB$ の大きさ。$∠x$ は $∠BAC$ の錯角だよ'], [rest(sumQ(rest(p.d, p.d), p.e)), '錯角は、たして $180°$ ではなく、等しいよ'], [p.d, '$∠D$ の大きさと同じかな？ 錯角になる角を見よう']])) }, { about: O, spin: 180 });
     const v = c.q('ACD'),

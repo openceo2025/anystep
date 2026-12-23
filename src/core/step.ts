@@ -121,7 +121,7 @@ export interface QuizView {
   hint: string;
 }
 
-/** 1つのステップ（方程式STEP など）の定義。P は問題、S は途中式の状態、Sol は途中式ぜんぶ。 */
+/** 1つのステップ（方程式STEP など）の定義。P は問題、S は途中式の状態、Sol は途中式全部。 */
 export interface StepDef<P, S extends ShellState = ShellState, Sol extends ShellSolution<S> = ShellSolution<S>> {
   /** 計測の step と、ページのパス（/equation/）に使う */
   id: string;

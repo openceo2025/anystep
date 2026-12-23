@@ -132,7 +132,7 @@ export function rLin(a: Nodes, name: string): Lin & { typed: string } {
   if (vs.length > 1) throw new UserError(`${name}に、文字が2種類あります。求める文字は1つだけにしてください`);
   const v = vs[0] ?? 'x';
   let typed = nodesStr(a);
-  /* 外がわのかっこは、比の中ではあとでつけるので、はずしておく */
+  /* 外側のかっこは、比の中ではあとでつけるので、はずしておく */
   const m = /^\(([^()]*)\)$/.exec(typed);
   if (m) typed = m[1];
   const dec = !typed.includes('[');

@@ -25,7 +25,7 @@ export function frames(...ss: readonly FigSpec[]): Scene[] {
 
 /* ---- へこみのない多角形 ---- */
 
-/** これより角が多いと、とちゅうを「…」にした図にする */
+/** これより角が多いと、途中を「…」にした図にする */
 export const EXACT = 12;
 const JIT = [0, 0.13, -0.1, 0.1, -0.13, 0.09, -0.06, 0.1, -0.1, 0.06, -0.08, 0.07];
 /** だ円の上に、少しずらしながら点をならべる（だ円の上の点をつなぐと、かならずへこみのない形になる）。左まわり、A がはじめ */
@@ -235,7 +235,7 @@ export interface CornerOpt {
   h?: number;
   alt: string;
 }
-/** 何角形か分からない正多角形の、1つの頂点。のこりは点線 */
+/** 何角形か分からない正多角形の、1つの頂点。残りは点線 */
 export function corner(o: CornerOpt): FigSpec {
   const e = Math.max(14, o.e),
     h = o.h ?? 176,
@@ -260,7 +260,7 @@ export function corner(o: CornerOpt): FigSpec {
 /** 図の角が、本当の大きさとちがうときの一言 */
 export const rough = (e: number): string => (e < 14 ? '（図の角は、見やすいように大きくかいてある）' : '');
 
-/** 正 n 角形ぜんたい。v 番めの頂点に、内角・外角の印 */
+/** 正 n 角形全体。v 番めの頂点に、内角・外角の印 */
 export function regFig(n: number, o: { inV?: string; outV?: string; all?: 'out' | 'in'; h?: number; alt?: string } = {}): FigSpec {
   const h = o.h ?? H,
     ps = regPts(n, { x0: 70, y0: 26, x1: 273, y1: h - 26 });

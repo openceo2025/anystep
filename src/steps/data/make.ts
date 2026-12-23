@@ -54,14 +54,14 @@ function hill(t: Tools, k: number, N: number, at: number, s: number): number[] {
   for (let j = 0, r = N - add(f); r > 0; r--, j++) f[ord[j % k].i]++;
   return f;
 }
-/** はしの階級が空でなく、とちゅうにも穴の無い度数 */
+/** はしの階級が空でなく、途中にも穴の無い度数 */
 interface FreqO {
   /** いちばん多い階級を、1つだけにする */
   one?: boolean;
   at?: number;
   wide?: number;
 }
-/** 1回ためして、だめなら null（ほかの条件といっしょに作りなおすとき用） */
+/** 1回ためして、だめなら null（ほかの条件といっしょに作り直すとき用） */
 function freq1(t: Tools, s: Src, N: number, o: FreqO = {}): number[] | null {
   const at = o.at ?? (s.tail ? 0.8 + t.rng() * 0.8 : s.k / 2 - 0.5 + (t.rng() - 0.5) * 1.4);
   const f = hill(t, s.k, N, at, o.wide ?? (s.tail ? 1.5 : 1.15 + t.rng() * 0.4));
@@ -173,7 +173,7 @@ function raw(t: Tools, q: RawQ): Vals {
       const s = src(t, NUMS);
       c = s.c;
       v = few(t, s, n);
-      /* 「ぜんぶ求める」では、ときどき1つだけ大きくはなれた値を入れる（平均値と中央値のちがいが見える） */
+      /* 「全部求める」では、ときどき1つだけ大きくはなれた値を入れる（平均値と中央値のちがいが見える） */
       if (q === 'all' && t.chance(0.6) && ['min', 'ball', 'sit', 'book', 'jump'].includes(c)) {
         const x = v.map(Number),
           i = t.ri(0, n - 1),
@@ -196,7 +196,7 @@ function raw(t: Tools, q: RawQ): Vals {
     /* 最頻値は、ほとんどの問題で1つに決まるようにする（2つある問題も、少しだけ出す） */
     if (q === 'mode' && (most < 3 || modes > 2 || (modes === 2 && !t.chance(0.2)))) return null;
     if (q === 'all' && (most < 2 || modes > 1)) return null;
-    /* ならべかえずに真ん中をとると、まちがいになるようにする */
+    /* ならべかえずにまん中をとると、まちがいになるようにする */
     if (q === 'med') {
       const h = Math.floor(n / 2);
       const wrong = n % 2 ? x[h] : (x[h - 1] + x[h]) / 2,
@@ -524,7 +524,7 @@ function stock(t: Tools): Vals {
       f = hill(t, k, N, (k - 1) / 2 + (t.rng() - 0.5), 1.2),
       m = t.pick([100, 120, 150, 200, 250, 300]);
     if (m === N || f.some((x) => x === 0) || f.filter((x) => x === Math.max(...f)).length > 1) return null;
-    /* 半分くらいは、わり切れて合計が合う問題。のこりは、四捨五入で1ずれる問題 */
+    /* 半分くらいは、わり切れて合計が合う問題。残りは、四捨五入で1ずれる問題 */
     const e = f.map((x) => (x * m) / N),
       sum = add(e.map((x) => Math.floor(x + 0.5 + 1e-9)));
     const clean = e.every((x) => fits(x, 0));

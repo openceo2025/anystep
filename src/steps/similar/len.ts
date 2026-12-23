@@ -62,8 +62,8 @@ export function whyRatio(a: string, b: string, k: string): Why {
   return {
     title: '相似比って、何？',
     rule: '相似な図形の、**対応する辺の長さの比**。どの辺でくらべても、同じ比になる。',
-    blocks: [{ text: `${`${a}:${b}` === k ? `$${k}$ は、これ以上簡単にならない。` : `$${a}:${b}$ を簡単にすると $${k}$。`}ほかの対応する辺も、ぜんぶ $${k}$ になっている。だから、1組の辺が分かれば、ほかの辺も分かる。` }],
-    warn: '「1つめの図形：2つめの図形」の順を、とちゅうで変えないこと。',
+    blocks: [{ text: `${`${a}:${b}` === k ? `$${k}$ は、これ以上簡単にならない。` : `$${a}:${b}$ を簡単にすると $${k}$。`}ほかの対応する辺も、全部 $${k}$ になっている。だから、1組の辺が分かれば、ほかの辺も分かる。` }],
+    warn: '「1つめの図形：2つめの図形」の順を、途中で変えないこと。',
   };
 }
 
@@ -130,8 +130,8 @@ export class Len {
       ...(this.o.base ? { fig: this.base([{ s, v: nv(r.v), pen: 'd', hot: true }, ...r.use.map((x): SLab => ({ s: x, v: nv(this.get(x)!) }))]) } : {}),
       why: {
         title: `なぜ、先に ${n} を求めるの？`,
-        rule: `比でくらべるのは、**三角形の辺ぜんたい**。$${n}$ は、三角形の1つの辺。`,
-        blocks: [{ text: `図の線のとちゅうに点があると、書いてある長さが、辺の **一部** のことがある。三角形の頂点から頂点までの長さかどうかを、たしかめよう。` }],
+        rule: `比でくらべるのは、**三角形の辺全体**。$${n}$ は、三角形の1つの辺。`,
+        blocks: [{ text: `図の線の途中に点があると、書いてある長さが、辺の **一部** のことがある。三角形の頂点から頂点までの長さかどうかを、確かめよう。` }],
         warn: '線の一部の長さを、そのまま比に使わないこと。',
       },
       quiz: choose(
@@ -140,7 +140,7 @@ export class Len {
         [
           [`$${nv(this.get(r.use[0])!)}${this.u}$`, `それは $${ord(r.use[0])}$ の長さ。$${n}$ は、どこからどこまでかな？`],
           [`$${nv(this.get(r.use[1])!)}${this.u}$`, `それは $${ord(r.use[1])}$ の長さ。$${n}$ は、どこからどこまでかな？`],
-          r.ex.includes('-') ? [`$${nv(qadd(this.get(r.use[0])!, this.get(r.use[1])!))}${this.u}$`, 'たすのかな、ひくのかな？ 図で見てみよう'] : [`$${nv(qmul(r.v, Q(2)))}${this.u}$`, '図で、たす2つの長さを見なおそう'],
+          r.ex.includes('-') ? [`$${nv(qadd(this.get(r.use[0])!, this.get(r.use[1])!))}${this.u}$`, 'たすのかな、ひくのかな？ 図で見てみよう'] : [`$${nv(qmul(r.v, Q(2)))}${this.u}$`, '図で、たす2つの長さを見直そう'],
         ],
       ),
     });
@@ -168,7 +168,7 @@ export class Len {
     if (this.at === 'twin' && from === 'first' && !this.ratioDone) return { fig, tween: twin.align(l), ms: 1900 };
     return { fig };
   }
-  /** 長さ ask を求める。x を求める手をぜんぶ足して、答えを返す */
+  /** 長さ ask を求める。x を求める手を全部足して、答えを返す */
   solve(ask: string): Out {
     const { S } = this;
     const x = ord(ask);
@@ -224,12 +224,12 @@ export class Len {
         desc: `比の式で出たのは $${target}$。求めたいのは $${x}$ なので、もう1つ計算する`,
         fresh: true,
         fig: this.base([{ s: target, v: nv(v.v) }, { s: x, v: nv(w), pen: 'e', hot: true }]),
-        quiz: choose(`$${x}$ の長さは？`, `$${nv(w)}${this.u}$`, [[`$${nv(v.v)}${this.u}$`, `それは $${target}$ の長さ。求めたいのは $${x}$ だよ`], [`$${nv(qadd(w, Q(1)))}${this.u}$`, '計算を、もう一度たしかめよう'], [`$${nv(qmul(w, Q(2)))}${this.u}$`, '図で、どこの長さかをたしかめよう']]),
+        quiz: choose(`$${x}$ の長さは？`, `$${nv(w)}${this.u}$`, [[`$${nv(v.v)}${this.u}$`, `それは $${target}$ の長さ。求めたいのは $${x}$ だよ`], [`$${nv(qadd(w, Q(1)))}${this.u}$`, '計算を、もう一度確かめよう'], [`$${nv(qmul(w, Q(2)))}${this.u}$`, '図で、どこの長さかを確かめよう']]),
         why: {
           title: '答えは、どこの長さ？',
-          rule: '比の式の $x$ は、**三角形の辺ぜんたい**。問題できかれている長さと、同じとはかぎらない。',
+          rule: '比の式の $x$ は、**三角形の辺全体**。問題できかれている長さと、同じとはかぎらない。',
           blocks: [{ fig: this.base([{ s: target, v: nv(v.v), pen: 'd' }]), note: `$${target}$ が $${nv(v.v)}${this.u}$。ここから、$${x}$ の分を考える` }],
-          warn: '計算が終わったら、問題文を読みなおして、きかれている長さを答える。',
+          warn: '計算が終わったら、問題文を読み直して、きかれている長さを答える。',
         },
       });
       this.at = 'base';
@@ -257,7 +257,7 @@ export class Len {
       desc: `$${tn(pair[0])}$ と $${tn(pair[1])}$ の向きをそろえた。同じ場所にある辺が、対応する辺`,
       fresh: true,
       ...this.enter(M),
-      quiz: choose(`辺 $${xFirst ? q2 : q1}$ に対応する辺は？`, `$${xFirst ? q1 : q2}$`, others.filter((s) => key2(s) !== key2(xFirst ? q1 : q2)).map((s): [string, string] => [`$${s}$`, '頂点の対応を、1つずつたしかめよう。2つの頂点とも、対応しているかな？'])),
+      quiz: choose(`辺 $${xFirst ? q2 : q1}$ に対応する辺は？`, `$${xFirst ? q1 : q2}$`, others.filter((s) => key2(s) !== key2(xFirst ? q1 : q2)).map((s): [string, string] => [`$${s}$`, '頂点の対応を、1つずつ確かめよう。2つの頂点とも、対応しているかな？'])),
       why: {
         title: '対応する辺は、どう見つけるの？',
         rule: '相似の式は、**対応する順** に書いてある。同じ順番の文字を見くらべれば、図を見なくても分かる。',
@@ -270,7 +270,7 @@ export class Len {
     b.add([ctr(`#c{${p1}}:#c{${p2}}=${nv(a)}:${nv(c)}${plainR ? '' : `=${lbl}`}`)], {
       label: '相似比を求める',
       goal: '2つとも長さが分かる組で、比をつくる',
-      desc: plainR ? `$${p1}$ と $${p2}$ は、どちらも長さが分かっている。相似比は $${lbl}$` : `$${p1}$ と $${p2}$ は、どちらも長さが分かっている。いちばん簡単な整数の比になおすと $${lbl}$`,
+      desc: plainR ? `$${p1}$ と $${p2}$ は、どちらも長さが分かっている。相似比は $${lbl}$` : `$${p1}$ と $${p2}$ は、どちらも長さが分かっている。いちばん簡単な整数の比に直すと $${lbl}$`,
       fresh: true,
       fig: twin.even(this.look(this.labs(i, j, ask, 'i'))),
       why: whyRatio(nv(a), nv(c), lbl),
@@ -287,14 +287,14 @@ export class Len {
   /** 多いまちがい：重なった三角形で、AD:AB ではなく、線の一部どうし AD:DB を比にする */
   private partRatio(p1: string, p2: string, a: Rat, c: Rat): [string, string][] {
     const [big, small] = less(a, c) ? [p2, p1] : [p1, p2];
-    /* 長いほうが線ぜんたい（ADB の AB）で、短いほうがその一部（AD）のときだけ */
+    /* 長いほうが線全体（ADB の AB）で、短いほうがその一部（AD）のときだけ */
     const hit = (this.o.rel ?? []).some((r) => {
       const [x, y, z] = names(r);
       return key2(big) === key2(x + z) && [key2(x + y), key2(y + z)].includes(key2(small));
     });
     if (!hit || same(a, c)) return [];
     const [m, n] = less(a, c) ? low(a, qsub(c, a)) : low(qsub(a, c), c);
-    return [[`$${m}:${n}$`, `$${ord(big)}$ の一部だけを使っていないかな？ くらべるのは、三角形の辺ぜんたいだよ`]];
+    return [[`$${m}:${n}$`, `$${ord(big)}$ の一部だけを使っていないかな？ くらべるのは、三角形の辺全体だよ`]];
   }
   /** 全体が分かっていて、2つに分けた1つ分を求める形：OA:OC＝2:3、AC＝10 → OA */
   private split(i: number, j: number, ask: string, whole: string): Out {
@@ -318,16 +318,16 @@ export class Len {
       fresh: true,
       fig: fig(`${k}`),
       why: whyRatio(nv(this.get(S[i][0])!), nv(this.get(S[i][1])!), `${m}:${n}`),
-      quiz: choose(`$${ask}$ は、$${ord(whole)}$ ぜんたいの何分のいくつ？`, `$[${k}/${m + n}]$`, [
-        [`$[${m}/${n}]$`, `それは、2つに分けたものどうしの比。ぜんたいは、いくつ分かな？`],
+      quiz: choose(`$${ask}$ は、$${ord(whole)}$ 全体の何分のいくつ？`, `$[${k}/${m + n}]$`, [
+        [`$[${m}/${n}]$`, `それは、2つに分けたものどうしの比。全体は、いくつ分かな？`],
         [`$[${m + n - k}/${m + n}]$`, `それは、$${o}$ のほうだよ`],
         ['$[1/2]$', 'まん中で分かれているかな？ 相似比を見よう'],
       ], undefined, (p, q) => p === q || (p.includes('1/2') && 2 * k === m + n)),
     });
     b.add([ctr(`#e{${ask}}=${nv(W)}×[${k}/${m + n}]=#e{${nv(v)}}`)], {
       label: 'x を求める',
-      goal: 'ぜんたいの長さから、1つ分を出す',
-      desc: `ぜんたいを $${m}+${n}=${m + n}$ ${m + n < 10 ? 'つ' : '個'}に分けた、$${k}$ ${k < 10 ? 'つ' : '個'}分`,
+      goal: '全体の長さから、1つ分を出す',
+      desc: `全体を $${m}+${n}=${m + n}$ ${m + n < 10 ? 'つ' : '個'}に分けた、$${k}$ ${k < 10 ? 'つ' : '個'}分`,
       fresh: true,
       fig: fig(nv(v)),
       quiz: choose(`$${ask}$ の長さは？`, `$${nv(v)}${this.u}$`, [
@@ -335,7 +335,7 @@ export class Len {
         [`$${nv(qdiv(qmul(W, Q(m)), Q(n)))}${this.u}$`, `$${ord(whole)}$ は、2つ合わせた長さだよ`],
         [`$${nv(qdiv(W, Q(2)))}${this.u}$`, 'まん中で分かれているかな？'],
       ]),
-      why: { title: 'なぜ、分数をかけるの？', rule: `ぜんたいを $${m + n}$ 等分した長さが、比の1つ分になる。`, blocks: [{ lines: [ctr(`${nv(W)}÷${m + n}×${k}=${nv(v)}`)], note: '1つ分を出してから、いくつ分かをかけるのと同じ' }], warn: `比 $${m}:${n}$ の $${m}$ や $${n}$ は、ぜんたいに対する割合ではない。` },
+      why: { title: 'なぜ、分数をかけるの？', rule: `全体を $${m + n}$ 等分した長さが、比の1つ分になる。`, blocks: [{ lines: [ctr(`${nv(W)}÷${m + n}×${k}=${nv(v)}`)], note: '1つ分を出してから、いくつ分かをかけるのと同じ' }], warn: `比 $${m}:${n}$ の $${m}$ や $${n}$ は、全体に対する割合ではない。` },
     });
     return { v, mx: nv(v) };
   }
@@ -400,7 +400,7 @@ export class Len {
       desc: `$△${pair[0]}$ と $△${pair[1]}$ の向きをそろえた。同じ場所にある辺が、対応する辺`,
       fresh: true,
       ...this.enter(M),
-      quiz: choose(`辺 $${q1}$ に対応する辺は？`, `$${q2}$`, S.filter((_, k) => k !== j).map((s): [string, string] => [`$${s[1]}$`, '頂点の対応を、1つずつたしかめよう'])),
+      quiz: choose(`辺 $${q1}$ に対応する辺は？`, `$${q2}$`, S.filter((_, k) => k !== j).map((s): [string, string] => [`$${s[1]}$`, '頂点の対応を、1つずつ確かめよう'])),
       why: { title: '対応する辺は、どう見つけるの？', rule: '相似の式は、**対応する順** に書いてある。同じ順番の文字を見くらべる。', blocks: [{ lines: [ctr(`#a{△${pair[0]}}∽#b{△${pair[1]}}`)], note: `${names(pair[0]).map((x, k) => `$${x}$ と $${names(pair[1])[k]}$`).join('、')} が対応する` }], warn: '図の向きにだまされないこと。回っていたり、裏返っていたりする。' },
     });
     this.ratioDone = true;
@@ -417,7 +417,7 @@ export class Len {
         blocks: [{ lines: [ctr(`${k1}:${k2}=${u1}:${u2}`)], note: '2つの三角形で、同じ場所にある辺の比は等しい' }, { text: `たとえば、2倍に大きくすると、$${k1}$ も $${k2}$ も2倍になる。だから、$${k1}:${k2}$ は $${m}:${n}$ のまま。` }],
         warn: '左が「1つの三角形の中の比」なら、右も「もう1つの三角形の中の比」にそろえる。',
       },
-      quiz: choose(`$${k1}:${k2}$ を、いちばん簡単な整数の比になおすと？`, `$${m}:${n}$`, [m !== n && [`$${n}:${m}$`, `$${k1}$ のほうを、先に書こう`], [`$${rt(...lowS(a, w))}$`, `$${u1}$ は、もう1つの三角形の辺だよ`], [`$${m + 1}:${n + 1}$`, '同じ数を たすと、比は変わってしまうよ。かけるか、わるかで考えよう']]),
+      quiz: choose(`$${k1}:${k2}$ を、いちばん簡単な整数の比に直すと？`, `$${m}:${n}$`, [m !== n && [`$${n}:${m}$`, `$${k1}$ のほうを、先に書こう`], [`$${rt(...lowS(a, w))}$`, `$${u1}$ は、もう1つの三角形の辺だよ`], [`$${m + 1}:${n + 1}$`, '同じ数を たすと、比は変わってしまうよ。かけるか、わるかで考えよう']]),
     });
     const row: Tok[] = [{ v: String(m), pen: 'c' }, { v: ':' }, { v: String(n), pen: 'd' }, { v: '=' }, { v: nv(w), pen: 'c', s: u1 }, { v: ':' }, { v: 'x', pen: 'e', s: u2 }];
     b.group({
@@ -453,7 +453,7 @@ export class Len {
       R = `#b{${nv(other)}}×#b{${W}}`;
     b.add([xFirst ? eq(`#b{${B}}×#e{x}`, `#a{${A}}×#a{${W}}`) : eq(L.replace('#e{x}', '#e{x}'), R)], {
       label: 'かけ算の式にする',
-      goal: '比の式を、ふつうの方程式になおす',
+      goal: '比の式を、ふつうの方程式に直す',
       desc: xFirst ? `内側の積 $${B}×x$ と、外側の積 $${A}×${W}$ は等しい` : `外側の積 $${A}×x$ と、内側の積 $${B}×${W}$ は等しい`,
       fresh: true,
       ...(o.fig ? { fig: o.fig } : {}),
@@ -481,7 +481,7 @@ export class Len {
         [`$${nv(prod)}$`, `$x$ の前についている数で、わったかな？`],
         [`$${nv(qmul(prod, k))}$`, 'かけるのかな、わるのかな？'],
         [`$${nv(qdiv(k, prod))}$`, 'わる数と、わられる数が、逆になっていないかな？'],
-        [`$${nv(qadd(v, Q(1)))}$`, '計算を、もう一度たしかめよう'],
+        [`$${nv(qadd(v, Q(1)))}$`, '計算を、もう一度確かめよう'],
       ]),
     });
     if (one) {
@@ -510,7 +510,7 @@ export class Len {
       fresh: true,
       ...this.enter(M),
       quiz: choose(`$${p1}$ と $${p2}$ のほかに、$${ord(ask)}$ が入っている対応する辺の組は？`, `$${q1}$ と $${q2}$`, S.filter((_, k) => k !== i && k !== j).map((s): [string, string] => [`$${s[0]}$ と $${s[1]}$`, `その組に、$${ord(ask)}$ は入っているかな？`]).concat([[`$${p1 === q2 ? S.find((_, k) => k !== i && k !== j)![0] : p1}$ と $${q1}$`, 'それは、同じ三角形の2つの辺だよ']])),
-      why: { title: '同じ辺が、2回出てくるの？', rule: `重なった図では、1本の辺が **2つの三角形の辺** になっている。でも、対応する相手はちがう。`, blocks: [{ fig: twin.even(M), note: `$${ord(ask)}$ は、左では $${isX(p1) ? p2 : p1}$ と、右では $${isX(q1) ? q2 : q1}$ と組になる` }], warn: '重なったまま考えずに、三角形を2つかきなおすと、まちがえにくい。' },
+      why: { title: '同じ辺が、2回出てくるの？', rule: `重なった図では、1本の辺が **2つの三角形の辺** になっている。でも、対応する相手はちがう。`, blocks: [{ fig: twin.even(M), note: `$${ord(ask)}$ は、左では $${isX(p1) ? p2 : p1}$ と、右では $${isX(q1) ? q2 : q1}$ と組になる` }], warn: '重なったまま考えずに、三角形を2つかき直すと、まちがえにくい。' },
     });
     this.ratioDone = true;
     const row: Tok[] = [
@@ -542,7 +542,7 @@ export class Len {
     const outerX = isX(p1) || isX(q2); /* x が外側と内側に1つずつ */
     b.add([eq('#e{x}×#e{x}', `${nv(ks[0])}×${nv(ks[1])}`)], {
       label: 'かけ算の式にする',
-      goal: '比の式を、x² の式になおす',
+      goal: '比の式を、x² の式に直す',
       desc: outerX === (isX(p2) || isX(q1)) ? '外側の積と、内側の積は等しい' : `$x$ どうしが組になって、$x×x$ ができる`,
       fresh: true,
       fig: twin.withRow(this.look(M.labs!.map((l) => ({ ...l, hot: false }))), row),
@@ -568,7 +568,7 @@ export class Len {
       label: '正の平方根をとる',
       fig: fin,
       desc: `2乗して $${N}$ になる数は $±${sq ? r : `√{${N}}`}$。長さは正だから $${sq || r === `√{${N}}` ? r : `√{${N}}=${r}`}$`,
-      why: { title: 'なぜ、負の数は答えにしないの？', rule: '$x$ は **辺の長さ**。長さは、0 より大きい数だけ。', blocks: [{ lines: [eq('x^2', `${N}`), eq('x', `±${sq ? r : `√{${N}}`}`)], note: '方程式の解は2つ。でも、長さに使えるのは正のほうだけ' }], warn: '計算が終わったら、「問題に合う答えか」をたしかめる。' },
+      why: { title: 'なぜ、負の数は答えにしないの？', rule: '$x$ は **辺の長さ**。長さは、0 より大きい数だけ。', blocks: [{ lines: [eq('x^2', `${N}`), eq('x', `±${sq ? r : `√{${N}}`}`)], note: '方程式の解は2つ。でも、長さに使えるのは正のほうだけ' }], warn: '計算が終わったら、「問題に合う答えか」を確かめる。' },
     });
     /* √ が残るときは、だいたいの値で図のかわりにする */
     return { v: sq ? Q(Number(r)) : Q(Math.round(Math.sqrt(N) * 1e4), 1e4), mx: r, root: !sq, sq: `${N}` };
@@ -583,7 +583,7 @@ export class Len {
     const w = this.get(x1 ? q2 : q1)!;
     const v = x1 ? qdiv(qmul(Q(m), w), Q(n)) : qdiv(qmul(Q(n), w), Q(m));
     /* 重なった図で同じ辺が2回出てくると、2通りの式が同じ形になる */
-    if (key2(p2) === key2(q1)) return { title: 'なぜ、この2つの比は等しいの？', rule: '相似な図形は、どの辺も **同じ倍率** になっている。だから、対応する辺の比は、ぜんぶ同じ。', blocks: [{ lines: [ctr(`#c{${p1}}:#c{${p2}}=#d{${q1}}:#d{${q2}}`), ctr(`#c{${val(p1)}}:#c{${val(p2)}}=#d{${val(q1)}}:#d{${val(q2)}}`)], note: `$${p2}$ は、どちらの三角形にも入っているので、2回出てくる` }], warn: '左が「小さいほう：大きいほう」なら、右も同じ順にそろえる。' };
+    if (key2(p2) === key2(q1)) return { title: 'なぜ、この2つの比は等しいの？', rule: '相似な図形は、どの辺も **同じ倍率** になっている。だから、対応する辺の比は、全部同じ。', blocks: [{ lines: [ctr(`#c{${p1}}:#c{${p2}}=#d{${q1}}:#d{${q2}}`), ctr(`#c{${val(p1)}}:#c{${val(p2)}}=#d{${val(q1)}}:#d{${val(q2)}}`)], note: `$${p2}$ は、どちらの三角形にも入っているので、2回出てくる` }], warn: '左が「小さいほう：大きいほう」なら、右も同じ順にそろえる。' };
     const blocks: WhyBlock[] = [
       { lines: [ctr(`#c{${p1}}:#c{${p2}}=#d{${q1}}:#d{${q2}}`), ctr(`#c{${val(p1)}}:#c{${val(p2)}}=#d{${val(q1)}}:#d{${val(q2)}}`)], note: '① 図形どうしでくらべる（対応する辺の比）' },
       { lines: [ctr(`#c{${p1}}:#d{${q1}}=#c{${p2}}:#d{${q2}}`), ctr(`#c{${val(p1)}}:#d{${val(q1)}}=#c{${val(p2)}}:#d{${val(q2)}}`)], note: '② 1つの図形の中でくらべる（となり合う辺の比）' },

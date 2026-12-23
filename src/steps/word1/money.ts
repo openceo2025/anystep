@@ -51,7 +51,7 @@ interface Buy1 {
   T: number;
   it: Item1;
 }
-/** 品物の丸を n 個（分からないうちは、とちゅうを「…」）と、入れもの */
+/** 品物の丸を n 個（分からないうちは、途中を「…」）と、入れもの */
 function goods(y: number, a: number, box: string, b: number, n: number | null, o: { pen: Pen; label: string }): Block {
   const r = 14,
     room = 262;
@@ -669,7 +669,7 @@ export const left: Word<Left> = {
     if (!good) {
       const bad = x.d !== 1 ? '1円より細かい値段は、つけられない' : x.n <= 0 ? (x.n === 0 ? `はじめから、ちょうど $${k}$ 倍になっている` : '値段が負の数になっている') : rb.n === 0 ? 'B さんの残りが $0$ 円では、「何倍」といえない' : 'B さんのお金が足りなくて、本を買えない';
       s.check(ls, { ok: false, desc: bad, fig: fig(4), why: whyFit('money', '本1冊の値段') });
-      return s.none('この数だと、あてはまる本の値段は無い', { desc: bad, check: `2人のお金の差 $${Math.abs(A - B)}$ 円は、同じ本を買っても変わらない。この差が、B さんの残りの $${k - 1}$ 倍になる値段をさがす問題だよ。` });
+      return s.none('この数だと、当てはまる本の値段は無い', { desc: bad, check: `2人のお金の差 $${Math.abs(A - B)}$ 円は、同じ本を買っても変わらない。この差が、B さんの残りの $${k - 1}$ 倍になる値段をさがす問題だよ。` });
     }
     s.check(ls, { desc: `$${nd(ra)}÷${nd(rb)}=${k}$ だから、たしかに $${k}$ 倍になっている`, fig: fig(6), why: whyFit('money', '本1冊の値段') });
     s.answer(`本1冊の値段は **${x.n} 円**`, {

@@ -168,7 +168,7 @@ interface OneOpt {
 /** 文字が1つの方程式を解く手。はじめの行は first()（使う型が出す）、あとの行は run() */
 class One {
   readonly root: Rad;
-  /** 図が描けるか（たてが係数、よこが x の長方形。数がぜんぶ正で、項が少ないときだけ） */
+  /** 図が描けるか（たてが係数、よこが x の長方形。数が全部正で、項が少ないときだけ） */
   readonly draw: boolean = false;
   private L: Tm[];
   private R: Tm[];
@@ -526,7 +526,7 @@ export const eqn: Part<Eq> = {
       x = [...p.L, ...p.R].find((t) => t.u)!;
     b.start(one.first(), {
       label: '問題の式',
-      desc: !p.L.some((t) => t.u) && p.R.length === 1 && !x.N && !x.D && x.s > 0 ? '$x$ を左にして、反対がわの数を計算する' : x.D ? '$x$ に、どんな数がかかっているかを見る' : x.N ? `$x$ の前の $${x.N}$ が、$x$ にかかっている数（係数）` : p.L.length + p.R.length > 2 || p.L.every((t) => !t.u) ? '数の項を右辺に集めると、$x$ だけが残る' : '右辺の√を、もっと簡単な形にできる',
+      desc: !p.L.some((t) => t.u) && p.R.length === 1 && !x.N && !x.D && x.s > 0 ? '$x$ を左にして、反対側の数を計算する' : x.D ? '$x$ に、どんな数がかかっているかを見る' : x.N ? `$x$ の前の $${x.N}$ が、$x$ にかかっている数（係数）` : p.L.length + p.R.length > 2 || p.L.every((t) => !t.u) ? '数の項を右辺に集めると、$x$ だけが残る' : '右辺の√を、もっと簡単な形にできる',
       goal: this.start(p),
       ...(f ? { fig: f } : {}),
     });
@@ -812,7 +812,7 @@ function simSolve(p: Sim, quiz: boolean, figs: readonly [Scene, Scene, Scene] | 
     desc,
     ...(quiz
       ? {
-          quiz: choose(`$${keep}=${xs}$ がわかった。次は、どうする？`, `${tag}の $${keep}$ に $${xs}$ を入れる`, [
+          quiz: choose(`$${keep}=${xs}$ が分かった。次は、どうする？`, `${tag}の $${keep}$ に $${xs}$ を入れる`, [
             [`答えは $${keep}=${xs}$。これで終わり`, `$${out}$ の値が、まだ分からないよ`],
             [`${tag}の $${out}$ に $${xs}$ を入れる`, `$${xs}$ は、どちらの文字の値だったかな`],
           ]),
@@ -834,7 +834,7 @@ function simSolve(p: Sim, quiz: boolean, figs: readonly [Scene, Scene, Scene] | 
         choose('計算すると、どれ？', `$${bare(pv)}=${bareMx(c)}$`, [
           kt2.v[0].n === kv[0].n && kv[0].n > 2 ? [`$${bare(rmul(pv, [{ c: Q(1, kv[0].n), n: 2 * kv[0].n }]))}=${bareMx(c)}$`, '√の中の数は、たすのではなく、かけるよ'] : null,
           kt2.v[0].n === kv[0].n && kv[0].n > 1 ? [`$${bare(rmul(pv, [{ c: Q(1, kv[0].n), n: kv[0].n }]))}=${bareMx(c)}$`, `$√{${kv[0].n}}×√{${kv[0].n}}$ は、いくつだったかな`] : null,
-          [`$${bare(rmul(pv, rq(2)))}=${bareMx(c)}$`, 'かけ算を、もう一度たしかめよう'],
+          [`$${bare(rmul(pv, rq(2)))}=${bareMx(c)}$`, 'かけ算を、もう一度確かめよう'],
           [`$${bare(rneg(pv))}=${bareMx(c)}$`, '符号が、反対になっているよ'],
         ]),
       );

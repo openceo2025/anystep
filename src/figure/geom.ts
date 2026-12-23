@@ -69,7 +69,7 @@ export const lineCircle = (a: P2, b: P2, o: P2, r: number): P2[] => {
   if (h < 1e-7) return [f];
   return [add(f, mul(d, -h)), add(f, mul(d, h))];
 };
-/** 2つの円の交点（0〜2個。o1 から o2 を見て左がわが先） */
+/** 2つの円の交点（0〜2個。o1 から o2 を見て左側が先） */
 export const circleCircle = (o1: P2, r1: number, o2: P2, r2: number): P2[] => {
   const d = dist(o1, o2);
   if (d < 1e-12) return [];

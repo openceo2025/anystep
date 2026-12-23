@@ -31,7 +31,7 @@ function twoRows(m: number): number {
   for (let i = 0; i < m; i++) for (const j of [0, 1]) for (const e of [`h${i},${j}`, `h${i},${j + 1}`, `v${i},${j}`, `v${i + 1},${j}`]) s.add(e);
   return s.size;
 }
-/** ますの条件に合うものを数える */
+/** マスの条件に合うものを数える */
 const grid = (w: number, h: number, ok: (x: number, y: number) => boolean): number => {
   let c = 0;
   for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) if (ok(x, y)) c++;
@@ -60,7 +60,7 @@ function brute(g: Geo, n: number): number {
     case 'ell': return grid(n, n, (x, y) => x === 0 || y === 0);
     case 'tile': return grid(n + 2, n + 2, (x, y) => x === 0 || y === 0 || x === n + 1 || y === n + 1);
     case 'peri': {
-      /* 階段のますを1つずつ見て、となりにますが無い側だけを数える */
+      /* 階段のマスを1つずつ見て、となりにマスが無い側だけを数える */
       const has = (x: number, y: number): boolean => x >= 0 && x < n && y >= 0 && y <= x;
       let c = 0;
       for (let x = 0; x < n; x++) for (let y = 0; y <= x; y++) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!has(x + a, y + b)) c++;
@@ -186,7 +186,7 @@ function check(v: Vals, ans: string, code = ''): void {
       break;
     }
     case 'cal': {
-      /* 週ごとの表を作って、かこめる場所をぜんぶ試す */
+      /* 週ごとの表を作って、かこめる場所を全部試す */
       const w = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].indexOf(v.o[1]);
       const G: (number | undefined)[][] = Array.from({ length: 6 }, (_, r) => Array.from({ length: 7 }, (_, c) => ((d) => (d >= 1 && d <= 31 ? d : undefined))(r * 7 + c - w + 1)));
       const sh: Record<string, string[]> = { h3: ['###'], v3: ['#', '#', '#'], dr: ['#..', '.#.', '..#'], dl: ['..#', '.#.', '#..'], x5: ['.#.', '###', '.#.'], sq4: ['##', '##'], sq9: ['###', '###', '###'] };

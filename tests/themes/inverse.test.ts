@@ -1,7 +1,7 @@
 /* 反比例：答えを、エンジンとは別の計算（JavaScript のふつうの数）で確かめる。
  *   1 共通の約束（lint）
  *   2 どの型の答えも、別の計算と合う（出題された問題と、入力の画面の例）
- *   3 途中の行・説明・たしかめ・なぜ？ に出てくる計算の「＝」が、ぜんぶ正しい
+ *   3 途中の行・説明・たしかめ・なぜ？ に出てくる計算の「＝」が、全部正しい
  *   4 特別な場合　5 解けない入力　6 まとめの、動かす図 */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -131,7 +131,7 @@ function checkAnswer(v: Vals, sol: KitSolution): void {
     }
     case 'match': {
       const ks = m.filter((s) => s.startsWith('y=')).map(constIn);
-      ok(ks.length === L(v, 0).length && [...ks].sort().join() === [...L(v, 0)].sort().join(), '式がぜんぶある');
+      ok(ks.length === L(v, 0).length && [...ks].sort().join() === [...L(v, 0)].sort().join(), '式が全部ある');
       break;
     }
     case 'onp':
@@ -228,7 +228,7 @@ function eqBad(mx: string): string | null {
   }
   return null;
 }
-test('途中式・説明・たしかめ・なぜ？ の計算が、ぜんぶ正しい', () => {
+test('途中式・説明・たしかめ・なぜ？ の計算が、全部正しい', () => {
   const sols: KitSolution[] = [];
   for (const lv of [1, 2, 3, 4]) for (const { sol } of problems(theme, lv, 120)) sols.push(sol);
   for (const k of theme.kinds) for (const v of k.ex) sols.push(theme.solve(theme.read(v)));
@@ -349,7 +349,7 @@ test('まとめの動かす図は、どのつまみでも、文字が重なら�
 
 /* ---- 7 見直しで見つけた所 ---- */
 
-/** なぜ？ の中の文字・式・図の読み上げ文を、ぜんぶつなげる */
+/** なぜ？ の中の文字・式・図の読み上げ文を、全部つなげる */
 const said = (w: Why): string =>
   [
     w.rule,

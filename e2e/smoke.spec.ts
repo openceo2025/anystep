@@ -48,7 +48,7 @@ test('ホーム → 初級を最後まで → 答えとたしかめ', async ({ p
   await expect(page.locator('#c-next')).toBeDisabled();
 });
 
-test('なぜ？：とじるボタン・外がわのタップ・Esc・端末のもどる、どれでもとじて、進み具合は残る', async ({ page }) => {
+test('なぜ？：とじるボタン・外側のタップ・Esc・端末のもどる、どれでもとじて、進み具合は残る', async ({ page }) => {
   await page.goto('/equation/?q=x-3E4&lv=1');
   await stepOnce(page);
   await stepOnce(page);

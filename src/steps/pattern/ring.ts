@@ -72,7 +72,7 @@ export function solveRing(id: string, o: { n?: number; T?: number }): KitSolutio
     goal: '別の数え方でも、同じ式になるか確かめる',
     desc: `かどを1つずつ入れると、#b{$(n-1)$ 個}のまとまりが $${k}$ つ`,
     quiz: chooseVal('かどが重ならないように分けると、1つのまとまりは何個？', '$(n-1)$ 個', [
-      ['$n$ 個', '1辺ぜんぶを入れると、かどが重なるよ'],
+      ['$n$ 個', '1辺全部を入れると、かどが重なるよ'],
       ['$(n-2)$ 個', 'かどを1つも入れていないよ。どのまとまりにも、かどを1つ入れよう'],
       ['$(n+1)$ 個', '1辺の個数より、多くなるかな'],
     ]),
@@ -106,7 +106,7 @@ export function solveRing(id: string, o: { n?: number; T?: number }): KitSolutio
     return b.done({
       answer: `1辺が $n$ 個のとき $(${k}n-${k})$ 個\n1辺が $${n}$ 個のとき $${k * n - k}$ 個`,
       check: `もう1つの式でも、$${k}×(${n}-1)=${k}×${n - 1}=${k * n - k}$。同じ！`,
-      doneGoal: '全部の個数がわかった！',
+      doneGoal: '全部の個数が分かった！',
     });
   }
   const T = o.T!;
@@ -120,13 +120,13 @@ export function solveRing(id: string, o: { n?: number; T?: number }): KitSolutio
   return b.done({
     answer: `ちょうど $${T}$ 個では、${name}の周りを作れない`,
     check: `全部の個数は $${k}(n-1)$ だから、いつも $${k}$ の倍数。$${T}$ は $${k}$ の倍数ではない`,
-    doneGoal: '作れないことがわかった！',
+    doneGoal: '作れないことが分かった！',
   });
 }
 
 /* ---- 薬師算 ---- */
 
-/** 周りにならべた石（stage 0）と、上の1辺にそろえてならべなおした形（stage 1） */
+/** 周りにならべた石（stage 0）と、上の1辺にそろえてならべ直した形（stage 1） */
 export function yakuFig(n: number, stage: 0 | 1, lab: { side?: string; last?: string } = {}): Scene {
   const U = Math.min(21, 150 / n),
     x0 = (PW - n * U) / 2,
@@ -141,7 +141,7 @@ export function yakuFig(n: number, stage: 0 | 1, lab: { side?: string; last?: st
   }
   els.push(capsule('cap0', [X(0), Y(0)], [X(n - 1), Y(0)], U * 0.46, 'a'));
   for (let c = 0; c < n; c++) els.push(dotp(`t${c}`, at(X(c), Y(0)), { r, pen: 'a' }));
-  /* のこりの石：右 → 下 → 左 の順に、下の列へうつす */
+  /* 残りの石：右 → 下 → 左 の順に、下の列へうつす */
   const rest: XY[] = [];
   for (let q = 1; q < n; q++) rest.push([n - 1, q]);
   for (let c = n - 2; c >= 0; c--) rest.push([c, n - 1]);
@@ -152,7 +152,7 @@ export function yakuFig(n: number, stage: 0 | 1, lab: { side?: string; last?: st
   });
   if (lab.side) els.push(txt('s', at(PW / 2, y0 - 16), lab.side, { pen: 'a', size: 15, bold: true }));
   if (stage && lab.last) els.push(txt('l', at(X(n - 5) + U * 0.5 + 14 + 4 * lab.last.replace(/"/g, '').length, Y(3) + 1), lab.last, { pen: 'b', size: 15, bold: true }));
-  return paper(els, y0 + n * U + 6, stage ? `上の1辺にそろえて、石をならべなおした図。1辺 ${n} 個の列が3つと、はんぱの列が1つ` : `碁石を、1辺 ${n} 個の正方形の周りにならべた図。上の1辺がわくでかこんである`);
+  return paper(els, y0 + n * U + 6, stage ? `上の1辺にそろえて、石をならべ直した図。1辺 ${n} 個の列が3つと、はんぱの列が1つ` : `碁石を、1辺 ${n} 個の正方形の周りにならべた図。上の1辺がわくでかこんである`);
 }
 
 /** 1辺が n 個（いくつか分からない）の図。まん中を「…」にして、かき方だけを見せる */
@@ -176,7 +176,7 @@ export function yakuAny(stage: 0 | 1, lab: { side?: string; last?: string } = {}
   };
   for (let c = 0; c < n; c++) if (c !== G) els.push(dotp(`t${c}`, at(X(c), Y(0)), { r, pen: 'a' }));
   gap('g0-', X(G), Y(0), false, 'a');
-  /* のこりの石：右 → 下 → 左 の順に、下の列へうつす */
+  /* 残りの石：右 → 下 → 左 の順に、下の列へうつす */
   const from: XY[] = [],
     to: XY[] = [];
   for (let q = 1; q < n; q++) if (q !== 4) from.push([n - 1, q]);
@@ -191,7 +191,7 @@ export function yakuAny(stage: 0 | 1, lab: { side?: string; last?: string } = {}
   g.forEach((p, i) => gap(`g${i + 1}-`, X(p[0]), Y(p[1]), !stage && i !== 1, stage ? (i === 2 ? 'b' : 'c') : undefined));
   if (lab.side) els.push(txt('s', at(PW / 2, y0 - 16), lab.side, { pen: 'a', size: 15, bold: true }));
   if (stage && lab.last) els.push(txt('l', at(X(4) + U * 0.5 + 14 + 4 * lab.last.replace(/"/g, '').length, Y(3) + 1), lab.last, { pen: 'b', size: 15, bold: true }));
-  return paper(els, y0 + n * U + 6, stage ? '上の1辺にそろえて、石をならべなおした図。1辺と同じ長さの列が3つと、はんぱの列が1つ' : '碁石を正方形の周りにならべた図。1辺の個数は分からないので、まん中を点で略してある');
+  return paper(els, y0 + n * U + 6, stage ? '上の1辺にそろえて、石をならべ直した図。1辺と同じ長さの列が3つと、はんぱの列が1つ' : '碁石を正方形の周りにならべた図。1辺の個数は分からないので、まん中を点で略してある');
 }
 
 export function solveYaku(r: number): KitSolution {
@@ -202,8 +202,8 @@ export function solveYaku(r: number): KitSolution {
   const b = steps();
   b.start([], {
     label: '問題の図',
-    desc: `1辺の石をそのままにして、のこりの石をならべなおす`,
-    goal: 'さいごの列の個数から、全部の個数を当てる',
+    desc: `1辺の石をそのままにして、残りの石をならべ直す`,
+    goal: '最後の列の個数から、全部の個数を当てる',
     fig: yakuAny(0, { side: 'n"個"' }),
   });
   b.add([eq('"全部"', '4(n-1)'), eq('', '4n-4')], {
@@ -219,57 +219,57 @@ export function solveYaku(r: number): KitSolution {
     ]),
   });
   b.group({
-    label: 'ならべなおす',
-    goal: 'さいごの列が何個になるかを、式で表す',
-    desc: `$n$ 個の列が $3$ つできて、さいごの列は #b{$(n-4)$ 個}`,
-    quiz: chooseVal('$n$ 個の列を3つ作ると、さいごの列にのこるのは何個？', '$(n-4)$ 個', [
+    label: 'ならべ直す',
+    goal: '最後の列が何個になるかを、式で表す',
+    desc: `$n$ 個の列が $3$ つできて、最後の列は #b{$(n-4)$ 個}`,
+    quiz: chooseVal('$n$ 個の列を3つ作ると、最後の列に残るのは何個？', '$(n-4)$ 個', [
       ['$(n-1)$ 個', '全部の $4n-4$ 個から、3列分の $3n$ 個をひいてみよう'],
       ['$(n+4)$ 個', '全部は $4n-4$ 個。$4$ は、たすのかな、ひくのかな'],
       ['$(n-3)$ 個', '全部の $4n-4$ 個から、3列分の $3n$ 個をひいてみよう'],
     ]),
   });
   b.step([eq('"3列分"', 'n+n+n=3n')], { label: 'n 個の列を3つ作る', desc: '#a{もとの1辺}に、#c{2列}を加えて、$n$ 個の列が3つ', fig: yakuAny(1, { side: 'n"個"' }), ms: 1500, fresh: true });
-  b.step([eq('"さいごの列"', '#b{(4n-4)-3n}'), eq('', '#b{n-4}')], { label: 'のこりを求める', desc: '全部から、3列分をひく。$4n-3n=n$', fresh: true, fig: yakuAny(1, { side: 'n"個"', last: '(n-4)"個"' }), why: whyLast() });
+  b.step([eq('"最後の列"', '#b{(4n-4)-3n}'), eq('', '#b{n-4}')], { label: '残りを求める', desc: '全部から、3列分をひく。$4n-3n=n$', fresh: true, fig: yakuAny(1, { side: 'n"個"', last: '(n-4)"個"' }), why: whyLast() });
   b.group({
     label: '1辺の個数を求める',
-    goal: `さいごの列が ${r} 個であることを使う`,
+    goal: `最後の列が ${r} 個であることを使う`,
     desc: `$n-4=${r}$ だから、$n=${n}$`,
-    quiz: chooseVal(`さいごの列が $${r}$ 個のとき、1辺の個数は？`, `$${n}$ 個`, [
-      r > 4 && [`$${r - 4}$ 個`, 'さいごの列は、1辺より 4 個少ないよ。1辺は、多いかな、少ないかな'],
-      [`$${r}$ 個`, 'それは、さいごの列の個数だよ。1辺は、それより多いかな、少ないかな'],
+    quiz: chooseVal(`最後の列が $${r}$ 個のとき、1辺の個数は？`, `$${n}$ 個`, [
+      r > 4 && [`$${r - 4}$ 個`, '最後の列は、1辺より 4 個少ないよ。1辺は、多いかな、少ないかな'],
+      [`$${r}$ 個`, 'それは、最後の列の個数だよ。1辺は、それより多いかな、少ないかな'],
       [`$${r * 4}$ 個`, '$n-4$ は「4 をひく」。「4 でわる」ではないよ'],
       [`$${r + 3}$ 個`, `$4$ をひいて $${r}$ になる数は、いくつかな`],
     ]),
   });
-  b.step([eq('n-4', `${r}`)], { label: '式を立てる', desc: `さいごの列は $(n-4)$ 個で、それが $${r}$ 個`, fresh: true });
+  b.step([eq('n-4', `${r}`)], { label: '式を立てる', desc: `最後の列は $(n-4)$ 個で、それが $${r}$ 個`, fresh: true });
   b.step([eq('n', `${r}+4`), eq('', `${n}`)], { label: '両辺に 4 をたす', desc: '左の $-4$ をなくすために、両辺に $4$ をたす', fig: found() });
   b.group({
     label: '全部の個数を当てる',
-    goal: '3列分と、さいごの列をたす',
-    desc: `$${n}$ 個の列が $3$ つと、さいごの $${r}$ 個で、$${T}$ 個`,
+    goal: '3列分と、最後の列をたす',
+    desc: `$${n}$ 個の列が $3$ つと、最後の $${r}$ 個で、$${T}$ 個`,
     quiz: chooseVal('碁石は、全部で何個？', `$${T}$ 個`, [
       [`$${4 * n}$ 個`, 'かどの石を、2回数えていないかな'],
-      [`$${3 * n}$ 個`, 'さいごの列の石も、わすれずに'],
-      [`$${T - 8}$ 個`, `$${n}$ 個の列が3つと、さいごの列で計算しよう`],
+      [`$${3 * n}$ 個`, '最後の列の石も、わすれずに'],
+      [`$${T - 8}$ 個`, `$${n}$ 個の列が3つと、最後の列で計算しよう`],
     ]),
   });
-  b.step([eq('"全部"', `3×${n}+#b{${r}}`)], { label: '列ごとにたす', desc: `$n$ 個の列が3つと、さいごの列`, fresh: true });
+  b.step([eq('"全部"', `3×${n}+#b{${r}}`)], { label: '列ごとにたす', desc: `$n$ 個の列が3つと、最後の列`, fresh: true });
   b.step([eq('"全部"', `${3 * n}+#b{${r}}=${T}`)], {
     label: '答えを出す',
     desc: `全部で $${T}$ 個`,
-    why: why('さいごの列だけで、全部を当てられるのは？', '3つの列は、どれも**さいごの列より 4 個多い**。$4×3=12$ 個が、いつも決まって多い分になる。', [
-      { lines: [eq('"全部"', '(#b{r}+4)×3+#b{r}'), eq('', '3r+12+r'), eq('', '4r+12')], note: 'さいごの列を $r$ 個とすると、いつも「$4$ 倍して $12$ をたす」で当たる' },
+    why: why('最後の列だけで、全部を当てられるのは？', '3つの列は、どれも**最後の列より 4 個多い**。$4×3=12$ 個が、いつも決まって多い分になる。', [
+      { lines: [eq('"全部"', '(#b{r}+4)×3+#b{r}'), eq('', '3r+12+r'), eq('', '4r+12')], note: '最後の列を $r$ 個とすると、いつも「$4$ 倍して $12$ をたす」で当たる' },
       { lines: [ctr(`4×${r}+12=${T}`)], note: 'この問題でも、ぴったり合う' },
     ], 'これは江戸時代からある数あてで、「薬師算」とよばれている。'),
   });
   return b.done({
     answer: `碁石は全部で $${T}$ 個（1辺は $${n}$ 個）`,
-    check: `1辺が $${n}$ 個の正方形の周りは、$4×(${n}-1)=${T}$ 個。さいごの列を4倍して12をたしても、$4×${r}+12=${T}$ 個。同じ！`,
+    check: `1辺が $${n}$ 個の正方形の周りは、$4×(${n}-1)=${T}$ 個。最後の列を4倍して12をたしても、$4×${r}+12=${T}$ 個。同じ！`,
     doneGoal: '全部の個数を当てられた！',
   });
 }
 const whyLast = (): Why =>
-  why('さいごの列が、いつも 4 個少ないのは？', '1辺 $n$ 個の辺が $4$ つなら $4n$ 個。でも本当は、**かどの 4 個を重ねて使っている**ので、4 個足りない。', [
-    { play: [yakuFig(6, 0), yakuFig(6, 1)], note: '1辺が 6 個なら、さいごの列は 2 個', ms: 1600 },
-    { play: [yakuFig(8, 0), yakuFig(8, 1)], note: '1辺が 8 個なら、さいごの列は 4 個。どちらも 4 個少ない', ms: 1600 },
+  why('最後の列が、いつも 4 個少ないのは？', '1辺 $n$ 個の辺が $4$ つなら $4n$ 個。でも本当は、**かどの 4 個を重ねて使っている**ので、4 個足りない。', [
+    { play: [yakuFig(6, 0), yakuFig(6, 1)], note: '1辺が 6 個なら、最後の列は 2 個', ms: 1600 },
+    { play: [yakuFig(8, 0), yakuFig(8, 1)], note: '1辺が 8 個なら、最後の列は 4 個。どちらも 4 個少ない', ms: 1600 },
   ]);

@@ -177,7 +177,7 @@ ${header(d.name, 'sv-back', '<button class="circ" id="sv-new" aria-label="別の
     <button id="c-next" class="pri"><span class="tip">ここをおしてスタート</span><i data-ic="next"></i><span class="lb">1つすすむ</span></button>
   </div>
   <div class="ctrl" id="ctrl-try" hidden>
-    <button id="t-again"><i data-ic="first"></i>やりなおす</button>
+    <button id="t-again"><i data-ic="first"></i>やり直す</button>
     <button id="t-play" aria-label="いまの手順のアニメーションをもう一度再生"><i data-ic="play"></i>再生</button>
     <button id="t-hint"><i data-ic="bulb"></i>ヒント</button>
     <button id="t-see"><i data-ic="next"></i>見るにかえる</button>

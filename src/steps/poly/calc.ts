@@ -30,7 +30,7 @@ export interface G {
   dec?: boolean;
   /** 打ったままの書き方（2(x−y)÷3 など。符号をのぞく） */
   raw?: string;
-  /** とちゅうの書き方（3×2x+3×(−y) など。符号もふくむ） */
+  /** 途中の書き方（3×2x+3×(−y) など。符号もふくむ） */
   show?: string;
 }
 export type Nd = T | G;
@@ -236,7 +236,7 @@ export class Calc {
   }
   private line(): Line {
     const l = calc(this.mx());
-    if (lineMinWidth(l) > MAX_EM) throw err('とちゅうの式が長くなりすぎて、画面に入りません。式を2つに分けて入れてください');
+    if (lineMinWidth(l) > MAX_EM) throw err('途中の式が長くなりすぎて、画面に入りません。式を2つに分けて入れてください');
     return l;
   }
   private step(o: StepOpt, f: Pick<StepOpt, 'fig' | 'tween' | 'ms'> = this.st ? this.draw() : {}): void {
@@ -267,7 +267,7 @@ export class Calc {
     flush();
     return out;
   }
-  /** かっこの中に、かっこがあるもの。外がわのわくの中に、項と、内がわのわくをならべる（2重まで） */
+  /** かっこの中に、かっこがあるもの。外側のわくの中に、項と、内側のわくをならべる（2重まで） */
   private nestOf(g: G, blk: (t: Term) => Blk): Zone[] {
     const k = qabs(g.c),
       s = g.c.n < 0 ? '-' : '';
@@ -392,7 +392,7 @@ export class Calc {
       .map((r) => `$${r.from}=${r.to}$`)
       .join('、');
     const label = grp ? '数を約分する' : mul ? 'かけ算を先にする' : '書き方をととのえる';
-    this.group(label, grp ? 'かっこの前の数を、1つにまとめる' : mul ? '× と ÷ を先に計算して、項だけの式にする' : '見やすい書き方になおす', desc);
+    this.group(label, grp ? 'かっこの前の数を、1つにまとめる' : mul ? '× と ÷ を先に計算して、項だけの式にする' : '見やすい書き方に直す', desc);
     this.step({
       label,
       desc,
@@ -400,7 +400,7 @@ export class Calc {
         ? why('なぜ、先に約分していいの？', 'かけ算とわり算だけなら、**順番を変えても**答えは同じ。だから、数どうしを先に約分できる。', [{ lines: calc0('6×[5/3]=2×5=10') }, { lines: calc0(`${raws[0].from}=${raws[0].to}`) }], '約分しても、かっこは残しておく。分子は、ひとまとまりだから。')
         : mul
           ? whyMulFirst(raws[0].from, raws[0].to)
-          : why('どうして、書き方をなおすの？', '係数の 1 は書かない、分数は約分する、などの約束にそろえると、**同類項が見つけやすく**なる。', [{ lines: calc0(`${raws[0].from}=${raws[0].to}`) }]),
+          : why('どうして、書き方を直すの？', '係数の 1 は書かない、分数は約分する、などの約束にそろえると、**同類項が見つけやすく**なる。', [{ lines: calc0(`${raws[0].from}=${raws[0].to}`) }]),
     });
   }
 
@@ -447,7 +447,7 @@ export class Calc {
         const d = qdiv(Q1, g.c);
         if (d.d !== 1 && !g.dec) {
           g.how = 'tail';
-          this.group('逆数をかける', 'わり算を、かけ算になおす', `$÷${pMx(d)}$ を $×${pMx(g.c)}$ に変える`, choose(`$÷${pMx(d)}$ は、どうなおす？`, `$×${pMx(g.c)}$`, [
+          this.group('逆数をかける', 'わり算を、かけ算に直す', `$÷${pMx(d)}$ を $×${pMx(g.c)}$ に変える`, choose(`$÷${pMx(d)}$ は、どう直す？`, `$×${pMx(g.c)}$`, [
             [`$×${pMx(d)}$`, 'わる数を、ひっくり返そう'],
             [`$×${pMx(qneg(g.c))}$`, '逆数にしても、符号は変わらないよ'],
             [`$÷${pMx(g.c)}$`, '÷ も × に変えよう'],
@@ -475,7 +475,7 @@ export class Calc {
     const wrong = (f: (t: Term, i: number) => Term): string => `$${plainMx(out.map(f))}$`;
     this.group(`全部の項を ${k * d} でわる`.replace('-', '−'), `わり算を、どの項にも配る`, `$${ts.map((t) => termMx(t)).join('$ も $')}$ も、$${k * d}$ でわる`, choose('計算すると、どれ？', `$${o}$`, [
       [wrong((t, i) => (i ? { ...ts[i], c: k < 0 ? qneg(ts[i].c) : ts[i].c } : t)), `$${k * d}$ は、うしろの項もわるよ`],
-      [wrong((t, i) => (i ? { ...t, c: qneg(t.c) } : t)), 'うしろの項の符号を、たしかめよう'],
+      [wrong((t, i) => (i ? { ...t, c: qneg(t.c) } : t)), 'うしろの項の符号を、確かめよう'],
       [wrong((t, i) => (i ? t : { ...ts[0] })), 'はじめの項も、わすれずにわろう'],
       k < 0 && [wrong((t) => ({ ...t, c: qneg(t.c) })), '負の数でわるから、符号が変わるよ'],
     ], undefined, sameExpr));
@@ -610,9 +610,9 @@ export class Calc {
       zero ? '0 になる部分を、かたづける' : unit ? 'かっこの前の − を、中の項にきかせる' : '係数どうしをかけて、1つの項にする',
       desc,
       choose(`${c(src)} を計算すると、どれ？`, c(o), [
-        zero && !unit && [c(nMx(g.c, !!g.dec)), '$0$ が何こあっても、$0$ のままだよ'],
+        zero && !unit && [c(nMx(g.c, !!g.dec)), '$0$ が何個あっても、$0$ のままだよ'],
         zero && unit && [c('1'), 'かっこの中は、うち消し合って $0$ になったよ'],
-        !zero && [c(termMx({ ...out, c: qneg(out.c) })), '符号を、たしかめよう'],
+        !zero && [c(termMx({ ...out, c: qneg(out.c) })), '符号を、確かめよう'],
         !zero && !unit && [c(termMx(t)), 'かっこの前の数を、わすれずにかけよう'],
       ], undefined, sameExpr),
     );
@@ -713,7 +713,7 @@ function quizOpen(g: G, lead: boolean = false): Quiz[] {
   return choose(`$${src}$ のかっこをはずすと、どれ？`, `$${plainMx(out)}$`, [
     neg && [f((t, i) => (i ? { ...t, c: qneg(t.c) } : t)), 'うしろの項の符号は、どうなる？ 前の $-$ は、全部の項にきくよ'],
     !unit && [f((t, i) => (i ? { ...t, c: neg ? qneg(ts[i].c) : ts[i].c } : t)), `$${h}$ は、うしろの項にもかけるよ`],
-    neg && [f((t) => ({ ...t, c: qneg(t.c) })), 'かっこの前は $-$。符号をたしかめよう'],
+    neg && [f((t) => ({ ...t, c: qneg(t.c) })), 'かっこの前は $-$。符号を確かめよう'],
     !neg && [f((t, i) => (i ? { ...t, c: qneg(t.c) } : t)), unit ? (lead ? 'かっこの前に、$-$ はあるかな' : 'かっこの前は $+$ だよ。中の符号はどうなる？') : '前が正の数のとき、中の符号はどうなる？'],
     !unit && [f((t, i) => (i ? t : { ...ts[0], c: neg ? qneg(ts[0].c) : ts[0].c })), `$${h}$ は、はじめの項にもかけるよ`],
     !neg && [f((t) => ({ ...t, c: qneg(t.c) })), '符号を、もう一度見くらべよう'],
@@ -756,7 +756,7 @@ function quizSum(g: readonly Term[], r: readonly Term[]): Quiz[] {
     if (t.length < 2) continue;
     const one = t.find((x) => qeq(qabs(x.c), Q1) && monoDeg(x.m));
     if (one && r.some((x) => monoKey(x.m) === k)) ng.push([swap(k, sum(t.filter((x) => x !== one))), `$${termMx(one)}$ の係数は $${nMx(one.c)}$。数え落とさないように`]);
-    if (r.some((x) => monoKey(x.m) === k)) ng.push([swap(k, qneg(sum(t))), `$${plainMx(t)}$ の答えの符号を、たしかめよう`]);
+    if (r.some((x) => monoKey(x.m) === k)) ng.push([swap(k, qneg(sum(t))), `$${plainMx(t)}$ の答えの符号を、確かめよう`]);
   }
   if (r.length === 1 && r[0].c.n === 0) ng.push([`$${monoMx(g[0].m) || '1'}$`, '同じ大きさの $+$ と $-$ は、うち消し合うよ']);
   return choose('まとめると、どれ？', `$${plainMx(r.filter((t) => t.c.n !== 0 || r.length === 1))}$`, ng, undefined, sameExpr);

@@ -186,9 +186,9 @@ test('expand：どのレベルの答えも、もとの式と等しい', () => {
 
 /* ==== 図の中の式も合っているか ==== */
 
-/** 面積の図・かけ算の表の、ますに書いた式（t00…、合わせた所 t01、A を開いた所 ot・qt） */
+/** 面積の図・かけ算の表の、マスに書いた式（t00…、合わせた所 t01、A を開いた所 ot・qt） */
 const cellsOf = (s: Scene): string[] => s.els.flatMap((e) => (e.k === 'txt' && /^(o?t\d\d|qt\d)$/.test(e.id) && e.v ? [id(e.v)] : []));
-/** ますの式を、ぜんぶたした値 */
+/** マスの式を、全部たした値 */
 const total = (cs: readonly string[], env: Env): number => cs.reduce((p, c) => p + num(c, env), 0);
 /** その問題で A とおいた式（無ければ null） */
 const letA = (sol: KitSolution): string | null => {
@@ -196,7 +196,7 @@ const letA = (sol: KitSolution): string | null => {
   return l ? l.slice(0, -3).replace(/ /g, '').replace(/−/g, '-') : null;
 };
 
-test('expand：図のますの式をぜんぶたすと、どの手でも、もとの式と等しい', () => {
+test('expand：図のマスの式を全部たすと、どの手でも、もとの式と等しい', () => {
   let n = 0;
   const look = (src: string, sol: KitSolution): void => {
     const A = letA(sol),
@@ -204,11 +204,11 @@ test('expand：図のますの式をぜんぶたすと、どの手でも、も�
     for (const [i, s] of sol.S.entries()) {
       const cs = all[i],
         next = all[i + 1] ?? [];
-      /* まだ書きとちゅうの図（次の手で、ますがふえる）は、とばす */
+      /* まだ書き途中の図（次の手で、マスがふえる）は、とばす */
       if (!cs.length || (next.length > cs.length && cs.every((c) => next.includes(c)))) continue;
       for (const env of ENVS) {
         const e = A ? { ...env, A: num(A, env) } : env;
-        assert.ok(near(total(cs, e), num(src, env)), `${src}：「${s.label}」の図のます ${cs.join('、')} をたしても、もとの式にならない`);
+        assert.ok(near(total(cs, e), num(src, env)), `${src}：「${s.label}」の図のマス ${cs.join('、')} をたしても、もとの式にならない`);
       }
       n++;
     }
@@ -218,7 +218,7 @@ test('expand：図のますの式をぜんぶたすと、どの手でも、も�
   for (const lv of [1, 2, 3])
     for (const { v, sol } of problems(theme, lv)) {
       const src = srcOf(v);
-      /* 1つずつかける問題は、図もとちゅうまでしか書かれていない。2つ以上の積や、式の計算は、表で見せる */
+      /* 1つずつかける問題は、図も途中までしか書かれていない。2つ以上の積や、式の計算は、表で見せる */
       if (!src || v.o[0] === 'each' || !['ex', 'fab', 'fx'].includes(v.k) || multOf(src).length > 1) continue;
       const it = multOf(src)[0];
       if (it.k === 'p' && it.fs.length <= 2 && !Object.keys(it.m).length && it.c.n === it.c.d) look(src, sol);
@@ -469,7 +469,7 @@ test('multi：どの公式の形かを見分ける', () => {
     for (const m of mistakes(T(f), T(g))) assert.ok(!sameMul(sumMx(m.ts), sumMx(answerOf(multOf(`(${f})(${g})`)))), `(${f})(${g}) のまちがいに、正しい答えがまざっている`);
 });
 
-test('multi：ほかの計算のとちゅうで、1まとまりにして使える', () => {
+test('multi：ほかの計算の途中で、1まとまりにして使える', () => {
   const b = steps();
   b.start(eq('(x+3)(x-2)', '6'), { label: '問題の式', goal: '解く', desc: '問題の式' });
   const M = new Multi(b, '(x+3)(x-2)', { fold: '左辺を展開する', line: (m) => eq(m, '6'), quiz: false });
@@ -489,7 +489,7 @@ test('multi：÷3xy は ÷(3xy) と読む・たしかめの文', () => {
 
 /* ==== 共通の部品：src/figure/areafig.ts ==== */
 
-test('areafig：どの長さでも、動きのとちゅうでも、文字が重ならない・はみ出さない', () => {
+test('areafig：どの長さでも、動きの途中でも、文字が重ならない・はみ出さない', () => {
   const T = termsOf;
   const bad = new Set<string>();
   const see = (name: string, s: Parameters<typeof sceneProblems>[0]): void => sceneProblems(s).forEach((p) => bad.add(`${name}：${p}`));

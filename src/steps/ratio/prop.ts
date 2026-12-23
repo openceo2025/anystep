@@ -52,7 +52,7 @@ function simpleOf(p: Prop, x: Rat | null): string[] {
   const side = isNum(p[0]) && isNum(p[1]) ? [p[0], p[1]] : isNum(p[2]) && isNum(p[3]) ? [p[2], p[3]] : null;
   const s = side ? simplest([side[0].b, side[1].b]) : [2, 3];
   const [a, b] = s.some((n) => n < 0 || n > 60) || s[0] === s[1] || s[1] === 1 ? [2, 3] : s;
-  /* 4つの数がぜんぶちがって、問題の答えとも重ならない倍にする */
+  /* 4つの数が全部ちがって、問題の答えとも重ならない倍にする */
   const k = [2, 3, 4, 5].find((m) => new Set([a, b, a * m, b * m]).size === 4 && !(x && [a * m, b * m].includes(num(x)))) ?? 5;
   return [a, b, a * k, b * k].map(String);
 }
@@ -94,7 +94,7 @@ export interface PropOpt {
 
 const vsOf = (p: Prop): string[] => p.map((l) => show(l));
 
-/** 数だけの比を、簡単な整数の比になおす（小数・分数・大きい数のとき）。なおしたあとの比例式を返す */
+/** 数だけの比を、簡単な整数の比に直す（小数・分数・大きい数のとき）。なおしたあとの比例式を返す */
 function tidySide(b: Builder, p: Prop): Prop {
   for (const at of [2, 0] as const) {
     const [m, n] = [p[at], p[at + 1]];
@@ -111,11 +111,11 @@ function tidySide(b: Builder, p: Prop): Prop {
     const [ea, eb] = [end[at].s, end[at + 1].s];
     const one = nMx(u[0]) !== ea ? `${ea}:${n.s}` : `${m.s}:${eb}`;
     b.group({
-      label: k > 1 ? '整数の比になおす' : '比を簡単にする',
-      goal: '数だけの比を、簡単な整数の比になおす',
-      desc: `$${txt(p)}$ を $${txt(end)}$ になおす`,
+      label: k > 1 ? '整数の比に直す' : '比を簡単にする',
+      goal: '数だけの比を、簡単な整数の比に直す',
+      desc: `$${txt(p)}$ を $${txt(end)}$ に直す`,
       quiz: choose(
-        `$${txt(p)}$ を、簡単な整数の比になおすと？`,
+        `$${txt(p)}$ を、簡単な整数の比に直すと？`,
         `$${txt(end)}$`,
         [
           ea !== eb && [`$${eb}:${ea}$`, '比は、順番も大切。前の数は前のままにしよう'],
@@ -230,8 +230,8 @@ export function wrongX(p: Prop, x: Rat, small: boolean = false): (Ng | false)[] 
     ok(k) && k.d === 1 && !qeq(k, Q1) && [f(k), 'それは「何倍か」の数だね。もとの数を、その倍にしよう'],
     ok(diff) && Math.max(num(pj), num(pd), num(pc)) < 5000 && [f(diff), '差をそろえたのかな。比は、同じ数をたしても等しくならないよ'],
     ok(big) && !qeq(pd, Q1) && [f(big), `まだ $${nMx(pd, true)}$ がかかっているよ。$${v}$ の係数でわろう`],
-    ok(rev) && num(rev) < 1e6 && [f(rev), 'かける組を、もう一度たしかめよう'],
-    ok(qadd(x, Q1)) && [f(qadd(x, Q1)), 'わり算を、もう一度たしかめよう'],
+    ok(rev) && num(rev) < 1e6 && [f(rev), 'かける組を、もう一度確かめよう'],
+    ok(qadd(x, Q1)) && [f(qadd(x, Q1)), 'わり算を、もう一度確かめよう'],
   ];
 }
 
@@ -255,7 +255,7 @@ export function solveProp(b: Builder, p0: Prop, o: PropOpt = {}): Rat | null {
   /* 1) 組を見つけて、かける */
   b.group({
     label: '外側どうし・内側どうしをかける',
-    goal: '比例式を、ふつうの方程式になおす',
+    goal: '比例式を、ふつうの方程式に直す',
     desc: `外側の ${names([0, 3])}、内側の ${names([1, 2])} をかけて、＝ でむすぶ`,
     quiz: askCross(p, ord, '外側どうし・内側どうしをかけた式は？'),
   });
@@ -285,7 +285,7 @@ export function solveProp(b: Builder, p0: Prop, o: PropOpt = {}): Rat | null {
         !isNum(c1) || !isNum(c2) ? [`$${r}=${nMx(qneg((isNum(kNum) ? kNum : K(1)).b), dec)}${v}$`, '符号が変わる所は、ないよ'] : null,
         add !== null && [`$${l}=${nMx(qmul(qmul(c1.b, c2.b), Q(2)), dec)}$`, `$${show(c1)}×${show(c2)}$ を、もう一度計算しよう`],
       ]),
-      why: why('なぜ、かけ算だけで方程式になるの？', '外側の積と内側の積は、**同じ大きさ**。だから ＝ でむすべて、もう「:」が無い、ふつうの方程式になる。', [{ lines: ctr(propTxt(p)), note: '比例式のままだと、計算を進めにくい' }, { lines: line, note: `かけ算になおすと、これまでと同じ解き方で $${v}$ が求められる` }]),
+      why: why('なぜ、かけ算だけで方程式になるの？', '外側の積と内側の積は、**同じ大きさ**。だから ＝ でむすべて、もう「:」が無い、ふつうの方程式になる。', [{ lines: ctr(propTxt(p)), note: '比例式のままだと、計算を進めにくい' }, { lines: line, note: `かけ算に直すと、これまでと同じ解き方で $${v}$ が求められる` }]),
     });
   }
   if (!x) return null;
@@ -297,19 +297,19 @@ export function solveProp(b: Builder, p0: Prop, o: PropOpt = {}): Rat | null {
     if (last) b.step(eq(`#a{${v}}`, nMx(x, hasDot(p0))), { label: 'もとの比にもどして見る', desc: `$${v}=${nMx(x, hasDot(p0))}$ を入れると、2つの比は同じ割合になる`, fig: last });
     return x;
   }
-  /* 文章題では、長さや重さを答えるので、割り切れる分数は小数になおしておく */
+  /* 文章題では、長さや重さを答えるので、割り切れる分数は小数に直しておく */
   const small = nMx(x, true),
     toDec = small !== nMx(x) && (!!o.fold || hasDot(p0));
   const xs = toDec ? small : nMx(x);
   const ng = [...(o.ng?.(x) ?? []), ...wrongX(p, x, !!o.fold || hasDot(p0))].filter(Boolean) as Ng[];
   if (back) {
-    /* まとまりの説明にも、小数になおした値を書く */
+    /* まとまりの説明にも、小数に直した値を書く */
     const w = { group: (g: GroupOpt) => b.group({ ...g, desc: `$${v}=${toDec ? `${nMx(x)}=` : ''}${xs}$` }), step: (ls: Line | Line[], s?: StepOpt) => b.step(ls, s) } as unknown as Builder;
     E.solve(w, { fold: true, ...(ng.length ? { quiz: false } : {}), fig: () => ({ fig: back }) });
   } else E.solve(b, { ...(last ? { fig: (done: boolean) => (done ? { fig: last } : null) } : {}) });
   if (ng.length) b.ask(chooseVal(`$${v}$ の値は、どれ？`, `$${v}=${xs}$`, ng));
   if (toDec) {
-    const turn = { label: '小数になおす', desc: `分数の $${nMx(x)}$ を小数で書くと、$${small}$` };
+    const turn = { label: '小数に直す', desc: `分数の $${nMx(x)}$ を小数で書くと、$${small}$` };
     if (o.fold) b.step(eq(`#a{${v}}`, small), turn);
     else b.add(eq(`#a{${v}}`, small), { ...turn, goal: '問題の比と同じ、小数の形で書く' });
   }

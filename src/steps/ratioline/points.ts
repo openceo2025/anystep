@@ -160,7 +160,7 @@ export const points: Point[] = [
     ex: vals('pyr', [4, 6, '', '', '', '', 6, 'x']),
   },
   {
-    title: '平行かどうかを、比でたしかめる',
+    title: '平行かどうかを、比で確かめる',
     text: '反対に、$AD:DB=AE:EC$ が成り立てば、$DE//BC$ と言える。長さから比を計算して、**等しいかどうか**で決める。',
     lines: [ctr('AD:DB=AE:EC → DE//BC')],
     play: playOf(whyInv()),

@@ -36,7 +36,7 @@ function askWhich(c: C3): ReturnType<typeof choose> {
   return choose('どの相似条件に当てはまる？', COND3[c], ng[c]);
 }
 function whyCond(c: C3, tw: Twin, l: { labs?: readonly SLab[]; angs?: readonly AMk[] }): Why {
-  const play = [tw.even({ alt: '向きをそろえた図', ...l }), tw.join({ alt: '重ねるとちゅう', ...l })(0.5), tw.one({ alt: '大きさをそろえて重ねた図' })];
+  const play = [tw.even({ alt: '向きをそろえた図', ...l }), tw.join({ alt: '重ねる途中', ...l })(0.5), tw.one({ alt: '大きさをそろえて重ねた図' })];
   if (c === 'aa') return { title: 'なぜ、角2つだけで相似と言えるの？', rule: '三角形の内角の和は $180°$。2つの角が同じなら **残りの角も同じ** で、形が1つに決まる。', blocks: [{ play, note: '大きさをそろえると、ぴったり重なる' }], warn: '角だけでは、大きさは決まらない。だから「合同」ではなく「相似」。' };
   if (c === 'rar') return { title: 'なぜ、この3つで相似と言えるの？', rule: '間の角が同じまま、2つの辺を **同じ倍率** でのばすと、残りの辺も同じ倍率でのびる。', blocks: [{ play, note: '同じ倍率で大きくすると、ぴったり重なる' }], warn: '角は、比をくらべた2つの辺に **はさまれた角**。ほかの場所の角ではいけない。' };
   return { title: 'なぜ、辺の比だけで相似と言えるの？', rule: '3つの辺の長さを決めると、三角形は1つに決まる。3つとも **同じ倍率** でのばせば、形は変わらない。', blocks: [{ play, note: '同じ倍率で大きくすると、ぴったり重なる' }], warn: '長い辺どうし、短い辺どうしを組にしてくらべる。' };
@@ -273,7 +273,7 @@ function solveCond(o: Cd): KitSolution {
     why: whyCond(j.c, tw, l),
     quiz: [...askWhich(j.c), ...choose('$∽$ を使って表すと？', `$△ABC∽△${nb.join('')}$`, PERMS.map((p) => p.map((i) => N2[i]).join('')).filter((s) => s !== nb.join('') && !symmetric(o, s)).slice(0, 3).map((s): [string, string] => [`$△ABC∽△${s}$`, '等しい角、同じ比の辺が、同じ順番の場所にあるかな？']))],
   });
-  return b.done({ answer: `相似といえる。$△ABC∽△${nb.join('')}$（${COND3[j.c]}）`, check: j.c === 'aa' ? `残りの角もくらべると、$∠A=∠${nb[0]}$、$∠B=∠${nb[1]}$、$∠C=∠${nb[2]}$。3つの角が、ぜんぶ同じになっている。` : `くらべた辺の比は、どれも同じ。$△ABC$ を同じ倍率で大きく（小さく）すると、$△${nb.join('')}$ に重なる。`, doneGoal: '相似条件に当てはまった！' });
+  return b.done({ answer: `相似といえる。$△ABC∽△${nb.join('')}$（${COND3[j.c]}）`, check: j.c === 'aa' ? `残りの角もくらべると、$∠A=∠${nb[0]}$、$∠B=∠${nb[1]}$、$∠C=∠${nb[2]}$。3つの角が、全部同じになっている。` : `くらべた辺の比は、どれも同じ。$△ABC$ を同じ倍率で大きく（小さく）すると、$△${nb.join('')}$ に重なる。`, doneGoal: '相似条件に当てはまった！' });
 }
 /** 二等辺三角形などで、べつの対応でも正しいか */
 function symmetric(o: Cd, s: string): boolean {
@@ -312,7 +312,7 @@ function restAngles(b: Builder, o: Cd, need: boolean): void {
     fresh: true,
     fig: tw.first({ alt: CALT, angs: [...ax.map((v, q): AMk => ({ a: angOf(N1, q), v: `${v}°`, pen: x.a[q] === null ? 'e' : 'g', hot: x.a[q] === null })), ...ay.map((v, q): AMk => ({ a: angOf(N2, q), v: `${v}°`, pen: y.a[q] === null ? 'e' : 'g', hot: y.a[q] === null }))] }),
     why: { title: 'なぜ、残りの角も求めるの？', rule: '書いてある角だけを見ると、**ちがう角ばかり** に見えることがある。残りの角の中に、同じ大きさの角がかくれている。', blocks: [{ lines: L }], warn: '「書いてある角がちがうから、相似ではない」と、すぐに決めないこと。' },
-    quiz: choose(`$∠${n[k]}$ の大きさは？`, `$${a[k]}°$`, [[`$${180 - a[k]}°$`, 'それは、残りの2つの角の和だよ。$180°$ からひこう'], [`$${Math.abs(a[(k + 1) % 3] - a[(k + 2) % 3])}°$`, '内角の和は、何度だったかな？'], [`$${a[(k + 1) % 3]}°$`, '計算を、もう一度たしかめよう']]),
+    quiz: choose(`$∠${n[k]}$ の大きさは？`, `$${a[k]}°$`, [[`$${180 - a[k]}°$`, 'それは、残りの2つの角の和だよ。$180°$ からひこう'], [`$${Math.abs(a[(k + 1) % 3] - a[(k + 2) % 3])}°$`, '内角の和は、何度だったかな？'], [`$${a[(k + 1) % 3]}°$`, '計算を、もう一度確かめよう']]),
   });
 }
 function aaSteps(b: Builder, o: Cd): void {
@@ -335,7 +335,7 @@ function aaSteps(b: Builder, o: Cd): void {
     quiz: choose(`$∠${N1[use[0]]}$ と等しい角は？`, `$∠${nb[use[0]]}$`, [0, 1, 2].filter((i) => ay[j.p[i]] !== ax[use[0]]).map((i): [string, string] => [`$∠${nb[i]}$`, `$∠${N1[use[0]]}$ は $${ax[use[0]]}°$。同じ大きさの角をさがそう`])),
   });
 }
-/** 3辺の比。ok なら、ぜんぶ等しい */
+/** 3辺の比。ok なら、全部等しい */
 function rrrSteps(b: Builder, o: Cd, ok: boolean): boolean {
   const { x, y, tw } = o;
   const ord = (t: Tri): number[] => [0, 1, 2].sort((p, q) => qnum(t.s[p]!) - qnum(t.s[q]!));
@@ -354,17 +354,17 @@ function rrrSteps(b: Builder, o: Cd, ok: boolean): boolean {
   const r = [0, 1, 2].map((k) => low(x.s[ox[k]]!, y.s[oy[k]]!).join(':'));
   b.add([0, 1, 2].map((k) => rateLine(sideOf(N1, ox[k]), sideOf(N2, oy[k]), x.s[ox[k]]!, y.s[oy[k]]!, PEN3[k])), {
     label: '辺の比をくらべる',
-    goal: '3組の辺の比が、ぜんぶ同じか調べる',
+    goal: '3組の辺の比が、全部同じか調べる',
     desc: ok ? `3組とも $${r[0]}$。比が、すべて等しい` : `比が、そろわない。1組でもちがえば、相似ではない`,
     fresh: true,
     fig: ok ? tw.even(l0) : tw.first(l0),
     ...(ok ? { tween: tw.align(l0), ms: 1900 } : {}),
-    quiz: choose(`$${sideOf(N1, ox[2])}:${sideOf(N2, oy[2])}$ を、いちばん簡単な整数の比になおすと？`, `$${r[2]}$`, [
+    quiz: choose(`$${sideOf(N1, ox[2])}:${sideOf(N2, oy[2])}$ を、いちばん簡単な整数の比に直すと？`, `$${r[2]}$`, [
       r[2].split(':')[0] !== r[2].split(':')[1] && [`$${r[2].split(':').reverse().join(':')}$`, '$△ABC$ のほうを、先に書こう'],
       [`$${low(x.s[ox[2]]!, y.s[oy[0]]!).join(':')}$`, 'いちばん長い辺どうしで、くらべているかな？'],
       [`$${low(x.s[ox[2]]!, y.s[oy[1]]!).join(':')}$`, 'いちばん長い辺どうしで、くらべているかな？'],
     ]),
-    why: { title: '「すべて等しい」って、どういうこと？', rule: '3組の比が、**1つ残らず同じ** になること。同じなら、どの辺も同じ倍率になっている。', blocks: [{ lines: [0, 1, 2].map((k) => ctr(`[${nv(y.s[oy[k]]!)}/${nv(x.s[ox[k]]!)}]${ok ? `=${nv(qdiv(y.s[oy[k]]!, x.s[ox[k]]!))}` : `≒${(qnum(y.s[oy[k]]!) / qnum(x.s[ox[k]]!)).toFixed(2)}`}`)), note: ok ? '「何倍になっているか」で見ても、ぜんぶ同じ' : '「何倍になっているか」で見ると、ちがっている' }], warn: '2組だけ同じでも、「3組の辺の比」の条件には当てはまらない。' },
+    why: { title: '「すべて等しい」って、どういうこと？', rule: '3組の比が、**1つ残らず同じ** になること。同じなら、どの辺も同じ倍率になっている。', blocks: [{ lines: [0, 1, 2].map((k) => ctr(`[${nv(y.s[oy[k]]!)}/${nv(x.s[ox[k]]!)}]${ok ? `=${nv(qdiv(y.s[oy[k]]!, x.s[ox[k]]!))}` : `≒${(qnum(y.s[oy[k]]!) / qnum(x.s[ox[k]]!)).toFixed(2)}`}`)), note: ok ? '「何倍になっているか」で見ても、全部同じ' : '「何倍になっているか」で見ると、ちがっている' }], warn: '2組だけ同じでも、「3組の辺の比」の条件には当てはまらない。' },
   });
   return ok;
 }
@@ -394,7 +394,7 @@ function rarSteps(b: Builder, o: Cd): void {
     desc: `角をはさむ辺どうしをくらべると、どちらも $${m}:${n}$`,
     fresh: true,
     fig: tw.even({ alt: CALT, labs: L.map((l) => ({ ...l, hot: true })), angs: mark }),
-    quiz: choose(`$${sideOf(N1, i)}$ とくらべる辺は？`, `$${sideOf(N2, sb(i))}$`, [[`$${sideOf(N2, sb(h))}$`, '比をつくって、もう1組の比と同じになるか、たしかめよう'], [`$${sideOf(N2, sb((i + 1) % 3))}$`, `$∠${nb[i]}$ の頂点から出ている辺を見よう`]]),
+    quiz: choose(`$${sideOf(N1, i)}$ とくらべる辺は？`, `$${sideOf(N2, sb(i))}$`, [[`$${sideOf(N2, sb(h))}$`, '比をつくって、もう1組の比と同じになるか、確かめよう'], [`$${sideOf(N2, sb((i + 1) % 3))}$`, `$∠${nb[i]}$ の頂点から出ている辺を見よう`]]),
     why: { title: 'どの辺どうしをくらべるの？', rule: '**等しい角をはさんでいる辺** を、短いほうどうし、長いほうどうしで組にする。', blocks: [{ fig: tw.even({ alt: CALT, labs: L, angs: mark }), note: '同じ色が、組になる辺' }], warn: '比の順は、いつも「$△ABC$：$△DEF$」にそろえる。' },
   });
 }
@@ -420,12 +420,12 @@ function noSteps(b: Builder, o: Cd, use: C3 | null): KitSolution {
       quiz: choose('2つの三角形で、同じ大きさの角は、何組？', ax.filter((v) => ay.includes(v)).length ? '1組だけ' : '1組も無い', [['2組', '3つの角を、小さい順にならべて、くらべよう'], ['3組', '3つの角を、小さい順にならべて、くらべよう']]),
     });
     reason = '等しい角が2組そろわない。角がちがえば、形もちがう';
-    tip = '3つの角がぜんぶ分かっていて、同じにならないので、この2つは相似ではない。';
+    tip = '3つの角が全部分かっていて、同じにならないので、この2つは相似ではない。';
     why = { title: '角が1組だけ同じでは、だめなの？', rule: '1つの角が同じでも、残りの2つの角の分け方は、**いくらでも変えられる**。', blocks: [{ fig: tw.even({ alt: CALT, angs }), note: '向きをそろえても、形がちがう' }], warn: '「2組の角」がそろって、はじめて形が決まる。' };
   } else if (kx === 'sss' && ky === 'sss') {
     rrrSteps(b, o, false);
     reason = '3組の辺の比が、すべて等しいとは言えない';
-    tip = '3つの辺がぜんぶ分かっていて、比がそろわないので、この2つは相似ではない。';
+    tip = '3つの辺が全部分かっていて、比がそろわないので、この2つは相似ではない。';
     why = { title: '1組だけちがっても、だめなの？', rule: '1つの辺だけ、ちがう倍率でのばすと、**形がゆがむ**。もとの形とは、ちがう三角形になる。', blocks: [{ fig: tw.even({ alt: CALT, labs }), note: '向きをそろえても、形がちがう' }], warn: '合同条件の「辺が等しい」とちがって、くらべるのは比。長さの **差** が同じでも、相似ではない。' };
   } else if (use === 'rar') {
     const vx = x.a.findIndex((v) => v !== null),
@@ -448,7 +448,7 @@ function noSteps(b: Builder, o: Cd, use: C3 | null): KitSolution {
     });
     reason = out ? '角が、くらべた2つの辺の間にない' : sameA ? '2組の辺の比が、等しくない' : '間の角が、等しくない';
     tip = out ? `$∠${n[v]}$ のかわりに、間の角 $∠${two[0].split('').find((c) => two[1].includes(c))}$ が分かれば、調べられる。` : '分かっている辺と角を、どう組にしても、相似条件に当てはまらない。';
-    why = out ? whySSA(n[v], two[0].split('').find((c) => two[1].includes(c))!) : { title: 'なぜ、両方そろわないといけないの？', rule: '間の角がちがうと、**開きぐあい** がちがう。辺の比がちがうと、**細長さ** がちがう。どちらも、形を変える。', blocks: [{ fig: tw.even({ alt: CALT, labs, angs }), note: '向きをそろえても、形がちがう' }], warn: '「2組の辺の比」と「間の角」の、両方をたしかめる。' };
+    why = out ? whySSA(n[v], two[0].split('').find((c) => two[1].includes(c))!) : { title: 'なぜ、両方そろわないといけないの？', rule: '間の角がちがうと、**開きぐあい** がちがう。辺の比がちがうと、**細長さ** がちがう。どちらも、形を変える。', blocks: [{ fig: tw.even({ alt: CALT, labs, angs }), note: '向きをそろえても、形がちがう' }], warn: '「2組の辺の比」と「間の角」の、両方を確かめる。' };
   } else {
     b.add([left(`#a{△ABC}："${kx === 'aa' ? '角' : '辺が中心'}"`), left(`#b{△DEF}："${ky === 'aa' ? '角' : '辺が中心'}"`)], {
       label: 'くらべるものをさがす',
@@ -522,10 +522,10 @@ const more: Part = {
     name: 'あと1つ、何が要る？',
     group: G3,
     sub: '相似になるための条件',
-    form: '△ABC と △DEF で、\n{a} がわかっている。\nさらに {b} がわかれば、\n相似といえる？',
+    form: '△ABC と △DEF で、\n{a} が分かっている。\nさらに {b} が分かれば、\n相似といえる？',
     f: [],
     o: [
-      { name: 'わかっていること', items: FACTS.map(({ v, t }) => ({ v, t })) },
+      { name: '分かっていること', items: FACTS.map(({ v, t }) => ({ v, t })) },
       { name: 'さらに足すこと', items: [...FACTS.slice(1), FACTS[0]].map(({ v, t }) => ({ v, t })) },
     ],
     ex: [vals('more', [], ['a', 'b']), vals('more', [], ['a', 'ca']), vals('more', [], ['a', 'ab']), vals('more', [], ['ab', 'bc'])],
@@ -550,7 +550,7 @@ const more: Part = {
         b.add([left(F(f), { tag: '①' }), left(F(g), { tag: '②' })], {
           label: 'もう1つを書き足す',
           goal: '足すと、材料が何になるか見る',
-          desc: `${c === 'aa' ? '角が2組' : c === 'rrr' ? '①と②を合わせると、3組の辺の比がぜんぶ等しい' : '2組の辺の比と、角が1つ'}になった`,
+          desc: `${c === 'aa' ? '角が2組' : c === 'rrr' ? '①と②を合わせると、3組の辺の比が全部等しい' : '2組の辺の比と、角が1つ'}になった`,
           fig: MTW.even(l),
           tween: MTW.align(l),
           ms: 1800,
@@ -664,8 +664,8 @@ const sel: Part = {
         const S = T.map((t) => [...t].sort((p, q) => qnum(p) - qnum(q))),
           R = S.map((s) => low3(s).join(':'));
         b.start(T.map((t, i) => left(`"${KANA[i]}："${t.map(nv).join('、')}`)), { label: '3辺を見る', goal: '3つの辺の比を、くらべる', desc: '分かっているのは、辺の長さだけ。だから「3組の辺の比」をくらべる', fig: selFig(T) });
-        b.add(S.map((t, i) => left(`"${KANA[i]}："${t.map(nv).join(':')}`)), { label: '短い順にならべる', goal: '対応しそうな辺を、同じ順番にそろえる', desc: 'どの三角形も「短い辺：まん中の辺：長い辺」の順に書きなおす', fresh: true, quiz: choose('辺の長さを、くらべやすくするには？', '短い順にならべる', [['書いてある順のまま、くらべる', '書いてある順は、三角形ごとにばらばらだよ'], ['3つの長さをたす', 'まわりの長さだけでは、形は分からないよ']]), why: { title: 'なぜ、短い順にならべるの？', rule: '相似なら、**短い辺は短い辺** に、**長い辺は長い辺** に対応するから。', blocks: [{ fig: selFig(T), note: '図では、いちばん長い辺を下にそろえてある' }], warn: '書いてある順のままくらべると、相似を見のがす。' } });
-        b.group({ label: '簡単な比になおす', goal: 'それぞれを、いちばん簡単な整数の比にする', desc: '3つの数を、同じ数でわって、いちばん簡単な整数の比にする', quiz: choose(`${KANA[1]} の3辺の比を、いちばん簡単な整数の比になおすと？`, `$${R[1]}$`, [[`$${R[1].split(':').reverse().join(':')}$`, '短い順にならべているかな？'], [`$${S[1].map((x) => nv(qmul(x, Q(2)))).join(':')}$`, '2倍ではなく、わって小さくできないか考えよう'], [`$${low3(S[1].map((x) => qadd(x, Q(1)))).join(':')}$`, '3つとも同じ数でわれるか、たしかめよう']].filter((x) => x[0] !== `$${R[1]}$` && !(x[0] === `$${S[1].map((q) => nv(qmul(q, Q(2)))).join(':')}$` && R[1] === S[1].map(nv).join(':') && false)) as [string, string][]) });
+        b.add(S.map((t, i) => left(`"${KANA[i]}："${t.map(nv).join(':')}`)), { label: '短い順にならべる', goal: '対応しそうな辺を、同じ順番にそろえる', desc: 'どの三角形も「短い辺：まん中の辺：長い辺」の順に書き直す', fresh: true, quiz: choose('辺の長さを、くらべやすくするには？', '短い順にならべる', [['書いてある順のまま、くらべる', '書いてある順は、三角形ごとにばらばらだよ'], ['3つの長さをたす', 'まわりの長さだけでは、形は分からないよ']]), why: { title: 'なぜ、短い順にならべるの？', rule: '相似なら、**短い辺は短い辺** に、**長い辺は長い辺** に対応するから。', blocks: [{ fig: selFig(T), note: '図では、いちばん長い辺を下にそろえてある' }], warn: '書いてある順のままくらべると、相似を見のがす。' } });
+        b.group({ label: '簡単な比に直す', goal: 'それぞれを、いちばん簡単な整数の比にする', desc: '3つの数を、同じ数でわって、いちばん簡単な整数の比にする', quiz: choose(`${KANA[1]} の3辺の比を、いちばん簡単な整数の比に直すと？`, `$${R[1]}$`, [[`$${R[1].split(':').reverse().join(':')}$`, '短い順にならべているかな？'], [`$${S[1].map((x) => nv(qmul(x, Q(2)))).join(':')}$`, '2倍ではなく、わって小さくできないか考えよう'], [`$${low3(S[1].map((x) => qadd(x, Q(1)))).join(':')}$`, '3つとも同じ数でわれるか、確かめよう']].filter((x) => x[0] !== `$${R[1]}$` && !(x[0] === `$${S[1].map((q) => nv(qmul(q, Q(2)))).join(':')}$` && R[1] === S[1].map(nv).join(':') && false)) as [string, string][]) });
         S.forEach((t, i) =>
           b.step([left(`"${KANA[i]}："${t.map(nv).join(':')}${R[i] === t.map(nv).join(':') ? '' : `=${R[i]}`}`)], {
             label: `${KANA[i]} の比を出す`,
@@ -685,7 +685,7 @@ const sel: Part = {
           desc: pairs.length ? `${say1} は、どちらも $${R[pairs[0][0]]}$。3組の辺の比が、すべて等しい` : '3つの比が、どれもちがう。だから、相似な組は無い',
           fresh: true,
           fig: selFig(T, { note: R, hot: all ? [0, 1, 2] : pairs.length ? pairs[0] : [] }),
-          quiz: choose('相似なのは、どれ？', pairs.length ? say1 : '相似な組は無い', [...names3.filter((x) => x !== say1 && !all).map((x): [string, string] => [x, '簡単にした比が、同じかどうかを見よう']), [pairs.length ? '相似な組は無い' : 'ぜんぶ相似', '簡単にした比を、1つずつくらべよう']]),
+          quiz: choose('相似なのは、どれ？', pairs.length ? say1 : '相似な組は無い', [...names3.filter((x) => x !== say1 && !all).map((x): [string, string] => [x, '簡単にした比が、同じかどうかを見よう']), [pairs.length ? '相似な組は無い' : '全部相似', '簡単にした比を、1つずつくらべよう']]),
           why: { title: '長さの差が同じでも、だめなの？', rule: '相似は **かけ算** の関係。どの辺も同じ数だけ **長く** しても、形は変わってしまう。', blocks: [{ lines: [ctr('2:3:4'), ctr('4:5:6=(2+2):(3+2):(4+2)')], note: '2 ずつ長くしても、比は同じにならない' }], warn: '「差」ではなく「比」をくらべる。' },
         });
         const [p, q] = pairs[0] ?? [0, 1];
@@ -703,7 +703,7 @@ const multi: Part = {
     name: '何通りできる？',
     group: G3,
     sub: '対応する辺が決まっていない',
-    form: '3辺が {0}、{1}、{2}（cm）の\n三角形と相似で、\n1つの辺が {3} cm の三角形は？\n（ぜんぶ考える）',
+    form: '3辺が {0}、{1}、{2}（cm）の\n三角形と相似で、\n1つの辺が {3} cm の三角形は？\n（全部考える）',
     f: ['1つめの辺', '2つめの辺', '3つめの辺', '分かっている1辺'].map((name) => ({ name, ops: '.', size: 's' as const })),
     ex: [vals('multi', [2, 3, 4, 12]), vals('multi', [3, 4, 6, 12]), vals('multi', [4, 4, 6, 12])],
   },
@@ -731,7 +731,7 @@ const multi: Part = {
         b.start([left(`"もとの三角形："${S.map(nv).join('、')}`), left(`"相似な三角形の1辺："#e{${nv(w)}}`)], { label: '分かっていることを見る', goal: `${nt(w)} cm が、どの辺に対応するかで分ける`, desc: `$${nv(w)}'cm'$ が、**どの辺に対応するか** は書いていない`, fig: tw(1.5).even({ alt, labs: [...l1, ...side2.map((s): SLab => ({ s, v: '？', pen: 'k' }))] }) });
         b.add(C.map((i, k) => left(`"${'①②③'[k]} ${nameOf(i)}："${nv(S[i])}⇔#e{${nv(w)}}`.replace('⇔', '→'))), {
           label: '場合を分ける',
-          goal: '対応する辺の候補を、ぜんぶ書き出す',
+          goal: '対応する辺の候補を、全部書き出す',
           desc: `$${nv(w)}'cm'$ に対応する辺の候補は、$${C.length}$ 通り。1つずつ調べる`,
           fresh: true,
           quiz: choose(`$${nv(w)}'cm'$ に対応する辺の候補は、何通り？`, `$${C.length}$ 通り`, [['$1$ 通り', 'いちばん長い辺とは、書いていないよ。ほかの辺でもよいね'], C.length !== 3 ? ['$3$ 通り', '同じ長さの辺があるよ。同じものを、2回数えていないかな？'] : ['$2$ 通り', '3つの辺の、どれに対応してもよいよ']]),
@@ -742,12 +742,12 @@ const multi: Part = {
           const r = qdiv(w, S[i]),
             U = S.map((x) => qmul(x, r)),
             per = qmul(sum, r);
-          b.group({ label: `${'①②③'[k]}の場合`, goal: `${nt(S[i])} cm の辺が ${nt(w)} cm になる場合を調べる`, desc: `倍率は $${nv(w)}÷${nv(S[i])}=${nv(r)}$。まわりの長さは $${nv(per)}'cm'$`, quiz: choose(`$${nv(S[i])}'cm'$ の辺が $${nv(w)}'cm'$ になるとき、ほかの辺も何倍？`, `$${nv(r)}$ 倍`, [[`$${nv(qdiv(S[i], w))}$ 倍`, 'もとの長さの何倍になったかな？ わる順をたしかめよう'], [`$${nv(qmul(r, Q(2)))}$ 倍`, `$${nv(S[i])}$ に何をかけると $${nv(w)}$ になるかな？`], less(S[i], w) && [`$${nv(qsub(w, S[i]))}$ 倍`, 'ひき算ではなくて、「何倍か」を考えよう']]) });
+          b.group({ label: `${'①②③'[k]}の場合`, goal: `${nt(S[i])} cm の辺が ${nt(w)} cm になる場合を調べる`, desc: `倍率は $${nv(w)}÷${nv(S[i])}=${nv(r)}$。まわりの長さは $${nv(per)}'cm'$`, quiz: choose(`$${nv(S[i])}'cm'$ の辺が $${nv(w)}'cm'$ になるとき、ほかの辺も何倍？`, `$${nv(r)}$ 倍`, [[`$${nv(qdiv(S[i], w))}$ 倍`, 'もとの長さの何倍になったかな？ わる順を確かめよう'], [`$${nv(qmul(r, Q(2)))}$ 倍`, `$${nv(S[i])}$ に何をかけると $${nv(w)}$ になるかな？`], less(S[i], w) && [`$${nv(qsub(w, S[i]))}$ 倍`, 'ひき算ではなくて、「何倍か」を考えよう']]) });
           b.step([ctr(`"倍率："${nv(w)}÷${nv(S[i])}=#c{${nv(r)}}`)], { label: `${'①②③'[k]} 倍率を出す`, desc: `$${nv(S[i])}'cm'$ が $${nv(w)}'cm'$ になるので、$${nv(r)}$ 倍`, fresh: true, fig: tw(qnum(r)).even({ alt, labs: [...l1.map((l, q) => (q === i ? { ...l, pen: 'e' as Pen, hot: true } : l)), { s: side2[i], v: nv(w), pen: 'e', hot: true }] }), ...(k === 0 ? { why: { title: 'なぜ、ほかの辺も同じ倍率なの？', rule: '相似な図形は、どの辺も **同じ倍率** で大きく（小さく）した形だから。', blocks: [{ lines: S.map((x, q) => ctr(`${nv(x)}×${nv(r)}=${nv(U[q])}`)) }], warn: '倍率は「分かっている辺 ÷ もとの対応する辺」。' } } : {}) });
-          b.step([ctr(`"3辺："${U.map((x, q) => (q === i ? `#e{${nv(x)}}` : nv(x))).join('、')}`), ctr(`"まわり："${U.map(nv).join('+')}=${nv(per)}`)], { label: `${'①②③'[k]} 3辺を出す`, desc: `3つの辺をぜんぶ $${nv(r)}$ 倍して、たす${same(r, Q(1)) ? '。相似比 $1:1$ なので、これはもとの三角形と合同' : ''}`, fresh: true, fig: tw(qnum(r)).even({ alt, labs: [...l1, ...U.map((x, q): SLab => ({ s: side2[q], v: nv(x), ...(q === i ? { pen: 'e' as Pen } : {}) }))] }) });
+          b.step([ctr(`"3辺："${U.map((x, q) => (q === i ? `#e{${nv(x)}}` : nv(x))).join('、')}`), ctr(`"まわり："${U.map(nv).join('+')}=${nv(per)}`)], { label: `${'①②③'[k]} 3辺を出す`, desc: `3つの辺を全部 $${nv(r)}$ 倍して、たす${same(r, Q(1)) ? '。相似比 $1:1$ なので、これはもとの三角形と合同' : ''}`, fresh: true, fig: tw(qnum(r)).even({ alt, labs: [...l1, ...U.map((x, q): SLab => ({ s: side2[q], v: nv(x), ...(q === i ? { pen: 'e' as Pen } : {}) }))] }) });
           return { U, per };
         });
-        return b.done({ answer: `$${C.length}$ 通り。まわりの長さは ${out.map((x) => `$${nv(x.per)}'cm'$`).join('、')}`, check: `もとのまわりの長さは $${nv(sum)}'cm'$。まわりの長さも、それぞれの倍率をかけたものになっている。`, doneGoal: 'ぜんぶの場合を調べられた！' });
+        return b.done({ answer: `$${C.length}$ 通り。まわりの長さは ${out.map((x) => `$${nv(x.per)}'cm'$`).join('、')}`, check: `もとのまわりの長さは $${nv(sum)}'cm'$。まわりの長さも、それぞれの倍率をかけたものになっている。`, doneGoal: '全部の場合を調べられた！' });
       },
     };
   },

@@ -1,4 +1,4 @@
-/* データSTEP の図の部品 その3：2人のデータを上下にならべる・種類ごとの棒・時間の折れ線・2本の帯・100日のます・サイズの表。 */
+/* データSTEP の図の部品 その3：2人のデータを上下にならべる・種類ごとの棒・時間の折れ線・2本の帯・100日のマス・サイズの表。 */
 import { niceStep } from '../../figure/numline.ts';
 import { poly, seg, txt, type El, type Pen, type Scene } from '../../figure/scene.ts';
 import { nMx, qnum } from '../../math/num.ts';
@@ -263,9 +263,9 @@ export function bandsFig(bs: readonly Band[], o: { same: boolean; u: string; hot
   return paper(els, 24 + bs.length * 78 - 26, bs.map((b) => `${b.name}は ${b.n}${o.u}のうち ${b.h}${o.u}`).join('、'));
 }
 
-/* ---- 100日のます（降水確率の意味） ---- */
+/* ---- 100日のマス（降水確率の意味） ---- */
 
-/** 似た天気の日 100日を、小さなますで表す。mixed なら、雨の日がばらばらにまざっている */
+/** 似た天気の日 100日を、小さなマスで表す。mixed なら、雨の日がばらばらにまざっている */
 export function daysFig(p: number, o: { mixed: boolean; label?: boolean }): Scene {
   const per = 20,
     g = 3,
@@ -283,7 +283,7 @@ export function daysFig(p: number, o: { mixed: boolean; label?: boolean }): Scen
   const h = 26 + 5 * (s + g);
   els.push(txt('t', at(PW / 2, 10), '"似た天気の日が"100"日あったら"', { size: 13, bold: true, enter: 'none' }));
   if (o.label) els.push(...brace('w', 0, Math.max(s, (Math.ceil(k / 5) || 1) * (s + g) - g), h + 1, `"雨の日 およそ"${k}"日"`, { pen: 'a', size: 14 }));
-  return paper(els, h + (o.label ? 24 : 2), `100日を表す 100個のます。そのうち ${k}個に色がついていて、雨の日を表す`);
+  return paper(els, h + (o.label ? 24 : 2), `100日を表す 100個のマス。そのうち ${k}個に色がついていて、雨の日を表す`);
 }
 
 /* ---- サイズごとの売れた数・仕入れる数 ---- */

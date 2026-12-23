@@ -275,13 +275,13 @@ test('coordarea：特別な場合', () => {
   for (const o of ['auto', 'box', 'cut']) eqTo('tri', [1, 1, 6, 3, 3, 6], [o], '$[21/2]$');
   /* たての直線 */
   eqTo('ln', ['y=2x', 'x=3'], ['x'], '$9$');
-  /* C が、はじめから軸の上にある：反対がわだけ */
+  /* C が、はじめから軸の上にある：反対側だけ */
   eqTo('eqa', [1, 4, 3, 2, 8, 0], ['x', 'all'], '$P(2,0)$');
   /* P がちょうど中点なら、頂点を通る */
   eqTo('halfp', [2, 6, 0, 0, 8, 0, 4, 0], ['pt'], '$Q(2,6)$');
   /* x 軸の下にできる正方形 */
   eqTo('sq', ['y=-2x', 'y=x-15'], ['sq'], '$P(3,-6)$');
-  /* 反対がわにある2点の最短 */
+  /* 反対側にある2点の最短 */
   eqTo('min', [1, 3, 5, -1], ['x'], '$P(4,0)$');
   /* はしの点が y 軸の上にある範囲 */
   eqTo('rnga', [1, 0, 4, 3, 7], [], '$a≧2$');
@@ -323,13 +323,13 @@ test('coordarea：行が無いまとまり・答えが先に見える文が無�
   /* 0 の動きに、符号をつけない */
   assert.doesNotMatch(JSON.stringify(solveOf(theme, 'par', [0, 0, 4, 0, 4, 3], ['all']).S), /[+−-]0\}/);
 });
-/** 範囲の境目：間の傾きでは交わらず、外がわで交わる（両方が正の数のとき。「急なら交わる」とは言えない形） */
+/** 範囲の境目：間の傾きでは交わらず、外側で交わる（両方が正の数のとき。「急なら交わる」とは言えない形） */
 test('coordarea：傾きの範囲の、特別な形', () => {
   const t = JSON.stringify(solveOf(theme, 'rnga', [-1, -1, -5, 5, 1], []));
   assert.ok(good(vals('rnga', [-1, -1, -5, 5, 1], []), solveOf(theme, 'rnga', [-1, -1, -5, 5, 1], []).answer));
   assert.doesNotMatch(t, /ゆるやかな直線は/);
   const u = JSON.stringify(solveOf(theme, 'rnga', [1, 0, 4, 3, 7], []));
-  assert.doesNotMatch(u, /外がわなの|両方のはしを調べよう/);
+  assert.doesNotMatch(u, /外側なの|両方のはしを調べよう/);
 });
 
 test('coordarea：解けない入力は、画面に出せる文で断る', () => {

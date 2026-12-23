@@ -26,7 +26,7 @@ interface BtwP {
   b: Real;
   ra: Rel;
   rb: Rel;
-  /** あてはまる n のはじめと終わり */
+  /** 当てはまる n のはじめと終わり */
   from: number;
   to: number;
 }
@@ -69,7 +69,7 @@ export const btw: Part<BtwP> = {
     return { a, b, ra, rb, from, to };
   },
   text: (p) => `${plain(p.a.s)}${p.ra === 'lt' ? '＜' : '≦'}√n${p.rb === 'lt' ? '＜' : '≦'}${plain(p.b.s)} となる自然数 n`,
-  ask: (p) => ({ text: '次の式にあてはまる自然数 $n$ を、ぜんぶ求める。', lines: [ctr(`${p.a.s}${REL[p.ra]}√n${REL[p.rb]}${p.b.s}`)] }),
+  ask: (p) => ({ text: '次の式に当てはまる自然数 $n$ を、全部求める。', lines: [ctr(`${p.a.s}${REL[p.ra]}√n${REL[p.rb]}${p.b.s}`)] }),
   start: () => '2乗して、n の範囲を求める',
   solve(p) {
     const { a, b: c, ra, rb, from, to } = p;
@@ -91,7 +91,7 @@ export const btw: Part<BtwP> = {
     const l1 = neg ? '' : `#a{${sqOf(a.s)}}${r1}`,
       l2 = neg ? '' : `#a{${A}}${r1}`;
     b.group({
-      label: 'ぜんぶ2乗する',
+      label: '全部2乗する',
       goal: '√ を消して、n だけの式にする',
       desc: `どれも 0 以上の数だから、2乗しても大小は変わらない`,
       quiz: choose('2乗すると、どれ？', `$${neg ? '' : `${A}${r1}`}n${r2}${B}$`, [
@@ -117,20 +117,20 @@ export const btw: Part<BtwP> = {
       bInt = c.sq!.d === 1;
     const ends = aInt && bInt && ra === rb ? `$${A}$ も $${B}$ も${ra === 'le' ? 'ふくむ' : 'ふくまない'}` : [aInt ? `$${A}$ は${ra === 'le' ? 'ふくむ' : 'ふくまない'}` : '', bInt ? `$${B}$ は${rb === 'le' ? 'ふくむ' : 'ふくまない'}` : ''].filter((x) => x).join('、');
     if (!cnt) {
-      b.add(ctr(`${l2}#c{n}${r2}#b{${B}}`), { label: '自然数をさがす', goal: 'この範囲に入る自然数を、ぜんぶ書く', desc: 'この間に、自然数は1つも無い', fig: f(1), why: why('なぜ、1つも無いの？', '自然数は 1、2、3… と、とびとびの数。せまい範囲には、入らないことがある。', [{ fig: f(1), note: `$${A}$ と $${B}$ の間` }]), quiz: choose('あてはまる自然数は？', '1つも無い', [[`$${Math.max(1, Math.floor(c.v))}$`, `$${A}$ より大きく、$${B}$ より小さいかな`]]) });
-      return b.done({ answer: 'あてはまる自然数は無い', check: `$${A}$ と $${B}$ の間に、自然数は無い。`, doneGoal: 'たしかめられた！' });
+      b.add(ctr(`${l2}#c{n}${r2}#b{${B}}`), { label: '自然数をさがす', goal: 'この範囲に入る自然数を、全部書く', desc: 'この間に、自然数は1つも無い', fig: f(1), why: why('なぜ、1つも無いの？', '自然数は 1、2、3… と、とびとびの数。せまい範囲には、入らないことがある。', [{ fig: f(1), note: `$${A}$ と $${B}$ の間` }]), quiz: choose('当てはまる自然数は？', '1つも無い', [[`$${Math.max(1, Math.floor(c.v))}$`, `$${A}$ より大きく、$${B}$ より小さいかな`]]) });
+      return b.done({ answer: '当てはまる自然数は無い', check: `$${A}$ と $${B}$ の間に、自然数は無い。`, doneGoal: '確かめられた！' });
     }
     const show = cnt <= 8 ? ns.map(String).join('"、"') : `${from}"、"${from + 1}"、…、"${to}`;
     b.add(ctr(`n=${show}`), {
       label: '自然数を書き出す',
-      goal: 'この範囲に入る自然数を、ぜんぶ書く',
-      desc: `$${neg ? '' : `${A}${r1}`}n${r2}${B}$ にあてはまる自然数。${ends || '小数の間にある自然数をさがす'}`,
+      goal: 'この範囲に入る自然数を、全部書く',
+      desc: `$${neg ? '' : `${A}${r1}`}n${r2}${B}$ に当てはまる自然数。${ends || '小数の間にある自然数をさがす'}`,
       fig: f(2),
-      quiz: choose('あてはまる自然数は？', spanTx(from, to), [
+      quiz: choose('当てはまる自然数は？', spanTx(from, to), [
         ra === 'lt' && aInt ? [spanTx(from - 1, to), `$<$ は、$${A}$ をふくまないよ`] : aInt ? [spanTx(from + 1, to), `$≦$ は、$${A}$ もふくむよ`] : [spanTx(from - 1, to), from === 1 ? '自然数は、1 から始まるよ' : `$${from - 1}$ は、$${A}$ より大きいかな`],
         rb === 'lt' && bInt ? [spanTx(from, to + 1), `$<$ は、$${B}$ をふくまないよ`] : bInt ? [spanTx(from, to - 1), `$≦$ は、$${B}$ もふくむよ`] : [spanTx(from, to + 1), `$${to + 1}$ は、$${B}$ より小さいかな`],
       ]),
-      why: why('はしの数は、入るの？ 入らないの？', '**＜ は、その数をふくまない**。**≦ は、その数をふくむ**。', [{ fig: f(2), note: '白い丸はふくまない、ぬった丸はふくむ' }, { lines: bInt ? ctr(`√{${B}}=${c.s}`) : ctr(`√{${to}}${r2}${c.s}`), note: bInt ? (rb === 'lt' ? `$n=${B}$ だと、$√n$ がちょうど $${c.s}$ になって、$${c.s}$ より小さくならない` : `$n=${B}$ だと、$√n$ はちょうど $${c.s}$。$≦$ だから、入る`) : `$n=${to}$ は、あてはまる` }]),
+      why: why('はしの数は、入るの？ 入らないの？', '**＜ は、その数をふくまない**。**≦ は、その数をふくむ**。', [{ fig: f(2), note: '白い丸はふくまない、ぬった丸はふくむ' }, { lines: bInt ? ctr(`√{${B}}=${c.s}`) : ctr(`√{${to}}${r2}${c.s}`), note: bInt ? (rb === 'lt' ? `$n=${B}$ だと、$√n$ がちょうど $${c.s}$ になって、$${c.s}$ より小さくならない` : `$n=${B}$ だと、$√n$ はちょうど $${c.s}$。$≦$ だから、入る`) : `$n=${to}$ は、当てはまる` }]),
     });
     if (cnt > 2)
       b.add(ctr(from === 1 ? `${to}"（個）"` : `${to}-${from}+1=${cnt}"（個）"`), {
@@ -141,7 +141,7 @@ export const btw: Part<BtwP> = {
         why: why('なぜ、1 をたすの？', 'ひき算だけだと、**はじめの1個**が数に入らない。', [{ lines: [ctr('3"、"4"、"5'), ctr('5-3=2'), ctr('5-3+1=3')], note: '3、4、5 は3個。5 − 3 = 2 では、1つたりない' }]),
         quiz: choose('n は、何個ある？', `$${cnt}$ 個`, [[`$${cnt - 1}$ 個`, 'はじめの数も、数に入れよう'], [`$${cnt + 1}$ 個`, 'はしの数を、数えすぎていないかな']]),
       });
-    return b.done({ answer: `${wrapMx(`n=${show}`)}（$${cnt}$ 個）`, check: `$√{${from}}${isInt(from) ? '=' : '≒'}${flo(Math.sqrt(from), 2)}$${cnt > 1 ? `、$√{${to}}${isInt(to) ? '=' : '≒'}${flo(Math.sqrt(to), 2)}$。どちらも、` : '。ちゃんと、'}$${a.s}$ と $${c.s}$ の${ra === 'le' || rb === 'le' ? '範囲に入っている' : '間にある'}！`, doneGoal: 'n が、ぜんぶ見つかった！' });
+    return b.done({ answer: `${wrapMx(`n=${show}`)}（$${cnt}$ 個）`, check: `$√{${from}}${isInt(from) ? '=' : '≒'}${flo(Math.sqrt(from), 2)}$${cnt > 1 ? `、$√{${to}}${isInt(to) ? '=' : '≒'}${flo(Math.sqrt(to), 2)}$。どちらも、` : '。ちゃんと、'}$${a.s}$ と $${c.s}$ の${ra === 'le' || rb === 'le' ? '範囲に入っている' : '間にある'}！`, doneGoal: 'n が、全部見つかった！' });
   },
 };
 const isInt = (n: number): boolean => Number.isInteger(Math.sqrt(n));
@@ -167,7 +167,7 @@ interface MidP {
 const whyPlace = (r: Real, lo: number): Why =>
   r.v < 0
     ? why('負の数は、どうならぶの？', `負の数は、$0$ から遠いほど**小さい**。だから $${r.s}$ は、$${nMx(lo)}$ より大きくて、$${nMx(lo + 1)}$ より小さい。`, [{ lines: [ctr(`${-lo - 1}<${r.s.replace(/^-/, '')}<${-lo}`), ctr(`${nMx(lo)}<${r.s}<${nMx(lo + 1)}`)], note: '負の数にすると、ならぶ順が反対になる' }])
-    : why('どの整数の間か、どう見つけるの？', r.dec ? '小数の、**小数点より左の数**を見る。それが、すぐ左にある整数になる。' : '分数は、**小数になおす**と、数直線のどこにあるかが分かる。', [{ lines: [ctr(`${lo}<${r.s}<${lo + 1}`)], note: `$${r.s}$ は、$${lo}$ より大きくて、$${lo + 1}$ より小さい` }]);
+    : why('どの整数の間か、どう見つけるの？', r.dec ? '小数の、**小数点より左の数**を見る。それが、すぐ左にある整数になる。' : '分数は、**小数に直す**と、数直線のどこにあるかが分かる。', [{ lines: [ctr(`${lo}<${r.s}<${lo + 1}`)], note: `$${r.s}$ は、$${lo}$ より大きくて、$${lo + 1}$ より小さい` }]);
 export const mid: Part<MidP> = {
   kind: {
     k: 'mid',
@@ -208,7 +208,7 @@ export const mid: Part<MidP> = {
     return { a, b, ns: range(lo, hi) };
   },
   text: (p) => `${plain(p.a.s)} と ${plain(p.b.s)} の間の整数`,
-  ask: (p) => ({ text: `$${p.a.s}$ と $${p.b.s}$ の間にある整数を、ぜんぶ求める。` }),
+  ask: (p) => ({ text: `$${p.a.s}$ と $${p.b.s}$ の間にある整数を、全部求める。` }),
   start: () => 'それぞれの数の、場所を調べる',
   solve({ a, b: c, ns }) {
     const b = steps();
@@ -243,7 +243,7 @@ export const mid: Part<MidP> = {
         goal: `$${r.s}$ が、どの整数の間にあるかを調べる`,
         desc: `$${r.s}$ は、$${nMx(L[0])}$ と $${nMx(L[1])}$ の間`,
         quiz: choose(`$${r.s}$ は、どの整数の間？`, `$${nMx(L[0])}$ と $${nMx(L[1])}$ の間`, [
-          r.sg < 0 ? [`$${lo}$ と $${lo + 1}$ の間`, '負の数だよ。0 の左がわを見よう'] : [`$${lo + 1}$ と $${lo + 2}$ の間`, `$${lo + 1}^2=${(lo + 1) ** 2}$ と、$${S}$ をくらべよう`],
+          r.sg < 0 ? [`$${lo}$ と $${lo + 1}$ の間`, '負の数だよ。0 の左側を見よう'] : [`$${lo + 1}$ と $${lo + 2}$ の間`, `$${lo + 1}^2=${(lo + 1) ** 2}$ と、$${S}$ をくらべよう`],
           r.sg < 0 ? [`$${nMx(-lo)}$ と $${nMx(-lo + 1)}$ の間`, '負の数は、0 から遠いほど左だよ'] : lo > 0 ? [`$${lo - 1}$ と $${lo}$ の間`, `$${lo}^2=${lo * lo}$ と、$${S}$ をくらべよう`] : null,
           r.sq!.d === 1 ? between(r.v, r.sg * r.sq!.n - 1, r.sg * r.sq!.n + 1, `$${S}$ は、$${A}$ を2乗した数だよ`) : null,
         ]),
@@ -251,13 +251,13 @@ export const mid: Part<MidP> = {
       b.step(ctr(`${lo}^2<${S}<${lo + 1}^2`), { label: '2乗の数ではさむ', desc: `$(${A})^2=${S}$。$${lo * lo}$ と $${(lo + 1) ** 2}$ の間にある`, fresh: true });
       seen.add(pen);
       b.step(ctr(`${lo}<${r.sg > 0 ? `#${pen}{${A}}` : A}<${lo + 1}`), { label: '√の場所が分かる', desc: `だから、$${A}$ は $${lo}$ と $${lo + 1}$ の間`, why: whyBracket(r, lo), ...(r.sg > 0 ? { fig: F(0) } : {}) });
-      if (r.sg < 0) b.step(ctr(`${nMx(L[0])}<#${pen}{${r.s}}<${nMx(L[1])}`), { label: '符号をつける', desc: '負の数にすると、大小が逆になる', fig: F(0), why: why('なぜ、大小が逆になるの？', '負の数は、0 から遠いほど小さい。', [{ lines: [ctr(`${lo}<${A}<${lo + 1}`), ctr(`-${lo + 1}<-${A}<${nMx(-lo)}`)] }, { fig: intsFig([mk(r, 'a', pen)], { from: 0, alt: `数直線の上の ${plain(r.s)}` }), note: `0 の左がわで、$${nMx(-lo)}$ と $${nMx(-lo - 1)}$ の間` }]) });
+      if (r.sg < 0) b.step(ctr(`${nMx(L[0])}<#${pen}{${r.s}}<${nMx(L[1])}`), { label: '符号をつける', desc: '負の数にすると、大小が逆になる', fig: F(0), why: why('なぜ、大小が逆になるの？', '負の数は、0 から遠いほど小さい。', [{ lines: [ctr(`${lo}<${A}<${lo + 1}`), ctr(`-${lo + 1}<-${A}<${nMx(-lo)}`)] }, { fig: intsFig([mk(r, 'a', pen)], { from: 0, alt: `数直線の上の ${plain(r.s)}` }), note: `0 の左側で、$${nMx(-lo)}$ と $${nMx(-lo - 1)}$ の間` }]) });
     };
     locate(a, '1つめ', 'a');
     locate(c, '2つめ', 'b');
     if (!ns.length) {
-      b.add(ctr(`#a{${a.s}}<#b{${c.s}}`), { label: '間の整数をさがす', goal: '2つの数の間を、数直線で見る', desc: '2つの数の間に、整数は無い', fig: F(2), fresh: true, why: why('間に、数は無いの？', '整数は無いけれど、小数や分数は、いくらでもある。', [{ fig: F(2), note: 'みどりの所に、整数の目もりが無い' }]), quiz: choose('間にある整数は？', '1つも無い', [[`$${nMx(Math.round(a.v))}$`, '2つの数の間に、入っているかな'], [`$${nMx(Math.round(c.v) + 1)}$`, '数直線で、場所をたしかめよう']]) });
-      return b.done({ answer: '間にある整数は無い', check: `およその値は $${flo(a.v, 2)}$ と $${flo(c.v, 2)}$。間に、整数は無い。`, doneGoal: 'たしかめられた！' });
+      b.add(ctr(`#a{${a.s}}<#b{${c.s}}`), { label: '間の整数をさがす', goal: '2つの数の間を、数直線で見る', desc: '2つの数の間に、整数は無い', fig: F(2), fresh: true, why: why('間に、数は無いの？', '整数は無いけれど、小数や分数は、いくらでもある。', [{ fig: F(2), note: 'みどりの所に、整数の目もりが無い' }]), quiz: choose('間にある整数は？', '1つも無い', [[`$${nMx(Math.round(a.v))}$`, '2つの数の間に、入っているかな'], [`$${nMx(Math.round(c.v) + 1)}$`, '数直線で、場所を確かめよう']]) });
+      return b.done({ answer: '間にある整数は無い', check: `およその値は $${flo(a.v, 2)}$ と $${flo(c.v, 2)}$。間に、整数は無い。`, doneGoal: '確かめられた！' });
     }
     seen.add('a').add('b');
     const lo = ns[0],
@@ -266,7 +266,7 @@ export const mid: Part<MidP> = {
     b.add(ctr(show), {
       label: '間の整数を書き出す',
       goal: '間にある整数を、左から順に書く',
-      desc: `${spanTx(lo, hi)}。${lo <= 0 && hi >= 0 ? '$0$ も整数' : `ぜんぶで $${ns.length}$ 個`}`,
+      desc: `${spanTx(lo, hi)}。${lo <= 0 && hi >= 0 ? '$0$ も整数' : `全部で $${ns.length}$ 個`}`,
       fig: F(3),
       fresh: true,
       why: why('どこまでが「間」なの？', `$${a.s}$ より右で、$${c.s}$ より左。両はしの数そのものは、入らない。`, [{ fig: F(3), note: 'みどりの点が、間にある整数' }], lo <= 0 && hi >= 0 ? '$0$ をわすれないように。0 も整数だよ。' : '√の中の数と、√の値を、取りちがえないように。'),
@@ -276,7 +276,7 @@ export const mid: Part<MidP> = {
         lo < 0 && hi > 0 ? [spanTx(1, hi), '整数には、0 や負の数も入るよ'] : null,
       ]),
     });
-    return b.done({ answer: `${wrapMx(show)}（$${ns.length}$ 個）`, check: `およその値は $${flo(a.v, 2)}$ と $${flo(c.v, 2)}$。間の整数は、${listTx(ns, 8)}。`, doneGoal: '間の整数が、ぜんぶ見つかった！' });
+    return b.done({ answer: `${wrapMx(show)}（$${ns.length}$ 個）`, check: `およその値は $${flo(a.v, 2)}$ と $${flo(c.v, 2)}$。間の整数は、${listTx(ns, 8)}。`, doneGoal: '間の整数が、全部見つかった！' });
   },
 };
 
@@ -323,7 +323,7 @@ export const low: Part<LowP> = {
     return { a, o, m: e && o !== 'le' ? Math.round(a.v) - 1 : Math.floor(a.v + 1e-9) };
   },
   text: (p) => `${plain(p.a.s)} ${LOWT[p.o]}`,
-  ask: (p) => ({ text: `$${p.a.s}$ ${LOWT[p.o]}を${p.o === 'max' ? '' : '、ぜんぶ'}求める。` }),
+  ask: (p) => ({ text: `$${p.a.s}$ ${LOWT[p.o]}を${p.o === 'max' ? '' : '、全部'}求める。` }),
   start: (p) => `$${p.a.s}$ の場所を調べる`,
   solve({ a, o, m }) {
     const b = steps();
@@ -361,20 +361,20 @@ export const low: Part<LowP> = {
     const ans = ns.length ? (ns.length <= 9 ? ns.join('"、"') : `1"、"2"、…、"${m}`) : '';
     b.add(ns.length ? ctr(ans) : ctr(`"自然数は無い"`), {
       label: o === 'max' ? '最大の整数を答える' : '自然数を書き出す',
-      goal: o === 'max' ? 'すぐ左にある整数を答える' : '1 から順に、あてはまる自然数を書く',
-      desc: !ns.length ? '自然数は 1 から始まる。1 より小さい自然数は無い' : o === 'max' ? `$${a.s}$ のすぐ左にある整数は $${m}$` : `$${m}$ までが、あてはまる${e ? (o === 'le' ? `。「以下」だから、$${lo}$ もふくむ` : `。「より小さい」だから、$${lo}$ はふくまない`) : ''}`,
+      goal: o === 'max' ? 'すぐ左にある整数を答える' : '1 から順に、当てはまる自然数を書く',
+      desc: !ns.length ? '自然数は 1 から始まる。1 より小さい自然数は無い' : o === 'max' ? `$${a.s}$ のすぐ左にある整数は $${m}$` : `$${m}$ までが、当てはまる${e ? (o === 'le' ? `。「以下」だから、$${lo}$ もふくむ` : `。「より小さい」だから、$${lo}$ はふくまない`) : ''}`,
       fig: F(2),
       fresh: true,
       why: why(`なぜ、$${S}$ より小さい数ではないの？`, `くらべるのは、√の中の $${S}$ ではなく、$${a.s}$ **という数の大きさ**。`, [{ fig: F(2), note: `$${a.s}$ は約 $${flo(a.v, 2)}$` }, { lines: ns.length ? [ctr(`${m}=√{${m * m}}${e && o === 'le' ? '=' : '<'}${a.s}`), ctr(`${m + 1}=√{${(m + 1) ** 2}}${e && o !== 'le' ? '=' : '>'}${a.s}`)] : [ctr(`1>${a.s}`)] }], `$${S}$ は、2乗した数。そのまま答えに使わないように。`),
       quiz: ns.length
-        ? choose(o === 'max' ? 'いちばん大きい整数は？' : 'あてはまる自然数は？', o === 'max' ? `$${m}$` : m === 1 ? '$1$ だけ' : `$1$ から $${m}$ まで`, [
+        ? choose(o === 'max' ? 'いちばん大きい整数は？' : '当てはまる自然数は？', o === 'max' ? `$${m}$` : m === 1 ? '$1$ だけ' : `$1$ から $${m}$ まで`, [
             [o === 'max' ? `$${m + 1}$` : `$1$ から $${m + 1}$ まで`, `$${m + 1}$ は、$${a.s}$ より${o === 'le' ? '大きく' : '小さく'}${o === 'le' ? 'ないかな' : 'なるかな'}`],
             big > m + 1 ? [o === 'max' ? `$${big}$` : `$1$ から $${big}$ まで`, `$${S}$ は2乗した数。$${a.s}$ の大きさで考えよう`] : null,
-            o !== 'max' ? [`$0$ から $${m}$ まで`, '自然数は、1 から始まるよ'] : m > 0 ? [`$${m - 1}$`, 'もっと大きい整数で、あてはまるものがあるよ'] : null,
+            o !== 'max' ? [`$0$ から $${m}$ まで`, '自然数は、1 から始まるよ'] : m > 0 ? [`$${m - 1}$`, 'もっと大きい整数で、当てはまるものがあるよ'] : null,
           ])
-        : choose('あてはまる自然数は？', '1つも無い', [['$1$', `1 は、$${a.s}$ より小さいかな`], ['$0$', '0 は、自然数に入らないよ']]),
+        : choose('当てはまる自然数は？', '1つも無い', [['$1$', `1 は、$${a.s}$ より小さいかな`], ['$0$', '0 は、自然数に入らないよ']]),
     });
-    return b.done({ answer: ns.length ? wrapMx(ans) : 'あてはまる自然数は無い', check: `${a.s === flo(a.v, 2) ? '' : `$${a.s}${e ? '=' : '≒'}${flo(a.v, 2)}$。`}${ns.length ? (o === 'le' ? `$${m}$ は「以下」に入り、$${m + 1}$ は入らない。` : `$${m}$ はこれより小さく、$${m + 1}$ は${e ? 'これと同じだから入らない' : 'これより大きい'}。`) : `いちばん小さい自然数の $1$ も、${e ? '「より小さい」には入らない' : 'これより大きい'}。`}`, doneGoal: '見つかった！' });
+    return b.done({ answer: ns.length ? wrapMx(ans) : '当てはまる自然数は無い', check: `${a.s === flo(a.v, 2) ? '' : `$${a.s}${e ? '=' : '≒'}${flo(a.v, 2)}$。`}${ns.length ? (o === 'le' ? `$${m}$ は「以下」に入り、$${m + 1}$ は入らない。` : `$${m}$ はこれより小さく、$${m + 1}$ は${e ? 'これと同じだから入らない' : 'これより大きい'}。`) : `いちばん小さい自然数の $1$ も、${e ? '「より小さい」には入らない' : 'これより大きい'}。`}`, doneGoal: '見つかった！' });
   },
 };
 const LOWT = { lt: 'より小さい自然数', le: '以下の自然数', max: 'より小さい、最大の整数' } as const;

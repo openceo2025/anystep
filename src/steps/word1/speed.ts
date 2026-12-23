@@ -1,6 +1,6 @@
 /* 速さ・時間・道のりの問題（前半）。進む人が、図の中でじっさいに動く。
  *   chase 先に出た人に追いつく   meet 向かい合って出会う   pond 池のまわりを回る
- * 後半（往復・とちゅうで速さが変わる・おくれる早い）は speed2.ts。 */
+ * 後半（往復・途中で速さが変わる・おくれる早い）は speed2.ts。 */
 import { Q, qadd, qdiv, qmul, qsub, type Rat } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
 import { LinEq } from '../../kit/algebra.ts';
@@ -17,7 +17,7 @@ import { about, nd, num as val, nx, type Word } from './word.ts';
 
 /** 速さ（分速 m）から、歩く・自転車・車の絵をえらぶ */
 export const byM = (v: number): Mover => (v <= 135 ? 'walk' : v <= 420 ? 'bike' : 'car');
-/** 時間 → 「7.5 分」（記法つき）と、「7 分 30 秒」（答えのかっこの中に書く。とちゅうで行が変わらないように、地の文の数字で） */
+/** 時間 → 「7.5 分」（記法つき）と、「7 分 30 秒」（答えのかっこの中に書く。途中で行が変わらないように、地の文の数字で） */
 export function minutes(q: Rat): { main: string; sec: string } {
   const main = `$${nd(q)}$ 分`;
   const s = qmul(q, Q(60));
@@ -231,7 +231,7 @@ export const chase: Word<Chase> = {
     }
     if (late) {
       const ta = qsub(qdiv(Q(L!), Q(v1)), Q(t));
-      const figLate = sheet(`弟が駅に着いたとき、姉はまだとちゅうにいる`, [() => R.block(road(val(ta), 1, L!, R)), (y) => ({ els: [txt('gap', at(PW / 2, y + 8), `弟が先に駅に着く`, { size: 14.5, bold: true, pen: 'e' })], h: y + 17 })]);
+      const figLate = sheet(`弟が駅に着いたとき、姉はまだ途中にいる`, [() => R.block(road(val(ta), 1, L!, R)), (y) => ({ els: [txt('gap', at(PW / 2, y + 8), `弟が先に駅に着く`, { size: 14.5, bold: true, pen: 'e' })], h: y + 17 })]);
       s.check([name('姉の道のり', `${v2}×${nd(x)}=${nd(D)}`)], {
         ok: false,
         desc: `追いつくのは $${nd(D)}$ m の所。でも、駅は $${L}$ m の所にある`,
@@ -274,7 +274,7 @@ export const meet: Word<Meet> = {
     k: 'meet',
     name: '出会う',
     group: '速さ・時間・道のり',
-    sub: '両がわから向かい合って進む',
+    sub: '両が分から向かい合って進む',
     form: '{0} m はなれた2つの家から、\nA さんは分速 {1} m、\nB さんは分速 {2} m で、\n向かい合って進む。\nB さんは A さんの {3} 分後に出発する',
     f: [
       { name: '2人の間の道のり', ops: '', size: 'm' },
@@ -587,7 +587,7 @@ export const pond: Word<PondP> = {
       quiz: [
         ...choose(op ? '出会ったとき、2人の道のりを合わせると？' : `追いついたとき、${F} さんは ${S} さんより…`, op ? 'ちょうど1周' : 'ちょうど1周 多く進んでいる', [
           op ? ['ちょうど2周', '2人で、池のまわりを1つの輪にぬりつぶしたところだよ'] : ['同じだけ進んでいる', `速い ${F} さんのほうが、たくさん進んでいるよ`],
-          op ? ['半周', `半周は、1人分くらいの道のり。2人分を合わせてみよう`] : ['半周 多く進んでいる', '半周の差だと、池の反対がわにいることになるよ'],
+          op ? ['半周', `半周は、1人分くらいの道のり。2人分を合わせてみよう`] : ['半周 多く進んでいる', '半周の差だと、池の反対側にいることになるよ'],
           op ? ['1周より長い', '1周をこえる前に、出会っているよ'] : ['2周 多く進んでいる', '「はじめて」追いつくのは、差が1周になったときだよ'],
         ]),
         ...askEq(`${eqL}=${L}`, [

@@ -309,7 +309,7 @@ test('rootcalc：やってみるの「まちがい」に、正解と等しい式
   for (const lv of [1, 2, 3, 4])
     for (const { sol, code } of problems(theme, lv, 100))
       for (const q of sol.G.flatMap((g) => g.quiz ?? [])) {
-        /* 素因数分解のとちゅう（100×2）は、大きさは同じで、分け方が足りないまちがい */
+        /* 素因数分解の途中（100×2）は、大きさは同じで、分け方が足りないまちがい */
         if (q.q?.includes('素因数分解')) continue;
         const ok = at(q.ok);
         if (ok === null) continue;
@@ -470,7 +470,7 @@ test('rootcalc：係数に√がある方程式・連立方程式', () => {
   assert.equal(ans('eq', ['√3x=6'])[0], 'x=2√{3}');
   assert.equal(ans('eq', ['√2x-√6=√{24}'])[0], 'x=3√{3}');
   assert.equal(ans('eq', ['√5x=0'])[0], 'x=0');
-  /* 文字が右がわだけにある式は、左右を入れかえてから解く */
+  /* 文字が右側だけにある式は、左右を入れかえてから解く */
   assert.equal(ans('eq', ['√{24}=√2x'])[0], 'x=2√{3}');
   assert.equal(ans('eq', ['[8/2]=x'])[0], 'x=4');
   assert.equal(ans('eq', ['x=10-8√{12}'])[0], 'x=10-16√{3}');

@@ -7,8 +7,8 @@
  *   3(2x-1) … 同じ行を3つにふやす      (6x-3)÷3 … 3つの行に分ける
  *   [2/3](3x-6) … 3つの行に分けて、2行だけ使う      [2x-1/3]×6 … 帯の3分の1を6個集めて、帯2本にする
  *
- * タイルにできない式（分数の係数・小数・大きい数）は NoFig を投げる。使う側は、ほかの図か、図なしで解きなおす。
- * 幅に入らないときは TooWide。使う側は、1つ小さいタイルで解きなおす。 */
+ * タイルにできない式（分数の係数・小数・大きい数）は NoFig を投げる。使う側は、ほかの図か、図なしで解き直す。
+ * 幅に入らないときは TooWide。使う側は、1つ小さいタイルで解き直す。 */
 import { ease, type Scene } from '../../figure/scene.ts';
 import { termMx } from '../../kit/algebra.ts';
 import type { StepOpt } from '../../kit/build.ts';
@@ -218,7 +218,7 @@ export class Stage {
       v = k.c.n < 0 && (k.par || k.o !== '') ? `(${nMx(k.c)})` : nMx(k.c);
     return { id: n.id, ...(n.fs[0] === ff ? { ...(sg ? { head: '-' } : {}), tail: `×${v}` } : { head: `${sg}${v}×` }), top: sumMx(ff.a, null), bars: { w, d: ff.d, rows: [this.cells(ff.id, 1, w / ff.d)] } };
   }
-  /** 帯のます1つを k こにふやす。d こ集まると、帯1本（分子の式1つ分）になる */
+  /** 帯のマス1つを k こにふやす。d こ集まると、帯1本（分子の式1つ分）になる */
   fill(n: Prod, ff: FFac, k: number, neg: boolean): ShowOpt {
     const ts = ff.a.a as Tm[],
       w = this.barW(ts),
@@ -305,7 +305,7 @@ export class Stage {
     };
     return { fig, tween: (t) => (f ??= make())(t), ms: o.ms ?? (o.flip?.size ? 4000 : via ? 2800 : 1400) };
   }
-  /** とちゅうの形だけを作る（via に渡す） */
+  /** 途中の形だけを作る（via に渡す） */
   peek(root: Sum, alt: string): Board {
     return this.build(root, alt);
   }

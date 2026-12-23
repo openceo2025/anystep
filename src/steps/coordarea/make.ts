@@ -122,7 +122,7 @@ function lines3(t: Tools, flat: boolean): Vals {
     if (!ls.every((l) => okLn(l, flat ? 1 : 2, 3))) return null;
     if (S2(A, B, C) % 2 && t.chance(0.7)) return null;
     if (!flat && ls.filter((l) => l.a.d > 1 || l.b.d > 1).length > 1) return null;
-    /* 軸に平行な直線は、さいごに書く（教科書の順） */
+    /* 軸に平行な直線は、最後に書く（教科書の順） */
     const s = [...ls].sort((l, m) => Number(!!l.h || !l.a.n) - Number(!!m.h || !m.a.n));
     return vals('ln3', s.map(lnMx));
   });

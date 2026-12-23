@@ -19,7 +19,7 @@ import { eqL, putIn, radIsRat, subst, treeOf, type P, type Side } from './core.t
 
 type Of<K extends P['k']> = Extract<P, { k: K }>;
 
-/* ---- 図：わかっていること → 求めること ---- */
+/* ---- 図：分かっていること → 求めること ---- */
 
 interface Box {
   t: string;
@@ -94,7 +94,7 @@ export function solveAb(p: Of<'ab'>): KitSolution {
     why: why('かけるだけで、いいの？', `$${prod}=0$ の解は、ちょうど${one ? '' : '2つとも'}問題の解と同じ。しかも、展開したときの $x^2$ の係数が 1 になる。`, [{ fig: zeroFig(fs, 2), note: 'どちらの解を入れても、積は 0' }], '$x^2$ の係数が 1 でないときは、前にその数をかけるよ。'),
     quiz: choose('この解をもつ方程式は、どれ？', `$${prod}=0$`, [
       [`$${bad(qneg(p.p), qneg(p.q))}=0$`, '解の符号と、かっこの中の符号に気をつけよう'],
-      !one && [`$${bad(p.p, qneg(p.q))}=0$`, '2つの解を、どちらも入れてたしかめよう'],
+      !one && [`$${bad(p.p, qneg(p.q))}=0$`, '2つの解を、どちらも入れて確かめよう'],
       !one && [`$${pr(p.p)}+${pr(p.q)}=0$`, 'たし算では、片方が 0 でも、全体は 0 にならないよ'],
     ], undefined, sameQuad),
   });
@@ -113,8 +113,8 @@ export function solveAb(p: Of<'ab'>): KitSolution {
       '符号もいっしょに読もう。$-3x$ なら、係数は $-3$。',
     ),
     quiz: choose('$a$ と $b$ の値は？', `$a=${nMx(A)}$、$b=${nMx(B)}$`, [
-      A.n !== 0 && [`$a=${nMx(qneg(A))}$、$b=${nMx(B)}$`, `$x$ の係数の符号を、たしかめよう`],
-      B.n !== 0 && [`$a=${nMx(A)}$、$b=${nMx(qneg(B))}$`, '数の項の符号を、たしかめよう'],
+      A.n !== 0 && [`$a=${nMx(qneg(A))}$、$b=${nMx(B)}$`, `$x$ の係数の符号を、確かめよう`],
+      B.n !== 0 && [`$a=${nMx(A)}$、$b=${nMx(qneg(B))}$`, '数の項の符号を、確かめよう'],
       !qeq(A, B) && [`$a=${nMx(B)}$、$b=${nMx(A)}$`, '$a$ は $x$ の係数、$b$ は数の項だよ'],
     ]),
   });
@@ -204,7 +204,7 @@ function findA(b: Builder, L: Side, R: Side, r: Rad, fig: (n: number, a?: string
     const n = [2, 1, 0].flatMap((d) => D.filter((t) => (t.m.x ?? 0) === d && !t.m.a).map((t) => (d === 0 ? nMx(t.c) : `${Math.abs(t.c.n) === 1 && t.c.d === 1 ? (t.c.n < 0 ? '-' : '') : nMx(t.c)}${d === 2 || !(Math.abs(t.c.n) === 1 && t.c.d === 1 && t.c.n > 0) ? `(${rs})${d === 2 ? '^2' : ''}` : `(${rs})`}`)));
     const src = n.map((s, i) => (i && !s.startsWith('-') ? `+${s}` : s)).join('');
     const ak = coefMx(ka, 'a', false);
-    foldRoot(b, src, { label: '√のある部分を計算する', goal: '√ の項が消えることを、たしかめる', line: (m) => eq(`${m}${ak}`, '0') });
+    foldRoot(b, src, { label: '√のある部分を計算する', goal: '√ の項が消えることを、確かめる', line: (m) => eq(`${m}${ak}`, '0') });
     new LinEq(`${nMx(k0)}${ak}`, '0', { v: 'a' }).solve(b, { fold: 'a の方程式を解く', goal: 'a の一次方程式とみて、a の値を求める' });
   }
   const as = nMx(a);
@@ -219,7 +219,7 @@ function findA(b: Builder, L: Side, R: Side, r: Rad, fig: (n: number, a?: string
     fresh: true,
     fig: fig(2, `a=${as}`),
     why: why('a が分かったら、終わり？', 'もう1つの解も、聞かれている。$a$ をもどして、**完成した方程式**を解こう。', [{ lines: [eqL(L, R), eq(tl, tr)], note: `$a$ のところに $${pMx(a)}$ が入った` }], '「$a$ の値」と「もう1つの解」の、両方を答えるよ。'),
-    quiz: a.n ? choose('$a$ をもどすと、どれ？', `$${tl}=${tr}$`, [[`$${bl}=${br}$`, '$a$ の値の符号を、たしかめよう']], undefined, sameQuad) : [],
+    quiz: a.n ? choose('$a$ をもどすと、どれ？', `$${tl}=${tr}$`, [[`$${bl}=${br}$`, '$a$ の値の符号を、確かめよう']], undefined, sameQuad) : [],
   });
   const q = new Quad(tl, tr);
   q.solve(b, { fold: true });
@@ -233,7 +233,7 @@ function findA(b: Builder, L: Side, R: Side, r: Rad, fig: (n: number, a?: string
     fig: fig(3, `a=${as}`, other ? `x=${other}` : '無い'),
     why: why('もとの解も、出てくるのは、なぜ？', `$${rs}$ が解になるように $a$ を決めたので、かならず出てくる。出てこなかったら、**計算まちがい**の合図。`, [{ fig: solFig(q.roots), note: '方程式の解を、数直線で見たもの' }]),
     quiz: other
-      ? choose('もう1つの解は？', `$x=${other}$`, [[`$x=${rs}$`, 'それは、はじめから分かっていた解だよ'], [`$x=${as}$`, `それは $a$ の値だよ`], [`$x=${rMx(rneg(q.roots.n === 1 ? rq(oi ? qadd(q.roots.p, q.roots.c) : qadd(q.roots.p, qneg(q.roots.c))) : rsub(rq(qmul(Q(2), q.roots.p)), r)))}$`, '符号を、もう一度たしかめよう']], undefined, (x, y) => sameRoot(x.replace(/\$|x=/g, ''), y.replace(/\$|x=/g, '')))
+      ? choose('もう1つの解は？', `$x=${other}$`, [[`$x=${rs}$`, 'それは、はじめから分かっていた解だよ'], [`$x=${as}$`, `それは $a$ の値だよ`], [`$x=${rMx(rneg(q.roots.n === 1 ? rq(oi ? qadd(q.roots.p, q.roots.c) : qadd(q.roots.p, qneg(q.roots.c))) : rsub(rq(qmul(Q(2), q.roots.p)), r)))}$`, '符号を、もう一度確かめよう']], undefined, (x, y) => sameRoot(x.replace(/\$|x=/g, ''), y.replace(/\$|x=/g, '')))
       : [],
   });
   return { a, other, q };

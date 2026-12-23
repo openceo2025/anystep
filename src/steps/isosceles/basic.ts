@@ -363,14 +363,14 @@ export const kase: Sub<KaseP> = {
   read: (v) => ({ v: rAng(v, 0, '1つの内角', 1, 179) }),
   fig: (p) => kaseFig(p, 0),
   text: (p) => `1つの内角が ${dt(p.v)} の二等辺三角形の頂角`,
-  ask: (p) => ({ text: `ある二等辺三角形の、1つの内角が ${M(dg(p.v))} だった。\nこの三角形の **頂角** の大きさを、ぜんぶ求めよう。` }),
-  start: () => '頂角の大きさを、ぜんぶ求める',
+  ask: (p) => ({ text: `ある二等辺三角形の、1つの内角が ${M(dg(p.v))} だった。\nこの三角形の **頂角** の大きさを、全部求めよう。` }),
+  start: () => '頂角の大きさを、全部求める',
   solve(p) {
     const b = steps(),
       V = `#a{${dg(p.v)}}`,
       v = num(p.v),
       top = rest(p.v, p.v);
-    b.start(say(`${M(V)} は、**頂角？　底角？**`), { label: '問題を読む', goal: '頂角の大きさを、ぜんぶ求める', desc: `${M(dg(p.v))} が、どの角なのかは書いていない。2つの場合を考えよう`, fig: kaseFig(p, 0) });
+    b.start(say(`${M(V)} は、**頂角？　底角？**`), { label: '問題を読む', goal: '頂角の大きさを、全部求める', desc: `${M(dg(p.v))} が、どの角なのかは書いていない。2つの場合を考えよう`, fig: kaseFig(p, 0) });
     b.add(eq('"頂角"', V), {
       label: '頂角だった場合',
       goal: '1つめの場合を考える',
@@ -429,7 +429,7 @@ export const kase: Sub<KaseP> = {
     return b.done({
       answer: ans,
       check: `頂角が ${M(dg(p.v))} なら、3つの角は ${M(dg(p.v))}、${M(dg(half(rest(p.v))))}、${M(dg(half(rest(p.v))))}。${v < 90 ? `底角が ${M(dg(p.v))} なら ${M(dg(top))}、${M(dg(p.v))}、${M(dg(p.v))}。どちらも、たすと $180°$` : 'たすと $180°$'}`,
-      doneGoal: '頂角が、ぜんぶ分かった',
+      doneGoal: '頂角が、全部分かった',
     });
   },
   make: (t) => vals('kase', [t.chance(0.2) ? t.pick([100, 110, 120, 96, 90]) : t.chance(0.08) ? 60 : until(() => { const x = evenAng(t, 28, 84); return x !== 60 && x; })]),
@@ -567,7 +567,7 @@ export const cut: Sub<CutP> = {
       desc: '折ると重なるので $∠ADB=∠ADC$。2つで一直線になる',
       quiz: choose('$∠ADB$ と $∠ADC$ をたすと、何度？', '$180°$', [
         ['$90°$', '点 $B$、$D$、$C$ は一直線の上にあるよ'],
-        ['$360°$', '点 $D$ のまわりの、上がわ半分だけだよ'],
+        ['$360°$', '点 $D$ のまわりの、上側半分だけだよ'],
       ]),
     });
     const X2 = p.ask === 'p' ? '#e{∠x}' : '#d{∠ADB}';
@@ -586,7 +586,7 @@ export const cut: Sub<CutP> = {
       desc: '$△ABD$ は直角三角形。内角の和から、2つの角をひく',
       quiz: choose('$△ABD$ で、$∠B$ を求める式は？', M(`180°-(90°+${dg(p.h)})`), ngv(r, [
         [`180°-${dg(p.h)}`, rest(p.h), '$△ABD$ には、$90°$ の角もあるよ'],
-        [`(180°-${dg(p.h)})÷2`, half(rest(p.h)), `${M(dg(p.h))} は、頂角の**半分**だよ。頂角ぜんぶではないね`],
+        [`(180°-${dg(p.h)})÷2`, half(rest(p.h)), `${M(dg(p.h))} は、頂角の**半分**だよ。頂角全部ではないね`],
       ])),
     });
     b.step(eq('#e{∠x}', `180°-(#d{90°}+#a{${dg(p.h)}})`), { label: '式にする', desc: '三角形の内角の和は $180°$' });
@@ -703,7 +703,7 @@ export const ratio: Sub<RatP> = {
       goal: '内角の和が 180° であることを使う',
       desc: `頂角1つと、**底角2つ**。3つの角をたすと $180°$`,
       quiz: choose('3つの内角から、どんな式がつくれる？', M(`${L}=180`), [
-        [M(`x+${ex}=180`), '底角は2つあるよ。角はぜんぶで3つだね'],
+        [M(`x+${ex}=180`), '底角は2つあるよ。角は全部で3つだね'],
         [M(`${p.big === 'b' ? `x+x+${ex}` : `x+${ex}+${ex}`}=180`), `2つあるのは、頂角と底角のどちらかな？`],
         [M(`${L}=360`), '$360°$ は、四角形の内角の和だよ'],
       ]),
@@ -723,7 +723,7 @@ export const ratio: Sub<RatP> = {
         [dg(twice(big)), twice(big), `1つ分の大きさを答えよう`],
       ])),
     });
-    return b.done({ answer: `頂角 $${dg(top)}$、底角 $${dg(base)}$`, check: `${M(`${dg(top)}+${dg(base)}+${dg(base)}=180°`)}。${relText(p)}、にもなっている`, doneGoal: '3つの角が、ぜんぶ分かった' });
+    return b.done({ answer: `頂角 $${dg(top)}$、底角 $${dg(base)}$`, check: `${M(`${dg(top)}+${dg(base)}+${dg(base)}=180°`)}。${relText(p)}、にもなっている`, doneGoal: '3つの角が、全部分かった' });
   },
   make: (t) => {
     const k = t.pick(['bx', 'bx', 'tx', 'bp', 'tp']);

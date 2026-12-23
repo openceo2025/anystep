@@ -16,7 +16,7 @@ export interface Cross {
   /** となりあう2本の線の間の角。0 が右、反時計まわりに 1, 2, 3 … */
   w: (i: number, n?: number) => Wedge;
 }
-/** as：右から反時計まわりにならぶ角（たすと 180°）。その反対がわにも、同じ角ができる */
+/** as：右から反時計まわりにならぶ角（たすと 180°）。その反対側にも、同じ角ができる */
 export function crossFig(as: readonly number[], h: number = 190, spin: number = 6): Cross {
   const O: P2 = [171, h / 2],
     box: Box = { x0: 26, y0: 12, x1: 316, y1: h - 12 };

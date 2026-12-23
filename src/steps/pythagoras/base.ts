@@ -102,7 +102,7 @@ const lab = (l: string | LabS | null | undefined): Partial<LabS> => (!l ? {} : t
 export interface TriOpt {
   legs: readonly [string, string];
   hyp: string;
-  /** わかっている辺の長さ */
+  /** 分かっている辺の長さ */
   v: Record<string, Len>;
   /** 式の中での、辺の名前（省くと、点の名前のまま） */
   name?: Record<string, string>;
@@ -219,7 +219,7 @@ export interface CalcOpt {
   desc?: string;
   /** はじめの行の説明 */
   first: string;
-  /** 問い。省くと「式は、どれ？」。ng は、まちがいの式（記法）と一言。値になおして出す */
+  /** 問い。省くと「式は、どれ？」。ng は、まちがいの式（記法）と一言。値に直して出す */
   q?: string;
   ng?: readonly (readonly [string, string] | null | false)[];
   /** 式そのものを、えらばせる（値にしない） */

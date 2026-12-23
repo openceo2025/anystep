@@ -8,7 +8,7 @@
  * カーソルは「どの列の、何番目のすきまにいるか」。
  *
  * 入力欄はいくつでも持てる（F）。方程式STEP は左辺・右辺の2つで、L と R という名前でも使える。
- * 分数だけの式での動きは、旧版（legacy/）と同じ。tests/equation.editor.test.ts で1操作ごとに比べている。 */
+ * 分数だけの式での動きは、旧版（legacy/）と同じ。tests/equation.editor.test.ts で1操作ごとにくらべている。 */
 import type { EdNode } from './step.ts';
 
 export type { EdNode };

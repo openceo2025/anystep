@@ -17,9 +17,9 @@ import { G_MIX, GOT, M, dg, dt, evenAng, half, ngd, ngv, niceAng, num, numField,
 
 const EQ: [P2, P2, P2] = triAngles(60, 60, 100);
 /** 「正三角形の角は 60°」 */
-const why60 = why('なぜ、正三角形の角は $60°$ なの？'.replace(/\$/g, ''), '正三角形は、**3つの辺が等しい**。どの2辺を見ても二等辺三角形だから、3つの角がぜんぶ等しい。', [
+const why60 = why('なぜ、正三角形の角は $60°$ なの？'.replace(/\$/g, ''), '正三角形は、**3つの辺が等しい**。どの2辺を見ても二等辺三角形だから、3つの角が全部等しい。', [
   { lines: [eq('AB=AC', '∠B=∠C', '→'), eq('BA=BC', '∠A=∠C', '→'), eq('∠A=∠B=∠C', '180°÷3=60°')], note: '底角のきまりを、2回使っている' },
-], '正三角形は、二等辺三角形の特別な形。だから、二等辺三角形の性質は、ぜんぶ使える。');
+], '正三角形は、二等辺三角形の特別な形。だから、二等辺三角形の性質は、全部使える。');
 /** 正三角形の角に 60° を書く */
 function sixty(c: Chase, ks: string[], tri: string, o: { goal?: string; desc?: string } = {}): void {
   c.fixed(ks, 60, 'c', eq(ks.map((k) => `#c{${c.t(k)}}`).join('='), '#c{60°}'), {
@@ -122,9 +122,9 @@ const EQUI: Shape[] = [
     },
     desc: '$60°$ の角が、2つの三角形に3つずつある。どの $60°$ を使うかを考えよう',
     run(c) {
-      sixty(c, ['ABC'], 'ABC', { goal: '左がわの △ABD で、使える角をさがす' });
+      sixty(c, ['ABC'], 'ABC', { goal: '左側の △ABD で、使える角をさがす' });
       c.ext('ADC', 'BAD', 'ABD', 'ADB', { goal: '△ABD の外角で、∠ADC を出す', pen: 'd' });
-      c.fixed(['ADE'], 60, 'c', eq('#c{∠ADE}', '#c{60°}'), { label: 'もう1つの正三角形', goal: '△ADE の角も、書き入れる', desc: '$∠ADC$ の中に、$△ADE$ の角 $60°$ が入っている', tri: 'ADE', quiz: choose('$∠ADC$ の中に入っている角は？', '$∠ADE$ と $∠x$', [['$∠ADB$ と $∠x$', '$∠ADB$ は、$AD$ の左がわ。$∠ADC$ の外にあるよ'], ['$∠DAE$ と $∠x$', '$∠DAE$ は、頂点が $A$ の角だよ']]) });
+      c.fixed(['ADE'], 60, 'c', eq('#c{∠ADE}', '#c{60°}'), { label: 'もう1つの正三角形', goal: '△ADE の角も、書き入れる', desc: '$∠ADC$ の中に、$△ADE$ の角 $60°$ が入っている', tri: 'ADE', quiz: choose('$∠ADC$ の中に入っている角は？', '$∠ADE$ と $∠x$', [['$∠ADB$ と $∠x$', '$∠ADB$ は、$AD$ の左側。$∠ADC$ の外にあるよ'], ['$∠DAE$ と $∠x$', '$∠DAE$ は、頂点が $A$ の角だよ']]) });
       c.diff('EDC', 'ADC', 'ADE', { goal: '∠ADC から、60° をひく' });
     },
     check: (a) => `$∠ADB=${dg(rest(Q(60), a))}$。点 $D$ の一直線で ${M(`${dg(rest(Q(60), a))}+60°+${dg(a)}=180°`)}。じつは、$∠x$ はいつも $∠BAD$ と等しい`,
@@ -208,7 +208,7 @@ const EQUI: Shape[] = [
         desc: '**2組の辺とその間の角**がそれぞれ等しいから、合同',
         ...c.show(['BDC', 'CBD'], { alt: '三角形 ACE と三角形 BCD が合同' }),
         quiz: choose('$△BCD$ と合同なのは、どれ？', '$△ACE$', [
-          ['$△ABC$', '$△ABC$ は正三角形。$△BCD$ は、3つの辺がぜんぶ等しいかな？'],
+          ['$△ABC$', '$△ABC$ は正三角形。$△BCD$ は、3つの辺が全部等しいかな？'],
           ['$△PBE$', '$△PBE$ には、正三角形の辺が、そのまま入っているかな？'],
         ]),
         why: why('なぜ、∠ACE＝∠BCD なの？', 'どちらも、$60°$ に **同じ角**（$∠ACD$）をたした角だから。', [{ lines: [eq('∠ACE', '60°+∠ACD'), eq('∠BCD', '60°+∠ACD')], note: '左の正三角形の $60°$ と、右の正三角形の $60°$' }], '$∠ACE$ と $∠BCD$ は「共通な角」ではない。重なっているのは、一部分の $∠ACD$ だけ。'),
@@ -483,7 +483,7 @@ const PARA: Shape[] = [
       });
       c.third('ABP', 'APB', { goal: '△ABP の内角の和から、∠x を出す' });
     },
-    check: () => '$∠A$ と $∠B$ の和はいつも $180°$。半分どうしの和は $90°$ だから、$∠x$ も**いつも** $90°$。4つの角の二等分線で囲まれた四角形は、4つの角がぜんぶ $90°$ の**長方形**になる',
+    check: () => '$∠A$ と $∠B$ の和はいつも $180°$。半分どうしの和は $90°$ だから、$∠x$ も**いつも** $90°$。4つの角の二等分線で囲まれた四角形は、4つの角が全部 $90°$ の**長方形**になる',
     make: (t) => evenAng(t, 64, 124),
   },
 ];
@@ -527,7 +527,7 @@ export const sq: Sub<SqP> = {
     form: '正方形 ABCD の{a}に、\nBC を1辺とする正三角形 EBC をかく。\n{b} の大きさは？',
     f: [],
     o: [
-      { name: '正三角形の場所', items: [{ v: 'i', t: '内がわ' }, { v: 'o', t: '外がわ' }] },
+      { name: '正三角形の場所', items: [{ v: 'i', t: '内側' }, { v: 'o', t: '外側' }] },
       { name: '求める角', items: [{ v: 'b', t: '∠BAE' }, { v: 'd', t: '∠EAD' }, { v: 'e', t: '∠AED' }] },
     ],
     ex: [vals('sq', [], ['i', 'b']), vals('sq', [], ['i', 'e']), vals('sq', [], ['o', 'b']), vals('sq', [], ['o', 'e'])],
@@ -535,7 +535,7 @@ export const sq: Sub<SqP> = {
   read: (v) => ({ side: rOpt(v, 0, ['i', 'o'] as const), ask: rOpt(v, 1, ['b', 'd', 'e'] as const) }),
   fig: (p) => geoFig(sqGeo(p), [], SQX[p.ask]),
   text: (p) => `正方形と${p.side === 'i' ? '内' : '外'}がわの正三角形：∠${SQX[p.ask]}`,
-  ask: (p) => ({ text: `正方形 $ABCD$ の**${p.side === 'i' ? '内がわ' : '外がわ'}**に、辺 $BC$ を1辺とする正三角形 $EBC$ をかいた。\n$∠x$（$∠${SQX[p.ask]}$）の大きさを求めよう。` }),
+  ask: (p) => ({ text: `正方形 $ABCD$ の**${p.side === 'i' ? '内側' : '外側'}**に、辺 $BC$ を1辺とする正三角形 $EBC$ をかいた。\n$∠x$（$∠${SQX[p.ask]}$）の大きさを求めよう。` }),
   start: () => '∠x の大きさを求める',
   solve(p) {
     const b = steps(),
@@ -558,10 +558,10 @@ export const sq: Sub<SqP> = {
     b.add(eq('#d{∠ABE}', `#a{90°}${inn ? '-' : '+'}#c{60°}=#d{${dg(B)}}`), {
       label: '∠ABE を求める',
       goal: '△ABE の、1つの角を出す',
-      desc: inn ? '正三角形が内がわにあるから、$90°$ から $60°$ を**ひく**' : '正三角形が外がわにあるから、$90°$ と $60°$ を**たす**',
+      desc: inn ? '正三角形が内側にあるから、$90°$ から $60°$ を**ひく**' : '正三角形が外側にあるから、$90°$ と $60°$ を**たす**',
       ...c.show(['ABE']),
-      quiz: choose('$∠ABE$ を求める式は？', inn ? '$90°-60°$' : '$90°+60°$', [[inn ? '$90°+60°$' : '$90°-60°$', inn ? '$BE$ は、$∠ABC$ の内がわにあるよ' : '$BE$ は、正方形の外にあるよ。2つの角がとなりどうしだね'], ['$180°-60°$', '一直線の角ではないよ。$∠ABC$ と $∠EBC$ の位置を見よう']]),
-      why: why('たすの？　ひくの？', `図で、$∠EBC$ が $∠ABC$ の **${inn ? '中' : '外'}** にあるかどうかで決まる。`, [{ fig: geoFig(sqGeo({ ...p, side: 'i' }), [['ABC', '', 'a'], ['EBC', '60°', 'c']], 'ABE'), note: '内がわのとき：$90°-60°=30°$' }, { fig: geoFig(sqGeo({ ...p, side: 'o' }), [['ABC', '90°', 'a'], ['EBC', '60°', 'c']], 'BAE'), note: '外がわのとき：$90°+60°=150°$' }], '図がかわると、たし算とひき算が入れかわる。'),
+      quiz: choose('$∠ABE$ を求める式は？', inn ? '$90°-60°$' : '$90°+60°$', [[inn ? '$90°+60°$' : '$90°-60°$', inn ? '$BE$ は、$∠ABC$ の内側にあるよ' : '$BE$ は、正方形の外にあるよ。2つの角がとなりどうしだね'], ['$180°-60°$', '一直線の角ではないよ。$∠ABC$ と $∠EBC$ の位置を見よう']]),
+      why: why('たすの？　ひくの？', `図で、$∠EBC$ が $∠ABC$ の **${inn ? '中' : '外'}** にあるかどうかで決まる。`, [{ fig: geoFig(sqGeo({ ...p, side: 'i' }), [['ABC', '', 'a'], ['EBC', '60°', 'c']], 'ABE'), note: '内側のとき：$90°-60°=30°$' }, { fig: geoFig(sqGeo({ ...p, side: 'o' }), [['ABC', '90°', 'a'], ['EBC', '60°', 'c']], 'BAE'), note: '外側のとき：$90°+60°=150°$' }], '図がかわると、たし算とひき算が入れかわる。'),
     });
     c.find('BAE', {
       label: '二等辺三角形を見つける',
@@ -586,7 +586,7 @@ export const sq: Sub<SqP> = {
         c.drop('BAE');
         c.set('EDA', r, 'a');
         b.add(eq('#a{∠EDA}', `#a{∠EAD}=#a{${dg(r)}}`), {
-          label: '右がわも同じ',
+          label: '右側も同じ',
           goal: '左右が同じ形であることを使う',
           desc: '右の $△DCE$ も、左の $△ABE$ と同じ形。だから、$∠EDA$ も同じ大きさ',
           ...c.show(['EAD', 'EDA'], { tri: 'EAD' }),
@@ -691,7 +691,7 @@ export const lenQ: Sub<LenP> = {
         return carry(s0, s1, [{ id: 'a3', from: 'a2', via: 'slide-turn', spin: 180 }]);
       })(),
       ms: 2200,
-      quiz: choose('$AD//BC$ から、$∠EBC$ と等しい角は？', '$∠AEB$', [['$∠A$', '$∠EBC$ は、$BE$ と $BC$ の間の角。$BE$ をはさんだ反対がわを見よう'], ['$∠DEB$', '$∠DEB$ は $∠EBC$ と同じがわ。錯角は、Z の形だよ']]),
+      quiz: choose('$AD//BC$ から、$∠EBC$ と等しい角は？', '$∠AEB$', [['$∠A$', '$∠EBC$ は、$BE$ と $BC$ の間の角。$BE$ をはさんだ反対側を見よう'], ['$∠DEB$', '$∠DEB$ は $∠EBC$ と同じがわ。錯角は、Z の形だよ']]),
       why: why('なぜ、錯角は等しいの？', '平行な2直線に $BE$ が交わると、**同じ向きの角** ができる。半回転させると、ぴったり重なる。', [{ fig: lenFig(p, 2), note: '$∠EBC$ を、$BE$ にそってすべらせて半回転' }]),
     });
     b.add([eq('∠ABE', '∠AEB'), eq('#b{AB}', '#b{AE}')], {
@@ -707,12 +707,12 @@ export const lenQ: Sub<LenP> = {
       goal: '等しい辺の長さを写す',
       desc: `$AB$ と同じ長さだから、$AE=${cm(p.ab)}$`,
       fig: lenFig(p, 4),
-      quiz: choose('$AE$ の長さは？', M(cm(p.ab)), ngv(p.ab, [[cm(half(p.ad)), half(p.ad), '$E$ は、$AD$ のまん中とはかぎらないよ'], [cm(p.ad), p.ad, 'それは、$AD$ ぜんたいの長さだよ'], [cm(de), de, '$AE$ と等しいのは、どの辺だったかな']])),
+      quiz: choose('$AE$ の長さは？', M(cm(p.ab)), ngv(p.ab, [[cm(half(p.ad)), half(p.ad), '$E$ は、$AD$ のまん中とはかぎらないよ'], [cm(p.ad), p.ad, 'それは、$AD$ 全体の長さだよ'], [cm(de), de, '$AE$ と等しいのは、どの辺だったかな']])),
     });
     if (p.ask === 'e') return b.done({ answer: M(`AE=${cm(p.ab)}`), check: `$AE=${cm(p.ab)}$ は、$AD=${cm(p.ad)}$ より短い。$E$ は、たしかに辺 $AD$ の上にある`, doneGoal: 'AE の長さが分かった' });
     b.add([eq('#e{DE}', 'AD-AE'), eq('#e{DE}', `${nMx(p.ad, true)}-#b{${nMx(p.ab, true)}}=#e{${cm(de)}}`)], {
       label: 'AD から AE をひく',
-      goal: 'AD ぜんたいから、AE をひく',
+      goal: 'AD 全体から、AE をひく',
       desc: `$DE$ は、$AD$ から $AE$ をとった残り`,
       fig: lenFig(p, 5),
       quiz: choose('$DE$ の長さは？', M(cm(de)), ngv(de, [[cm(p.ab), p.ab, 'それは、$AE$ の長さだよ'], [cm(half(p.ad)), half(p.ad), '$E$ は、$AD$ のまん中とはかぎらないよ'], [cm(qadd(p.ad, p.ab)), qadd(p.ad, p.ab), '$DE$ は、$AD$ の一部分だよ']])),
@@ -798,7 +798,7 @@ export const tape: Sub<TapeP> = {
     b.add(eq('#a{∠QPR}', `#a{∠SPQ}=#a{${dg(p.a)}}`), {
       label: '折った角は等しい',
       goal: '折る前と、折ったあとの角をくらべる',
-      desc: '折り返した角は、**もとの角と同じ大きさ**。折り目 $PQ$ の両がわに、同じ角ができる',
+      desc: '折り返した角は、**もとの角と同じ大きさ**。折り目 $PQ$ の両側に、同じ角ができる',
       fig: end,
       tween: (t) => {
         if (t >= 1) return end;
@@ -809,8 +809,8 @@ export const tape: Sub<TapeP> = {
         return angleScene({ h: g.h, back: base.back, lines: base.lines, names: g.names, angs: [{ id: c.id('SPQ'), w: wedge(g.P.S, g.P.P, g.P.Q), v: dg(p.a), pen: 'a' }, ...(k > 0.93 || k < 0.05 ? [{ id: c.id('QPR'), w, pen: 'a' as const }] : [])], alt: '紙テープを折っているところ' }, s0);
       },
       ms: 2800,
-      quiz: choose('折ったあと、$∠SPQ$ と等しい角は？', '$∠QPR$', [['$∠PRQ$', '折り目 $PQ$ をはさんで、反対がわに重なる角を見よう'], ['どこにも無い', '紙を折っても、角の大きさは変わらないよ']]),
-      why: why('なぜ、折った角は等しいの？', '折るのは、**折り目で裏返すだけ**。形も大きさも変わらないから、もとの図形と合同。', [{ fig: end, note: '折り目 $PQ$ の両がわに、同じ大きさの角' }], '「折る前と後で等しい」は、問題に書いていなくても使ってよい。'),
+      quiz: choose('折ったあと、$∠SPQ$ と等しい角は？', '$∠QPR$', [['$∠PRQ$', '折り目 $PQ$ をはさんで、反対側に重なる角を見よう'], ['どこにも無い', '紙を折っても、角の大きさは変わらないよ']]),
+      why: why('なぜ、折った角は等しいの？', '折るのは、**折り目で裏返すだけ**。形も大きさも変わらないから、もとの図形と合同。', [{ fig: end, note: '折り目 $PQ$ の両側に、同じ大きさの角' }], '「折る前と後で等しい」は、問題に書いていなくても使ってよい。'),
     });
     c.alt2('PQR', 'SPQ', 'PS//RQ', { goal: 'テープの上下が平行なことを使う', desc: 'テープの上のふちと下のふちは平行。錯角だから、$∠PQR$ も同じ大きさ', quiz: choose('テープの上下のふちは平行。$∠SPQ$ の錯角は？', '$∠PQR$', [['$∠PRQ$', '錯角は、折り目 $PQ$ の両はしにできる、Z の形の角だよ'], ['$∠QPR$', '$∠QPR$ は、折って重なる角だったね']]) });
     c.find('RPQ', {

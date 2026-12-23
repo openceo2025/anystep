@@ -182,7 +182,7 @@ const trap: Mk = (t) => {
   /* AC の上なら OA・OC、BD の上なら OD・OB */
   const [s, l] = x === 'a' ? ['oa', 'oc'] : ['od', 'ob'];
   const w = t.pick([0, 1, 2]);
-  if (Math.max(m, k) * (h + 1) > Math.max(a, c) * 1.05 || (m + k) * h > a + c || (m + k) * h < (a + c) * 0.45) return V('trap', [a, c, 0], [s, l]); /* 0 は読めないので、作りなおしになる */
+  if (Math.max(m, k) * (h + 1) > Math.max(a, c) * 1.05 || (m + k) * h > a + c || (m + k) * h < (a + c) * 0.45) return V('trap', [a, c, 0], [s, l]); /* 0 は読めないので、作り直しになる */
   if (w === 0) return V('trap', [a, c, (m + k) * h], [x === 'a' ? 'ac' : 'bd', t.pick([s, l])]);
   const u = (w === 1 ? m : k) * (h + 1);
   if (u === a || u === c) return trap(t);
@@ -281,7 +281,7 @@ const LV: (readonly (readonly [number, Mk])[])[] = [
   [[2.4, pf3], [1.3, share], [1.3, anti], [1.2, alt], [1.1, trap], [1, eq60], [1, sq], [1, pg], [1, rar]],
   [[1.2, shad], [1, wall], [0.9, lamp], [0.8, river], [1, map], [0.8, pond], [1.2, fold], [0.9, tri60], [0.9, multi], [0.8, paper], [1, alt2], [1.2, pf4]],
 ];
-/** 型を1つえらんで、解ける数になるまで作りなおす */
+/** 型を1つえらんで、解ける数になるまで作り直す */
 export function maker(partOf: (k: string) => Part): (lv: number, t: Tools) => Vals {
   return (lv, t) => {
     const L = LV[lv - 1];
@@ -298,7 +298,7 @@ export function maker(partOf: (k: string) => Part): (lv: number, t: Tools) => Va
         partOf(v.k).read({ ...v, f: [...v.f], o: [...v.o] });
         return v.k !== 'ratq' || roomy(v) ? v : null;
       } catch (e) {
-        if (e instanceof UserError) return null; /* 図がつぶれる数・きりのわるい数は、作りなおす */
+        if (e instanceof UserError) return null; /* 図がつぶれる数・きりのわるい数は、作り直す */
         throw e;
       }
     });

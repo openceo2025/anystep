@@ -60,7 +60,7 @@ export const stars = (r: LevelRec | undefined): number => (!r ? 0 : r[2] >= 5 ? 
 
 export const loadRec = (): Rec => parseRec(store.get(KEY));
 export const record = (step: string, lv: number, kind: RecKind): void => store.set(KEY, JSON.stringify(addRec(loadRec(), step, lv, kind, today())));
-/** さいごに開いた単元（ホームの「つづきから」）。問題を開いた時点でおぼえる。とちゅうでやめても、もどってこられるように */
+/** 最後に開いた単元（ホームの「つづきから」）。問題を開いた時点でおぼえる。途中でやめても、もどってこられるように */
 export function setLast(step: string): void {
   const r = loadRec();
   if (r.last !== step) store.set(KEY, JSON.stringify({ ...r, last: step }));

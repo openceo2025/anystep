@@ -18,12 +18,12 @@ export interface LabS {
   pen?: Pen;
   hot?: boolean;
   o?: number;
-  /** ふくらんだ点線（寸法）で、外がわに書く。数なら、ふくらみの大きさ（負なら反対がわ） */
+  /** ふくらんだ点線（寸法）で、外側に書く。数なら、ふくらみの大きさ（負なら反対側） */
   dim?: boolean | number;
   size?: number;
 }
 export interface AngL {
-  /** 'ABC'：真ん中が頂点 */
+  /** 'ABC'：まん中が頂点 */
   a: string;
   v?: string;
   right?: boolean;
@@ -55,7 +55,7 @@ export interface Geo {
   segs: readonly (string | SegS)[];
   circs?: readonly CircS[];
   h?: number;
-  /** 図に入れる範囲をきめる点（省くと、ぜんぶの点と円） */
+  /** 図に入れる範囲をきめる点（省くと、全部の点と円） */
   fit?: readonly P2[];
   /** 名前を書く点（省くと、見えている線のはしの点。'-' なら、どれも書かない） */
   names?: string;
@@ -96,7 +96,7 @@ export interface Look {
 }
 /** 分数の寸法は、たてに長いので、下の余白をふやす */
 export const tall = (s: string): number => (s.includes('[') ? 16 : 0);
-/** まだわからない長さの「？」 */
+/** まだ分からない長さの「？」 */
 export const qm = (v: string): string => v.replace(/^\?/, '"？"');
 /** 'AO2' → ['A', 'O2'] */
 export const pts = (s: string): string[] => s.match(/[A-Z][0-9′]*/g) ?? [];
@@ -105,7 +105,7 @@ export const key = (s: string): string => pts(s).sort().join('');
 type Rect = { x0: number; y0: number; x1: number; y1: number };
 /** 線分が四角の中を通る長さ（px） */
 function cut(a: P2, b: P2, r: Rect): number {
-  /* はなれている線は、すぐに 0 とわかる */
+  /* はなれている線は、すぐに 0 と分かる */
   if (Math.max(a[0], b[0]) < r.x0 || Math.min(a[0], b[0]) > r.x1 || Math.max(a[1], b[1]) < r.y0 || Math.min(a[1], b[1]) > r.y1) return 0;
   let t0 = 0,
     t1 = 1;
@@ -264,7 +264,7 @@ export function draw(g: Geo, o: Look): Scene {
     }
   }
   els.push(...lateAng);
-  /* 辺の長さ。図形の真ん中から見て、外がわを先にためす */
+  /* 辺の長さ。図形のまん中から見て、外側を先にためす */
   const used = focus ? tp.map((n) => P[n]) : [...shown].map((n) => P[n]);
   const G = centroid(used);
   const labs = Object.entries(o.labs ?? {}).flatMap(([s, l]) => (l ? [[s, typeof l === 'string' ? { v: qm(l) } : { ...l, v: qm(l.v) }] as [string, LabS]] : [])).filter((x) => x[1].v);
@@ -314,7 +314,7 @@ export function draw(g: Geo, o: Look): Scene {
     if (!P[n] || hide.has(n)) continue;
     const away = dirOf(G, P[n]);
     const cands: { e: El; c: number }[] = [];
-    /* 真ん中の点（対角線の交点など）は、まわりに線が多いので、少しはなす */
+    /* まん中の点（対角線の交点など）は、まわりに線が多いので、少しはなす */
     const q0 = dist(G, P[n]) < 1 ? 17 : 12;
     for (let i = 0; i < 16; i++) {
       const d = i * 22.5,

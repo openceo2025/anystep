@@ -24,7 +24,7 @@ export interface P {
 }
 const of = (k: string): AnyMod => {
   const m = BY.get(k);
-  if (!m) throw new UserError('問題の種類を、えらびなおしてください');
+  if (!m) throw new UserError('問題の種類を、えらび直してください');
   return m;
 };
 

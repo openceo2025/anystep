@@ -50,7 +50,7 @@ export function tickOf(f: Five, major: number, room: number): number | null {
   }
   return null;
 }
-/** 5つの値がぜんぶちがうこと（人数や「わからない」を考える問題で、同じ値が続くと、特別な場合ばかりになる） */
+/** 5つの値が全部ちがうこと（人数や「分からない」を考える問題で、同じ値が続くと、特別な場合ばかりになる） */
 function apart(f: Five): Five {
   for (let i = 0; i < 4; i++) need(!qeq(f[i], f[i + 1]), `この型では、${NAME5[i]}と${NAME5[i + 1]}を、ちがう数にしてください`);
   return f;
@@ -84,8 +84,8 @@ function readBack(v: Vals): PBack {
     c = rCtx(v, 0),
     k = Number(rOpt(v, 1, ['q1', 'q2', 'q3']).slice(1));
   const xs = ts.filter((s) => s === 'x').length;
-  need(!ts.some((s) => isX(s) && s !== 'x'), 'わからない値は、文字 x で書いてください');
-  need(xs === 1, xs ? `x が ${xs}個あります。わからない値は 1つだけにしてください` : 'わからない値が 1つもありません。わからない所に x を入れてください');
+  need(!ts.some((s) => isX(s) && s !== 'x'), '分からない値は、文字 x で書いてください');
+  need(xs === 1, xs ? `x が ${xs}個あります。分からない値は 1つだけにしてください` : '分からない値が 1つもありません。分からない所に x を入れてください');
   need(ts.length >= 6 && ts.length <= 25, `データは、x もふくめて 6個から 25個までにしてください（いまは ${ts.length}個）`);
   const ix = ts.indexOf('x'),
     known = dataOf(ts.filter((s) => s !== 'x').map((s) => numOf(s, 'データ'))),
@@ -112,9 +112,9 @@ function readGap(v: Vals): PGap {
     C = cut(n).pos;
   need(n >= 6 && n <= 25, `データは、文字もふくめて 6個から 25個までにしてください（いまは ${n}個）`);
   const vs = ts.filter(isX);
-  need(vs.length > 0, 'わからない値が 1つもありません。わからない所に x や y を入れてください');
-  need(vs.length <= 3, 'わからない値は、3つまでにしてください');
-  need(new Set(vs).size === vs.length, '同じ文字が 2回出てきます。わからない値には、x、y、z と、ちがう文字を使ってください');
+  need(vs.length > 0, '分からない値が 1つもありません。分からない所に x や y を入れてください');
+  need(vs.length <= 3, '分からない値は、3つまでにしてください');
+  need(new Set(vs).size === vs.length, '同じ文字が 2回出てきます。分からない値には、x、y、z と、ちがう文字を使ってください');
   const S: (Rat | null)[] = ts.map((s) => (isX(s) ? null : numOf(s, 'データ')));
   const know = S.filter((q): q is Rat => !!q);
   for (let i = 1; i < know.length; i++) need(cmpQ(know[i - 1], know[i]) <= 0, `データを、小さい順にならべて入れてください（${X(know[i - 1])} のあとに ${X(know[i])} があります）`);
@@ -132,7 +132,7 @@ function readGap(v: Vals): PGap {
       }
     } else if (a && b) need(qeq(mean2(a, b), f[k]), `${wrong}。データでは ${X(mean2(a, b))} です`);
     else {
-      need(!!a || !!b, `${NAME5[k]}を決める 2つの値が、どちらもわかりません。1つに決まらないので、どちらかを数にしてください`);
+      need(!!a || !!b, `${NAME5[k]}を決める 2つの値が、どちらも分かりません。1つに決まらないので、どちらかを数にしてください`);
       const other = (a ?? b)!,
         r = a ? p.b : p.a,
         x = qsub(qmul(f[k], Q(2)), other);
@@ -141,7 +141,7 @@ function readGap(v: Vals): PGap {
     }
   }
   const full = (S.filter((q): q is Rat => !!q)).every((q, i, a) => i === 0 || cmpQ(a[i - 1], q) <= 0);
-  need(full, `わからない値を求めると ${un.map((u) => `${u.v}＝${X(u.x)}`).join('、')} になり、小さい順になりません。5つの値を見直してください`);
+  need(full, `分からない値を求めると ${un.map((u) => `${u.v}＝${X(u.x)}`).join('、')} になり、小さい順になりません。5つの値を見直してください`);
   ts.forEach((s, i) => {
     if (S[i] || !isX(s)) return;
     let a = i,
@@ -197,7 +197,7 @@ export function read(v: Vals): P {
         to = rOpt(v, 1, ['cls', 'box']),
         c = hisCut(freq),
         cand = to === 'box' ? candidates(freq, from, step, c) : [];
-      if (to === 'box' && cand.length < 3) throw new UserError('データが集まりすぎていて、ちがいのわかる箱ひげ図の候補が作れません。「四分位数が入る階級」をえらぶか、度数を変えてください');
+      if (to === 'box' && cand.length < 3) throw new UserError('データが集まりすぎていて、ちがいの分かる箱ひげ図の候補が作れません。「四分位数が入る階級」をえらぶか、度数を変えてください');
       return { k: 'his', freq, from, step, as: rOpt(v, 0, ['graph', 'table']), to, cut: c, cand };
     }
     case 'match': {
@@ -242,7 +242,7 @@ export function read(v: Vals): P {
       const f = apart(readFive(v, 1)),
         st = rOpt(v, 1, ['whisk', 'boxhalf', 'line', 'dense', 'up75']);
       if (st === 'whisk') need(!qeq(qsub(f[1], f[0]), qsub(f[4], f[3])), '左右のひげの長さが同じです。ひげの長さがちがう値にしてください');
-      if (st === 'dense') need(!qeq(qsub(f[2], f[1]), qsub(f[3], f[2])), '箱の左がわと右がわの長さが同じです。長さがちがう値にしてください');
+      if (st === 'dense') need(!qeq(qsub(f[2], f[1]), qsub(f[3], f[2])), '箱の左側と右側の長さが同じです。長さがちがう値にしてください');
       return { k: 'word', n: readMany(v.f[0]), f, st, c: rCtx(v, 0) };
     }
     case 'concl':
@@ -271,16 +271,16 @@ export function read(v: Vals): P {
   throw new UserError('この問題の形は読めません');
 }
 function notFlat(D: Data): Data {
-  need(!qeq(D.s[0], D.s[D.n - 1]), 'データがぜんぶ同じ値です。散らばりを調べられるように、ちがう値も入れてください');
+  need(!qeq(D.s[0], D.s[D.n - 1]), 'データが全部同じ値です。散らばりを調べられるように、ちがう値も入れてください');
   return D;
 }
 
 /** 平均値がとりうる範囲（人数が決まっているとき） */
 export const meanSpan = (n: number, f: Five, lean: (n: number, f: Five, up: boolean) => Rat[]): [Rat, Rat] => [meanOf(lean(n, f, false)), meanOf(lean(n, f, true))];
-/** 人数がわからないときの、平均値の範囲（4つの組の、下のはし・上のはしの平均） */
+/** 人数が分からないときの、平均値の範囲（4つの組の、下のはし・上のはしの平均） */
 export const meanBand = (f: Five): [Rat, Rat] => [qdiv(qadd(qadd(f[0], f[1]), qadd(f[2], f[3])), Q(4)), qdiv(qadd(qadd(f[1], f[2]), qadd(f[3], f[4])), Q(4))];
 
-/** その文は正しいか。y 正しい、n 正しくない、u この図からはわからない */
+/** その文は正しいか。y 正しい、n 正しくない、u この図からは分からない */
 export type Verdict = 'y' | 'n' | 'u';
 export function judgeOf(p: PJudge): { v: Verdict; least: number; most: number } {
   const least = sure(p.n, p.f, p.v, p.dir).k,

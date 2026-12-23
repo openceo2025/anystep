@@ -62,12 +62,12 @@ export interface MeshO {
   fills?: readonly ({ p: string; pen: Pen; fill?: number; hot?: boolean } | null | undefined | false)[];
   /** 線を色で目立たせる */
   glow?: readonly ({ s: string; pen: Pen } | null | undefined | false)[];
-  /** 線のそばの文字（長さや、長さの比）。from の反対がわに置く */
+  /** 線のそばの文字（長さや、長さの比）。from の反対側に置く */
   marks?: readonly ({ s: string; v: string; from: string | P2; pen?: Pen; d?: number; at?: number; size?: number } | null | undefined | false)[];
   tags?: readonly ({ at: string | P2; n: number | string; pen?: Pen; hot?: boolean; id?: string } | null | undefined | false)[];
   legend?: readonly (Leg | null | undefined | false)[];
   legX?: number;
-  /** 頂点の名前（省くと、ぜんぶ） */
+  /** 頂点の名前（省くと、全部） */
   names?: string;
   /** 名前の置き場所を決めておくとき（px のずらし。下が正） */
   nameAt?: Record<string, readonly [number, number]>;
@@ -241,7 +241,7 @@ export interface NestO {
   /** 目立たせる部分（上から何番目か。'all' は △ABC 全体） */
   hot?: number | 'all' | 'tri';
   legend?: MeshO['legend'];
-  /** 全体の一辺（AB の長さの比）を、AB の外がわに書く */
+  /** 全体の一辺（AB の長さの比）を、AB の外側に書く */
   glow?: MeshO['glow'];
   alt?: string;
 }
@@ -258,7 +258,7 @@ export function parts(ns: readonly number[], min: number): number[] {
   return r;
 }
 const NEST_PENS: Pen[] = ['a', 'b', 'c'];
-/** AB 全体の長さを、辺の外がわに、両はしに矢印のついた線で書く */
+/** AB 全体の長さを、辺の外側に、両はしに矢印のついた線で書く */
 function abLine(A: P2, B: P2, v: string): El[] {
   const L = Math.hypot(B[0] - A[0], B[1] - A[1]),
     n: P2 = [(B[1] - A[1]) / L, (A[0] - B[0]) / L],
