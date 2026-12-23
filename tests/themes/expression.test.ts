@@ -588,6 +588,16 @@ test('expression：項と係数・一次式を選ぶ型の、特別な場合', (
   assert.equal(ans('7x'), '項は $7x$／$7x$ の係数は $7$／一次式である');
   assert.equal(solveOf(theme, 'pick', ['7', 'x^2', '[3/x]', '2(x+1)']).answer, '一次式は エ');
   assert.equal(solveOf(theme, 'pick', ['7', 'x^2', '[3/x]', '5']).answer, '一次式は、1つも無い');
+  /* 計算すると文字が消える式（0x、x−x＋1）も、わけを説明して、一次式ではないとする */
+  const v = vals('pick', ['0x+3', 'x-x+1', 'x^2-x^2+x', '0x']),
+    sol = theme.solve(theme.read(v));
+  assert.equal(sol.answer, '一次式は ウ');
+  assert.ok(sol.G.some((g) => g.desc?.includes('$3$ で、文字の項が残らない')));
+  assert.deepEqual(lintVals(theme, v).problems, []);
+  /* 係数の問いの一言が、答えを言ってしまわない */
+  for (const s of ['x+2', '-x+2', '[x/3]-4', '-[2x/5]+1'])
+    for (const g of solveOf(theme, 'terms', [s]).G)
+      for (const q of g.quiz ?? []) if (/の係数は、どれ/.test(q.q ?? '')) for (const n of q.ng) assert.ok(!n.why.includes(q.ok), `${s}：${n.why}`);
 });
 
 /* ---- 解けない入力 ---- */
@@ -611,6 +621,12 @@ test('expression：解けない入力は、画面に出せる文で断る', () =
     ['[x/0]+1', ''],
     ['a+b+c+d', '3種類'],
     ['x+1+x+2+x+3+x+4+x+5+x+6+x+7+x+8', '長'],
+    /* 何がだめかだけでなく、どうすればよいかも書く */
+    ['3x÷0+1', '0 でない数にしてください'],
+    ['[x+1/0]', '0 でない数にしてください'],
+    ['2(x+1', '入れてください'],
+    ['3x+', '入れてください'],
+    ['2x+3=5', '= の無い式'],
   ] as const)
     throwsUser(theme, 'calc', [s], [], part || undefined);
   throwsUser(theme, 'two', ['', 'x+1'], ['add', 'row'], 'A が空');
@@ -644,6 +660,13 @@ function wild(t: Tools): Vals {
   if (r < 0.88) return vals('ab', [sum(), sum(), t.chance(0.2) ? '' : num(), num()], [t.pick(['add', 'sub'])]);
   return vals(t.pick(['back', 'miss']), [sum(), sum()], [t.pick(['add', 'sub'])]);
 }
+test('expression：長い小数や分数がならんでも、画面に入る', () => {
+  for (const s of ['(2x)÷3+8x÷3-3.2(-3a-1x-[x/3])', '2.7+3.2x-[[9x/5]+[8x/9]/10]-1(-2.7x+0x)', '([7/8]-x-5x)-(1.8-5(x+3y+6a))']) {
+    const v = vals('calc', [s]);
+    checkAll(theme.solve(theme.read(v)), v, s);
+    assert.deepEqual(lintVals(theme, v).problems, [], s);
+  }
+});
 test('expression：でたらめに打った式も、正しく解けるか、画面に出せる文で断る', () => {
   let ok = 0,
     no = 0;

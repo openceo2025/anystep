@@ -152,13 +152,13 @@ export function solveTerms(p: PTerms): KitSolution {
       frac = !one && t.c.d !== 1 && !t.dec;
     const ng: Quiz['ng'] = [];
     if (one) {
-      ng.push({ a: 'なし', why: `文字の前に何も無いときは、$${t.c.n < 0 ? '-1' : '1'}$ がはぶかれているよ` });
+      ng.push({ a: 'なし', why: `係数が無いのではないよ。書くのをはぶいてある数を${t.c.n < 0 ? '、符号といっしょに' : ''}考えよう` });
       ng.push(t.c.n < 0 ? { a: '$1$', why: '符号も、係数の一部だよ' } : { a: '$0$', why: `$0$ なら、$0×${l}=0$ で、項が消えてしまうよ` });
     } else if (t.c.n < 0) ng.push({ a: `$${nMx(qabs(t.c), !!t.dec)}$`, why: '符号も、係数の一部だよ' });
-    if (frac) ng.push({ a: `$${t.c.d}$`, why: `$${t.c.d}$ は、わっている数。$${v}$ は $${l}$ の $${c}$ 倍だよ` });
+    if (frac) ng.push({ a: `$${t.c.d}$`, why: `$${t.c.d}$ は、わっている数。何をかけるのと同じかな？` });
     ng.push({ a: `$${v}$`, why: `係数は、数だけを答えるよ。文字の $${l}$ は、ふくめない` });
     if (monoDeg(t.m) > 1) ng.push({ a: '$2$', why: `右上の $2$ は、$x$ を2回かけた印。係数は、文字の前の数だよ`.replace('$x$', `$${Object.keys(t.m)[0]}$`) });
-    b.group({ label: i ? 'つぎの係数を調べる' : '係数を調べる', goal: `$${v}$ を、× を使った形にもどして、かけてある数を見つける`, desc: `$${v}=${longMx(t, true)}$ だから、$${v}$ の係数は $${c}$`, quiz: [{ q: `$${v}$ の係数は、どれ？`, ok: `$${c}$`, ng: ng.filter((x) => x.a !== `$${c}$`).slice(0, 3) }] });
+    b.group({ label: i ? 'つぎの係数を調べる' : '係数を調べる', goal: `$${v}$ を × を使って書いて、かけてある数を見つける`, desc: `$${v}=${longMx(t, true)}$ だから、$${v}$ の係数は $${c}$`, quiz: [{ q: `$${v}$ の係数は、どれ？`, ok: `$${c}$`, ng: ng.filter((x) => x.a !== `$${c}$`).slice(0, 3) }] });
     b.step(ctr(`&${look(t.m)}@${t.id}{${v}}=${t.c.n < 0 ? `#e{(@${t.id}k{${c}})}` : `#e{@${t.id}k{${c}}}`}×&${look(t.m)}@${t.id}x{${timesOf(t.m)}}`), { label: `${plain(v)} の係数を調べる`.slice(0, 18), desc: `$${v}=${longMx(t, true)}$ だから、$${v}$ の係数は $${c}$`, merge: { [`${t.id}k`]: [t.id], [`${t.id}x`]: [t.id] }, fig: fig(at2.get(t.id)!), why: whyCoefOne(t) });
   });
   /* 一次式かどうか */
@@ -261,8 +261,14 @@ export function readPick(v: Vals, ss: readonly string[]): PPick {
   if (!vs.length) throw err('どの式にも文字がありません。3x−5 のような、文字をふくむ式を入れてください');
   return { k: 'pick', es, l: vs[0] };
 }
+/** 0x＋3 や x−x＋1 のように、文字は書いてあるが、計算すると消えて数だけになる式なら、その数。ほかは null */
+function gone(x: PPick['es'][number]): string | null {
+  return x.cls === 'num' && varsOf(x.e).length ? nMx(x.p?.[0]?.c ?? Q(0)) : null;
+}
 /** 見分けたわけを、その式の文字や項を使って書く */
 function reason(x: PPick['es'][number], l: string): string {
+  const g = gone(x);
+  if (g !== null) return `計算すると $${g}$ で、文字の項が残らない。だから、一次式ではない`;
   if (x.cls === 'num') return '文字の項が無い。数だけの式は、一次式とはいわない';
   if (x.cls === 'below') return `$${l}$ で**わっている**。文字をかけた項ではないので、一次式ではない`;
   const ts = x.p!.filter((t) => monoDeg(t.m) > 0),
@@ -276,7 +282,7 @@ export function solvePick(p: PPick): KitSolution {
     { es } = p;
   const rows: (string | StepCell | null)[][] = [
     ['', '"式"', '"× を使うと"', '"一次式"'],
-    ...es.map((x, i): (string | StepCell | null)[] => [KANA[i], x.s, { v: x.cls === 'num' ? '"文字なし"' : x.long, at: i + 1 }, { v: TAG[x.cls], at: i + 1, pen: x.cls === 'ok' ? 'c' : 'e' }]),
+    ...es.map((x, i): (string | StepCell | null)[] => [KANA[i], x.s, { v: gone(x) ?? (x.cls === 'num' ? '"文字なし"' : x.long), at: i + 1 }, { v: TAG[x.cls], at: i + 1, pen: x.cls === 'ok' ? 'c' : 'e' }]),
   ];
   const tall = es.some((x) => x.s.includes('['));
   const T = new StepTable('p', rows, { head: 'both', rowH: tall ? 34 : 30, size: 15 });
@@ -294,18 +300,19 @@ export function solvePick(p: PPick): KitSolution {
       l = varsOf(x.e)[0] ?? p.l;
     b.group({
       label: `${KANA[i]} を調べる`,
-      goal: '× を使った形にもどして、文字の数を見る',
+      goal: '× を使って、文字の数を見る',
       desc: reason(x, l),
-      quiz: [{ q: `${KANA[i]} の $${x.s}$ は、一次式？`, ok: yes ? '一次式' : '一次式ではない', ng: [{ a: yes ? '一次式ではない' : '一次式', why: yes ? `$${x.s}$ は $${bare(x.long)}$。\nかけてある文字の数を数えよう` : x.cls === 'num' ? '文字の項が、1つも無いよ' : x.cls === 'below' ? `$${l}$ で、わっているよ。かけているのではない` : '文字が、いくつかけてあるかを数えよう' }] }],
+      quiz: [{ q: `${KANA[i]} の $${x.s}$ は、一次式？`, ok: yes ? '一次式' : '一次式ではない', ng: [{ a: yes ? '一次式ではない' : '一次式', why: yes ? `$${x.s}$ は $${bare(x.long)}$。\nかけてある文字の数を数えよう` : gone(x) !== null ? '先に計算してみよう。文字の項は、残るかな？' : x.cls === 'num' ? '文字の項が、1つも無いよ' : x.cls === 'below' ? `$${l}$ で、わっているよ。かけているのではない` : '文字が、いくつかけてあるかを数えよう' }] }],
     });
     /* いちばん多く文字がかけてある項 */
     const top = x.p?.reduce((a, t) => (monoDeg(t.m) > monoDeg(a.m) ? t : a), x.p[0]),
-      dec = x.s.includes('.');
-    b.step(ctr(x.cls === 'num' ? `"${KANA[i]}　"${x.s}"　（文字が無い）"` : `"${KANA[i]}　"${x.s}=${x.long}`), {
+      dec = x.s.includes('.'),
+      g = gone(x);
+    b.step(ctr(g !== null ? `"${KANA[i]}　"${x.s}=${g}` : x.cls === 'num' ? `"${KANA[i]}　"${x.s}"　（文字が無い）"` : `"${KANA[i]}　"${x.s}=${x.long}`), {
       desc: reason(x, l),
       merge: {},
       fig: fig(i + 1),
-      why: x.cls === 'ok' ? whyLinear(term1(top!.c, top!.m, dec), longTerm({ ...top!, dec }, true)) : whyNot(x.cls, x.s, x.long, l, { m: top?.m, v: x.cls === 'num' ? nMx(evalQ(x.e, {})) : '' }),
+      why: x.cls === 'ok' ? whyLinear(term1(top!.c, top!.m, dec), longTerm({ ...top!, dec }, true)) : whyNot(x.cls, x.s, x.long, l, { m: top?.m, v: g ?? (x.cls === 'num' ? nMx(evalQ(x.e, {})) : ''), gone: g !== null }),
     });
   });
   const ans = oks.length ? oks.join('、') : 'なし';
@@ -315,9 +322,9 @@ export function solvePick(p: PPick): KitSolution {
 }
 const bare = (s: string): string => s.replace(/#[a-z]\{([^{}]*)\}/g, '$1');
 /** 一次式でないわけ。m はいちばん次数の高い項の文字、v は数だけの式の値 */
-function whyNot(c: Cls, s: string, long: string, l: string, o: { m?: Mono; v?: string } = {}): ReturnType<typeof why> {
+function whyNot(c: Cls, s: string, long: string, l: string, o: { m?: Mono; v?: string; gone?: boolean } = {}): ReturnType<typeof why> {
   if (c === 'num')
-    return why('なぜ、数だけの式は一次式でないの？', `一次式は、$${l}$ の値が変わると、**式の値も変わる**。数だけの式は、$${l}$ が何でも、いつも同じ値。`, [{ lines: [ctr(s)], note: `$${l}$ が、どこにも無い` }, { text: `$${l}$ に $1$、$2$、$3$ のどれを入れても、値は $${o.v}$ のまま変わらない。` }]);
+    return why('なぜ、数だけの式は一次式でないの？', `一次式は、$${l}$ の値が変わると、**式の値も変わる**。数だけの式は、$${l}$ が何でも、いつも同じ値。`, [{ lines: [ctr(o.gone ? `${s}=${o.v}` : s)], note: o.gone ? `計算すると、$${l}$ が残らない` : `$${l}$ が、どこにも無い` }, { text: `$${l}$ に $1$、$2$、$3$ のどれを入れても、値は $${o.v}$ のまま変わらない。` }]);
   if (c === 'below')
     return why('なぜ、文字でわる式は一次式でないの？', `一次の項は、数と $${l}$ を**かけた**もの。$${bare(long)}$ は、$${l}$ で**わっている**ので、形がちがう。`, [
       { lines: [ctr(`${s}=${long}`), ctr(`[${l}/6]=[1/6]×#a{${l}}`)], note: `下のように、$${l}$ が**分子**にあれば、一次の項になる` },
@@ -348,7 +355,7 @@ function checkPick(p: PPick): string {
   };
   const good = p.es.findIndex((x) => x.cls === 'ok' && val(x)?.every((q) => q.d === 1)),
     bad = p.es.findIndex((x) => (x.cls === 'two' || x.cls === 'below') && val(x)?.every((q) => q.d === 1));
-  if (good < 0) return '× を使った形にもどして、かけてある文字の数を、もう一度数えてみよう';
+  if (good < 0) return '× を使って書いて、かけてある文字の数を、もう一度数えてみよう';
   const v = val(p.es[good])!,
     l = varsOf(p.es[good].e)[0],
     d = Q(v[1].n - v[0].n);
