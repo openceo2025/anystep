@@ -2,7 +2,7 @@
 import { Q, qadd, qdiv, qmul, qsub, type Rat } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
 import type { Scene } from '../../figure/scene.ts';
-import { steps, why } from '../../kit/build.ts';
+import { steps, why, tsu } from '../../kit/build.ts';
 import { ctr, type Line } from '../../kit/line.ts';
 import { until, type Tools } from '../../kit/rng.ts';
 import type { Why } from '../../kit/theme.ts';
@@ -65,7 +65,7 @@ const whyMean = (B: string, n: number, S: Rat, u: string): Why =>
     '仮平均を使っても、なぜ同じ平均になるの？',
     '基準の分は、**どの数にも同じだけ入っている**。だから、ちがいだけをならして、あとで基準をたせばよい。',
     [
-      { lines: [ctr(`"合計"=${B}×${n}${S.n < 0 ? '' : '+'}${dMx(S)}`), ctr(`"平均"=${B}${S.n < 0 ? '' : '+'}${S.n < 0 ? `(${dMx(S)})` : dMx(S)}÷${n}`.replace(`${B}(`, `${B}+(`))], note: `合計は「$${B}$ が ${n} つ分」と「ちがいの合計」。${n} でわると、$${B}$ と「ちがいの平均」になる` },
+      { lines: [ctr(`"合計"=${B}×${n}${S.n < 0 ? '' : '+'}${dMx(S)}`), ctr(`"平均"=${B}${S.n < 0 ? '' : '+'}${S.n < 0 ? `(${dMx(S)})` : dMx(S)}÷${n}`.replace(`${B}(`, `${B}+(`))], note: `合計は「$${B}$ が ${tsu(n)}分」と「ちがいの合計」。${n} でわると、$${B}$ と「ちがいの平均」になる` },
       {
         play: ((F) => [F.scene({ phase: 'line' }, '基準の線をひいた棒'), F.scene({ phase: 'diff' }, '基準からはみ出た分と、足りない分'), F.scene({ phase: 'level', mean: 1, meanS: '+1' }, 'ならした棒')])(new BaseFig('150', [4, -2, 3, -1], ['154', '148', '153', '149'], AB.slice(0, 4))),
         note: '線より上に出た分を、足りない所へうつす。高さがそろった所が平均。基準の下は、動かさなくてよい',
@@ -129,7 +129,7 @@ export const base: Sub<Base> = {
     });
     const names = AB.slice(0, n);
     const F = new BaseFig(B.s, ds.map((d) => d.v), vs.map((x) => x.s), names);
-    b.start(rowsOf(vs.map((x) => x.s), 5), { label: '問題', desc: `${n}つの数を、そのままたすと大きな数になる。${CTX[u].each === '人' ? 'A さんから順に、' : 'A から順に、'}棒の高さで見てみよう`, goal: '基準を決めて、計算をらくにする', fig: F.scene({ phase: 'raw' }, `棒グラフ。${vs.map((x, i) => `${names[i]} ${T(x.s)}`).join('、')}`) });
+    b.start(rowsOf(vs.map((x) => x.s), 5), { label: '問題', desc: `${tsu(n)}の数を、そのままたすと大きな数になる。${CTX[u].each === '人' ? 'A さんから順に、' : 'A から順に、'}棒の高さで見てみよう`, goal: '基準を決めて、計算をらくにする', fig: F.scene({ phase: 'raw' }, `棒グラフ。${vs.map((x, i) => `${names[i]} ${T(x.s)}`).join('、')}`) });
     b.add(ctr(`"基準"→#b{${B.s}${U}}`), {
       label: '基準の線をひく',
       goal: '基準（仮平均）の高さを決める',
@@ -158,7 +158,7 @@ export const base: Sub<Base> = {
     b.add(ctr(`${pMx(S, true)}÷${n}=#c{${mS}}`), {
       label: 'ちがいの平均を出す',
       goal: '出入りをならして、同じ高さにする',
-      desc: `${n} つにならすと、基準より $${mS}$ の高さでそろう`,
+      desc: `${tsu(n)}にならすと、基準より $${mS}$ の高さでそろう`,
       why: why('「ならす」って、どういうこと？', '**多い所から足りない所へ分けて、ぜんぶを同じ高さにする**こと。それが平均。', [{ play: [F.scene({ phase: 'diff' }, '基準とのちがい'), F.scene({ phase: 'level', mean: numOf(m).v, meanS: mS }, 'ならした図')], note: '青の出っぱりが、赤のへこみをうめて、高さがそろう' }]),
       quiz: choose('ちがいの平均は、どう出す？', M(`${pMx(S, true)}÷${n}`), [[M(`${pMx(S, true)}÷${ds.filter((d) => d.v).length === n ? n - 1 : ds.filter((d) => d.v).length}`), ds.some((d) => !d.v) ? 'ちがいが 0 のものも、1つと数えよう。ぜんぶでいくつかな' : 'データはいくつあるか、もう一度数えてみよう'], [M(`${pMx(S, true)}÷${B.s}`), 'いくつ分にならすのかな。データの個数を見よう'], [M(`${pMx(S, true)}×${n}`), '同じ高さに分けるのは、どんな計算かな']]),
       fig: F.scene({ phase: 'level', mean: numOf(m).v, meanS: mS }, `ならすと、どれも基準より ${T(mS)} の高さ`),
@@ -222,7 +222,7 @@ export const basd: Sub<Basd> = {
   },
   text: ({ B, ds, u, w }) => clip(`${w === 'goal' ? '目標' : '基準'} ${T(B.s)}${UT[u]}：${ds.map((d) => T(d.s)).join('、')} の${w === 'mean' ? '平均' : w === 'range' ? '最大と最小の差' : '合計'}`),
   ask: ({ B, ds, u, w }) => ({
-    text: w === 'goal' ? `1日の目標を $${B.s}${UNIT[u]}$ として、${ds.length}日間の${WHAT2[u]}を、目標とのちがいで表した。${ds.length}日間の合計では、目標に届いたかな。` : `${AB[0]} から ${AB[ds.length - 1]} の${ds.length}つの${WHAT2[u]}を、$${B.s}${UNIT[u]}$ を基準にして、基準とのちがいで表した。${w === 'mean' ? '平均を求めよう。' : 'いちばん大きいものと小さいものの差を求めよう。'}`,
+    text: w === 'goal' ? `1日の目標を $${B.s}${UNIT[u]}$ として、${ds.length}日間の${WHAT2[u]}を、目標とのちがいで表した。${ds.length}日間の合計では、目標に届いたかな。` : `${AB[0]} から ${AB[ds.length - 1]} の${tsu(ds.length)}の${WHAT2[u]}を、$${B.s}${UNIT[u]}$ を基準にして、基準とのちがいで表した。${w === 'mean' ? '平均を求めよう。' : 'いちばん大きいものと小さいものの差を求めよう。'}`,
     lines: rowsOf(ds.map((d) => d.s), 6),
   }),
   start: ({ w }) => (w === 'mean' ? '基準とのちがいから、平均を求める' : w === 'range' ? '最大と最小の差を求める' : '合計で、目標に届いたかを調べる'),
@@ -298,7 +298,7 @@ export const basd: Sub<Basd> = {
     b.add(ctr(`${pMx(S, true)}÷${n}=#c{${mS}}`), {
       label: 'ちがいの平均を出す',
       goal: '出入りをならして、同じ高さにする',
-      desc: `${n} つにならすと、基準より $${mS}$ の高さでそろう`,
+      desc: `${tsu(n)}にならすと、基準より $${mS}$ の高さでそろう`,
       why: why('「ならす」って、どういうこと？', '**多い所から足りない所へ分けて、ぜんぶを同じ高さにする**こと。それが平均。', [{ play: [F.scene({ phase: 'diff', vals: false }, alt), F.scene({ phase: 'level', mean: numOf(m).v, meanS: mS, vals: false }, 'ならした図')], note: '青の出っぱりが、赤のへこみをうめて、高さがそろう' }], ds.some((d) => !d.v) ? 'ちがいが $0$ のものも、1つと数える。わる数を減らさないように。' : undefined),
       quiz: choose('ちがいの平均は、どう出す？', M(`${pMx(S, true)}÷${n}`), [[M(`${pMx(S, true)}÷${ds.some((d) => !d.v) ? ds.filter((d) => d.v).length : n - 1}`), ds.some((d) => !d.v) ? 'ぜんぶでいくつあるか、数えてみよう。$0$ も1つだよ' : 'ぜんぶでいくつあるか、もう一度数えてみよう'], [M(`${pMx(S, true)}÷2`), 'いくつ分にならすのかな']]),
       fig: F.scene({ phase: 'level', mean: numOf(m).v, meanS: mS, vals: false }, `ならすと、どれも基準より ${T(mS)}`),

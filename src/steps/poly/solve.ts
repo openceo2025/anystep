@@ -6,11 +6,11 @@ import { choose, steps, why } from '../../kit/build.ts';
 import { calc, calc0, ctr, type Line } from '../../kit/line.ts';
 import { monoCalc, monoCheck, monoMx, monoPic, readMono, type MonoEx } from '../../kit/monocalc.ts';
 import type { KitSolution } from '../../kit/theme.ts';
-import { rExpr, type Vals } from '../../kit/vals.ts';
-import { evalQ, varsOf, type E } from '../../math/ast.ts';
+import { nodesOf, rExpr, type Vals } from '../../kit/vals.ts';
+import { evalQ, parseE, varsOf, type E } from '../../math/ast.ts';
 import { grid, mWidth, mx, row, sym, type M } from '../../math/m.ts';
 import { nMx } from '../../math/num.ts';
-import { monoKey, monoMx as litMx } from '../../math/poly.ts';
+import { monoKey, monoMx as litMx, pMxs, toPoly } from '../../math/poly.ts';
 import { Calc, chu2, firstLook, ndsMx, nodes, polyCheck, varsNd, type G, type Nd, type T } from './calc.ts';
 import { Stage, withStage, type Blk, type Zone } from './tiles.ts';
 import { AZ, valOf } from './whys.ts';
@@ -66,6 +66,17 @@ export function solveMono(ex: MonoEx): KitSolution {
     ...(pic ? { fig: pic.first } : {}),
   });
   const r = monoCalc(b, ex, { line: calc, pic });
+  /* a²a³ のように、数も × も無い式では、問いが1つもつかない。答えの式から、まちがえやすい形を作ってきく */
+  if (!b.asked) {
+    const [t] = toPoly(parseE(nodesOf(r.mx), { what: '式', vars: 'abcdefghijklmnopqrstuvwxyz' })),
+      v = Object.keys(t.m)[0];
+    b.ask(
+      choose('計算すると、どれ？', `$${r.mx}$`, [
+        v ? [`$${pMxs([{ c: t.c, m: { ...t.m, [v]: (t.m[v] ?? 0) + 1 } }])}$`, `$${v}$ が、ぜんぶで何個かけてあるかを数えよう`] : null,
+        [`$${pMxs([{ c: qmul(t.c, Q(2)), m: t.m }])}$`, '文字の前の数は、数どうしをかけたもの。文字が何個あるかとは、べつだよ'],
+      ]),
+    );
+  }
   return b.done({ answer: r.alt ? `$${r.mx}$\n（$${r.alt}$ でもよい）` : `$${r.mx}$`, check: monoCheck(ex, r), doneGoal: '1つの式になった！' });
 }
 export { readMono };
@@ -216,13 +227,16 @@ function solveCol(p: PAB): KitSolution {
         ...(st ? st.show([{ id: 'a', rows: [up.map((t) => st.blk(t))], frame: true, top: n1 }, { id: 'b', rows: [dn.map((t) => st.blk(t))], frame: true, top: n2 }], 'A と B の式をタイルで表した図') : {}),
       });
       const miss = ks.some((k) => !at(up, k) || !at(dn, k));
-      const first = at(dn, ks.find((k) => at(up, k) && at(dn, k)) ?? '');
+      /* 上と下の両方にある項。1つも無いとき（x−3y と 1 など）は、「どこに書く？」の聞き方を変える */
+      const both = ks.find((k) => at(up, k) && at(dn, k)),
+        first = both === undefined ? null : at(dn, both);
       b.add(table(dn, minus ? '−' : '＋'), {
         label: 'たてにならべる',
         goal: '同類項が、たてにそろうようにならべる',
         desc: `$${n1}$ の下に $${n2}$ を書く。同類項の位置をそろえる${miss ? '。無い項の所は、あけておく' : ''}`,
         why: why('なぜ、位置をそろえるの？', 'たてに見て計算できるのは、**同類項どうし**だけ。数の筆算で、位をそろえるのと同じ。', [{ lines: ctr(grid([['', '1', '2', '3'], ['＋）', '', '4', '5'], ['', '1', '6', '8']], { align: 'lrrr', rules: [2] })), note: '数の筆算も、一の位は一の位の下に書く' }], '式に無い項があるときは、そこをあけておこう。左からつめて書くと、ちがう種類の項がならんでしまう。'),
-        quiz: first ? choose(`$${termMx(first)}$ は、どの項の下に書く？`, `$${termMx(at(up, monoKey(first.m))!)}$ の下`, up.filter((t) => monoKey(t.m) !== monoKey(first.m)).map((t) => [`$${termMx(t)}$ の下`, '文字の部分が同じ項の下に書くよ'])) : [],
+        quiz: first ? choose(`$${termMx(first)}$ は、どの項の下に書く？`, `$${termMx(at(up, monoKey(first.m))!)}$ の下`, up.filter((t) => monoKey(t.m) !== monoKey(first.m)).map((t) => [`$${termMx(t)}$ の下`, '文字の部分が同じ項の下に書くよ']))
+          : choose(`$${termMx(dn[0])}$ は、どこに書く？`, 'だれの下でもない、あいている所', up.map((t) => [`$${termMx(t)}$ の下`, '文字の部分がちがう項は、たてにならべても計算できないよ'])),
         merge: {},
         ...(st ? st.show([zone({ rows: [rowOf(up), rowOf(dn)], side: [n1, minus ? `-${n2}` : n2], feet: ks.map(() => '') })], '同類項の位置をそろえて、たてにならべたタイル') : {}),
       });

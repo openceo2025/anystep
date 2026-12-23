@@ -372,7 +372,8 @@ const NOUN = /[一-龠々〆ァ-ヶー）」]$/;
 export function fixUnary(a: M[]): void {
   let prev: M | null = null;
   for (const m of a) {
-    const head = !prev || (prev.k === 's' && (prev.f === 'o' || prev.f === 'e' || prev.f === 'u' || (prev.f === 't' && !NOUN.test(prev.v))));
+    /* 「−8, −1, 6」のように、コンマのあとの − は、ひき算ではなく符号 */
+    const head = !prev || (prev.k === 's' && (/^[,，、]$/.test(prev.v.trim()) || (prev.f === 'o' && prev.v !== '…') || prev.f === 'e' || prev.f === 'u' || (prev.f === 't' && !NOUN.test(prev.v))));
     if (m.k === 's' && m.f === 'o' && (m.v === '+' || m.v === MINUS || m.v === '±')) {
       if (head) m.f = 'u';
     } else if (m.k === 'r' && !head) {
@@ -504,7 +505,10 @@ function rowHTML(a: M[], lead: boolean): string {
 
 const SUPS: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', n: 'ⁿ' };
 /** 分数や累乗を1行で書くとき、中身をかっこでかこむ必要があるか */
-const needsPar = (m: M): boolean => {
+/** 色ペン・わくを外して、中身だけにする（かっこがいるかは、中身で決める） */
+const bare = (m: M): M => (m.k === 'x' ? bare(m.a) : m.k === 'r' && m.a.length === 1 ? bare(m.a[0]) : m);
+const needsPar = (m0: M): boolean => {
+  const m = bare(m0);
   if (m.k === 'r') {
     if (m.a.length === 1) return needsPar(m.a[0]);
     return m.a.some((x) => (x.k === 's' && (x.f === 'o' || x.f === 'u' || x.f === 'e')) || x.k === 'f') || (m.a.filter((x) => x.k === 't').length > 1);
@@ -527,20 +531,20 @@ export function mText(m: M, lead: boolean = true): string {
       return h;
     }
     case 'f': {
-      const w = (x: M, all: boolean): string => (needsPar(x) || (all && x.k === 'r' && x.a.length > 1) ? `(${mText(x).trim()})` : mText(x).trim());
+      const w = (x: M, all: boolean): string => (needsPar(x) || (all && bare(x).k === 'r') ? `(${mText(x).trim()})` : mText(x).trim());
       /* 3/(2b) と (3/2)b を、まちがえないように、分母がかけ算の形なら、かっこをつける */
       return `${w(m.n, false)}/${w(m.d, true)}`;
     }
     case '^': {
       const e = mText(m.e).trim(),
-        b = m.b.k === 'f' || m.b.k === 'r' ? `(${mText(m.b).trim()})` : mText(m.b, lead);
+        b = bare(m.b).k === 'f' || bare(m.b).k === 'r' ? `(${mText(m.b).trim()})` : mText(m.b, lead);
       return b + ([...e].every((c) => SUPS[c]) ? [...e].map((c) => SUPS[c]).join('') : `^(${e})`);
     }
     case '_':
       return mText(m.b, lead) + mText(m.e).trim();
     case 'q': {
       const t = mText(m.a).trim();
-      return m.a.k === 's' ? `√${t}` : `√(${t})`;
+      return bare(m.a).k === 's' ? `√${t}` : `√(${t})`;
     }
     case '(':
       return `${m.o}${mText(m.a).trim()}${m.c}`;
@@ -824,8 +828,12 @@ export function rich(text: string): string {
 }
 /* 式のあとの、はなさない字：単位 → 「だけ」「から」など → 「には」「では」「は」など → 句読点。
  * 「3 もどる」の「も」や「5 はなれた」の「は」は、助詞ではないので、とらない */
+const UNITS =
+  '分間|分後|分前|分|秒間|秒後|秒|時間|時|人分|人|個分|個|つ分|つ(?!ぎ|な|く|け|ま|か)|年後|年前|年生|年|日間|日|か月|週間|歳|才|円|本|枚|冊|回|倍|点|通り|とおり|番目|段|台|組|度|割|軸|座標|行目|行|列目|列|けた|マス|箱|袋|匹|羽|足|票|位|周|歩|問|試合|種類';
 const GLUE = new RegExp(
-  '^ ?(?:(?:cm|mm|km|m|kg|g|mL|dL|L)(?![a-z])[²³]?|[°％%℃]|円|人|個|本|枚|冊|回|倍|点|分|秒|時間|歳|通り|とおり|番目|段|台|組|度|割|軸|座標)?' +
+  '^[ \u00a0]?(?:(?:cm|mm|km|m|kg|g|mL|dL|L)(?![a-z])[²³]?|[°％%℃]|' +
+    UNITS +
+    ')?' +
     '(?:以上|以下|未満|から|より|なら|だけ|ずつ|まで|ごと|ほど)?' +
     '(?:(?:に(?!げ)|で|と(?![おきこなくどるっりじ])|へ)?(?:は(?!なれ|ずす|ずし|さむ|さま|さん|じめ|かる|かっ|ない|み出|ね返)|も(?![どとっうらち]))|の(?![こばびぼせ])|に(?!げ)|と(?![おきこなくどるっりじ])|[がをでや]|へ(?![るらりれっ])|だよ?(?=[。！]))?' +
     '[、。，．）」』！？…]*',
@@ -868,10 +876,13 @@ function marks(parts: string[], text: string): void {
   if (bold) throw new MxError(`太字の ** が閉じていない：${text}`);
   if (pens) throw new MxError(`色ペンの } が無い：${text}`);
 }
+const WITH_UNIT = new RegExp(`(\\d) (?=(?:cm|mm|km|m|kg|g|mL|dL|L|℃)(?![a-z])|(?:${UNITS}))`, 'g');
+/** 文の中の「-3」の、半角のマイナスを、全角の − になおす（式の外に数を書いたとき。名前の「A-1」などは、そのまま） */
+const minus = (s: string): string => s.replace(/(^|[^A-Za-z0-9])-(?=\d)/g, `$1${MINUS}`);
 function richPlain(s: string): string {
-  let h = esc(s).replace(/[\ue000-\ue002\ue010-\ue016]/g, (c) => (c === BO ? '<b>' : c === BC ? '</b>' : c === PC ? '</span>' : `<span class="pen-${PENS[c.charCodeAt(0) - PO]}">`));
+  let h = esc(minus(s)).replace(/[\ue000-\ue002\ue010-\ue016]/g, (c) => (c === BO ? '<b>' : c === BC ? '</b>' : c === PC ? '</span>' : `<span class="pen-${PENS[c.charCodeAt(0) - PO]}">`));
   /* 「A さん」「点 P は」「約 3.1」「3 cm」の間では、折り返さない */
-  h = h.replace(/(^|[^A-Za-z0-9])([A-Z]) (?=[ぁ-ヿ一-龠])/g, '$1$2\u00a0').replace(/約 (?=[\d−])/g, '約\u00a0').replace(/(\d) (?=(?:cm|mm|km|m|kg|g|mL|dL|L|℃)(?![a-z]))/g, '$1\u00a0');
+  h = h.replace(/(^|[^A-Za-z0-9])([A-Z]) (?=[ぁ-ヿ一-龠])/g, '$1$2\u00a0').replace(/約 (?=[\d−])/g, '約\u00a0').replace(WITH_UNIT, '$1\u00a0');
   return h.replace(/\n/g, '<br>');
 }
 /** 文章の記法 → ただの文字 */
@@ -879,7 +890,7 @@ export function richText(text: string): string {
   const parts = text.split('$');
   if (parts.length % 2) marks(parts, text);
   return parts
-    .map((s, i) => (i % 2 ? plain(s) : s.replace(/[\ue000-\ue002\ue010-\ue016]/g, '')))
+    .map((s, i) => (i % 2 ? plain(s) : minus(s.replace(/[\ue000-\ue002\ue010-\ue016]/g, ''))))
     .join('')
     .replace(/\n/g, ' ');
 }

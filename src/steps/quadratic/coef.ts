@@ -156,6 +156,8 @@ function findA(b: Builder, L: Side, R: Side, r: Rad, fig: (n: number, a?: string
   if (at2(1).length === 0) throw new UserError('この解を入れると、a が消えてしまいます。a の値が決まらないので、式か解を見直してください');
   if (!ka || !k0) throw new UserError('a の値に √ が残ってしまいます。式か解を見直してください');
   const a = Q(-k0.n * ka.d, k0.d * ka.n);
+  /* けたの多い a をもとの式にもどすと、√ の中がとても大きな数になって、画面に入らない */
+  if (a.d > 100 || Math.abs(a.n) > 5000) throw new UserError('この解だと、a のけた数が多くなって、途中の式が画面に入りません。解を、もう少しかんたんな数にしてください');
   const QL = putIn(PL, 'a', a),
     QR = putIn(PR, 'a', a);
   if (coefOf(psub(QL, QR), 'x', 2).n === 0) throw new UserError('a を求めると、x の2乗の項が消えてしまいます。式か解を見直してください');

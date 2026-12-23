@@ -2,7 +2,7 @@
 import { Q, Q1, qabs, qadd, qeq, qmul, type Rat } from '../../core/rational.ts';
 import type { Scene } from '../../figure/scene.ts';
 import { coefSum, expandOne, listTerms, plainMx, sumLike, term1, termMx, type Group, type Term } from '../../kit/algebra.ts';
-import { why } from '../../kit/build.ts';
+import { why, tsu } from '../../kit/build.ts';
 import { calc, calc0 } from '../../kit/line.ts';
 import type { Why, WhyBlock } from '../../kit/theme.ts';
 import { evalQ } from '../../math/ast.ts';
@@ -162,10 +162,10 @@ export function whyShare(ts: readonly Term[], d: number): Why {
               { zs: [{ id: 'z', rows, feet: r.map((t) => termMx(t)), dim: Array.from({ length: d - 1 }, (_, i) => i + 1) }], alt: '1行だけを残したタイル' },
             ];
           },
-          `${d} つに分けた1つ分。どの種類のタイルも、$[1/${d}]$ になる`,
+          `${tsu(d)}に分けた1つ分。どの種類のタイルも、$[1/${d}]$ になる`,
         )
       : [];
-  return why('なぜ、全部の項をわるの？', `$${plainMx(ts)}$ の**全体**を ${d} つに分ける。だから、どの項も $${d}$ でわる。`, [...pic, { lines: [calc0(`(${plainMx(ts)})÷${d}`), calc(ts.map((t, i) => `${t.c.n < 0 ? '-' : i ? '+' : ''}[${termMx({ ...t, c: qabs(t.c) })}/${d}]`).join('')), calc(plainMx(r))] }], `$${wrong}$ は、うしろの項をわり忘れたまちがい。`);
+  return why('なぜ、全部の項をわるの？', `$${plainMx(ts)}$ の**全体**を${tsu(d)}に分ける。だから、どの項も $${d}$ でわる。`, [...pic, { lines: [calc0(`(${plainMx(ts)})÷${d}`), calc(ts.map((t, i) => `${t.c.n < 0 ? '-' : i ? '+' : ''}[${termMx({ ...t, c: qabs(t.c) })}/${d}]`).join('')), calc(plainMx(r))] }], `$${wrong}$ は、うしろの項をわり忘れたまちがい。`);
 }
 /** 分数でわる */
 export const whyInvNum = (d: Rat): Why =>

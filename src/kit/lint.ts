@@ -33,6 +33,8 @@ function checkText(where: string, s: string | undefined, out: string[], o: { emp
   if (/-/.test(t.replace(/STEP/g, ''))) out.push(`${where}：半角の - が画面に出る（マイナスは $…$ の中に書くか − を使う）→「${t}」`);
   if (/#[a-g]\{/.test(t)) out.push(`${where}：色ペンの記法が、そのまま画面に出る →「${t}」`);
   if (/<\/?[a-z]/i.test(t)) out.push(`${where}：HTML は書けない →「${t}」`);
+  const tsu = /(?:^|[^0-9.])[1-9][0-9]+ ?つ(?=分|の|に|を|が|は|で|と|ず|あ|$|[、。）])/.exec(t);
+  if (tsu) out.push(`${where}：10以上の数に「つ」がついている（「個」にする）→「${t}」`);
   if (o.max && [...t].length > o.max) out.push(`${where}：長すぎる（${[...t].length}字、${o.max}字まで）→「${t}」`);
 }
 function checkLines(where: string, ls: readonly Line[], out: string[]): void {

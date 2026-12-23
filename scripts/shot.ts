@@ -64,6 +64,14 @@ async function open(b: Browser, path: string, h: number = 740): Promise<Page> {
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
+  /* 問題のコードがまちがっていると、ホームにもどる。気づかずに待たないように、すぐに止める */
+  if (/[?&]q=./.test(path))
+    await page
+      .locator('#c-next')
+      .waitFor({ timeout: 4000 })
+      .catch(() => {
+        throw new Error(`問題を開けませんでした（コードがちがうかもしれません）：${path}`);
+      });
   return page;
 }
 const settle = (p: Page): Promise<void> =>

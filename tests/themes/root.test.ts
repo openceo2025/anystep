@@ -1,6 +1,7 @@
 /* 平方根：答えを、解き方とは別の計算（JavaScript の小数の計算・総当たり・わり算）で確かめる。 */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { lintVals } from '../../src/kit/lint.ts';
 import type { KitSolution } from '../../src/kit/theme.ts';
 import { nodesStr, vals, type Vals } from '../../src/kit/vals.ts';
 import { plain, richText } from '../../src/math/m.ts';
@@ -334,4 +335,16 @@ test('root：解けない入力は、画面に出せる文で断る', () => {
   throwsUser(theme, 'part', ['√9'], ['ab']);
   throwsUser(theme, 'part', ['√2+√3'], ['ab']);
   throwsUser(theme, 'tile', ['3']);
+});
+
+/* でたらめな入力をためす道具（scripts/fuzz.ts）が見つけて、直したもの。また同じ所がこわれたら、ここで気づけるようにする */
+test('root：でたらめな入力で見つけた不具合が、もどっていない', () => {
+  const ok = (k: string, f: string[], o: string[] = []): void => assert.deepEqual(lintVals(theme, vals(k, f, o)).problems, [], `${k} ${f.join(' ; ')}`);
+  ok('sim', ['√{[0/81]}']); // 中身の無い √ という、読めない書き方ができて、落ちていた
+  ok('natk', ['180', '4'], ['z']); // 2乗の数が1行に14個ならんで、はみ出していた
+  ok('sq', ['99']); // 目もりの 9 と 10 が、かさなっていた
+  ok('sim', ['√{122}']);
+  ok('sim', ['-√{[120/25]}']); // √の中の分数が、図の下にはみ出していた
+  ok('cmp', ['4,√{0.25}']);
+  ok('btw', ['√{24}', '12.75'], ['lt', 'lt']);
 });

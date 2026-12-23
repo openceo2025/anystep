@@ -257,9 +257,11 @@ export class Cvs {
   }
   private place(): void {
     const { pts = {}, lines = {}, guides = [] } = this.o,
-      ks = Object.keys(pts).filter((k) => this.has(pts[k].p));
+      seen = Object.keys(pts).filter((k) => this.has(pts[k].p)),
+      /* 点が多くて、数を書かないと決めた点（名札が空）は、置き場所をさがさない */
+      ks = seen.filter((k) => this.label(k));
     const first = Object.values(lines)[0];
-    const base: El[] = [...Object.entries(lines).flatMap(([k, l]) => this.raw(`_${k}`, l)), ...Object.values(this.st).flat(), ...ks.map((k) => dotp(`_${k}`, xy(pts[k].p)))];
+    const base: El[] = [...Object.entries(lines).flatMap(([k, l]) => this.raw(`_${k}`, l)), ...Object.values(this.st).flat(), ...seen.map((k) => dotp(`_${k}`, xy(pts[k].p)))];
     const tags: Tag[] = ks.map((k) => {
       const l = pts[k].by ? lines[pts[k].by!] : first;
       /* 2本の直線が交わる所では、直線と直線の間の、少しはなれた所も使えるようにする */
@@ -273,14 +275,25 @@ export class Cvs {
       };
     });
     /* 点が多いときは、1つずつ順に決める（ぜんぶの組をためすと時間がかかる） */
-    if (tags.length <= 4) spotsAt(this.g, tags).forEach((s, i) => (this.spots[ks[i]] = s));
-    else {
-      const put: El[] = [];
-      tags.forEach((t, i) => {
-        const [s] = spotsAt(this.g, [{ ...t, avoid: [...(t.avoid ?? []), ...put] }]);
-        this.spots[ks[i]] = s;
-        put.push(txt('_', t.p, t.v, { size: 14, ...s }));
-      });
+    const set = (list: readonly Tag[]): void => {
+      if (list.length <= 4) spotsAt(this.g, list).forEach((p, i) => (this.spots[ks[i]] = p));
+      else {
+        const put: El[] = [];
+        list.forEach((t, i) => {
+          const [s] = spotsAt(this.g, [{ ...t, avoid: [...(t.avoid ?? []), ...put] }]);
+          this.spots[ks[i]] = s;
+          put.push(txt('_', t.p, t.v, { size: 14, ...s }));
+        });
+      }
+    };
+    const bad = (): number => sceneProblems(this.g.scene(ks.flatMap((k) => this.dot(k)), '')).length;
+    set(tags);
+    /* となりあう2点で、座標の文字がかさなったままのときは、少しはなれた所も使って決めなおす */
+    const n = bad();
+    if (n) {
+      const old = { ...this.spots };
+      set(tags.map((t) => ({ ...t, cands: [...(t.cands ?? []), ...apart] })));
+      if (bad() >= n) Object.assign(this.spots, old);
     }
   }
   /** 図の中に見える点か */

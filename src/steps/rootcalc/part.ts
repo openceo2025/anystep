@@ -40,7 +40,8 @@ export function readLen(a: readonly EdNode[], name: string, o: { two?: boolean; 
   if (v.some((t) => t.n > 1000 || Math.abs(t.c.n) > 1000 || t.c.d > 100) || x > (o.max ?? 1000)) throw new UserError(`${name}の数が大きすぎます。もう少し小さい数にしてください`);
   /* 1+2 や √2+√8（1つの長さとして使う所）は、計算した形になおしてから使う */
   const one = /^(\d+(\.\d+)?|\d*√\{\d+\}|\[(\d+|\d*√\{\d+\})\/\d+\])$/.test(s);
-  if (!one && (!o.two || /[×÷()^]/.test(s))) return { s: rMx(v), v, x };
+  /* √5−0 のような 0 の項も、とりのぞく（計算する所が無くなって、途中の式が作れない） */
+  if (!one && (!o.two || /[×÷()^]/.test(s) || /(^|[+-])0+(\.0*)?($|[+-])/.test(s))) return { s: rMx(v), v, x };
   if (mWidth(mx(s)) > 9) throw new UserError(`${name}の式が長すぎます。計算した形で入れてください`);
   return { s, v, x };
 }

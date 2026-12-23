@@ -39,6 +39,8 @@ const LONG = 9;
 const size = (s: string): number => [...s].reduce((n, c) => n + (c < '\u0250' ? 0.6 : 1), 0);
 
 /** 長い文節を、空きのあとと、ひらがなから漢字・カタカナ・数に変わる所で、もう1段こまかく切る（「お金」の「お」のあとでは切らない） */
+/** 数や記号のあとの空きで、切らないことば（単位・助詞・「さん」） */
+const STAY = /^(?:さん|くん|[がをにのとはもへで]|から|より|まで|だけ|ずつ|以上|以下|未満|cm|mm|km|kg|m[Lm²³ ]|[°％%℃円人個本枚冊回倍点分秒時歳才年日番段台組度割つ])/;
 function finer(p: string): string[] {
   const out: string[] = [];
   let cur = '';
@@ -46,7 +48,8 @@ function finer(p: string): string[] {
   cs.forEach((c, i) => {
     cur += c;
     const n = cs[i + 1];
-    if (n && (c === ' ' || (/[ぁ-ん]/.test(c) && KANJI.test(n) && cur.trim().length > 1))) {
+    const stay = c === ' ' && /[A-Za-z0-9′°²³]/.test(cs[i - 1] ?? '') && STAY.test(cs.slice(i + 1, i + 4).join(''));
+    if (n && ((c === ' ' && !stay) || (/[ぁ-ん]/.test(c) && KANJI.test(n) && cur.trim().length > 1))) {
       out.push(cur);
       cur = '';
     }

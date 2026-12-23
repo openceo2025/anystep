@@ -4,6 +4,7 @@
  *   notri … 3直線で三角形ができないときの a（ぜんぶ） */
 import { Q, Q0, Q1, qadd, qdiv, qeq, qmul, qneg, qsub, type Rat } from '../../core/rational.ts';
 import { UserError, type EdNode } from '../../core/step.ts';
+import { boxesOf } from '../../figure/planefit.ts';
 import { dotp, sceneProblems, seg, txt, type El, type P2 } from '../../figure/scene.ts';
 import { LinEq, plainMx } from '../../kit/algebra.ts';
 import { choose, steps, why, type Builder } from '../../kit/build.ts';
@@ -226,15 +227,35 @@ export const colMod: Mod<Col> = {
       yk = lin1(Y)[0],
       lab = `${n3}${pair(aMx(X), aMx(Y))}`;
     /* a のある点は、a といっしょに動く。はじめは、直線からはずれた所に「？」で置く */
-    const nudge = Q(xk.n && !yk.n ? (qnum(r[0]) > 0 ? -2 : 2) : l.h ? 2 : l.a.n > 0 ? -3 : 3),
-      k0 = qdiv(nudge, xk.n && (!yk.n || l.h) ? xk : yk.n ? yk : Q1),
-      off: Pt = [qadd(r[0], qmul(xk, k0)), qadd(r[1], qmul(yk, k0))];
-    const C = new Cvs({
-      pts: { L: { p: L, name: nL }, R: { p: R, name: nR }, C: { p: r, v: lab, pen: 'a' }, D: { p: r, name: n3, pen: 'a' } },
-      lines: { f: l },
-      ...(flat ? {} : { stairs: { s: { from: L, to: R } } }),
-      see: [xy(off)],
-    });
+    const draft = (nudge: number): { C: Cvs; loose: El[]; ok: boolean } => {
+      const k0 = qdiv(Q(nudge), xk.n && (!yk.n || l.h) ? xk : yk.n ? yk : Q1),
+        off: Pt = [qadd(r[0], qmul(xk, k0)), qadd(r[1], qmul(yk, k0))];
+      const C = new Cvs({
+        pts: { L: { p: L, name: nL }, R: { p: R, name: nR }, C: { p: r, v: lab, pen: 'a' }, D: { p: r, name: n3, pen: 'a' } },
+        lines: { f: l },
+        ...(flat ? {} : { stairs: { s: { from: L, to: R } } }),
+        see: [xy(off)],
+      });
+      /* 点の名前は、ほかの名札や階段にかさならない所をさがして置く */
+      const dot = dotp('C', xy(off), { pen: 'a', r: 5, hot: true });
+      const at = ([dx, dy]: readonly [number, number]): El[] => [dot, txt('C-t', xy(off), n3, { pen: 'a', size: 15, bold: true, box: true, dx, dy })];
+      const near = [...C.dot('L'), ...C.dot('R'), ...(flat ? [] : C.stair('s')), ...C.guide('L'), ...C.guide('R')];
+      const ways = [[13, -10], [-13, -10], [13, 12], [-13, 12], [0, -17], [0, 17], [22, 0], [-22, 0]] as const;
+      const good = ways.find((w) => !sceneProblems(C.scene([...near, ...at(w)], '')).some((s) => s.includes('C-t')));
+      /* 点そのものが、ほかの点の名札「A(2, −7)」の下にかくれていないか */
+      const [c] = boxesOf(C.g, dot),
+        under = near.filter((e) => e.k === 'txt').some((e) => boxesOf(C.g, e).some((q) => q[0] < c[2] && q[2] > c[0] && q[1] < c[3] && q[3] > c[1]));
+      return { C, loose: at(good ?? ways[0]), ok: !!good && !under };
+    };
+    /* ほかの点のすぐそばに来て、名前がかさなるときは、反対がわや、もっと遠くに置いてみる */
+    const n0 = xk.n && !yk.n ? (qnum(r[0]) > 0 ? -2 : 2) : l.h ? 2 : l.a.n > 0 ? -3 : 3;
+    let plan = draft(n0);
+    for (const n of [-n0, 2 * n0, -2 * n0]) {
+      if (plan.ok) break;
+      const next = draft(n);
+      if (next.ok) plan = next;
+    }
+    const { C, loose } = plan;
     /* 動ける道すじ（a だけが変わったときに通る線） */
     const track = (): El[] => {
       const { g } = C,
@@ -245,14 +266,6 @@ export const colMod: Mod<Col> = {
         t1 = Math.min(ks[0][1], ks[1][1]);
       return [seg('tr', [x + d[0] * t0, y + d[1] * t0], [x + d[0] * t1, y + d[1] * t1], { pen: 'b', w: 1.8, dash: true, o: 0.7, enter: 'fade' })];
     };
-    /* 点の名前は、ほかの名札や階段にかさならない所をさがして置く */
-    const loose = ((): El[] => {
-      const at = ([dx, dy]: readonly [number, number]): El[] => [dotp('C', xy(off), { pen: 'a', r: 5, hot: true }), txt('C-t', xy(off), n3, { pen: 'a', size: 15, bold: true, box: true, dx, dy })];
-      const near = [...C.dot('L'), ...C.dot('R'), ...(flat ? [] : C.stair('s')), ...C.guide('L'), ...C.guide('R')];
-      const ways = [[13, -10], [-13, -10], [13, 12], [-13, 12], [0, -17], [0, 17], [22, 0], [-22, 0]] as const;
-      const good = ways.find((w) => !sceneProblems(C.scene([...near, ...at(w)], '')).some((s) => s.includes('C-t'))) ?? ways[0];
-      return at(good);
-    })();
     const dots = (): El[] => [...C.dot('L'), ...C.dot('R')];
     const way = xk.n && yk.n ? 'a が変わると、ななめに動く' : xk.n ? 'a が変わると、左右に動く' : 'a が変わると、上下に動く';
     const b = steps();

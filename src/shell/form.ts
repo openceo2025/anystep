@@ -71,7 +71,7 @@ function optHTML(f: One, i: number): string {
   return `<span class="fseg" data-o="${i}" role="group" aria-label="${d.name}">${d.items.map((x) => `<button data-v="${x.v}" aria-pressed="${x.v === f.o[i]}">${x.t}</button>`).join('')}</span>`;
 }
 /** 欄や選択のすぐあとの、はなしたくない文字（単位・助詞・句読点・とじかっこ） */
-const STICK = /^ ?(?:cm|mm|km|m|kg|g|mL|dL|L|°|％|%|円|人|個|本|枚|点|回|分|秒|倍|番目|角形)?(?:[はがをにのともでへや]|から|より)?[、。，．）」』？！,)]*/;
+const STICK = /^ ?(?:\/[A-Za-z0-9]{1,2}|(?:cm|mm|km|m|kg|g|mL|dL|L)[²³]?|°|％|%|円|人|個|本|枚|点|回|分|秒|時間|歳|才|年|日|倍|つ|番目|角形)?(?:[はがをにのともでへや]|から|より)?[、。，．）」』？！,)]*/;
 /** 欄のすぐ前の、はなしたくない文字（ひらきかっこ） */
 const OPEN = /[（「『(]+$/;
 /** 型をえらんだときに、欄の置き場所を作る（中身は render が入れる） */
@@ -96,13 +96,23 @@ function layout(): void {
         if (post) ps[i + 1] = (z as string).slice(post.length);
         return [pre, post];
       });
+      const small = (i: number): boolean => {
+        const p = ps[i];
+        return p !== undefined && typeof p !== 'string' && 'f' in p && !['l', 'full'].includes(f.kind.f[p.f].size ?? 'm');
+      };
+      const pairs = (i: number): boolean => i >= 0 && small(i) && small(i + 2) && ps[i + 1] === '' && stick[i][0].endsWith('（') && /^ ?[，、,] ?$/.test(stick[i][1]) && /^ ?）/.test(stick[i + 2][1]);
       const h = ps
         .map((p, i) => {
           if (typeof p === 'string') return ft(p);
           const d = 'f' in p ? f.kind.f[p.f] : null;
           const el = d ? `<span class="fld ${d.size ?? 'm'}" data-f="${(p as { f: number }).f}" role="textbox" tabindex="0" aria-label="${d.name}"></span>` : optHTML(f, (p as { o: number }).o);
           const [pre, post] = stick[i];
-          return pre || post ? `<span class="fnw">${ft(pre)}${el}${ft(post)}</span>` : el;
+          const one = `${ft(pre)}${el}${ft(post)}`;
+          /* 「（□，□）」は、2つの欄をひとまとまりにする（かっこの途中で行が変わると、座標に見えない） */
+          const first = pairs(i),
+            second = pairs(i - 2);
+          if (first || second) return `${first ? '<span class="fnw">' : ''}${one}${second ? '</span>' : ''}`;
+          return pre || post ? `<span class="fnw">${one}</span>` : el;
         })
         .join('');
       const full = ps.some((p) => typeof p !== 'string' && 'f' in p && ['l', 'full'].includes(f.kind.f[p.f].size ?? 'm'));

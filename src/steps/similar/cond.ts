@@ -735,7 +735,7 @@ const multi: Part = {
           desc: `$${nv(w)}'cm'$ に対応する辺の候補は、$${C.length}$ 通り。1つずつ調べる`,
           fresh: true,
           quiz: choose(`$${nv(w)}'cm'$ に対応する辺の候補は、何通り？`, `$${C.length}$ 通り`, [['$1$ 通り', 'いちばん長い辺とは、書いていないよ。ほかの辺でもよいね'], C.length !== 3 ? ['$3$ 通り', '同じ長さの辺があるよ。同じものを、2回数えていないかな？'] : ['$2$ 通り', '3つの辺の、どれに対応してもよいよ']]),
-          why: { title: 'なぜ、1通りではないの？', rule: `$${nv(w)}'cm'$ の辺が、**短い辺かもしれないし、長い辺かもしれない** から。どれに対応するかで、大きさが変わる。`, blocks: [{ play: C.map((i) => tw(qnum(qdiv(w, S[i]))).even({ alt, labs: [...l1, { s: side2[i], v: nv(w), pen: 'e' }] })), note: '同じ $'.concat(`${nv(w)}'cm'$ でも、三角形の大きさがちがう`) }], warn: '1通り見つけて、安心しないこと。' },
+          why: C.length < 2 ? { title: 'どの辺に対応しても、同じなの？', rule: `3つの辺が、どれも $${nv(S[0])}'cm'$ で同じ。だから、**どの辺に対応しても、できる三角形は同じ**。`, blocks: [{ fig: tw(qnum(qdiv(w, S[0]))).even({ alt, labs: [...l1, { s: side2[0], v: nv(w), pen: 'e' }] }), note: '3つの辺の長さがちがう三角形なら、3通りになるよ' }], warn: '同じ長さの辺があるときは、同じものを2回数えないようにしよう。' } : { title: 'なぜ、1通りではないの？', rule: `$${nv(w)}'cm'$ の辺が、**短い辺かもしれないし、長い辺かもしれない** から。どれに対応するかで、大きさが変わる。`, blocks: [{ play: C.map((i) => tw(qnum(qdiv(w, S[i]))).even({ alt, labs: [...l1, { s: side2[i], v: nv(w), pen: 'e' }] })), note: '同じ $'.concat(`${nv(w)}'cm'$ でも、三角形の大きさがちがう`) }], warn: '1通り見つけて、安心しないこと。' },
         });
         const sum = S.reduce((x, y) => qadd(x, y));
         const out = C.map((i, k) => {

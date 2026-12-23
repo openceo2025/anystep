@@ -163,6 +163,11 @@ interface MidP {
   b: Real;
   ns: number[];
 }
+/** 小数や分数が、どの整数の間にあるか */
+const whyPlace = (r: Real, lo: number): Why =>
+  r.v < 0
+    ? why('負の数は、どうならぶの？', `負の数は、$0$ から遠いほど**小さい**。だから $${r.s}$ は、$${nMx(lo)}$ より大きくて、$${nMx(lo + 1)}$ より小さい。`, [{ lines: [ctr(`${-lo - 1}<${r.s.replace(/^-/, '')}<${-lo}`), ctr(`${nMx(lo)}<${r.s}<${nMx(lo + 1)}`)], note: '負の数にすると、ならぶ順が反対になる' }])
+    : why('どの整数の間か、どう見つけるの？', r.dec ? '小数の、**小数点より左の数**を見る。それが、すぐ左にある整数になる。' : '分数は、**小数になおす**と、数直線のどこにあるかが分かる。', [{ lines: [ctr(`${lo}<${r.s}<${lo + 1}`)], note: `$${r.s}$ は、$${lo}$ より大きくて、$${lo + 1}$ より小さい` }]);
 export const mid: Part<MidP> = {
   kind: {
     k: 'mid',
@@ -225,7 +230,7 @@ export const mid: Part<MidP> = {
         if (r.q.d === 1) return;
         const lo = Math.floor(r.v);
         seen.add(pen);
-        b.add(ctr(`${nMx(lo)}<#${pen}{${r.s}}<${nMx(lo + 1)}`), { label: `${nth}の場所`, goal: `$${r.s}$ が、どの整数の間にあるかを調べる`, desc: `$${r.s}$ は、$${nMx(lo)}$ と $${nMx(lo + 1)}$ の間${r.dec ? '' : `（約 $${flo(r.v, 2)}$）`}`, fresh: true, fig: F(0) });
+        b.add(ctr(`${nMx(lo)}<#${pen}{${r.s}}<${nMx(lo + 1)}`), { label: `${nth}の場所`, goal: `$${r.s}$ が、どの整数の間にあるかを調べる`, desc: `$${r.s}$ は、$${nMx(lo)}$ と $${nMx(lo + 1)}$ の間${r.dec ? '' : `（約 $${flo(r.v, 2)}$）`}`, fresh: true, fig: F(0), why: whyPlace(r, lo) });
         return;
       }
       const v = Math.abs(r.v),

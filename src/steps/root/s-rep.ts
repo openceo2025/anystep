@@ -32,7 +32,7 @@ export function readCyc(a: readonly EdNode[], name: string): Cyc | null {
       if (rest.length < 2 * p) continue;
       if ([...rest].some((x, i) => x !== cyc[i % p])) continue;
       if (/^0+$/.test(cyc)) throw new UserError(`${name}は、0 が続いています。... をとって、${int}.${pre} のように入れてください`);
-      if (/^9+$/.test(cyc)) throw new UserError(`${name}は、9 が続いています。9 が続く小数は、1つ上の位にくり上げた数と同じになります`);
+      if (/^9+$/.test(cyc)) throw new UserError(`${name}は、9 が続いています。9 が続く小数は、1つ上の位にくり上げた数と同じになります。ほかの小数を入れてください`);
       const all = Number(int + pre + cyc),
         head = Number(int + pre || '0');
       return { int: String(Number(int)), pre, cyc, neg: sg === '-', q: Q((all - head) * (sg ? -1 : 1), 10 ** pre.length * (10 ** p - 1)) };

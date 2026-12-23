@@ -4,7 +4,7 @@
  * 「きまりだから」で終わらせない。数を入れて値がちがえば、まちがいだと自分でも気づける。 */
 import { Q, Q1, qabs, qadd, qdiv, qeq, qmul, qneg, type Rat } from '../../core/rational.ts';
 import { coefSum, plainMx, termMx, type Term } from '../../kit/algebra.ts';
-import { why } from '../../kit/build.ts';
+import { why, tsu } from '../../kit/build.ts';
 import { pickEnv, type Env } from '../../kit/fracexp.ts';
 import { calc, calc0, ctr, lineWidth, type Line } from '../../kit/line.ts';
 import type { Why, WhyBlock } from '../../kit/theme.ts';
@@ -204,7 +204,7 @@ export function whyDist(k: Rat, ts: readonly Term[], o: { post?: boolean; dec?: 
   const list = ts.map((t) => `$${termMx(t)}$`).join(' にも ');
   const rule0 =
     isI(k) && k.n > 1
-      ? `$${src}$ は「$${plainMx(ts)}$ が **${ka}つ分**」。だから、${ts.map((t) => `$${termMx(t)}$`).join(' も ')} も、${ka}つ分になる。`
+      ? `$${src}$ は「$${plainMx(ts)}$ が **${tsu(ka)}分**」。だから、${ts.map((t) => `$${termMx(t)}$`).join(' も ')} も、${tsu(ka)}分になる。`
       : k.n < 0
         ? `$${kk}$ は、かっこの中の ${list} にもかかる。負の数をかけるので、**符号も全部変わる**。`
         : `かっこの中の式**ぜんたい**を $${kk}$ 倍する。だから、${ts.map((t) => `$${termMx(t)}$`).join(' も ')} も、それぞれ $${kk}$ 倍になる。`;
@@ -236,7 +236,7 @@ export function whyShare(k: Rat, ts: readonly Term[], o: { bar?: boolean } = {})
   const fig = ts.length === 2 && isI(k) && k.n > 0 && isI(a.c) && isI(b.c) && !monoDeg(b.m) && monoDeg(a.m) ? shareScenes(k.n, a.c.n, b.c.n, monoMx(a.m)) : null;
   return why(
     titleOr(`なぜ、全部の項を $${nMx(k)}$ でわるの？`, 'なぜ、全部の項をわるの？'),
-    `$${s}$ を **${n}つに等しく分ける**と考える。${ts.map((t) => `$${termMx({ ...t, c: qabs(t.c) })}$`).join(' も ')} も、それぞれ${n}つに分けることになる。`,
+    `$${s}$ を **${tsu(n)}に等しく分ける**と考える。${ts.map((t) => `$${termMx({ ...t, c: qabs(t.c) })}$`).join(' も ')} も、それぞれ${tsu(n)}に分けることになる。`,
     [
       ...(fig ? [{ play: fig, note: `${n}人で同じずつ分けると、1人分は $${plainMx(out)}$` }] : [{ lines: [calc0(src), calc(ts.map((t, i) => `${i && t.c.n > 0 ? '+' : ''}${t.c.n < 0 ? '-' : ''}[${termMx({ ...t, c: qabs(t.c) })}/${nMx(k)}]`).join('')), calc(plainMx(out))] }]),
       ...cmp({ mx: src, p: polyT(out) }, out, polyT(bad).length ? bad : bad2),
@@ -251,7 +251,7 @@ export function whyInv(r: Rat, src: string, out: string): Why {
   const fig = a.d > 1 ? recipBars(a.n, a.d) : null;
   return why(
     a.d > 1 ? 'なぜ、分数でわると、逆数をかけるの？' : `なぜ、÷${plain(nMx(a))} は ×${plain(nMx(inv))} と同じなの？`,
-    a.d > 1 ? `$1$ の中に $${nMx(a)}$ は $${nMx(inv)}$ 個分ある。だから「$÷${nMx(a)}$」は「$×${nMx(inv)}$」と同じ。` : `${a.n}つに分けた1つ分は、もとの $${nMx(inv)}$ 倍。だから、同じ意味になる。`,
+    a.d > 1 ? `$1$ の中に $${nMx(a)}$ は $${nMx(inv)}$ 個分ある。だから「$÷${nMx(a)}$」は「$×${nMx(inv)}$」と同じ。` : `${tsu(a.n)}に分けた1つ分は、もとの $${nMx(inv)}$ 倍。だから、同じ意味になる。`,
     [...(fig ? [{ play: fig, note: '分母と分子を入れかえた数を、**逆数**という' }] : []), { lines: [calc0(src), calc(out)], note: '変わるのは、わる数と記号だけ' }],
     'ひっくり返すのは、**わる数だけ**。わられるほうの式は、そのまま。',
   );
@@ -294,7 +294,7 @@ export function whyDiv(b: Term, k: Rat): Why {
     l ? `わるのは、係数だけ。$${l}$ は消えないよ。` : undefined,
   );
 }
-const shareLike = (a: number, k: number, l: string): string => `「$${l}$ が${a}個分」を ${k}つに分けると、1つ分は「$${l}$ が${a / k}個分」。`;
+const shareLike = (a: number, k: number, l: string): string => `「$${l}$ が${a}個分」を${tsu(k)}に分けると、1つ分は「$${l}$ が${a / k}個分」。`;
 /** 式の中の、数だけのかけ算・わり算（2×3＋4x の 2×3） */
 export function whyFirst(src: string, r: Term): Why {
   return why(

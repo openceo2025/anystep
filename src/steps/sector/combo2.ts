@@ -3,7 +3,7 @@ import { Q, qadd, qdiv, qmul, qsub, type Rat } from '../../core/rational.ts';
 import { add as vadd, mul, polar, sub, unit, type P2 } from '../../figure/geom.ts';
 import { arc, circ, dotp, poly, seg, txt, type El, type Scene } from '../../figure/scene.ts';
 import { steps, why } from '../../kit/build.ts';
-import { eq } from '../../kit/line.ts';
+import { calc, calc0, eq, lineMinWidth, type Line } from '../../kit/line.ts';
 import { vals } from '../../kit/vals.ts';
 import { qnum } from '../../math/num.ts';
 import { about, ask, askT, CM, CM2, dbl, decOf, Fm, frMx, half, LEN, no, qp, qpMx, qpNum, R360, rDeg, rLen, rOpt, sq, type Def, type Qp } from './base.ts';
@@ -56,6 +56,8 @@ const semiFig = (d: Semi, st = 0): Scene => {
     txt('i1', [r[0], y], d.f.n(d.q) + CM, { pen: 'a', dy: 17, size: 15 }),
   ], `直径ABの半円から、直径AC ${d.f.t(d.p)}cmと直径CB ${d.f.t(d.q)}cmの半円をとった形`);
 };
+/** 左辺＝右辺。けたが多くて1行に入らないときは、2行に分ける */
+const fitEq = (l: string, r: string): Line[] => (lineMinWidth(eq(l, r)) > 23 ? [calc0(l), calc(r)] : [eq(l, r)]);
 const semiK: Def<Semi> = {
   kind: {
     k: 'semi',
@@ -98,7 +100,7 @@ const semiK: Def<Semi> = {
     b.step(eq('"大"', `π×${f.sq(R)}×[1/2]=#d{${f.pi(s0)}}`), { label: '大きい半円の面積', desc: '半径 × 半径 × π の、半分', fresh: true, fig: semiFig(d, 1), why: whyArea(R, f) });
     b.step(eq('"左"', `π×${f.sq(r1)}×[1/2]=#g{${f.pi(s1)}}`), { label: '左の半円の面積', desc: '同じように、円の面積の半分', fresh: true, fig: semiFig(d, 2) });
     b.step(eq('"右"', `π×${f.sq(r2)}×[1/2]=#g{${f.pi(s2)}}`), { label: '右の半円の面積', desc: '同じように、円の面積の半分', fresh: true, fig: semiFig(d, 3) });
-    b.add(eq('"色の部分"', `#d{${f.pi(s0)}}-#g{${f.pi(s1)}}-#g{${f.pi(s2)}}`), { label: '大きい半円からひく', goal: '残りの面積を出す式をつくる', desc: 'どれも π がついているので、前の数だけで計算できる', fresh: true, fig: semiFig(d, 9), why: why('なぜ、今度は1つにまとめられるの？', 'どの項にも π がついている。$5x-x-2x$ のように、**同じ文字の項**と同じにまとめられる。', [{ lines: [eq(`${f.pi(s0)}-${f.pi(s1)}-${f.pi(s2)}`, `(${n(s0)}-${n(s1)}-${n(s2)})π`)] }]) });
+    b.add(eq('"色の部分"', `#d{${f.pi(s0)}}-#g{${f.pi(s1)}}-#g{${f.pi(s2)}}`), { label: '大きい半円からひく', goal: '残りの面積を出す式をつくる', desc: 'どれも π がついているので、前の数だけで計算できる', fresh: true, fig: semiFig(d, 9), why: why('なぜ、今度は1つにまとめられるの？', 'どの項にも π がついている。$5x-x-2x$ のように、**同じ文字の項**と同じにまとめられる。', [{ lines: fitEq(`${f.pi(s0)}-${f.pi(s1)}-${f.pi(s2)}`, `(${n(s0)}-${n(s1)}-${n(s2)})π`) }]) });
     b.add(eq('"色の部分"', `#c{${f.pi(v)}}`), { label: '計算する', goal: 'π の前の数を計算する', desc: `$${n(s0)}-${n(s1)}-${n(s2)}=${n(v)}$ だから、$${f.pi(v)}$`, quiz: ask('面積は、どれ？', f.pi(v), [[f.pi(qsub(s0, s1)), '右の半円も、ひこう'], [n(v), 'π をつけ忘れているよ'], [f.pi(qadd(qadd(s0, s1), s2)), 'とりのぞくのだから、ひき算だよ']]) });
     return b.done({ answer: `$${f.pi(v)}${CM2}$`, check: `およそ $${about(qnum(v) * Math.PI)}${CM2}$。大きい半円（およそ $${about(qnum(s0) * Math.PI)}${CM2}$）より小さく、図の見た目とも合っている！`, doneGoal: '色の部分の面積が求められた！' });
   },

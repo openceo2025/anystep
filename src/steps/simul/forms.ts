@@ -5,7 +5,7 @@
 import { Q0, Q1, qabs, qadd, qdiv, qeq, qmul, qneg, type Rat } from '../../core/rational.ts';
 import { UserError, type EdNode } from '../../core/step.ts';
 import { cards, expandAll, itemsOf, plainMx, term1, tid, varsOfItems, type Item, type Term } from '../../kit/algebra.ts';
-import { choose, steps, why } from '../../kit/build.ts';
+import { choose, steps, why, tsu } from '../../kit/build.ts';
 import { ctr, eq, type Line } from '../../kit/line.ts';
 import { Simul, plugMx } from '../../kit/simul.ts';
 import type { FieldDef, WhyBlock } from '../../kit/theme.ts';
@@ -349,6 +349,8 @@ function rside(nodes: readonly EdNode[], name: string): RTerm[] {
     const t = rterm(q.e, q.s);
     const v = t.x === -1 && t.y === 0 ? 'x' : t.x === 0 && t.y === -1 ? 'y' : t.x === 0 && t.y === 0 ? '' : null;
     if (v === null) throw new UserError(t.x > 0 || t.y > 0 ? 'x と y は、分母に入れてください。分母に文字が無い式は、「連立方程式」の型で解けます' : NOT);
+    /* 0/y は、y が何でも 0。タイルにも書けないので、とって入れてもらう */
+    if (v && !t.c.n) throw new UserError(`${name}に、分子が 0 の分数があります。0 をどんな数でわっても 0 なので、その項をとってから入れてください`);
     return { c: t.c, v, id: tid(), dec: q.e.k === 'n' && q.e.f === 'd' };
   });
 }
@@ -437,7 +439,7 @@ export const recip: Sub<RecipP> = {
       fig: T.start,
       why: why('分母に文字があるときは、どう考えるの？', '$[1/x]$ を**1つの文字**とみれば、いつもの形になる。', [
         { fig: T.start, note: '$[1/x]$ のタイルと、$[1/y]$ のタイル。$x$ と $y$ のタイルのときと、ならび方は同じ' },
-        ...(many ? [{ text: `$${rMx({ ...many, c: { n: Math.abs(many.c.n), d: 1 } }, true)}$ は、$[1/${many.v}]$ が${Math.abs(many.c.n)}つ分。$${rMx({ ...many, c: { n: Math.abs(many.c.n), d: 1 } }, true)}=${Math.abs(many.c.n)}×[1/${many.v}]$ だよ。` }] : []),
+        ...(many ? [{ text: `$${rMx({ ...many, c: { n: Math.abs(many.c.n), d: 1 } }, true)}$ は、$[1/${many.v}]$ が${tsu(Math.abs(many.c.n))}分。$${rMx({ ...many, c: { n: Math.abs(many.c.n), d: 1 } }, true)}=${Math.abs(many.c.n)}×[1/${many.v}]$ だよ。` }] : []),
       ]),
     });
     const good = srcOf(S.eqs[0]);
@@ -448,7 +450,7 @@ export const recip: Sub<RecipP> = {
       desc: '$[1/x]=\\X$、$[1/y]=\\Y$ とおくと、$\\X$ と $\\Y$ だけの式になる',
       fig: T.tiles.next({ ...startView(S), ms: 1500 }).fig,
       quiz: choose('$[1/x]=\\X$、$[1/y]=\\Y$ とおくと、①は？', `$${good}$`, [
-        many && many === t1 && [`$[1/${many.c.n}]${good.replace(/^-?\d*/, '')}$`, `$${rMx(many, true)}$ は、$[1/${many.v}]$ が $${nMx({ n: Math.abs(many.c.n), d: 1 })}$ つ分だよ`],
+        many && many === t1 && [`$[1/${many.c.n}]${good.replace(/^-?\d*/, '')}$`, `$${rMx(many, true)}$ は、$[1/${many.v}]$ が $${nMx({ n: Math.abs(many.c.n), d: 1 })}$ ${Math.abs(many.c.n) < 10 ? 'つ' : '個'}分だよ`],
         [`$[1/\\X]${t2 && t2.c.n < 0 ? '-' : '+'}[1/\\Y]=${rPlain(e[0].R)}$`, '$\\X$ は、$[1/x]$ そのもの。もう分数の形にはしないよ'],
         [`$${good.replace(/=.*$/, '')}=0$`, '右辺の数は、そのまま残そう'],
       ]),

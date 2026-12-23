@@ -18,7 +18,7 @@ import { make } from './make.ts';
 import { points } from './points.ts';
 import { ASKS, askText, readDeg, solveDeg, type PDeg } from './read.ts';
 import { checkAB, checkHole, holeMx, nameMx, readExpr, readMono, solveAB, solveCalc, solveHole, solveMono, type PAB, type PHole } from './solve.ts';
-import { condMx, readEqual, readRatio, readVal, solveRatio, solveVal, type PRatio, type PVal } from './val.ts';
+import { condMx, fitRows, readEqual, readRatio, readVal, solveRatio, solveVal, type PRatio, type PVal } from './val.ts';
 
 export type P = { k: 'calc'; e: E; s: string } | { k: 'mono'; e: E; s: string } | { k: 'ab'; p: PAB; sa: string; sb: string } | { k: 'hole'; p: PHole } | { k: 'deg'; p: PDeg } | { k: 'val'; p: PVal } | { k: 'ratio'; p: PRatio };
 
@@ -213,6 +213,7 @@ export const theme: Theme<P> = {
         const e = readExpr(v, 0, '式');
         readMono(e);
         const s = nodesStr(v.f[0]);
+        if (/^[-+\d.()[\]/]+$/.test(s)) throw new UserError('数が1つだけで、計算する所がありません。3a×4b や 6ab÷2a のような式を入れてください');
         if (mWidth(mx(s)) > 19) throw new UserError('式が長すぎます。2つに分けて入れてください');
         return { k: 'mono', e, s };
       }
@@ -306,7 +307,7 @@ export const theme: Theme<P> = {
       case 'hole':
         return solveHole(p.p);
       case 'val':
-        return solveVal(p.p);
+        return fitRows(solveVal(p.p));
       case 'ratio':
         return solveRatio(p.p);
       case 'deg':

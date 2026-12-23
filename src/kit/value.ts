@@ -3,7 +3,7 @@
  *   sameValue('$2x+3$', '$3+2x$')  → '='   いつも同じ値
  *   sameValue('$2x=6$', '$x=3$')   → '~'   同じ意味の等式（両辺の差が、いつも何倍かのちがいだけ）
  *   sameValue('$2x$', '$x^2$')     → ''    ちがう（か、読めない）
- *   chooseVal(問い, 正解, まちがい)          choose と同じ。ただし、値が正解と等しい「まちがい」を除く
+ *   chooseVal(問い, 正解, まちがい)          choose と同じ。ただし、値が正解と等しい「まちがい」と、まちがいどうしで値が等しいものを除く
  *
  * まちがいの式が、数のぐうぜんで正しい値になることがある（半径 2 の円では、円周の式 2π×2 と、面積の式 π×2² が等しい）。
  * それをえらんだ人に「ちがうよ」と言ってしまわないための部品。
@@ -16,7 +16,7 @@ import type { Quiz } from './theme.ts';
 
 /** 色ペン・札・わく・id を外し、中身だけにする。立体の文字やことばは、« » に入れておく */
 function strip(s: string): string {
-  let out = s;
+  let out = s.replace(/ℓ/g, 'l');
   for (let i = 0; i < 12; i++) {
     const next = out
       .replace(/(?:[#&$][a-z](?:@[^{}]*)?|!|@[A-Za-z0-9_-]+)\{((?:[^{}]|\{[^{}]*\})*)\}/g, (_, x: string) => `(${x})`)
@@ -197,4 +197,4 @@ export function sameValue(a: string, b: string): '=' | '~' | '' {
 }
 
 /** 選択肢を作る。値が正解と等しいまちがいと、同じ意味の等式になるまちがいを除く（choose と同じ使い方） */
-export const chooseVal = (q: string, ok: string, ng: readonly (Ng | null | undefined | false)[], good?: string): Quiz[] => choose(q, ok, ng, good, (a, b) => !!sameValue(a, b));
+export const chooseVal = (q: string, ok: string, ng: readonly (Ng | null | undefined | false)[], good?: string): Quiz[] => choose(q, ok, ng, good, (a, b) => !!sameValue(a, b), (a, b) => sameValue(a, b) === '=');

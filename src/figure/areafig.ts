@@ -1102,6 +1102,8 @@ export function pairFig(F: readonly PT[], G: readonly PT[], n: number, o: PairOp
       sum = ws.reduce((a, b) => a + b, 0),
       kk = Math.min(1, (PW - 8) / sum);
     let lx = (PW - sum * kk) / 2;
+    /* 分数は背が高い。上の番号（①②…）にかさならないように、少し下に書く */
+    const deep = all.some((s) => s.includes('[')) ? 10 : 0;
     ws.forEach((w, i) => {
       const cx = lx + (w * kk) / 2;
       lx += w * kk;
@@ -1109,13 +1111,13 @@ export function pairFig(F: readonly PT[], G: readonly PT[], n: number, o: PairOp
         /* まだかけていない組は、書く場所だけを点線で見せる */
         if (n > 0 || o.mark === 'front') {
           lab.push(txt(`ln${i}`, at(cx, 176), MARU[i], { pen: 'g', size: 12, enter: 'fade' }));
-          els.push(boxAt(`lb${i}`, cx - Math.min(17, w * kk * 0.4), 185, Math.min(34, w * kk * 0.8), 24, { pen: 'g', w: 1.2, dash: true, fill: 0.02, enter: 'fade' }));
+          els.push(boxAt(`lb${i}`, cx - Math.min(17, w * kk * 0.4), 185 + deep, Math.min(34, w * kk * 0.8), 24, { pen: 'g', w: 1.2, dash: true, fill: 0.02, enter: 'fade' }));
         }
         return;
       }
-      lab.push(txt(`ln${i}`, at(cx, 176), list[i].no, { pen: list[i].pen, size: 12, enter: 'pop' }), txt(`ls${i}`, at(cx, 197), list[i].s, { pen: list[i].pen, size: 18 * kk, bold: true, enter: 'pop' }));
+      lab.push(txt(`ln${i}`, at(cx, 176), list[i].no, { pen: list[i].pen, size: 12, enter: 'pop' }), txt(`ls${i}`, at(cx, 197 + deep), list[i].s, { pen: list[i].pen, size: 18 * kk, bold: true, enter: 'pop' }));
     });
-    H = 214;
+    H = deep ? 232 : 214;
   }
   const S = (ts: readonly PT[]): string => say(ts.map((t, i) => areaMx(t, i === 0)).join(''));
   return paper([...els, ...lab], H, o.alt ?? `(${S(F)})(${S(G)}) の、かける組を弧で結んだ図。${list.map((l) => l.no + say(l.s)).join('、')}`);

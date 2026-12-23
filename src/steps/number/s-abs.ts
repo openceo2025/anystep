@@ -9,7 +9,7 @@ import type { KitSolution, Why } from '../../kit/theme.ts';
 import { Q, rOpt, vals } from '../../kit/vals.ts';
 import { nMx } from '../../math/num.ts';
 import { abS, choose, clip, cN, csv, dMx, fine, listT, M, numOf, penOf, rN, rNs, T, weigh, type Num, type Sub } from './base.ts';
-import { NLine, Vert } from './figs.ts';
+import { NLine, Vert, wpx } from './figs.ts';
 
 const G = '絶対値と大小';
 
@@ -259,13 +259,18 @@ function rangeSolve(o: { q: string; segs: Seg[]; read: { line: string; label: st
   const L = new NLine(vs, { flags: segs.flatMap((g, i) => [endName(g.lo, `lo${i}`), endName(g.hi, `hi${i}`)]), rows: !o.read ? 1.6 : segs.length > 1 ? 2.7 : 1.7 });
   /* 範囲が2つに分かれるときは、近いほうのさかいめ（灰色）と、遠いほうのさかいめ（緑）を、段を分けて見せる */
   const nearV = segs.length > 1 ? Math.min(...vs.map(Math.abs)) : -1;
+  /* 近いほうのさかいめが 0 にとても近いと（1.5 と 45 など）、左右の矢印の数がかさなる。足りない分だけ、左右へずらす */
+  const near = (id: string, n: Num): El[] => {
+    const lack = wpx(abS(n.s), 13.5) + 5 - nearV * L.unit;
+    return L.arrow(id, 0, n.v, 0, abS(n.s), 'g').map((e) => (e.k === 'txt' && lack > 0 ? { ...e, dx: (e.dx ?? 0) + (Math.sign(n.v) * lack) / 2 } : e));
+  };
   const dots = all.length <= 31 && L.unit > 8;
   const fig = (k: number): Scene =>
     L.scene(
       [
         ...(k >= 2 ? segs.map((g, i) => L.band(`bd${i}`, g.lo.v, g.hi.v, 'c')) : []),
         dotp('o', [0, 0], { r: k ? 4 : 5.5, hot: k === 0 }),
-        ...(k === 1 ? segs.flatMap((g, i) => [g.lo, g.hi].flatMap((n, j) => (n.v ? (Math.abs(n.v) === nearV ? L.arrow(`k${i}${j}`, 0, n.v, 0, abS(n.s), 'g') : L.arrow(`k${i}${j}`, 0, n.v, segs.length > 1 ? 1 : 0, abS(n.s), 'c')) : []))) : []),
+        ...(k === 1 ? segs.flatMap((g, i) => [g.lo, g.hi].flatMap((n, j) => (n.v ? (Math.abs(n.v) === nearV ? near(`k${i}${j}`, n) : L.arrow(`k${i}${j}`, 0, n.v, segs.length > 1 ? 1 : 0, abS(n.s), 'c')) : []))) : []),
         ...(k >= 2 ? segs.flatMap((g, i) => [...L.flag(`lo${i}`, { hollow: !g.loIn, hot: k === 2, pen: 'b' }), ...L.flag(`hi${i}`, { hollow: !g.hiIn, hot: k === 2, pen: 'b' })]) : []),
         ...(k >= 3 && dots ? all.map((v) => dotp(`i${v}`, [v, 0], { pen: v === 0 ? 'k' : penOf(v), r: 4.6, hot: true })) : []),
       ],

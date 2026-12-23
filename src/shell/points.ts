@@ -5,7 +5,7 @@ import { track } from '../core/metrics.ts';
 import type { Lab, Point } from '../kit/theme.ts';
 import { lineHTML } from '../kit/line.ts';
 import type { Vals } from '../kit/vals.ts';
-import { rich } from '../math/m.ts';
+import { rich, richText } from '../math/m.ts';
 import { createStage, type Stage } from './stage.ts';
 import { fitBox, onRefit } from './view.ts';
 
@@ -106,10 +106,16 @@ export function whenSeen(el: HTMLElement, f: () => void): void {
 function mountLab(box: HTMLElement, st: Stage, lab: Lab): void {
   const v: Record<string, number> = Object.fromEntries(lab.params.map((p) => [p.id, p.init]));
   const show = (x: number, p: Lab['params'][number]): string => (p.fmt ? p.fmt(x) : String(Math.round(x * 1000) / 1000)).replace(/^-/, '−');
+  /* 名前と値が長いと、つまみの線が短くなって動かしにくい。そのときは、名前と値を上の段に出して、つまみを1段ぜんぶの幅にする */
+  const em = (s: string): number => [...s].reduce((n, c) => n + (c < '\u0250' ? 0.56 : 1), 0);
+  const roomy = (p: Lab['params'][number]): string => {
+    const w = em(richText(p.name)) * 14.5 + Math.max(...[p.min, p.init, p.max].map((x) => em(show(x, p)))) * 18;
+    return w > 96 ? ' two' : w > 62 ? ' two-s' : '';
+  };
   box.innerHTML = `${lab.hint ? `<p class="labhint">${IC.hand}<span>${rich(lab.hint)}</span></p>` : ''}<div class="labsay" aria-live="polite"></div>${lab.params
     .map(
       (p) =>
-        `<div class="labp" data-p="${p.id}"><span class="ln">${rich(p.name)}</span><button data-d="-1" aria-label="へらす">−</button><input type="range" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.init}" aria-label="${p.name.replace(/\$/g, '')}"><button data-d="1" aria-label="ふやす">+</button><output></output></div>`,
+        `<div class="labp${roomy(p)}" data-p="${p.id}"><span class="ln">${rich(p.name)}</span><button data-d="-1" aria-label="へらす">−</button><input type="range" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.init}" aria-label="${p.name.replace(/\$/g, '')}"><button data-d="1" aria-label="ふやす">+</button><output></output></div>`,
     )
     .join('')}`;
   const say = box.querySelector<HTMLElement>('.labsay')!;

@@ -76,7 +76,7 @@ export function readP(v: Vals): P {
       const eqs = v.f.map((f, i) => {
         const [l, r] = rSides(f, A_NAMES[i]);
         const e = { L: side(l, `${A_NAMES[i]} の左辺`, 'x'), R: side(r, `${A_NAMES[i]} の右辺`, 'x') };
-        if (Math.max(pdeg(toPoly(e.L.e)), pdeg(toPoly(e.R.e))) > 3) throw new UserError('4乗より大きい項のある式は、使えません。3乗までにしてください');
+        if (Math.max(pdeg(toPoly(e.L.e)), pdeg(toPoly(e.R.e))) > 3) throw new UserError('4乗や、それより大きい項のある式は、使えません。3乗までの式にしてください');
         if (!/x/.test(e.L.s + e.R.s)) throw new UserError(`${A_NAMES[i]} に、x がありません。x のある式を入れてください`);
         return e;
       });

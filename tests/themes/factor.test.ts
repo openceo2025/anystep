@@ -1,7 +1,8 @@
 /* 因数分解：答えを、別の方法（文字に数を代入・総当たり）で確かめる。 */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { nodesStr } from '../../src/kit/vals.ts';
+import { lintVals } from '../../src/kit/lint.ts';
+import { nodesStr, vals } from '../../src/kit/vals.ts';
 import { theme } from '../../src/steps/factor/theme.ts';
 import { checkTheme, mathIn, problems, solveOf, throwsUser } from '../theme-kit.ts';
 import { valueAt } from '../kit.factors.test.ts';
@@ -207,4 +208,10 @@ test('factor：まちがいさがしの見分け（合っている答えを、�
     ['x^2+9', '(x+3)(x-3)', /まちがっている。.*これ以上因数分解できない/],
   ] as const)
     assert.match(solveOf(theme, 'chk', [q, a]).answer, say, `${q} → ${a}`);
+});
+
+/* でたらめな入力をためす道具（scripts/fuzz.ts）が見つけて、直したもの。また同じ所がこわれたら、ここで気づけるようにする */
+test('factor：でたらめな入力で見つけた不具合が、もどっていない', () => {
+  const ok = (k: string, f: string[], o: string[] = []): void => assert.deepEqual(lintVals(theme, vals(k, f, o)).problems, [], `${k} ${f.join(' ; ')}`);
+  ok('fac', ['xy+xy-1']); // 問いが1つも無かった
 });

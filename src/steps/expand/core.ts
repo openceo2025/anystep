@@ -226,7 +226,7 @@ export function readP(v: Vals): P {
         G = rTerms(v.f[1], '2つめの式', 4),
         t = rMono(v.f[2], '係数を求める項');
       if (F.length < 2 || G.length < 2) throw err('どちらの式も、項を2つ以上にしてください');
-      if (isNumT(t)) throw err('係数を求める項は、x² や xy のように、文字の部分を入れてください');
+      if (isNumT(t)) throw err('係数を求める項には、x² や xy のような、文字のある項を入れてください');
       if (!qeq(t.c, Q(1))) throw err('係数を求める項は、数をつけずに、文字の部分だけを入れてください（例：x²）');
       if (monoDeg(t.m) > 6) throw err('係数を求める項の次数が高すぎます。6次までにしてください');
       const s = `(${sumMx(F)})(${sumMx(G)})`;

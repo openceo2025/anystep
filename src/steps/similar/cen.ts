@@ -8,7 +8,7 @@ import type { Quiz } from '../../kit/theme.ts';
 import { nodesStr, rNum, rOpt, vals, type Vals } from '../../kit/vals.ts';
 import type { Pen } from '../../math/m.ts';
 import { clamp } from './defs.ts';
-import { sheet, sideTag, type SLab } from './fig.ts';
+import { hit, sheet, sideTag, type SLab } from './fig.ts';
 import type { Job, Part } from './job.ts';
 import { whyCross } from './len.ts';
 import { rLen } from './nest.ts';
@@ -215,9 +215,17 @@ class Rays {
     const from = this.k > 0 ? P : P.map(() => O);
     const M = R.map((r, i) => lerpP(from[i], r, Math.max(0, img)));
     if (o.tri) els.push(poly('q', M, { pen: 'b', fill: 0.17, w: 2.8, enter: 'none' }));
+    const nm = (id: string, p: P2, v: string, c: P2, pen: Pen): El => {
+      const r = (dirOf(c, p) * Math.PI) / 180;
+      return txt(id, p, v, { dx: clamp(p[0] + 14 * Math.cos(r), 11, 332) - p[0], dy: p[1] - clamp(p[1] + 14 * Math.sin(r), 9, this.h - 9), pen, size: 15, box: true, enter: 'none' });
+    };
+    const vs = [...P.map((p, i) => nm(`vp${i}`, p, AB1[i], this.g, 'a')), ...(img >= 0.6 ? M.map((p, i) => nm(`vq${i}`, p, AB2[i], this.gr, 'b')) : [])];
     const tag = (id: string, a: P2, b: P2, l: { v: string; pen?: Pen }, c: P2): void => {
       els.push(seg(`${id}l`, a, b, { pen: l.pen ?? 'c', w: 5, enter: 'fade' }));
-      if (l.v) els.push(sideTag(`${id}t`, a, b, l.v, c, { pen: l.pen ?? 'c', at: id === 'LAB' && Math.abs(this.k) < 1 && this.k > 0 ? 0.26 : 0.5 }));
+      if (!l.v) return;
+      /* 2つの三角形がかさなっていると、辺の長さが、もう1つの三角形の頂点の名前にかさなることがある。辺にそって、あいている所へずらす */
+      const cand = [id === 'LAB' && Math.abs(this.k) < 1 && this.k > 0 ? 0.26 : 0.5, 0.5, 0.36, 0.64, 0.24, 0.76].map((at) => sideTag(`${id}t`, a, b, l.v, c, { pen: l.pen ?? 'c', at }));
+      els.push(cand.find((e) => !vs.some((v) => hit(e, v))) ?? cand[0]);
     };
     for (const l of o.labs ?? []) {
       const im = l.s.includes('′'),
@@ -231,13 +239,9 @@ class Rays {
       els.push(dim(`D${d.to}${d.img ? 'q' : 'p'}`, s, e, d.v, { off: d.off ?? 16, pen: d.pen ?? 'c' }));
     }
     if (!o.hideO) els.push(dotp('O', O, { pen: 'e', r: 5 }), txt('vO', O, 'O', { dx: this.k > 0 ? -13 : 0, dy: this.k > 0 ? 4 : 16, pen: 'e', size: 15 }));
-    const nm = (id: string, p: P2, v: string, c: P2, pen: Pen): El => {
-      const r = (dirOf(c, p) * Math.PI) / 180;
-      return txt(id, p, v, { dx: clamp(p[0] + 14 * Math.cos(r), 11, 332) - p[0], dy: p[1] - clamp(p[1] + 14 * Math.sin(r), 9, this.h - 9), pen, size: 15, box: true, enter: 'none' });
-    };
-    P.forEach((p, i) => els.push(nm(`vp${i}`, p, AB1[i], this.g, 'a')));
+    els.push(...vs.slice(0, 3));
     if (img >= 0) M.forEach((p, i) => els.push(dotp(`dq${i}`, p, { pen: 'b', r: 4, ...(o.hot === i ? { hot: true } : {}) })));
-    if (img >= 0.6) M.forEach((p, i) => els.push(nm(`vq${i}`, p, AB2[i], this.gr, 'b')));
+    els.push(...vs.slice(3));
     return sheet(this.h, o.alt ?? '点 O から、三角形 ABC の頂点を通る直線をひき、相似な三角形をかいた図', els);
   }
 }
@@ -408,10 +412,10 @@ const cfind: Part = {
         b.add([ctr(`OA:AA′=${m}:${opp ? `(${m}+${n})` : n > m ? `(${n}-${m})` : `(${m}-${n})`}=${m}:${w}`), ctr(`#e{x}:${nv(d)}=${m}:${w}`)], {
           label: 'AA′ の比を出す',
           goal: '長さの分かっている AA′ と、OA をくらべる',
-          desc: `図を見ると、$AA′$ は $${opp ? `${m}+${n}` : n > m ? `${n}-${m}` : `${m}-${n}`}=${w}$ つ分。$OA$ を $x$ とおく`,
+          desc: `図を見ると、$AA′$ は $${opp ? `${m}+${n}` : n > m ? `${n}-${m}` : `${m}-${n}`}=${w}$ ${w < 10 ? 'つ' : '個'}分。$OA$ を $x$ とおく`,
           fresh: true,
           fig: r.fig({ ...all, ray: 1, dims: opp ? [{ to: 0, v: `${m}`, pen: 'c', off: 16 }, { to: 0, img: true, v: `${n}`, pen: 'd', off: -16 }] : [{ to: 0, v: `${m}`, pen: 'c', off: n > m ? 16 : 38 }, { to: 0, img: true, from: 'P', v: `${w}`, pen: 'e', off: n > m ? 16 : -16 }] }),
-          quiz: choose('$AA′$ は、比でいうと何つ分？', `$${w}$ つ分`, [[`$${opp ? Math.abs(n - m) || w + 1 : m + n}$ つ分`, opp ? '$O$ は、$A$ と $A′$ の間にあるよ。図で、たすのか、ひくのか見よう' : '$O$ は、外にあるよ。図で、たすのか、ひくのか見よう'], [`$${n}$ つ分`, 'それは $OA′$ の分だよ'], [`$${m}$ つ分`, 'それは $OA$ の分だよ']].filter((x) => x[0] !== `$${w}$ つ分`) as [string, string][]),
+          quiz: choose('$AA′$ は、比でいうと何つ分？', `$${w}$ ${w < 10 ? 'つ' : '個'}分`, [[`$${opp ? Math.abs(n - m) || w + 1 : m + n}$ ${(opp ? Math.abs(n - m) || w + 1 : m + n) < 10 ? 'つ' : '個'}分`, opp ? '$O$ は、$A$ と $A′$ の間にあるよ。図で、たすのか、ひくのか見よう' : '$O$ は、外にあるよ。図で、たすのか、ひくのか見よう'], [`$${n}$ ${n < 10 ? 'つ' : '個'}分`, 'それは $OA′$ の分だよ'], [`$${m}$ ${m < 10 ? 'つ' : '個'}分`, 'それは $OA$ の分だよ']].filter((x) => x[0] !== `$${w}$ ${w < 10 ? 'つ' : '個'}分`) as [string, string][]),
           why: { title: 'なぜ、比をたしたりひいたりするの？', rule: '長さが分かっているのは $AA′$ だけ。だから、$AA′$ が **比でいうと何つ分か** を先に出す。', blocks: [{ lines: [ctr(opp ? `AA′=OA+OA′"："${m}+${n}=${w}` : n > m ? `AA′=OA′-OA"："${n}-${m}=${w}` : `AA′=OA-OA′"："${m}-${n}=${w}`)], note: '3つの点は、1本の直線の上にある' }], warn: '$OA′$ と $AA′$ を、取りちがえないこと。はじまりの点を見よう。' },
         });
         const x = prop(b, Q(m), Q(w), d, false, "'cm'", (z) => r.fig({ ...all, ray: 1, dims: [{ to: 0, v: z, pen: 'e', off: far1 }] }), 'OA');

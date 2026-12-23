@@ -8,9 +8,10 @@ import { sceneProblems, type Scene } from '../../src/figure/scene.ts';
 import { termsOf } from '../../src/kit/algebra.ts';
 import { steps } from '../../src/kit/build.ts';
 import { eq, lineText, type Line } from '../../src/kit/line.ts';
+import { lintVals } from '../../src/kit/lint.ts';
 import { answerOf, checkBy, formulaMx, judge, mistakes, Multi, multOf, sameMul, sumMx, type Form } from '../../src/kit/multi.ts';
 import type { KitSolution } from '../../src/kit/theme.ts';
-import { nodesStr, type Vals } from '../../src/kit/vals.ts';
+import { nodesStr, vals, type Vals } from '../../src/kit/vals.ts';
 import { toM, type M } from '../../src/math/m.ts';
 import { theme } from '../../src/steps/expand/theme.ts';
 import { checkTheme, mathIn, problems, solveOf, throwsUser } from '../theme-kit.ts';
@@ -431,7 +432,7 @@ test('expand：解けない入力は、画面に出せる文で断る', () => {
   throwsUser(theme, 'col', ['x+3', 'y+2'], [], '筆算');
   throwsUser(theme, 'chk', ['x+3', 'x^2'], [], 'かっこのある式');
   throwsUser(theme, 'chk', ['(x+3)^2', 'y^2+9'], [], '無い文字');
-  throwsUser(theme, 'coef', ['x+1', 'x+2', '5'], [], '文字の部分');
+  throwsUser(theme, 'coef', ['x+1', 'x+2', '5'], [], '文字のある項');
   throwsUser(theme, 'coef', ['x+1', 'x+2', '2x'], [], '数をつけずに');
 });
 
@@ -515,4 +516,12 @@ test('areafig：長方形にできる式・できない式', () => {
   assert.ok(!fits(T('x+2'), T('x-3y+1')), '3項で負の項があれば、長方形にしない');
   assert.deepEqual(sceneProblems(new BoxFig(T('x+2'), T('x-3y+1'), { tray: true }).view({ tray: T('x^2-3xy+3x-6y+2') })), []);
   for (let n = 0; n <= 4; n++) assert.deepEqual(sceneProblems(pairFig(T('x+3'), T('x-5'), n)), []);
+});
+
+/* でたらめな入力をためす道具（scripts/fuzz.ts）が見つけて、直したもの。また同じ所がこわれたら、ここで気づけるようにする */
+test('expand：でたらめな入力で見つけた不具合が、もどっていない', () => {
+  const ok = (k: string, f: string[], o: string[] = []): void => assert.deepEqual(lintVals(theme, vals(k, f, o)).problems, [], `${k} ${f.join(' ; ')}`);
+  ok('ex', ['(x+[1/2])(x-[144/2])'], ['each']); // 図の下にならべた分数の積が、番号とかさなっていた
+  ok('ex', ['([7/3]x+1)^{2}'], ['each']);
+  throwsUser(theme, 'fab', ['-1000000', '-6'], [], '画面に入りません'); // なぜ？の中の式が、はみ出していた
 });

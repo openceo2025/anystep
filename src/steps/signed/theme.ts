@@ -2,10 +2,10 @@
 import { Q, qmul, qneg, type Rat } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
 import { arrowsFig, Arith, WHY_ORDER } from '../../kit/arith.ts';
-import { choose, steps } from '../../kit/build.ts';
+import { choose, steps, why } from '../../kit/build.ts';
 import { calc, calc0, ctr } from '../../kit/line.ts';
 import { until, type Tools } from '../../kit/rng.ts';
-import type { Point, Theme } from '../../kit/theme.ts';
+import type { Point, Theme, Why } from '../../kit/theme.ts';
 import { nodesStr, rExpr, vals, type Vals } from '../../kit/vals.ts';
 import { axis, lineFrame, lineRange } from '../../figure/numline.ts';
 import { dim, dotp, txt, type Scene } from '../../figure/scene.ts';
@@ -289,7 +289,7 @@ export const theme: Theme<P> = {
   read(v: Vals): P {
     const e = rExpr(v.f[0], '式');
     const s = nodesStr(v.f[0]);
-    if (e.k === 'n' || (e.k === '(' && e.e.k === 'n')) throw new UserError('数が1つだけです。計算する式を入れてください');
+    if (alone(e)) throw new UserError('数が1つだけです。−7＋3 のように、計算する式を入れてください');
     if (mWidth(mx(s)) > 21) throw new UserError('式が長すぎます。2つに分けて入れてください');
     evalQ(e);
     return { s, e };
@@ -322,14 +322,34 @@ export const theme: Theme<P> = {
           ['$-1$', 'かっこの中から、順に計算してみよう'],
         ]),
       );
-    return b.done({
+    const sol = b.done({
       answer: `$${s}$`,
       check: checkText(p, v, s, a),
       doneGoal: '1つの数になった！',
     });
+    /* (+6)×(+5) のように負の数が無い式や、(−8)¹ では、はじめの行のほかに「なぜ？」が1つもつかない */
+    if (!sol.S.some((x, i) => i && x.why)) sol.S[sol.S.length - 1].why = /\^\{?1(?!\d)/.test(p.s) ? WHY_ONE : WHY_PLUS;
+    return sol;
   },
   points,
 };
+/** 計算する所の無い、数が1つだけの式か（−1、(+3) など）。−(−3) は、かっこをはずす計算なので、ふくめない */
+function alone(x: E, signed: boolean = false): boolean {
+  if (x.k === '(') return alone(x.e, signed);
+  if (x.k === '+') return x.a.length === 1 && !signed && alone(x.a[0].e, true);
+  return x.k === 'n';
+}
+const WHY_ONE: Why = why('1乗って、どういう意味？', '右上の小さい数は、**何個かけるか**を表す。1乗は、かける数が1個だけ。だから、もとの数と同じ。', [
+  { lines: [ctr('(-8)^1=-8'), ctr('(-8)^2=(-8)×(-8)')], note: '1乗は、ふつうは書かないではぶく' },
+]);
+const WHY_PLUS: Why = why(
+  '答えの符号は、どう決まるの？',
+  'かけ算・わり算の答えの符号は、**負の数の個数**で決まる。負の数が1つも無いので、答えは**正の数**。',
+  [
+    { lines: [ctr('(+2)×(+3)=#a{+6}'), ctr('(-2)×(+3)=#e{-6}'), ctr('(-2)×(-3)=#a{+6}')], note: '負の数を1個かけるたびに、符号が1回ひっくり返る' },
+    { text: '正の数の $+$ は、はぶいて書いてよい。$(+6)$ は、$6$ と同じ数だよ。' },
+  ],
+);
 
 /** たしかめ：逆の計算でもどる・順にたす・計算した順番 */
 function checkText(p: P, v: Rat, s: string, a: Arith): string {

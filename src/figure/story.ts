@@ -98,7 +98,7 @@
  *   ・グラフ（graph.ts・funcfig.ts を使う）、数直線（numline.ts）、図形の長さの記号（scene.ts の dim）。 */
 import { mHeight, mWidth, mx } from '../math/m.ts';
 import { PW, at, boxAt, paper, table, type Cell, type TableOpt } from './chart.ts';
-import { arc, circ, curve, dotp, poly, seg, txt, type El, type P2, type Pen, type Scene } from './scene.ts';
+import { arc, circ, curve, dotp, poly, seg, txt, type El, type P2, type Pen, type Scene, type TxtEl } from './scene.ts';
 
 export { PW, at, boxAt };
 
@@ -222,6 +222,20 @@ export interface BarsOpt {
   /** あとの手で、波かっこの文字に分数が入るとき true（はじめから、場所を高くとる。図の高さが変わらない） */
   tall?: boolean;
 }
+/** 横にならぶ文字が重なるときに、右へ・左へ少しずつはなす（せまい部分がとなりあう、波かっこの文字など） */
+function apart(els: readonly El[]): El[] {
+  const t = els.map((e, i) => ({ e, i })).filter((q): q is { e: TxtEl; i: number } => q.e.k === 'txt');
+  if (t.length < 2) return [...els];
+  t.sort((a, b) => a.e.p[0] - b.e.p[0]);
+  const w = t.map(({ e }) => wOf(e.v, e.size ?? 15)),
+    x = t.map(({ e }) => e.p[0]);
+  const gap = (i: number): number => (w[i - 1] + w[i]) / 2 + 6;
+  for (let i = 1; i < t.length; i++) x[i] = Math.max(x[i], x[i - 1] + gap(i));
+  for (let i = t.length - 1; i >= 0; i--) x[i] = Math.min(x[i], i < t.length - 1 ? x[i + 1] - gap(i + 1) : Math.max(PW - w[i] / 2, t[i].e.p[0]));
+  const out = [...els];
+  t.forEach(({ e, i }, j) => (out[i] = { ...e, p: [x[j], e.p[1]] }));
+  return out;
+}
 export interface Bars extends Block {
   /** 部分 i の左の端（i = 部分の数 なら右の端） */
   X(i: number, row?: number): number;
@@ -298,7 +312,7 @@ export function bars(id: string, rows: readonly BarRow[], o: BarsOpt = {}): Bars
       [r.up, false],
       [r.down, true],
     ] as const)
-      list?.forEach((b, i) => els.push(...brace(`${rid}-${down ? 'd' : 'u'}${b.id ?? i}`, X[b.of[0]], X[b.of[1] + 1], down ? y + 3 : tops[ri] - 3, b.v, { down, ...(b.pen ? { pen: b.pen } : {}), ...(b.hot ? { hot: true } : {}) })));
+      if (list) els.push(...apart(list.flatMap((b, i) => brace(`${rid}-${down ? 'd' : 'u'}${b.id ?? i}`, X[b.of[0]], X[b.of[1] + 1], down ? y + 3 : tops[ri] - 3, b.v, { down, ...(b.pen ? { pen: b.pen } : {}), ...(b.hot ? { hot: true } : {}) }))));
     if (r.down) y += room(r.down);
     if (ri < rows.length - 1) y += gap;
   });

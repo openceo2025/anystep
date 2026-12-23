@@ -9,10 +9,11 @@ import { test } from 'node:test';
 import { sceneProblems } from '../../src/figure/scene.ts';
 import { steps } from '../../src/kit/build.ts';
 import { ctr, eq, lineText, partsOf, type Line } from '../../src/kit/line.ts';
+import { lintVals } from '../../src/kit/lint.ts';
 import { makeTools, seeded } from '../../src/kit/rng.ts';
 import { RootCalc, finalMx, foldRoot, pmRoot, putIn, sameRoot } from '../../src/kit/roots.ts';
 import type { KitSolution } from '../../src/kit/theme.ts';
-import { nodesStr, type Vals } from '../../src/kit/vals.ts';
+import { nodesStr, vals, type Vals } from '../../src/kit/vals.ts';
 import { mx, type M } from '../../src/math/m.ts';
 import { theme } from '../../src/steps/rootcalc/theme.ts';
 import { checkTheme, mathIn, problems, solveOf, throwsUser } from '../theme-kit.ts';
@@ -603,4 +604,12 @@ test('roots：putIn・finalMx・sameRoot', () => {
   b.start(r.line(true), { label: '式', desc: '式', goal: '式' });
   r.run();
   assert.equal(r.answer, '3√{2}');
+});
+
+/* でたらめな入力をためす道具（scripts/fuzz.ts）が見つけて、直したもの。また同じ所がこわれたら、ここで気づけるようにする */
+test('rootcalc：でたらめな入力で見つけた不具合が、もどっていない', () => {
+  const ok = (k: string, f: string[], o: string[] = []): void => assert.deepEqual(lintVals(theme, vals(k, f, o)).problems, [], `${k} ${f.join(' ; ')}`);
+  ok('rect', ['√{5}-0', '√{5}+2'], ['l']); // −0 を消すだけの、行の無いまとまりができていた
+  ok('val', ['15', 'x^{2}-16']); // √ の出てこない式で、なぜ？が足りなかった
+  ok('rat', ['0', '√{10}']); // 答えが 0 のとき、問いが無かった
 });
