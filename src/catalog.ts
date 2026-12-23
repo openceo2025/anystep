@@ -1000,12 +1000,10 @@ export const THEMES: ThemeInfo[] = [
 
 /** まだ作っている途中の単元。ホームには出さない（できたら、ここから消す。最後は空になる） */
 export const MAKING: readonly string[] = [
-  'pattern', 'ratio', 
-  'inverse', 'propuse', 'move', 'construct', 'space', 
-  'explain', 'rearrange', 'word2', 'lineuse',
-  'coordarea', 'polygon', 'parallelogram', 'boxplot',
-  'calcuse', 'word3', 'parabola',
-  'parabline', 'ratioline', 'simarea', 'circle', 'pythagoras', 'pythause', 'sample',
+  
+  'move', 'construct', 'space', 
+  'word2',   'boxplot',
+  'calcuse',   'parabline', 'ratioline', 'simarea', 'circle', 'pythause', 'sample',
 ];
 /** 公開できる単元（ホームに出す・前後のリンクに出す） */
 export const READY: ThemeInfo[] = THEMES.filter((t) => !MAKING.includes(t.id));
