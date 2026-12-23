@@ -1001,7 +1001,7 @@ export const THEMES: ThemeInfo[] = [
 /** まだ作っている途中の単元。ホームには出さない（できたら、ここから消す。最後は空になる） */
 export const MAKING: readonly string[] = [
   
-  'move', 'construct', 'space', 
+  'space', 
   'word2',     'calcuse',   'parabline', 'ratioline', 'circle', 'pythause', ];
 /** 公開できる単元（ホームに出す・前後のリンクに出す） */
 export const READY: ThemeInfo[] = THEMES.filter((t) => !MAKING.includes(t.id));
