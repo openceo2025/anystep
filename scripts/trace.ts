@@ -8,13 +8,14 @@
  *   node scripts/trace.ts signed -k calc      その型の例を、ぜんぶ解いて見せる（欄と選択の書き方も出る）
  *   node scripts/trace.ts signed 2 --short    行の式だけ
  *   node scripts/trace.ts signed --lint 300   各レベル300問を調べて、約束を守れていない所を出す
- *   node scripts/trace.ts signed --points     まとめを読む */
+ *   node scripts/trace.ts signed --points     まとめを読む
+ *   node scripts/trace.ts signed --kinds      入力の型の一覧（欄の順・えらぶものの値・例）を、1つ1行で */
 import { decodeVals } from '../src/kit/codec.ts';
 import { lintTheme, lintVals } from '../src/kit/lint.ts';
 import { lineText, type Line } from '../src/kit/line.ts';
 import { makeTools, seeded } from '../src/kit/rng.ts';
 import type { Theme, Why } from '../src/kit/theme.ts';
-import { vals, type Vals } from '../src/kit/vals.ts';
+import { nodesStr, vals, type Vals } from '../src/kit/vals.ts';
 import { richText } from '../src/math/m.ts';
 
 const args = process.argv.slice(2);
@@ -71,7 +72,14 @@ function show(v: Vals): void {
   problems.forEach((x) => console.log(`  ★ ${x}`));
 }
 
-if (args.includes('--points')) {
+if (args.includes('--kinds')) {
+  for (const k of theme.kinds) {
+    const fs = k.f.map((d, i) => `'${i + 1}:${richText(d.name ?? '')}'`).join(' '),
+      os = (k.o ?? []).map((o) => `:${o.items.map((x) => x.v).join('|')}（${o.name}）`).join(' ');
+    const e = k.ex[0];
+    console.log(`${k.k}｜${richText(k.name)}${k.sub ? `（${richText(k.sub)}）` : ''}｜${[fs, os].filter(Boolean).join(' ')}${e ? `｜例 ${[...e.f.map((n) => `'${nodesStr(n)}'`), ...(e.o ?? []).map((x) => `:${x}`)].join(' ')}` : ''}`);
+  }
+} else if (args.includes('--points')) {
   theme.points.forEach((p, i) => {
     console.log(`\n${i + 1}. ${T(p.title)}\n   ${T(p.text)}`);
     if (p.lines) console.log(`   式：${L(p.lines)}`);

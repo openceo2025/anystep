@@ -10,7 +10,6 @@ import { sidesOf } from './forms.ts';
 import { figFor } from './flow.ts';
 import type { Stage } from './solve.ts';
 import { trial } from './solve.ts';
-import { triFig } from './shapes.ts';
 
 /** 2x＋3y＝12 の帯。x を動かすと、y が変わる */
 function barLab(x: number): Scene {
@@ -155,7 +154,6 @@ export const points: Point[] = [
       drag: [{ id: 'p', move: (p) => ({ a: Math.max(2, Math.min(12, Math.round((p[0] - 40) / 13))) }) }],
       hint: 'だいだいの点を動かして、底辺を $2$ 倍にしてみよう。高さはどうなるかな',
     },
-    fig: triFig({ ph: 'mul', t: 'h', lab: (x) => x }).fig,
     ex: vals('tri', ['24', '6', ''], ['h']),
   },
   {
