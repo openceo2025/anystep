@@ -209,10 +209,11 @@ function measure(v: Vals): number | string[] {
         const [, P, B] = zigzag(a, [b]);
         return deg(P, B, go(B, 0));
       }
-      const s = o1 === 'f3' ? 180 - a : a,
+      /* う：上の角だけ、え：上も下も、外がわ（左がわ）の角 */
+      const s = o1 === 'f3' || o1 === 'f4' ? 180 - a : a,
         A: Pt = [0, 1],
         P = cut(A, -s, [0, 0.4], 0);
-      return deg(A, P, cut(P, 180 + b, [0, 0], 0));
+      return deg(A, P, cut(P, 180 + (o1 === 'f4' ? 180 - b : b), [0, 0], 0));
     }
     case 'bend2': {
       if (o1 === 'end') {
@@ -334,7 +335,7 @@ function measure(v: Vals): number | string[] {
 
 test('angle：どのレベルの答えも、座標で測った角と合う', () => {
   for (const lv of [1, 2, 3, 4])
-    for (const { v, sol, code } of problems(theme, lv)) {
+    for (const { v, sol, code } of problems(theme, lv, 200)) {
       if (v.k === 'prove') continue;
       const want = measure(v);
       if (typeof want === 'number') assert.ok(Math.abs(want - xOf(sol)) < 1e-6, `?q=${code}：測ると ${want}、答えは ${sol.answer}`);
@@ -610,6 +611,8 @@ test('angle：いろいろな任意の問題が解ける', () => {
   assert.equal(x('ext', [90, 35], ['f1']), 55);
   assert.equal(x('para', [90], ['b', 'h']), 90);
   assert.equal(x('bend1', ['32.5', 40], ['f1', 'par']), 72.5);
+  assert.equal(x('bend1', [130, 150], ['f4', 'par']), 80);
+  assert.equal(x('bend1', [120, '137.5'], ['f4', 'ext']), 102.5);
   assert.equal(x('bis', [60], ['in', 'a']), 120);
   assert.equal(x('bis', [75], ['in', 'a']), 127.5);
   assert.equal(x('tape', [60], ['r']), 60);
@@ -671,6 +674,8 @@ test('angle：できない角や、読めない入力は、画面に出せる文
   no('two', [30, 30, 80]);
   no('cut', [90, 95], ['f1']);
   no('bend1', [60, 40], ['f2', 'par']);
+  no('bend1', [130, 100], ['f2', 'par'], '50°');
+  no('bend1', [90, 95], ['f4', 'par'], '①か②を、大きく');
   no('bend2', [60, 40, 50], ['end']);
   no('bend3', [60, 40, 50, 60]);
   no('reg', [70], ['tri', 'r']);

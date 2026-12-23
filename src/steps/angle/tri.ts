@@ -108,7 +108,7 @@ export const tri: Sub<T1> = {
           { s: V, q: p.a },
           { s: W, q: p.b },
         ],
-        goal: '180° から、分かっている2つの角をひく',
+        goal: '内角の和から、分かっている2つの角をひく',
         desc: `$180°$ から、${M(V)} と ${M(W)} をひいた残りが ${M(X)}`,
         end: bd.show({ ...s0, angs: [A, B, an('x', t.wC, dg(p.c), 'e', { bold: true })], alt: `∠C は ${dt(p.c)}` }),
       });
@@ -338,7 +338,7 @@ export const ext: Sub<T2> = {
         { s: col('b', dg(ib)), q: ib },
         { s: col('b', dg(ic)), q: ic },
       ],
-      goal: '180° から、分かった2つの内角をひく',
+      goal: '内角の和から、分かった2つの内角をひく',
       desc: '$180°$ から、2つの内角の和をひく',
       end: bd.show(fig([A, B, IB, IC, an('x', t.wA, dg(p.x), 'e', { bold: true })], `∠A は ${dt(p.x)}`)),
     });
@@ -833,7 +833,7 @@ export const ruler: Sub<T5> = {
         { s: V, q: Q(45) },
         { s: W, q: Q(sharp) },
       ],
-      goal: '180° から、2つの角をひく',
+      goal: '全体から、分かっている2つの角をひく',
       desc: '$180°$ から、分かっている2つの角の和をひく',
       end: bd.show({ ...base, angs: [g.a, g.b, an('x', g.x, `${g.ans}°`, 'e', { bold: true }), ...RT], alt: `x は ${g.ans}°` }),
     });
@@ -1037,7 +1037,7 @@ export const cut: Sub<T6> = {
           { s: V, q: p.a },
           { s: W, q: p.b },
         ],
-        goal: '180° から、分かっている2つの角をひく',
+        goal: '内角の和から、分かっている2つの角をひく',
         desc: '$180°$ から、2つの内角の和をひく',
         end: bd.show(fig([dim(A, 0.4), a2, B, an('x', g.x, dg(p.x), 'e', { bold: true })], `x は ${dt(p.x)}`)),
       });

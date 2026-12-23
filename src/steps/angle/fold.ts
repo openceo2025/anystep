@@ -264,7 +264,7 @@ export const tape: Sub<Tp> = {
         { s: V, q: p.v },
         { s: V, q: p.v },
       ],
-      goal: '180° から、2つ分をひく',
+      goal: '一直線の角から、2つ分をひく',
       desc: `${M(V)} は**2つ**ある。$180°$ から、2つともひく`,
       q: '$∠y$ の大きさは？',
       ng: [[M(dg(rest(p.v))), '折る前の角も、わすれずにひこう。同じ角が2つあるよ']],
@@ -584,7 +584,7 @@ export const fold: Sub<Fr> = {
         { s: '90°', q: Q(90) },
         { s: `#b{${dg(d2)}}`, q: d2 },
       ],
-      goal: '180° から、分かっている2つの角をひく',
+      goal: '一直線の角から、分かっている2つの角をひく',
       desc: '$180°$ から、2つの角の和をひく',
       end: bd.show(fig([A, a2, at, { ...sq, hot: false }, an('x', g.x, dg(p.x), 'e', { bold: true })], `x は ${dt(p.x)}`)),
     });

@@ -143,7 +143,8 @@ function whyBand(s: Pick<FigSpec, 'h' | 'lines' | 'names' | 'back'>, keep: reado
 interface B1 {
   a: Rat;
   b: Rat;
-  k: 'f1' | 'f2' | 'f3';
+  /** f1 内がわの角2つ　f2 はしの角と折れ目の角　f3 上の角だけ外がわ　f4 上も下も外がわ */
+  k: 'f1' | 'f2' | 'f3' | 'f4';
   how: 'par' | 'ext';
   /** 傾き（はじめの角・おわりの角） */
   s0: Rat;
@@ -160,13 +161,13 @@ function b1fig(p: B1, blank = false): FigSpec {
       ? [an('a', g.wA, v1, 'a'), an('b', g.wB, v2, 'c'), an('x', P, 'x', 'e')]
       : p.k === 'f2'
         ? [an('a', g.wA, v1, 'a'), an('b', P, v2, 'c'), an('x', g.wB, 'x', 'e')]
-        : [an('a', dirW(g.pts[0], 180, 360 - num(p.s0)), v1, 'a'), an('b', g.wB, v2, 'c'), an('x', P, 'x', 'e')];
+        : [an('a', dirW(g.pts[0], 180, 360 - num(p.s0)), v1, 'a'), an('b', p.k === 'f4' ? dirW(g.pts[2], num(p.s1), 180) : g.wB, v2, 'c'), an('x', P, 'x', 'e')];
   return {
     h: g.h,
     lines: g.lines,
     names: g.names,
     angs,
-    alt: `平行な2直線 ℓ・m の間の折れ線 APB。${p.k === 'f2' ? `A の角が ${dt(p.a)}、折れ目 P の角が ${dt(p.b)}、B の角が x` : `A の${p.k === 'f3' ? '左がわの' : ''}角が ${dt(p.a)}、B の角が ${dt(p.b)}、折れ目 P の角が x`}`,
+    alt: `平行な2直線 ℓ・m の間の折れ線 APB。${p.k === 'f2' ? `A の角が ${dt(p.a)}、折れ目 P の角が ${dt(p.b)}、B の角が x` : `A の${p.k === 'f1' ? '' : '左がわの'}角が ${dt(p.a)}、B の${p.k === 'f4' ? '左がわの' : ''}角が ${dt(p.b)}、折れ目 P の角が x`}`,
   };
 }
 export const bend1: Sub<B1> = {
@@ -184,6 +185,7 @@ export const bend1: Sub<B1> = {
           { v: 'f1', t: 'あ' },
           { v: 'f2', t: 'い' },
           { v: 'f3', t: 'う' },
+          { v: 'f4', t: 'え' },
         ],
       },
       {
@@ -194,24 +196,25 @@ export const bend1: Sub<B1> = {
         ],
       },
     ],
-    ex: [vals('bend1', [40, 55], ['f1', 'par']), vals('bend1', [40, 55], ['f1', 'ext']), vals('bend1', [35, 95], ['f2', 'par']), vals('bend1', [130, 45], ['f3', 'par'])],
+    ex: [vals('bend1', [40, 55], ['f1', 'par']), vals('bend1', [40, 55], ['f1', 'ext']), vals('bend1', [35, 95], ['f2', 'par']), vals('bend1', [130, 45], ['f3', 'par']), vals('bend1', [130, 145], ['f4', 'par'])],
     note: '図と、補助線のひき方をえらべる',
   },
   read(v) {
     const a = rAng(v, 0, '①の角', 12, 165),
       b = rAng(v, 1, '②の角', 12, 168),
-      k = rOpt(v, 0, ['f1', 'f2', 'f3']),
+      k = rOpt(v, 0, ['f1', 'f2', 'f3', 'f4']),
       how = rOpt(v, 1, ['par', 'ext']);
     if (k === 'f2') {
       const x = qsub(b, a);
-      if (num(x) < 12) throw new UserError('図「い」では、折れ目の角②の中に、①と同じ角が入ります。②を、①より 12° 以上大きくしてください');
+      if (num(x) < 12) throw new UserError('図「い」では、折れ目の角②の中に、①と同じ角が入ります。②を、①より 12° 以上大きくしてください' + (num(a) > 90 ? `（①が外がわの角なら、180° からひいた ${dt(rest(a))} を入れてください）` : ''));
       return { a, b, k, how, s0: a, s1: x, x };
     }
-    const s0 = k === 'f3' ? rest(a) : a,
-      x = sumQ(s0, b);
+    const s0 = k === 'f1' ? a : rest(a),
+      s1 = k === 'f4' ? rest(b) : b,
+      x = sumQ(s0, s1);
     if (num(x) > 168)
-      throw new UserError(k === 'f3' ? '折れ目の角が大きすぎて、折れ線に見えません。①を大きくするか、②を小さくしてください' : '①と②の和が大きすぎて、折れ線に見えません。和を 168° 以下にしてください');
-    return { a, b, k, how, s0, s1: b, x };
+      throw new UserError(k === 'f4' ? '折れ目の角が大きすぎて、折れ線に見えません。①か②を、大きくしてください' : k === 'f3' ? '折れ目の角が大きすぎて、折れ線に見えません。①を大きくするか、②を小さくしてください' : '①と②の和が大きすぎて、折れ線に見えません。和を 168° 以下にしてください');
+    return { a, b, k, how, s0, s1, x };
   },
   fig: (p, blank) => angleScene(b1fig(p, blank)),
   text: (p) => `平行線の間の折れ線：${dt(p.a)}、${dt(p.b)} と x`,
@@ -224,17 +227,22 @@ export const bend1: Sub<B1> = {
       s0 = b1fig(p),
       [A, B, x] = s0.angs!,
       V = col('a', dg(p.a)),
-      W = col('c', dg(p.b));
-    const A3 = p.k === 'f3' ? an('a3', g.wA, dg(p.s0), 'b') : A,
-      T = p.k === 'f3' ? col('b', dg(p.s0)) : V,
-      penT: Pen = p.k === 'f3' ? 'b' : 'a';
-    const keepA = p.k === 'f3' ? [dim(A, 0.35)] : [];
+      outA = p.k === 'f3' || p.k === 'f4',
+      outB = p.k === 'f4';
+    /* A3・B3 は、折れ線の内がわの角。はじめから内がわの角が分かっているときは、もとの角のまま */
+    const A3 = outA ? an('a3', g.wA, dg(p.s0), 'b') : A,
+      T = outA ? col('b', dg(p.s0)) : V,
+      penT: Pen = outA ? 'b' : 'a';
+    const B3 = outB ? an('b3', g.wB, dg(p.s1), 'd') : B,
+      W = outB ? col('d', dg(p.s1)) : col('c', dg(p.b)),
+      penW: Pen = outB ? 'd' : 'c';
+    const keep = [...(outA ? [dim(A, 0.35)] : []), ...(outB ? [dim(B, 0.35)] : [])];
     const at = g.at(1);
     /* 2つの角が同じ大きさのとき、選択肢には「A の」「B の」もつける（大きさだけでは、どちらか分からないので） */
     const side = p.k !== 'f2' && num(p.s0) === num(p.s1) ? ['$A$ の ', '$B$ の '] : ['', ''];
     b.start(eq(X, '"？"'), { label: '問題の図', goal: '∠x の大きさを求める', desc: `$ℓ//m$ だけれど、$A$ と $B$ は**1本の線でつながっていない**。このままでは、錯角が使えない`, ...bd.show(s0) });
-    /* 図う：外がわの角を、内がわの角になおす */
-    if (p.k === 'f3')
+    /* 図う・え：外がわの角を、内がわの角になおす */
+    if (outA)
       minus(b, {
         lhs: col('b', '∠a'),
         parts: [{ s: V, q: p.a }],
@@ -246,20 +254,31 @@ export const bend1: Sub<B1> = {
         end: bd.show({ ...s0, angs: [dim(A, 0.35), A3, B, x], alt: `A のとなりの角は ${dt(p.s0)}` }),
         why: whyLine(),
       });
-    const fig = (lines: LineSpec[], angs: AngSpec[], alt: string, more: Partial<FigSpec> = {}): FigSpec => ({ ...s0, lines: [...s0.lines, ...lines], angs: [...keepA, ...angs], alt, ...more });
+    if (outB)
+      minus(b, {
+        lhs: col('d', '∠b'),
+        parts: [{ s: col('c', dg(p.b)), q: p.b }],
+        label: '下の角も、となりへ',
+        goal: '下の角も、折れ線の内がわの角になおす',
+        desc: `${M(col('c', dg(p.b)))} のとなりの角を $∠b$ とする。こちらも、2つで一直線`,
+        q: '$∠b$ の大きさは？',
+        first: bd.show({ ...s0, angs: [dim(A, 0.35), dim(A3, 0.4), flat('z2', g.pts[2], 0, 52), B, an('b3', g.wB, 'b', 'd'), x], alt: 'B の、となりの角を b とした図' }),
+        end: bd.show({ ...s0, angs: [...keep, A3, B3, x], alt: `B のとなりの角は ${dt(p.s1)}` }),
+      });
+    const fig = (lines: LineSpec[], angs: AngSpec[], alt: string, more: Partial<FigSpec> = {}): FigSpec => ({ ...s0, lines: [...s0.lines, ...lines], angs: [...keep, ...angs], alt, ...more });
     const right = `${M(`${dg(p.s0)}+${dg(p.s1)}`)}`;
     const check = p.k === 'f2' ? `折れ目の角は、上の部分と下の部分の和。${M(`${dg(p.a)}+${dg(p.x)}=${dg(p.b)}`)} で合う` : p.how === 'par' ? `辺 $AP$ をのばすやり方でも、三角形の外角が ${right} になって、同じ答えになる` : `折れ目 $P$ を通る平行線をひくやり方でも、上と下の部分の和が ${right} になって、同じ答えになる`;
 
     if (p.how === 'par') {
       const K = [g.help(1)];
       const up = an('u', at.up, dg(p.s0), penT, PART),
-        low = an('w', at.low, p.k === 'f2' ? 'a' : dg(p.s1), p.k === 'f2' ? 'b' : 'c', PART);
+        low = an('w', at.low, p.k === 'f2' ? 'a' : dg(p.s1), p.k === 'f2' ? 'b' : penW, PART);
       const whole: AngSpec = { ...(p.k === 'f2' ? B : x), span: true, r: wideR(g, 1) };
       b.add(say('折れ目 $P$ を通って、$ℓ$ と $m$ に平行な直線をひく'), {
         label: '補助線をひく',
-        goal: '離れている角を、つなげられるようにする',
+        goal: 'はなれている角どうしを、つなげる',
         desc: `だいだいの点線が、**補助線**。折れ目の角が、**上の部分**と**下の部分**に分かれた`,
-        ...bd.show(fig(K, [A3, B, x], '折れ目 P を通る平行線をひいた図')),
+        ...bd.show(fig(K, [A3, B3, x], '折れ目 P を通る平行線をひいた図')),
         quiz: quizAux('par'),
         why: whyAux(num(p.s0), num(p.s1)),
       });
@@ -273,8 +292,8 @@ export const bend1: Sub<B1> = {
             ['下の部分の角（対頂角）', '上の部分と下の部分は、となりどうし。いつも等しいわけではないよ'],
           ]),
         });
-        b.step(say(`上の部分は、錯角で ${M(T)}`), { label: '上の角をうつす', desc: `$ℓ$ と補助線は平行。${M(T)} の角が、すべって半回転して、上の部分に重なる`, ...bd.move(fig(K, [dim(A3, 0.4), B, up, whole], '上の角を折れ目にうつした図'), [{ id: 'u', from: A3.id, via: 'slide-turn', spin: 180 }]), why: whyAlt(180 - num(p.s0), p.s0, 2, '○') });
-        b.step(say(`下の部分は、錯角で ${M(W)}`), { label: '下の角をうつす', desc: `$m$ と補助線も平行。${M(W)} の角が、下の部分に重なる`, ...bd.move(fig(K, [dim(A3, 0.4), dim(B, 0.4), up, low, whole], '下の角も折れ目にうつした図'), [{ id: 'w', from: 'b', via: 'slide-turn', spin: 180 }]) });
+        b.step(say(`上の部分は、錯角で ${M(T)}`), { label: '上の角をうつす', desc: `$ℓ$ と補助線は平行。${M(T)} の角が、すべって半回転して、上の部分に重なる`, ...bd.move(fig(K, [dim(A3, 0.4), B3, up, whole], '上の角を折れ目にうつした図'), [{ id: 'u', from: A3.id, via: 'slide-turn', spin: 180 }]), why: whyAlt(180 - num(p.s0), p.s0, 2, '○') });
+        b.step(say(`下の部分は、錯角で ${M(W)}`), { label: '下の角をうつす', desc: `$m$ と補助線も平行。${M(W)} の角が、下の部分に重なる`, ...bd.move(fig(K, [dim(A3, 0.4), dim(B3, 0.4), up, low, whole], '下の角も折れ目にうつした図'), [{ id: 'w', from: B3.id, via: 'slide-turn', spin: 180 }]) });
         b.group({
           label: '2つの部分をたす',
           goal: '集めた角をたして、∠x を求める',
@@ -282,7 +301,7 @@ export const bend1: Sub<B1> = {
           quiz: sumQuiz(p),
         });
         b.step(eq(X, `${T}+${W}`), { label: 'たし算の式にする', desc: `上の部分 ${M(T)} と、下の部分 ${M(W)} をたす` });
-        b.step(eq(X, dg(p.x)), { label: '計算する', desc: M(`${T}+${W}=${dg(p.x)}`), ...bd.show(fig(K, [A3, B, an('x', at.all, dg(p.x), 'e', { bold: true })], `x は ${dt(p.x)}`)) });
+        b.step(eq(X, dg(p.x)), { label: '計算する', desc: M(`${T}+${W}=${dg(p.x)}`), ...bd.show(fig(K, [A3, B3, an('x', at.all, dg(p.x), 'e', { bold: true })], `x は ${dt(p.x)}`)) });
         return b.done({ answer: M(`∠x=${dg(p.x)}`), check, doneGoal: GOT });
       }
       /* 図い：折れ目の角から、上の部分をひく */
@@ -339,9 +358,9 @@ export const bend1: Sub<B1> = {
     const back = [poly('tr', [P, g.pts[2], C], { fill: 0.1, pen: 'b', line: false })] as El[];
     b.add(say('$AP$ を、$m$ までのばす。交点を $C$ とする'), {
       label: '補助線をひく',
-      goal: '離れている角を、つなげられるようにする',
+      goal: 'はなれている角どうしを、つなげる',
       desc: `だいだいの点線が、**補助線**。下に、三角形 $PBC$ ができた`,
-      ...bd.show(fig(K, [A3, B, x], 'AP を m までのばした図', { names, back })),
+      ...bd.show(fig(K, [A3, B3, x], 'AP を m までのばした図', { names, back })),
       quiz: quizAux('ext'),
       why: whyAux(num(p.s0), num(p.s1)),
     });
@@ -349,7 +368,7 @@ export const bend1: Sub<B1> = {
       label: '錯角で、角をうつす',
       goal: '分かっている角を、三角形の中に入れる',
       desc: `$ℓ//m$ で、$AC$ は1本の直線。錯角は等しいから、${M(T)} の角が $∠C$ にうつる`,
-      ...bd.move(fig(K, [dim(A3, 0.4), B, x, inC], `∠C は ${dt(p.s0)}`, { names, back }), [{ id: 'c', from: A3.id, via: 'slide-turn', spin: 180 }]),
+      ...bd.move(fig(K, [dim(A3, 0.4), B3, x, inC], `∠C は ${dt(p.s0)}`, { names, back }), [{ id: 'c', from: A3.id, via: 'slide-turn', spin: 180 }]),
       quiz: quiz(`$∠C$ と等しい角は？`, `${side[0]}$${dg(p.s0)}$ の角（錯角）`, [
         [`${side[1]}$${dg(p.k === 'f2' ? p.b : p.s1)}$ の角（同位角）`, `$∠C$ は、のばした直線 $AC$ と $m$ の間の角。$AC$ が $ℓ$ と交わる所を見よう`],
         ['$∠APB$（対頂角）', '$∠APB$ は $P$ の角。$∠C$ とは、頂点がちがうよ'],
@@ -358,7 +377,7 @@ export const bend1: Sub<B1> = {
     });
     /* P の外がわの角に、∠B と ∠C が入る */
     const inUp = an('u', at.up, dg(p.s0), penT, PART),
-      inLow = an('w', at.low, p.k === 'f2' ? 'x' : dg(p.s1), p.k === 'f2' ? 'e' : 'c', PART);
+      inLow = an('w', at.low, p.k === 'f2' ? 'x' : dg(p.s1), p.k === 'f2' ? 'e' : penW, PART);
     if (p.k !== 'f2') {
       b.group({
         label: '外角のきまりを使う',
@@ -369,13 +388,13 @@ export const bend1: Sub<B1> = {
       b.step(eq(X, `${T}+${W}`), {
         label: '外角の式にする',
         desc: `外角 ${M(X)} の中に、$∠C$ と $∠B$ がぴったり入る`,
-        ...bd.move(fig(K, [dim(A3, 0.4), dim(B, 0.4), dim(inC, 0.4), { ...x, span: true, r: wideR(g, 1) }, inUp, inLow], '∠x の中に、∠C と ∠B が入った図', { names, back }), [
+        ...bd.move(fig(K, [dim(A3, 0.4), dim(B3, 0.4), dim(inC, 0.4), { ...x, span: true, r: wideR(g, 1) }, inUp, inLow], '∠x の中に、∠C と ∠B が入った図', { names, back }), [
           { id: 'u', from: 'c', via: 'slide', at: [0, 0.6] },
-          { id: 'w', from: 'b', via: 'both', spin: 180, at: [0.4, 1] },
+          { id: 'w', from: B3.id, via: 'both', spin: 180, at: [0.4, 1] },
         ], 2400),
         why: whyExt(p.s0, p.s1),
       });
-      b.step(eq(X, dg(p.x)), { label: '計算する', desc: M(`${T}+${W}=${dg(p.x)}`), ...bd.show(fig(K, [A3, B, inC, an('x', at.all, dg(p.x), 'e', { bold: true })], `x は ${dt(p.x)}`, { names })) });
+      b.step(eq(X, dg(p.x)), { label: '計算する', desc: M(`${T}+${W}=${dg(p.x)}`), ...bd.show(fig(K, [A3, B3, inC, an('x', at.all, dg(p.x), 'e', { bold: true })], `x は ${dt(p.x)}`, { names })) });
       return b.done({ answer: M(`∠x=${dg(p.x)}`), check, doneGoal: GOT });
     }
     b.add(eq(`${V}+${X}`, W), {
@@ -406,11 +425,11 @@ export const bend1: Sub<B1> = {
   },
   make(t) {
     return until(() => {
-      const k = t.pick(['f1', 'f1', 'f2', 'f3'] as const),
+      const k = t.pick(['f1', 'f1', 'f2', 'f3', 'f4'] as const),
         how = t.pick(['par', 'par', 'ext'] as const);
       const [s0, s1] = [niceAng(t, 28, 72), niceAng(t, 28, 72)];
-      const a = k === 'f3' ? 180 - s0 : s0,
-        b = k === 'f2' ? s0 + s1 : s1;
+      const a = k === 'f3' || k === 'f4' ? 180 - s0 : s0,
+        b = k === 'f2' ? s0 + s1 : k === 'f4' ? 180 - s1 : s1;
       return s0 !== s1 && s0 + s1 >= 65 && s0 + s1 <= 135 && a !== b && vals('bend1', [a, b], [k, how]);
     });
   },
@@ -420,6 +439,7 @@ const sumQuiz = (p: B1): Quiz[] =>
     [M(dg(rest(p.x))), '$180°$ からひくのは、一直線や三角形のとき。$∠x$ は、2つの部分を合わせた角だよ'],
     [M(dg(num(p.s0) > num(p.s1) ? qsub(p.s0, p.s1) : qsub(p.s1, p.s0))), '上の部分と下の部分は、重なっていない。合わせると、大きくなるはずだよ'],
     p.k === 'f3' && [M(dg(sumQ(p.a, p.b))), `$${dg(p.a)}$ は、折れ線の外がわの角。となりの角になおしてから、たそう`],
+    p.k === 'f4' && [M(dg(sumQ(p.a, p.b))), '分かっていたのは、折れ線の外がわの角。となりの角になおしてから、たそう'],
     [M(dg(qadd(p.x, Q(10)))), 'たし算を、もう一度ていねいにしてみよう'],
   ]);
 
@@ -493,7 +513,7 @@ function solveBend(p: Bn): ReturnType<Builder['done']> {
   b.start(eq(X, '"？"'), { label: '問題の図', goal: '∠x の大きさを求める', desc: `折れ目が${n - 1}つある。上から順に、角を**うつしながら**下りていこう`, ...bd.show(s0) });
   b.add(say(`折れ目 ${all} を通って、$ℓ$ に平行な直線をひく`), {
     label: '補助線をひく',
-    goal: '離れている角を、つなげられるようにする',
+    goal: 'はなれている角どうしを、つなげる',
     desc: `折れ目が${n - 1}つだから、平行な線も${n - 1}本。どの折れ目の角も、**上の部分**と**下の部分**に分かれる`,
     ...bd.show(fig('折れ目を通る平行線をひいた図', base)),
     quiz: quiz('補助線は、何本ひく？', `${n - 1}本。どの折れ目にも、$ℓ$ に平行な線をひく`, [
@@ -827,7 +847,7 @@ export const reg: Sub<Rg> = {
     });
     b.add(say('頂点 $B$ を通って、$ℓ$ と $m$ に平行な直線をひく'), {
       label: '補助線をひく',
-      goal: '離れている角を、つなげられるようにする',
+      goal: 'はなれている角どうしを、つなげる',
       desc: `$A$、$B$、$C$ を通る**折れ線**だと思うと、$B$ が折れ目。$∠B$ が、上の部分と下の部分に分かれる`,
       ...bd.show(fig([A, B, x], '頂点 B を通る平行線をひいた図')),
       quiz: quiz('どこに補助線をひく？', '頂点 $B$ を通る、$ℓ$ に平行な直線', [
@@ -907,7 +927,7 @@ export const reg: Sub<Rg> = {
         { s: F, q: Q(sh.deg) },
         { s: Y, q: p.y },
       ],
-      goal: '180° から、分かっている2つの角をひく',
+      goal: '一直線の角から、分かっている2つの角をひく',
       desc: '$180°$ から、2つの角の和をひく',
       end: bd.show(fig([A, right, inC, an('x', g.wCl, dg(p.x), 'e', { bold: true })], `x は ${dt(p.x)}`)),
     });

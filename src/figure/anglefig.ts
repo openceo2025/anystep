@@ -478,6 +478,14 @@ class Room {
       if (g < 45) past = Math.max(past, dist(o, c) * Math.cos(g * RAD) - own.side[i]);
     });
     if (past > 0) k += 8 + Math.min(8, past * 0.25);
+    /* 頂点から遠くはなれて、辺のもう一方のはし（べつの頂点）のほうに近いと、そっちの角の大きさに見える */
+    const near = gapTo(r, o);
+    if (near > 60 && !own.span)
+      [own.w.a0, own.w.a1].forEach((a, i) => {
+        if (own.side[i] === Infinity) return;
+        const g = gapTo(r, polar(o, own.side[i], a));
+        if (g < near) k += 4 + Math.min(6, (near - g) * 0.2);
+      });
     return k;
   }
   /** そこに置いたときの、じゃまさ（0 なら何にも当たらない）。own は、その文字がついている角。lim をこえたら、とちゅうでやめる */

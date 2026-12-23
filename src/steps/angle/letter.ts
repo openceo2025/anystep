@@ -188,7 +188,7 @@ export const letTri: Sub<Lt> = {
   },
   fig: (p, blank) => angleScene(ltFig(p, blank)),
   text: (p) => `${p.k === 'in' ? '三角形の内角' : '外角と内角2つ'}：${p.ps.map((q) => plain(am(q))).join('、')}`,
-  ask: (p) => ({ text: p.k === 'in' ? `三角形の3つの内角が $${am(p.ps[0])}$、$${am(p.ps[1])}$、$${am(p.ps[2])}$ のとき、\n$x$ の値を求めよう。` : `三角形の外角が $${am(p.ps[0])}$、となり合わない2つの内角が $${am(p.ps[1])}$ と $${am(p.ps[2])}$ のとき、\n$x$ の値を求めよう。` }),
+  ask: (p) => ({ text: p.k === 'in' ? `三角形の3つの内角が $${am(p.ps[0])}$、$${am(p.ps[1])}$、$${am(p.ps[2])}$ のとき、\n$x$ の値を求めよう。` : `三角形の外角が $${am(p.ps[0])}$。\nとなり合わない2つの内角が、\n$${am(p.ps[1])}$ と $${am(p.ps[2])}$ のとき、\n$x$ の値を求めよう。` }),
   start: () => 'x の値を求める',
   solve(p) {
     const b = steps(),

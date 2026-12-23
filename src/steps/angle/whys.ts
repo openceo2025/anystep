@@ -210,7 +210,8 @@ export function whyOuter(a: Rat, b: Rat, to: string): Why {
   const c = (o?: number): AngSpec => an('c', t.wC, '∠C', 'g', o ? { o } : {});
   const x1 = an('x1', t.ext, to, 'e'),
     x2 = an('x2', dirW(t.C, 180, down), to, 'e');
-  const base = { h: t.h, names: t.names };
+  /* C のまわりは、内角と2つの外角でいっぱい。名前の C を書くと弧に重なるので、「∠C」の文字だけにする */
+  const base = { h: t.h, names: t.names.filter((n) => n.v !== 'C') };
   return why(
     '外角は、どの角のこと？',
     '辺を**のばした線**と、となりの辺の間の角。のばし方は2通りあるけれど、どちらも**同じ大きさ**。',
