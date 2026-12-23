@@ -4,7 +4,7 @@ import { Q, Q0, qabs, qadd, qmul, qneg, type Rat } from '../../core/rational.ts'
 import { AreaFig, BoxFig, fits } from '../../figure/areafig.ts';
 import { choose, steps, why } from '../../kit/build.ts';
 import { calc, calc0, ctr, say, type Line } from '../../kit/line.ts';
-import { FORMULA_NAME, formulaMx, judge, Multi, MulPic, multMx, sumMx, type MItem, type PicKind, type Prod } from '../../kit/multi.ts';
+import { FORMULA_NAME, formulaMx, judge, Multi, MulPic, multMx, quotNeg, sumMx, type MItem, type PicKind, type Prod } from '../../kit/multi.ts';
 import type { KitSolution, Why, WhyBlock } from '../../kit/theme.ts';
 import { term1, termsOf, type Term } from '../../kit/algebra.ts';
 import { plain } from '../../math/m.ts';
@@ -21,18 +21,31 @@ const alone = (its: readonly MItem[]): Prod | null => (its.length === 1 && its[0
 const demo = new AreaFig(termsOf('3'), termsOf('x+2')),
   demoPlay: WhyBlock = { play: [demo.start(), demo.view({ show: 1, hot: 'last' }), demo.view({ hot: 'last' }), demo.view()], note: 'たて $3$、よこ $x+2$ の長方形。$3x$ と $6$ に分けて、たすと、もとの面積になる' };
 /** たとえの図：12÷3 */
-const demoDiv = new BoxFig(termsOf('3'), termsOf('4'), { mark: 'たて', cellT: () => '12' });
+const demoDiv = new BoxFig(termsOf('3'), termsOf('4'), { mark: 'たて', cellT: () => '12' }),
+  demoTab = new BoxFig(termsOf('3'), termsOf('4'), { cellT: () => '12' });
 
 /** 「展開する」とは・図の見かた・計算の順番 */
 function whyStart(p: PEx): Why {
   const one = alone(p.its);
-  if (p.its.length === 1 && p.its[0].k === 'd')
+  const d = p.its.length === 1 && p.its[0].k === 'd' ? p.its[0] : null;
+  /* 負の項があるときは、「負の長さ」にならないように、かけ算の表として見せる */
+  if (d && quotNeg(d))
+    return why(
+      'わり算を、表でどう見るの？',
+      'かけ算の表では、左と上をかけると、ますになる。わり算は、ますと左から、**上に入る式**を求める計算。',
+      [
+        { play: [demoTab.view({ heads: 0 }), demoTab.view({ heads: 0, hotHead: { row: 0 } }), demoTab.view({ heads: 1, hotHead: { col: 0 } })], note: '左が $3$、ますが $12$ なら、上に入るのは $12÷3=4$' },
+        { text: `この問題では、左が $${sumMx([d.by])}$、ますが ${d.ts.map((t) => `$${sumMx([t])}$`).join('、')}。上に入る式が、答えになる。` },
+      ],
+      `ますが $${d.ts.length}$ つあるので、上に入る項も $${d.ts.length}$ つになるよ。`,
+    );
+  if (d)
     return why(
       'わり算を、図でどう見るの？',
       '長方形では、**面積 ÷ たて** で、**よこ**の長さが出る。わる式を、たての長さとみる。',
       [
         { play: [demoDiv.view({ heads: 0 }), demoDiv.view({ heads: 0, hotHead: { row: 0 } }), demoDiv.view({ heads: 1, hotHead: { col: 0 } })], note: '面積が $12$、たてが $3$ の長方形の、よこは $12÷3=4$' },
-        { text: `この問題では、面積が $${sumMx(p.its[0].ts)}$、たてが $${sumMx([p.its[0].by])}$。よこの長さが、答えになる。` },
+        { text: `この問題では、面積が $${sumMx(d.ts)}$、たてが $${sumMx([d.by])}$。よこの長さが、答えになる。` },
       ],
       '面積の項が2つあれば、よこの長さの項も2つになるよ。',
     );
@@ -84,7 +97,8 @@ function whyStart(p: PEx): Why {
 /** はじめの行の一言。かっこ2つのときは、図の種類（面積・弧・かけ算の表）に合わせる */
 function descStart(p: PEx, pic: PicKind | null): string {
   const one = alone(p.its);
-  if (!one) return p.its.length === 1 ? 'わる式を、長方形の**たて**とみると、答えは**よこ**の長さになる' : '展開してから、同類項をまとめる。表は、同じ文字の項を、たてにそろえたもの';
+  const d = p.its[0];
+  if (!one) return p.its.length === 1 ? d.k === 'd' && quotNeg(d) ? '左にわる式、ますにわられる式を書いた、**かけ算の表**。上に入る式が答え' : 'わる式を、長方形の**たて**とみると、答えは**よこ**の長さになる' : '展開してから、同類項をまとめる。表は、同じ文字の項を、たてにそろえたもの';
   const k = one.fs.length;
   if (k > 2) return 'かっこが3つ以上。まず、2つをえらんで展開する';
   if (k === 1) {

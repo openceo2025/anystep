@@ -48,6 +48,8 @@ export class Tate {
   private readonly step: number;
   /** 数の筆算として書く：x+2 を 12 とみて、係数の数字だけを、百・十・一の列に書く */
   private readonly num: boolean;
+  /** 分数の係数がある：段を高くして、分数が線や列の名前にかからないようにする */
+  private readonly tall: boolean;
   readonly h: number;
   constructor(F: readonly Term[], G: readonly Term[], v: string, num: boolean = false) {
     this.F = F;
@@ -70,11 +72,12 @@ export class Tate {
     this.pens = pensOf(this.ms);
     const need = Math.max(...[...F, ...G, ...all, ...this.S].map((t) => mWidth(mx(termMx(t, false)), false)));
     const room = (PW - 34) / this.ms.length;
-    this.size = Math.max(11, Math.min(19, (room - 6) / need));
+    this.tall = [...F, ...G, ...all, ...this.S].some((t) => t.c.d > 1 && termMx(t, true).includes('['));
+    this.size = Math.max(11, Math.min(this.tall ? 16 : 19, (room - 6) / need));
     this.cw = Math.min(room, Math.max(56, need * this.size + 12));
     this.x1 = (PW + 24 + this.cw * this.ms.length) / 2;
-    this.step = G.length > 2 ? 27 : 30;
-    this.h = this.y(2 + G.length) + 18;
+    this.step = this.tall ? 38 : G.length > 2 ? 27 : 30;
+    this.h = this.y(2 + G.length) + (this.tall ? 22 : 18);
   }
   /** 図に書く文字 */
   private tm(t: Term, first: boolean): string {
@@ -86,6 +89,7 @@ export class Tate {
   }
   /** 段の高さ：0 上の式、1 下の式、2〜 かけた段、さいごが合計。上の式と下の式の間は、矢印が引けるように広くあける */
   private y(row: number): number {
+    if (this.tall) return row === 0 ? 44 : row === 1 ? 94 : 137 + (row - 2) * this.step + (row >= 2 + this.G.length ? 6 : 0);
     return row === 0 ? 36 : row === 1 ? 78 : 113 + (row - 2) * this.step + (row >= 2 + this.G.length ? 6 : 0);
   }
   view(o: TateView = {}): Scene {
@@ -93,6 +97,7 @@ export class Tate {
       lab: El[] = [];
     const { F, G, R, S, cw, size } = this,
       n = G.length,
+      hh = this.tall ? 21 : 16,
       rows = o.rows ?? 0,
       L = this.x1 - cw * this.ms.length - 24;
     const put = (id: string, t: Term, row: number, first: boolean, op: { pen?: Pen; bold?: boolean } = {}): void => {
@@ -108,13 +113,13 @@ export class Tate {
     if (o.cols)
       this.ms.forEach((m, i) => {
         const cnt = R.slice(0, rows).flat().filter((t) => monoKey(t.m) === monoKey(m)).length;
-        if (cnt) els.push(boxAt(`cl${i}`, this.x1 - (this.ms.length - i) * cw + 1, this.y(2) - 15, cw - 2, (o.sum ? this.y(2 + n) : this.y(1 + n)) - this.y(2) + 30, { pen: this.pens(m), fill: cnt > 1 ? 0.2 : 0.08, line: false }));
+        if (cnt) els.push(boxAt(`cl${i}`, this.x1 - (this.ms.length - i) * cw + 1, this.y(2) - hh + 1, cw - 2, (o.sum ? this.y(2 + n) : this.y(1 + n)) - this.y(2) + 2 * hh - 2, { pen: this.pens(m), fill: cnt > 1 ? 0.2 : 0.08, line: false }));
       });
     F.forEach((t, i) => put(`u${key(t)}`, t, 0, i === 0, o.now !== undefined ? { bold: true } : {}));
     if (o.low) {
       lab.push(txt('mul', at(L + 8, this.y(1)), '×', { size: 19, enter: 'fade' }));
       G.forEach((t, i) => put(`l${key(t)}`, t, 1, i === 0, o.now !== undefined && n - 1 - i === o.now ? { pen: 'b', bold: true } : {}));
-      els.push(seg('r1', at(L, this.y(1) + 16), at(this.x1 + 2, this.y(1) + 16), { w: 1.8, enter: 'draw' }));
+      els.push(seg('r1', at(L, this.y(1) + hh), at(this.x1 + 2, this.y(1) + hh), { w: 1.8, enter: 'draw' }));
     }
     R.slice(0, rows).forEach((r, k) => r.forEach((t, i) => put(`p${k}-${key(t)}`, t, 2 + k, i === 0, { pen: this.pens(t.m), bold: true })));
     if (o.now !== undefined) {
@@ -122,11 +127,11 @@ export class Tate {
       const g = G[n - 1 - o.now],
         half = (t: Term): number => (mWidth(mx(this.tm(t, true))) * size) / 2;
       const gx = this.x(g) - half(g),
-        gy = this.y(1) - 12;
-      F.forEach((f) => els.push(seg(`a${key(f)}`, at(gx, gy), at(this.x(f) - half(f), this.y(0) + 13), { pen: 'b', w: 2, ends: '>', enter: 'draw' })));
+        gy = this.y(1) - hh + 4;
+      F.forEach((f) => els.push(seg(`a${key(f)}`, at(gx, gy), at(this.x(f) - half(f), this.y(0) + hh - 3), { pen: 'b', w: 2, ends: '>', enter: 'draw' })));
     }
     if (o.sum) {
-      els.push(seg('r2', at(L, this.y(1 + n) + 16), at(this.x1 + 2, this.y(1 + n) + 16), { w: 1.8, enter: 'draw' }));
+      els.push(seg('r2', at(L, this.y(1 + n) + hh), at(this.x1 + 2, this.y(1 + n) + hh), { w: 1.8, enter: 'draw' }));
       S.forEach((t, i) => put(`s${key(t)}`, t, 2 + n, i === 0, { pen: this.pens(t.m), bold: true }));
     }
     const said = (ts: readonly Term[]): string => (this.num ? ts.map((t) => nMx(t.c)).join('') : plain(sumMx(ts)));

@@ -103,6 +103,21 @@ function rMono(a: Nodes, name: string): Term {
 const point = (a: Nodes): boolean => nodesStr(a).includes('.');
 const letters = (ts: readonly { m: Mono }[]): string[] => [...new Set(ts.flatMap((t) => Object.keys(t.m)))].sort();
 
+/** 途中の数が、正確に計算できる大きさ（およそ15けた）におさまるか。大きすぎると、答えの下のけたがずれてしまう */
+function guardBig(its: readonly MItem[]): void {
+  const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a),
+    /* かっこ1つの、通分したときの分子の大きさの合計と、分母 */
+    size = (ts: readonly Term[]): [number, number] => {
+      const d = ts.reduce((m, t) => (m / gcd(m, t.c.d)) * t.c.d, 1);
+      return [ts.reduce((s, t) => s + (Math.abs(t.c.n) * d) / t.c.d, 0), d];
+    };
+  for (const it of its) {
+    const parts: [number, number][] = it.k === 'p' ? [[Math.abs(it.c.n), it.c.d], ...it.fs.map(size)] : it.k === 'd' ? [size(it.ts), [it.by.c.d, Math.abs(it.by.c.n)]] : [size([it])];
+    const n = parts.reduce((p, x) => p * x[0], 1),
+      d = parts.reduce((p, x) => p * x[1], 1);
+    if (n > 1e12 || d > 1e7 || n * d > 1e15) throw err('途中の数が大きくなりすぎます。もう少し小さい数か、分母の小さい分数にしてください');
+  }
+}
 /** 画面に入る大きさか・ていねいに説明できる形かを確かめる */
 function guard(its: readonly MItem[], s: string): void {
   if (mWidth(mx(s)) > 19.5) throw err('式が長すぎます。2つに分けて入れてください');
@@ -115,6 +130,7 @@ function guard(its: readonly MItem[], s: string): void {
     if (it.fs.some((f) => f.length > 4)) throw err('かっこの中の項は、4つまでにしてください');
     if (it.fs.length === 2 && it.fs[0].length * it.fs[1].length > 12) throw err('かける組が多すぎます。項の数をへらしてください');
   }
+  guardBig(its);
   if (its.some((it) => valueOf(it).some((t) => monoDeg(t.m) > 4))) throw err('次数が高すぎます。答えが4次までの式にしてください');
 }
 
@@ -125,6 +141,7 @@ export function readP(v: Vals): P {
       const how = rOpt(v, 0, ['auto', 'each']),
         s = nodesStr(v.f[0]),
         its = multOf(rExpr(v.f[0], '式', { vars: VARS }));
+      if (!hasPar(its) && s.includes('(')) throw err('(3x)² のように、かっこの中の項が1つだけの式は、ここでは解けません。(x+3)² のような式を入れてください');
       if (!hasPar(its)) throw err('かっこのある式を入れてください（例：(x+3)(x+5)）');
       guard(its, s);
       return { k: 'ex', its, s, dist: how === 'each' };
@@ -214,12 +231,14 @@ export function readP(v: Vals): P {
       if (monoDeg(t.m) > 6) throw err('係数を求める項の次数が高すぎます。6次までにしてください');
       const s = `(${sumMx(F)})(${sumMx(G)})`;
       if (mWidth(mx(s)) > 19.5) throw err('式が長すぎます。項の数をへらしてください');
+      guardBig(multOf(s));
       if (letters([...F, ...G]).length > 3) throw err('文字の種類が多すぎます。3種類までにしてください');
       return { k: 'coef', F, G, m: t.m };
     }
     default: {
       const F = rTerms(v.f[0], '上の式', 4),
         G = rTerms(v.f[1], '下の式', 3);
+      guardBig(multOf(`(${sumMx(F)})(${sumMx(G)})`));
       return readCol(F, G);
     }
   }
