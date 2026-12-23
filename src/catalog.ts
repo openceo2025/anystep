@@ -1000,10 +1000,10 @@ export const THEMES: ThemeInfo[] = [
 
 /** まだ作っている途中の単元。ホームには出さない（できたら、ここから消す。最後は空になる） */
 export const MAKING: readonly string[] = [
-  'pattern', 
+  
   'propuse', 'move', 'construct', 'space', 
-  'explain', 'rearrange', 'word2', 'lineuse',
-  'coordarea', 'parallelogram', 'boxplot',
+  'word2', 'lineuse',
+  'parallelogram', 'boxplot',
   'calcuse', 'word3', 'parabola',
   'parabline', 'ratioline', 'simarea', 'circle', 'pythagoras', 'pythause', 'sample',
 ];
