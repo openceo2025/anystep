@@ -97,7 +97,76 @@ export interface SolidOpt {
 }
 export const edgeKey = (a: number, b: number): string => (a < b ? `${a}-${b}` : `${b}-${a}`);
 
-/** 立体の見取図。id は、面が id-f0、辺が id-e0-1、頂点の名前が id-v0 */
+const cross3 = (a: P3, b: P3): P3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+/** へこみの無い立体か（どの面から見ても、ほかの頂点がぜんぶ内がわにある） */
+function convex(s: Solid): boolean {
+  const size = Math.max(...s.v.map(len3), 1);
+  return s.f.every((f) => {
+    const [a, b] = [s.v[f[0]], s.v[f[1]]];
+    let n: P3 = [0, 0, 0];
+    for (let i = 2; i < f.length && len3(n) < 1e-9; i++) n = cross3(add3(b, mul3(a, -1)), add3(s.v[f[i]], mul3(a, -1)));
+    const side = s.v.map((v) => (v[0] - a[0]) * n[0] + (v[1] - a[1]) * n[1] + (v[2] - a[2]) * n[2]);
+    const eps = 1e-6 * size * len3(n);
+    return side.every((x) => x <= eps) || side.every((x) => x >= -eps);
+  });
+}
+/** 辺 a-b のうち、手前の面のうしろになって見えない所（0〜1 の区間）。へこみのある立体（L字形の柱など）でだけ起こる */
+function behind(s: Solid, p: readonly P2[], front: readonly boolean[], cam: Cam, a: number, b: number): [number, number][] {
+  const faces = s.f.filter((f, i) => front[i] && !(f.includes(a) && f.includes(b)));
+  const A = p[a],
+    d: P2 = [p[b][0] - A[0], p[b][1] - A[1]];
+  const size = Math.max(...s.v.map(len3), 1);
+  /* 見え方が変わるのは、面のふちと交わる所だけ */
+  const cut = [0, 1];
+  for (const f of faces)
+    f.forEach((i, k) => {
+      const c = p[i],
+        q = p[f[(k + 1) % f.length]],
+        e: P2 = [q[0] - c[0], q[1] - c[1]];
+      const D = d[0] * e[1] - d[1] * e[0];
+      if (Math.abs(D) < 1e-12) return;
+      const t = ((c[0] - A[0]) * e[1] - (c[1] - A[1]) * e[0]) / D,
+        u = ((c[0] - A[0]) * d[1] - (c[1] - A[1]) * d[0]) / D;
+      if (t > 1e-6 && t < 1 - 1e-6 && u > -1e-6 && u < 1 + 1e-6) cut.push(t);
+    });
+  cut.sort((x, y) => x - y);
+  const out: [number, number][] = [];
+  for (let i = 0; i + 1 < cut.length; i++) {
+    if (cut[i + 1] - cut[i] < 1e-5) continue;
+    const m = lerp3(s.v[a], s.v[b], (cut[i] + cut[i + 1]) / 2),
+      q = view3(m, cam),
+      z = far3(m, cam);
+    const hid = faces.some((f) => {
+      let odd = false;
+      f.forEach((x, k) => {
+        const u = p[x],
+          v = p[f[(k + 1) % f.length]];
+        if (u[1] > q[1] !== v[1] > q[1] && q[0] < u[0] + ((q[1] - u[1]) / (v[1] - u[1])) * (v[0] - u[0])) odd = !odd;
+      });
+      if (!odd) return false;
+      /* その面が、同じ場所で、辺より手前にあるか */
+      for (let k = 2; k < f.length; k++) {
+        const [i0, i1, i2] = [f[0], f[1], f[k]];
+        const [P, Q2, R] = [p[i0], p[i1], p[i2]];
+        const D = (Q2[0] - P[0]) * (R[1] - P[1]) - (Q2[1] - P[1]) * (R[0] - P[0]);
+        if (Math.abs(D) < 1e-9 * size * size) continue;
+        const u = ((q[0] - P[0]) * (R[1] - P[1]) - (q[1] - P[1]) * (R[0] - P[0])) / D,
+          v = ((Q2[0] - P[0]) * (q[1] - P[1]) - (Q2[1] - P[1]) * (q[0] - P[0])) / D;
+        const [z0, z1, z2] = [i0, i1, i2].map((j) => far3(s.v[j], cam));
+        return z0 + u * (z1 - z0) + v * (z2 - z0) < z - 1e-6 * size;
+      }
+      return false;
+    });
+    if (!hid) continue;
+    const last = out[out.length - 1];
+    if (last && cut[i] - last[1] < 1e-5) last[1] = cut[i + 1];
+    else out.push([cut[i], cut[i + 1]]);
+  }
+  return out;
+}
+
+/** 立体の見取図。id は、面が id-f0、辺が id-e0-1、頂点の名前が id-v0。
+ *  へこみのある立体では、手前の面にかくれる所だけを点線にする（その所の id は id-h0-1） */
 export function solidEls(id: string, s: Solid, o: SolidOpt = {}): El[] {
   const cam = o.cam ?? CAM;
   const p = s.v.map((v) => view3(v, cam));
@@ -133,10 +202,31 @@ export function solidEls(id: string, s: Solid, o: SolidOpt = {}): El[] {
   });
   /* かくれる辺を先に、目立たせる辺を最後に */
   segs.sort((x, y) => Number(x.e.vis) - Number(y.e.vis) || Number(!!x.lk) - Number(!!y.lk));
+  const dent = !convex(s);
+  /* 真正面から見ると、奥の辺と手前の辺が重なる。点線が実線の上に出ないように、かくれる所を先に描く */
+  const back: El[] = [],
+    fore: El[] = [];
   for (const { key, e, lk } of segs) {
-    if (!e.vis && o.noHidden && !lk) continue;
-    out.push(seg(`${id}-e${key}`, p[e.a], p[e.b], { w: lk?.w ?? (lk ? 3.4 : (o.w ?? (e.vis ? 2 : 1.5))), dash: !e.vis, pen: lk?.pen ?? o.pen ?? 'k', ...(lk?.hot ? { hot: true } : {}) }));
+    const line = (name: string, t0: number, t1: number, vis: boolean): void => {
+      if (!vis && o.noHidden && !lk) return;
+      const at = (t: number): P2 => (t === 0 ? p[e.a] : t === 1 ? p[e.b] : [p[e.a][0] + (p[e.b][0] - p[e.a][0]) * t, p[e.a][1] + (p[e.b][1] - p[e.a][1]) * t]);
+      (vis || lk ? fore : back).push(seg(`${id}-${name}`, at(t0), at(t1), { w: lk?.w ?? (lk ? 3.4 : (o.w ?? (vis ? 2 : 1.5))), dash: !vis, pen: lk?.pen ?? o.pen ?? 'k', ...(lk?.hot ? { hot: true } : {}) }));
+    };
+    const hid = dent && e.vis ? behind(s, p, front, cam, e.a, e.b) : [];
+    if (!hid.length || (hid[0][0] === 0 && hid[0][1] === 1)) {
+      line(`e${key}`, 0, 1, e.vis && !hid.length);
+      continue;
+    }
+    /* かくれる所と、見える所に分ける */
+    hid.forEach(([x, y], i) => line(`h${key}${i ? `-${i}` : ''}`, x, y, false));
+    let from = 0,
+      n = 0;
+    for (const [x, y] of [...hid, [1, 1] as const]) {
+      if (x - from > 1e-5) line(`e${key}${n ? `-${n}` : ''}`, from, x, true), n++;
+      from = y;
+    }
   }
+  out.push(...back, ...fore);
   if (o.names) {
     const g = centroid(p),
       b = bounds(p),
@@ -341,6 +431,17 @@ export function openTube(id: string, base: readonly P2[], h: number, t: number, 
   };
 }
 
+/** とじている間は、つなぎ目が奥にあって見えない。かわりに、左右のはしの輪郭の線を引く（ひらくにつれて消す）。
+ *  ends は側面のふちの点、key は左右のならび、line は i 番目の所の線の両はし */
+function outline(els: El[], id: string, pen: Pen, t: number, ends: readonly P2[], key: (p: P2) => number, line: (i: number) => [P2, P2]): void {
+  const vis = 1 - Math.min(1, Math.max(0, (t - 0.12) / 0.28));
+  if (vis <= 0) return;
+  const k = ends.map(key);
+  const l = k.indexOf(Math.min(...k)),
+    r = k.indexOf(Math.max(...k));
+  els.push(seg(`${id}-ol`, ...line(l), { pen, w: 1.8, o: vis }), seg(`${id}-or`, ...line(r), { pen, w: 1.8, o: vis }));
+}
+
 /** 円柱の側面を、左右にひらく。at：s0 s1 t0 t1（側面の長方形の角）、b a（下・上の底面の中心）、br（下の底面の右はし） */
 export function openCyl(id: string, r: number, h: number, t: number, o: NetOpt = {}): Net {
   const cam: Cam = { yaw: 0, pitch: (o.pitch ?? CAM.pitch) * (1 - t) };
@@ -375,6 +476,9 @@ export function openCyl(id: string, r: number, h: number, t: number, o: NetOpt =
   /* つなぎ目は、とじている間は奥にあって見えない */
   const seam = Math.min(1, t / 0.25);
   els.push(curve(`${id}-lo`, row(0), { pen: side, w: 1.8 }), curve(`${id}-hi`, row(h), { pen: side, w: 1.8 }), seg(`${id}-e0`, v([...ps[0], 0] as unknown as P3), v([...ps[0], h] as unknown as P3), { pen: side, w: 1.8, o: seam }), seg(`${id}-e1`, v([...ps[n], 0] as unknown as P3), v([...ps[n], h] as unknown as P3), { pen: side, w: 1.8, o: seam }));
+  const lo = row(0),
+    hi = row(h);
+  outline(els, id, side, t, lo, (p) => p[0], (i) => [lo[i], hi[i]]);
   const c = (z: number, s: 1 | -1, x: number = 0): P2 => v([x, -r + r * Math.cos(w), z + s * r * Math.sin(w)]);
   return {
     els,
@@ -412,6 +516,8 @@ export function openCone(id: string, r: number, l: number, t: number, o: NetOpt 
   const v = (p: P3): P2 => view3(p, cam);
   const seam = Math.min(1, t / 0.25);
   els.push(curve(`${id}-rim`, rim.map(v), { pen: side, w: 1.8 }), seg(`${id}-e0`, v(top), v(rim[0]), { pen: side, w: 1.8, o: seam }), seg(`${id}-e1`, v(top), v(rim[n]), { pen: side, w: 1.8, o: seam }));
+  const V = v(top);
+  outline(els, id, side, t, rim.map(v), (q) => Math.atan2(q[0] - V[0], V[1] - q[1]), (i) => [V, v(rim[i])]);
   const c = add3(p0, mul3(u, r));
   return { els, view: viewOf([...pts, v(top)], 0.06), at: { a: v(top), p0: v(rim[0]), p1: v(rim[n]), m: v(p0), b: v(c), br: v(add3(c, [r, 0, 0])) } };
 }

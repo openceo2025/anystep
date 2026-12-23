@@ -696,37 +696,13 @@ export interface NetFig {
   els: El[];
   at: Record<string, P2>;
 }
-/** ふちの線。とじている間は、側面のつなぎ目が見えないので、輪郭の線をたす（ひらくと消える） */
-const rimOf = (els: readonly El[], id: string): readonly P2[] => {
-  const e = els.find((x) => x.id === id);
-  return e && e.k === 'poly' ? e.p : [];
-};
 export function netCyl(id: string, r: number, h: number, t: number, o: { open?: boolean } = {}): NetFig {
   const N = openCyl(id, r, h, t, o);
-  const lo = rimOf(N.els, `${id}-lo`),
-    hi = rimOf(N.els, `${id}-hi`);
-  let l = 0,
-    m = 0;
-  lo.forEach((p, i) => {
-    if (p[0] < lo[l][0]) l = i;
-    if (p[0] > lo[m][0]) m = i;
-  });
-  const vis = 1 - ramp(t, 0.12, 0.4);
-  return { els: [...N.els, ...(vis > 0 ? [seg(`${id}-ol`, lo[l], hi[l], { pen: 'a', w: 1.8, o: vis }), seg(`${id}-or`, lo[m], hi[m], { pen: 'a', w: 1.8, o: vis })] : [])], at: N.at };
+  return { els: N.els, at: N.at };
 }
 export function netCone(id: string, r: number, l: number, t: number, o: { open?: boolean } = {}): NetFig {
   const N = openCone(id, r, l, t, o);
-  const rim = rimOf(N.els, `${id}-rim`),
-    a = N.at.a;
-  let li = 0,
-    ri = 0;
-  const dir = (p: P2): number => Math.atan2(p[0] - a[0], a[1] - p[1]);
-  rim.forEach((p, i) => {
-    if (dir(p) < dir(rim[li])) li = i;
-    if (dir(p) > dir(rim[ri])) ri = i;
-  });
-  const vis = 1 - ramp(t, 0.12, 0.4);
-  return { els: [...N.els, ...(vis > 0 ? [seg(`${id}-ol`, a, rim[li], { pen: 'a', w: 1.8, o: vis }), seg(`${id}-or`, a, rim[ri], { pen: 'a', w: 1.8, o: vis })] : [])], at: N.at };
+  return { els: N.els, at: N.at };
 }
 /** 角柱の側面を、よこ1列にひらく。底面の 0→1 の辺の上の面は、動かない。
  *  へこみのある形（階段の形）もひらけるように、曲がる向きを左右どちらも見る（solid.ts の openTube は、へこみの無い形だけ） */
