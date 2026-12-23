@@ -49,6 +49,8 @@ export const PAIR = {
   sis: { t: '姉と妹', a: '姉', b: '妹' },
   ab: { t: 'Aさんと Bさん', a: 'Aさん', b: 'Bさん' },
   cls: { t: '1組と2組', a: '1組', b: '2組' },
+  mf: { t: '男子と女子', a: '男子', b: '女子' },
+  milk: { t: 'コーヒーと牛乳', a: 'コーヒー', b: '牛乳' },
 } as const;
 export type PairK = keyof typeof PAIR;
 const UNITS = [
@@ -59,12 +61,17 @@ const UNITS = [
   { v: 'cm', t: 'cm', w: 'リボン' },
 ] as const;
 type UK = (typeof UNITS)[number]['v'];
-const unitOf = (v: UK): (typeof UNITS)[number] => UNITS.find((u) => u.v === v)!;
+/** 2つに分けるときだけ、人数（男子と女子）も入れる。3つに分けるほうは「A・B・C の3人」もあり、「人を人に分ける」ことになるので入れない */
+const UNITS2 = [...UNITS, { v: 'nin', t: '人', w: '生徒' }] as const;
+type UK2 = (typeof UNITS2)[number]['v'];
+const unitOf = (v: UK2): (typeof UNITS2)[number] => UNITS2.find((u) => u.v === v)!;
+/** 「兄の分」「男子の人数」「牛乳の量」 */
+const partWord = (w: PairK): string => (w === 'mf' ? '人数' : w === 'milk' ? '量' : '分');
 
 interface ShareP {
   T: Rat;
   r: Rat[];
-  u: UK;
+  u: UK2;
   w: PairK;
   /** 小数で書くか（分数で打ったら、分数のまま） */
   dec: boolean;
@@ -76,7 +83,7 @@ function whyShare(rs: readonly Rat[], names: readonly string[], T: string): Why 
     'なぜ、比の合計とくらべるの？',
     `全体は、比の数をぜんぶ合わせた ${tsu(all)}分。${names[0]}は、そのうちの ${tsu(rs[0])}分。`,
     [
-      { play: [splitFig(rs, names, { total: T, stage: 0, down: [] }), splitFig(rs, names, { total: T, stage: 1, down: rs.map(nd) })], note: `全体を ${tsu(all)}に分けて、${names[0]}が ${tsu(rs[0])}もらう` },
+      { play: [splitFig(rs, names, { total: T, stage: 0, down: [] }), splitFig(rs, names, { total: T, stage: 1, down: rs.map(nd) })], note: `全体を ${tsu(all)}に分けた、${tsu(rs[0])}分が${names[0]}` },
       { lines: ctr(`${names[0]}:"全体"=${nd(rs[0])}:${nd(all)}`), note: `${names[0]}は、全体の $[${nd(rs[0])}/${nd(all)}]$` },
     ],
     `$${nd(rs[0])}:${nd(rs[1])}$ は、${names[0]}と${names[1]}の比。全体との比ではないよ。`,
@@ -93,22 +100,33 @@ export const shareW: Word<ShareP> = {
     sub: '2000円を 3：2 に分ける など',
     form: '{0} {a} を、{b}で\n{1} : {2} に分ける',
     f: [{ name: '全体の量', ops: '.', size: 'm' }, { name: '前の人の比', keys: ['frac'], ops: './', size: 's' }, { name: '後ろの人の比', keys: ['frac'], ops: './', size: 's' }],
-    o: [{ name: '単位', items: UNITS.map(({ v, t }) => ({ v, t })) }, { name: '分ける人', items: Object.entries(PAIR).map(([v, p]) => ({ v, t: p.t })) }],
-    ex: [vals('share', [2000, 3, 2], ['yen', 'bro']), vals('share', [500, 3, 7], ['ml', 'ab']), vals('share', [84, 4, 3], ['mai', 'cls'])],
+    o: [{ name: '単位', items: UNITS2.map(({ v, t }) => ({ v, t })) }, { name: '分ける相手', items: Object.entries(PAIR).map(([v, p]) => ({ v, t: p.t })) }],
+    ex: [vals('share', [2000, 3, 2], ['yen', 'bro']), vals('share', [480, 3, 5], ['ml', 'milk']), vals('share', [180, 5, 4], ['nin', 'mf']), vals('share', [84, 4, 3], ['mai', 'cls'])],
   },
   make: (t) =>
     until(() => {
       const [a, b] = [t.ri(1, 7), t.ri(1, 7)];
-      const u = t.pick(UNITS).v;
+      const u = t.pick(UNITS2).v;
       const k = u === 'yen' ? t.ri(2, 12) * 100 : u === 'ml' ? t.ri(4, 30) * 10 : t.ri(4, 20);
       const T = k * (a + b);
       if (a === b || Q(a, b).d !== b || a + b < 4 || T > (u === 'yen' ? 9000 : u === 'ml' ? 1800 : u === 'cm' ? 240 : 150)) return null;
-      return vals('share', [T, a, b], [u, t.pick(Object.keys(PAIR) as PairK[])]);
+      return vals('share', [T, a, b], [u, u === 'nin' ? 'mf' : t.pick(u === 'ml' ? (['bro', 'sis', 'milk', 'milk'] as const) : (['bro', 'sis', 'ab', 'cls'] as const))]);
     }),
-  read: (v) => ({ T: rPos(v.f[0], '全体の量'), r: [rPart(v.f[1], '前の人の比'), rPart(v.f[2], '後ろの人の比')], u: rOpt(v, 0, UNITS.map((x) => x.v)), w: rOpt(v, 1, Object.keys(PAIR) as PairK[]), dec: !v.f.some((f) => nodesStr(f).includes('[')) }),
+  read: (v) => {
+    const p: ShareP = { T: rPos(v.f[0], '全体の量'), r: [rPart(v.f[1], '前の人の比'), rPart(v.f[2], '後ろの人の比')], u: rOpt(v, 0, UNITS2.map((x) => x.v)), w: rOpt(v, 1, Object.keys(PAIR) as PairK[]), dec: !v.f.some((f) => nodesStr(f).includes('[')) };
+    /* 「お金を男子と女子に」「生徒を兄と弟に」のような、意味の通らない組み合わせは、直し方を言って断る */
+    if ((p.u === 'nin') !== (p.w === 'mf')) throw new UserError(p.u === 'nin' ? '人数を分けるときは、分ける相手を「男子と女子」にしてください' : '「男子と女子」に分けるときは、単位を「人」にしてください');
+    if (p.w === 'milk' && p.u !== 'ml') throw new UserError('「コーヒーと牛乳」に分けるときは、単位を「mL」にしてください');
+    return p;
+  },
   text: ({ T, r, u, w, dec }) => `${td(T)}${unitOf(u).t}を、${PAIR[w].t}で ${plain(nMx(r[0], dec))}：${plain(nMx(r[1], dec))} に分ける`,
-  ask: ({ T, r, u, w, dec }) => ({ text: `$${nd(T)}$ ${sp(unitOf(u).t)}の${unitOf(u).w}を、${PAIR[w].t}で $${nMx(r[0], dec)}:${nMx(r[1], dec)}$ に分ける。${PAIR[w].t}の分は、それぞれ${nan(unitOf(u).t)}だろう？` }),
-  start: ({ w }) => `${PAIR[w].t}の分を、それぞれ求める`,
+  ask: ({ T, r, u, w, dec }) => {
+    const R = `$${nMx(r[0], dec)}:${nMx(r[1], dec)}$`;
+    if (w === 'mf') return { text: `ある学年の生徒は $${nd(T)}$ 人で、男子と女子の人数の比は ${R} である。男子と女子の人数は、それぞれ何人だろう？` };
+    if (w === 'milk') return { text: `コーヒーと牛乳を ${R} の割合で混ぜて、コーヒー牛乳を $${nd(T)}$ mL 作る。コーヒーと牛乳は、それぞれ何 mL いるだろう？` };
+    return { text: `$${nd(T)}$ ${sp(unitOf(u).t)}の${unitOf(u).w}を、${PAIR[w].t}で ${R} に分ける。${PAIR[w].t}の分は、それぞれ${nan(unitOf(u).t)}だろう？` };
+  },
+  start: ({ w }) => `${PAIR[w].t}の${partWord(w)}を、それぞれ求める`,
   fig: true,
   solve(p0) {
     /* 小数・分数の比は、整数の比になおしてから分ける（帯を区切れるように） */
@@ -116,7 +134,8 @@ export const shareW: Word<ShareP> = {
     const p = whole ? p0 : { ...p0, r: simplest(p0.r).map((n) => Q(n)) };
     const u = unitOf(p.u).t,
       { a: na, b: nb } = PAIR[p.w],
-      names = [na, nb];
+      names = [na, nb],
+      pw = partWord(p.w);
     const T = withU(nd(p.T), u),
       [a, b] = p.r,
       all = qadd(a, b);
@@ -145,46 +164,46 @@ export const shareW: Word<ShareP> = {
       desc: `${na}が $${nd(a)}$、${nb}が $${nd(b)}$。だから、全体は $${nd(all)}$ にあたる`,
       fig: splitFig(p.r, names, { total: T, stage: 1, down: p.r.map(nd) }),
       quiz: chooseVal(`$${nd(a)}:${nd(b)}$ に分けるとき、全体はいくつ分？`, `$${nd(all)}$`, [
-        [`$${nd(a.n * b.d > b.n * a.d ? a : b)}$`, 'それは、1人の分だけだね。2人を合わせると？'],
+        [`$${nd(a.n * b.d > b.n * a.d ? a : b)}$`, 'それは、片方だけだね。2つを合わせると？'],
         [`$${nd(qmul(a, b))}$`, 'かけ算ではなく、合わせるので、たし算だよ'],
-        [`$2$`, '2人だから 2、ではないよ。比の数を合わせよう'],
+        [`$2$`, '2つに分けるから 2、ではないよ。比の数を合わせよう'],
       ]),
       why: whyShare(p.r, names, T),
     });
     const P: Prop = [x1, K(p.T), K(a), K(all)];
     const x = rootOf(P)!,
       y = qsub(p.T, x);
-    s.let(`${na}の分`, u, {
+    s.let(`${na}の${pw}`, u, {
       fig: splitFig(p.r, names, { total: T, stage: 1, down: [withU('x', u), nd(b)], hot: 0 }),
-      desc: `${na}の分は、帯の#a{青い所}。全体の ${tsu(all)}のうちの ${tsu(a)}分`,
+      desc: `${na}の${pw}は、帯の#a{青い所}。全体の ${tsu(all)}のうちの ${tsu(a)}分`,
       ng: [['全体の量', `全体は $${T}$ と、もう分かっているよ`], ['比の合計', `比の合計は $${nd(all)}$ と、もう分かっているよ`]],
     });
     s.equate(ctr(propMx(P, ['a', null, 'a', null])), {
       label: '比例式をつくる',
-      goal: '「1人分：全体」の比を2つ作って、＝ でむすぶ',
-      same: '1人分と全体の比',
+      goal: `「${na}：全体」の比を2つ作って、＝ でむすぶ`,
+      same: `${na}と全体の比`,
       desc: `どちらの比も「#a{${na}}：全体」の順にそろえる`,
       quiz: askProp(`「${na}：全体」の比で、比例式を作ると？`, P, [
         [[x1, K(p.T), K(a), K(b)], `$${nd(p.T)}$ は全体の量。$${nd(b)}$ は${nb}だけの比だから、そろっていないよ`],
-        [[x1, K(p.T), K(b), K(all)], `それは「${nb}：全体」の比だね。$x$ は${na}の分だよ`],
+        [[x1, K(p.T), K(b), K(all)], `それは「${nb}：全体」の比だね。$x$ は${na}の${pw}だよ`],
         [[x1, K(p.T), K(all), K(a)], '右の比の順が逆だよ。左と同じ順にそろえよう'],
       ]),
       why: why('部分と部分の比では、だめなの？', `$${nd(a)}:${nd(b)}$ は「${na}：${nb}」の比。左の比が「${na}：全体」なら、右も「${na}：全体」にする。`, [{ lines: ctr(propMx(P, ['a', null, 'a', null])), note: `$${nd(p.T)}$ と $${nd(all)}$ は、どちらも**全体**` }, { lines: ctr(propMx([x1, K(p.T), K(a), K(b)], ['a', null, 'a', 'b'])), note: `これはまちがい。$${nd(p.T)}$ は全体なのに、$${nd(b)}$ は${nb}だけ` }]),
     });
     solveProp(s.b, P, {
       fold: true,
-      ng: () => [[`$x=${nd(qdiv(p.T, all))}$`, `それは、比の1つ分。${na}は ${tsu(a)}分だよ`], [`$x=${nd(y)}$`, `それは${nb}の分になっているよ`]],
+      ng: () => [[`$x=${nd(qdiv(p.T, all))}$`, `それは、比の1つ分。${na}は ${tsu(a)}分だよ`], [`$x=${nd(y)}$`, `それは${nb}の${pw}になっているよ`]],
     });
     const done = splitFig(p.r, names, { total: T, stage: 1, down: [withU(nd(x), u), withU(nd(y), u)] });
-    s.put(eqL(`"${nb}の分"`, `${nd(p.T)}-${nd(x)}=${nd(y)}`), {
-      label: `${nb}の分を求める`,
-      goal: `全体から${na}の分をひいて、残りを出す`,
+    s.put(eqL(`"${nb}の${pw}"`, `${nd(p.T)}-${nd(x)}=${nd(y)}`), {
+      label: `${nb}の${pw}を求める`,
+      goal: `全体から${na}の${pw}をひいて、残りを出す`,
       desc: `全体の $${nd(p.T)}$ から、${na}の $${nd(x)}$ をひく`,
       fresh: true,
       fig: done,
     });
     const one = qdiv(p.T, all);
-    if (isCount(u) && (x.d !== 1 || y.d !== 1)) return s.none(notInt(`${na}と${nb}の分`, u), { label: 'ぴったり分けられない', goal: '求めた数が、問題に合うか確かめる', desc: `${na}の分が $${nd(x)}$ ${u}になってしまう。1${u}より小さく分けることはできない`, check: `全体の量が $${nd(all)}$ でわり切れる数なら、ぴったり分けられる` });
+    if (isCount(u) && (x.d !== 1 || y.d !== 1)) return s.none(notInt(`${na}と${nb}の${pw}`, u), { label: 'ぴったり分けられない', goal: '求めた数が、問題に合うか確かめる', desc: `${na}の${pw}が $${nd(x)}$ ${u}になってしまう。1${u}より小さく分けることはできない`, check: `全体の量が $${nd(all)}$ でわり切れる数なら、ぴったり分けられる` });
     s.answer(`${na} **${bd(x)} ${u}**${about(x, u)}、${nb} **${bd(y)} ${u}**${about(y, u)}`, { desc: `合わせると $${nd(x)}+${nd(y)}=${nd(p.T)}$ で、全体になる` });
     return s.done({ check: `比の1つ分は $${nd(p.T)}÷${nd(all)}=${nd(one)}$。${na}は $${nd(one)}×${nd(a)}=${nd(x)}$、${nb}は $${nd(one)}×${nd(b)}=${nd(y)}$ で、同じ答え！` });
   },

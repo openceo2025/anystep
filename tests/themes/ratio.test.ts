@@ -57,6 +57,8 @@ function fits(v: Vals, answer: string): boolean {
       return f[0] === 'a' ? answer === '$ad=bc$' : near(a[0] * a[1], a[2] * a[3]) && a[0] === n[0] && a[1] === n[3];
     case 'mix':
       return o[1] === 'a' ? same(n[0], n[1], n[2], a[0]) : same(n[0], n[1], a[0], n[2]);
+    case 'pro':
+      return o[1] === 'a' ? same(n[0], n[1], n[2], a[0]) : same(n[0], n[1], a[0], n[2]);
     case 'guess':
       return same(n[0], n[1], a[0], n[2]);
     case 'shade':
@@ -187,6 +189,10 @@ test('ratio：解けない入力は、画面に出せる文で断る', () => {
   throwsUser(theme, 'why', ['2', '3', '5', '7'], [], '等しい比ではありません');
   throwsUser(theme, 'why', ['a', 'a', 'c', 'd'], [], '同じ文字');
   throwsUser(theme, 'why', ['a', '3', 'c', '4']);
+  throwsUser(theme, 'share', ['180', '5', '4'], ['yen', 'mf'], '「人」');
+  throwsUser(theme, 'share', ['180', '5', '4'], ['nin', 'bro'], '男子と女子');
+  throwsUser(theme, 'share', ['180', '5', '4'], ['yen', 'milk'], 'mL');
+  throwsUser(theme, 'pro', ['0', '120', '20'], ['car', 'a'], '0 より大きい');
   throwsUser(theme, 'guess', ['20', '50', '10'], ['clip'], '大きくしてください');
   throwsUser(theme, 'map', ['25000', '4'], ['m', 'km'], 'cm');
   throwsUser(theme, 'map', ['0.5', '4'], ['m', 'cm'], '2 以上の整数');

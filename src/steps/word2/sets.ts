@@ -26,7 +26,7 @@ interface Shelf {
   title: string;
 }
 /** 青い丸 a 個と緑の丸 b 個、右に「＝ 620円」。この1行が、そのまま1つの式に見える */
-function shelf(id: string, y: number, s: Shelf): Block {
+export function shelf(id: string, y: number, s: Shelf): Block {
   const els: El[] = [];
   const pa: Pen = s.on ? 'a' : 'g',
     pb: Pen = s.on ? 'c' : 'g';

@@ -245,7 +245,7 @@ const backTxt = (e: AbEq, r: Readonly<Record<string, Rat>>, k: Val): string => {
 function readTwo(v: Vals): [AbEq, AbEq] {
   const e = [0, 1].map((i) => readAb(v.f[i], TAGS[i], 'xyab')) as [AbEq, AbEq];
   e.forEach((q) => {
-    if (!q.ab) throw new UserError(`${q.tag}に、a も b もありません。求めたい係数を、a か b にしてください`);
+    if (!q.ab) throw new UserError(`${q.tag}に、a も b もありません。求めたい係数を、a か b にしてください。a が1つだけの問題は、「解が③もみたす」の型で解けます`);
   });
   return e;
 }
@@ -472,8 +472,8 @@ export const cond: Sub<FlowP & { a: Rat }> = {
     sub: '条件の式から a を求める',
     form: '① {0}\n② {1}\nの解が、次の③も成り立たせる\n③ {2}',
     f: [eqField('①の式', A1), eqField('②の式', A1), eqField('③の式', A1)],
-    ex: [vals('cond', ['x+y=5', '2x-y=1', 'ax+y=9']), vals('cond', ['3x+y=9', 'ax-2y=4', 'x=y+3']), vals('cond', ['2x+ay=2', 'x-y=5', 'x+2y=-1'])],
-    note: '$a$ の無い式を2つ、$a$ のある式を1つ入れる。$a$ の式は、①や②でもよい。比が $x:y=2:1$ なら、$x=2y$ と打つ。',
+    ex: [vals('cond', ['x+y=5', '2x-y=1', 'ax+y=9']), vals('cond', ['3x+y=9', 'ax-2y=4', 'x=y+3']), vals('cond', ['2x+ay=2', 'x-y=5', 'x+2y=-1']), vals('cond', ['ax+y=7', 'x-y=1', 'x=3'])],
+    note: '$a$ の無い式を2つ、$a$ のある式を1つ入れる。$a$ の式は、①や②でもよい。「解の $x$ が 3」なら $x=3$ と、「比が $x:y=2:1$」なら $x=2y$ と打つ。',
     preview: (v) => flowFig({ eqs: flowEqs(v.f.map((a, i) => readAb(a, TAGS[i], 'xya'))), at: 0, alt: '3つの式がならんだ図' }),
   },
   read: (v) => {

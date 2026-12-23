@@ -111,6 +111,8 @@ const FIT: Record<string, Fit> = {
     const [x, y] = want === 'cost' ? [p, q] : [p / (1 + a / 100), q / (1 + b / 100)];
     return same(x + y, N) && same((x * a) / 100 + (y * b) / 100, D) && pos(x, y);
   },
+  /* 1つめは2つめより d 円だけ高い（安い） */
+  more: ([d, a, b, T], [, up], [x, y]) => x - y === pm(up, 'up') * d && a * x + b * y === T && nat(x, y),
   rate: ([N, a, b, D], _, [x, y]) => x + y === N && same((x * a) / 100 + (y * b) / 100, D) && nat(x, y),
   ave: ([N, a, b, m], _, [x, y]) => x + y === N && same((a * x + b * y) / N, m) && nat(x, y),
   salt: ([a, b, c, W], _, [x, y]) => same(x + y, W) && same((100 * ((x * a) / 100 + (y * b) / 100)) / (x + y), c) && pos(x, y),
@@ -232,6 +234,8 @@ test('よく知られた問題の答え', () => {
   eq('pop', [300, 5, 4, 6], ['inc', 'dec', 'more', 'this'], [210, 96]);
   eq('price', [5000, 20, 30, 3700], ['shirt'], [2000, 3000]);
   eq('walk', [1800, 60, 150, 21, 0], ['dist'], [900, 900]);
+  eq('more', [60, 3, 2, 680], ['note', 'up'], [160, 100]);
+  eq('more', [30, 5, 2, 760], ['note', 'down'], [100, 130]);
 });
 
 test('1つに決まらない数や、文とくいちがう数は、わけを言って断る', () => {

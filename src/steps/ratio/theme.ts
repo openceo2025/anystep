@@ -9,11 +9,12 @@ import { ageW, amtW, chainW, chgW, chshW } from './change.ts';
 import { eqW, make1, make2, sameW, simpMake, simpW, whyW } from './eq.ts';
 import { invW } from './inv.ts';
 import { points } from './points.ts';
+import { proW } from './pro.ts';
 import { diffW, rectW, share3W, shareW, totW } from './split.ts';
 import { guessW, mapW, mixW, scaleW, shadeW } from './use.ts';
 
 /** 入力の画面にならぶ順番 */
-const WORDS: AnyWord[] = [eqW, simpW, sameW, whyW, mixW, guessW, shadeW, mapW, scaleW, shareW, share3W, totW, diffW, chgW, amtW, ageW, chainW, chshW, invW, rectW];
+const WORDS: AnyWord[] = [eqW, simpW, sameW, whyW, mixW, proW, guessW, shadeW, mapW, scaleW, shareW, share3W, totW, diffW, chgW, amtW, ageW, chainW, chshW, invW, rectW];
 const BY = new Map(WORDS.map((w) => [w.kind.k, w]));
 
 /** 読みとった問題。k は型の名前、p の形は型ごとにちがう */
@@ -32,7 +33,7 @@ type Make = (t: Tools) => Vals;
 const LEVEL: Record<number, Make[]> = {
   1: [make1, make1, make1, make1, make1, sameW.make, simpW.make, whyW.make],
   2: [make2, make2, make2, make2, make2, make2, make2, (t) => simpMake(t, 2), (t) => (t.chance(0.25) ? vals('why', ['a', 'b', 'c', 'd']) : make2(t))],
-  3: [mixW.make, mixW.make, mapW.make, mapW.make, scaleW.make, shareW.make, shareW.make, share3W.make, totW.make, diffW.make, guessW.make, shadeW.make],
+  3: [mixW.make, mixW.make, mapW.make, mapW.make, scaleW.make, shareW.make, shareW.make, share3W.make, totW.make, diffW.make, proW.make, proW.make, guessW.make, shadeW.make],
   4: [chgW.make, chgW.make, chgW.make, amtW.make, amtW.make, ageW.make, chainW.make, chshW.make, invW.make, rectW.make],
 };
 

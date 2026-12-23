@@ -31,7 +31,7 @@ interface Share {
 const plus = (a: number, b: number): string => `${nx(a)}${b ? (b > 0 ? `+${b}` : `-${-b}`) : ''}`;
 /** 「6 個余る」「3 個足りない」「ちょうど配れる」 */
 const over = (b: number): string => (b > 0 ? `$${b}$ 個余る` : b < 0 ? `$${-b}$ 個足りない` : 'ちょうど配れる');
-const overTxt = (b: number, last: boolean): string => (b > 0 ? `${b}個余${last ? 'る' : 'り'}` : b < 0 ? `${-b}個足りな${last ? 'い' : 'く'}` : `ちょうど配れ${last ? 'る' : ''}`);
+const overTxt = (b: number, last: boolean): string => (b > 0 ? `${b}個余${last ? 'る' : 'り'}` : b < 0 ? `${-b}個足り${last ? 'ない' : 'ず'}` : `ちょうど配れ${last ? 'る' : ''}`);
 
 export const share: Word<Share> = {
   kind: {

@@ -54,6 +54,9 @@ type Fit = (f: number[], o: string[], a: number[], ans: string) => boolean;
 const FIT: Record<string, Fit> = {
   buy1: ([a, b, T], _, [x]) => a * x + b === T && x > 0,
   buy2: ([a, b, n, T], _, [x, y]) => x + y === n && a * x + b * y === T && x >= 0 && y >= 0,
+  each: ([n, b, T, c], _, [x]) => n * x + b + c === T && x > 0,
+  split: ([T, k, d], [it, dir], [z, x]) => same(x + z, T) && same(z, k * x + (dir === 'up' ? d : -d)) && x > 0 && z > 0 && (it === 'tape' || Number.isInteger(x)),
+  short: ([a, b, c, d], [, s, t], [x, m]) => m === a * x + (s === 'plus' ? b : -b) && m === c * x + (t === 'plus' ? d : -d) && x > 0 && m > 0,
   same: ([a, l, c, r], _, [x]) => a * x + l === c * x + r && x > 0,
   left: ([A, B, k], _, [x]) => A - x === k * (B - x) && x > 0 && B - x > 0,
   save: ([A, a, B, b], [k], [x]) => A + a * x === kOf(k) * (B + b * x) && x > 0,
@@ -224,6 +227,12 @@ test('word1：答えが問題に合わないときは、「あり得ない」と
     ['buy2', [120, 80, 10, 990], ['fruit'], 'この数だと'],
     ['buy2', [120, 80, 10, 1300], ['fruit'], 'この数だと'],
     ['same', [5, 300, 3, 60], [], 'あり得ない'],
+    ['each', [7, 100, 1000, 0], ['note'], '整数にならない'],
+    ['each', [7, 0, 1000, 280], ['pen'], '整数にならない'],
+    ['split', [101, 1, 20], ['card', 'up'], '整数にならない'],
+    ['split', [10, 1, 9], ['yen', 'down'], '整数にならない'],
+    ['short', [6, 100, 4, 145], ['note', 'minus', 'plus'], '整数にならない'],
+    ['short', [6, 100, 4, 145], ['note', 'plus', 'minus'], '負の数'],
     ['left', [1000, 400, 2], [], '無い'],
     ['give', [20, 50], ['k1'], '逆に'],
     ['give', [30, 30], ['k1'], 'はじめから'],
@@ -335,6 +344,11 @@ test('word1：解けない入力は、画面に出せる文で断る', () => {
   throwsUser(theme, 'buy1', ['x', '80', '500'], ['apple']);
   throwsUser(theme, 'buy2', ['100', '100', '8', '800'], ['fruit'], 'ちがう値段');
   throwsUser(theme, 'buy2', ['120', '80', '-3', '800'], ['fruit']);
+  throwsUser(theme, 'each', ['5', '100', '850', '900'], ['note'], '少なくしてください');
+  throwsUser(theme, 'each', ['5', '600', '1000', '500'], ['note'], '大きくしてください');
+  throwsUser(theme, 'split', ['100', '1', '0'], ['card', 'up'], '同じ量');
+  throwsUser(theme, 'split', ['100', '2', '100'], ['card', 'up'], '小さくしてください');
+  throwsUser(theme, 'short', ['4', '100', '4', '80'], ['note', 'minus', 'plus'], 'ちがう数');
   throwsUser(theme, 'same', ['3', '60', '3', '80'], [], 'ちがう冊数');
   throwsUser(theme, 'save', ['3000', '200', '1200', '200'], ['k1'], 'ずっと変わりません');
   throwsUser(theme, 'share', ['4', '6', '4', '3'], ['ame', 'plus', 'minus', 'hito'], 'ちがう個数');

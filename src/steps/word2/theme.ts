@@ -5,6 +5,7 @@ import type { Theme } from '../../kit/theme.ts';
 import type { Vals } from '../../kit/vals.ts';
 import { buy, crane, grp, hand, sassa, shot } from './count.ts';
 import { age, jan, rect, seat, share } from './life.ts';
+import { more } from './more.ts';
 import { dig, dig3, div, grid, mul, two } from './nums.ts';
 import { points } from './points.ts';
 import { ave, cost, pop, price, rate } from './rate.ts';
@@ -15,7 +16,7 @@ import { meet, over, pond, ride, river, train } from './speed2.ts';
 import { tie, tieAll, tiePoint, type AnyWord } from './word.ts';
 
 /** 入力の画面にならぶ順番 */
-const WORDS: AnyWord[] = [buy, set, fee, hand, shot, crane, sassa, swap, two, mul, div, dig, dig3, age, grid, jan, rect, grp, share, seat, walk, drive, pass, pond, meet, train, river, over, ride, pop, price, cost, rate, ave, salt, salt2, food];
+const WORDS: AnyWord[] = [buy, set, more, fee, hand, shot, crane, sassa, swap, two, mul, div, dig, dig3, age, grid, jan, rect, grp, share, seat, walk, drive, pass, pond, meet, train, river, over, ride, pop, price, cost, rate, ave, salt, salt2, food];
 const BY = new Map(WORDS.map((w) => [w.kind.k, w]));
 
 /** 読みとった問題。k は型の名前、p の形は型ごとにちがう */
@@ -35,7 +36,7 @@ const WITH_FIG: AnyWord[] = [grid];
 /** レベルごとに出す型。1つの [ ] が1つの場所で、どの場所も同じだけ出る。
  *  めずらしい型は、いくつかで1つの場所にして、出すぎないようにする */
 const LEVEL: Record<number, AnyWord[][]> = {
-  1: [[buy], [buy], [set], [fee], [hand], [shot], [crane, sassa], [swap]],
+  1: [[buy], [buy], [set], [more], [fee], [hand], [shot], [crane, sassa], [swap]],
   2: [[two, mul], [dig], [dig], [age], [grp], [share], [seat], [rect], [div, dig3], [grid, jan]],
   3: [[walk], [walk], [drive], [pass], [pond], [meet], [train], [river], [over, ride]],
   4: [[pop], [pop], [price], [price], [cost, rate], [ave], [salt], [salt], [salt2], [food]],

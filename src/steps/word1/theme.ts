@@ -6,6 +6,7 @@ import type { Tools } from '../../kit/rng.ts';
 import type { Vals } from '../../kit/vals.ts';
 import { clock, tank } from './misc.ts';
 import { buy1, buy2, give, left, same, save } from './money.ts';
+import { each, short, split } from './more.ts';
 import { age, cons, digit, num } from './nums.ts';
 import { seat, share } from './people.ts';
 import { points } from './points.ts';
@@ -19,7 +20,7 @@ import { work } from './work.ts';
 import { glue, glueAll, gluePoint, type AnyWord } from './word.ts';
 
 /** 入力の画面にならぶ順番 */
-const WORDS: AnyWord[] = [buy1, buy2, same, left, save, give, share, seat, num, cons, digit, age, chase, meet, pond, trip, avgv, way, late, tank, clock, price, pct, mixr, water, salt2, salt3, avg, work, rect, area, dot, pat];
+const WORDS: AnyWord[] = [buy1, buy2, each, same, left, save, give, split, share, short, seat, num, cons, digit, age, chase, meet, pond, trip, avgv, way, late, tank, clock, price, pct, mixr, water, salt2, salt3, avg, work, rect, area, dot, pat];
 const BY = new Map(WORDS.map((w) => [w.kind.k, w]));
 
 /** 読みとった問題。k は型の名前、p の形は型ごとにちがう */
@@ -45,8 +46,8 @@ function preview(w: AnyWord, v: Vals): Scene | null {
 /** レベルごとに出す型。1つの [ ] が1つの場所で、どの場所も同じだけ出る。
  *  よく出る型は2回書く。めずらしい型は2つで1つの場所にして、出すぎないようにする */
 const LEVEL: Record<number, AnyWord[][]> = {
-  1: [[buy1], [buy2], [buy2], [same], [left], [save], [give]],
-  2: [[share], [share], [seat], [num], [cons], [digit], [age], [rect], [pat]],
+  1: [[each], [buy1], [buy2], [buy2], [same], [left], [save], [give], [split]],
+  2: [[share], [share], [short], [seat], [num], [cons], [digit], [age], [rect], [pat]],
   3: [[chase], [chase], [meet], [pond], [trip], [trip], [avgv], [way], [late], [tank, clock]],
   4: [[price], [price], [pct], [mixr], [water], [salt2, salt3], [salt2], [avg], [work], [area, dot]],
 };
