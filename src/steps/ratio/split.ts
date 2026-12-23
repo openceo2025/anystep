@@ -557,7 +557,7 @@ export const rectW: Word<RectP> = {
       y = qsub(H, x);
     s.let('たての長さ', 'cm', {
       fig: rectFig(p, { a: "x'cm'", b: rb, mid: `"合わせて "${c(H)}` }, true),
-      desc: `たてとよこを合わせると、比では $${nd(a)}+${nd(b)}=${nd(all)}$ つ分`,
+      desc: `たてとよこを合わせると、比では $${nd(a)}+${nd(b)}$ で、${tsu(all)}分`,
       ng: [['まわりの長さ', `まわりの長さは $${c(p.L)}$ と、もう分かっているよ`], ['長方形の面積', 'きかれているのは、辺の長さだよ']],
     });
     s.equate(ctr(propMx(P, ['a', null, 'a', null])), {
