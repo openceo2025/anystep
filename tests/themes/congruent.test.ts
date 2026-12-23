@@ -9,7 +9,7 @@ import { UserError } from '../../src/core/step.ts';
 import type { Scene } from '../../src/figure/scene.ts';
 import { steps } from '../../src/kit/build.ts';
 import { left, say } from '../../src/kit/line.ts';
-import { lintSolution } from '../../src/kit/lint.ts';
+import { lintSolution, lintVals } from '../../src/kit/lint.ts';
 import {
   BASE,
   CIRCLE,
@@ -50,7 +50,7 @@ import {
   type Rule,
 } from '../../src/kit/proof.ts';
 import type { KitSolution } from '../../src/kit/theme.ts';
-import { nodesStr } from '../../src/kit/vals.ts';
+import { nodesStr, vals } from '../../src/kit/vals.ts';
 import { FIGS, figOf } from '../../src/steps/congruent/figs.ts';
 import { ITEMS } from '../../src/steps/congruent/find.ts';
 import { setup, type Setup } from '../../src/steps/congruent/pf.ts';
@@ -425,7 +425,7 @@ const lenOf = (sol: KitSolution): number => num(/=(\d+(?:\.\d+)?)/.exec(mathIn(s
 test('レベル1：対応する頂点を1つずつ重ねて、同じ長さ・大きさになる', () => {
   let n = 0;
   for (const seed of ['test', 'more'])
-    for (const { v, sol, code } of problems(theme, 1, 60, seed)) {
+    for (const { v, sol, code } of problems(theme, 1, 100, seed)) {
       const F = v.f.map((x) => num(nodesStr(x))),
         [a, b] = v.o;
       const at = (s: string): number[] => [...s.toUpperCase()].map((x) => [...a.toUpperCase()].indexOf(x));
@@ -446,11 +446,11 @@ test('レベル1：対応する頂点を1つずつ重ねて、同じ長さ・大
       } else {
         assert.equal(v.k, 'same');
         const same = [F[0], F[1]].sort().join() === [F[2], F[3]].sort().join();
-        assert.equal(sol.answer, same ? 'アとイは、合同といえる' : 'アとイは、合同とはいえない', code);
+        assert.equal(sol.answer, same ? 'アとイは、合同' : 'アとイは、合同ではない', code);
       }
       n++;
     }
-  assert.equal(n, 120);
+  assert.equal(n, 200);
 });
 
 /* ================================================================
@@ -622,12 +622,29 @@ test('数字で見分ける：残りの角と辺の長さを計算して、重�
       assert.ok(got && fits.includes(got[1]), `${v.o.join()} ${v.f.join()}：${sol.answer}（${fits.join()}）`);
       yes++;
     } else {
-      assert.equal(sol.answer, '合同とはいえない', `${v.o.join()} ${v.f.join()}`);
+      assert.equal(sol.answer, '合同ではない', `${v.o.join()} ${v.f.join()}`);
       no++;
     }
   };
   for (const { v } of problems(theme, 2, 400, 'pair')) if (v.k === 'pair') check({ f: v.f.map(nodesStr), o: v.o });
   assert.ok(yes > 15 && no > 8, `${yes} / ${no}`);
+});
+
+test('けた数の多い小数・直角・細長い図でも、字がはみ出したり、題が長くなりすぎたりしない', () => {
+  const V: [string, string[], string[]][] = [
+    ['corr', ['2.35', '3.14', '4'], ['efd', 'de', 'turn']],
+    ['corr', ['12.34', '12.34', '15.5'], ['fde', 'ef', 'flip']],
+    ['quad', ['12.5', '110', '75.5', '15.25', '80.5'], ['ef', 'turn']],
+    ['quad', ['3.25', '90', '100', '4.75', '70'], ['bc', 'turn']],
+    ['quad', ['5', '90', '90', '6', '90'], ['hh', 'flip']],
+    ['pair', ['12.75', '60.5', '70.5', '12.75', '60.5', '70.5'], ['ee', 'ff', 'turn']],
+    ['far', ['19', '28'], ['pond']],
+  ];
+  for (const [k, f, o] of V) assert.deepEqual(lintVals(theme, vals(k, f, o)).problems, [], `${k}.${o.join('.')} ${f.join()}`);
+  /* 答えを数えるところの字が、問題文に、はじめから書いていない */
+  assert.ok(!/[0-9] と/.test(theme.ask(theme.read(vals('same', [6, 3, 6, 4], ['quarter']))).text!));
+  /* 2段の証明では、なぜ先にべつの三角形を見るのかを言う */
+  assert.ok(theme.solve(theme.read(vals('wing', [], ['bb', 'bd', 'ab']))).S.some((s) => s.desc?.includes('まだ材料が足りない')));
 });
 
 test('合同な三角形さがし：見つけた組は、仮定に合うどの形でも重なる。言い切れない図には、重ならない形がある', () => {

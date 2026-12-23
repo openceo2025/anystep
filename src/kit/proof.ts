@@ -2269,7 +2269,7 @@ function reply(p: Proof, m: Move, x: string): string {
       return seg ? 'いま言いたいのは、角ではなく辺のことだよ' : '対頂角は、2本の直線が交わった所の、向かい合った角。この2つは、そうなっているかな？';
     case 'alt':
     case 'cor':
-      return hasPar ? (x === 'alt' ? '錯角は、平行な2直線の内がわで、ななめに向かい合う角。場所をたしかめよう' : '同位角は、平行な2直線の、同じがわ・同じ位置の角。場所をたしかめよう') : '平行な直線があるときだけ使えるよ。この図に、平行とわかっている直線はあるかな？';
+      return hasPar ? (x === 'alt' ? '錯角は、平行な2直線の内がわで、ななめに向かい合う角。場所をたしかめよう' : '同位角は、平行な2直線の、同じがわ・同じ位置の角。場所をたしかめよう') : '平行な2直線に、もう1本の直線が交わってできた角のときに使うよ。この2つは、そうなっているかな？';
     case 'comS':
     case 'comA':
       return `${x === 'comS' ? '辺' : '角'}が共通というのは、2つの三角形のどちらにも入っていること。そうなっているかな？`;
@@ -2743,6 +2743,8 @@ export class ProofWriter {
     let i = 0;
     let stage = 0;
     const stages = ms.filter((m) => m.k === 'cong').length;
+    /* 方針でえらんだ三角形（2段の証明では、あとのほうの組） */
+    const aim = [...ms].reverse().find((m) => m.k === 'open')!;
     while (i < ms.length) {
       const m = ms[i];
       const pr = m.pair ? ([m.pair[0], m.pair[1]] as [string, string]) : undefined;
@@ -2757,7 +2759,7 @@ export class ProofWriter {
         b.add(moveLines(p, m), {
           label: stage > 1 ? '次の三角形を見る' : '書き出す',
           goal: stage > 1 ? `もう1組の三角形の${kindOf(m.f)}を示す` : stages > 1 ? `まず、1組めの三角形の${kindOf(m.f)}を示す` : '証明を書きはじめる',
-          desc: this.o.desc?.(m, i) ?? (stage > 1 ? '新しく分かったことを使って、次の2つの三角形を見る' : 'どの2つの三角形の話かを、はじめに書く。頂点は、対応する順にならべておく'),
+          desc: this.o.desc?.(m, i) ?? (stage > 1 ? '新しく分かったことを使って、次の2つの三角形を見る' : stages > 1 ? `$△${aim.f.a}$ と $△${aim.f.b!}$ には、まだ材料が足りない。だから、先にこの2つを見る` : 'どの2つの三角形の話かを、はじめに書く。頂点は、対応する順にならべておく'),
           fig: F.scene(l),
           ...this.home(pr, l),
           ...this.once(
@@ -2786,7 +2788,7 @@ export class ProofWriter {
         b.add(groupLines(p, part), {
           label: '仮定を書く',
           goal: '仮定から言えることを書く',
-          desc: `図の緑の印のうち、${pr ? 'この三角形の辺や角について' : 'いま使うものを'}書いて、${nums(part.map((x) => x.no))} の番号をつける`,
+          desc: `図の緑の印のうち、${pr ? '2つの三角形に入っているもの' : 'いま使うもの'}を書く。あとで使うので、${nums(part.map((x) => x.no))} と番号をつける`,
           fig: F.scene(this.look(hot, pr)),
           ...this.home(pr, this.look(hot, pr)),
           ...this.once(

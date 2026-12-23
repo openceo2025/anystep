@@ -218,7 +218,7 @@ function changed(x: GenSet): Job {
         if (m.k === 'fact' && m.g >= 0 && broken(m.f)) dead = true;
         const uses = m.k === 'cong' || p.moves.indexOf(m) > p.moves.indexOf(cg);
         const ok = m.k === 'fact' && !uses ? !broken(m.f) : !dead;
-        const t = m.k === 'cong' ? `${COND[m.cond!]} → $${m.math}$` : `${m.because}$${m.math}$${!uses && m.g < 0 ? '（いつも）' : ''}`;
+        const t = m.k === 'cong' ? `${COND[m.cond!]} → $${m.math}$` : `${m.because}$${m.math}$${!uses && m.g < 0 && !/\/\/|⊥/.test(m.because) ? '（いつも）' : ''}`;
         rows.push({ t, ok });
       });
       const always = p.moves.find((m) => m.k === 'fact' && m.g < 0 && p.moves.indexOf(m) < p.moves.indexOf(cg));
@@ -227,10 +227,10 @@ function changed(x: GenSet): Job {
         {
           label: '証明の行を見なおす',
           goal: '1行ずつ、変えたあとも言えるか見る',
-          desc: off ? `仮定の行が1つ使えないので、そこから先の行も、**ぜんぶ言えなくなる**` : '仮定の行も、いつも正しいきまりの行も、そのまま。だから、結論まで **同じ文で** 言える',
+          desc: off ? '仮定の行が1つ使えない。材料が足りないので、**合同も、結論も、言えなくなる**' : '仮定の行も、いつも正しいきまりの行も、そのまま。だから、結論まで **同じ文で** 言える',
           fig: F.scene(look([...keep, ...(always ? [{ f: always.f, role: 'found' as const }] : []), { f: p.goal, role: 'goal', hot: true, ...(off ? {} : { equal: true }) }], off ? '結論が、成り立たなくなったところ' : '結論も成り立っているところ', last)),
           quiz: off
-            ? choose('証明の中で、使えなくなるのは、どの行から？', `「仮定より、${bh.t}」の行`, [
+            ? choose('証明の中で、はじめに使えなくなるのは、どの行？', `「仮定より、${bh.t}」の行`, [
                 [always ? `「${always.because}…」の行` : '1行目', 'それは、どんな図でも成り立つきまりだよ'],
                 ['どの行も使える', '仮定が1つ、くずれていたね。その仮定を使っている行は、あるかな？'],
                 ['さいごの行だけ', 'さいごの行は、その前の行から言えることだよ。もっと前に、言えない行はないかな？'],
