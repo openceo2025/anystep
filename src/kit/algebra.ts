@@ -680,10 +680,17 @@ export class LinEq {
       this.L = [{ ...xt, c: Q1 }];
       this.R = [r];
       const at = nMx(A);
+      /* わりきれないときに「12000÷7＝12000/7」と書くと、同じことの言いなおしになる。分数にするわけと、約分する前の形を言う */
+      const frac = x.d !== 1 && !r.dec && nt.c.d === 1 && A.d === 1;
+      const how = !frac
+        ? `$${nMx(nt.c)}÷${pMx(A)}=${nMx(x)}$`
+        : Math.abs(nt.c.n) === Math.abs(x.n)
+          ? 'わりきれないので、分数で書く'
+          : `$${nMx(nt.c)}÷${pMx(A)}=${x.n < 0 ? '-' : ''}[${Math.abs(nt.c.n)}/${Math.abs(A.n)}]=${nMx(x)}$`;
       put(
         inv ? '逆数をかける' : `両辺を${at.replace('-', '−')}でわる`,
         `${v} の係数を 1 にする`,
-        inv ? `両辺に $${nMx(qdiv(Q1, A))}$ をかける` : `両辺を $${at}$ でわる。$${nMx(nt.c)}÷${pMx(A)}=${nMx(x)}$`,
+        inv ? `両辺に $${nMx(qdiv(Q1, A))}$ をかける` : `両辺を $${at}$ でわる。${how}`,
         {
           badge: inv ? `×${nMx(qdiv(Q1, A)).replace(/\[(\d+)\/(\d+)\]/, '$1/$2').replace('-', '−')}` : `÷${A.n < 0 ? `(−${-A.n})` : A.n}`,
           merge: { [r.id]: [nt.id] },

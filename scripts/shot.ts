@@ -68,7 +68,8 @@ async function open(b: Browser, path: string, h: number = 740): Promise<Page> {
   if (/[?&]q=./.test(path))
     await page
       .locator('#c-next')
-      .waitFor({ timeout: 4000 })
+      /* 「やってみる」では、このボタンは隠れている。見えるのを待たずに、ページにあるかだけを見る */
+      .waitFor({ state: 'attached', timeout: 4000 })
       .catch(() => {
         throw new Error(`問題を開けませんでした（コードがちがうかもしれません）：${path}`);
       });
