@@ -90,6 +90,9 @@ const shiftM: Mod<Shift> = {
       return paper([txt('g', at(PW / 2, 14), g, { size: 15, bold: true, pen: 'd' }), ...t.els], 34 + 32 * 4 + 6, alt);
     };
     const form = inv ? `${YB}=[a/${XB}]` : `${YB}=a${par(XB, q)}`;
+    /* 色がついているのは、かたまりの行だけ。x や y がそのままのときは、行の名前で言う */
+    const rowX = q.n ? 'だいだいの行' : '$x$ の行',
+      rowY = p.n ? '緑の行' : '$y$ の行';
     b.start(say(`$#c{${YB}}$ は $#b{${XB}}$ に**${inv ? '反比例' : '比例'}**する`), { label: '関係を読む', goal: shiftM.start(s), desc: p.n && q.n ? `$${YB}$ と $${XB}$ を、それぞれ**1つのかたまり**と見る` : p.n ? `$${YB}$ を**1つのかたまり**と見る` : q.n ? `$${XB}$ を**1つのかたまり**と見る` : `$x$ と $y$ の関係を、式にしていく`, fig: fig(1, 'x と y と、2つのかたまりの表') });
     const plain = inv ? 'y=[a/x]' : 'y=ax';
     b.add(eq(`#c{${YB}}`, inv ? `[#d{a}/#b{${XB}}]` : `#d{a}#b{${par(XB, q)}}`), {
@@ -119,7 +122,7 @@ const shiftM: Mod<Shift> = {
     const put = (c: Rat, d: Rat): string => (d.n ? `${F(c)}${sMx(d)}` : F(c));
     b.step(eq(`#c{${put(y0, qneg(p))}}`, inv ? `[#d{a}/#b{${put(x0, q)}}]` : `#d{a}${q.n ? `(#b{${put(x0, q)}})` : `×#b{${pMx(x0)}}`}`), { label: 'xとyの値を入れる', desc: `$x$ に $${F(x0)}$、$y$ に $${F(y0)}$ を入れる`, fresh: true });
     if (p.n || q.n) b.step(eq(`#c{${F(Y0)}}`, inv ? `[#d{a}/#b{${F(X0)}}]` : `#d{a}×#b{${pMx(X0)}}`), { label: 'かたまりを計算する', desc: `かたまりの値は、$${F(X0)}$ と $${F(Y0)}$`, fig: fig(2, 'かたまりの値が入った') });
-    b.step(eq('#d{a}', `${inv ? `${F(X0)}×${pMx(Y0)}` : `${F(Y0)}÷${pMx(X0)}`}=#d{${as}}`), { label: 'aを求める', desc: inv ? `両辺に $${F(X0)}$ をかける` : `両辺を $${F(X0)}$ でわる`, fig: fig(3, `比例定数は ${T(as)}`), why: why('表では、どう見える？', inv ? 'x と y の行ではなく、**かたまりの行どうしの積**が一定になる。' : 'x と y の行ではなく、**かたまりの行どうしの商**が一定になる。', [{ fig: fig(3, 'かたまりの表'), note: inv ? `だいだいの行と緑の行をかけると、いつも $${as}$` : `緑の行 ÷ だいだいの行 が、いつも $${as}$` }]) });
+    b.step(eq('#d{a}', `${inv ? `${F(X0)}×${pMx(Y0)}` : `${F(Y0)}÷${pMx(X0)}`}=#d{${as}}`), { label: 'aを求める', desc: inv ? `両辺に $${F(X0)}$ をかける` : `両辺を $${F(X0)}$ でわる`, fig: fig(3, `比例定数は ${T(as)}`), why: why('表では、どう見える？', inv ? 'x と y の行ではなく、**かたまりの行どうしの積**が一定になる。' : 'x と y の行ではなく、**かたまりの行どうしの商**が一定になる。', [{ fig: fig(3, 'かたまりの表'), note: inv ? `${rowX}と${rowY}をかけると、いつも $${as}$` : `${rowY} ÷ ${rowX} が、いつも $${as}$` }]) });
     const c = qadd(qmul(a, q), p),
       f = `y=${pr(a)}${c.n ? sMx(c) : ''}`;
     if (!inv) {

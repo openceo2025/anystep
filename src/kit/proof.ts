@@ -2527,6 +2527,15 @@ export function marksOf(p: Proof, i: number = -1, o: { hot?: boolean } = {}): Ma
   return out;
 }
 
+/** 図の印になる事実か（「平行四辺形である」「合同」などは、印がつかない） */
+const drawn = (f: Fact): boolean => !['is', 'cong', 'sim'].includes(f.k);
+/** 図の印の色の説明。図に出ている色だけを書く（同じ角に、仮定の直角と、見つけた 90° が重なると、あとの色だけが見える） */
+function colorNote(s: Scene): string {
+  const on = (r: Role): boolean => s.els.some((e) => e.pen === ROLE_PEN[r] && (e.o ?? 1) > 0.2);
+  const names = [on('given') && '緑＝仮定', on('found') && '紫＝見つけたこと', on('goal') && '赤＝結論'].filter(Boolean).join('、');
+  return on('goal') ? `${names}。赤は、さいごの行だけに出てくる` : names ? `${names}。結論は、さいごの行だけに書く` : '結論は、さいごの行だけに書く';
+}
+
 /** 結論からさかのぼった道すじ。want を言うには need が言えればよい。最後の need が、三角形の合同（か相似） */
 export interface Back {
   want: Fact;
@@ -3028,7 +3037,7 @@ export class ProofWriter {
     const gl = (this.o.givenText ?? G.join('、')).replace(/\$([^$]*)\$/g, '$#c{$1}$');
     const M = marksOf(p);
     /* 仮定が「平行四辺形である」「円の上にある」だけのときは、図につける印がない。「印をつける」と書くと、さがしてしまう */
-    const seen = M.some((m) => !['is', 'cong', 'sim'].includes(m.f.k));
+    const seen = M.some((m) => drawn(m.f));
     const L1 = say(`**仮定**（わかっていること）\n${gl}`),
       L2 = say(`**結論**（これから示すこと）\n${factText(p.d, p.goal, 'e')}`);
     b.group({
@@ -3064,7 +3073,7 @@ export class ProofWriter {
         title: 'なぜ、結論を使ってはいけないの？',
         rule: '結論は、これから示すこと。とちゅうで使うと、「正しいから正しい」と言っているだけになる。',
         blocks: [
-          { fig: F.scene(this.look([...M, { f: p.goal, role: 'goal', ask: true }])), note: '緑（仮定）から出発して、赤（結論）にたどり着く道をつくる' },
+          { fig: F.scene(this.look([...M, { f: p.goal, role: 'goal', ask: true }])), note: `${seen ? '緑（仮定）' : '仮定'}から出発して、${drawn(p.goal) ? '赤（結論）' : '結論'}にたどり着く道をつくる` },
           { text: cong && p.goal.k !== 'is' ? `たとえば「${goal} だから、${kindOf(cong.f)}」「${kindOf(cong.f)}だから、${goal}」と書くと、同じ所をぐるぐる回って、何も説明していない。` : '示したいことを、先に「そうだ」と決めてしまうと、何を書いても、説明したことにならない。' },
         ],
         warn: `証明のとちゅうに、${said}を理由として書いていないか、最後に見なおそう。`,
@@ -3337,7 +3346,7 @@ export class ProofWriter {
         title: 'どこを見なおせばいい？',
         rule: '1行ずつ、「**理由が書いてあるか**」「**対応する順になっているか**」「**結論を先に使っていないか**」を見る。',
         blocks: [
-          { fig: F.scene(this.look(marks, tri)), note: '緑＝仮定、紫＝見つけたこと、赤＝結論。赤は、さいごの行だけに出てくる' },
+          { fig: F.scene(this.look(marks, tri)), note: colorNote(F.scene(this.look(marks, tri))) },
           { text: '仮定から始めて、正しいと分かっているきまりだけで1つずつ進む。だから、**どんな形の図でも** 成り立つ。1つの図をはかって確かめるのとは、ここがちがう。' },
         ],
         warn: !c ? '理由を書かずに「等しい」とだけ書いた行が無いか、たしかめよう。' : sim ? '相似条件は、短くしないで書く。「2つの角が等しい」ではなく「2組の角が **それぞれ** 等しい」。' : '合同条件は、短くしないで書く。「3組の辺が等しい」ではなく「3組の辺が **それぞれ** 等しい」。',
