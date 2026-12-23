@@ -295,6 +295,8 @@ export class TileFig {
         need = tw(`-${termMx({ ...t, c: { n, d: 1 } })}`, z.fs) + 8,
         u = Math.max(z.u, need / n),
         w = n * u;
+      /* 1枚の幅がせますぎると、しきりの線がしま模様になって数えられない。長さだけで見せる */
+      if (z.u < 7) return { w, cells: [this.tile(`${key}.0`, 0, w, pen, neg, v, z)] };
       const fs = Math.min(z.fs, (z.fs * (w - 4)) / tw(v, z.fs));
       return {
         w,
@@ -680,8 +682,9 @@ class Conv {
       const last = this.work ?? { L: [], R: [] };
       const cur = last.L.length === 1 && last.L[0].k === 't' ? Object.keys(last.L[0].m)[0] : '';
       S.vars.forEach((u, i) => {
-        const mine = u === cur;
-        rows.push({ id: mine ? 'w' : 'p', L: mine ? last.L : [term1(1, { [u]: 1 })], R: mine ? last.R : [term1(S.root![u])], line: 2, ex: xs[i] });
+        /* 「x＝2」「y＝3」が、はじめから2つとも打たれているときは、計算の行が無い。2つの行の id が重ならないようにする */
+        const mine = cur ? u === cur : i === 0;
+        rows.push({ id: mine ? 'w' : 'p', L: mine && cur ? last.L : [term1(1, { [u]: 1 })], R: mine && cur ? last.R : [term1(S.root![u])], line: 2, ex: xs[i] });
       });
       return { rows, cols: std, ms: 1500, alt: `${alt0}。${name(p)} と ${name(q)} のタイルに値を入れると、どちらの式も、左と右が等しくなった` };
     }

@@ -472,7 +472,7 @@ export const cond: Sub<FlowP & { a: Rat }> = {
     form: '① {0}\n② {1}\nの解が、次の③も成り立たせる\n③ {2}',
     f: [eqField('①の式', A1), eqField('②の式', A1), eqField('③の式', A1)],
     ex: [vals('cond', ['x+y=5', '2x-y=1', 'ax+y=9']), vals('cond', ['3x+y=9', 'ax-2y=4', 'x=y+3']), vals('cond', ['2x+ay=2', 'x-y=5', 'x+2y=-1'])],
-    note: '$a$ の無い式を2つ、$a$ のある式を1つ入れる。$a$ の式は、①や②でもよい。',
+    note: '$a$ の無い式を2つ、$a$ のある式を1つ入れる。$a$ の式は、①や②でもよい。比が $x:y=2:1$ なら、$x=2y$ と打つ。',
     preview: (v) => flowFig({ eqs: flowEqs(v.f.map((a, i) => readAb(a, TAGS[i], 'xya'))), at: 0, alt: '3つの式がならんだ図' }),
   },
   read: (v) => {

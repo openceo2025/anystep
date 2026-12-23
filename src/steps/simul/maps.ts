@@ -66,13 +66,12 @@ export function solTable(cols: readonly Col[], o: SolOpt = {}): { els: El[]; h: 
   return { els, h: t.h };
 }
 
-/** ①の表と②の表を、上下にならべる。pick の列を、2つの表をつらぬくわくで囲む */
+/** ①の表と②の表を、上下にならべる。pick の列を、それぞれの表のわくで囲む（1つの長いわくだと、間にある②の式を線が横切る） */
 export function twoTables(a: { name: string; cols: readonly Col[] }, b: { name: string; cols: readonly Col[] }, o: { pick?: number; cur?: 0 | 1; alt: string }): Scene {
   const els: El[] = [],
     names: El[] = [];
   let y = 0;
   const tops: number[] = [];
-  let last = { x: 0, w: 0, y: 0 };
   [a, b].forEach((s, i) => {
     const pen = EQ_PEN[i];
     const dim = o.cur !== undefined && o.cur !== i ? { o: 0.35 } : {};
@@ -85,10 +84,9 @@ export function twoTables(a: { name: string; cols: readonly Col[] }, b: { name: 
     if (o.pick !== undefined) {
       const n = s.cols.length + 0.9,
         w = PW / n;
-      last = { x: w * (0.9 + o.pick), w, y: t.h };
+      els.push(boxAt(`pick${i}`, w * (0.9 + o.pick) - 1, tops[i] - 2, w + 2, t.h - tops[i] + 4, { pen: 'e', w: 3, hot: true, enter: 'fade' }));
     }
   });
-  if (o.pick !== undefined) els.push(boxAt('pick', last.x - 1, tops[0] - 2, last.w + 2, last.y - tops[0] + 4, { pen: 'e', w: 3, hot: true, enter: 'fade' }));
   return paper([...els, ...names], y - 14 + 4, o.alt);
 }
 

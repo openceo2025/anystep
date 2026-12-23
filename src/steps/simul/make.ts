@@ -33,8 +33,12 @@ export const root2 = (t: Tools, lo: number = -4, hi: number = 6): [number, numbe
   });
 /** 2つの式の係数の組が、答えの1つに決まる組か（0 の係数もさける） */
 export const okPair = (a: number, b: number, p: number, q: number): boolean => a * q !== b * p && !!a && !!b && !!p && !!q;
-/** 右辺が大きすぎない */
-export const mild = (s: string, m: number = 40): boolean => Math.abs(Number(s.split('=')[1].replace('−', '-'))) <= m;
+/** 右辺が大きすぎない。2x−4y＝6 のように、ぜんぶの数が同じ数でわりきれる式もさける（先にわるほうが早いので、例題には向かない） */
+export const mild = (s: string, m: number = 40): boolean => {
+  const c = Math.abs(Number(s.split('=')[1].replace('−', '-')));
+  const ks = [...s.split('=')[0].matchAll(/(\d*)[xy]/g)].map((q) => Number(q[1] || 1));
+  return c <= m && ks.reduce(gcd, c) === 1;
+};
 
 /* ---- レベル1：加減法 ---- */
 
