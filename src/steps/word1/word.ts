@@ -60,7 +60,7 @@ export const sp = (unit: string): string => (/[A-Za-z]$/.test(unit) ? `${unit} `
  *  x の式も入っている文（「120 円が x 個で、120x 円」）は、式とのつながりが見えるように、そのままにする。
  *  「。」で区切った1文ずつに見るので、となりの文に x の式があっても、数だけの文は地の文の数字になる */
 export function glue(s: string): string {
-  const parts = s.split(/(?<=[。\n])/);
+  const parts = s.match(/[^。\n]*[。\n]|[^。\n]+$/g) ?? [s];
   /* 1文の中で $ の数が合わないのは、式の中に「。」があるとき。そのときは、分けずに見る */
   return parts.some((p) => p.split('$').length % 2 === 0) ? glueOne(s) : parts.map(glueOne).join('');
 }

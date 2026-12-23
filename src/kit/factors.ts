@@ -65,7 +65,7 @@ type Move = Pick<StepOpt, 'fig' | 'tween' | 'ms'>;
 
 const T = (c: Rat | number, m: Mono = {}): Term => term1(c, m);
 /** 大文字の文字（A とおいた A）は、斜体で書く */
-const up = (s: string): string => s.replace(/(?<!\\)([A-Z])/g, '\\$1').replace(/(\\[A-Z])([a-z]+)/g, '$2$1');
+const up = (s: string): string => s.replace(/\\?([A-Z])/g, '\\$1').replace(/(\\[A-Z])([a-z]+)/g, '$2$1');
 const tx = (t: Term, lead: boolean = true): string => up(termMx(t, lead));
 const px = (t: Term): string => (t.c.n < 0 ? `(${tx(t)})` : tx(t));
 const negT = (t: Term): Term => T(qneg(t.c), t.m);

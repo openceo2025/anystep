@@ -45,7 +45,7 @@
 .ag:active,.hit:active,.tcard:active{transform:scale(.98)}
 .ag.main{border:2px solid var(--accent)}
 .ag>svg,.hit>svg{flex:none;width:20px;height:20px;color:var(--ink-3)}
-.agart{flex:none;width:92px;border-radius:12px;background:var(--surface-2);background:color-mix(in srgb,var(--c) 10%,var(--surface));color:var(--c)}
+.agart{flex:none;width:92px;border-radius:12px;background:var(--surface-2);color:var(--c)}
 .agt{flex:1;min-width:0;display:flex;flex-direction:column}
 .agt small{font-size:11.5px;font-weight:700;color:var(--ink-2)}
 .ag.main .agt small{color:var(--accent-2)}
@@ -88,7 +88,7 @@
 .how p{font-size:11.5px;line-height:1.6;color:var(--ink-2);margin-top:3px;text-wrap:pretty}
 
 /* ---- 学年 ---- */
-.gbar{position:sticky;top:0;z-index:20;margin:0 -16px;padding:8px 16px;background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.gbar{position:sticky;top:0;z-index:20;margin:0 -16px;padding:8px 16px;background:var(--bg);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .gtabs{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface-3);border-radius:99px;padding:4px;max-width:460px;margin:0 auto}
 .gtabs button{position:relative;z-index:1;min-height:44px;font-weight:900;font-size:17px;color:var(--ink-2);border-radius:99px;transition:color .2s}
 .gtabs button[aria-pressed="true"]{color:var(--ink)}
@@ -121,7 +121,7 @@
   .tcard:last-child:nth-child(odd) .pips{grid-row:4;align-self:start;margin-top:0}
 }
 .tcard{position:relative;display:flex;flex-direction:column;background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:7px 7px 12px;transition:transform .15s ease,box-shadow .2s ease;scroll-margin:90px}
-.tart{position:relative;display:block;border-radius:15px;background:var(--surface-2);background:color-mix(in srgb,var(--c) 9%,var(--surface));color:var(--c);padding:8px 6px 6px}
+.tart{position:relative;display:block;border-radius:15px;background:var(--surface-2);color:var(--c);padding:8px 6px 6px}
 .twhen{position:absolute;left:7px;top:5px;font-size:10.5px;font-weight:700;color:var(--ink-3)}
 .twhen.now{left:-3px;top:-3px;background:var(--hl);color:#3A1700;border-radius:99px;padding:2px 9px;box-shadow:0 1px 3px rgba(20,33,61,.2)}
 .tn{font-size:15.5px;font-weight:900;line-height:1.35;padding:8px 6px 0;text-wrap:balance}
@@ -231,3 +231,10 @@
 @media (hover:hover){.tcard:hover,.hit:hover,.ag:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(20,33,61,.06),0 14px 30px rgba(40,80,140,.14)}}
 @media (max-width:350px){.hm{padding-inline:12px}.gbar{margin-inline:-12px;padding-inline:12px}.tn{font-size:14px}.dm-tabs button{padding:5px 8px}.dm-say{font-size:14px}}
 @media (prefers-reduced-motion:reduce){.hm *,.hm *::after{transition:none!important}}
+/* 色をまぜる color-mix は、iOS 16.1 までの Safari には無い。var() の入った指定は、無いブラウザでも「ある」ものとして読まれ、
+ * 前に書いた色まで消えてしまうので、使えるときだけにする */
+@supports (background:color-mix(in srgb,red 10%,blue)){
+  .agart{background:color-mix(in srgb,var(--c) 10%,var(--surface))}
+  .tart{background:color-mix(in srgb,var(--c) 9%,var(--surface))}
+  .gbar{background:color-mix(in srgb,var(--bg) 88%,transparent)}
+}
