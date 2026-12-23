@@ -14,18 +14,11 @@ import { frameAt, sceneProblems, type El, type Scene } from '../../src/figure/sc
 import { calc, calc0, partsOf, type Line } from '../../src/kit/line.ts';
 import { makeTools, seeded } from '../../src/kit/rng.ts';
 import { nodesStr, vals, type Vals } from '../../src/kit/vals.ts';
-import { mWidth, mx, type M } from '../../src/math/m.ts';
-import { glue } from '../../src/steps/linear/glue.ts';
+import { mx, plain, type M } from '../../src/math/m.ts';
 import { theme } from '../../src/steps/linear/theme.ts';
-import { checkTheme, mathIn as rawMathIn, problems, throwsUser } from '../theme-kit.ts';
+import { checkTheme, mathIn, problems, throwsUser } from '../theme-kit.ts';
 
 checkTheme(theme);
-
-/** 画面のために式の中へ入れた句読点・かっこ・単位（glue.ts）を、式の外にもどす。＝ の前で切った長い式は、1つにつなぐ
- *  （切れたままだと、左と右をくらべられず、まちがった計算を見のがす） */
-const loose = (s: string): string => s.replace(/\$\$=/g, '=').replace(/"([、。，！？：）」』]+)"\$/g, (_, p: string) => `$${p}`).replace(/'\u00a0(cm²|cm|km|m|L|g|℃)'\$/g, (_, p: string) => `$ ${p}`).replace(/\$"([（「『]+)"/g, (_, p: string) => `${p}$`);
-/** 文の中の式（句読点はのぞく） */
-const mathIn = (s: string): string[] => rawMathIn(loose(s));
 
 /* ---- 記法 → JavaScript の計算（エンジンの計算は使わない） ---- */
 
@@ -308,7 +301,7 @@ const CHECK: Record<string, Check> = {
     assert.ok(Math.abs(g(p)) < 1e-6, a);
   },
 };
-const verify = (v: Vals, answer: string): void => CHECK[v.k](v.f.map(nodesStr), v.o, loose(answer));
+const verify = (v: Vals, answer: string): void => CHECK[v.k](v.f.map(nodesStr), v.o, answer);
 
 test('linear：どのレベルの答えも、別の計算と合う。どの型も、どこかのレベルで出る', () => {
   const seen = new Map<string, number>();
@@ -391,8 +384,8 @@ test('linear：計算を調べる道具が、まちがいを見つけられる',
   for (const s of ['$2×3+1=8$', '$3×4-2=12-2=9$', '$[1/2]+[1/3]=[2/5]$', '$5≦y≦-3$', '$-1<x<-2$', '$y=2×(-3)+1=5$']) assert.ok(wrongText(s), `見のがした：${s}`);
   for (const s of ['$2×3+1=7$', '$-3≦y<5$', '$y=2x+1$', '$(-2)×(-3)=+6$', '$[2/3]×6=4$', '$y≧-1$']) assert.equal(wrongText(s), null);
   /* せまい画面のために切った長い式でも、見のがさない */
-  assert.ok(wrongText(glue('$y=200×6+300=1200+300=1600$。')), '切った式のまちがいを見のがした');
-  assert.equal(wrongText(glue('$y=200×6+300=1200+300=1500$。')), null);
+  assert.ok(wrongText('$y=200×6+300=1200+300=1600$。'), '切った式のまちがいを見のがした');
+  assert.equal(wrongText('$y=200×6+300=1200+300=1500$。'), null);
   assert.ok(wrongLines([calc0('2×3+1'), calc('6+1'), calc('8')]), '行をまたいだまちがいを見のがした');
   assert.equal(wrongLines([calc0('2×3+1'), calc('6+1'), calc('7')]), null);
 });
@@ -451,45 +444,94 @@ test('linear：式を1つだけあつかう型では、途中の y＝… が、�
 
 /* ---- 式と句読点 ---- */
 
-test('linear：式のすぐうしろの句読点は、式といっしょに動く（行の先頭に、「、」だけが落ちない）', () => {
-  assert.equal(glue('$x=1$、$x=2$ のとき（$y=3$）。'), '$x=1"、"$$x=2$ のとき$"（"y=3"）。"$');
-  assert.equal(glue('式の無い文、これは、そのまま。'), '式の無い文、これは、そのまま。');
-  /* 長い式は、2つ目からの ＝ の前で切る（文の中の式は、とちゅうで行が変わらないので、せまい画面ではみ出す） */
-  assert.equal(glue('$y=2×3+1=6+1=7$。'), '$y=2×3+1=6+1=7"。"$');
-  assert.equal(glue('$y=200×6+300=1200+300=1500$。'), '$y=200×6+300$$=1200+300$$=1500"。"$');
-  /* かっこの中・ことばの中の ＝ では切らない */
-  assert.equal(glue('$(yの増加量=10000)×"a=b のとき"=20000=30000$'), '$(yの増加量=10000)×"a=b のとき"=20000$$=30000$');
+/* ---- やってみるの選択肢 ---- */
+
+/** 選択肢を、くらべられる形にする：式は、x・a・b に数を入れた値。文はそのまま */
+const AT: [number, number, number][] = [[1.37, 2.21, -0.83], [-2.6, 0.7, 3.3]];
+const canon = (t: string): string =>
+  t
+    .split('$')
+    .map((p, i) => {
+      if (i % 2 === 0) return p.split('*').join('').trim();
+      const c = js(mx(p));
+      if (c === null) return p;
+      /* 関係の記号で切って、それぞれの値にする */
+      return c
+        .split(/([=<>≦≧])/)
+        .map((q) => {
+          if (/^[=<>≦≧]?$/.test(q) || q === 'y') return q;
+          try {
+            const f = compile(q);
+            return AT.map((z) => f(...z).toFixed(6)).join('/');
+          } catch {
+            return q;
+          }
+        })
+        .join('');
+    })
+    .join('$');
+test('linear：やってみるの「まちがい」に、正しい答えと等しいもの・たがいに等しいものが無い', () => {
+  assert.equal(canon('$y=[1/2]x+3$'), canon('$y=0.5x+3$'));
+  assert.notEqual(canon('$y=2x+3$'), canon('$y=3x+2$'));
+  assert.equal(canon('$[#c{4}/#b{2}]$'), canon('$#c{4}-#b{2}$'));
+  const bad = new Set<string>();
   let n = 0;
-  const see = (s: string | undefined, where: string): void => {
-    if (!s) return;
-    /* 偶数番目が、式の外の文。奇数番目が式で、幅320 の画面の「たしかめ」に入る長さ（14.5em）をこえない */
-    s.split('$').forEach((t, i) => {
-      if (i % 2) {
-        n++;
-        assert.ok(mWidth(mx(t)) <= 14.5, `${where}：長すぎる式 ${t}`);
-      } else if (i) assert.ok(!/^[、。）」]/.test(t), `${where}：${s}`);
-    });
-    assert.equal(glue(loose(s)), s, where);
-  };
   for (const lv of [1, 2, 3, 4])
-    for (const { p, sol, code } of problems(theme, lv, 20, 'glue')) {
-      see(theme.ask(p).text, code);
+    for (const { v, sol, code } of problems(theme, lv, 120, 'ng'))
+      for (const g of sol.G)
+        for (const q of g.quiz ?? []) {
+          const seen = [canon(q.ok)];
+          for (const x of q.ng) {
+            n++;
+            if (seen.includes(canon(x.a))) bad.add(`${v.k}「${g.label}」${q.ok} と ${x.a}  ?q=${code}`);
+            seen.push(canon(x.a));
+          }
+        }
+  /* 見のがしていた問題：増加量の大きさが同じ・差と商が同じ・x の増加量が 1 や −1 になる */
+  for (const [f, a, b] of [['-x+4', 3, 7], ['2x-2', -2, 0], ['[1/3]x-4', 0, 3], ['-[1/2]x-3', 0, 2], ['3x', 1, 4]] as const)
+    for (const g of theme.solve(theme.read(vals('rate', [f, a, b], ['r']))).G)
+      for (const q of g.quiz ?? []) {
+        const all = [q.ok, ...q.ng.map((x) => x.a)].map(canon);
+        assert.equal(new Set(all).size, all.length, `${f}：${all.join(' ')}`);
+        assert.ok(q.ng.length >= 2, `${f} の「${g.label}」の選択肢が少ない`);
+      }
+  /* y＝−x＋4 は、y の値を x に入れても、正しい x が出てしまう。それを「まちがい」にしない */
+  for (const g of theme.solve(theme.read(vals('rback', ['-x+4', -1, 7], ['e', 'e']))).G)
+    for (const q of g.quiz ?? []) assert.ok(!q.ng.some((x) => x.a.includes('x=-(-1)+4')), g.label);
+  assert.deepEqual([...bad], []);
+  assert.ok(n > 3500, `調べた選択肢が少なすぎる（${n}）`);
+});
+test('linear：同じ式を「2/3 = 2/3」と2回書かない・増えないときに +0 と書かない', () => {
+  const bad = new Set<string>();
+  const flat = (m: M): string => plain(m).replace(/[\s　]/g, '');
+  for (const lv of [1, 2, 3, 4])
+    for (const { v, sol, code } of problems(theme, lv, 70, 'twice'))
       for (const s of sol.S) {
-        see(s.desc, code);
-        see(s.why?.rule, code);
-        see(s.why?.warn, code);
-        for (const b of s.why?.blocks ?? []) see('text' in b ? b.text : b.note, code);
-        for (const l of s.lines) if (l.kind === 'text') see(l.t, code);
+        const blocks = (s.why?.blocks ?? []).flatMap((b) => ('lines' in b ? [Array.isArray(b.lines) ? (b.lines as Line[]) : [b.lines as Line]] : []));
+        for (const ls of [s.lines, ...blocks]) {
+          let last = '';
+          for (const l of ls) {
+            const ps = partsOf(l).map(flat).join('').split('=');
+            if (l.kind === 'calc') ps.unshift(last);
+            if (ps.some((p, i) => i && p && p === ps[i - 1])) bad.add(`${v.k}「${s.label}」${ps.join('=')}  ?q=${code}`);
+            last = ps[ps.length - 1];
+          }
+        }
+        for (const l of s.lines) if (l.kind === 'text' && /\{\+0\}/.test(l.t)) bad.add(`${v.k}「${s.label}」${l.t}  ?q=${code}`);
       }
-      for (const g of sol.G) {
-        see(g.desc, code);
-        for (const q of g.quiz ?? []) for (const t of [q.q, q.ok, q.good, ...q.ng.flatMap((x) => [x.a, x.why])]) see(t, code);
+  assert.deepEqual([...bad], []);
+});
+test('linear：「なぜ？」の図の文字が、重ならない', () => {
+  const see = (f: Scene, w: string): void => assert.deepEqual(sceneProblems(f), [], w);
+  const all = [1, 2, 3, 4].flatMap((lv) => [...problems(theme, lv, 40, 'whyfig')].map(({ v, sol, code }) => ({ k: v.k, sol, code })));
+  /* 名札の「ア」が、y 軸の名前に重なっていた問題 */
+  all.push({ k: 'pick', code: '名札', sol: theme.solve(theme.read(vals('pick', [-3, '0,1,2,3', '-1,-4,-7,-10', '0,1,2,3', '-7,-9,-11,-13', '0,1,2,3', '-3,-5,-7,-9']))) });
+  for (const { k, sol, code } of all)
+    for (const s of sol.S)
+      for (const b of s.why?.blocks ?? []) {
+        if ('fig' in b) see(b.fig, `${k}「${s.why!.title}」${code}`);
+        if ('play' in b) for (const f of b.play) see(f, `${k}「${s.why!.title}」${code}`);
       }
-      see(sol.answer, code);
-      see(sol.check, code);
-    }
-  for (const p of theme.points) for (const t of [p.text, p.warn, p.lab?.hint]) see(t, p.title);
-  assert.ok(n > 3000, `調べた式が少なすぎる（${n}）`);
 });
 
 /* ---- 特別な場合 ---- */
@@ -497,7 +539,7 @@ test('linear：式のすぐうしろの句読点は、式といっしょに動�
 /** 打ったものを解いて、答えに part があることと、別の計算と合うことを確かめる */
 const has = (k: string, f: (string | number)[], o: string[], part: string | RegExp): void => {
   const v = vals(k, f, o),
-    a = loose(theme.solve(theme.read(v)).answer);
+    a = theme.solve(theme.read(v)).answer;
   assert.ok(typeof part === 'string' ? a.includes(part) : part.test(a), `${k} ${f.join(' | ')} → ${a}`);
   verify(v, a);
 };

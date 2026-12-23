@@ -11,7 +11,7 @@ import { choose, steps, why } from '../../kit/build.ts';
 import { calc, calc0, ctr, eq, say } from '../../kit/line.ts';
 import { nodesStr, rList, rNum, rOpt, vals, type Vals } from '../../kit/vals.ts';
 import { nMx, pMx, qnum, sMx } from '../../math/num.ts';
-import { Given, RATE_WORDS, alt, altLin, around, checkSize, fOf, fitPlane, linMx, linPen, nOf, nameLine, neat, offAxis, ptMx, rLin, sOf, scaleOf, spotsAt, stairsFig, subLine, subRows, whyStraight, yAt, type Lin, type Mod, type Src } from './core.ts';
+import { Given, RATE_WORDS, alt, altLin, around, checkSize, checkSlope, fOf, fitPlane, linMx, linPen, nOf, nameLine, neat, offAxis, ptMx, rLin, sOf, scaleOf, spotsAt, stairsFig, subLine, subRows, whyStraight, yAt, type Lin, type Mod, type Src } from './core.ts';
 import { easier, findB, throughTwo } from './range.ts';
 import { over, whyDivide } from './rate.ts';
 
@@ -42,7 +42,7 @@ function readTbl(v: Vals): Tbl {
   if (qeq(p[1], q[1])) throw new UserError('y が変わらないので、一次関数になりません。ちがう y の数を入れてください');
   const a = qdiv(qsub(q[1], p[1]), qsub(xs[q[0]], xs[p[0]])),
     c = qsub(p[1], qmul(a, xs[p[0]]));
-  checkSize('傾き', a, 200);
+  checkSlope(a);
   const l: Lin = { a, b: c, dec: v.f.map(nodesStr).join('').includes('.') && qdecPlaces(a) >= 0 && qdecPlaces(c) >= 0 };
   if ([c, ...xs.map((x) => yAt(l, x))].some((y) => Math.abs(qnum(y)) > 5000 || (y.d > 12 && 1000 % y.d !== 0))) throw new UserError('表の数が、大きすぎるか、こまかい分数になります。もう少し、きりのよい数にしてください');
   return { k: 'tbl', xs, i: p[0], j: q[0], l };
@@ -402,7 +402,7 @@ export const axMod: Mod<Ax> = {
     if (qeq(yAt(src.l, p[0]), p[1])) throw new UserError('その点は、はじめの直線の上にあります。ちがう点を入れてください');
     const a = qdiv(qsub(p[1], c[1]), qsub(p[0], c[0])),
       b = qsub(c[1], qmul(a, c[0]));
-    checkSize('傾き', a, 200);
+    checkSlope(a);
     checkSize('切片', b, 1000);
     return { k: 'ax', src, on, p };
   },

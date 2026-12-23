@@ -11,13 +11,12 @@
  *   sign.ts   sign グラフから a・b の符号
  *   range.ts  rng y の変域　rback x の変域　rrng 変域から式　half.ts hrng 片側だけの変域
  *   table.ts  tbl 表から式　ax 軸の上で交わる直線
- *   make.ts   4つのレベルの出題　points.ts まとめ　glue.ts 句読点が行の先頭に落ちないようにする
+ *   make.ts   4つのレベルの出題　points.ts まとめ
  *
  * 2つの点や、傾きと1点から直線の式を求める問題は、別の単元（lineq）の受けもち。ここでは、表や変域から読む所まで。 */
 import type { Theme } from '../../kit/theme.ts';
 import type { Mod } from './core.ts';
 import { cmpMod, graphMod, lookMod, onptMod, trioMod } from './graph.ts';
-import { glueAsk, gluePoint, glueSolution } from './glue.ts';
 import { hrngMod } from './half.ts';
 import { make } from './make.ts';
 import { islMod, shapeMod } from './mean.ts';
@@ -44,8 +43,8 @@ export const theme: Theme<P> = {
   make,
   read: (v) => of(v.k).read(v),
   text: (p) => of(p.k).text(p),
-  ask: (p) => glueAsk(of(p.k).ask(p)),
+  ask: (p) => of(p.k).ask(p),
   start: (p) => of(p.k).start(p),
-  solve: (p) => glueSolution(of(p.k).solve(p)),
-  points: points.map(gluePoint),
+  solve: (p) => of(p.k).solve(p),
+  points,
 };

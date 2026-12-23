@@ -289,6 +289,18 @@ const LOW = /^(?:[A-Za-z]+-)?ax(?:[xy]-?[0-9.]+|O)$/;
 /** ほかの文字と重なったら消してよい文字（目もりの数字）か。paper の4つめに渡す */
 export const isScaleNum = (id: string): boolean => LOW.test(id);
 
+/** 点の下にかくれる目もりの数字を、はずす（「−1」の − だけが点にかくれて、「1」に見えることがある）。紙の座標（px）の部品に使う */
+export function clearScale(els: readonly El[]): El[] {
+  const dots = els.filter((e) => e.k === 'dot' && e.o !== 0);
+  return els.filter((e) => {
+    if (e.k !== 'txt' || !isScaleNum(e.id)) return true;
+    const w = (mWidth(mx(e.v)) * (e.size ?? 11)) / 2,
+      x = e.p[0] + (e.dx ?? 0) + (e.anchor === 'l' ? w : e.anchor === 'r' ? -w : 0),
+      y = e.p[1] - (e.dy ?? 0);
+    return !dots.some((d) => d.k === 'dot' && Math.abs(d.p[0] - x) < w + (d.r ?? 4) + 0.5 && Math.abs(d.p[1] - y) < (e.size ?? 11) * 0.36 + (d.r ?? 4) - 1.5);
+  });
+}
+
 /** 有理数の「いちばん大きい、共通のきざみ」 */
 const qgcd = (a: Rat, b: Rat): Rat => Q(gcd(a.n * b.d, b.n * a.d), a.d * b.d);
 /** 数が何列かあるとき、同じ間かくならその間かく。ちがえば null */
@@ -466,7 +478,7 @@ export class FuncFig {
         els.push(on ? dotp(`fp-${i}`, B.at(p), { pen, r: v.pick?.[i] ? 5.6 : 4.4, ...(v.pick?.[i] ? { hot: true } : {}) }) : dotp(`fp-${i}`, at(cx, cy), { pen, r: 4.4, o: 0, enter: 'none' }));
       });
     els.push(...real(v.over ?? []));
-    return paper(els, this.h, v.alt, isScaleNum);
+    return paper(clearScale(els), this.h, v.alt, isScaleNum);
   }
 
   private hop(h: Hop, top: number, y1: number): El[] {

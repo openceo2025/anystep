@@ -195,6 +195,8 @@ const PV = PLACES.map((p) => p.v);
 /** 単位を、文章の中の書き方に（'cm' → cm） */
 const u = (s: string): string => s.replace(/'/g, '');
 /** うしろに文がつづくときの単位。「8 cm ずつ」のように、アルファベットの単位のあとだけ、空白を入れる（「50 円ずつ」） */
+/** 「20 ℃」の ℃ だけが、次の行へ行かないように、数といっしょに動かす（cm などは、文章の道具が自動でまとめる） */
+const holdDeg = (s: string): string => s.replace(/\$ ℃/g, "'\u00a0℃'$");
 const uSp = (s: string): string => (/[A-Za-z²℃]$/.test(u(s)) ? `${u(s)} ` : u(s));
 /** うしろに文がつづくときの、数と単位（「1分」「2 g 」） */
 const amount = (n: number, s: string): string => `${n}${/^[A-Za-z]/.test(u(s)) ? ' ' : ''}${uSp(s)}`;
@@ -481,7 +483,7 @@ function solveCtx(p: Ctx): ReturnType<Mod<Ctx>['solve']> {
     G = new PlaceFig(p),
     b = steps(),
     unit = u(pl.uy);
-  b.start(say(`${pl.b0}は $#d{${p.bs}}$ ${unit}。${every(pl.ux)}、$#c{${p.rs}}$ ${uSp(pl.uy)}ずつ${pl.go}`), {
+  b.start(say(holdDeg(`${pl.b0}は $#d{${p.bs}}$ ${unit}。${every(pl.ux)}、$#c{${p.rs}}$ ${uSp(pl.uy)}ずつ${pl.go}`)), {
     label: '場面を図にする',
     goal: `$y$ を $x$ の式で表す`,
     desc: '分かっている数は、**はじめの量**と **1あたりの量** の2つ',
@@ -542,7 +544,7 @@ export const ctxMod: Mod<Ctx> = {
   read: (v) => ({ k: 'ctx', ...readBase(v) }),
   text: (p) => `${p.pl.t}：はじめ ${alt(p.bs)}、1あたり ${alt(p.rs)}`,
   ask: (p) => ({
-    text: `${p.pl.say($(p.bs), $(p.rs))}\n${p.pl.when('$x$')}の${p.pl.y}を $y$ ${uSp(p.pl.uy)}として、$y$ を $x$ の式で表そう。$y$ は $x$ の一次関数といえる？`,
+    text: `${holdDeg(p.pl.say($(p.bs), $(p.rs)))}\n${p.pl.when('$x$')}の${p.pl.y}を $y$ ${uSp(p.pl.uy)}として、$y$ を $x$ の式で表そう。$y$ は $x$ の一次関数といえる？`,
   }),
   start: () => '$y$ を $x$ の式で表す',
   solve: solveCtx,
@@ -630,7 +632,7 @@ function solveCtxr(p: Ctxr): ReturnType<Mod<Ctxr>['solve']> {
   /* 始まりと終わりの数が近くてかさなるときは、終わりの数を、赤い線の右はしに書く */
   const close = Math.abs(qnum(p.e) - B) * scaleOf(g).ky < 18;
   const endT = close ? txt('endt', [g.x1, qnum(p.e)], p.es, { anchor: 'r', dx: -4, dy: qnum(p.e) > B ? -11 : 11, pen: 'e', bold: true, size: 14, box: true }) : txt('endt', [0, qnum(p.e)], p.es, { anchor: 'r', dx: -9, dy: low(qnum(p.e)), pen: 'e', bold: true, size: 14, box: true });
-  b.start(say(`${pl.b0} $#d{${p.bs}}$ ${uSp(pl.uy)}から始まり、${pl.end($(p.es))}`), {
+  b.start(say(holdDeg(`${pl.b0} $#d{${p.bs}}$ ${uSp(pl.uy)}から始まり、${pl.end($(p.es))}`)), {
     label: '場面をグラフに書く',
     goal: '$x$ と $y$ の変域を求める',
     desc: `紫の点が始まり、赤い線の高さが終わり`,
@@ -774,7 +776,7 @@ export const ctxrMod: Mod<Ctxr> = {
   read: readR,
   text: (p) => `${p.pl.t}（${alt(p.bs)} から ${alt(p.es)} まで、1あたり ${alt(p.rs)}）の変域`,
   ask: (p) => ({
-    text: `${p.pl.say($(p.bs), $(p.rs))}\n${p.pl.when('$x$')}の${p.pl.y}を $y$ ${uSp(p.pl.uy)}とする。${p.pl.end($(p.es))}の範囲で、$y$ を $x$ の式で表し、$x$ と $y$ の変域も求めよう。`,
+    text: `${holdDeg(p.pl.say($(p.bs), $(p.rs)))}\n${p.pl.when('$x$')}の${p.pl.y}を $y$ ${uSp(p.pl.uy)}とする。${p.pl.end($(p.es))}の範囲で、$y$ を $x$ の式で表し、$x$ と $y$ の変域も求めよう。`,
   }),
   start: () => '式と、$x$・$y$ の変域を求める',
   solve: solveCtxr,

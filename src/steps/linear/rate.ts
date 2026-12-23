@@ -14,12 +14,25 @@ import type { Why } from '../../kit/theme.ts';
 import { nodesStr, rExpr, rList, rNum, rOpt, vals } from '../../kit/vals.ts';
 import { evalQ, type E } from '../../math/ast.ts';
 import { nMx, pMx, qnum, sMx } from '../../math/num.ts';
-import { Given, RATE_WORDS, alt, altLin, fOf, fitPlane, linMx, linPen, midMx, nOf, neat, offAxis, pOf, rLin, sOf, subMx, subRows, whyRate, xBelow, yAt, type Lin, type Mod, type Src } from './core.ts';
+import { Given, RATE_WORDS, alt, altLin, byValue, fOf, fitPlane, gainMx, linMx, linPen, midMx, nOf, neat, noPen, offAxis, pOf, rLin, sOf, subMx, subRows, whyRate, xBelow, yAt, type Lin, type Mod, type Src } from './core.ts';
 
 /** わり算の書き方：整数どうしなら分数、そうでなければ ÷ */
 export const over = (dy: Rat, dx: Rat, dec: boolean): string => {
   const int = (q: Rat): boolean => q.d === 1 || dec;
   return int(dy) && int(dx) ? `[#c{${nMx(dy, dec)}}/#b{${nMx(dx, dec)}}]` : `#c{${pMx(dy, dec)}}÷#b{${pMx(dx, dec)}}`;
+};
+/** わり算と、その答え。2/3 のように、はじめから約分できているときは、「2/3 = 2/3」と2回書かない */
+export const overIs = (dy: Rat, dx: Rat, r: Rat, dec: boolean): string => (noPen(over(dy, dx, dec)) === nMx(r, dec) ? over(dy, dx, dec) : `${over(dy, dx, dec)}=#c{${nMx(r, dec)}}`);
+/** 「変化の割合を求める式は、どれ？」の、まちがいの選択肢 */
+const rateNg = (dy: Rat, dx: Rat, x2: Rat, y2: Rat, r: Rat, dec: boolean): [string, string][] => {
+  const [v, h] = [`#c{${nMx(dy, dec)}}`, `#b{${pMx(dx, dec)}}`];
+  return byValue(r, [
+    dy.n !== 0 && [qdiv(dx, dy), `$${over(dx, dy, dec).replace('#c', '#x').replace('#b', '#c').replace('#x', '#b')}$`, '上と下が逆だよ。$x$ が 1 増えるときの量だから、わる数は $x$ の増加量'],
+    x2.n !== 0 && [qdiv(y2, x2), `$${over(y2, x2, dec)}$`, '値そのものではなく、**増加量**どうしをわるよ'],
+    [qmul(dy, dx), `$${v}×${h}$`, '1 あたりの量を出すには、どんな計算をしたかな'],
+    [qsub(dy, dx), `$${v}-${h}$`, 'ひき算では「1 あたり」にならないよ'],
+    [qadd(dy, dx), `$${v}+${h}$`, 'たし算では「1 あたり」にならないよ'],
+  ]);
 };
 /** 「○ 増える」「○ 減る」 */
 const by = (v: Rat, dec: boolean): string => (v.n < 0 ? `$${nMx(qneg(v), dec)}$ 減る` : v.n ? `$${nMx(v, dec)}$ 増える` : '変わらない');
@@ -208,15 +221,10 @@ function solveRateL(p: Rate, src: Src): ReturnType<Mod<Rate>['solve']> {
     label: 'わり算をする',
     goal: '$y$ の増加量を、$x$ の増加量でわる',
     desc: `$x$ が 1 増えるごとに、$y$ は ${by(l.a, dec)}`,
-    quiz: choose('変化の割合を求める式は、どれ？', `$${over(dy, dx, dec)}$`, [
-      dy.n !== 0 && [`$${over(dx, dy, dec).replace('#c', '#x').replace('#b', '#c').replace('#x', '#b')}$`, '上と下が逆だよ。$x$ が 1 増えるときの量だから、わる数は $x$ の増加量'],
-      x2.n !== 0 && [`$${over(y2, x2, dec)}$`, '値そのものではなく、**増加量**どうしをわるよ'],
-      [`$#c{${N(dy)}}×#b{${P(dx)}}$`, '1 あたりの量を出すには、どんな計算をしたかな'],
-      [`$#c{${N(dy)}}-#b{${P(dx)}}$`, 'ひき算では「1 あたり」にならないよ'],
-    ]),
+    quiz: choose('変化の割合を求める式は、どれ？', `$${over(dy, dx, dec)}$`, rateNg(dy, dx, x2, y2, l.a, dec)),
   });
   b.step(calc0(`(変化の割合)=${RATE_WORDS}`), { label: '式を思い出す', desc: `下に $x$ の増加量、上に $y$ の増加量`, fresh: true });
-  b.step(calc(`${over(dy, dx, dec)}=#c{${N(l.a)}}`), {
+  b.step(calc(overIs(dy, dx, l.a, dec)), {
     label: 'あてはめて計算する',
     desc: units ? `大きな階段を、よこ $1$ ずつに分けると、1段の高さは $${N(l.a)}$` : `$${N(dy)}$ を $${N(dx)}$ でわると $${N(l.a)}$`,
     fig: F.scene({ hops: [hx, hy], on: [...line, ...(units ? [...big({ t: false, faint: true }), ...small()] : big())], alt: units ? `右へ 1、たてへ ${alt(S(l.a))} の階段が ${alt(N(dx))} 段` : `右へ ${alt(S(dx))}、たてへ ${alt(S(dy))}` }),
@@ -338,20 +346,17 @@ function solveRateI(p: Rate, k: Rat): ReturnType<Mod<Rate>['solve']> {
       check: `はじめの $y=${N(y1)}$ に $${N(dy)}$ をたすと $${N(y1)}${sMx(dy)}=${N(y2)}$。おわりの $y$ と同じになった！`,
       doneGoal: '$y$ の増加量が分かった！',
     });
-  b.add([calc0(`(変化の割合)=${RATE_WORDS}`), calc(`${over(dy, dx, false)}=#c{${N(r)}}`)], {
+  b.add([calc0(`(変化の割合)=${RATE_WORDS}`), calc(overIs(dy, dx, r, false))], {
     label: 'わり算をする',
     goal: '$y$ の増加量を、$x$ の増加量でわる',
     desc: `この間では、$x$ が 1 増えるごとに、**ならすと** ${by(r, false)}`,
     fig: F.scene({ y: own, hops: h1, on: [...cur(), ...st('s', x1, dx, dy), seg('ch', [qnum(x1), fn(qnum(x1))], [qnum(x2), fn(qnum(x2))], { pen: 'e', w: 2.2, dash: true })], alt: `2つの点を結んだ線の、かたむきが変化の割合` }),
     why: whyDivide(dx, dy, r, false),
-    quiz: choose('変化の割合を求める式は、どれ？', `$${over(dy, dx, false)}$`, [
-      [`$${over(dx, dy, false).replace('#c', '#x').replace('#b', '#c').replace('#x', '#b')}$`, '上と下が逆だよ。わる数は $x$ の増加量'],
-      [`$${over(y2, x2, false)}$`, '値そのものではなく、**増加量**どうしをわるよ'],
-      [`$#c{${N(dy)}}×#b{${pMx(dx)}}$`, '1 あたりの量を出すには、どんな計算をしたかな'],
-    ]),
+    quiz: choose('変化の割合を求める式は、どれ？', `$${over(dy, dx, false)}$`, rateNg(dy, dx, x2, y2, r, false)),
     fresh: true,
   });
-  b.add([calc0(`"${pos ? 'つぎ' : '前'}の区間"=${over(ey, ex, false)}`), calc(`#c{${N(r2)}}`)], {
+  /* もう約分できているときは、同じ分数を2行つづけて書かない */
+  b.add([calc0(`"${pos ? 'つぎ' : '前'}の区間"=${over(ey, ex, false)}`), ...(noPen(over(ey, ex, false)) === N(r2) ? [] : [calc(`#c{${N(r2)}}`)])], {
     label: 'ほかの区間とくらべる',
     goal: 'ほかの所でも、同じ割合になるかを見る',
     desc: `$x$ が $${N(u1)}$ から $${N(u2)}$ まで増えるときは $${N(r2)}$。$${N(r)}$ とは**ちがう**`,
@@ -488,12 +493,13 @@ function solveInc(p: Inc): ReturnType<Mod<Inc>['solve']> {
     desc: units ? `$x$ が 1 増えるごとに $${N(l.a)}$。それが $${N(d)}$ 回分` : `変化の割合 $${N(l.a)}$ に、$x$ の増加量 $${N(d)}$ をかける`,
     fig: g.scene([...line(), ...(units ? one(D) : inRange ? one(1) : [])], units ? `右へ 1、たてへ ${alt(S(l.a))} の階段が ${D} 段` : `右へ 1 進むと、たてへ ${alt(S(l.a))}`),
     why: whyNoB(l, d),
-    quiz: choose('$y$ の増加量を求める式は、どれ？', `$${N(l.a)}×${P(d)}$`, [
-      l.b.n !== 0 && [`$${N(l.a)}×${P(d)}${S(l.b)}$`, `それは $x=${N(d)}$ のときの $y$ の**値**。増加量とは、ちがうよ`],
-      [`$${N(l.a)}+${P(d)}$`, `$1$ 増えるごとの量が、$${N(d)}$ 回分だよ`],
-      [`$${N(l.a)}÷${P(d)}$`, '回数の分だけ増えるから、わり算ではないよ'],
-      l.b.n !== 0 && [`$${N(l.b)}×${P(d)}$`, `$${N(l.b)}$ は切片。増え方を決めるのは、どの数かな`],
-    ]),
+    quiz: choose('$y$ の増加量を求める式は、どれ？', `$${N(l.a)}×${P(d)}$`, byValue(dy, [
+      [qadd(dy, l.b), `$${N(l.a)}×${P(d)}${S(l.b)}$`, `それは $x=${N(d)}$ のときの $y$ の**値**。増加量とは、ちがうよ`],
+      [qadd(l.a, d), `$${N(l.a)}+${P(d)}$`, `$1$ 増えるごとの量が、$${N(d)}$ 回分だよ`],
+      [qdiv(l.a, d), `$${N(l.a)}÷${P(d)}$`, '回数の分だけ増えるから、わり算ではないよ'],
+      l.b.n !== 0 && [qmul(l.b, d), `$${N(l.b)}×${P(d)}$`, `$${N(l.b)}$ は切片。増え方を決めるのは、どの数かな`],
+      [qsub(l.a, d), `$${N(l.a)}-${P(d)}$`, `$1$ 増えるごとの量が、$${N(d)}$ 回分だよ`],
+    ])),
     fresh: true,
   });
   b.add(calc(`#c{${N(dy)}}`), {
@@ -517,7 +523,7 @@ const whyNoB = (l: Lin, d: Rat): Why => {
     l.b.n ? `$${D}$ は、使わなくていいの？` : 'なぜ、かけ算になるの？',
     l.b.n ? `増加量は、2つの $y$ の**差**。どちらの $y$ にも $${D}$ が入っているので、ひくと**消えてしまう**。` : `$x$ が 1 増えるごとに、$y$ は $${nOf(l, l.a)}$ ずつ変わる。同じ数を何回もたすので、かけ算。`,
     [
-      { lines: [eq('y', `${subMx(l, d)}=${midMx(l, d)}`), eq('y', `${subMx(l, 0)}=${midMx(l, 0)}`)], note: `$x=${nOf(l, d)}$ のときと、$x=0$ のとき` },
+      { lines: [d, Q0].map((x) => eq('y', noPen(subMx(l, x)) === midMx(l, x) ? subMx(l, x) : `${subMx(l, x)}=${midMx(l, x)}`)), note: `$x=${nOf(l, d)}$ のときと、$x=0$ のとき` },
       { lines: [calc0(`(${midMx(l, d)})-(${midMx(l, 0)})`), calc(`#c{${nOf(l, qmul(l.a, d))}}`)], note: l.b.n ? `$${D}$ は、どちらにもあるので、差には残らない` : `差は $${nOf(l, l.a)}×${pOf(l, d)}$` },
     ],
     `$x$ の増加量を、$x$ の**値**として式に代入しないこと。増加量は「いくつ増えたか」で、「いくつになったか」ではないよ。`,
@@ -593,7 +599,7 @@ function solveRt(p: Rt): ReturnType<Mod<Rt>['solve']> {
   const isTall = (q: Rat): boolean => q.d !== 1 && !(dec && 1000 % q.d === 0);
   const F = new FuncFig({ xs, ys, top: dx.some(isTall) ? HOP_TALL : HOP, bottom: dy.some(isTall) ? HOP_TALL : HOP, dec });
   const HX = hopsAll('x', n, (i) => S(dx[i])),
-    HY = hopsAll('y', n, (i) => S(dy[i]));
+    HY = hopsAll('y', n, (i) => gainMx(dy[i], dec));
   const tab = `x が ${xs.map((x) => alt(N(x))).join('、')} のとき、y は ${ys.map((y) => alt(N(y))).join('、')}`;
   const even = evenStep(xs) !== null && qeq(dx[0], Q1);
   const i0 = xs.findIndex((x) => x.n === 0);
@@ -607,7 +613,7 @@ function solveRt(p: Rt): ReturnType<Mod<Rt>['solve']> {
   b.group({
     label: 'はじめの2列をくらべる',
     goal: 'いちばん左の 2列で、増加量を調べる',
-    desc: `$x$ は $${S(dx[0])}$、$y$ は $${S(dy[0])}$`,
+    desc: `$x$ は $${S(dx[0])}$、$y$ は $${gainMx(dy[0], dec)}$`,
     quiz: choose(`左の 2列で、$y$ の増加量は？`, `$${N(dy[0])}$`, [
       [`$${N(qneg(dy[0]))}$`, 'あとの $y$ から、前の $y$ をひくよ'],
       [`$${N(qadd(ys[0], ys[1]))}$`, 'たすのではなく、どれだけ増えたかを考えよう'],
@@ -617,7 +623,7 @@ function solveRt(p: Rt): ReturnType<Mod<Rt>['solve']> {
   });
   b.step(calc0(`(xの増加量)=#b{${N(xs[1])}}-${P(xs[0])}=#b{${N(dx[0])}}`), { label: 'x の増加量を求める', desc: `$x$ は $${N(xs[0])}$ から $${N(xs[1])}$ へ`, fig: F.scene({ dots: 'none', hops: [HX[0]], alt: `x の段。はじめの2列で ${alt(S(dx[0]))}` }), fresh: true });
   b.step(calc0(`(yの増加量)=#c{${N(ys[1])}}-${P(ys[0])}=#c{${N(dy[0])}}`), { label: 'y の増加量を求める', desc: `$y$ は $${N(ys[0])}$ から $${N(ys[1])}$ へ`, fig: F.scene({ dots: [0, 1], hops: [HX[0], HY[0]], alt: `y の段。はじめの2列で ${alt(S(dy[0]))}` }), fresh: true });
-  b.add([calc0(`(変化の割合)=${RATE_WORDS}`), calc(`${over(dy[0], dx[0], dec)}=#c{${N(r[0])}}`)], {
+  b.add([calc0(`(変化の割合)=${RATE_WORDS}`), calc(overIs(dy[0], dx[0], r[0], dec))], {
     label: 'わり算をする',
     goal: '$y$ の増加量を、$x$ の増加量でわる',
     desc: `$x$ が 1 増えるごとに、$y$ は ${by(r[0], dec)}`,
@@ -634,14 +640,14 @@ function solveRt(p: Rt): ReturnType<Mod<Rt>['solve']> {
     fresh: true,
   });
   const rest = r.slice(1);
-  b.add(rest.map((q, i) => ctr(`x:${N(xs[i + 1])}→${N(xs[i + 2])}"　"${over(dy[i + 1], dx[i + 1], dec)}=#c{${N(q)}}`)), {
+  b.add(rest.map((q, i) => ctr(`x:${N(xs[i + 1])}→${N(xs[i + 2])}"　"${overIs(dy[i + 1], dx[i + 1], q, dec)}`)), {
     label: 'ほかの列も調べる',
     goal: 'ほかの所でも、同じ割合になるかを見る',
     desc: same ? `どこで調べても $${N(r[0])}$` : 'わり算の答えが、場所によってちがう',
     fig: F.scene({ hops: [...HX, ...HY], alt: `すべての列の矢印。x は ${dx.map((q) => alt(S(q))).join('、')}、y は ${dy.map((q) => alt(S(q))).join('、')}` }),
     why: even
       ? undefined
-      : why('$y$ の差だけを見てはいけないの？', '$x$ の増え方が列によってちがうと、$y$ の差だけでは**くらべられない**。$x$ の増加量でわって、1 あたりにそろえる。', [{ lines: r.slice(0, 3).map((q, i) => ctr(`${over(dy[i], dx[i], dec)}=#c{${N(q)}}`)), note: same ? `$y$ の差はちがっても、わると同じ $${N(r[0])}$` : 'わってから、くらべる' }], '「となりの $y$ との差が $a$」と言えるのは、$x$ が 1 ずつ増えている表だけ。'),
+      : why('$y$ の差だけを見てはいけないの？', '$x$ の増え方が列によってちがうと、$y$ の差だけでは**くらべられない**。$x$ の増加量でわって、1 あたりにそろえる。', [{ lines: r.slice(0, 3).map((q, i) => ctr(overIs(dy[i], dx[i], q, dec))), note: same ? `$y$ の差はちがっても、わると同じ $${N(r[0])}$` : 'わってから、くらべる' }], '「となりの $y$ との差が $a$」と言えるのは、$x$ が 1 ずつ増えている表だけ。'),
     fresh: true,
   });
   const linear = same && r[0].n !== 0;
@@ -674,7 +680,7 @@ function solveRt(p: Rt): ReturnType<Mod<Rt>['solve']> {
     grow = same ? Q0 : qmul(r[0], qsub(xs[odd], xs[0]));
   return b.done({
     answer: linear ? `変化の割合は $${N(a)}$（いつも同じ → **一次関数**）` : same ? '変化の割合は $0$（$y$ は変わらない）' : '変化の割合は一定でない（一次関数では**ない**）',
-    check: same ? `いちばん左と、いちばん右でも調べてみよう。$${over(Y, X, dec)}=${N(a)}$。合っている！` : `もし、変化の割合がずっと $${N(r[0])}$ なら、$x=${N(xs[odd])}$ のとき $y$ は $${N(ys[0])}${S(grow)}=${N(qadd(ys[0], grow))}$ のはず。でも、表では $${N(ys[odd])}$。やはり、一定ではない！`,
+    check: same ? `いちばん左と、いちばん右でも調べてみよう。$${overIs(Y, X, a, dec)}$。合っている！` : `もし、変化の割合がずっと $${N(r[0])}$ なら、$x=${N(xs[odd])}$ のとき $y$ は $${N(ys[0])}${S(grow)}=${N(qadd(ys[0], grow))}$ のはず。でも、表では $${N(ys[odd])}$。やはり、一定ではない！`,
     doneGoal: same ? '変化の割合が分かった！' : '一次関数でないと分かった！',
   });
 }

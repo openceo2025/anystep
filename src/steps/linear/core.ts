@@ -66,6 +66,18 @@ export function linPen(l: Lin): string {
 export const nOf = (l: Lin, v: Rat | number): string => nMx(v, l.dec);
 export const sOf = (l: Lin, v: Rat | number): string => sMx(v, l.dec);
 export const pOf = (l: Lin, v: Rat | number): string => pMx(v, l.dec);
+/** 増えた量。+3・−2 のように符号をつけて書く。変わらないときは、+0 ではなく 0 */
+export const gainMx = (q: Rat, dec: boolean = false): string => (q.n ? sMx(q, dec) : '0');
+/** やってみるの「まちがい」を、値で見くらべてえらぶ。正しい答えと等しいもの（4−2 と 4/2 など）と、
+ *  前のものと等しいもの（3/1 と 1×3 など）は、のぞく */
+export function byValue(good: Rat, list: readonly (false | readonly [value: Rat, a: string, why: string])[]): [string, string][] {
+  const seen = [good];
+  return list.flatMap((c): [string, string][] => {
+    if (!c || seen.some((q) => qeq(q, c[0]))) return [];
+    seen.push(c[0]);
+    return [[c[1], c[2]]];
+  });
+}
 /** 代入した式：2×3+1。係数が 1 や −1 のときは、教科書と同じように 3+1・-3+1・-(-3)+1 と書く */
 export function subMx(l: Lin, x: Rat | number, pen: Pen = 'b'): string {
   const b = l.b.n ? sOf(l, l.b) : '';
@@ -78,7 +90,7 @@ export function subMx(l: Lin, x: Rat | number, pen: Pen = 'b'): string {
 /** 代入の、かけ算をしたあと：6+1 */
 export const midMx = (l: Lin, x: Rat | number): string => `${nOf(l, qmul(l.a, toQ(x)))}${l.b.n ? sOf(l, l.b) : ''}`;
 /** 色の指定を取りのぞく（2つの式が、見た目として同じかをくらべるため） */
-const noPen = (s: string): string => s.replace(/#[a-gk]\{((?:[^{}]|\{[^{}]*\})*)\}/g, '$1');
+export const noPen = (s: string): string => s.replace(/#[a-gk]\{((?:[^{}]|\{[^{}]*\})*)\}/g, '$1');
 /** 代入の計算を1行に書いたもの（2×3+1=6+1=7）。とちゅうの式が、前と同じ見た目になるときは省く */
 export function subLine(l: Lin, x: Rat | number, pen: Pen = 'b', out: Pen = 'c'): string {
   const a = subMx(l, x, pen),
@@ -133,6 +145,11 @@ const ZEN = (s: string): string => s.replace(/=/g, '＝');
 export function checkSize(name: string, q: Rat, max: number = 1000, den: number = 12): void {
   if (Math.abs(qnum(q)) > max) throw new UserError(`${name}が大きすぎます。${max} までの数にしてください`);
   if (q.d > den && !(den >= 10 && 1000 % q.d === 0)) throw new UserError(`${name}の分母が大きすぎます。${den} までの分母にしてください`);
+}
+/** 打った点や表から出てくる傾きが、使える大きさか。傾きは打った数ではないので、どの数を直せばよいかを言う */
+export function checkSlope(a: Rat): void {
+  if (Math.abs(qnum(a)) > 200) throw new UserError('傾きが大きくなりすぎます。2つの y の数を、もう少し近い数にしてください');
+  if (a.d > 12 && 1000 % a.d) throw new UserError('傾きが、こまかい分数になります。もう少し、きりのよい数にしてください');
 }
 /** 欄から一次関数を読む。一次関数でないときは、どこがちがうかを言って断る */
 export function rLin(a: readonly EdNode[], name: string = '式'): Src {

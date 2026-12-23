@@ -13,8 +13,8 @@ import { ctr, say, type Line } from '../../kit/line.ts';
 import type { FieldDef, Why } from '../../kit/theme.ts';
 import { nodesStr, rList, rNum, vals, type Vals } from '../../kit/vals.ts';
 import { nMx, qnum, sMx } from '../../math/num.ts';
-import { alt, checkSize, fitPlane, linMx, linPen, px, spotsAt, subMx, type Lin, type Mod, type Spot, type Tag } from './core.ts';
-import { ABOUT, over, smooth, whyDivide } from './rate.ts';
+import { alt, checkSize, fitPlane, gainMx, linMx, linPen, px, spotsAt, subMx, type Lin, type Mod, type Spot, type Tag } from './core.ts';
+import { ABOUT, overIs, smooth, whyDivide } from './rate.ts';
 
 /** 1つの表。r は、となりどうしの変化の割合。same は、それがいつも同じか。hit は、さがしている表か */
 interface Tab {
@@ -108,7 +108,7 @@ function show(p: { ts: readonly Tab[]; dec: boolean }, v: View): Scene {
           arcArrow(`h${i}x${j}`, a, b, top - 1, 6, { pen: 'b' }),
           txt(`h${i}x${j}t`, at((a + b) / 2, top - 14), sMx(t.dx[j], p.dec), { size: 12.5, bold: true, pen: 'b' }),
           arcArrow(`h${i}y${j}`, a, b, top + RH * 2 + 1, 6, { up: false, pen: 'c' }),
-          txt(`h${i}y${j}t`, at((a + b) / 2, top + RH * 2 + 14.5), sMx(t.dy[j], p.dec), { size: 12.5, bold: true, pen: 'c' }),
+          txt(`h${i}y${j}t`, at((a + b) / 2, top + RH * 2 + 14.5), gainMx(t.dy[j], p.dec), { size: 12.5, bold: true, pen: 'c' }),
         );
       }
     /* 右の欄：調べる前は「？」、調べたら 変化の割合 と ○ × */
@@ -148,7 +148,7 @@ function previewPick(v: Vals): Scene | null {
 /** 表の、一次関数の式（変化の割合が一定のとき） */
 const linOf = (t: Tab, dec: boolean): Lin => ({ a: t.r[0], b: qsub(t.ys[0], qmul(t.r[0], t.xs[0])), dec });
 /** 「+2 ずつ」か「+1、+3、+2」 */
-const each = (qs: readonly Rat[], pen: 'b' | 'c', dec: boolean): string => (allSame(qs) ? `$#${pen}{${sMx(qs[0], dec)}}$ ずつ` : qs.map((q) => `$#${pen}{${sMx(q, dec)}}$`).join('、'));
+const each = (qs: readonly Rat[], pen: 'b' | 'c', dec: boolean): string => (allSame(qs) ? `$#${pen}{${gainMx(qs[0], dec)}}$ ずつ` : qs.map((q) => `$#${pen}{${gainMx(q, dec)}}$`).join('、'));
 
 /** 3つの表をグラフにすると、どうなるか */
 function whyGraph(p: Pick): Why {
@@ -187,7 +187,9 @@ function whyGraph(p: Pick): Why {
     const p: P2 = [qnum(t.xs[where[i]]), qnum(t.ys[where[i]])];
     /* 点のそばがせまいときは、直線のはしの近くも使う */
     const [e0, e1] = [track[i][0], track[i][track[i].length - 1]].sort((a, b) => a[0] - b[0]);
-    const ends = t.same ? [0.95, 0.8, 0.6, 0.06, 0.2].flatMap((u): Spot[] => [-14, 14].map((d) => ({ dx: e0[0] + (e1[0] - e0[0]) * u - T.x(p), dy: e0[1] + (e1[1] - e0[1]) * u - T.y(p) + d, anchor: 'c' as const }))) : [];
+    /* 急な直線は左右に、ゆるやかな直線は上下に、はなして書く */
+    const steep = Math.abs(e1[1] - e0[1]) > Math.abs(e1[0] - e0[0]);
+    const ends = t.same ? [0.95, 0.8, 0.6, 0.06, 0.2, 0.35].flatMap((u): Spot[] => [-14, 14].map((d) => ({ dx: e0[0] + (e1[0] - e0[0]) * u - T.x(p) + (steep ? d : 0), dy: e0[1] + (e1[1] - e0[1]) * u - T.y(p) + (steep ? 0 : d), anchor: 'c' as const }))) : [];
     const mine = [...near, ...ends].filter((c) => {
       const X = T.x(p) + c.dx + (c.anchor === 'l' ? 8 : c.anchor === 'r' ? -8 : 0),
         Y = T.y(p) + c.dy;
@@ -234,11 +236,11 @@ function whyTab(t: Tab, a: Rat, dec: boolean, first: boolean): Why | undefined {
     return { ...w, title: `$y$ は $${N(dy.n < 0 ? qneg(dy) : dy)}$ ずつ${dy.n < 0 ? '減って' : '増えて'}いるのに、ちがうの？`, rule: `$y$ が $${N(dy)}$ 変わる間に、$x$ は $${N(dx)}$ 増えている。$x$ が **1 増えたとき**の分にすると、$${N(r)}$。`, warn: '$y$ の差だけを見て決めないこと。かならず、$x$ の増え方も見よう。' };
   }
   if (i0 >= 0 && qeq(t.ys[i0], a))
-    return why(`表に $${N(a)}$ があるのに、ちがうの？`, `その $${N(a)}$ は、$x=0$ のときの $y$ の**値**。どれだけ**増えたか**を表す数ではない。`, [{ lines: [ctr(`x=#b{0}→y=#d{${N(a)}}`), ctr(`"変化の割合"　${over(dy, dx, dec)}=#c{${N(r)}}`)], note: '上は「はじめの高さ」、下は「1 進んだときに増える分」' }], '$x=0$ のときの $y$ は、式 $y=ax+b$ の $b$。変化の割合は $a$ のほうだよ。');
+    return why(`表に $${N(a)}$ があるのに、ちがうの？`, `その $${N(a)}$ は、$x=0$ のときの $y$ の**値**。どれだけ**増えたか**を表す数ではない。`, [{ lines: [ctr(`x=#b{0}→y=#d{${N(a)}}`), ctr(`"変化の割合"　${overIs(dy, dx, r, dec)}`)], note: '上は「はじめの高さ」、下は「1 進んだときに増える分」' }], '$x=0$ のときの $y$ は、式 $y=ax+b$ の $b$。変化の割合は $a$ のほうだよ。');
   if (qeq(r, qneg(a)))
     return why(`$${N(a)}$ と $${N(r)}$ は、どうちがうの？`, `$y$ が**減る**ときは、増加量が負の数。だから、変化の割合も**負の数**になる。`, [{ lines: [ctr(`#c{${N(t.ys[1])}}-${t.ys[0].n < 0 ? `(${N(t.ys[0])})` : N(t.ys[0])}=#c{${N(dy)}}`)], note: `$y$ は $${N(t.ys[0])}$ から $${N(t.ys[1])}$ へ。あとの数から、前の数をひくと $${N(dy)}$` }], '大きさが同じでも、符号がちがえば、別の変化の割合。');
   if (dy.n && qeq(qdiv(dx, dy), a))
-    return why('わり算の上と下は、どう決めるの？', '「$x$ が **1** 増えたときの分」にするので、$x$ の増加量で**わる**。だから、$x$ が下（分母）。', [{ lines: [ctr(`${over(dy, dx, dec)}=#c{${N(r)}}`)], note: `$x$ が $${N(dx)}$ 増えて、$y$ は $${N(dy)}$ 変わる。1 あたりは $${N(r)}$` }], `上と下を逆にすると、$${N(a)}$ になってしまう。それは「$y$ が 1 増えるときの $x$」。`);
+    return why('わり算の上と下は、どう決めるの？', '「$x$ が **1** 増えたときの分」にするので、$x$ の増加量で**わる**。だから、$x$ が下（分母）。', [{ lines: [ctr(overIs(dy, dx, r, dec))], note: `$x$ が $${N(dx)}$ 増えて、$y$ は $${N(dy)}$ 変わる。1 あたりは $${N(r)}$` }], `上と下を逆にすると、$${N(a)}$ になってしまう。それは「$y$ が 1 増えるときの $x$」。`);
   /* まちがえやすい所が無い表では、変化の割合の意味を、1回だけ話す */
   return first ? whyDivide(dx, dy, r, dec) : undefined;
 }
@@ -287,12 +289,12 @@ function solvePick(p: Pick): ReturnType<Mod<Pick>['solve']> {
     b.step(say(`${t.name}：$x$ は ${each(t.dx, 'b', dec)}、$y$ は ${each(t.dy, 'c', dec)}`), {
       label: '増加量を書く',
       desc: gap ? '上の矢印が $x$、下の矢印が $y$。$x$ の増え方が $1$ ずつではないことに注意' : '上の矢印が $x$ の増加量、下の矢印が $y$ の増加量',
-      fig: show(p, { hops: i, done: i - 1, alt: `${t.name} の表。x の増加量は ${t.dx.map((q) => alt(sMx(q, dec))).join('、')}、y の増加量は ${t.dy.map((q) => alt(sMx(q, dec))).join('、')}` }),
+      fig: show(p, { hops: i, done: i - 1, alt: `${t.name} の表。x の増加量は ${t.dx.map((q) => alt(sMx(q, dec))).join('、')}、y の増加量は ${t.dy.map((q) => alt(gainMx(q, dec))).join('、')}` }),
       fresh: true,
     });
     const w = whyTab(t, a, dec, !told);
     if (w?.title === ABOUT) told = true;
-    const div: Line[] = flat ? [ctr(`${over(t.dy[0], t.dx[0], dec)}=#c{${N(r)}}`)] : t.r.map((q, j) => ctr(`x:${N(t.xs[j])}→${N(t.xs[j + 1])}"　"${over(t.dy[j], t.dx[j], dec)}=#c{${N(q)}}`));
+    const div: Line[] = flat ? [ctr(overIs(t.dy[0], t.dx[0], r, dec))] : t.r.map((q, j) => ctr(`x:${N(t.xs[j])}→${N(t.xs[j + 1])}"　"${overIs(t.dy[j], t.dx[j], q, dec)}`));
     b.step(div, {
       label: 'わり算をする',
       desc: verdict,

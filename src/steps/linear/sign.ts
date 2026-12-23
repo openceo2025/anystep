@@ -177,7 +177,7 @@ function solveExpr(b: Builder, p: Sign): { answer: string; check: string } {
   b.add(two ? [ex(two[0]), ex(two[1])] : [...(many ? [say(live.length > 1 ? `**${word(r)}どうし**のたし算` : live.length ? `残るのは**${word(r)}**だけ` : 'どの項も $0$')] : rows), ctr(`#e{${res}}`)], {
     label: two ? '数を入れて確かめる' : many ? '合わせて考える' : '式の符号を考える',
     goal: `$${s}$ が、正の数か負の数かを決める`,
-    desc: two ? '$a$ と $b$ の符号は同じでも、大きさによって、答えの符号が変わる' : !many ? `$a$ と $b$ の符号を、$${s}$ にあてはめる` : live.length > 1 ? `${word(r)}どうしをたすと、かならず${word(r)}になる` : '$0$ をたしても、符号は変わらない',
+    desc: two ? `どちらの例も、$a$ は${word(p.a)}、$b$ は${word(p.b)}。それでも、大きさによって、答えの符号が変わる` : !many ? `$a$ と $b$ の符号を、$${s}$ にあてはめる` : live.length > 1 ? `${word(r)}どうしをたすと、かならず${word(r)}になる` : '$0$ をたしても、符号は変わらない',
     fresh: true,
     ...(k === null ? {} : two ? { fig: sway(p, k, s)(1), tween: sway(p, k, s), ms: 3400 } : { fig: atFig(p, k, s) }),
     why:

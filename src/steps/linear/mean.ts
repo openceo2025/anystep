@@ -16,7 +16,7 @@ import { evalQ, varsOf, type E } from '../../math/ast.ts';
 import { mWidth, mx } from '../../math/m.ts';
 import { nMx, pMx, qnum, sMx } from '../../math/num.ts';
 import { coefOf, pdeg, toPoly } from '../../math/poly.ts';
-import { Given, alt, checkSize, linMx, linPen, nOf, sOf, smallInt, stairsFig, subLine, xBelow, yRows, type Lin, type Mod, type Src } from './core.ts';
+import { Given, alt, checkSize, gainMx, linMx, linPen, nOf, sOf, smallInt, stairsFig, subLine, xBelow, yRows, type Lin, type Mod, type Src } from './core.ts';
 
 /* ---- 式の x に、数を入れる ---- */
 
@@ -279,17 +279,17 @@ function solveIsl(p: Isl): ReturnType<Mod<Isl>['solve']> {
     });
   }
   /* 増え方 */
-  const hops = [...hopsAll('x', p.xs.length, '+1'), ...hopsAll('y', p.xs.length, (i) => (D[i] ? sMx(D[i]!, dec) : '×'))];
-  const list = D.map((d) => (d ? `$#c{${sMx(d, dec)}}$` : '×')).join('、');
+  const hops = [...hopsAll('x', p.xs.length, '+1'), ...hopsAll('y', p.xs.length, (i) => (D[i] ? gainMx(D[i]!, dec) : '×'))];
+  const list = D.map((d) => (d ? `$#c{${gainMx(d, dec)}}$` : '×')).join('、');
   b.add(say(ok ? `$x$ が $#b{1}$ 増えると、$y$ は**いつも** $#c{${sMx(l!.a, dec)}}$` : p.type === 'const' ? `$x$ が $#b{1}$ 増えても、$y$ は**変わらない**` : `$y$ の増え方は ${list}`), {
     label: '増え方をくらべる',
     goal: '$x$ が 1 増えるごとに、$y$ がどう変わるかを見る',
     desc: ok
       ? `表の下の矢印は、どこも $${sMx(l!.a, dec)}$。${l!.a.n < 0 ? 'いつも同じだけ減っている' : 'いつも同じだけ増えている'}`
       : p.type === 'const'
-        ? '表の下の矢印は、どこも $+0$。$y$ は動かない'
+        ? '表の下の矢印は、どこも $0$。$y$ は動かない'
         : '表の下の矢印の数が、1つずつちがう。いつも同じではない',
-    fig: F.scene({ hops, alt: `表の矢印。x は 1 ずつ増え、y の変わり方は ${D.map((d) => (d ? alt(sMx(d, dec)) : 'なし')).join('、')}` }),
+    fig: F.scene({ hops, alt: `表の矢印。x は 1 ずつ増え、y の変わり方は ${D.map((d) => (d ? alt(gainMx(d, dec)) : 'なし')).join('、')}` }),
     why: ok ? whyStep(l!) : whyNot(p),
     quiz: stepQuiz(p, d0),
     fresh: true,
@@ -343,7 +343,7 @@ function solveIsl(p: Isl): ReturnType<Mod<Isl>['solve']> {
         ? `はなれた所でも見てみよう。${far}やっぱり変わらない。`
         : p.inv
           ? `かけ算で見てみよう。${p.xs.slice(0, 3).map((x, i) => `$${x}×${pMx(p.ys[i]!)}$`).join('、')} は、どれも $${nMx(p.inv)}$。いつも同じなのは、増え方ではなく $x×y$。だから**反比例**！`
-          : `はなれた所でも見てみよう。${far}変わり方は $${y10 && y11 ? sMx(qsub(y11, y10)) : ''}$。はじめの $${sMx(d0)}$ とは、ちがっている！`,
+          : `はなれた所でも見てみよう。${far}変わり方は $${y10 && y11 ? sMx(qsub(y11, y10)) : ''}$。はじめの $${gainMx(d0)}$ とは、ちがっている！`,
     doneGoal: '一次関数かどうか、分かった！',
   });
 }
@@ -648,12 +648,14 @@ function solveShape(p: Shape): ReturnType<Mod<Shape>['solve']> {
   });
   /* 式にする */
   const res = l ? `y=${linMx(l)}` : v === 'sqa' ? 'y=x^{2}' : `y=[${cs}/x]`;
+  /* 面積が 1 だと、1x や x/1 が、ふつうの x と同じになる */
+  const one = qeq(p.c, Q(1));
   const ngF: Record<ShapeV, [string, string][]> = {
     sqp: [['$y=x^{2}$', 'それは面積の式だよ'], ['$y=x+4$', '4本分だから、かけるよ'], ['$y=2x$', '辺は 4つあるよ']],
     sqa: [['$y=4x$', 'それは周の長さの式だよ'], ['$y=2x$', '$x×2$ ではなく、$x×x$ だよ']],
     rcp: [[`$y=${cs}x$`, 'それは面積の式だよ'], [`$y=x+${cs}$`, 'たてもよこも、2本ずつあるよ'], [`$y=2x+${cs}$`, 'たても 2本あるよ']],
     rca: [[`$y=2x+${N(qmul(Q(2), p.c))}$`, 'それは周の長さの式だよ'], [`$y=x+${cs}$`, 'たすのではなく、かけるよ']],
-    rci: [[`$y=${cs}x$`, 'たて×よこ＝面積。$y$ を求めるには、面積をよこでわるよ'], [`$y=${cs}-x$`, 'ひくのではなく、わるよ'], [`$y=[x/${cs}]$`, 'わられるのは、面積のほうだよ']],
+    rci: [[`$y=${one ? '' : cs}x$`, 'たて×よこ＝面積。$y$ を求めるには、面積をよこでわるよ'], [`$y=${cs}-x$`, 'ひくのではなく、わるよ'], ...(one ? [] : [[`$y=[x/${cs}]$`, 'わられるのは、面積のほうだよ'] as [string, string]])],
     tri: [[`$y=${cs}x$`, 'それは平行四辺形の面積。三角形は、その半分だよ'], [`$y=x+${cs}$`, 'たすのではなく、かけるよ']],
   };
   b.group({ label: '式にする', goal: '$x$ を使って、$y$ を表す', desc: `$${res}$`, quiz: choose('$y$ を $x$ の式で表すと、どれ？', `$${res}$`, ngF[v]) });

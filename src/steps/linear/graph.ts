@@ -8,7 +8,7 @@
 import { Q, Q0, Q1, qabs, qadd, qdiv, qeq, qmul, qneg, qsub, type Rat } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
 import { PW, at, paper, table, type Cell } from '../../figure/chart.ts';
-import { Board, FuncFig, HOP, HOP_TALL, hopsAll, isScaleNum } from '../../figure/funcfig.ts';
+import { Board, FuncFig, HOP, HOP_TALL, clearScale, hopsAll, isScaleNum } from '../../figure/funcfig.ts';
 import { Plane } from '../../figure/graph.ts';
 import { curve, dotp, seg, txt, type El, type P2, type Pen, type Scene } from '../../figure/scene.ts';
 import { choose, steps, why } from '../../kit/build.ts';
@@ -526,7 +526,8 @@ class CmpFig {
   private readonly q: Lin;
   private readonly xs: number[];
   private readonly rowH: number;
-  private readonly side = 44;
+  /** 表の右の、2段目から3段目への矢印を書く場所。傾きだけが変わるときは使わない */
+  private readonly side: number;
   private readonly head: number;
 
   constructor(p: Lin, q: Lin) {
@@ -538,6 +539,7 @@ class CmpFig {
     const ty = [p, q].some((l) => this.xs.some((x) => !this.plain(l, yAt(l, x))));
     this.rowH = ty ? 31 : 24;
     this.head = 74;
+    this.side = qeq(p.b, q.b) ? 0 : 44;
     const w = PW - this.side - this.head,
       step = this.xs[1] - this.xs[0],
       n = this.xs.length;
@@ -578,7 +580,7 @@ class CmpFig {
         q2 = (u: number): [number, number] => [x + 36 * u * (1 - u), a + (c - a) * u];
       els.push(curve('cs', [...Array.from({ length: 11 }, (_, i) => q2(i / 10)), [x + 7, c - 2] as [number, number], [x, c] as [number, number], [x + 3, c - 7] as [number, number]].map(([X, Y]) => at(X, Y)), { pen: 'd', w: 1.9 }), txt('cst', at(x + 13, (a + c) / 2), o.side, { anchor: 'l', pen: 'd', bold: true, size: Math.min(13.5, 34 / mWidth(mx(o.side))) }));
     }
-    return paper(els, 264, o.alt, isScaleNum);
+    return paper(clearScale(els), 264, o.alt, isScaleNum);
   }
 }
 const kindOf = (p: Lin, q: Lin): 'a' | 'b' | 'ab' => (qeq(p.a, q.a) ? 'b' : qeq(p.b, q.b) ? 'a' : 'ab');
@@ -686,7 +688,7 @@ function solveCmp(c: Cmp): ReturnType<Mod<Cmp>['solve']> {
     b.add(say(`グラフは、そのまま${moveText(db, q)}`), {
       label: 'グラフをずらす',
       goal: '切片が変わったときの動きを見る',
-      desc: `かたむきは変わらない。向きを変えずに動かすことを**平行移動**という`,
+      desc: `傾きは変わらない。向きを変えずに動かすことを**平行移動**という`,
       fig: M.scene({ row: 2, side: sOf(q, db), now: [a2, b2], alt: `直線が、たてに ${alt(sOf(q, db))} だけ平行に動いた` }),
       tween: (t) => M.scene({ row: 2, side: sOf(q, db), now: [a2, lerp(qnum(from.b), b2, t)], alt: '直線が、平行に動いていく' }),
       ms: 1700,
