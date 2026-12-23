@@ -2,7 +2,7 @@
  * どんな数が入っても読める図にするために、一次関数の単元で作ったものを、どの関数の単元でも使えるようにした。画面には依存しない。
  *
  *   const g = fitPlane([[0, 0], [3, 7]]);                         点がぜんぶ入る、ちょうどよい座標平面（Plane）
- *   const curve = g.parab('f', 0.5);                              グラフ（graph.ts の line・fn・parab・hyper）
+ *   const curve = [g.parab('f', 0.5)];                            グラフ（graph.ts の部品。parab・fn は1つ、line・hyper は配列で返る）
  *   const s = spotAt(g, [3, 7], '(3," "7)', AROUND, curve);       点の名札の置き場所 { dx, dy, anchor }。curve をよける
  *   txt('p', [3, 7], '(3," "7)', { ...s, size: 14 })              → そこに置く（ptTag なら、この2つを1回で）
  *   ptTag(g, 'p', [3, 7], '(3," "7)', { avoid: curve })
@@ -287,7 +287,8 @@ export function nameLine(g: Plane, id: string, l: { a: number; b: number }, v: s
 
 /** 曲線（放物線・双曲線・折れ線）の名前（式）を、曲線のそばの、ほかの文字（avoid）や軸にかさならない所に書く。
  *  els は、graph.ts の fn・parab・hyper などが返した部品。はしに近い所から、場所をさがす */
-export function nameCurve(g: Plane, id: string, els: readonly El[], v: string, o: { pen?: Pen; size?: number; avoid?: readonly El[] } = {}): El[] {
+export function nameCurve(g: Plane, id: string, curve: El | readonly El[], v: string, o: { pen?: Pen; size?: number; avoid?: readonly El[] } = {}): El[] {
+  const els = Array.isArray(curve) ? (curve as readonly El[]) : [curve as El];
   const T = px(g),
     size = o.size ?? 15,
     w = mWidth(mx(v)) * size + 6,

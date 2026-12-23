@@ -554,7 +554,10 @@ export function declutter(s: Scene, low: (id: string) => boolean, W: number = BA
   const T = transform(s, W, sceneHeight(s, W));
   const rect = (e: El): ReturnType<typeof labelRect> | null => {
     const l = labelOf(e, T);
-    return l && l.o > 0.2 ? labelRect(l) : null;
+    if (!l || l.o <= 0.2) return null;
+    const r = labelRect(l);
+    /* 下地のついた文字は、下地のはしが、となりの数字を半分だけかくすことがある（「−4」の − だけ見える） */
+    return l.box ? { ...r, x0: r.x0 - 4, x1: r.x1 + 4 } : r;
   };
   const keep = s.els.filter((e) => !low(e.id)).map(rect);
   const ok = (r: ReturnType<typeof labelRect> | null): boolean =>
