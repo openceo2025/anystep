@@ -404,9 +404,9 @@ export class Arith {
   private powBase(b: Num | Sum, c: boolean): string {
     if (b.k === '+') {
       const one = this.oneNum(b);
-      return one && one.v.d === 1 ? this.nodeMx(b, c) : wrap(this.sumMx(b, c));
+      return one && (one.v.d === 1 || one.f === 'd') ? this.nodeMx(b, c) : wrap(this.sumMx(b, c));
     }
-    if (b.par || b.v.d !== 1) return `(${this.numIn(b, c)})`;
+    if (b.par || (b.v.d !== 1 && b.f !== 'd')) return `(${this.numIn(b, c)})`;
     return c ? `@${b.id}{${absMx(b)}}` : absMx(b);
   }
   line(first: boolean = true): Line {
@@ -537,14 +537,15 @@ export class Arith {
         this.solve(base, depth + 1);
         const t = base.a[0],
           v = t.s < 0 ? qneg((t.e as Num).v) : (t.e as Num).v;
-        e0.b = { k: 'n', id: this.id(), v, f: (t.e as Num).f, par: v.n < 0 || v.d !== 1 };
+        e0.b = { k: 'n', id: this.id(), v, f: (t.e as Num).f, par: v.n < 0 || (v.d !== 1 && (t.e as Num).f !== 'd') };
       }
       const e = x.get();
       if (e.k !== '^') continue;
       const base = e.b as Num,
         t = s.a[x.term];
       const neg = base.v.n < 0;
-      const one = base.par || base.v.d !== 1 ? `(${this.numIn(base, false)})` : absMx(base);
+      /* 小数の累乗は、教科書と同じに、かっこをつけない（1.5² ＝ 1.5×1.5）。分数は、分子だけの2乗と見分けるためにつける */
+      const one = base.par || (base.v.d !== 1 && base.f !== 'd') ? `(${this.numIn(base, false)})` : absMx(base);
       const many = Array.from({ length: e.n }, () => one).join('×');
       const outside = t.s < 0 || !x.lone || s.a.length > 1;
       const v = qpow(base.v, e.n);
