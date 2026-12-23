@@ -63,3 +63,12 @@ test('import の向き：シェルはステップを読まない、エンジン�
   }
   assert.deepEqual(bad, []);
 });
+
+/* Windows では、con.ts や aux.ts のような名前のファイルを、git が取り出せない（装置の名前としてとってあるため） */
+test('Windows で使えない名前のファイルが無い', () => {
+  const bad = ['src', 'tests', 'scripts', 'e2e', 'docs']
+    .filter((d) => existsSync(join(ROOT, d)))
+    .flatMap((d) => (readdirSync(join(ROOT, d), { recursive: true }) as string[]).map((p) => d + '/' + p.split('\\').join('/')))
+    .filter((p) => /(^|\/)(con|prn|aux|nul|com\d|lpt\d)(\.[^/]*)?$/i.test(p));
+  assert.deepEqual(bad, []);
+});
