@@ -120,9 +120,11 @@ const splitBy = (a: readonly EdNode[], ch: string): EdNode[][] => {
   return out;
 };
 
+/** 英字や数字で終わる名前（∠APB など）のうしろに、半角の空きを入れる（「∠APBが」とくっつくと、読みにくい） */
+const ha = (name: string): string => (/[0-9A-Za-z′°]$/.test(name) ? `${name} ` : name);
 /** 数を1つ読む */
 export function rNum(a: readonly EdNode[], name: string, o: NumOpt = {}): Rat {
-  if (!a.length) throw err(`${name}が空です`);
+  if (!a.length) throw err(`${ha(name)}が空です`);
   const e = parseE(a, { what: name });
   const lit = (x: E): boolean => x.k === 'n' || (x.k === '(' && lit(x.e)) || (x.k === '+' && x.a.length === 1 && lit(x.a[0].e)) || (x.k === '/' && lit(x.n) && lit(x.d));
   if (!lit(e)) throw err(`${name}には、数を1つだけ入れてください`);
@@ -142,7 +144,7 @@ export const rInt = (a: readonly EdNode[], name: string, o: NumOpt = {}): number
 
 /** 「,」で区切ってならべた数を読む（データなど） */
 export function rList(a: readonly EdNode[], name: string, o: NumOpt & { minLen?: number; maxLen?: number } = {}): Rat[] {
-  if (!a.length) throw err(`${name}が空です`);
+  if (!a.length) throw err(`${ha(name)}が空です`);
   const parts = splitBy(a, ',');
   /* 最後の「,」は、打ちかけとみなして見のがす */
   if (parts.length > 1 && !parts[parts.length - 1].length) parts.pop();

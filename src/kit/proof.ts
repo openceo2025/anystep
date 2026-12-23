@@ -2757,8 +2757,9 @@ export function askMissing(p: Proof, m: Move): Quiz[] {
   const S = sim ? sidesOf(c.f.a, c.f.b!).filter((f) => !holds(d, f, 1e-3)) : [...sidesOf(c.f.a, c.f.b!), ...anglesOf(c.f.a, c.f.b!)];
   const used = new Set(c.from.map((f) => factKey(d, f)));
   const goal = factKey(d, p.goal);
-  /* 使わなかっただけで、いまでも言えるものは、まちがいに入れない */
-  const free = new Prover(d, p.givens, { packs: p.packs, skip: c.f });
+  /* 使わなかっただけで、いまでも言えるものは、まちがいに入れない。
+   * 二等辺三角形の底角は、その単元で使わないことにしていても、知っている子がいる。正しいのに「まちがい」と言わないように、いつも調べる */
+  const free = new Prover(d, p.givens, { packs: [...new Set([...p.packs, ISO])], skip: c.f });
   const ng = S.filter((f) => !used.has(factKey(d, f)) && !free.can(f))
     .sort((x, y) => Number(factKey(d, y) === goal) - Number(factKey(d, x) === goal))
     .map((f): [string, string] => {
@@ -2775,6 +2776,8 @@ export function askPair(p: Proof, other: readonly (readonly [string, string])[] 
   if (!last) return [];
   const nm = (a: string, b: string): string => `$△${a}$ と $△${b}$`;
   const g = planOf(p).slice(-1)[0]?.want ?? p.goal;
+  /* 示すのが三角形の合同・相似そのものなら、問いの文に答えの三角形が出てしまうので、聞かない */
+  if (g.k === 'cong' || g.k === 'sim') return [];
   /* 角の書き方（∠B か ∠ABC か）は、答案の式とそろえる */
   const what = g.k === 'seg' || g.k === 'ratio' ? `辺 $${g.a}$ と辺 $${g.b}$` : `$${factMx(p.d, g).replace('=', '$ と $')}$`;
   const T = p.d.tris;

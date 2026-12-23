@@ -737,7 +737,8 @@ export function cups(id: string, list: readonly Cup[], o: CupsOpt = {}): Block {
     const all = Math.max(3, s.k * max),
       sp = s.split ?? [1];
     let x = X(i) - all / 2;
-    sp.forEach((k, j) => {
+    /* 食塩が 0 のとき（水）は、帯をかかない。細い帯が見えると、少しだけ入っているように見える */
+    if (s.k > 0) sp.forEach((k, j) => {
       els.push(boxAt(s.ids?.[j] ? `${id}-m${s.ids[j]}` : `${cid}-s${j}`, x, sy, k * all, 13, { pen: s.pens?.[j] ?? s.pen ?? 'b', fill: 0.55, w: 1.5, ...(s.hot ? { hot: true } : {}) }));
       x += k * all;
     });
