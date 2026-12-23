@@ -49,7 +49,7 @@ function chordJob(t: 'ab' | 'oh', r: Len, x: Len): Job {
         why: why('なぜ、半径をひくの？', 'わかっている「半径」は、図にかいて、はじめて使える。円の問題では、**中心と円周の点を結ぶ**。', [{ fig: f.at({ fills: [{ p: 'OAH', pen: 'b' }] }), note: '半径 $OA$ が、直角三角形の斜辺になる' }], '直径ではなく、半径を使うこと。'),
         fig: f.at({ fills: [{ p: 'OAH', pen: 'b' }] }),
       });
-      const whyMid = why('なぜ、弦のまん中になるの？', '$OA$ と $OB$ はどちらも半径なので、$△OAB$ は**二等辺三角形**。頂点からの垂線は、底辺を2等分する。', [{ fig: f.at({ ...both(), tick: { AH: 1, HB: 1 } }), note: '左右の直角三角形は合同なので、$AH=BH$' }]);
+      const whyMid = why('なぜ、弦の真ん中になるの？', '$OA$ と $OB$ はどちらも半径なので、$△OAB$ は**二等辺三角形**。頂点からの垂線は、底辺を2等分する。', [{ fig: f.at({ ...both(), tick: { AH: 1, HB: 1 } }), note: '左右の直角三角形は合同なので、$AH=BH$' }]);
       if (ab) {
         const ah = tri(b, f, { legs: ['OH', 'AH'], hyp: 'OA', v: { OH: x, OA: r }, label: '三平方の定理でAH', goal: '直角三角形 $OAH$ で、$AH$ を求める' });
         const c = dbl(ah);
@@ -57,7 +57,7 @@ function chordJob(t: 'ab' | 'oh', r: Len, x: Len): Job {
         b.add(eq('AB', `2×${ah.s}=${c.s}`), {
           label: '2倍して弦にする',
           goal: '弦ぜんたいの長さにする',
-          desc: '$H$ は弦 $AB$ のまん中なので、$AB$ は $AH$ の2倍',
+          desc: '$H$ は弦 $AB$ の真ん中なので、$AB$ は $AH$ の2倍',
           quiz: chooseVal('弦 $AB$ の長さは、どれ？', M(c.s), [[M(ah.s), 'それは、弦の半分 $AH$ の長さだよ'], [M(lenOf(rmul(ah.v, rq(4))).s), '$AH$ の、ちょうど2つ分だよ'], [M(dbl(r).s), 'それは直径。弦は中心を通っていないよ']]),
           why: whyMid,
           fig: f.at({ names: 'OAB', more: [{ s: 'AB', pen: 'e', w: 3.6 }], labs: { AB: { v: c.s, pen: 'e', dim: chordDim(D) }, AH: null } }),
@@ -112,8 +112,8 @@ function chordR(c: Len, x: Len): Job {
         label: '弦を半分にする',
         goal: '直角三角形の、もう1つの辺を求める',
         desc: '中心からの垂線は、弦を2等分する',
-        quiz: chooseVal('$AH$ の長さは、どれ？', M(h.s), [[M(c.s), 'それは弦ぜんたいの長さだよ'], [M(half(h).s), '弦の半分だよ'], [M(dbl(c).s), '$H$ は、弦 $AB$ のまん中にあるよ']]),
-        why: why('なぜ、弦のまん中になるの？', '$OA$ と $OB$ はどちらも半径なので、$△OAB$ は**二等辺三角形**。頂点からの垂線は、底辺を2等分する。', [{ fig: f.at({ more: [{ s: 'OB', pen: 'b', dash: true, w: 2 }], fills: [{ p: 'OAH', pen: 'a' }, { p: 'OBH', pen: 'c' }] }), note: '左右の直角三角形は合同なので、$AH=BH$' }]),
+        quiz: chooseVal('$AH$ の長さは、どれ？', M(h.s), [[M(c.s), 'それは弦ぜんたいの長さだよ'], [M(half(h).s), '弦の半分だよ'], [M(dbl(c).s), '$H$ は、弦 $AB$ の真ん中にあるよ']]),
+        why: why('なぜ、弦の真ん中になるの？', '$OA$ と $OB$ はどちらも半径なので、$△OAB$ は**二等辺三角形**。頂点からの垂線は、底辺を2等分する。', [{ fig: f.at({ more: [{ s: 'OB', pen: 'b', dash: true, w: 2 }], fills: [{ p: 'OAH', pen: 'a' }, { p: 'OBH', pen: 'c' }] }), note: '左右の直角三角形は合同なので、$AH=BH$' }]),
         fig: f.at({ fills: [{ p: 'OAH', pen: 'b' }] }),
         fresh: true,
       });
@@ -343,7 +343,7 @@ function bowJob(r: Len, deg: 60 | 90 | 120): Job {
       } else {
         f.look = f.mix({ help: ['OH'], names: 'OABH', angs: [{ a: 'OHA', right: true }, { a: 'AOB' }, { a: 'AOH', v: `${deg / 2}°` }] });
         f.look.angs = (f.look.angs ?? []).filter((x) => x.a !== 'AOB');
-        b.add(say('$O$ から弦 $AB$ に、垂線 $OH$ をひく'), { label: '三角形を半分に分ける', goal: '特別な直角三角形を作る', desc: `二等辺三角形なので、中心角も半分の $${deg / 2}°$ になる。$H$ は $AB$ のまん中`, why: why('なぜ、角も半分になるの？', '$OA=OB$ の二等辺三角形では、頂点からの垂線が、角も底辺も2等分する。', [{ fig: f.at({ tick: { AH: 1, HB: 1 }, fills: [{ p: 'OAH', pen: 'a' }, { p: 'OBH', pen: 'c' }] }), note: '左右の直角三角形は合同' }]), fig: f.at({ fills: [{ p: 'OAH', pen: 'b' }] }) });
+        b.add(say('$O$ から弦 $AB$ に、垂線 $OH$ をひく'), { label: '三角形を半分に分ける', goal: '特別な直角三角形を作る', desc: `二等辺三角形なので、中心角も半分の $${deg / 2}°$ になる。$H$ は $AB$ の真ん中`, why: why('なぜ、角も半分になるの？', '$OA=OB$ の二等辺三角形では、頂点からの垂線が、角も底辺も2等分する。', [{ fig: f.at({ tick: { AH: 1, HB: 1 }, fills: [{ p: 'OAH', pen: 'a' }, { p: 'OBH', pen: 'c' }] }), note: '左右の直角三角形は合同' }]), fig: f.at({ fills: [{ p: 'OAH', pen: 'b' }] }) });
         const sides: [string, string, string] = deg === 60 ? ['AH', 'OH', 'OA'] : ['OH', 'AH', 'OA'];
         const oh = ratio(b, f, { t: '30', sides, known: 'OA', v: r, want: 'OH', label: '高さOHを求める', goal: '$△OAH$ の比を使って、$OH$ を求める', why: whySpecial('30') });
         const ah = ratio(b, f, { t: '30', sides, known: 'OA', v: r, want: 'AH', label: '底辺の半分AHを求める', goal: '$△OAH$ の比を使って、$AH$ を求める', why: null });
@@ -429,13 +429,13 @@ function coneJob(a: Len, h: Len): Job {
     ans = num(rq0);
   return {
     text: `底面の半径${T(a)}cm、高さ${T(h)}cmの円錐にちょうど入る球の半径`,
-    ask: { text: `底面の半径 ${cm(a.s)}、高さ ${cm(h.s)} の円錐に、球がちょうど入っている（底面と側面に接する）。球の半径 $r'cm'$ を求めよう。図は、頂点を通るまん中の切り口。` },
+    ask: { text: `底面の半径 ${cm(a.s)}、高さ ${cm(h.s)} の円錐に、球がちょうど入っている（底面と側面に接する）。球の半径 $r'cm'$ を求めよう。図は、頂点を通る真ん中の切り口。` },
     start: '切り口の図で、球の半径 $r$ を求める',
     pic: () => base().at({}),
     solve() {
       const f = base(),
         b = steps();
-      b.start([], { label: 'まん中の切り口', desc: '円錐の切り口は二等辺三角形、球の切り口は円になる', goal: '切り口の図で、球の半径 $r$ を求める', fig: f.at({}) });
+      b.start([], { label: '真ん中の切り口', desc: '円錐の切り口は二等辺三角形、球の切り口は円になる', goal: '切り口の図で、球の半径 $r$ を求める', fig: f.at({}) });
       tri(b, f, { legs: ['HC', 'AH'], hyp: 'CA', v: { HC: a, AH: h }, name: { CA: 'AC' }, label: '母線ACを求める', goal: '切り口の三角形の、3辺をそろえる' });
       f.look = f.mix({ labs: { AB: l.s, AH: null, HC: null, BC: { v: nMx(qmul(A, Q(2))), dim: 22 } }, hide: ['AH'], names: 'ABC' });
       b.add(eq('\\S', `[1/2]×${nMx(qmul(A, Q(2)))}×${h.s}=${Sm}`), {

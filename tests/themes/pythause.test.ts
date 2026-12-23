@@ -152,7 +152,7 @@ function want(v: Vals): number {
       return Math.abs(dot(sub(p.A, p.B), c)) / len(c);
     }
     case 'perp': {
-      /* 対角線の上の点を動かして、E からのきょりがいちばん短い所をさがす */
+      /* 対角線の上の点を動かして、E からの距離がいちばん短い所をさがす */
       const p = P();
       return least((t) => dist(p.E, lerp(p.A, p.G, t)));
     }
@@ -169,7 +169,7 @@ function want(v: Vals): number {
     case 'insc': {
       const [r, h] = n;
       if (o === 'out') return least((t) => Math.abs(Math.hypot(r, h - t * 60) - t * 60)) < 1e-6 ? (r * r + h * h) / (2 * h) : NaN;
-      /* 中心を上へ動かして、底面と側面からのきょりが同じになる所をさがす */
+      /* 中心を上へ動かして、底面と側面からの距離が同じになる所をさがす */
       let [a, b] = [0, h];
       for (let i = 0; i < 80; i++) {
         const x = (a + b) / 2;
@@ -222,6 +222,8 @@ test('pythause：教科書・入試の定番が、決まった形の答えにな
     ['tet', [6], ['v'], "18√{2}'cm'^3"],
     ['ropec', [4, '6π'], ['r'], "10π'cm'"],
     ['ropec', [3, 5], ['r'], "√{36π^2+25}'cm'"],
+    ['ropec', [3, 8], ['r'], "2√{9π^2+16}'cm'"],
+    ['ropec', [2, 4], ['r'], "4√{π^2+1}'cm'"],
     ['cone2', [2, 6], ['all'], "6√{3}'cm'"],
     ['cone2', [2, 6], ['mid'], "3√{7}'cm'"],
     ['cone2', [1, 6], ['mid'], "3√{3}'cm'"],

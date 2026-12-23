@@ -365,7 +365,7 @@ function calc(s: string): number | null {
     .replace(/#[a-g]\{([^{}]*)\}/g, '$1')
     .replace(/'[^']*'|"[^"]*"/g, '')
     .replace(/\[([^[\]/]+)\/([^[\]/]+)\]/g, '(($1)/($2))')
-    .replace(/(人|日|個|回|点|分|秒|冊|時間|足|組|cm|kg|m|g|℃|％)(?=$|[^\w])/g, '')
+    .replace(/(人|日|個|回|点|分|秒|冊|時間|足|組|cm|kg|m|g|℃|%)(?=$|[^\w])/g, '')
     .replace(/×/g, '*')
     .replace(/÷/g, '/')
     .replace(/−/g, '-')
@@ -533,10 +533,10 @@ test('data：起こりやすさは、回数ではなく割合で決める', () =
   assert.match(ans('prob', [50, 50, 100], ['cap']), /およそ \$100\$ 回/);
 });
 
-test('data：降水確率は、10％きざみにする', () => {
-  assert.match(ans('rain', [120, 101], ['mean']), /^降水確率は \$80\$ ％/);
-  assert.match(ans('rain', [50, 0], ['bag']), /^降水確率は \$0\$ ％/);
-  assert.match(ans('rain', [50, 50], ['bag']), /^降水確率は \$100\$ ％/);
+test('data：降水確率は、10%きざみにする', () => {
+  assert.match(ans('rain', [120, 101], ['mean']), /^降水確率は \$80\$ %/);
+  assert.match(ans('rain', [50, 0], ['bag']), /^降水確率は \$0\$ %/);
+  assert.match(ans('rain', [50, 50], ['bag']), /^降水確率は \$100\$ %/);
 });
 
 test('data：棒グラフの目もりが 0 から始まるときは、見た目のとおり', () => {

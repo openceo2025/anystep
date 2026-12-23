@@ -139,7 +139,7 @@ export function puller(f: Fig, o: { legs: readonly [string, string]; hyp: string
 }
 /** 直角三角形を見つける → 取り出す → 残りの辺を求める。求めた長さは、もとの図の辺にもどる */
 export function take(b: Builder, f: Fig, o: TakeOpt): Len {
-  /* √ の中が 100万をこえると、√ を簡単にする部品が受けとれない（地図の、1000 m をこえるきょりなど）。短い書き方のほうで解く */
+  /* √ の中が 100万をこえると、√ を簡単にする部品が受けとれない（地図の、1000 m をこえる距離など）。短い書き方のほうで解く */
   const [k1, k2, k3] = [...o.legs, o.hyp].map((s) => get(o.v, s));
   const goal = o.ratio ? null : k1 && k2 ? hypOf(k1, k2) : k3 && (k1 ?? k2) ? legOf(k3, (k1 ?? k2)!) : null;
   if (goal && !isRat(goal) && N(goal) ** 2 > 1e6) {

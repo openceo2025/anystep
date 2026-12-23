@@ -11,10 +11,11 @@ import { CIRCLE } from './circle.ts';
 import { COORD } from './coord.ts';
 import { EQS } from './eqs.ts';
 import { MORE } from './more.ts';
+import { TWO } from './two.ts';
 import { make } from './make.ts';
 import { points } from './points.ts';
 
-const PARTS: Part1[] = [...BASIC, ...PROVE, ...SPEC, ...PLANE, ...CIRCLE, ...COORD, ...EQS, ...MORE];
+const PARTS: Part1[] = [...BASIC, ...PROVE, ...SPEC, ...PLANE, ...TWO, ...CIRCLE, ...COORD, ...EQS, ...MORE];
 const partOf = (k: string): Part1 => {
   const p = PARTS.find((x) => x.kind.k === k);
   if (!p) throw new UserError('この単元に無い問題です');

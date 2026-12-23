@@ -135,11 +135,11 @@ export function catFig(names: readonly string[], f: readonly number[], o: CatO):
       els.push(poly(`c${i}`, [at(x, 86), at(x, 44), at(x + w, 44), at(x + w, 86)], { pen: PENS[i], fill: 0.32, w: 1.8, enter: 'fade', ...(v ? {} : { o: 0 }) }));
       const s = Math.min(13, (w - 4) / em(word(i)));
       if (v && s >= 9) els.push(txt(`cl${i}`, at(x + w / 2, 57), word(i), { size: s, bold: true, pen: PENS[i] }));
-      const pc = `${Math.round((v * 100) / N)}％`;
+      const pc = `${Math.round((v * 100) / N)}%`;
       if (v && w > em(pc) * 12 + 2) els.push(txt(`cn${i}`, at(x + w / 2, s >= 9 ? 74 : 65), pc, { size: 12.5 }));
       x += w;
     });
-    els.push(...brace('all', 0, PW, 38, '"全体"100％', { up: true, size: 13 }));
+    els.push(...brace('all', 0, PW, 38, '"全体"100%', { up: true, size: 13 }));
     [0, 25, 50, 75, 100].forEach((p, i) => els.push(seg(`t${i}`, at((PW * p) / 100, 88), at((PW * p) / 100, 94), { pen: 'g', w: 1.4, enter: 'none' }), txt(`tn${i}`, at(clamp((PW * p) / 100, 9, PW - 14), 104), String(p), { size: 11.5, pen: 'g', enter: 'none' })));
     return paper(els, 118, `帯グラフ。${names.slice(0, n).map((s, i) => `${s} ${Math.round((f[i] * 100) / N)}パーセント`).join('、')}`);
   }
@@ -272,7 +272,7 @@ export function daysFig(p: number, o: { mixed: boolean; label?: boolean }): Scen
     s = (PW - g * (per - 1)) / per,
     k = Math.round(p * 100),
     els: El[] = [];
-  /* 雨の日の場所：mixed のときは、順番をまぜる（7 とびに数えると、かたよらずにちらばる） */
+  /* 雨の日の場所：mixed のときは、順番をまぜる（7 とびに数えると、かたよらずに散らばる） */
   const rank = (i: number): number => (o.mixed ? (i * 37 + 11) % 100 : Math.floor(i / per) + (i % per) * 5);
   for (let i = 0; i < 100; i++) {
     const x = (i % per) * (s + g),

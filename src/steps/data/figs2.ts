@@ -363,7 +363,7 @@ export function areaTris(f: readonly number[], g: HistG): El[] {
 
 /* ---- 階級値で代表させる ---- */
 
-/** 階級の中にちらばった点（gather なら、真ん中に集めた点） */
+/** 階級の中に散らばった点（gather なら、真ん中に集めた点） */
 export function midFig(T: Tab, i: number, gather: boolean): Scene {
   const a = 40,
     z = PW - 40,
@@ -379,7 +379,7 @@ export function midFig(T: Tab, i: number, gather: boolean): Scene {
     txt('nm', at(m, y + 17), midS(T, i), { size: 14, pen: 'd', bold: true }),
     ...ps.map((p, j) => dotp(`q${j}`, gather ? at(m, y - 9 - (j % 7) * 6.4) : at(a + (z - a) * p, y - 10 - (j % 2) * 13), { r: 4.6, pen: gather ? 'd' : 'a' })),
   ];
-  return paper(els, 92, minus(gather ? `階級の中の点を、真ん中の ${midS(T, i)} に集めた図` : `${edge(T, i)} 以上 ${edge(T, i + 1)} 未満の階級の中に、点がちらばっている図`));
+  return paper(els, 92, minus(gather ? `階級の中の点を、真ん中の ${midS(T, i)} に集めた図` : `${edge(T, i)} 以上 ${edge(T, i + 1)} 未満の階級の中に、点が散らばっている図`));
 }
 
 /* ---- 全体を 1 とみる帯 ---- */
@@ -395,7 +395,7 @@ export interface Whole {
   /** 残りの部分に書く文字 */
   rest?: string;
   restRel?: string;
-  /** いちばん下の、全体の書き方（省くと「全体＝1」。％で考えるときは「全体＝100％」） */
+  /** いちばん下の、全体の書き方（省くと「全体＝1」。%で考えるときは「全体＝100%」） */
   one?: string;
   hot?: 'all' | 'part' | 'rest';
   pen?: Pen;

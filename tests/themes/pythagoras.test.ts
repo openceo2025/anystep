@@ -129,6 +129,12 @@ function want(v: Vals): number[] | null {
     case 'alt': return [a * Math.sin(Math.atan(b / a))];
     case 'simp': return [Math.hypot(a - c, b * (c / a))];
     case 'moon': return o[0] === 'moon' ? [(a * b) / 2] : [a, b, hy].map((x) => (o[0] === 'tri' ? heron(x, x, x) : (Math.PI * (x / 2) ** 2) / 2));
+    case 'two':
+      /* 座標に置いて、点と点のきょりではかる */
+      if (o[0] === 'ht') return [Math.hypot(c, a * Math.sin(Math.acos(b / a)))];
+      if (o[0] === 'quad') return [hy * Math.sin(Math.acos(c / hy))];
+      return [a * Math.cos(Math.asin((b * Math.sin(Math.acos(c / b))) / a)) - c];
+    case 'hexa': return [6 * heron(a, a, a)];
     case 'tetra': return [a * Math.sqrt(2 / 3), a ** 3 / (6 * S2)];
     default: return null; /* inv・spi・pf・shape は、下で別に見る */
   }
@@ -221,6 +227,9 @@ test('pythagoras：特別な場合', () => {
   assert.match(ans('leg', ['1.5', 2], ['hyp']), /2\.5/);
   assert.match(ans('leg', ['[5/2]', '[3/2]'], ['leg']), /x=2/);
   assert.match(ans('rect', ['√{2}', '√{7}']), /AC=3/);
+  /* 項が2つある長さは、（ ）でくくってから単位をつける */
+  assert.match(ans('two', [10, 7, 2], ['in']), /BD=\(√\{55\}-2\)'cm'/);
+  assert.match(ans('std', [6], ['tri60']), /BC=\(3√\{2\}\+√\{6\}\)'cm'/);
 });
 
 test('pythagoras：解けない入力は、画面に出せる文で断る', () => {
@@ -252,4 +261,8 @@ test('pythagoras：解けない入力は、画面に出せる文で断る', () =
   throwsUser(theme, 'simp', ['6', '8', '7']);
   throwsUser(theme, 'inc', ['3', '5'], ['cone'], '母線');
   throwsUser(theme, 'tetra', ['']);
+  throwsUser(theme, 'tetra', ['2√{3.14}'], [], '小数第1位');
+  throwsUser(theme, 'two', ['5', '13', '9'], ['ht'], '斜辺');
+  throwsUser(theme, 'two', ['3', '4', '7'], ['quad'], '四角形');
+  throwsUser(theme, 'two', ['10', '17', '6'], ['in'], '辺 BC');
 });

@@ -394,7 +394,7 @@ function spinJob(ps: readonly [Pt, Pt, Pt]): Job {
       o.add(say(inside ? '通る部分は、**円**になる' : '通る部分は、**ドーナツの形**になる'), {
         label: '1回転させてみる',
         goal: 'どんな形になるかを、図で考える',
-        desc: inside ? '原点が三角形の中（または辺の上）にあるので、まん中に穴はあかない' : 'いちばん遠い点と、いちばん近い点が、2つの円をえがく',
+        desc: inside ? '原点が三角形の中（または辺の上）にあるので、真ん中に穴はあかない' : 'いちばん遠い点と、いちばん近い点が、2つの円をえがく',
         quiz: quiz('どんな形を通る？', inside ? '穴のない円' : '大きい円から、小さい円をのぞいた形', [[inside ? '大きい円から、小さい円をのぞいた形' : '穴のない円', inside ? '原点は、三角形の中か、辺の上にあるよ' : '原点は、三角形の外にあるよ'], ['おうぎ形', '1回転なので、ぐるっと一周するよ']]),
         why: why('なぜ、2つの円で決まるの？', '回しても、原点からの**距離は変わらない**。だから、いちばん遠い点といちばん近い点の円が、はしになる。', [{ play: [0, 90, 180, 270, 345].map((d) => f.at({ extra: ghost(d, d > 0) })), note: '三角形が、原点のまわりを1周するところ' }]),
         fig: sw,
@@ -424,7 +424,7 @@ function spinJob(ps: readonly [Pt, Pt, Pt]): Job {
           tall = near(P[a][0], P[b][0]);
         f.look = f.mix({ help: ['OH'], names: 'ABCOH', angs: [{ a: `OH${a}`, right: true }] });
         const H2 = rootLen(ft.h2);
-        const q = quiz('原点から、いちばん近い点は？', `$O$ から辺 $${ft.s}$ にひいた垂線の足 $H$`, [[`頂点 $${nm[nearV]}$`, '頂点とはかぎらない。辺のとちゅうの点も、考えてみよう'], [`辺 $${ft.s}$ のまん中`, 'いちばん短いのは、垂直にひいた線だよ']]);
+        const q = quiz('原点から、いちばん近い点は？', `$O$ から辺 $${ft.s}$ にひいた垂線の足 $H$`, [[`頂点 $${nm[nearV]}$`, '頂点とはかぎらない。辺のとちゅうの点も、考えてみよう'], [`辺 $${ft.s}$ の真ん中`, 'いちばん短いのは、垂直にひいた線だよ']]);
         const wy = why('なぜ、頂点ではないの？', `点から線分までで、いちばん短いのは**垂線**。垂線の足 $H$ が辺 $${ft.s}$ の上にあるので、$H$ がいちばん近い。`, [{ fig: f.at({ more: [{ s: `O${nm[nearV]}`, pen: 'e', dash: true }] }), note: `赤い $O${nm[nearV]}$ より、$OH$ のほうが短い` }], '「いちばん近い点は頂点」と、決めつけないこと。');
         if (flat || tall) o.add(eq('OH', H2.s), { label: 'いちばん近い点', goal: '小さい円の半径を決める', desc: `辺 $${ft.s}$ は $${flat ? 'x' : 'y'}$軸に平行。$OH$ は、${flat ? '$y$' : '$x$'}座標からわかる`, quiz: q, why: wy, fig: f.at(rings({ far: true, near: true })), fresh: true });
         else {
@@ -448,7 +448,7 @@ function spinJob(ps: readonly [Pt, Pt, Pt]): Job {
         const cp = (rr: number): P2[] => Array.from({ length: 49 }, (_, i) => [c[0] + rr * k * Math.cos((i * Math.PI) / 24), c[1] + rr * k * Math.sin((i * Math.PI) / 24)]);
         return [poly('ring', [...cp(R), ...cp(r).reverse()], { pen: 'b', fill: 0.2, line: false, enter: 'fade' })];
       };
-      o.group({ label: '2つの円の差', goal: '大きい円から、小さい円をひく', desc: `面積は $${piMx(ans)}'cm'^2$`, quiz: chooseVal('通る部分の面積は、どれ？', M(piMx(ans)), [[M(piMx(d2[far])), 'まん中の穴の部分を、ひこう'], [M(piMx(qadd(d2[far], r2))), 'たすのではなく、穴の分をひこう'], [M(piMx(qmul(ans, Q(2)))), '円の面積の公式を、たしかめよう']]) });
+      o.group({ label: '2つの円の差', goal: '大きい円から、小さい円をひく', desc: `面積は $${piMx(ans)}'cm'^2$`, quiz: chooseVal('通る部分の面積は、どれ？', M(piMx(ans)), [[M(piMx(d2[far])), '真ん中の穴の部分を、ひこう'], [M(piMx(qadd(d2[far], r2))), 'たすのではなく、穴の分をひこう'], [M(piMx(qmul(ans, Q(2)))), '円の面積の公式を、たしかめよう']]) });
       const bg = piMx(d2[far]),
         sm = piMx(r2);
       o.step(eq('\\S', `${bg}-${sm}`), { label: '式を立てる', desc: '円の面積は、$π×(半径の2乗)$'.replace('(半径の2乗)', '"（半径の2乗）"'), fresh: true, fig: f.set({ ...rings({ far: true, near: true }), extra: ring }) });

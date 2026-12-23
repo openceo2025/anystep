@@ -1,4 +1,4 @@
-/* 切り口：直方体・立方体を平面で切った切り口の面積、頂点から平面までのきょり。 */
+/* 切り口：直方体・立方体を平面で切った切り口の面積、頂点から平面までの距離。 */
 import { choose, steps, why } from '../../kit/build.ts';
 import type { Quiz, Why } from '../../kit/theme.ts';
 import type { P3 } from '../../figure/solid.ts';
@@ -247,18 +247,18 @@ function footOn(a: P3, b: P3, c: P3, d: P3): P3 {
   return [a[0] - t * n[0], a[1] - t * n[1], a[2] - t * n[2]];
 }
 
-/* ---- 点と平面のきょり ---- */
+/* ---- 点と平面の距離 ---- */
 
 const dst: Part1 = {
   kind: {
     k: 'dst',
-    name: '点と平面のきょり',
+    name: '点と平面の距離',
     group: '切り口・球',
     sub: '体積を2通りに表す',
-    form: '底面が1辺 {0} cm の正方形、高さ {1} cm の直方体で、\nA から、3点 B、D、E を通る平面までのきょりは？',
+    form: '底面が1辺 {0} cm の正方形、高さ {1} cm の直方体で、\nA から、3点 B、D、E を通る平面までの距離は？',
     f: [F1('底面の1辺'), F1('高さ')],
     ex: [vals('dst', [6, 6]), vals('dst', [4, 2]), vals('dst', [2, 4])],
-    note: 'きょりは、$A$ から平面に垂直に下ろした線の長さ。立方体なら、同じ数を2つ入れる',
+    note: '距離は、$A$ から平面に垂直に下ろした線の長さ。立方体なら、同じ数を2つ入れる',
   },
   read(v): Job {
     const a = rLen(v, 0, '底面の1辺'),
@@ -270,14 +270,14 @@ const dst: Part1 = {
     const cut: Look = { fills: [{ id: 'cut', p: 'BDE', ...CUT }] };
     const size = cube ? `1辺が ${M(a.s)} cm の立方体` : `底面が1辺 ${M(a.s)} cm の正方形で、高さが ${M(h.s)} cm の直方体`;
     return {
-      text: `${cube ? `1辺${T(a)}の立方体` : `${T(a)}・${T(a)}・${T(h)}の直方体`}で、Aと平面BDEのきょり`,
-      ask: { text: `${size} $ABCDEFGH$ がある。頂点 $A$ と、3点 $B$、$D$、$E$ を通る平面とのきょりを求めよう。` },
-      start: '点 $A$ と平面 $BDE$ のきょりを求める',
+      text: `${cube ? `1辺${T(a)}の立方体` : `${T(a)}・${T(a)}・${T(h)}の直方体`}で、Aと平面BDEの距離`,
+      ask: { text: `${size} $ABCDEFGH$ がある。頂点 $A$ と、3点 $B$、$D$、$E$ を通る平面との距離を求めよう。` },
+      start: '点 $A$ と平面 $BDE$ の距離を求める',
       pic: () => mk().solo(cut),
       solve() {
         const b = steps(),
           f = mk();
-        b.start(ctr(`AB=AD=${a.s}," "AE=${h.s}`), { label: '問題の図', goal: '点 $A$ と平面 $BDE$ のきょりを求める', desc: 'きょりは、三角錐 $ABDE$ で、#e{赤い $△BDE$} を底面にしたときの高さ', fig: f.solo(cut) });
+        b.start(ctr(`AB=AD=${a.s}," "AE=${h.s}`), { label: '問題の図', goal: '点 $A$ と平面 $BDE$ の距離を求める', desc: '距離は、三角錐 $ABDE$ で、#e{赤い $△BDE$} を底面にしたときの高さ', fig: f.solo(cut) });
         const half = fin(`[1/2]×${a.s}×${a.s}`);
         const V = calcG(b, `[1/3]×${half.s}×${h.s}`, {
           label: '三角錐の体積を求める', goal: '長さの分かる面を底面にして、体積を求める',
@@ -297,15 +297,15 @@ const dst: Part1 = {
         const x = lenOf(rdiv(fin(`${V.s}×3`).v, S.v));
         const f2: Look = { fills: [{ id: 'cut', p: 'BDE', pen: 'e', fill: 0.32 }], labs: { BD: null, BE: null, AB: null, AD: null, AE: null, AK: { v: 'h', pen: 'c' } }, lines: { BD: null, BE: null, AK: { pen: 'c', w: 3.4 } }, rights: ['AKE'] };
         b.group({
-          label: '体積から、きょりを求める', goal: '切り口を底面と見て、高さ $h$ の方程式を立てる',
+          label: '体積から、距離を求める', goal: '切り口を底面と見て、高さ $h$ の方程式を立てる',
           desc: `$h=${x.s}$ になる`,
           quiz: chooseVal('$h$ を求める式は、どれ？', M(`[1/3]×${S.s}×h=${V.s}`), [[M(`${S.s}×h=${V.s}`), '錐の体積だよ。もう1つ、かけるものがある'], [M(`[1/3]×${half.s}×h=${V.s}`), '今度は、切り口の $△BDE$ を底面にするよ'], [M(`[1/3]×${S.s}×${h.s}=${V.s}`), '$AE$ は、$△BDE$ に垂直ではないよ']]),
         });
-        b.step(eq(`[1/3]×#e{${S.s}}×h`, V.s), { label: '体積をもう1通りで表す', desc: '#e{切り口 $△BDE$} を底面にすると、求めるきょり $h$ が高さになる', fig: f.solo(f2), fresh: true });
+        b.step(eq(`[1/3]×#e{${S.s}}×h`, V.s), { label: '体積をもう1通りで表す', desc: '#e{切り口 $△BDE$} を底面にすると、求める距離 $h$ が高さになる', fig: f.solo(f2), fresh: true });
         const v3 = fin(`${V.s}×3`);
         b.step(eq(`#e{${S.s}}×h`, v3.s), { label: '両辺に 3 をかける', desc: `$${V.s}×3=${v3.s}$` });
         divide(b, 'h', v3, S, x, f.solo({ ...f2, labs: { ...f2.labs, AK: { v: x.s, pen: 'c', hot: true } } }), '面積でわる');
-        return fits(b.done({ answer: cm(x.s), check: `$BD$ の真ん中を $M$ とすると、垂線は、直角三角形 $AEM$ の高さにもなる。面積の2倍を2通りで出すと、$AM×AE=${halfOf(bd).s}×${h.s}=${fin(`${halfOf(bd).s}×${h.s}`).s}$、$EM×h=${em.s}×${x.s}=${fin(`${em.s}×${x.s}`).s}$。同じになる！`, doneGoal: 'きょりが求まった！' }));
+        return fits(b.done({ answer: cm(x.s), check: `$BD$ の真ん中を $M$ とすると、垂線は、直角三角形 $AEM$ の高さにもなる。面積の2倍を2通りで出すと、$AM×AE=${halfOf(bd).s}×${h.s}=${fin(`${halfOf(bd).s}×${h.s}`).s}$、$EM×h=${em.s}×${x.s}=${fin(`${em.s}×${x.s}`).s}$。同じになる！`, doneGoal: '距離が求まった！' }));
       },
     };
   },

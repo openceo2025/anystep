@@ -218,7 +218,7 @@ export function cards(vs: readonly string[], o: { pair?: boolean; /** 計算し�
   return els;
 }
 
-/* ---- 標本を何回も取ったときの、ちらばり ---- */
+/* ---- 標本を何回も取ったときの、散らばり ---- */
 
 /** 標準正規分布の分位点（つりがねの形にならぶ点を作るため） */
 function zOf(p: number): number {
@@ -234,7 +234,7 @@ function zOf(p: number): number {
   const x = c.reduceRight((s, k) => s * r + k, 0);
   return y < 0 ? -x : x;
 }
-/** 平均 mu、ちらばり se の、つりがねの形にならぶ k 個の値。いちばん外でも mu±2se くらい */
+/** 平均 mu、散らばり se の、つりがねの形にならぶ k 個の値。いちばん外でも mu±2se くらい */
 export const bell = (mu: number, se: number, k: number = 30): number[] => Array.from({ length: k }, (_, i) => mu + se * zOf((i + 0.5) / k) * 0.94);
 
 export interface SpreadRow {
@@ -242,7 +242,7 @@ export interface SpreadRow {
   name: string;
   v: readonly number[];
   pen: Pen;
-  /** ちらばりのはば（矢印） */
+  /** 散らばりのはば（矢印） */
   range?: boolean;
   faint?: boolean;
 }
@@ -285,7 +285,7 @@ export function spread(o: SpreadO): Scene {
     });
     const nw = em(wd(r.name)) * 12.5 + 10,
       mx = o.mu ? S.x(o.mu.v) : PW;
-    /* 名前が、まん中のたての線と重なるときは、右はしへよせる */
+    /* 名前が、真ん中のたての線と重なるときは、右はしへよせる */
     const right = mx < nw + 6 && mx < PW - nw - 6;
     els.push(seg(`${r.id}b`, at(4, y), at(PW - 4, y), { pen: 'g', w: 1 }), txt(`${r.id}n`, at(right ? PW - 4 : 4, y - RH + 18), wd(r.name), { anchor: right ? 'r' : 'l', pen: r.pen, bold: true, size: 12.5, box: true }));
     if (r.range) {

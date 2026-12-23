@@ -91,7 +91,7 @@ function simpJob(ab: Len, bc: Len, ad: Len): Job {
   if (N(ad) >= N(ab)) throw new UserError('点 D は辺 AB の上にあるので、AD は AB より短くしてください');
   const [x, y, z] = [N(ab), N(bc), N(ad)];
   if (x / y > 4 || y / x > 4) throw new UserError('AB と BC の長さがちがいすぎて、図が見にくくなります。もう少し近い長さにしてください');
-  if (z / x < 0.12 || z / x > 0.88) throw new UserError('点 D が、辺のはしに近すぎます。AD を、AB のまん中に近い長さにしてください');
+  if (z / x < 0.12 || z / x > 0.88) throw new UserError('点 D が、辺のはしに近すぎます。AD を、AB の真ん中に近い長さにしてください');
   const de = num(qdiv(qmul(B, D), A)),
     db = num(qsub(A, D));
   const P: Record<string, P2> = { A: [0, x], B: [0, 0], C: [y, 0], D: [0, x - z], E: [N(de), x - z] };
@@ -114,7 +114,7 @@ function simpJob(ab: Len, bc: Len, ad: Len): Job {
       });
       const r = qdiv(D, A);
       const f2 = f.at({ fills: [{ p: 'ADE', pen: 'c', fill: 0.3 }], labs: { DE: { v: de.s, hot: true } } });
-      o.group({ label: '相似でDEを求める', goal: '相似比を使って、$DE$ を求める', desc: `$DE=${de.s}$`, quiz: chooseVal('$DE$ の長さは、どれ？', M(de.s), [[M(num(qmul(B, qdiv(qsub(A, D), A))).s), '$DB$ ではなく、$AD$ と $AB$ の比を使おう'], [M(num(qdiv(qmul(A, D), B)).s), '対応する辺の組を、たしかめよう'], [M(num(qdiv(B, Q(2))).s), '$D$ は、まん中とはかぎらないよ'], [M(bc.s), '$DE$ は、$BC$ より短いよ']].slice(0, 4) as [string, string][]) });
+      o.group({ label: '相似でDEを求める', goal: '相似比を使って、$DE$ を求める', desc: `$DE=${de.s}$`, quiz: chooseVal('$DE$ の長さは、どれ？', M(de.s), [[M(num(qmul(B, qdiv(qsub(A, D), A))).s), '$DB$ ではなく、$AD$ と $AB$ の比を使おう'], [M(num(qdiv(qmul(A, D), B)).s), '対応する辺の組を、たしかめよう'], [M(num(qdiv(B, Q(2))).s), '$D$ は、真ん中とはかぎらないよ'], [M(bc.s), '$DE$ は、$BC$ より短いよ']].slice(0, 4) as [string, string][]) });
       o.step(eq('DE:BC', `AD:AB=${ad.s}:${ab.s}`), { label: '比の式を立てる', desc: '対応する辺の比は等しい', fresh: true });
       o.step(eq('DE', `${bc.s}×${frac(ad.s, ab.s)}`), { label: 'BCの何倍かで表す', desc: `$DE$ は、$BC$ の $${nMx(r)}$ 倍` });
       o.step(eq('DE', de.s), { label: '計算する', desc: 'この長さを、つぎの三平方の定理で使う', fig: f2 });
@@ -170,7 +170,7 @@ function moonJob(t: Shape3, a: Len, b0: Len): Job {
       out.push(poly('ma', [...arcs.a, ...cutAt(P.B, P.C)].map(f), { pen: 'a', fill: s.a ?? 0.35, w: 2, enter: 'fade' }), poly('mb', [...arcs.b, ...cutAt(P.C, P.A)].map(f), { pen: 'c', fill: s.b ?? 0.35, w: 2, enter: 'fade' }));
     } else out.push(one('ha', arcs.a, 'a', s.a), one('hb', arcs.b, 'c', s.b), one('hc', t === 'moon' ? up : arcs.c, 'b', s.c));
     if (s.tag) {
-      /* 半円の中の、どこに面積を書くか（まん中からの割合）。月の図では、斜辺の上の半円の線をさけて、広いほうのすきまに置く */
+      /* 半円の中の、どこに面積を書くか（真ん中からの割合）。月の図では、斜辺の上の半円の線をさけて、広いほうのすきまに置く */
       const where = (ps: P2[]): number => {
         if (t !== 'moon') return 0.55;
         const r = dist(ps[0], ps[24]) / 2,
@@ -282,9 +282,9 @@ function tetraJob(s: Len): Job {
       const b = flat();
       b.look = b.mix({ help: ['DN', 'BH'], names: 'BCDNH', angs: [{ a: 'BNH', right: true }, { a: 'HBN', v: '30°' }], labs: { BN: hf.s } });
       o.add(eq('BN', `${s.s}÷2=${hf.s}`), {
-        label: '底面を真上から見る', goal: '$BH$ をふくむ直角三角形を見つける', desc: '$H$ は底面の正三角形のまん中。$BC$ のまん中を $N$ とすると、$△BNH$ は $30°$・$60°$・$90°$',
+        label: '底面を真上から見る', goal: '$BH$ をふくむ直角三角形を見つける', desc: '$H$ は底面の正三角形の真ん中。$BC$ の真ん中を $N$ とすると、$△BNH$ は $30°$・$60°$・$90°$',
         quiz: quiz('$∠HBN$ の大きさは？', '$30°$', [['$60°$', '$BH$ は、正三角形の角を半分に分けているよ'], ['$45°$', '正三角形の角は $60°$。その半分だよ']]),
-        why: why('なぜ、Hはまん中なの？', '$AB=AC=AD$ なので、3つの直角三角形 $ABH$、$ACH$、$ADH$ は合同。だから $HB=HC=HD$ になる。', [{ fig: b.at({ help: ['CH', 'DH'], tick: { BH: 1, CH: 1, DH: 1 } }), note: '$H$ から3つの頂点までの長さが等しい。$60°$ の角も、半分ずつに分かれる' }]),
+        why: why('なぜ、Hは真ん中なの？', '$AB=AC=AD$ なので、3つの直角三角形 $ABH$、$ACH$、$ADH$ は合同。だから $HB=HC=HD$ になる。', [{ fig: b.at({ help: ['CH', 'DH'], tick: { BH: 1, CH: 1, DH: 1 } }), note: '$H$ から3つの頂点までの長さが等しい。$60°$ の角も、半分ずつに分かれる' }]),
         fig: b.at({ fills: [{ p: 'BNH', pen: 'b' }] }), fresh: true,
       });
       b.look.labs = { ...b.look.labs, BC: null, DB: null, CD: null };

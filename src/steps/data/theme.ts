@@ -62,8 +62,8 @@ function askT(p: P): string {
         mid: `${v}の${c.who}が入る階級の、**階級値** を求めよう。`,
         ge: `${v}以上の${c.who}は、何${c.n}${iru(c.n)}？`,
         lt: `${v}未満の${c.who}は、何${c.n}${iru(c.n)}？`,
-        pge: `${v}以上の${c.who}は、全体の何％？`,
-        plt: `${v}未満の${c.who}は、全体の何％？`,
+        pge: `${v}以上の${c.who}は、全体の何%？`,
+        plt: `${v}未満の${c.who}は、全体の何%？`,
       }[p.q];
       return `${table(p.T)}。\n${q}`;
     }
@@ -71,7 +71,7 @@ function askT(p: P): string {
       return `${table(p.T)}。\n${{ mode: '**最頻値** を求めよう。', mean: 'この表から、**平均値** を求めよう。', med: '**中央値** が入る階級を求めよう。', rel: '階級ごとの **相対度数** を求めよう。', cum: '**累積度数** を求めよう。', crel: '**累積相対度数** を求めよう。' }[p.q]}`;
     case 'pos': {
       const c = p.T.c;
-      return `${table(p.T)}。\n${p.side === 's' ? c.small : c.big}ほうから $${nMx(p.n, true)}$ ${p.by === 'n' ? '番目' : '％の所'}の${c.who}は、\nどの階級に${iru(c.n)}？`;
+      return `${table(p.T)}。\n${p.side === 's' ? c.small : c.big}ほうから $${nMx(p.n, true)}$ ${p.by === 'n' ? '番目' : '%の所'}の${c.who}は、\nどの階級に${iru(c.n)}？`;
     }
     case 'rel':
       return p.by === 'all' ? `**${whatOf(p.c)}** を、$${p.n}$ ${p.c.n}分調べて、表にした。\nある階級の相対度数は $${nMx(p.r, true)}$ だった。\nこの階級の度数を求めよう。` : `**${whatOf(p.c)}** を調べて、表にした。\nある階級の度数は $${p.n}$ ${p.c.n}で、\n相対度数は $${nMx(p.r, true)}$ だった。\n度数の合計を求めよう。`;
@@ -133,7 +133,7 @@ function text(p: P): string {
     case 'freq':
       return `${w(p.T.c)}の表から${{ mode: '最頻値', mean: '平均値', med: '中央値の階級', rel: '相対度数', cum: '累積度数', crel: '累積相対度数' }[p.q]}`;
     case 'pos':
-      return `${w(p.T.c)}：${p.side === 's' ? p.T.c.small : p.T.c.big}ほうから${n(p.n)}${p.by === 'n' ? '番目' : '％'}の階級`;
+      return `${w(p.T.c)}：${p.side === 's' ? p.T.c.small : p.T.c.big}ほうから${n(p.n)}${p.by === 'n' ? '番目' : '%'}の階級`;
     case 'rel':
       return p.by === 'all' ? `合計${p.n}${p.c.n}、相対度数${n(p.r)}の階級の度数` : `度数${p.n}、相対度数${n(p.r)}のときの合計`;
     case 'miss':
@@ -372,12 +372,12 @@ const kinds: Kind[] = [
   },
   {
     k: 'pos',
-    name: '何番目・何％の位置',
+    name: '何番目・何%の位置',
     group: G3,
     sub: '小さいほうから○番目が入る階級',
     form: '{a} の度数（小さい階級から順に）\n{0}\n{1} から {2} ごとの階級で、\n{b} から {3} {c} が入る階級を求める',
     f: [F_FREQ, F_LO, F_W, { name: '何番目か', ops: '.', size: 's' }],
-    o: [CTX_OPT, opt('どちらから', [['s', '小さいほう'], ['l', '大きいほう']]), opt('数え方', [['n', '番目'], ['p', '％の所']])],
+    o: [CTX_OPT, opt('どちらから', [['s', '小さいほう'], ['l', '大きいほう']]), opt('数え方', [['n', '番目'], ['p', '%の所']])],
     ex: [vals('pos', ['2,5,8,4,1', 10, 5, 12], ['ball', 's', 'n']), vals('pos', ['3,6,9,5,2', 15, 5, 40], ['grip', 's', 'p']), vals('pos', ['4,7,8,6,3,2', 0, 5, 8], ['min', 'l', 'n'])],
     note: `度数は、${COMMA}。データの無い階級は $0$`,
     preview,

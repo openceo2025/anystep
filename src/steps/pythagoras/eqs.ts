@@ -65,7 +65,7 @@ function tri3Job(ab: Len, bc: Len, ca: Len): Job {
         goal: '直角三角形を2つ作り、わからない長さを $x$ で表す',
         desc: `$${U}${V}=${Dm}$ なので、残りの $${HV}$ は $${dx}$ と表せる`,
         quiz: chooseVal(`$${UH}=x$ とおくと、$${HV}$ は？`, M(dx), [[M(`x-${Dm}`), `$${U}${V}$ 全体から、$x$ をひこう`], [M(`${Dm}+x`), `$${HV}$ は、$${U}${V}$ より短いよ`], [M('x'), `垂線が底辺を2等分するのは、二等辺三角形のときだけ`]].filter((z) => !(near(pp, qq) && z[0] === '$x$')) as Ng[]),
-        why: why('Hは、まん中ではないの？', `垂線が底辺を**2等分する**のは、左右の辺が等しい二等辺三角形だけ。${near(pp, qq) ? 'この三角形は二等辺なので、まん中になる。計算でも、たしかめられる。' : `ここでは $${p.s}$ と $${q.s}$ でちがうので、$x$ とおく。`}`, [{ fig: f.at({ fills: [{ p: top + U + 'H', pen: 'a', fill: 0.22 }, { p: top + V + 'H', pen: 'c', fill: 0.22 }] }), note: near(pp, qq) ? '左右の直角三角形は合同' : '左右の直角三角形は、形も大きさもちがう' }]),
+        why: why('Hは、真ん中ではないの？', `垂線が底辺を**2等分する**のは、左右の辺が等しい二等辺三角形だけ。${near(pp, qq) ? 'この三角形は二等辺なので、真ん中になる。計算でも、たしかめられる。' : `ここでは $${p.s}$ と $${q.s}$ でちがうので、$x$ とおく。`}`, [{ fig: f.at({ fills: [{ p: top + U + 'H', pen: 'a', fill: 0.22 }, { p: top + V + 'H', pen: 'c', fill: 0.22 }] }), note: near(pp, qq) ? '左右の直角三角形は合同' : '左右の直角三角形は、形も大きさもちがう' }]),
         fig: f.at({}),
         fresh: true,
       });
@@ -84,9 +84,9 @@ function tri3Job(ab: Len, bc: Len, ca: Len): Job {
       const [p2, q2, d2, dd] = [nMx(Pq), nMx(Qq), nMx(sq(D)), nMx(qmul(Q(2), D))];
       const xm = nMx(x);
       const rest = qsub(Qq, sq(D));
-      o.group({ label: '方程式を解く', goal: '2つの式を等しいとおいて、$x$ を求める', desc: `$x=${xm}$`, quiz: chooseVal('$x$ の値は、どれ？', M(`x=${xm}`), [[M(`x=${nMx(qdiv(D, Q(2)))}`), '垂線が底辺を2等分するのは、二等辺三角形のときだけだよ'], [M(`x=${nMx(qsub(D, x))}`), `それは $${HV}$ の長さだよ`], [M(`x=${nMx(qmul(x, Q(2)))}`), '展開したときの、まん中の項をたしかめよう']]) });
+      o.group({ label: '方程式を解く', goal: '2つの式を等しいとおいて、$x$ を求める', desc: `$x=${xm}$`, quiz: chooseVal('$x$ の値は、どれ？', M(`x=${xm}`), [[M(`x=${nMx(qdiv(D, Q(2)))}`), '垂線が底辺を2等分するのは、二等辺三角形のときだけだよ'], [M(`x=${nMx(qsub(D, x))}`), `それは $${HV}$ の長さだよ`], [M(`x=${nMx(qmul(x, Q(2)))}`), '展開したときの、真ん中の項をたしかめよう']]) });
       o.step(eq(`${p2}-x^2`, `${q2}-(${dx})^2`), { label: '等しいとおく', desc: '2乗できる数は、計算しておく', fresh: true });
-      o.step(eq(`${p2}-x^2`, `${q2}-(${d2}-${dd}x+x^2)`), { label: '2乗を展開する', desc: `$(${dx})^2=${d2}-${dd}x+x^2$。前に − があるので、かっこは残しておく`, why: why('まん中の項は、どこから？', `$(a-b)^2=a^2-2ab+b^2$。$2×${Dm}×x$ をわすれないこと。`, [{ lines: eq(`(${dx})^2`, `${d2}-${dd}x+x^2`), note: `$${d2}-x^2$ や $${d2}+x^2$ では、ない` }]) });
+      o.step(eq(`${p2}-x^2`, `${q2}-(${d2}-${dd}x+x^2)`), { label: '2乗を展開する', desc: `$(${dx})^2=${d2}-${dd}x+x^2$。前に − があるので、かっこは残しておく`, why: why('真ん中の項は、どこから？', `$(a-b)^2=a^2-2ab+b^2$。$2×${Dm}×x$ をわすれないこと。`, [{ lines: eq(`(${dx})^2`, `${d2}-${dd}x+x^2`), note: `$${d2}-x^2$ や $${d2}+x^2$ では、ない` }]) });
       o.step(eq(`${p2}-x^2`, `${q2}-${d2}+${dd}x-x^2`), { label: 'かっこをはずす', desc: '前が − なので、かっこの中の符号がぜんぶ変わる' });
       o.step(eq(p2, `${rest.n ? nMx(rest) : ''}${rest.n ? '+' : ''}${dd}x`), { label: '両辺からx²を消す', desc: `両辺に $x^2$ をたすと、$-x^2$ が消える。$${q2}-${d2}=${nMx(rest)}$` });
       if (rest.n) o.step(eq(`${dd}x`, `${p2}${sMx(qneg(rest))}=${nMx(qsub(Pq, rest))}`), { label: '移項する', desc: `$${nMx(rest)}$ を左辺へ移し、左右を入れかえる` });

@@ -547,7 +547,7 @@ export const repsW: Word<Reps> = {
     b.step(eq('"平均"', `${sum}÷${v.length}${short(m, 2) ? `=${nd(m)}` : ''}`), {
       label: '回数でわる',
       desc: short(m, 2) ? `1回あたり、赤玉が $${nd(m)}$ 個` : `わり切れないので、$[${sum}/${v.length}]$ のまま使う（およそ $${mS}$ 個）`,
-      why: why('なぜ、何回も取って平均するの？', '1回だけだと、たまたま赤玉が多い・少ないことがある。何回分も合わせると、**大きい標本**と同じになって、外れにくい。', [{ fig: sheet(repsTop(v, n, m), '回ごとの棒と、平均の線', 106), note: '回ごとの数は、平均のまわりにちらばる' }, { lines: ctr(`${n}×${v.length}=${n * v.length}`), note: `$${v.length}$ 回分で、$${n * v.length}$ 個を調べたのと同じ` }]),
+      why: why('なぜ、何回も取って平均するの？', '1回だけだと、たまたま赤玉が多い・少ないことがある。何回分も合わせると、**大きい標本**と同じになって、外れにくい。', [{ fig: sheet(repsTop(v, n, m), '回ごとの棒と、平均の線', 106), note: '回ごとの数は、平均のまわりに散らばる' }, { lines: ctr(`${n}×${v.length}=${n * v.length}`), note: `$${v.length}$ 回分で、$${n * v.length}$ 個を調べたのと同じ` }]),
       fig: sheet(repsTop(v, n, m), `${v.length}回の平均が ${mS}個だと分かる図`),
     });
     const sB: Bar = { l: wd(`赤玉 ${mS}個`), all: wd(`全部で ${n}個`) },
@@ -611,7 +611,7 @@ export const voteW: Word<Vote> = {
     checkPart(n, N, '投票の総数', '開けた票の数');
     const top = Math.max(a, n - a);
     if (top * 2 > N) throw new UserError(`${a * 2 > n ? 'A' : 'B'}さんの票（${top}）が、もう投票の総数（${N}）の半分をこえています。残りを開けなくても当選が決まっているので、推定はいりません。開けた票の数を、もっと少なくしてください`);
-    if (n < 50) throw new UserError('開けた票が少なすぎて、ちらばりが大きくなります。50票以上にしてください');
+    if (n < 50) throw new UserError('開けた票が少なすぎて、散らばりが大きくなります。50票以上にしてください');
     if (a < 5 || n - a < 5) throw new UserError('2人の票の差が大きすぎます。Aさんも Bさんも、5票以上になるようにしてください');
     return { N, n, a };
   },
@@ -636,7 +636,7 @@ export const voteW: Word<Vote> = {
     const far = Math.max(2.4 * se, Math.abs(p - 50) + 1.2 * se, 3);
     const step = far > 25 ? 20 : far > 11 ? 10 : far > 5 ? 5 : 2;
     const dots = (on: boolean, range: boolean): Scene =>
-      spread({ min: Math.max(0, p - far), max: Math.min(100, p + far), step, axis: wd('Aさんの割合（％）'), mu: { v: 50, t: wd('半分 50%'), pen: 'd' }, rowH: 96, rows: [on ? { id: 'v', name: `${n}票ずつ、何回も`, v: bell(p, se).filter((q) => q >= 0 && q <= 100), pen: 'c', range } : { id: 'v', name: 'いまの結果', v: [p], pen: 'e' }], alt: on ? `Aさんの割合が、およそ ${lo}% から ${hi}% の間にちらばる点の図。50% に線がある` : `Aさんの割合が ${P.s}% の点と、50% の線` });
+      spread({ min: Math.max(0, p - far), max: Math.min(100, p + far), step, axis: wd('Aさんの割合（%）'), mu: { v: 50, t: wd('半分 50%'), pen: 'd' }, rowH: 96, rows: [on ? { id: 'v', name: `${n}票ずつ、何回も`, v: bell(p, se).filter((q) => q >= 0 && q <= 100), pen: 'c', range } : { id: 'v', name: 'いまの結果', v: [p], pen: 'e' }], alt: on ? `Aさんの割合が、およそ ${lo}% から ${hi}% の間に散らばる点の図。50% に線がある` : `Aさんの割合が ${P.s}% の点と、50% の線` });
     b.start([], { label: '図に整理する', desc: '開けた票は、投票全体の一部。これを標本と考える', goal: '一部の票から、選挙の結果を推定する', fig: sheet(potOf(c, 'gray', { bag, tray: '開けた票' }), `投票の総数 ${N}票の図`) });
     b.add(eq('"開票率"', `[${n}/${N}]×100${R.ex ? '=' : '≒'}${R.s}"（%）"`), {
       label: '標本の大きさを見る',

@@ -37,12 +37,12 @@ const whySlice = (): Why => {
 };
 const findSlice = (): { goal: string; desc: string; say: string; why: Why; quiz: ReturnType<typeof choose> } => ({
   goal: '球の中心と、切り口の円を結ぶ直角三角形を見つける',
-  desc: `$OP$ は球の半径、$HP$ は切り口の円の半径、$OH$ は中心からのきょり`,
+  desc: `$OP$ は球の半径、$HP$ は切り口の円の半径、$OH$ は中心からの距離`,
   say: '$OH$ は切り口に垂直。$△OHP$ は、$∠H=90°$ の直角三角形',
   why: whySlice(),
   quiz: choose('$△OHP$ の斜辺は、どれ？', '球の半径 $OP$', [
     ['切り口の円の半径 $HP$', '$HP$ は切り口の上の線。直角の向かいにある辺をさがそう'],
-    ['中心からのきょり $OH$', '$OH$ は切り口に垂直な線。直角をはさむ辺だよ'],
+    ['中心からの距離 $OH$', '$OH$ は切り口に垂直な線。直角をはさむ辺だよ'],
   ]),
 });
 
@@ -52,20 +52,20 @@ const ball: Part1 = {
     name: '球の切り口',
     group: '切り口・球',
     sub: '切り口の円の半径・面積',
-    form: '半径 {0} cm の球を、中心から {1} cm の\nきょりにある平面で切った、切り口の円の{a}は？',
-    f: [F1('球の半径'), F1('中心からのきょり')],
+    form: '半径 {0} cm の球を、中心から {1} cm の\n距離にある平面で切った、切り口の円の{a}は？',
+    f: [F1('球の半径'), F1('中心からの距離')],
     o: [{ name: '求めるもの', items: [{ v: 'x', t: '半径' }, { v: 's', t: '面積' }] }],
     ex: [vals('ball', [5, 3], ['s']), vals('ball', [6, 4], ['s']), vals('ball', [13, 5], ['x'])],
   },
   read(v): Job {
     const r = rLen(v, 0, '球の半径'),
-      d = rLen(v, 1, '中心からのきょり');
+      d = rLen(v, 1, '中心からの距離');
     const area = v.o[0] === 's';
-    if (N(d) >= N(r) - 1e-9) throw new UserError(`中心からのきょりが、球の半径（${T(r)} cm）以上だと、切り口の円ができません。もっと小さい数にしてください`);
+    if (N(d) >= N(r) - 1e-9) throw new UserError(`中心からの距離が、球の半径（${T(r)} cm）以上だと、切り口の円ができません。もっと小さい数にしてください`);
     const mk = (): Fig => ballFig(N(d) / N(r), { labs: { OP: { v: r.s, pen: 'b' }, OH: { v: d.s, pen: 'c' } } });
     return {
       text: `半径${T(r)}の球の切り口の${area ? '面積' : '半径'}`,
-      ask: { text: `半径 ${M(r.s)} cm の球を、中心 $O$ からのきょりが ${M(d.s)} cm の平面で切る。切り口の円の${area ? '面積' : '半径'}を求めよう。` },
+      ask: { text: `半径 ${M(r.s)} cm の球を、中心 $O$ からの距離が ${M(d.s)} cm の平面で切る。切り口の円の${area ? '面積' : '半径'}を求めよう。` },
       start: `切り口の円の${area ? '面積' : '半径'}を求める`,
       pic: () => mk().solo(),
       solve() {
@@ -75,7 +75,7 @@ const ball: Part1 = {
         const x = take(b, f, { legs: ['HP', 'OH'], hyp: 'OP', v: { OH: d, OP: r }, ...findSlice() });
         if (!area) return fits(b.done({ answer: cm(x.s), check: `切り口の円の半径は、球の半径より小さいはず。${ap(N(x))} cm は、${M(r.s)} cm より小さい。2乗の和も $${powMx(x.s)}+${powMx(d.s)}=${nMx(sqOf(r))}$ で、$${powMx(r.s)}$ と同じ！`, doneGoal: '切り口の半径が求まった！' }));
         const S = calcG(b, fin(powMx(x.s)).s, { label: '切り口の面積を求める', goal: '円の面積の公式に入れる', first: '円の面積は $π×$半径の2乗', shown: `π×#a{${powMx(x.s)}}`, left: '\\S', pi: true, unit: "'cm'^2", q: '切り口の面積は、どれ？', ng: [[powMx(r.s), '球の半径ではなく、切り口の円の半径を使うよ'], [`2×${x.s}`, 'それは円周の長さだよ'], [x.s, '半径を2乗するのを、わすれていないかな']], fig: f.solo({ lines: { HP: { pen: 'a', w: 3.6, hot: true } } }) });
-        return fits(b.done({ answer: cm2(piS(S.s)), check: `切り口の半径の2乗は $${S.s}$。中心からのきょりの2乗をたすと $${S.s}+${powMx(d.s)}=${nMx(sqOf(r))}$ で、球の半径の2乗 $${powMx(r.s)}$ と同じ！`, doneGoal: '切り口の面積が求まった！' }));
+        return fits(b.done({ answer: cm2(piS(S.s)), check: `切り口の半径の2乗は $${S.s}$。中心からの距離の2乗をたすと $${S.s}+${powMx(d.s)}=${nMx(sqOf(r))}$ で、球の半径の2乗 $${powMx(r.s)}$ と同じ！`, doneGoal: '切り口の面積が求まった！' }));
       },
     };
   },
@@ -89,19 +89,19 @@ const ballr: Part1 = {
     group: '切り口・球',
     sub: '球の半径・表面積・体積',
     form: '球を、中心から {0} cm の平面で切ると、\n切り口は半径 {1} cm の円。球の{a}は？',
-    f: [F1('中心からのきょり'), F1('切り口の半径')],
+    f: [F1('中心からの距離'), F1('切り口の半径')],
     o: [{ name: '求めるもの', items: [{ v: 'x', t: '半径' }, { v: 's', t: '表面積' }, { v: 'v', t: '体積' }] }],
     ex: [vals('ballr', [3, 4], ['s']), vals('ballr', [2, 4], ['x']), vals('ballr', [5, 12], ['x']), vals('ballr', ['3√3', 3], ['v'])],
   },
   read(v): Job {
-    const d = rLen(v, 0, '中心からのきょり'),
+    const d = rLen(v, 0, '中心からの距離'),
       p = rLen(v, 1, '切り口の半径');
     const w = v.o[0] as keyof typeof BW;
     const k = N(d) / Math.hypot(N(d), N(p));
     const mk = (): Fig => ballFig(k, { labs: { HP: { v: p.s, pen: 'a' }, OH: { v: d.s, pen: 'c' } } });
     return {
-      text: `切り口の半径${T(p)}・きょり${T(d)}の球の${BW[w]}`,
-      ask: { text: `球を、中心 $O$ からのきょりが ${M(d.s)} cm の平面で切ったら、切り口が半径 ${M(p.s)} cm の円になった。この球の${BW[w]}を求めよう。` },
+      text: `切り口の半径${T(p)}・距離${T(d)}の球の${BW[w]}`,
+      ask: { text: `球を、中心 $O$ からの距離が ${M(d.s)} cm の平面で切ったら、切り口が半径 ${M(p.s)} cm の円になった。この球の${BW[w]}を求めよう。` },
       start: `球の${BW[w]}を求める`,
       pic: () => mk().solo(),
       solve() {
@@ -171,7 +171,7 @@ const cubeball: Part1 = {
             ['面の対角線 $EG$', '$EG$ は、底の面の上の線。球の中心を通っているかな'],
             ['立方体の1辺 $AE$', '辺は、球の中心を通らないよ'],
           ]),
-          why: why('なぜ、AG は直径なの？', '立方体の真ん中の点は、8つの頂点から**同じきょり**にある。だから、そこが球の中心。', [
+          why: why('なぜ、AG は直径なの？', '立方体の真ん中の点は、8つの頂点から**同じ距離**にある。だから、そこが球の中心。', [
             { fig: f.solo({ labs: { AG: null, AE: null }, lines: { OE: { pen: 'c', w: 2.2 }, AG: { pen: 'b', w: 3.4 } }, names: 'AEGO' }), note: '$OA$ も $OG$ も $OE$ も、球の半径。$A$・$O$・$G$ は一直線にならぶので、$AG$ は半径2つ分' },
           ], '面の対角線を直径と思ってしまう まちがいが多い。中心を通る線をえらぼう。'),
         });
@@ -183,7 +183,7 @@ const cubeball: Part1 = {
           fc.set({ names: 'AEGO', labs: { EF: null, FG: null, EG: { v: eg.s, pen: 'a' } } });
           const x = quick(b, fc, { legs: ['EG', 'AE'], hyp: 'AG', v: { EG: eg, AE: g }, label: '立方体の対角線を求める', goal: '$△AEG$ で、対角線 $AG$ を求める', desc: '$AE$ は底の面に垂直なので、$∠E=90°$', why: whyPerp('AE', 'E', 'EG') });
           const r = halfOf(x);
-          b.add(eq('"半径"', `${x.s}÷2=${r.s}`), { label: '半分にして、半径にする', goal: '直径から、球の半径を求める', desc: '$AG$ は直径なので、その半分が半径', fresh: true, fig: fc.set({ lines: { EG: null }, labs: { EG: null, AE: null, AG: null, OG: { v: r.s, pen: 'b', hot: true } } }).solo(), quiz: chooseVal('球の半径は、どれ？', M(r.s), [[M(x.s), 'それは直径の長さ。半分にしよう'], [M(halfOf(eg).s), '面の対角線ではなく、立方体の対角線を使うよ'], [M(halfOf(g).s), 'それは、中心から面までのきょり。頂点は、もっと遠くにあるよ']]) });
+          b.add(eq('"半径"', `${x.s}÷2=${r.s}`), { label: '半分にして、半径にする', goal: '直径から、球の半径を求める', desc: '$AG$ は直径なので、その半分が半径', fresh: true, fig: fc.set({ lines: { EG: null }, labs: { EG: null, AE: null, AG: null, OG: { v: r.s, pen: 'b', hot: true } } }).solo(), quiz: chooseVal('球の半径は、どれ？', M(r.s), [[M(x.s), 'それは直径の長さ。半分にしよう'], [M(halfOf(eg).s), '面の対角線ではなく、立方体の対角線を使うよ'], [M(halfOf(g).s), 'それは、中心から面までの距離。頂点は、もっと遠くにあるよ']]) });
           return fits(b.done({ answer: cm(r.s), check: `$O$ から面までは $${halfOf(g).s}$、面の真ん中から頂点までは、面の対角線の半分で $${halfOf(eg).s}$。$${powMx(halfOf(g).s)}+${powMx(halfOf(eg).s)}=${nMx(sqOf(r))}$ で、$${powMx(r.s)}$ と同じ！`, doneGoal: '球の半径が求まった！' }));
         }
         const x = lenOf(fin(`${g.s}×2×[1/3]×√{3}`).v);
@@ -285,8 +285,8 @@ const insc: Part1 = {
           const ans = fin(`${xx.s}÷${half.s}`);
           const [op, ot] = [fin(`${h.s}-${ans.s}`), fin(`${ll.s}-${r.s}`)];
           const thr = { fills: [{ id: 't1', p: 'PAB', pen: 'a' as const, fill: 0.26 }, { id: 't2', p: 'POA', pen: 'b' as const, fill: 0.22 }, { id: 't3', p: 'POB', pen: 'c' as const, fill: 0.22 }] };
-          b.group({ label: '面積を3つに分ける', goal: '球の半径を $x$ として、面積をもう1通りで表す', desc: `$${half.s}x=${S.s}$ になる`, quiz: chooseVal('$P$ で分けた3つの三角形の、高さは？', '$x$（どれも球の半径）', [[M(h.s), 'それは、大きい三角形の高さ。$P$ から辺までのきょりを見よう'], [M(ll.s), 'それは、辺の長さ。底辺のほうになるよ']]) });
-          b.step(say('$△OAB=△PAB+△POA+△POB$'), { label: '中心と頂点を結ぶ', desc: `$P$ から3つの辺までのきょりは、どれも円の半径 $x$`, fresh: true, fig: f.set({ names: 'OHABPT', lines: { PT: { pen: 'd', w: 2.4 }, PH: { pen: 'd', w: 2.4 } }, labs: { PT: { v: 'x', pen: 'd' } } }).solo({ ...thr, rights: ['PTA'] }), why: whyTangent('P', 'T', '円が辺にふれる点（接点）では、**半径と辺が垂直**になる。だから、半径 $x$ が三角形の高さになる。', 'なぜ、どの三角形も高さが x なの？') });
+          b.group({ label: '面積を3つに分ける', goal: '球の半径を $x$ として、面積をもう1通りで表す', desc: `$${half.s}x=${S.s}$ になる`, quiz: chooseVal('$P$ で分けた3つの三角形の、高さは？', '$x$（どれも球の半径）', [[M(h.s), 'それは、大きい三角形の高さ。$P$ から辺までの距離を見よう'], [M(ll.s), 'それは、辺の長さ。底辺のほうになるよ']]) });
+          b.step(say('$△OAB=△PAB+△POA+△POB$'), { label: '中心と頂点を結ぶ', desc: `$P$ から3つの辺までの距離は、どれも円の半径 $x$`, fresh: true, fig: f.set({ names: 'OHABPT', lines: { PT: { pen: 'd', w: 2.4 }, PH: { pen: 'd', w: 2.4 } }, labs: { PT: { v: 'x', pen: 'd' } } }).solo({ ...thr, rights: ['PTA'] }), why: whyTangent('P', 'T', '円が辺にふれる点（接点）では、**半径と辺が垂直**になる。だから、半径 $x$ が三角形の高さになる。', 'なぜ、どの三角形も高さが x なの？') });
           b.step(eq(`[1/2]×(${ab.s}+${ll.s}+${ll.s})×x`, S.s), { label: '面積の式を立てる', desc: '3つとも高さが $x$ なので、底辺をまとめてたせる', fig: f.solo(thr) });
           b.step(eq(`${half.s === '1' ? '' : half.s}x`, S.s), { label: 'かっこの中を計算する', desc: `$[1/2]×${fin(`${ab.s}+${ll.s}+${ll.s}`).s}=${half.s}$` });
           b.step(eq('x', ans.s), { label: '両辺をわる', desc: `$${S.s}÷${half.s}=${ans.s}$`, fig: f.solo({ labs: { PT: { v: ans.s, pen: 'd', hot: true } } }) });

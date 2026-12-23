@@ -40,6 +40,11 @@ const card1: G = (t) => {
   if (!c || (c[0] === 'div' && Number(c[1]) > N)) return null;
   return vals('card1', [N, c[1]], [c[0]]);
 };
+/* 当たりの数は、約分できるときも、できないときもあるように */
+const lot1: G = (t) => {
+  const n = t.pick([5, 8, 10, 12, 15, 20, 25, 30]);
+  return vals('lot1', [n, t.ri(1, Math.max(2, Math.floor(n * 0.45)))], [t.chance(0.7) ? 'win' : 'lose']);
+};
 const ball1: G = (t) => {
   const r = t.ri(1, 7),
     w = t.ri(1, 7),
@@ -242,7 +247,7 @@ const walk: G = (t) => {
 const hop: G = (t) => t.pick([vals('hop', [2], ['tetra', 'a']), vals('hop', [2], ['tetra', 'b']), vals('hop', [3], ['tetra', 'a']), vals('hop', [3], ['tetra', 'c']), vals('hop', [2], ['cube', 'a']), vals('hop', [2], ['cube', 'c']), vals('hop', [3], ['cube', 'g']), vals('hop', [3], ['cube', 'b']), vals('hop', [2], ['square', 'c'])]);
 
 const LEVELS = [
-  mix([[17, die1], [18, card1], [18, ball1], [9, trump], [9, even], [10, times], [10, orand], [9, inv]]),
+  mix([[17, die1], [18, card1], [14, ball1], [9, lot1], [9, trump], [9, even], [10, times], [10, orand], [9, inv]]),
   mix([[20, coin], [16, money], [11, rps], [6, cdie], [6, dots], [32, dice], [14, dpair]]),
   mix([[17, numc], [16, pair], [18, ball], [12, lot], [5, lot2], [9, bag2], [11, pick], [8, team], [5, match], [11, line]]),
   mix([[5, notp], [17, least], [7, bball], [5, dice3], [3, dice3b], [8, comp], [8, game], [12, xy], [4, axb], [7, tri], [5, stick], [7, area], [7, inner], [9, walk], [4, hop]]),

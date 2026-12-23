@@ -170,6 +170,17 @@ const alt: Mk = (t) => {
   }
   return vals('alt', t.pick([[1, 2], [2, 4], [3, 6], [2, 6], [1, 3], [4, 8], [4, 4], [6, 6]]));
 };
+/* 直角三角形を2回使う。共通な辺が整数か、きれいな √ になる数だけ */
+const two: Mk = (t) => {
+  const o = t.pick(['ht', 'ht', 'quad', 'in']);
+  const q = o === 'ht'
+    ? [[13, 5, 9], [15, 12, 5], [10, 8, 6], [15, 9, 5], [20, 12, 12], [5, 3, 2], [6, 4, 4], [7, 5, 1], [13, 5, 6], [10, 6, 15], [17, 15, 6], [4, 2, 6]]
+    : o === 'quad'
+      ? [[7, 4, 1], [6, 8, 5], [3, 4, 4], [7, 1, 5], [8, 6, 6], [6, 2, 2], [7, 6, 2], [8, 1, 4], [5, 5, 1], [9, 7, 3]]
+      : [[17, 10, 6], [15, 13, 5], [20, 13, 5], [20, 15, 9], [10, 7, 2], [9, 7, 2], [13, 6, 4], [17, 9, 4], [10, 9, 6]];
+  return vals('two', t.pick(q), [o]);
+};
+const hexa: Mk = (t) => vals('hexa', [2 * t.ri(1, 6)]);
 const pf3: Mk = (t) => vals('pf', [], [t.pick(['sim', 'conv'])]);
 
 /* ---- レベル4 ---- */
@@ -249,7 +260,7 @@ const angS: Mk = (t) => vals('ang', t.pick([[4, 5], [6, 8], [4, 6], [6, 5], [8, 
 const LV: Record<number, W[]> = {
   1: [[2, grid], [4, legHyp], [4, legLeg], [3, legHypR], [3, legLegR], [4, inv], [1, spi], [1, spiS], [1, () => vals('pf', [], ['four'])]],
   2: [[6, sp], [3, std], [4, angA], [3, sq], [4, eqt]],
-  3: [[3, rect], [2, rho], [3, iso], [3, trap], [4, chord], [3, tan], [4, dist], [3, shape], [2, semi], [3, alt], [1, pf3]],
+  3: [[3, rect], [2, rho], [3, iso], [3, trap], [4, chord], [3, tan], [4, dist], [3, shape], [2, semi], [3, alt], [3, two], [1.5, hexa], [1, pf3]],
   4: [[4, tri3], [3, foldD], [3, foldA], [3, foldp], [3, xeq], [3, ptl], [2, inc], [2, moon], [2, spin], [2, bow], [2, ctan], [1.5, para], [2, simp], [1.5, tetra], [1.5, angS]],
 };
 export function make(lv: number, t: Tools): Vals {

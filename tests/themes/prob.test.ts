@@ -43,6 +43,8 @@ function want(v: Vals): number {
           b = x % n[2] === 0;
         return o[0] === 'or' ? a || b : o[0] === 'and' ? a && b : !a && !b;
       });
+    case 'lot1':
+      return (o[0] === 'win' ? n[1] : n[0] - n[1]) / n[0];
     case 'ball1': {
       const s = 'r'.repeat(n[0]) + 'w'.repeat(n[1]) + 'b'.repeat(n[2]);
       return rate([...s], (c) => (o[0] === 'rw' ? 'rw'.includes(c) : o[0] === 'nr' ? c !== 'r' : c === o[0]));
@@ -303,6 +305,7 @@ test('prob：解けない入力は、画面に出せる文で断る', () => {
   refuse('die1', [0], ['mul']);
   refuse('card1', [100, 3], ['mul']);
   refuse('ball1', [0, 1, 0], ['r'], '2個以上');
+  refuse('lot1', [10, 12], ['win'], '10本');
   refuse('coin', [5, 2], ['h', 'eq'], '4枚まで');
   refuse('coin', [2, 3], ['h', 'eq'], '2 まで');
   refuse('money', ['10,30', 20], ['ge'], '500');

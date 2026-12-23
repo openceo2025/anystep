@@ -243,9 +243,9 @@ const WHY_WAIT = (T: Mk, l: Lay): Why =>
       {
         play: [
           sheet(draw(l, true, { bag: '全体', tray: '標本', order: gather(l) }), `印つきの${T.name}が、1か所にかたまっている図`, 108),
-          sheet(draw(l, true, { bag: '全体', tray: '標本', mix: 'c' }), `印つきの${T.name}が、全体にちらばった図`, 108),
+          sheet(draw(l, true, { bag: '全体', tray: '標本', mix: 'c' }), `印つきの${T.name}が、全体に散らばった図`, 108),
         ],
-        note: '全体にちらばれば、どこで取っても、印つきの割合が同じくらいになる',
+        note: '全体に散らばれば、どこで取っても、印つきの割合が同じくらいになる',
       },
     ],
     'もどしてすぐに、同じ場所で取ると、印つきばかりになってしまう。',
@@ -309,7 +309,7 @@ export const markW: Word<Mark> = {
       ]),
     });
     b.step(ctr(`"印つき："#e{${M}}"${u}"`), { label: `${M} ${u}に印をつける`, desc: `${caught} $${M}$ ${u}の全部に、印をつける（赤が印つき）`, fig: sheet(draw(l, true, { bag, tray: `1回目 ${M}${u}`, outIdx: l.hits }), `1回目に ${M}${u}を${caught.replace('た', 'て')}、印をつけた図`.replace('取り出して', '取り出して')) });
-    b.step([], { label: 'もどして、まぜる', desc: `印つきの $${M}$ ${u}が、全体にちらばる`, why: WHY_WAIT(T, l), fig: sheet(draw(l, true, { bag, tray: `${catchW}`, mix: 'b' }), `印つきの${T.name}が、全体にちらばった図`) });
+    b.step([], { label: 'もどして、まぜる', desc: `印つきの $${M}$ ${u}が、全体に散らばる`, why: WHY_WAIT(T, l), fig: sheet(draw(l, true, { bag, tray: `${catchW}`, mix: 'b' }), `印つきの${T.name}が、全体に散らばった図`) });
     const f1 = { bag, tray: `2回目 ${n}${u}`, out: true, mix: 'b' };
     const sBar: Bar = { l: wd(`印つき ${k}${u}`), all: wd(`標本は全部で ${n}${u}`) };
     const wBar = (x: string): Bar => ({ l: wd(`印つき ${M}${u}`), all: `"全体は "${x}"${u}"` });
@@ -445,7 +445,7 @@ export const addW: Word<Add> = {
         [`$${R}$ ${u}`, `それは、加えた${T.extra}だけの数だよ`],
       ]),
     });
-    b.step(ctr(`"全部"="はじめの${T.base}"+#e{${R}}`), { label: 'よくかきまぜる', desc: `${T.extra}が、全体にちらばるようにする`, why: whySame(T), fig: sheet(draw(l, true, { bag, tray: '取り出す', mix: 'b' }), `${T.extra}が全体にちらばった図`) });
+    b.step(ctr(`"全部"="はじめの${T.base}"+#e{${R}}`), { label: 'よくかきまぜる', desc: `${T.extra}が、全体に散らばるようにする`, why: whySame(T), fig: sheet(draw(l, true, { bag, tray: '取り出す', mix: 'b' }), `${T.extra}が全体に散らばった図`) });
     const f1 = { bag, tray: `標本 ${n}${u}`, out: true, mix: 'b' };
     const sBar: Bar = whole ? { l: wd(`${T.extra} ${k}${u}`), all: wd(`全部で ${n}${u}`) } : { l: wd(`${T.extra} ${k}${u}`), in: wd(`${T.base} ${w}${u}`) };
     const wBar = (x: string, y: string = ''): Bar => (whole ? { l: wd(`${T.extra} ${R}${u}`), all: `"全部で "${x}"${u}"`, ...(y ? { in: `"${T.base} "${y}"${u}"` } : {}) } : { l: wd(`${T.extra} ${R}${u}`), in: `"${T.base} "${x}"${u}"` });

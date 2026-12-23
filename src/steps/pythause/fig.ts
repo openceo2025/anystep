@@ -1,7 +1,7 @@
 /* この単元の図の土台。立体の中の三角形を光らせ、そのまま横へ取り出して、平面の図として見せる。画面には依存しない。
  *
  * 図は「わく（Pane）」を1つか2つならべて作る。どのわくも、名前のついた点（A・B…）と、もとの絵（立体の線など）をもつ。
- *   solo  わくが1つ。まん中に大きく
+ *   solo  わくが1つ。真ん中に大きく
  *   duo   左に立体、右に取り出した図。同じ id の三角形が、左から右へすべって動く（手前に回って出てくるように見える）
  * 座標は px と同じ大きさ（幅 343）にそろえてから置くので、文字と線がぶつからない場所を、ここで計算してえらべる。 */
 import type { P2 } from '../../figure/geom.ts';
@@ -59,7 +59,7 @@ export interface Look {
   lines?: Record<string, LineS | null>;
   fills?: FillS[];
   labs?: Record<string, LabS | string | null>;
-  /** 直角の印。'AEG' は、まん中の E が直角 */
+  /** 直角の印。'AEG' は、真ん中の E が直角 */
   rights?: string[];
   angs?: { a: string; v?: string; pen?: Pen; r?: number }[];
   dots?: string;
@@ -173,7 +173,7 @@ class Placer {
   constructor(h: number) {
     this.h = h;
   }
-  /** cands は [まん中の点, このみの重さ, 線のはしの点（あれば、そこから線をまたぐ所をさける）]。いちばんぶつからない所をえらぶ */
+  /** cands は [真ん中の点, このみの重さ, 線のはしの点（あれば、そこから線をまたぐ所をさける）]。いちばんぶつからない所をえらぶ */
   pick(cands: readonly (readonly [P2, number, P2?])[], w: number, h: number): P2 {
     let best: P2 = cands[0][0],
       low = Infinity;
@@ -265,7 +265,7 @@ function drawPane(pane: Pane, look: Look, reg: Reg, pl: Placer, maxK: number): {
 
   /* 文字は、線をぜんぶ引いてから置く */
   const cen: P2 = [(reg[0] + reg[2]) / 2, oy + (k * (y0 + y1)) / 2];
-  /* 直角三角形では、わくのまん中が斜辺の上に来てしまう。「内がわ・外がわ」は、三角形の重心から見て決める */
+  /* 直角三角形では、わくの真ん中が斜辺の上に来てしまう。「内がわ・外がわ」は、三角形の重心から見て決める */
   const tp = look.tri && !look.tri.faint ? [...new Set([...look.tri.legs, look.tri.hyp].flatMap(pts))].map(at) : [];
   const mid0: P2 = tp.length === 3 ? [(tp[0][0] + tp[1][0] + tp[2][0]) / 3, (tp[0][1] + tp[1][1] + tp[2][1]) / 3] : cen;
   const marks: (() => El[])[] = [];

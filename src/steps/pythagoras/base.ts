@@ -48,6 +48,8 @@ export function rLen(v: Vals, i: number, name: string, o: { max?: number; whole?
   if (r[0].c.d > 100 || r[0].n > 2000) throw new UserError(`${name}の数が、こまかすぎます。もう少し簡単な数にしてください`);
   if (o.whole && (r[0].n !== 1 || r[0].c.d !== 1)) throw new UserError(`${name}は、整数で入れてください`);
   const src = nodesStr(v.f[i]);
+  /* √ の中が細かい小数だと、数が大きくなって、計算の行が読めないし、時間もかかる */
+  if (/√\{?\d*\.\d\d/.test(src)) throw new UserError(`${name}の √ の中は、整数か、小数第1位までの数にしてください`);
   /* 打ったとおりに書けるのは、2.5・3√5・√{12} のような、計算の残っていない形だけ */
   const ok = /^(\d+(\.\d+)?)?(√(\d+|\{\d+\}))?$/.test(src) && src !== '';
   return lenOf(r, ok ? src.replace(/√(\d+)/, '√{$1}') : undefined);

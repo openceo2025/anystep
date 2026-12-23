@@ -33,7 +33,7 @@ export const whyRatio = (shape: Shape, f: number, hit: string): Why =>
       {
         play: [
           sheet(known(shape, f, { mix: null, bag: '全体', tray: '標本' }), `${hit}が、箱の上のほうに かたまっている図`, 108),
-          sheet(known(shape, f, { mix: 'w1', bag: '全体', tray: '標本' }), `よくまざって、${hit}が 全体にちらばった図`, 108),
+          sheet(known(shape, f, { mix: 'w1', bag: '全体', tray: '標本' }), `よくまざって、${hit}が 全体に散らばった図`, 108),
           sheet(known(shape, f, { mix: 'w1', out: 'any', bag: '全体', tray: '標本' }), `まざった中から取り出した標本にも、${hit}が だいたい同じ割合で入っている図`, 108),
         ],
         note: `よくまざっていれば、どこから取っても、${hit}の割合はだいたい同じ`,
@@ -107,7 +107,7 @@ export function whyBig(p: number, n: number): Why {
           min: Math.max(0, c - wide),
           max: Math.min(100, c + wide),
           step,
-          axis: wd('標本での割合（％）'),
+          axis: wd('標本での割合（%）'),
           mu: { v: c, t: wd('全体の割合') },
           rows: [
             { id: 'a', name: `${n} ずつ取る`, v: dots(n), pen: 'b', range: true },

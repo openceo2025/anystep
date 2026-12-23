@@ -166,7 +166,7 @@ export function coneNet(r: number, l: number, m: number): Net {
     const dir = (b: number): P3 => add3(add3(mul3(ax, Math.cos(al)), mul3(f, Math.sin(al) * Math.cos(b))), [Math.sin(al) * Math.sin(b), 0, 0]);
     const at = (i: number, k: number): P3 => add3(O, mul3(dir(-B + (2 * B * i) / n + off), k));
     const V = (p: P3): P2 => view3(p, cam);
-    /* 開いたおうぎ形の上の、まっすぐな線（中心からのきょり） */
+    /* 開いたおうぎ形の上の、まっすぐな線（中心からの距離） */
     const th = 2 * half;
     const straight = (i: number): number => {
       const b = (th * i) / n;

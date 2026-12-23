@@ -114,7 +114,7 @@ test('sample：どちらの調査が信用できるか・箱ひげ図の結論',
       const [A, B] = [list(v, 1), list(v, 3)];
       const small = A[4] - A[0] < B[4] - B[0] && A[3] - A[1] < B[3] - B[1] ? 'A' : 'B';
       assert.ok(sol.answer.startsWith(small), `?q=${code}：${sol.answer}`);
-      assert.equal(small, f[0] > f[2] ? 'A' : 'B', `?q=${code}：出題では、標本が大きいほうが ちらばりが小さい`);
+      assert.equal(small, f[0] > f[2] ? 'A' : 'B', `?q=${code}：出題では、標本が大きいほうが 散らばりが小さい`);
     }
   }
   assert.ok(a > 10 && b > 10);

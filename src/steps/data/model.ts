@@ -573,8 +573,8 @@ export function readP(v: Vals): P {
         if (n > T.N) throw err(`全部で ${T.N} ${T.c.n}なので、何番目かは ${T.N} 以下にしてください`);
         return { k: 'pos', T, side, n: Q(n), by };
       }
-      const n = rNum(v.f[3], '何％か', { pos: true, max: 100, noFrac: true });
-      places([n], '何％か', 1);
+      const n = rNum(v.f[3], '何%か', { pos: true, max: 100, noFrac: true });
+      places([n], '何%か', 1);
       return { k: 'pos', T, side, n, by };
     }
     case 'rel': {

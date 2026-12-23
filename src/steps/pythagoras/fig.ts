@@ -23,7 +23,7 @@ export interface LabS {
   size?: number;
 }
 export interface AngL {
-  /** 'ABC'：まん中が頂点 */
+  /** 'ABC'：真ん中が頂点 */
   a: string;
   v?: string;
   right?: boolean;
@@ -264,7 +264,7 @@ export function draw(g: Geo, o: Look): Scene {
     }
   }
   els.push(...lateAng);
-  /* 辺の長さ。図形のまん中から見て、外がわを先にためす */
+  /* 辺の長さ。図形の真ん中から見て、外がわを先にためす */
   const used = focus ? tp.map((n) => P[n]) : [...shown].map((n) => P[n]);
   const G = centroid(used);
   const labs = Object.entries(o.labs ?? {}).flatMap(([s, l]) => (l ? [[s, typeof l === 'string' ? { v: qm(l) } : { ...l, v: qm(l.v) }] as [string, LabS]] : [])).filter((x) => x[1].v);
@@ -314,7 +314,7 @@ export function draw(g: Geo, o: Look): Scene {
     if (!P[n] || hide.has(n)) continue;
     const away = dirOf(G, P[n]);
     const cands: { e: El; c: number }[] = [];
-    /* まん中の点（対角線の交点など）は、まわりに線が多いので、少しはなす */
+    /* 真ん中の点（対角線の交点など）は、まわりに線が多いので、少しはなす */
     const q0 = dist(G, P[n]) < 1 ? 17 : 12;
     for (let i = 0; i < 16; i++) {
       const d = i * 22.5,

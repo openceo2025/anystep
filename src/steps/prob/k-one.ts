@@ -263,6 +263,67 @@ const ball1 = kd<Ball1>({
   },
 });
 
+/* ================ くじ1本 ================ */
+
+interface Lot1 {
+  n: number;
+  w: number;
+  win: boolean;
+}
+/* 「10本のうち3本が当たり。1本ひく」は、教科書のいちばんはじめに出る。2人でひく型（lot）からは見つけにくいので、1回だけの組にも置く */
+const lot1 = kd<Lot1>({
+  kind: {
+    k: 'lot1',
+    name: 'くじを1本',
+    group: '1回だけ',
+    sub: '20本のうち、当たりが4本',
+    form: '{0} 本のうち、当たりが {1} 本のくじ。\n1本ひくとき、{a} 確率',
+    f: [
+      { name: 'くじの本数', ops: '', size: 's' },
+      { name: '当たりの本数', ops: '', size: 's' },
+    ],
+    o: [{ name: '求めるもの', items: [{ v: 'win', t: '当たる' }, { v: 'lose', t: 'はずれる' }] }],
+    ex: [vals('lot1', [10, 3], ['win']), vals('lot1', [20, 4], ['win']), vals('lot1', [15, 6], ['lose'])],
+    note: 'くじは60本まで。1等・2等があるときは、当たりをぜんぶ合わせた本数を入れる',
+  },
+  read(v) {
+    const n = rInt(v.f[0], 'くじの本数', { min: 2, max: 60 }),
+      w = rInt(v.f[1], '当たりの本数', { min: 0 });
+    if (w > n) throw no(`当たりの本数は、くじの本数（${n}本）までにしてください`);
+    return { n, w, win: rOpt(v, 0, ['win', 'lose']) === 'win' };
+  },
+  text: (p) => `${p.n}本中${p.w}本が当たりのくじを1本、${p.win ? '当たる' : 'はずれる'}確率`,
+  ask: (p) => ({ text: `$${p.n}$ 本のうち、当たりが $${p.w}$ 本入ったくじがある。\nこのくじを1本ひくとき、**${p.win ? '当たる' : 'はずれる'}** 確率を求めよう。` }),
+  start: () => 'くじが、全部で何本か数える',
+  solve(p) {
+    const b = steps(),
+      L = p.n - p.w,
+      hit = p.win ? p.w : L,
+      W = p.win ? '当たり' : 'はずれ';
+    const ls = range(p.n).map((i): Look => ({ t: 'lot', win: i < p.w }));
+    const f = (all: boolean, hits: boolean): Scene => itemsFig(ls, (i) => i < p.w === p.win, { all, hits }, `くじ${p.n}本。${hits ? `${W}に色のわくがついている` : `当たりは${p.w}本`}`);
+    b.start([pEq(null, null)], { label: 'くじ', desc: '「当」が当たり、「は」がはずれ。くじを1本ずつ見て数えよう', goal: 'くじが、全部で何本か数える', fig: f(false, false) });
+    b.add([pEq(null, S(p.n))], {
+      label: '全部の場合を数える',
+      goal: 'くじが、全部で何本か数える',
+      desc: `くじは #a{$${p.n}$ 本}。どのくじも、同じくらいひきやすい`,
+      fig: f(true, false),
+      why: why('当たりかはずれかだから、1/2 じゃないの？', '同じくらい起こりやすいのは、「当たり・はずれ」ではなく **くじ1本1本** だから。', [{ fig: f(true, false), note: `$${p.n}$ 本のくじは、どれも同じひきやすさ` }, { text: p.w * 2 === p.n ? '今回は、当たりとはずれの本数が同じなので、たまたま $[1/2]$ になる。' : `当たりは $${p.w}$ 本、はずれは $${L}$ 本。本数がちがうので、起こりやすさもちがう。` }], '結果の種類ではなく、くじの本数を数えよう。'),
+      quiz: askN('くじのひき方は、全部で何通り？', p.n, [[2, '「当たり・はずれ」の種類ではなく、くじの本数を数えよう'], [L, 'それは、はずれの本数。当たりも合わせよう'], [p.n + p.w, '当たりは、全部の本数の中に入っているよ']]),
+    });
+    b.add([...(p.win ? [] : [ctr(`${p.n}-${p.w}=${L}`)]), cntLine(hit, '本')], {
+      label: `${W}を数える`,
+      goal: `${W}が何本あるか数える`,
+      desc: p.win ? (hit ? `当たりは #b{$${hit}$ 本}` : '当たりは、1本も入っていない') : hit ? `全部の $${p.n}$ 本から当たりの $${p.w}$ 本をひいて、はずれは #b{$${hit}$ 本}` : 'はずれは、1本も入っていない',
+      fig: f(true, true),
+      /* 当たりの本数は問題文に書いてあるので、聞くのは、ひき算のいる「はずれ」のときだけ */
+      quiz: p.win ? undefined : askN(`${W}は、何本ある？`, hit, [[p.n - hit, `それは、${p.win ? 'はずれ' : '当たり'}の本数だよ`], [p.n, 'それは、全部の本数だよ']], '本'),
+    });
+    const a = finish(b, hit, p.n);
+    return b.done({ answer: `$${a}$`, check: chk(hit, p.n).replace(/通り/g, '本'), doneGoal: `${p.win ? '当たる' : 'はずれる'}確率が出た！` });
+  },
+});
+
 /* ================ トランプ ================ */
 
 type TK = 'heart' | 'red' | 'face' | 'ace' | 'num' | 'hface' | 'joker';
@@ -528,4 +589,4 @@ const times = kd<Times>({
     return b.done({ answer: `およそ $${near}$ 回`, check: `$${near}$ 回を $${p.N}$ 回でわると、約 $${nMx(Q(Math.round((near / p.N) * 1000), 1000), true)}$。確率 $${qMx(q)}$ と、ほぼ同じになる。\nただし、かならず $${near}$ 回になるわけではない。`, doneGoal: 'およその回数が分かった！' });
   },
 });
-export const ONE = [die1, card1, ball1, trump, orand, even, times, inv];
+export const ONE = [die1, card1, ball1, lot1, trump, orand, even, times, inv];

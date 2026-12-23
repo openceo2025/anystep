@@ -122,7 +122,7 @@ function readClass(p: Read): KitSolution {
   b.step(calc(`#d{${m}}`), { label: '計算する', desc: `階級値は ${uq(c, m)}`, fig: F(`階級値${m}`) });
   return b.done({ answer: uq(c, m), check: `$${lo}$ から $${m}$ までも、$${m}$ から $${hi}$ までも $${nMx(qdiv(T.w, Q(2)), true)}$。ちょうど真ん中になっている。`, doneGoal: '階級値が求められた！' });
 }
-/** 「20 m 以上は何人？」「何％？」 */
+/** 「20 m 以上は何人？」「何%？」 */
 function readCount(p: Read): KitSolution {
   const { T, v, q } = p,
     c = T.c,
@@ -192,31 +192,31 @@ function readCount(p: Read): KitSolution {
       doneGoal: fuzzy ? '分かる所まで、言えた！' : `${cntOf(unit)}が分かった！`,
     });
   }
-  /* 割合（％） */
+  /* 割合（%） */
   const P = (n: number) => near(Q(n * 100, T.N), 1),
     a = P(sum),
     z = P(max);
   b.add(sumLines([...T.f.map(S).slice(0, -1), `${T.f[k - 1]}=#a{${T.N}}`]), { label: '度数の合計を求める', goal: `全体が何${c.n}かを調べる`, desc: `割合を求めるには、全体の数がいる。ぜんぶで $${T.N}$ ${c.n}`, fig: histFig(T, { nums: true, h: 214 }), fresh: true });
   b.group({
     label: '割合を求める',
-    goal: '全体をもとにした割合を、％で表す',
-    desc: `$${sum}÷${T.N}×100${a.eq}${a.s}$（％）`,
+    goal: '全体をもとにした割合を、%で表す',
+    desc: `$${sum}÷${T.N}×100${a.eq}${a.s}$（%）`,
     quiz: choose('割合を求める式は、どれ？', `$${sum}÷${T.N}$`, [
       [`$${T.N}÷${sum || 1}$`, 'わる数と、わられる数が逆。全体の数でわるよ'],
       [`$${sum}÷${T.N - sum || 2}$`, `$${T.N - sum}$ は、残りの${cntOf(c.n)}。わるのは、全体の数だよ`],
       [`$${sum}÷${k}$`, `$${k}$ は、階級の数。わるのは、全体の${cntOf(c.n)}だよ`],
     ]),
   });
-  b.step(calc0(`[#b{${sum}}/#a{${T.N}}]×100`), { label: '全体の数でわる', desc: `$${T.N}$ ${c.n}のうちの $${sum}$ ${c.n}。％にするので $100$ をかける`, fresh: true, fig: pctFig(T, sum, '"何％？"', c.n), why: why('なぜ、全体の数でわるの？', '割合は「全体を 1 とみると、どれくらいか」。だから、**もとにする量は全体** の数になる。', [{ fig: pctFig(T, sum, `${a.s}"％"`, c.n), note: `$${T.N}$ ${c.n}を $100$ ％ とみると、$${sum}$ ${c.n}は $${a.s}$ ％` }], '半分なら $50$ ％、全部なら $100$ ％。だいたいの大きさと合っているか、確かめよう。') });
-  b.step(a.exact ? calc(`#b{${a.s}}`) : calc0(`≒#b{${a.s}}`), { label: '計算する', desc: a.exact ? `${uq(c, s)}${word}の${c.who}は、全体の $${a.s}$ ％` : `${cutAt(1)}して、全体の $${a.s}$ ％`, fig: pctFig(T, sum, `${a.exact ? '' : '"約"'}${a.s}"％"`, c.n) });
-  if (fuzzy) b.add(calc0(`[${max}/${T.N}]×100${z.eq}${z.s}`), { label: '多いほうも求める', goal: 'はっきりしない分もふくめて求める', desc: `多くても、$${z.s}$ ％`, fresh: true });
+  b.step(calc0(`[#b{${sum}}/#a{${T.N}}]×100`), { label: '全体の数でわる', desc: `$${T.N}$ ${c.n}のうちの $${sum}$ ${c.n}。%にするので $100$ をかける`, fresh: true, fig: pctFig(T, sum, '"何%？"', c.n), why: why('なぜ、全体の数でわるの？', '割合は「全体を 1 とみると、どれくらいか」。だから、**もとにする量は全体** の数になる。', [{ fig: pctFig(T, sum, `${a.s}"%"`, c.n), note: `$${T.N}$ ${c.n}を $100$ % とみると、$${sum}$ ${c.n}は $${a.s}$ %` }], '半分なら $50$ %、全部なら $100$ %。だいたいの大きさと合っているか、確かめよう。') });
+  b.step(a.exact ? calc(`#b{${a.s}}`) : calc0(`≒#b{${a.s}}`), { label: '計算する', desc: a.exact ? `${uq(c, s)}${word}の${c.who}は、全体の $${a.s}$ %` : `${cutAt(1)}して、全体の $${a.s}$ %`, fig: pctFig(T, sum, `${a.exact ? '' : '"約"'}${a.s}"%"`, c.n) });
+  if (fuzzy) b.add(calc0(`[${max}/${T.N}]×100${z.eq}${z.s}`), { label: '多いほうも求める', goal: 'はっきりしない分もふくめて求める', desc: `多くても、$${z.s}$ %`, fresh: true });
   return b.done({
-    answer: fuzzy ? `およそ $${a.s}$ ％以上 $${z.s}$ ％以下（この表だけでは、1つに決まらない）` : `${a.exact ? '' : 'およそ '}$${a.s}$ ％`,
-    check: `全体の半分は $${nMx(Q(T.N, 2), true)}$ ${c.n}。$${sum}$ ${c.n}は、それより${sum * 2 > T.N ? '多い' : sum * 2 < T.N ? '少ない' : '多くも少なくもない'}ので、$50$ ％${sum * 2 > T.N ? 'より大きい' : sum * 2 < T.N ? 'より小さい' : 'になる'}。`,
+    answer: fuzzy ? `およそ $${a.s}$ %以上 $${z.s}$ %以下（この表だけでは、1つに決まらない）` : `${a.exact ? '' : 'およそ '}$${a.s}$ %`,
+    check: `全体の半分は $${nMx(Q(T.N, 2), true)}$ ${c.n}。$${sum}$ ${c.n}は、それより${sum * 2 > T.N ? '多い' : sum * 2 < T.N ? '少ない' : '多くも少なくもない'}ので、$50$ %${sum * 2 > T.N ? 'より大きい' : sum * 2 < T.N ? 'より小さい' : 'になる'}。`,
     doneGoal: '割合が分かった！',
   });
 }
-const pctFig = (T: Tab, n: number, s: string, u: string): Scene => wholeFig({ r: n / T.N, all: `${T.N}"${u}"`, part: `${n}"${u}"`, rel: s, one: '"全体"=100"％"', pen: 'b' });
+const pctFig = (T: Tab, n: number, s: string, u: string): Scene => wholeFig({ r: n / T.N, all: `${T.N}"${u}"`, part: `${n}"${u}"`, rel: s, one: '"全体"=100"%"', pen: 'b' });
 /** ただの文字の「20 m」（目的の文に使う） */
 const uTxt = (u: string, s: string): string => `${s.replace('-', '−')}${/^[a-z]/i.test(u) ? ' ' : ''}${u}`;
 
@@ -533,7 +533,7 @@ function freqRel(T: Tab): KitSolution {
       : why(`合計が ${ts} でも、だいじょうぶ？`, 'だいじょうぶ。**四捨五入で、少しずつふえたり減ったり** したずれが、合計に出ただけ。', [{ lines: T.f.map((x, i) => ({ x, i })).filter(({ x }) => !relEq(x, T.N, F)).slice(0, 3).map(({ x, i }) => eq(`[${x}/${T.N}]`, `${longDec(x, T.N)}→${rs[i]}`)), note: 'もとの分数のままたせば、ちょうど $1$ になる' }, { text: '表の合計の欄には、$1$ と書いておく。' }], 'ずれが $0.02$ より大きいときは、わり算を見なおそう。'),
     quiz: choose('相対度数を、ぜんぶたすといくつになる？', '$1$（四捨五入で、少しずれることもある）', [
       [`$${T.N}$`, 'それは、度数の合計。相対度数は、全体を $1$ とみた割合だよ'],
-      ['$100$', '％で表したときの合計だよ。小数の割合では、いくつかな？'],
+      ['$100$', '%で表したときの合計だよ。小数の割合では、いくつかな？'],
     ]),
   });
   return b.done({
@@ -647,12 +647,12 @@ function freqCrel(T: Tab): KitSolution {
     const last = i === k - 1;
     b.step(calc0(`[#b{${x}}/${T.N}]${ok ? '=' : '≒'}#c{${cs[i]}}`), {
       label: `${i + 1}つめまでの割合`,
-      desc: last ? '最後は、全体を全体でわるので $1$' : `${uq(c, edge(T, i + 1))}未満が、全体の $${cs[i]}$（$${near(Q(x * 100, T.N), 1).s}$ ％）${ok ? '' : `。${cutAt(F.dp)}した`}`,
+      desc: last ? '最後は、全体を全体でわるので $1$' : `${uq(c, edge(T, i + 1))}未満が、全体の $${cs[i]}$（$${near(Q(x * 100, T.N), 1).s}$ %）${ok ? '' : `。${cutAt(F.dp)}した`}`,
       fig: tab(T, { cols: ['f', 'cum', 'crel'], bars: 'stair', fill: { crel: i + 1 }, hot: { [i]: 'c' } }),
       fresh: true,
       ...(i === 0
         ? {
-            why: why('累積相対度数は、何が便利なの？', `「○○ 未満は、全体の何％？」が、**すぐ分かる**。${cntOf(c.n)}のちがう2つを、くらべることもできる。`, [{ fig: tab(T, { cols: ['f', 'cum', 'crel'], bars: 'stair', hot: { [Math.floor(k / 2)]: 'c' } }), note: `${uq(c, edge(T, Math.floor(k / 2) + 1))}未満は、全体の $${cs[Math.floor(k / 2)]}$` }], '相対度数を四捨五入してからたすと、最後が $1$ にならないことがある。**累積度数を求めてからわる** と、ずれない。'),
+            why: why('累積相対度数は、何が便利なの？', `「○○ 未満は、全体の何%？」が、**すぐ分かる**。${cntOf(c.n)}のちがう2つを、くらべることもできる。`, [{ fig: tab(T, { cols: ['f', 'cum', 'crel'], bars: 'stair', hot: { [Math.floor(k / 2)]: 'c' } }), note: `${uq(c, edge(T, Math.floor(k / 2) + 1))}未満は、全体の $${cs[Math.floor(k / 2)]}$` }], '相対度数を四捨五入してからたすと、最後が $1$ にならないことがある。**累積度数を求めてからわる** と、ずれない。'),
           }
         : {}),
     });
@@ -667,7 +667,7 @@ function freqCrel(T: Tab): KitSolution {
 /** 「合計がいちばん近い階級」をえらんだときの一言。じっさいによくあるまちがい */
 const NEAR = (who: string): string => `近いかどうかではないよ。その${who}を、もう数え終わったかどうかを見よう`;
 
-/* ================ 何番目・何％の位置 ================ */
+/* ================ 何番目・何%の位置 ================ */
 
 export function solvePos(p: Pos): KitSolution {
   const { T, side, by } = p,
@@ -697,11 +697,11 @@ export function solvePos(p: Pos): KitSolution {
       upto: nc,
       cell: (key, r) => (key === 'cum' ? (step(r) < nc ? S(acc[step(r)]) : null) : key === 'crel' ? (step(r) < (nr ?? 0) ? rs[step(r)] : null) : undefined),
       ...(hot === undefined ? {} : { hot: { [ord[hot]]: hot === hit ? 'e' : 'b' } }),
-      ...(cut ? { cut: { at: by === 'n' ? qnum(p.n) - 0.5 : qnum(target), label: by === 'n' ? `"${n}番目"` : `${n}％` } } : {}),
+      ...(cut ? { cut: { at: by === 'n' ? qnum(p.n) - 0.5 : qnum(target), label: by === 'n' ? `"${n}番目"` : `${n}%` } } : {}),
     });
   const top = low ? '上' : '下',
     word = low ? c.small : c.big;
-  start(b, T, by === 'n' ? `${from}ほうから ${n}番目が、どの階級かを調べる` : `${from}ほうから ${n}％の位置が、どの階級か調べる`, `${word === from ? '' : `「${word}ほう」は、値が${from}ほう。`}表の、いちばん${top}の階級から数えていく。合計は $${T.N}$ ${c.n}`, tab(T, { bars: 'stair', from: low ? 's' : 'l', upto: 0 }));
+  start(b, T, by === 'n' ? `${from}ほうから ${n}番目が、どの階級かを調べる` : `${from}ほうから ${n}%の位置が、どの階級か調べる`, `${word === from ? '' : `「${word}ほう」は、値が${from}ほう。`}表の、いちばん${top}の階級から数えていく。合計は $${T.N}$ ${c.n}`, tab(T, { bars: 'stair', from: low ? 's' : 'l', upto: 0 }));
   b.group({
     label: `${from}ほうからたす`,
     goal: `${from}階級から順に、合計を出していく`,
@@ -722,7 +722,7 @@ export function solvePos(p: Pos): KitSolution {
       label: `${j + 1}つめの階級まで`,
       desc: j === 0 ? `いちばん${top}の階級に $${T.f[a]}$ ${c.n}` : by === 'n' && j === hit ? `ここまでで $${acc[j]}$ ${c.n}。$${n}$ 番目が、この中に入った` : `ここまでで $${acc[j]}$ ${c.n}`,
       fig: fig(j + 1, null, j, by === 'n'),
-      ...(j === 0 ? { fresh: true, why: why('なぜ、順にたしていくの？', `表には番号が書いていない。でも、${from}階級から順に度数をたすと、**その階級が何番目までか** が分かる。`, [{ fig: fig(Math.min(k, hit + 1), null, hit), note: `点線が ${by === 'n' ? `$${n}$ 番目` : `$${n}$ ％`} の位置。\nどの棒が、点線にとどくかを見る` }]) } : {}),
+      ...(j === 0 ? { fresh: true, why: why('なぜ、順にたしていくの？', `表には番号が書いていない。でも、${from}階級から順に度数をたすと、**その階級が何番目までか** が分かる。`, [{ fig: fig(Math.min(k, hit + 1), null, hit), note: `点線が ${by === 'n' ? `$${n}$ 番目` : `$${n}$ %`} の位置。\nどの棒が、点線にとどくかを見る` }]) } : {}),
     });
   }
   if (by === 'n') {
@@ -747,14 +747,14 @@ export function solvePos(p: Pos): KitSolution {
       doneGoal: '入る階級が分かった！',
     });
   }
-  /* ％の位置：割合にして、はじめてとどく階級をさがす */
+  /* %の位置：割合にして、はじめてとどく階級をさがす */
   b.group({
     label: '合計でわって割合にする',
-    goal: 'ここまでが、全体の何％かを求める',
+    goal: 'ここまでが、全体の何%かを求める',
     desc: `$${T.N}$ でわると、${top}から順に ${list(rs)}`,
-    quiz: choose(`$${n}$ ％の位置は、何とくらべてさがす？`, low ? '累積相対度数' : 'たした数を、合計でわった割合', [
-      ['その階級だけの相対度数', '「ここまでで何％か」が知りたいよ。その階級だけでは、分からないね'],
-      [`$${n}$ 番目`, `$${n}$ ％は割合。全体は $${T.N}$ ${c.n}だよ`],
+    quiz: choose(`$${n}$ %の位置は、何とくらべてさがす？`, low ? '累積相対度数' : 'たした数を、合計でわった割合', [
+      ['その階級だけの相対度数', '「ここまでで何%か」が知りたいよ。その階級だけでは、分からないね'],
+      [`$${n}$ 番目`, `$${n}$ %は割合。全体は $${T.N}$ ${c.n}だよ`],
     ]),
   });
   /* 四捨五入した割合だと、まだとどいていないのに、同じ数に見えることがある。そのときは、もとの数（何人分か）でくらべる */
@@ -769,7 +769,7 @@ export function solvePos(p: Pos): KitSolution {
       desc: blur(j) ? `$${goalR}$ は $${tg}$ ${c.n}分。$${acc[j]}$ ${c.n}では、${j === hit ? 'はじめてとどく' : 'まだとどかない'}` : j === hit ? `$${rs[j]}$。目あての $${goalR}$ に、はじめてとどいた` : `$${rs[j]}$。まだ $${goalR}$ にとどかない`,
       fig: fig(k, j + 1, j),
       fresh: true,
-      ...(j === 0 ? { why: why(`${n}％の位置とは、どういう意味？`, `${from}順にならべて、全体の **${n}％の所に${iru(c.n)}** ${c.who}のこと。`, [{ fig: fig(k, 1, 0), note: `全体 $${T.N}$ ${c.n}を $1$ とみたときの、$${goalR}$ の所に点線がある` }, { lines: ctr(`${T.N}×${goalR}=${nMx(target, true)}`), note: `$${T.N}$ ${c.n}の $${n}$ ％は、$${nMx(target, true)}$ ${c.n}分` }], `「$${n}$ ％」と「$${n}$ 番目」は、ちがう。`) } : {}),
+      ...(j === 0 ? { why: why(`${n}%の位置とは、どういう意味？`, `${from}順にならべて、全体の **${n}%の所に${iru(c.n)}** ${c.who}のこと。`, [{ fig: fig(k, 1, 0), note: `全体 $${T.N}$ ${c.n}を $1$ とみたときの、$${goalR}$ の所に点線がある` }, { lines: ctr(`${T.N}×${goalR}=${nMx(target, true)}`), note: `$${T.N}$ ${c.n}の $${n}$ %は、$${nMx(target, true)}$ ${c.n}分` }], `「$${n}$ %」と「$${n}$ 番目」は、ちがう。`) } : {}),
     });
   }
   const prev = hit > 0 ? rs[hit - 1] : '0';
@@ -779,15 +779,15 @@ export function solvePos(p: Pos): KitSolution {
     desc: byCount ? `$${T.N}×${goalR}=${tg}$ なので、「$${cls(T, i)}$」の階級` : `$${prev}$ と $${rs[hit]}$ の間なので、「$${cls(T, i)}$」の階級`,
     fig: fig(k, hit + 1, hit),
     fresh: true,
-    quiz: choose(`$${n}$ ％の位置が「$${cls(T, i)}$」だと、なぜいえる？`, byCount ? `たした合計が、ここではじめて $${tg}$ ${c.n}分にとどくから` : `ここまでの割合が、はじめて $${goalR}$ にとどくから`, [
+    quiz: choose(`$${n}$ %の位置が「$${cls(T, i)}$」だと、なぜいえる？`, byCount ? `たした合計が、ここではじめて $${tg}$ ${c.n}分にとどくから` : `ここまでの割合が、はじめて $${goalR}$ にとどくから`, [
       [byCount ? `たした合計が、$${tg}$ ${c.n}分にいちばん近いから` : `ここまでの割合が、$${goalR}$ にいちばん近いから`, NEAR(c.who)],
       ['度数がいちばん大きい階級だから', '数える順番は、度数の大きさではなく、値の大きさで決めるよ'],
-      ['表の真ん中にある階級だから', '階級の場所ではなく、そこまでが何％かを見よう'],
+      ['表の真ん中にある階級だから', '階級の場所ではなく、そこまでが何%かを見よう'],
     ]),
   });
   return b.done({
     answer: `$${cls(T, i)}$ の階級`,
-    check: `$${T.N}$ ${c.n}の $${n}$ ％は $${T.N}×${goalR}=${nMx(target, true)}$。${from}ほうから $${Math.ceil(qnum(target) - 1e-9)}$ 番目は、${low ? '累積度数' : 'たした合計'}が $${acc[hit]}$ ${c.n}になる「$${cls(T, i)}$」に出てくる。`,
+    check: `$${T.N}$ ${c.n}の $${n}$ %は $${T.N}×${goalR}=${nMx(target, true)}$。${from}ほうから $${Math.ceil(qnum(target) - 1e-9)}$ 番目は、${low ? '累積度数' : 'たした合計'}が $${acc[hit]}$ ${c.n}になる「$${cls(T, i)}$」に出てくる。`,
     doneGoal: '入る階級が分かった！',
   });
 }

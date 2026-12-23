@@ -132,10 +132,10 @@ const about = (x: number): string => {
 const ropem: Part1 = {
   kind: {
     k: 'ropem',
-    name: '表面の最短きょり',
+    name: '表面の最短距離',
     group: '最短の道',
     sub: '開き方をくらべる',
-    form: 'たて {0} cm、よこ {1} cm、高さ {2} cm の直方体で、\nA から G まで、表面を通る最短のきょりは？',
+    form: 'たて {0} cm、よこ {1} cm、高さ {2} cm の直方体で、\nA から G まで、表面を通る最短の距離は？',
     f: [F1('たて'), F1('よこ'), F1('高さ')],
     ex: [vals('ropem', [2, 4, 3]), vals('ropem', [3, 4, 5]), vals('ropem', [2, 2, 2])],
     note: '通る辺が決まっていないとき。3通りの開き方をくらべる',
@@ -153,13 +153,13 @@ const ropem: Part1 = {
       return { r, R, l1, l2, sh, long, x: hypOf(long, sh), net: boxNet(c(N(w)), c(N(d)), c(N(h)), r) };
     });
     return {
-      text: `${T(d)}・${T(w)}・${T(h)}の直方体の表面の最短きょり`,
-      ask: { text: `たて ${M(d.s)} cm、よこ ${M(w.s)} cm、高さ ${M(h.s)} cm の直方体 $ABCDEFGH$ がある。頂点 $A$ から頂点 $G$ まで、**表面だけ**を通って行くとき、いちばん短いきょりを求めよう。` },
-      start: '表面を通る、いちばん短いきょりを求める',
+      text: `${T(d)}・${T(w)}・${T(h)}の直方体の表面の最短距離`,
+      ask: { text: `たて ${M(d.s)} cm、よこ ${M(w.s)} cm、高さ ${M(h.s)} cm の直方体 $ABCDEFGH$ がある。頂点 $A$ から頂点 $G$ まで、**表面だけ**を通って行くとき、いちばん短い距離を求めよう。` },
+      start: '表面を通る、いちばん短い距離を求める',
       pic: () => mk().solo(),
       solve() {
         const b = steps();
-        b.start(ctr(`AB=${w.s}," "BC=${d.s}," "AE=${h.s}`), { label: '問題の図', goal: '表面を通る、いちばん短いきょりを求める', desc: 'どの辺を通るかは、決まっていない。となり合う2つの面の開き方をくらべる', fig: mk().solo() });
+        b.start(ctr(`AB=${w.s}," "BC=${d.s}," "AE=${h.s}`), { label: '問題の図', goal: '表面を通る、いちばん短い距離を求める', desc: 'どの辺を通るかは、決まっていない。となり合う2つの面の開き方をくらべる', fig: mk().solo() });
         const S = plan.map((p) => nMx(sqOf(p.x), decOf(d, w, h)));
         plan.forEach((p, i) => {
           const to: Look = { labs: { [p.R.long[0]]: p.l1.s, [p.R.long[1]]: p.l2.s, [p.R.short]: p.sh.s } };
@@ -204,7 +204,7 @@ const ropem: Part1 = {
         });
         b.group({ label: '長さになおす', goal: '$AG$ の長さを求める', desc: `$AG=${best.x.s}$`, quiz: chooseVal('$AG$ の長さは、どれ？', M(best.x.s), [[M(S[k]), 'それは2乗した数。長さになおそう'], [M(`${best.l1.s}+${best.l2.s}+${best.sh.s}`), 'それは、辺にそって進む長さだよ'], [M(nMx(Q(sqOf(best.x).n, sqOf(best.x).d * 2))), '√ は、半分にすることではないよ']]) });
         rootRows(b, 'AG', S[k], best.x, new Fig(best.net(1, 1), { ...low, labs: { ...low.labs, AG: { v: best.x.s, pen: 'e', hot: true } } }).solo());
-        return fits(b.done({ answer: cm(best.x.s), check: `短くなるのは、いちばん長い辺だけをまっすぐ残して、短い2つの辺をつなげたとき。${all ? 'この立体は、3つの辺が等しいので、どの道も同じ' : `いちばん長い ${M([w, d, h].reduce((p, q) => (N(q) > N(p) ? q : p)).s)} が、たさずに残っている`}`, doneGoal: 'いちばん短いきょりが求まった！' }));
+        return fits(b.done({ answer: cm(best.x.s), check: `短くなるのは、いちばん長い辺だけをまっすぐ残して、短い2つの辺をつなげたとき。${all ? 'この立体は、3つの辺が等しいので、どの道も同じ' : `いちばん長い ${M([w, d, h].reduce((p, q) => (N(q) > N(p) ? q : p)).s)} が、たさずに残っている`}`, doneGoal: 'いちばん短い距離が求まった！' }));
       },
     };
   },
@@ -384,6 +384,22 @@ const ropec: Part1 = {
             ans = `√{${A2}π^2+${H2}}`;
             val = Math.sqrt((N(circ) * Math.PI) ** 2 + N(h) ** 2);
             b.add(eq('#b{AB′}', ans), { label: '正の平方根をとる', goal: '糸の長さを、√ を使って表す', desc: `$${A2}π^2$ と $${H2}$ は、まとめられない。√ の中は、このままにする`, why: whyPlus('AB′', `${A2}π^2+${H2}`, ans), fig: p.show({ 'BB′': cs, AB: hs, 'AB′': '?' }), quiz: chooseVal('$AB′$ の長さは、どれ？', M(ans), [[M(`${cs}+${hs}`), '√ は、たし算の1つずつには分けられないよ'], [M(`${A2}π^2+${H2}`), 'それは $AB′$ の2乗。長さになおそう']]) });
+            /* √(36π²+64) のように、2つの項に同じ平方数がかかっているときは、2√(9π²+16) まで直すのが答えの形 */
+            const [na, nh] = [sqOf(circ), sqOf(h)];
+            let k = 1;
+            if (na.d === 1 && nh.d === 1) for (let i = 2; i * i <= nh.n; i++) if (na.n % (i * i) === 0 && nh.n % (i * i) === 0) k = i;
+            if (k > 1) {
+              const [a3, h3] = [na.n / (k * k), nh.n / (k * k)];
+              const p3 = `${a3 === 1 ? '' : a3}π^2`;
+              ans = `${k}√{${p3}+${h3}}`;
+              b.add(eq('#b{AB′}', ans), {
+                label: '√の外に出す',
+                goal: '√ の中を、できるだけ簡単にする',
+                desc: `$${A2}$ も $${H2}$ も $${k * k}$ でわれる。$√{${k * k}}=${k}$ を外に出す`,
+                fig: p.show({ 'BB′': cs, AB: hs, 'AB′': '?' }),
+                quiz: chooseVal('√ の中を簡単にすると？', M(ans), [[M(`${k * k}√{${p3}+${h3}}`), `$${k * k}$ は、√ の外に出ると $${k}$ になるよ`], [M(`${k}√{${p3}+${H2}}`), `$${H2}$ のほうも、$${k * k}$ でわろう`]]),
+              });
+            }
           }
         }
         return fits(b.done({ answer: cm(ans), check: `およその数でたしかめる。円周は${about(N(circ) * (byR ? Math.PI : 1))}、高さは${about(N(h) * (hpi ? Math.PI : 1))}、糸は${about(val)}。糸は、円周より長く、2つをたした長さより短い`, doneGoal: 'いちばん短い長さが求まった！' }));

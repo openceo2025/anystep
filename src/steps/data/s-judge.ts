@@ -544,7 +544,7 @@ export function solveAxis(p: Axis): KitSolution {
       pc = near(qmul(qdiv(d0, p.v[f]), Q(100)), 0);
     return b.done({
       answer: `見た目のとおり。${nameL}は、${nameF}の${real.exact ? ' ' : '約 '}$${real.s}$ 倍`,
-      check: `差は $${s[l]}-${s[f]}=${nMx(d0, true)}$。もとの $${s[f]}$ の${pc.exact ? '' : '、およそ'} $${pc.s}$ ％にあたる。`,
+      check: `差は $${s[l]}-${s[f]}=${nMx(d0, true)}$。もとの $${s[f]}$ の${pc.exact ? '' : '、およそ'} $${pc.s}$ %にあたる。`,
       doneGoal: '目もりを確かめて、読みとれた！',
     });
   }
@@ -578,7 +578,7 @@ export function solveAxis(p: Axis): KitSolution {
   const pct = near(qmul(qsub(qdiv(p.v[l], p.v[f]), Q(1)), Q(100)), 0);
   return b.done({
     answer: alike ? `見た目と、あまり変わらない。見た目は${see.exact ? ' ' : '約 '}$${see.s}$ 倍、じっさいは${real.exact ? ' ' : '約 '}$${real.s}$ 倍` : `見た目ほど大きくない。${nameL}は${nameF}の${see.exact ? ' ' : '約 '}$${see.s}$ 倍に見えるけれど、じっさいは${real.exact ? ' ' : '約 '}$${real.s}$ 倍`,
-    check: `差は $${s[l]}-${s[f]}=${nMx(qsub(p.v[l], p.v[f]), true)}$。もとの $${s[f]}$ の${pct.exact ? '' : '、およそ'} $${pct.s}$ ％にあたる。${alike ? '' : `大きく見えたのは、$${ls}$ より下が切りとられているから。`}`,
+    check: `差は $${s[l]}-${s[f]}=${nMx(qsub(p.v[l], p.v[f]), true)}$。もとの $${s[f]}$ の${pct.exact ? '' : '、およそ'} $${pct.s}$ %にあたる。${alike ? '' : `大きく見えたのは、$${ls}$ より下が切りとられているから。`}`,
     doneGoal: '目もりに気づいて、読みとれた！',
   });
 }
@@ -643,7 +643,7 @@ function graphQual(p: Graph): KitSolution {
   b.add([], {
     label: '割合なら帯グラフ',
     goal: '全体の中での割合を見たいとき',
-    desc: '全体を $100$ ％とみて、種類ごとの割合を、帯の長さで表す。円グラフでもよい',
+    desc: '全体を $100$ %とみて、種類ごとの割合を、帯の長さで表す。円グラフでもよい',
     fig: F('band'),
     ms: 1700,
     why: why('グラフは、どうやってえらぶの？', '**何を伝えたいか** で決める。', [{ lines: [eq('"多さをくらべる"', '"棒グラフ"', '→'), eq('"割合を見る"', '"帯グラフ・円グラフ"', '→'), eq('"変化を見る"', '"折れ線グラフ"', '→'), eq('"分布を見る"', '"ヒストグラム"', '→')] }]),

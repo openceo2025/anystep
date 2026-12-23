@@ -264,7 +264,7 @@ const proj: Part1 = {
     const h0 = N(legOf(l, m));
     const [x, z] = shape(N(a), h0);
     const q = x / 2;
-    /* 上が立面図、下が平面図。まん中の線は、画面のさかい目 */
+    /* 上が立面図、下が平面図。真ん中の線は、画面のさかい目 */
     const g = 0.14;
     const cy = -g - q;
     const body: El[] = [

@@ -307,10 +307,10 @@ const lot2 = kd<Lot2>({
     ],
     o: [{ name: '求めるもの', items: (['one', 'both', 'just', 'none'] as const).map((v) => ({ v, t: L2V[v] })) }],
     ex: [vals('lot2', [5, 2], ['one']), vals('lot2', [5, 2], ['just']), vals('lot2', [6, 3], ['both'])],
-    note: 'くじは3本から8本まで。順番にひくときは「くじ引き」をえらぶ',
+    note: 'くじは3本から10本まで。順番にひくときは「くじ引き」をえらぶ',
   },
   read(v) {
-    const n = rInt(v.f[0], 'くじの本数', { min: 3, max: 8 }),
+    const n = rInt(v.f[0], 'くじの本数', { min: 3, max: 10 }),
       w = rInt(v.f[1], '当たりの本数', { min: 1 });
     if (w >= n) throw no(`当たりの本数は、くじの本数（${n}本）より少なくしてください`);
     return { n, w, to: rOpt(v, 0, ['one', 'both', 'just', 'none']) };

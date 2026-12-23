@@ -218,13 +218,13 @@ const POINTS: Point[] = [
   },
   {
     title: '累積度数と、累積相対度数',
-    text: '**累積度数**：いちばん小さい階級から、その階級までの度数の合計。\n**累積相対度数**：累積度数を、度数の合計でわった割合。\n「○○ 未満は何人？ 何％？」に、すぐ答えられる。',
+    text: '**累積度数**：いちばん小さい階級から、その階級までの度数の合計。\n**累積相対度数**：累積度数を、度数の合計でわった割合。\n「○○ 未満は何人？ 何%？」に、すぐ答えられる。',
     lab: {
       params: [{ id: 'i', name: '境目', min: 0, max: 4, step: 1, init: 2, fmt: (i) => `${edge(CUM, i + 1)} m` }],
       scene: ({ i }) => cumFig(CUM, { line: 'full', read: i }),
       say: ({ i }) => {
         const r = near(Q(CUM.cum[i], CUM.N), 2);
-        return `$${edge(CUM, i + 1)}$ m 未満は、$${CUM.cum[i]}$ 人。累積相対度数は $[${CUM.cum[i]}/${CUM.N}]${r.eq}#c{${r.s}}$ で、全体の $${nMx(Math.round((CUM.cum[i] * 100) / CUM.N), true)}$ ％`;
+        return `$${edge(CUM, i + 1)}$ m 未満は、$${CUM.cum[i]}$ 人。累積相対度数は $[${CUM.cum[i]}/${CUM.N}]${r.eq}#c{${r.s}}$ で、全体の $${nMx(Math.round((CUM.cum[i] * 100) / CUM.N), true)}$ %`;
       },
       hint: '境目を動かして、「そこまでに何人いるか」を読んでみよう',
     },

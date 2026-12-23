@@ -34,7 +34,7 @@ export function hisCut(freq: readonly number[]): HisCut {
       }),
   };
 }
-/** 階級の中に、だいたい同じ間かくでちらばっているとして、5つの値を決める（図をかくための値） */
+/** 階級の中に、だいたい同じ間かくで散らばっているとして、5つの値を決める（図をかくための値） */
 export function fiveIn(freq: readonly number[], from: Rat, step: Rat): Five {
   const c = hisCut(freq);
   const at = (r: number): Rat => {

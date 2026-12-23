@@ -139,10 +139,10 @@ const lot = kd<Lot>({
       { name: '求めるもの', items: (['first', 'second', 'both', 'one', 'none', 'fair'] as const).map((v) => ({ v, t: v === 'fair' ? LEV[v] : `${LEV[v]}確率` })) },
     ],
     ex: [vals('lot', [5, 2], ['keep', 'second']), vals('lot', [5, 2], ['keep', 'fair']), vals('lot', [4, 1], ['back', 'one']), vals('lot', [6, 3], ['keep', 'both'])],
-    note: 'くじは8本まで',
+    note: 'くじは10本まで。1本だけひくときは「くじを1本」をえらぶ',
   },
   read(v) {
-    const n = rInt(v.f[0], 'くじの本数', { min: 2, max: 8 }),
+    const n = rInt(v.f[0], 'くじの本数', { min: 2, max: 10 }),
       w = rInt(v.f[1], '当たりの本数', { min: 1 });
     if (w >= n) throw no(`当たりの本数は、くじの本数（${n}本）より少なくしてください`);
     return { n, w, mode: rOpt(v, 0, ['keep', 'back']), to: rOpt(v, 1, ['first', 'second', 'both', 'one', 'none', 'fair']) };
