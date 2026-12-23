@@ -1168,7 +1168,8 @@ export class Prover {
       const nm = (x: string): string => (f.k === 'ang' ? `∠${x}` : x);
       const side = (x: string): string => (f.k === 'ang' ? d.angKey(x) : d.segKey(x));
       const same = !n.by.more || side(n.f.a) === side(f.a);
-      const more = (n.by.more ?? []).map((x) => x.replace('{a}', nm(same ? f.a : f.b!)).replace('{b}', nm(same ? f.b! : f.a)));
+      /* 途中の式に出てくる角は、前の行と同じ書き方で書く（∠ABC と書いた角を、次の行で ∠CBA と書かない） */
+      const more = (n.by.more ?? []).map((x) => (f.k === 'ang' ? x.replace(/∠([A-Z]'?[A-Z]'?[A-Z]'?)/g, (_, y: string) => `∠${said(y)}`) : x).replace('{a}', nm(same ? f.a : f.b!)).replace('{b}', nm(same ? f.b! : f.a)));
       if (!same) more.reverse();
       const num = last ? 0 : ++cnt;
       if (num) no.set(key(f), num);
@@ -2376,7 +2377,7 @@ export function askMissing(p: Proof, m: Move): Quiz[] {
     .map((f): [string, string] => {
       /* 結論は、問題文と同じ書き方で出す（∠BCA を ∠ACB と書くと、結論だと気づけない） */
       if (factKey(d, f) === goal) return [`$${factMx(d, p.goal)}$`, 'それは結論。まだ言えていないので、材料には使えないよ'];
-      return [`$${factMx(d, tidy(d, f))}$`, sim ? 'その2つの辺は、長さがちがうよ。等しい角をさがそう' : 'それが等しいとは、まだ言えていないよ。理由を言えるものをさがそう'];
+      return [`$${factMx(d, tidy(d, f))}$`, sim ? (m.f.k === 'ang' ? 'その2つの辺は、長さがちがうよ。等しい角をさがそう' : 'その2つは、等しくないよ。対応する辺の比をくらべよう') : 'それが等しいとは、まだ言えていないよ。理由を言えるものをさがそう'];
     });
   const rest = c.from.filter((f) => (p.moves.find((x) => factKey(d, x.f) === factKey(d, f) && x.k === 'fact')?.no ?? 99) > (p.moves[i - 1]?.no ?? 0)).length;
   return choose(rest > 1 ? 'ほかに、等しいと言えるのは、どれ？' : `あと1つ、何を使えば${kindOf(c.f)}が言える？`, `$${factMx(d, m.f)}$`, ng);
@@ -3544,7 +3545,10 @@ defineRule('comp', {
   why: (_w, m, now) => ({
     title: 'なぜ、残りの角も等しいの？',
     rule: '**同じ大きさ** から **同じ角** をひくから。残りも、同じ大きさになる。',
-    blocks: [{ fig: now }, { lines: m.more.map((x) => left(x)), note: '右がわが同じだから、2つの角は等しい' }],
+    blocks: [
+      { fig: now, note: '1つの角が2つに分かれていたり、直角三角形の残りの2つの角だったり。どちらの2つも、合わせると同じ大きさになる' },
+      { lines: m.more.map((x) => left(x)), note: '右がわが同じだから、2つの角は等しい' },
+    ],
     warn: 'いきなり「等しい」と書かずに、何度から、どの角をひいたのかを式で書く。',
   }),
 });
@@ -3697,7 +3701,7 @@ export const SIM: Pack = { rules: [similar, similarParts, product] };
       l: Look = { alt: altOf(d, `△${a} と △${b} をならべた図`, []), marks: m.from.map((f): Mark => ({ f, role: 'given' })) };
     return [{ play: [F.apart(a, b, l), F.join(a, b, l)(0.45), F.joined(a, b, { ...l, alt: `△${b} の大きさを変えて、△${a} に重ねたところ` })], note }];
   };
-  const both = (p: Proof, m: Move): string => m.from.map((f) => circled(noOf(p, f))).join('・');
+  const both = (p: Proof, m: Move): string => m.from.map((f) => noOf(p, f)).sort((x, y) => x - y).map(circled).join('・');
   defineCond('aa', {
     text: '2組の角がそれぞれ等しい',
     of: 'sim',

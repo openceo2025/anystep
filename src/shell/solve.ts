@@ -219,6 +219,18 @@ function updateUI(): void {
   $('md-f').setAttribute('aria-pressed', String(APP.fine));
   renderDone(done);
 }
+/** 答えの中に、折り返せない長い式があると、せまい画面でカードからはみ出す。そのときだけ、入る大きさまで小さくする */
+function fitAnswer(): void {
+  const b = document.querySelector<HTMLElement>('#done .done-top b'),
+    ans = b?.querySelector<HTMLElement>('.ans');
+  if (!b || !ans) return;
+  ans.style.fontSize = '';
+  const room = b.closest('.done-card')!.getBoundingClientRect().right - 16;
+  for (let k = 1; k > 0.72; k -= 0.04) {
+    if ([...ans.querySelectorAll('.nw,.im')].every((x) => x.getBoundingClientRect().right <= room + 0.5)) return;
+    ans.style.fontSize = `${(1.06 * (k - 0.04)).toFixed(3)}em`;
+  }
+}
 function renderDone(end: boolean): void {
   const el = $('done');
   /* 中身が同じなら作り直さない（アニメーションの終わりに、押そうとしていたボタンが入れかわらないように） */
@@ -253,6 +265,7 @@ function renderDone(end: boolean): void {
       renderRows();
     };
   }
+  fitAnswer();
   const on = (id: string, f: () => void): void => {
     const b = document.getElementById(id);
     if (b) b.onclick = f;
@@ -685,6 +698,7 @@ export function initSolve<P, S extends ShellState, Sol extends ShellSolution<S>>
   stage = createStage($('sv-fig'), { maxH: () => Math.max(130, window.innerHeight * 0.37) });
   onRefit(() => {
     stage.refit();
+    fitAnswer();
     figRoom();
   });
   $('sv-back').onclick = () => handlers.back(APP.lv);

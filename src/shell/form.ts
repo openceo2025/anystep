@@ -39,7 +39,8 @@ let picked = false;
 let keysNow = '';
 
 const now = (): One => forms[at];
-const valsOf = (f: One): Vals => ({ k: f.kind.k, f: f.ed.F, o: f.o });
+/* 入力の部品は、欄が無い型でも、空の欄を1つ持っている。それを数えてしまうと、「無い型のコード」になって開けない */
+const valsOf = (f: One): Vals => ({ k: f.kind.k, f: f.ed.F.slice(0, f.kind.f.length), o: f.o });
 
 /* ---- 欄と文を描く ---- */
 
@@ -320,7 +321,7 @@ export function setKind(k: string): void {
 /** 解いていた問題を、入力の画面に入れておく（「数を変えてもう一度」のため） */
 export function setForm(v: Vals): void {
   const i = forms.findIndex((f) => f.kind.k === v.k);
-  if (i < 0 || v.f.length !== forms[i].ed.F.length) return;
+  if (i < 0 || v.f.length !== forms[i].kind.f.length) return;
   at = i;
   fill(forms[i], v);
 }
