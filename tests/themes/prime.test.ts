@@ -268,7 +268,7 @@ test('prime：解けない入力は、画面に出せる文で断る', () => {
   throwsUser(theme, 'box', ['5', '5', '5'], ['cut'], '立方体');
   throwsUser(theme, 'box', ['299', '300', '293'], ['join'], '大きくなりすぎ');
   throwsUser(theme, 'sieve', ['50', '10'], [], '大きくしてください');
-  throwsUser(theme, 'sieve', ['1', '900'], [], '100 こまで');
+  throwsUser(theme, 'sieve', ['1', '900'], [], '100 個まで');
   throwsUser(theme, 'divs', ['83160'], ['all'], '個数だけ');
   throwsUser(theme, 'divs', ['2310'], ['all'], '個数だけ');
   throwsUser(theme, 'gcm', ['12'], ['g', 'lad']);

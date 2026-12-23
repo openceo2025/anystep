@@ -268,7 +268,7 @@ export function readPow(s: string): number[] {
   if (parts.length < 2 || parts.some((x) => !/^\d+$/.test(x))) throw new UserError('2×2×3 のように、自然数を × でつないで入れてください');
   const a = parts.map(Number);
   if (a.some((x) => x < 2 || x > 99)) throw new UserError('かける数は、2 から 99 までの自然数にしてください');
-  if (a.length > 10) throw new UserError('かける数は、10こまでにしてください');
+  if (a.length > 10) throw new UserError('かける数は、10個までにしてください');
   return a;
 }
 export function solvePow(ps: readonly number[]): KitSolution {
@@ -304,7 +304,7 @@ export function solvePow(ps: readonly number[]): KitSolution {
     label: '指数で書く',
     goal: 'かけた個数を、右上に小さく書く',
     desc: e > 1 ? `$${p}$ は $${e}$ 個かけているから $${p}^${e < 10 ? e : `{${e}}`}$` : '同じ数がないので、このままでよい',
-    fig: paper([...pileEls(f, PW / 2, 34, pens), txt('nt', at(PW / 2, 66), f.map(([q, k]) => `"${q} が ${k}こ"`).slice(0, 4).join('  "、"  '), { size: 13, pen: 'g' })], 76, `同じ数のカードを重ねた図。${facMx(f)}`),
+    fig: paper([...pileEls(f, PW / 2, 34, pens), txt('nt', at(PW / 2, 66), f.map(([q, k]) => `"${q} が ${k}個"`).slice(0, 4).join('  "、"  '), { size: 13, pen: 'g' })], 76, `同じ数のカードを重ねた図。${facMx(f)}`),
     why: whyPow(p, e),
     quiz: choose('累乗の形で書くと、どれ？', `$${facMx(f)}$`, [
       e > 1 && e !== p ? [`$${f.map((x) => (x[0] === p ? `${p}×${e}` : powMx(x[0], x[1]))).join('×')}$`, `$${p}×${e}$ は、$${p}$ を $${e}$ 個**たした**数だよ`] : null,
@@ -353,7 +353,7 @@ export function solveSieve(a: number, z: number): KitSolution {
     b.add(ctr(gone.length ? (gone.length > 5 ? `${gone.slice(0, 4).join('"、"')}"、"…"、"${gone[gone.length - 1]}` : gone.join('"、"')) : '"新しく消える数はない"'), {
       label: `${p} の倍数を消す`,
       goal: `${p} でわれる数を消す`,
-      desc: `${p >= a ? `$${p}$ は素数だから残す。` : ''}${gone.length ? `$${p}$ より大きい $${p}$ の倍数を消す。新しく消えたのは $${gone.length}$ こ` : `$${p}$ の倍数は、もうぜんぶ消えている`}`,
+      desc: `${p >= a ? `$${p}$ は素数だから残す。` : ''}${gone.length ? `$${p}$ より大きい $${p}$ の倍数を消す。新しく消えたのは $${gone.length}$ 個` : `$${p}$ の倍数は、もうぜんぶ消えている`}`,
       fig: F(p, false, seen),
       ...(p >= a && p === 2 ? { why: whyKeep(2) } : a === 1 && (p === 3 || p === 7) ? { why: whyFrom(p) } : a === 1 && p === 5 ? { why: whyMark(5) } : p === ts[0] ? { why: whySieve() } : a > 1 && (p === 3 || p === 5) ? { why: whyMark(p) } : a > 1 && p > 5 && p <= 13 ? { why: whyFrom(p) } : {}),
       quiz:
@@ -386,7 +386,7 @@ export function solveSieve(a: number, z: number): KitSolution {
     ),
   });
   return b.done({
-    answer: list.length ? `${listMx(list)}（$${list.length}$ こ）` : `$${a}$ から $${z}$ までに、素数はない`,
+    answer: list.length ? `${listMx(list)}（$${list.length}$ 個）` : `$${a}$ から $${z}$ までに、素数はない`,
     check: fake && fake > 1 ? `まちがえやすい数を見直そう。$${fake}=${facMx(factor(fake))}$ だから、$${fake}$ は素数ではない。` : '残った数を、$2$ や $3$ でわってみよう。どれも、わりきれない。',
     doneGoal: list.length ? '素数が見つかった！' : '素数はないと分かった！',
   });

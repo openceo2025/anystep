@@ -111,7 +111,7 @@ export function sameNum(a: string, b: string): boolean {
   };
   /* 「2 だけ」「□ の倍数」のような、数の答えではない文は、くらべない */
   const word = /[ぁ-ん一-龠]/;
-  const tail = (s: string): string => s.replace(/\$[^$]*\$/g, '').replace(/[（）()こ枚回人 ]/g, '');
+  const tail = (s: string): string => s.replace(/\$[^$]*\$/g, '').replace(/[（）()個枚回人 ]/g, '');
   if (word.test(tail(a)) || word.test(tail(b))) return false;
   const x = last(a);
   return x !== null && x === last(b);

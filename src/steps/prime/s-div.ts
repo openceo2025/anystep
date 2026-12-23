@@ -38,7 +38,7 @@ export function solveDivs(n: number, what: 'all' | 'cnt'): KitSolution {
   if (n === 1) {
     b.start(ctr('1'), { label: '問題の数', desc: '$1$ をわりきる自然数を考える', goal, fig: pairsFig(1, [1]) });
     b.add(ctr('1=1×1'), { label: '約数を書き出す', goal: '1 をわりきる数をさがす', desc: '$1$ をわりきる自然数は、$1$ だけ', why: whyPairs(1), quiz: choose('$1$ の約数は？', '$1$ だけ', [['$1$ と $2$', '$1÷2$ は、わりきれないよ'], ['1つもない', '$1÷1=1$ で、わりきれるよ']]) });
-    return b.done({ answer: what === 'all' ? '$1$' : '$1$ こ', check: '$1$ は、約数が1つしかない、ただ1つの自然数。だから素数ではない。', doneGoal: '約数が見つかった！' });
+    return b.done({ answer: what === 'all' ? '$1$' : '$1$ 個', check: '$1$ は、約数が1つしかない、ただ1つの自然数。だから素数ではない。', doneGoal: '約数が見つかった！' });
   }
   b.start(ctr(`${n}`), { label: '問題の数', desc: `$${n}$ をわりきる数が約数。素因数の組み合わせで、もれなく作る`, goal, fig: treeFig(n, flat(f), 0, pens) });
   factorSteps(b, n, pens, { goal: '約数のもとになる、素数を見つける' });
@@ -64,16 +64,16 @@ export function solveDivs(n: number, what: 'all' | 'cnt'): KitSolution {
     b.add(f.length > 1 ? [...(f.length > 5 ? [] : [ctr(f.map(([p, e]) => `(#${pens(p)}{${e}+1})`).join('×'))]), ctr(`${s}=#c{${total}}`)] : ctr(`#${pens(p0)}{${e0}+1}=${total}`), {
       label: f.length > 1 ? 'えらび方をかける' : 'えらび方を数える',
       goal: '約数の個数を求める',
-      desc: f.length > 1 ? `どの組み合わせも、ちがう約数になる。だから $${s}=${total}$（こ）` : `えらび方の数が、そのまま約数の個数。$${total}$ こ`,
-      fig: choiceFig(f, f.length, pens, f.length > 1 ? `${s}=${total}"（こ）"` : `${total}"こ"`),
+      desc: f.length > 1 ? `どの組み合わせも、ちがう約数になる。だから $${s}=${total}$（個）` : `えらび方の数が、そのまま約数の個数。$${total}$ 個`,
+      fig: choiceFig(f, f.length, pens, f.length > 1 ? `${s}=${total}"（個）"` : `${total}"個"`),
       why: whyCount(f, pens),
-      quiz: choose('約数の個数は？', `$${f.length > 1 ? `${s}=` : ''}${total}$（こ）`, [
-        f.length > 1 ? [`$${cnt.join('+')}=${cnt.reduce((x, y) => x + y, 0)}$（こ）`, 'どれとどれを組み合わせてもよいから、たすのではなく、かけるよ'] : null,
-        [`$${f.length > 1 ? `${f.map((x) => x[1]).join('×')}=` : ''}${product(f.map((x) => x[1]))}$（こ）`, '「1枚も使わない」も入れると、指数より1つ多くなるよ'],
-        [`$${total - 1}$（こ）`, '$1$ も、その数自身も約数だよ'],
+      quiz: choose('約数の個数は？', `$${f.length > 1 ? `${s}=` : ''}${total}$（個）`, [
+        f.length > 1 ? [`$${cnt.join('+')}=${cnt.reduce((x, y) => x + y, 0)}$（個）`, 'どれとどれを組み合わせてもよいから、たすのではなく、かけるよ'] : null,
+        [`$${f.length > 1 ? `${f.map((x) => x[1]).join('×')}=` : ''}${product(f.map((x) => x[1]))}$（個）`, '「1枚も使わない」も入れると、指数より1つ多くなるよ'],
+        [`$${total - 1}$（個）`, '$1$ も、その数自身も約数だよ'],
       ]),
     });
-    return b.done({ answer: `$${total}$ こ`, check: ds.length <= 14 ? `書き出してみると、${listMx(ds)}。たしかに $${total}$ こある。` : `小さいほうから $${ds.slice(0, 5).join('"、"')}"、"…$ と、かけて $${n}$ になる組にしていくと、$${total % 2 ? `${(total - 1) / 2}$ 組と1つ` : `${total / 2}$ 組`}できる。`, doneGoal: '約数の個数が分かった！' });
+    return b.done({ answer: `$${total}$ 個`, check: ds.length <= 14 ? `書き出してみると、${listMx(ds)}。たしかに $${total}$ 個ある。` : `小さいほうから $${ds.slice(0, 5).join('"、"')}"、"…$ と、かけて $${n}$ になる組にしていくと、$${total % 2 ? `${(total - 1) / 2}$ 組と1つ` : `${total / 2}$ 組`}できる。`, doneGoal: '約数の個数が分かった！' });
   }
   /* 表で、ぜんぶの組み合わせを作る */
   if (f.length > 1) {
@@ -85,9 +85,9 @@ export function solveDivs(n: number, what: 'all' | 'cnt'): KitSolution {
         label: `${rest.map((x) => x[0]).join(' と ')} で表を作る`,
         goal: '先に、2種類の素数を組み合わせる',
         desc: `まず $${rest.map((x) => x[0]).join('$ と $')}$ だけで作れる約数を、ぜんぶ出す`,
-        quiz: choose(`$${rest.map((x) => x[0]).join('$ と $')}$ だけで作れる約数は、いくつ？`, `$${product(rest.map((x) => x[1] + 1))}$ こ`, [
-          [`$${rest.reduce((s, x) => s + x[1] + 1, 0) === product(rest.map((x) => x[1] + 1)) ? rest.length : rest.reduce((s, x) => s + x[1] + 1, 0)}$ こ`, '表のますの数を考えよう。たて×よこだよ'],
-          [`$${product(rest.map((x) => x[1] + 1)) - 1}$ こ`, 'どちらも使わないとき（$1$）も入れよう'],
+        quiz: choose(`$${rest.map((x) => x[0]).join('$ と $')}$ だけで作れる約数は、いくつ？`, `$${product(rest.map((x) => x[1] + 1))}$ 個`, [
+          [`$${rest.reduce((s, x) => s + x[1] + 1, 0) === product(rest.map((x) => x[1] + 1)) ? rest.length : rest.reduce((s, x) => s + x[1] + 1, 0)}$ 個`, '表のますの数を考えよう。たて×よこだよ'],
+          [`$${product(rest.map((x) => x[1] + 1)) - 1}$ 個`, 'どちらも使わないとき（$1$）も入れよう'],
         ]),
       });
       for (const r of rest.slice(1)) {
@@ -104,10 +104,10 @@ export function solveDivs(n: number, what: 'all' | 'cnt'): KitSolution {
     b.group({
       label: 'かけ算の表をうめる',
       goal: '組み合わせを、もれなく作る',
-      desc: `たて $${s.length}$ とおり、よこ $${top.length}$ とおり。ますは $${s.length}×${top.length}=${total}$ こ`,
-      quiz: choose(`表のますは、いくつになる？`, `$${s.length}×${top.length}=${total}$（こ）`, [
-        [`$${s.length}+${top.length}=${s.length + top.length}$（こ）`, 'たてとよこの、どの組み合わせも1つのますになるよ'],
-        s.length > 1 && top.length > 1 ? [`$${s.length - 1}×${top.length - 1}=${(s.length - 1) * (top.length - 1)}$（こ）`, '$1$ の行と、$1$ の列も数えよう'] : null,
+      desc: `たて $${s.length}$ とおり、よこ $${top.length}$ とおり。ますは $${s.length}×${top.length}=${total}$ 個`,
+      quiz: choose(`表のますは、いくつになる？`, `$${s.length}×${top.length}=${total}$（個）`, [
+        [`$${s.length}+${top.length}=${s.length + top.length}$（個）`, 'たてとよこの、どの組み合わせも1つのますになるよ'],
+        s.length > 1 && top.length > 1 ? [`$${s.length - 1}×${top.length - 1}=${(s.length - 1) * (top.length - 1)}$（個）`, '$1$ の行と、$1$ の列も数えよう'] : null,
       ]),
     });
     const inOne = s.length <= 5;
@@ -117,7 +117,7 @@ export function solveDivs(n: number, what: 'all' | 'cnt'): KitSolution {
   b.add(manyLine(ds), {
     label: '小さい順にならべる',
     goal: 'もれがないかを見ながら、答えを書く',
-    desc: ds.length === 2 ? `$${n}$ は素数だから、約数は $1$ と $${n}$ の2つだけ` : `$1$ と $${n}$ も入れて、ぜんぶで $${ds.length}$ こ`,
+    desc: ds.length === 2 ? `$${n}$ は素数だから、約数は $1$ と $${n}$ の2つだけ` : `$1$ と $${n}$ も入れて、ぜんぶで $${ds.length}$ 個`,
     fig: pairsFig(n, ds),
     why: whyPairs(n),
     quiz: choose(`$${n}$ の約数は、どれ？`, ds.length <= 9 ? listMx(ds) : `${listMx(ds.slice(0, 6))}、…、$${n}$`, [
@@ -392,12 +392,12 @@ export function solveFact(n: number, p: number): KitSolution {
     b.add(ctr(`${n}÷${q}=#${pen}{${c}}${n % q ? `" あまり "${n % q}` : ''}`), {
       label: i === 0 ? `${p} の倍数を数える` : `${q} の倍数を数える`,
       goal: i === 0 ? `${p} が入っている数を見つける` : `${p} が ${i + 1}枚以上入っている数をさがす`,
-      desc: i === 0 ? `$${p}$ の倍数は $${c}$ こ。まず、1枚ずつ数える` : `$${q}$ の倍数は $${c}$ こ。$${p}$ の $${i + 1}$ 枚めが入っている`,
+      desc: i === 0 ? `$${p}$ の倍数は $${c}$ 個。まず、1枚ずつ数える` : `$${q}$ の倍数は $${c}$ 個。$${p}$ の $${i + 1}$ 枚めが入っている`,
       fig: stackFig(n, p, i + 1, pen),
       why: i === 0 ? why0 : whyStack(p, i + 1),
       quiz:
         i === 0
-          ? choose(`$1$ から $${n}$ までに、$${p}$ の倍数はいくつ？`, `$${c}$ こ`, [[`$${c + 1}$ こ`, `$${p}×${c + 1}=${p * (c + 1)}$ は、$${n}$ をこえるよ`], c > 1 ? [`$${c - 1}$ こ`, `$${p}×${c}=${p * c}$ も、$${n}$ 以下だよ`] : null, [`$${p}$ こ`, `$${n}÷${p}$ を計算してみよう`]])
+          ? choose(`$1$ から $${n}$ までに、$${p}$ の倍数はいくつ？`, `$${c}$ 個`, [[`$${c + 1}$ 個`, `$${p}×${c + 1}=${p * (c + 1)}$ は、$${n}$ をこえるよ`], c > 1 ? [`$${c - 1}$ 個`, `$${p}×${c}=${p * c}$ も、$${n}$ 以下だよ`] : null, [`$${p}$ 個`, `$${n}÷${p}$ を計算してみよう`]])
           : choose(`$${q}$ には、$${p}$ が何枚入っている？`, `$${i + 1}$ 枚`, [['$1$ 枚', `$${q}=${Array(Math.min(i + 1, 5)).fill(p).join('×')}${i > 4 ? '×…' : ''}$ と分けられるよ`], [`$${i + 2}$ 枚`, `$${p}$ を何回かけると $${q}$ になるかな`]]),
     });
   });

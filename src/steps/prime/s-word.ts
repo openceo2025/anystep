@@ -161,8 +161,8 @@ export function solveShare({ A, B, r, s }: Share): KitSolution {
   ];
   const b = steps();
   const plain = !r && !s;
-  const word = (v: number): string => (v > 0 ? `$${v}$ こあまる` : v < 0 ? `$${-v}$ こたりない` : 'ちょうど分けられる');
-  b.start([], { label: '図に書く', desc: plain ? `みかん $${A}$ こと、りんご $${B}$ こ。どちらも、あまりなく分ける` : `みかんは ${word(r)}、りんごは ${word(s)}`, goal: 'できるだけ多い人数を求める', fig: shareFig(gs) });
+  const word = (v: number): string => (v > 0 ? `$${v}$ 個あまる` : v < 0 ? `$${-v}$ 個たりない` : 'ちょうど分けられる');
+  b.start([], { label: '図に書く', desc: plain ? `みかん $${A}$ 個と、りんご $${B}$ 個。どちらも、あまりなく分ける` : `みかんは ${word(r)}、りんごは ${word(s)}`, goal: 'できるだけ多い人数を求める', fig: shareFig(gs) });
   if (!plain) {
     const L = (nm: string, X: number, d: number, v: number): Line => eq(`"${nm}"`, d ? `${X}${d > 0 ? '-' : '+'}${Math.abs(d)}=${v}` : `${v}`);
     const W = r > 0 ? whyRemain(A, r) : r < 0 ? whyShort(A, -r) : s > 0 ? whyRemain(B, s) : whyShort(B, -s);
@@ -173,24 +173,24 @@ export function solveShare({ A, B, r, s }: Share): KitSolution {
       desc: 'あまる分はひき、たりない分はたす。すると、ぴったり分けられる数になる',
       fig: shareFig(gs, undefined, { cut: true }),
       why: W,
-      quiz: choose(`${nm}が何こなら、ぴったり分けられる？`, `$${X}${d > 0 ? '-' : '+'}${Math.abs(d)}=${X - d}$（こ）`, [
-        [`$${X}${d > 0 ? '+' : '-'}${Math.abs(d)}=${X + d}$（こ）`, d > 0 ? 'あまった分は、分けていないよ' : 'あと何こあれば、ぴったりになるかな'],
-        [`$${X}$（こ）`, d > 0 ? '$1$ 人分にならずに、あまりが出ているよ' : 'このままでは、たりないよ'],
+      quiz: choose(`${nm}が何個なら、ぴったり分けられる？`, `$${X}${d > 0 ? '-' : '+'}${Math.abs(d)}=${X - d}$（個）`, [
+        [`$${X}${d > 0 ? '+' : '-'}${Math.abs(d)}=${X + d}$（個）`, d > 0 ? 'あまった分は、分けていないよ' : 'あと何個あれば、ぴったりになるかな'],
+        [`$${X}$（個）`, d > 0 ? '$1$ 人分にならずに、あまりが出ているよ' : 'このままでは、たりないよ'],
       ]),
     });
   }
   decide(b, 'g', { line: eq('"人数"', `${a}"と"${c}"の公約数"`), goal: '人数が、どんな数かを考える', desc: `人数は、$${a}$ も $${c}$ もわりきる数。できるだけ多くしたいから、最大公約数`, fig: shareFig(gs, undefined, { cut: true }), why: whyShare(a, c), no: '人数が、ものの数より多くなってしまうよ' });
   rungSteps(b, [a, c], 'g', { fold: true, goal: `${a} と ${c} の最大公約数を求める` });
-  b.add([eq('"人数"', `#c{${g}"人"}`), eq('"みかん"', `${a}÷${g}=${a / g}"（こ）"`), eq('"りんご"', `${c}÷${g}=${c / g}"（こ）"`)], {
+  b.add([eq('"人数"', `#c{${g}"人"}`), eq('"みかん"', `${a}÷${g}=${a / g}"（個）"`), eq('"りんご"', `${c}÷${g}=${c / g}"（個）"`)], {
     label: '1人分を求める',
-    goal: '1人が何こずつもらうかを求める',
-    desc: `$${g}$ 人に、みかんを $${a / g}$ こずつ、りんごを $${c / g}$ こずつ分ける`,
+    goal: '1人が何個ずつもらうかを求める',
+    desc: `$${g}$ 人に、みかんを $${a / g}$ 個ずつ、りんごを $${c / g}$ 個ずつ分ける`,
     fig: shareFig(gs, g),
     why: whyShareOut(g, a, c),
-    quiz: choose('1人がもらう みかんは、何こ？', `$${a}÷${g}=${a / g}$（こ）`, [[`$${g}$ こ`, `$${g}$ は、人数だよ`], [`$${c}÷${g}=${c / g}$（こ）`, 'それは、りんごの数だよ'], [`$${a}-${g}=${a - g}$（こ）`, '同じ数ずつ分けるから、わり算だよ'], [`$${a / g + 1}$ こ`, 'わり算を、もう一度見直そう']]),
+    quiz: choose('1人がもらう みかんは、何個？', `$${a}÷${g}=${a / g}$（個）`, [[`$${g}$ 個`, `$${g}$ は、人数だよ`], [`$${c}÷${g}=${c / g}$（個）`, 'それは、りんごの数だよ'], [`$${a}-${g}=${a - g}$（個）`, '同じ数ずつ分けるから、わり算だよ'], [`$${a / g + 1}$ 個`, 'わり算を、もう一度見直そう']]),
   });
   const back = (X: number, v: number, d: number): string => (d ? `$${g}×${v / g}${d > 0 ? '+' : '-'}${Math.abs(d)}=${X}$` : `$${g}×${v / g}=${X}$`);
-  return b.done({ answer: `$${g}$ 人（みかん $${a / g}$ こ、りんご $${c / g}$ こずつ）`, check: `もどしてみると、みかんは ${back(A, a, r)}、りんごは ${back(B, c, s)}。もとの数になる。`, doneGoal: 'いちばん多い人数が分かった！' });
+  return b.done({ answer: `$${g}$ 人（みかん $${a / g}$ 個、りんご $${c / g}$ 個ずつ）`, check: `もどしてみると、みかんは ${back(A, a, r)}、りんごは ${back(B, c, s)}。もとの数になる。`, doneGoal: 'いちばん多い人数が分かった！' });
 }
 
 /* ---- 最大公約数・最小公倍数から、もとの数を求める ---- */

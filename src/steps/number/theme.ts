@@ -9,13 +9,14 @@ import { points } from './points.ts';
 import { abs, absb, absn, absr, betw, comp, dist } from './s-abs.ts';
 import { basd, base, day, gap, hike } from './s-base.ts';
 import { cyc, lback, lpick, lsign, magic } from './s-letter.ts';
+import { away, orig } from './s-plus.ts';
 import { flip, line, move, opp, read, sign } from './s-line.ts';
 import { cls, dice, janken, set, tz, tz2 } from './s-time.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = Sub<any>;
 /** 入力の画面にならぶ順番 */
-const SUBS: Any[] = [sign, opp, flip, line, read, move, abs, absn, absr, absb, betw, comp, dist, base, basd, day, hike, gap, tz, tz2, dice, janken, cls, set, lsign, lpick, lback, magic, cyc];
+const SUBS: Any[] = [sign, opp, flip, line, read, move, abs, absn, absr, absb, betw, comp, dist, away, base, basd, orig, day, hike, gap, tz, tz2, dice, janken, cls, set, lsign, lpick, lback, magic, cyc];
 const BY = new Map(SUBS.map((s) => [s.kind.k, s]));
 
 /** 同じ型を n 回ならべる（n が大きいほど、よく出る） */
@@ -24,9 +25,9 @@ const LEVELS: Any[][] = [
   /* 1：符号と数直線 */
   [...x(3, sign), ...x(2, opp), ...x(2, flip), ...x(3, line), ...x(3, read), ...x(3, move), ...x(2, cls)],
   /* 2：絶対値と大小 */
-  [...x(2, abs), ...x(2, absn), ...x(3, absr), ...x(2, betw), ...x(4, comp), ...x(2, dist), ...x(1, absb)],
+  [...x(2, abs), ...x(2, absn), ...x(3, absr), ...x(2, betw), ...x(4, comp), ...x(2, dist), ...x(1, absb), ...x(1, away)],
   /* 3：基準とのちがい */
-  [...x(4, base), ...x(3, basd), ...x(3, day), ...x(2, hike), ...x(3, gap)],
+  [...x(4, base), ...x(3, basd), ...x(2, orig), ...x(3, day), ...x(2, hike), ...x(3, gap)],
   /* 4：数の集合と応用 */
   [...x(2, tz), ...x(2, tz2), ...x(2, set), ...x(3, magic), ...x(3, lsign), ...x(1, lpick), ...x(1, lback), ...x(2, cyc), ...x(1, dice), ...x(1, janken)],
 ];

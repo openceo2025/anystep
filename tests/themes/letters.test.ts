@@ -133,6 +133,9 @@ const QTY: Record<string, Q> = {
   digit: ([h, a, b]) => (h || 0) * 100 + a * 10 + b,
   remain: ([d, q, r]) => d * q + r,
   rect: ([a, b], [c]) => (c === 'area' ? a * b : a + b + a + b),
+  left: ([t, a, m]) => t - a * m,
+  trap: ([a, b, h]) => (a * h) / 2 + (b * h) / 2,
+  solid: ([a, b, c]) => a * b * c,
   tri: ([a, h], [c]) => (c === 'tri' ? (a * h) / 2 : a * h),
   circle: ([x], [d, sh, c]) => {
     const r = d === 'r' ? x : x / 2,
@@ -352,4 +355,21 @@ test('letters：解けない入力は、画面に出せる文で断る', () => {
 test('letters：でたらめな入力で見つけた不具合が、もどっていない', () => {
   const ok = (k: string, f: string[], o: string[] = []): void => assert.deepEqual(lintVals(theme, vals(k, f, o)).problems, [], `${k} ${f.join(' ; ')}`);
   ok('pct', ['n', '5'], ['nin', 'wari', 'up']); // 同じ選択肢が2つあった
+});
+
+/* 残りの量・台形・直方体は、教科書の例題にあるのに打てなかった */
+test('letters：残りの量・台形・直方体の体積', () => {
+  for (const [k, f, o, want] of [
+    ['left', ['5', 'x', '3'], ['m'], "$(5-3x)'m'$"],
+    ['left', ['a', '8', 'n'], ['mai'], '$(a-8n)枚$'],
+    ['trap', ['a', 'b', 'h'], [], "$[h(a+b)/2]'cm'^2$"],
+    ['trap', ['9', '3', 'x'], [], "$6x'cm'^2$"],
+    ['solid', ['a', 'a', 'a'], [], "$a^3'cm'^3$"],
+    ['solid', ['a', 'b', '5'], [], "$5ab'cm'^3$"],
+  ] as const) {
+    assert.equal(solveOf(theme, k, [...f], [...o]).answer.replace(/"\s"/g, '').replace(/\^\{(\d)\}/g, '^$1'), want);
+    assert.deepEqual(lintVals(theme, vals(k, [...f], [...o])).problems, []);
+  }
+  throwsUser(theme, 'left', ['5', '2', '3'], ['m'], '文字の式になりません');
+  throwsUser(theme, 'trap', ['a', 'a', '3'], [], '平行四辺形');
 });

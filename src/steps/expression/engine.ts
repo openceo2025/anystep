@@ -498,7 +498,7 @@ export class Calc {
     let rows: Tl[][][],
       from: Map<string, string> | undefined;
     if (k.o === '/' && b.c.n % a) {
-      /* わり切れない：x を等分した1つ分が、何こあるか */
+      /* わり切れない：x を等分した1つ分が、何個あるか */
       const g = gcd(b.c.n, a),
         c = qabs(b.c);
       st.zone(n.id, st.pieces(n.id, b, a, 1, { neg, foot: `[${termMx({ ...b, c })}/${a}]` }));

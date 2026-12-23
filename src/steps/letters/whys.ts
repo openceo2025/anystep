@@ -125,7 +125,7 @@ export const wFrac = (more: boolean): Why =>
 export const wInv: Why = why(
   'なぜ、逆数をかける形にできるの？',
   '分数や小数でわるときは、逆数をかけるかけ算になおせる。',
-  [{ lines: [calc0('6÷[1/2]'), calc('6×2'), calc('12')], note: '6 の中に、$[1/2]$ は 12 こある。2 をかけたのと同じ' }],
+  [{ lines: [calc0('6÷[1/2]'), calc('6×2'), calc('12')], note: '6 の中に、$[1/2]$ は 12 個ある。2 をかけたのと同じ' }],
   '逆数にするのは、÷ のうしろの数だけ。',
 );
 export const wSign: Why = why(

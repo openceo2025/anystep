@@ -276,8 +276,8 @@ interface Rect {
   c: string;
   env: Env;
 }
-const xyFig = (els: El[], h: number, alt: string): Scene => sheet(alt, [() => ({ els, h })]);
-const pts = (a: [number, number][]): P2[] => a.map(([x, y]) => at(x, y));
+export const xyFig = (els: El[], h: number, alt: string): Scene => sheet(alt, [() => ({ els, h })]);
+export const pts = (a: [number, number][]): P2[] => a.map(([x, y]) => at(x, y));
 export const rect: Mod<Rect> = {
   kind: {
     k: 'rect',

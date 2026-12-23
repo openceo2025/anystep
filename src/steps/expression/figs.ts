@@ -237,7 +237,7 @@ export function partBar(n: number, d: number, l: string): Scene[] | null {
   const v = `[${n === 1 ? '' : n}${l}/${d}]`;
   return [
     paper([boxAt('w', x0, y, W, h, { pen: 'a', fill: 0.4, w: 2 }), txt('t', at(x0 + W / 2, y + h / 2), l, { size: 18, pen: 'a' }), txt('r', at(x0 + W + 10, y + h / 2), l, { size: 19, anchor: 'l', pen: 'a' }), cap(`"${l} が 1本"`, 76)], 88, `${l} の帯が1本`),
-    paper([...Array.from({ length: d }, (_, i) => boxAt(`c${i}`, x0 + i * u, y, u, h, { pen: 'a', fill: i < n ? 0.42 : 0.03, w: 1.5, ...(i < n ? {} : { dash: true }) })), txt('r', at(x0 + W + 10, y + h / 2), v, { size: 19, anchor: 'l', pen: 'a', bold: true }), cap(`"${d}等分した ${n}こ分　→　${l} の ${d}分の${n} 倍"`, 76)], 88, `${l} の帯を ${d} 等分した ${n} こ分`),
+    paper([...Array.from({ length: d }, (_, i) => boxAt(`c${i}`, x0 + i * u, y, u, h, { pen: 'a', fill: i < n ? 0.42 : 0.03, w: 1.5, ...(i < n ? {} : { dash: true }) })), txt('r', at(x0 + W + 10, y + h / 2), v, { size: 19, anchor: 'l', pen: 'a', bold: true }), cap(`"${d}等分した ${n}個分　→　${l} の ${d}分の${n} 倍"`, 76)], 88, `${l} の帯を ${d} 等分した ${n} 個分`),
   ];
 }
 

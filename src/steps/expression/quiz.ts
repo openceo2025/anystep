@@ -118,7 +118,8 @@ export function askDist(src: string, k: Rat, ts: readonly Term[], kk: string): Q
     k.n < 0 && ts.length > 1 && [M(some((t, i) => (i ? z(t, qneg(t.c)) : t))), 'うしろの項の符号を、たしかめよう。負の数をかけると、符号が変わるよ'],
     k.n < 0 && [M(some((t) => z(t, qneg(t.c)))), `かけるのは $${kk}$。符号も変わるよ`],
     k.n > 0 && ts.length > 1 && [M(some((t, i) => (i ? z(t, qneg(t.c)) : t))), '正の数をかけても、符号は変わらないよ'],
-    isI(k) && [M(plainMx(ts.map((t) => z(t, qadd(t.c, k))))), 'たすのではなく、かけるよ'],
+    /* 3x+0 のような、だれも書かない式は出さない */
+    isI(k) && ts.every((t) => qadd(t.c, k).n !== 0) && [M(plainMx(ts.map((t) => z(t, qadd(t.c, k))))), 'たすのではなく、かけるよ'],
     ts.length > 1 && [M(some((t, i) => (i ? t : z(t, ts[0].c)))), 'はじめの項にも、かけるよ'],
   ]);
 }

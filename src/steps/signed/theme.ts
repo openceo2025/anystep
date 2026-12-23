@@ -12,12 +12,15 @@ import { dim, dotp, txt, type Scene } from '../../figure/scene.ts';
 import { evalQ, type E } from '../../math/ast.ts';
 import { mWidth, mx, plain, richText } from '../../math/m.ts';
 import { nMx, qnum, sMx } from '../../math/num.ts';
+import { KUFU, makeBun, makeInv, readBun, readInv, solveBun, solveInv, type BunP, type InvP } from './kufu.ts';
 
-export interface P {
+interface CalcP {
+  k: 'calc';
   /** 打ったとおりの式（記法） */
   s: string;
   e: E;
 }
+export type P = CalcP | BunP | InvP;
 
 /* ---- 出題 ---- */
 
@@ -164,6 +167,8 @@ function lv4(t: Tools): string {
       s = `-${t.ri(2, 3)}^2+${inn(-t.pick([3, 6, 12]))}×([1/${p[0]}]-[${t.pick([1, 3, 5].filter((x) => x < p[1]))}/${p[1]}])`;
     } else if (f === 7) s = `${sq()}÷${inn(t.pick([-2, 2, -4, 4]))}-${inn(k(6))}×${inn(k(4))}`;
     else s = `${inn(k(4))}×{${nMx(k(6))}-(${nMx(k(5))}-${t.ri(2, 8)})}`.replace(/[{}]/g, (c) => (c === '{' ? '(' : ')'));
+    /* 3乗をかけ算で書いた行が、1行に入らなくなる組み合わせは出さない */
+    if (s.includes('^3') && s.length > 20) return null;
     const e = rExpr(vals('calc', [s]).f[0], '式');
     let v: Rat;
     try {
@@ -237,19 +242,19 @@ const points: Point[] = [
   },
   {
     title: '項をならべて計算する',
-    text: 'かっことたし算の ＋ を省くと、**項をならべた式**になる。正の項どうし、負の項どうしを先にまとめると、計算がらくになる。',
+    text: 'たし算だけの式にしたときの、1つ1つの数を **項** という。かっことたし算の ＋ を省くと、**項をならべた式**になる。\n正の項どうし、負の項どうしを先にまとめると、計算がらくになる。',
     lines: [calc0('5-(-3)+(-8)-6'), calc('#a{5+3}#e{-8-6}'), calc('#a{8}#e{-14}'), calc('-6')],
     ex: vals('calc', ['5-(-3)+(-8)-6']),
   },
   {
     title: 'かけ算・わり算の符号',
-    text: '**負の数の個数**を数える。**偶数個なら ＋、奇数個なら −**。\nわり算は、わる数を **逆数** にして、かけ算になおせる。',
+    text: '**負の数の個数**を数える。**偶数個なら ＋、奇数個なら −**。\nかけて 1 になる数を **逆数** という（$-6$ の逆数は $-[1/6]$）。わり算は、わる数を逆数にして、かけ算になおせる。',
     lines: [calc0('(#e{-2})×(+3)÷(#e{-6})'), calc('(#e{-2})×(+3)×(#e{-[1/6]})'), calc('#a{+}(2×3×[1/6])'), calc('1')],
     ex: vals('calc', ['(-2)×(+3)÷(-6)']),
   },
   {
     title: '累乗と、かっこ',
-    text: '指数は、**すぐ左にあるものだけ**についている。',
+    text: '同じ数をいくつかかけたものを **累乗** といい、右上の小さい数を **指数** という。\n指数は、**すぐ左にあるものだけ**についている。',
     lines: [calc0('(-3)^2=(-3)×(-3)=9'), calc0('-3^2=-(3×3)=-9')],
     warn: '$3^2$ は $3×3=9$。$3×2=6$ ではないよ。',
     ex: vals('calc', ['-3^2']),
@@ -262,10 +267,10 @@ const points: Point[] = [
   },
   {
     title: '分配法則で、くふうする',
-    text: 'かっこの外の数は、中の**どの数にも**かける。かける前にたすより、らくになることがある。',
+    text: 'かっこの外の数を、中の**どの数にも**かけてよい。これを **分配法則** という。\n逆に、同じ数がかけてあれば、まとめられる。$17×(-9)+3×(-9)=(17+3)×(-9)$',
     lines: [calc0('(-12)×([1/2]-[2/3])'), calc('(-12)×[1/2]+(-12)×(-[2/3])'), calc('-6+8'), calc('2')],
     warn: 'うしろの数にかけるのを、わすれないように。',
-    ex: vals('calc', ['(-12)×([1/2]-[2/3])']),
+    ex: vals('bun', ['(-12)×([1/2]-[2/3])']),
   },
 ];
 
@@ -284,20 +289,29 @@ export const theme: Theme<P> = {
       ex: [vals('calc', ['(-6)+(+9)']), vals('calc', ['4-(-2)^2×3']), vals('calc', ['5-(-3)+(-8)-6']), vals('calc', ['(-[3/4])÷[5/8]']), vals('calc', ['-2^2+(-3)×([1/2]-[5/6])'])],
       note: '負の数は $(-3)$ のように、かっこに入れる',
     },
+    ...KUFU,
   ],
-  make: (lv, t) => vals('calc', [LEVELS[lv - 1](t)]),
+  make: (lv, t) => {
+    /* 逆数はわり算の準備なので3に、くふうする計算は4にまぜる */
+    if (lv === 3 && t.chance(0.08)) return makeInv(t);
+    if (lv === 4 && t.chance(0.25)) return makeBun(t);
+    return vals('calc', [LEVELS[lv - 1](t)]);
+  },
   read(v: Vals): P {
     const e = rExpr(v.f[0], '式');
     const s = nodesStr(v.f[0]);
+    if (v.k === 'inv') return readInv(s, e);
     if (alone(e)) throw new UserError('数が1つだけです。−7＋3 のように、計算する式を入れてください');
     if (mWidth(mx(s)) > 21) throw new UserError('式が長すぎます。2つに分けて入れてください');
     evalQ(e);
-    return { s, e };
+    return v.k === 'bun' ? readBun(s, e) : { k: 'calc', s, e };
   },
-  text: (p) => plain(p.s),
-  ask: (p) => ({ lines: [ctr(p.s)] }),
-  start: () => '計算して、1つの数にする',
+  text: (p) => (p.k === 'inv' ? `${plain(p.s)} の逆数` : plain(p.s)),
+  ask: (p) => (p.k === 'inv' ? { text: `$${p.s}$ の逆数を求めましょう。` } : { ...(p.k === 'bun' ? { text: 'くふうして計算しましょう。' } : {}), lines: [ctr(p.s)] }),
+  start: (p) => (p.k === 'inv' ? 'かけて 1 になる数を求める' : p.k === 'bun' ? 'くふうして、らくに計算する' : '計算して、1つの数にする'),
   solve(p) {
+    if (p.k === 'bun') return solveBun(p);
+    if (p.k === 'inv') return solveInv(p);
     const b = steps();
     const a = new Arith(b, p.e, { fig: true, quiz: true });
     b.start(a.line(), {
@@ -352,7 +366,7 @@ const WHY_PLUS: Why = why(
 );
 
 /** たしかめ：逆の計算でもどる・順にたす・計算した順番 */
-function checkText(p: P, v: Rat, s: string, a: Arith): string {
+function checkText(p: CalcP, v: Rat, s: string, a: Arith): string {
   const e = p.e;
   const num = (x: E): Rat | null => {
     try {

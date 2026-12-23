@@ -115,6 +115,14 @@ function check(v: Vals, ans: string, code: string): void {
       const xs = list(f[1]);
       return near(num(m[0]), xs.reduce((a, b) => a + b) / xs.length, code);
     }
+    case 'away':
+      return same(m.map(num).sort((a, b) => a - b), [n(0) - n(1), n(0) + n(1)].sort((a, b) => a - b), code);
+    case 'orig': {
+      /* 基準を1つずつ動かして、ちがいが合うところをさがすかわりに、足して確かめる */
+      near(num(m[0]) + n(0), n(1), code);
+      if (f[2]) near(num(m[1]) - num(m[0]), n(2), code);
+      return;
+    }
     case 'basd': {
       const xs = list(f[1]).map((d) => n(0) + d);
       const mean = xs.reduce((a, b) => a + b) / xs.length;

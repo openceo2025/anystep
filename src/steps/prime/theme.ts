@@ -64,8 +64,8 @@ const kinds: Kind[] = [
   { k: 'pf', name: '素因数分解', group: G1, sub: '60 を素数のかけ算に', form: '{0} を素因数分解する', f: [I('数')], ex: [vals('pf', [60]), vals('pf', [84]), vals('pf', [360]), vals('pf', [97]), vals('pf', [1024])], note: '$2$ から $100000$ までの自然数', preview: soft((v) => nums([rInt(v.f[0], '数', { min: 2, max: 100000 })], '分ける数')) },
   { k: 'pow', name: '累乗の形で書く', group: G1, sub: '2×2×2×3 を指数で', form: '{0}\nを累乗の形で書く', f: [{ name: 'かけ算の式', ops: '*', size: 'full' }], ex: [vals('pow', ['2×2×2×5×5']), vals('pow', ['3×2×3×2×3']), vals('pow', ['7×7×7'])], note: '自然数を × でつなぐ' },
   { k: 'isp', name: '素数かどうか', group: G1, sub: '91 は素数？', form: '{0} は素数か', f: [I('数')], ex: [vals('isp', [91]), vals('isp', [97]), vals('isp', [51]), vals('isp', [1]), vals('isp', [2027])], note: '$1$ から $100000$ までの自然数' },
-  { k: 'sel', name: '素数をえらぶ', group: G1, sub: '1、2、9、51 のうち素数は', form: '{0} の中から、\n素数をすべてえらぶ', f: [{ name: 'ならべる数', keys: [','], ops: '', size: 'full' }], ex: [vals('sel', ['1,2,9,17,27,51']), vals('sel', ['31,57,61,91']), vals('sel', ['2,15,23,39,49,83,87,97'])], note: '$1,2,9$ のように、コンマで区切って $8$ こまで' },
-  { k: 'sieve', name: '素数を書き出す', group: G1, sub: '1 から 50 までの素数', form: '{0} から {1} までの\n素数をすべて求める', f: [I('はじめの数', 's'), I('終わりの数', 's')], ex: [vals('sieve', [1, 50]), vals('sieve', [1, 100]), vals('sieve', [50, 80]), vals('sieve', [901, 1000])], note: '$1000$ までの、$100$ こ以内の数' },
+  { k: 'sel', name: '素数をえらぶ', group: G1, sub: '1、2、9、51 のうち素数は', form: '{0} の中から、\n素数をすべてえらぶ', f: [{ name: 'ならべる数', keys: [','], ops: '', size: 'full' }], ex: [vals('sel', ['1,2,9,17,27,51']), vals('sel', ['31,57,61,91']), vals('sel', ['2,15,23,39,49,83,87,97'])], note: '$1,2,9$ のように、コンマで区切って $8$ 個まで' },
+  { k: 'sieve', name: '素数を書き出す', group: G1, sub: '1 から 50 までの素数', form: '{0} から {1} までの\n素数をすべて求める', f: [I('はじめの数', 's'), I('終わりの数', 's')], ex: [vals('sieve', [1, 50]), vals('sieve', [1, 100]), vals('sieve', [50, 80]), vals('sieve', [901, 1000])], note: '$1000$ までの、$100$ 個以内の数' },
   { k: 'mul', name: '倍数かどうか', group: G2, sub: '252 は 12 の倍数？', form: '{0} は {1} の倍数か', f: [I('調べる数'), I('もとになる数', 's')], ex: [vals('mul', [252, 12]), vals('mul', [630, 35]), vals('mul', [180, 24])], note: '素因数をくらべて調べる' },
   {
     k: 'divs',
@@ -168,11 +168,11 @@ const kinds: Kind[] = [
     name: '人に分ける',
     group: G4,
     sub: 'できるだけ多くの人に',
-    form: 'みかん {0} こと、りんご {1} こを、\nできるだけ多くの人に等しく分ける。\nみかんは {2} こ {a}、\nりんごは {3} こ {b}',
+    form: 'みかん {0} 個と、りんご {1} 個を、\nできるだけ多くの人に等しく分ける。\nみかんは {2} 個 {a}、\nりんごは {3} 個 {b}',
     f: [I('みかん', 's'), I('りんご', 's'), I('みかんのあまり', 's'), I('りんごのあまり', 's')],
     o: [{ name: 'みかん', items: [{ v: 'over', t: 'あまる' }, { v: 'short', t: 'たりない' }] }, { name: 'りんご', items: [{ v: 'over', t: 'あまる' }, { v: 'short', t: 'たりない' }] }],
     ex: [vals('share', [48, 36, 0, 0], ['over', 'over']), vals('share', [50, 38, 2, 2], ['over', 'over']), vals('share', [51, 33, 3, 3], ['over', 'short'])],
-    note: 'ちょうど分けられるときは、$0$ こあまる とする',
+    note: 'ちょうど分けられるときは、$0$ 個あまる とする',
   },
 ];
 
@@ -188,7 +188,8 @@ function read(v: Vals): P {
   const n = (i: number, name: string, min: number, max: number): number => rInt(v.f[i], name, { min, max });
   switch (v.k) {
     case 'pf': {
-      const a = n(0, '数', 2, 100000);
+      const a = n(0, '数', 0, 100000);
+      if (a < 2) throw new UserError(`${a} は、素数のかけ算では表せません。2 以上の自然数を入れてください`);
       return { text: `${a} を素因数分解`, ask: { text: '素因数分解しよう。', lines: [ctr(`${a}`)] }, start: `${a} を素数だけのかけ算に分ける`, solve: () => solvePf(a) };
     }
     case 'pow': {
@@ -209,7 +210,7 @@ function read(v: Vals): P {
       const a = n(0, 'はじめの数', 1, 1000),
         b = n(1, '終わりの数', 1, 1000);
       if (a >= b) err('終わりの数は、はじめの数より大きくしてください');
-      if (b - a >= 100) err('一度に調べられるのは 100 こまでです。範囲をせまくしてください');
+      if (b - a >= 100) err('一度に調べられるのは 100 個までです。範囲をせまくしてください');
       return { text: `${a} から ${b} までの素数`, ask: { text: `$${a}$ から $${b}$ までの自然数のうち、素数をすべて求めよう。` }, start: '素数でない数を、順に消していく', solve: () => solveSieve(a, b) };
     }
     case 'mul': {
@@ -225,9 +226,9 @@ function read(v: Vals): P {
       if (w === 'all' && a > 1) {
         const s = split(f);
         const side = s.side[1] + 1;
-        if (c > 48 || (f.length > 1 && !gridFits(side, c / side))) err(`${a} の約数は ${c} こもあり、画面に書ききれません。「個数だけ」をえらぶか、もっと小さい数にしてください`);
+        if (c > 48 || (f.length > 1 && !gridFits(side, c / side))) err(`${a} の約数は ${c} 個もあり、画面に書ききれません。「個数だけ」をえらぶか、もっと小さい数にしてください`);
       }
-      return { text: `${a} の約数${w === 'all' ? 'をすべて' : 'の個数'}`, ask: { text: w === 'all' ? `$${a}$ の約数を、すべて求めよう。` : `$${a}$ の約数は、何こあるかな？` }, start: w === 'all' ? `${a} の約数を ぜんぶ見つける` : `${a} の約数の個数を求める`, solve: () => solveDivs(a, w) };
+      return { text: `${a} の約数${w === 'all' ? 'をすべて' : 'の個数'}`, ask: { text: w === 'all' ? `$${a}$ の約数を、すべて求めよう。` : `$${a}$ の約数は、何個あるかな？` }, start: w === 'all' ? `${a} の約数を ぜんぶ見つける` : `${a} の約数の個数を求める`, solve: () => solveDivs(a, w) };
     }
     case 'gcm': {
       const a = readList(v),
@@ -327,7 +328,7 @@ function read(v: Vals): P {
       const at3 = `たて $${A}'cm'$、よこ $${B}'cm'$、高さ $${C}'cm'$ の直方体`;
       return {
         text: `${A}cm×${B}cm×${C}cm の直方体${w === 'cut' ? 'を立方体に分ける' : 'をつんで立方体に'}`,
-        ask: { text: w === 'cut' ? `${at3}を、同じ大きさの立方体に、すき間なく分ける。\n立方体をできるだけ大きくするとき、1辺は何 cm かな？ 立方体は何こできるかな？` : `${at3}の箱を、同じ向きにすき間なくつみ重ねて、立方体を作る。\nいちばん小さい立方体の1辺は何 cm かな？ 箱は何こいるかな？` },
+        ask: { text: w === 'cut' ? `${at3}を、同じ大きさの立方体に、すき間なく分ける。\n立方体をできるだけ大きくするとき、1辺は何 cm かな？ 立方体は何個できるかな？` : `${at3}の箱を、同じ向きにすき間なくつみ重ねて、立方体を作る。\nいちばん小さい立方体の1辺は何 cm かな？ 箱は何個いるかな？` },
         start: w === 'cut' ? 'いちばん大きい立方体の1辺を求める' : 'いちばん小さい立方体の1辺を求める',
         solve: () => solveBox(A, B, C, w),
       };
@@ -360,9 +361,9 @@ function read(v: Vals): P {
       const g = gcdAll([A - q.r, B - q.s]),
         lim = Math.max(r0, s0);
       if (g <= lim) err(`両方をわりきる人数は、多くても ${g} 人です。あまり（たりない数）は、人数より小さいはずなので、数を見直してください`);
-      const w = (nm: string, d: number): string => `${nm}は ${d > 0 ? `$${d}$ こあまり` : d < 0 ? `$${-d}$ こたりなくなり` : 'ちょうど分けられ'}`;
+      const w = (nm: string, d: number): string => `${nm}は ${d > 0 ? `$${d}$ 個あまり` : d < 0 ? `$${-d}$ 個たりなくなり` : 'ちょうど分けられ'}`;
       const how = q.r || q.s ? `${w('みかん', q.r)}、${w('りんご', q.s).replace(/り$/, 'る').replace(/られ$/, 'られる').replace(/なる$/, 'なる')}。` : 'どちらも、あまりなく分けられる。';
-      return { text: `みかん${A}ことりんご${B}こを分ける`, ask: { text: `みかん $${A}$ こと、りんご $${B}$ こを、何人かに同じ数ずつ分ける。\n${how}\n人数をできるだけ多くすると、何人に分けられるかな？` }, start: 'できるだけ多い人数を求める', solve: () => solveShare(q) };
+      return { text: `みかん${A}個とりんご${B}個を分ける`, ask: { text: `みかん $${A}$ 個と、りんご $${B}$ 個を、何人かに同じ数ずつ分ける。\n${how}\n人数をできるだけ多くすると、何人に分けられるかな？` }, start: 'できるだけ多い人数を求める', solve: () => solveShare(q) };
     }
     default:
       return err('この問題は開けませんでした。型をえらびなおしてください');

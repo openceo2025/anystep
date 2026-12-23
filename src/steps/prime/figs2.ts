@@ -25,9 +25,9 @@ export function dotsFig(n: number, rows: number, o: { H?: number; plain?: boolea
       q = i % rows;
     els.push(dotp(`d${i}`, at(x0 + (c + 0.5) * pitch, y0 + (q + 0.5) * pitch), { r, pen: i >= full * rows && !o.plain ? 'e' : ok ? 'c' : 'a', enter: 'none' }));
   }
-  const s = o.plain ? `${n}'こ'` : `${rows}'行' × ${full}'列'${rest ? ` "と、あまり " ${rest}` : ''}`;
+  const s = o.plain ? `${n}"個"` : `${rows}'行' × ${full}'列'${rest ? ` "と、あまり " ${rest}` : ''}`;
   els.push(txt('ct', at(PW / 2, H - 8), s.replace(/'([行列こ])'/g, '"$1"'), { size: 15, bold: true, pen: ok ? 'c' : rest && !o.plain ? 'e' : 'k' }));
-  return paper(els, H + 4, `点 ${n}こを、${rows}行にならべた図。${rest ? `${rest} こあまる` : `${rows}×${full} の長方形になる`}`);
+  return paper(els, H + 4, `点 ${n}個を、${rows}行にならべた図。${rest ? `${rest} 個あまる` : `${rows}×${full} の長方形になる`}`);
 }
 /** ためした素数と、あまりの表。大きい数のとき */
 export function triesFig(n: number, tried: readonly number[], hot: boolean = true): Scene {
@@ -66,7 +66,7 @@ export function sieveFig(a: number, b: number, cut: ReadonlyMap<number, number>,
     els.push(txt(`n${v}`, at(x + cw / 2, y + h / 2), `${v}`, { size, bold: by === undefined, ...(by !== undefined ? { pen: 'g' as Pen, o: hot ? 1 : 0.55 } : win && o.end ? { pen: 'c' as Pen } : {}) }));
     if (hot) els.push(seg(`x${v}`, at(x + 6, y + h - 5), at(x + cw - 6, y + 5), { pen: by === 1 ? 'g' : o.pens(by!), w: 1.8 }));
   }
-  return paper(els, rows * h, `${a} から ${b} までの数の表。消した数は ${cut.size} こ`);
+  return paper(els, rows * h, `${a} から ${b} までの数の表。消した数は ${cut.size} 個`);
 }
 
 /* ---- 約数：えらび方と、かけ算の表 ---- */
@@ -264,7 +264,7 @@ export function shareFig(gs: readonly [Goods, Goods], g?: number, o: { cut?: boo
       id = i ? 'b' : 'a';
     const per = g ? q.n / g : 0;
     const total = q.n + Math.max(0, q.over);
-    els.push(txt(`${id}n`, at(0, y + 20), `"${q.name}"`, { size: 13, bold: true, pen: q.pen, anchor: 'l' }), txt(`${id}c`, at(0, y + 41), `${o.cut || g ? q.n : q.n + q.over}"こ"`, { size: 14, bold: true, anchor: 'l' }));
+    els.push(txt(`${id}n`, at(0, y + 20), `"${q.name}"`, { size: 13, bold: true, pen: q.pen, anchor: 'l' }), txt(`${id}c`, at(0, y + 41), `${o.cut || g ? q.n : q.n + q.over}"個"`, { size: 14, bold: true, anchor: 'l' }));
     els.push(boxAt(`${id}f`, x0, y, w, bh, { pen: 'g', fill: 0.03, w: 1 }));
     if (g) {
       const cw = w / g;
@@ -278,7 +278,7 @@ export function shareFig(gs: readonly [Goods, Goods], g?: number, o: { cut?: boo
             t = k % per;
           els.push(dotp(`${id}d${k}`, at(x0 + cw * (m + 0.5) + ((t % c) - (c - 1) / 2) * p, y + bh / 2 + (Math.floor(t / c) - (r - 1) / 2) * p), { pen: q.pen, r: Math.max(1.2, Math.min(5, p * 0.38)), enter: 'none' }));
         }
-      } else els.push(txt(`${id}p`, at(x0 + w / 2, y + bh / 2), `"1人に" ${per}"こ"`, { size: 16, bold: true, pen: q.pen, box: true }));
+      } else els.push(txt(`${id}p`, at(x0 + w / 2, y + bh / 2), `"1人に" ${per}"個"`, { size: 16, bold: true, pen: q.pen, box: true }));
     } else if (dots) {
       const shown = q.over < 0 && !o.cut ? q.n + q.over : total;
       const c = Math.ceil(Math.sqrt((shown * w) / bh)),
@@ -292,7 +292,7 @@ export function shareFig(gs: readonly [Goods, Goods], g?: number, o: { cut?: boo
   });
   const H = 6 + 2 * bh + 12 + (g ? 26 : 4);
   if (g) els.push(txt('ft', at(x0 + w / 2, H - 9), `${g}"人に分ける"`, { size: 15, bold: true, pen: 'c' }));
-  return paper(els, H, g ? `${g} 人に、${gs[0].name}を ${gs[0].n / g} こずつ、${gs[1].name}を ${gs[1].n / g} こずつ分けた図` : `${gs[0].name}と${gs[1].name}の山`);
+  return paper(els, H, g ? `${g} 人に、${gs[0].name}を ${gs[0].n / g} 個ずつ、${gs[1].name}を ${gs[1].n / g} 個ずつ分けた図` : `${gs[0].name}と${gs[1].name}の山`);
 }
 
 /* ---- 1 から n までの積にふくまれる、素数 p の数 ---- */
@@ -319,6 +319,6 @@ export function stackFig(n: number, p: number, shown: number, pen: Pen): Scene {
       else els.push(dotp(`k${j}-${k}`, at(x, y), { pen, r: Math.max(1.8, r), ...(k === shown ? { hot: true } : {}) }));
     }
   }
-  return paper(els, base + 26, `${p} の倍数 ${m} こに、${p} が何枚ふくまれるかを積んだ図。${shown} 段めまで`);
+  return paper(els, base + 26, `${p} の倍数 ${m} 個に、${p} が何枚ふくまれるかを積んだ図。${shown} 段めまで`);
 }
 export { powMx };

@@ -41,7 +41,7 @@ export interface BarRow {
   rest: number;
   pen: Pen;
 }
-/** 同じ長さの何こ分かと、あまり。cut なら、あまりを切りはなす */
+/** 同じ長さの何個分かと、あまり。cut なら、あまりを切りはなす */
 export function barFig(rows: readonly BarRow[], cut: boolean = false): Scene {
   const x0 = 66,
     XE = PW - 58,
@@ -126,7 +126,7 @@ export function boxFig(A: number, B: number, C: number, s: { a: number; b: numbe
     for (const [i, x] of lines(nb, w).entries()) els.push(seg(`gb${i}`, P(x, 0, 0), P(x, 1, 0), { pen: 'a', w: 1.3 }), seg(`gB${i}`, P(x, 1, 0), P(x, 1, 1), { pen: 'a', w: 1.3 }));
     for (const [i, z] of lines(nc, h).entries()) els.push(seg(`gc${i}`, P(0, z, 0), P(1, z, 0), { pen: 'a', w: 1.3 }), seg(`gC${i}`, P(1, z, 0), P(1, z, 1), { pen: 'a', w: 1.3 }));
     for (const [i, d] of lines(na, dx).entries()) els.push(seg(`ga${i}`, P(0, 1, d), P(1, 1, d), { pen: 'a', w: 1.3 }), seg(`gA${i}`, P(1, 0, d), P(1, 1, d), { pen: 'a', w: 1.3 }));
-    /* 1こ分に色をつける（手前の左上） */
+    /* 1個分に色をつける（手前の左上） */
     const [x, z, d] = [1 / nb, 1 - 1 / nc, 1 / na];
     els.push(f('o1', [P(0, z, 0), P(x, z, 0), P(x, 1, 0), P(0, 1, 0)], 'b', 0.35), f('o2', [P(0, 1, 0), P(x, 1, 0), P(x, 1, d), P(0, 1, d)], 'b', 0.2));
   }

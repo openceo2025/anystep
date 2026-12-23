@@ -10,10 +10,11 @@ import { mean, mrect, mrel } from './mean.ts';
 import { points } from './points.ts';
 import { avg, change, cost, cost2, dist, pct, per, salt, share, speed, time, unit } from './qty1.ts';
 import { circle, digit, rect, remain, sort, stick, tri } from './qty2.ts';
+import { left, solid, trap } from './qty3.ts';
 import { ravg, rbuy, rchange, rcost, rdeal, rnum, roff, rtime, rtwo, rway, rweight } from './rel.ts';
 
 /** 入力の画面にならぶ順番 */
-export const MODS: AnyMod[] = [...FORMS, cost, cost2, change, avg, dist, speed, time, pct, salt, unit, per, share, digit, sort, remain, rect, tri, circle, stick, mean, mrect, mrel, rcost, rbuy, rchange, rdeal, rnum, rway, rtime, ravg, rweight, roff, rtwo];
+export const MODS: AnyMod[] = [...FORMS, cost, cost2, change, avg, dist, speed, time, pct, salt, unit, per, share, left, digit, sort, remain, rect, tri, trap, solid, circle, stick, mean, mrect, mrel, rcost, rbuy, rchange, rdeal, rnum, rway, rtime, ravg, rweight, roff, rtwo];
 const BY = new Map(MODS.map((m) => [m.kind.k, m]));
 
 /** 読みとった問題。k は型の名前、p の形は型ごとにちがう */
@@ -31,7 +32,7 @@ const of = (k: string): AnyMod => {
 const LEVEL: Record<number, AnyMod[][]> = {
   1: [[write], [write], [write], [back]],
   2: [[val1], [val1], [val1], [val2], [val2]],
-  3: [[cost, cost2, change], [cost2, avg], [dist, speed, time], [pct], [pct, salt], [unit], [per, share], [digit, sort, remain], [digit, sort], [rect, tri], [circle], [stick, mean], [mean, mrect]],
+  3: [[cost, cost2, change], [cost2, avg], [dist, speed, time], [pct], [pct, salt], [unit], [per, share], [digit, sort, remain], [digit, sort], [rect, tri], [trap, solid, left], [circle], [stick, mean], [mean, mrect]],
   4: [[rcost], [rcost, rtwo], [rbuy], [rchange, rdeal], [rdeal], [rnum], [rway, rtime], [rtime, ravg], [rweight, roff], [mrel], [mrel]],
 };
 

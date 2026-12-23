@@ -36,8 +36,8 @@ export const whyPrime = (n: number): Why => {
     '素数って、どんな数？',
     '**約数が、1 とその数自身の2つだけ**の自然数。それより小さい数のかけ算には、分けられない。',
     [
-      { play: [dotsFig(7, 1), dotsFig(7, 2), dotsFig(7, 3)], note: '点 $7$ こは、1行にならべるしかない。2行や3行では、あまりが出る。だから $7$ は素数' },
-      ...(d < small ? [{ play: [dotsFig(small, 1), dotsFig(small, d)], note: `点 $${small}$ こは、$${d}$ 行にきれいにならぶ。$${small}=${d}×${small / d}$ と分けられるから、素数ではない` }] : []),
+      { play: [dotsFig(7, 1), dotsFig(7, 2), dotsFig(7, 3)], note: '点 $7$ 個は、1行にならべるしかない。2行や3行では、あまりが出る。だから $7$ は素数' },
+      ...(d < small ? [{ play: [dotsFig(small, 1), dotsFig(small, d)], note: `点 $${small}$ 個は、$${d}$ 行にきれいにならぶ。$${small}=${d}×${small / d}$ と分けられるから、素数ではない` }] : []),
       { lines: ctr('2"、"3"、"5"、"7"、"11"、"13"、"17"、"19"、"…'), note: '小さいほうからならべた素数' },
     ],
     '奇数がぜんぶ素数なのではない。$9=3×3$、$15=3×5$ は素数ではないよ。',
@@ -135,7 +135,7 @@ export function whyStop(n: number, big: number): Why {
     `なぜ、${big} からは ためさなくていいの？`,
     `$${big}×${big}=${big * big}$ が $${n}$ をこえるから。$${big}$ より大きい数でわれるなら、**相手の数はもっと小さい**はず。`,
     [
-      { play: [dotsFig(36, 2), dotsFig(36, 3), dotsFig(36, 4), dotsFig(36, 6), dotsFig(36, 9), dotsFig(36, 12)], note: '点 $36$ こでためすと、$6×6$ をさかいに、同じ形がたおれて出てくるだけ', ms: 1100 },
+      { play: [dotsFig(36, 2), dotsFig(36, 3), dotsFig(36, 4), dotsFig(36, 6), dotsFig(36, 9), dotsFig(36, 12)], note: '点 $36$ 個でためすと、$6×6$ をさかいに、同じ形がたおれて出てくるだけ', ms: 1100 },
       { lines: [calc0('2×18'), calc0('3×12'), calc0('4×9'), calc0('6×6'), calc0('9×4#g{"  （4×9 と同じ）"}'), calc0('12×3#g{"  （3×12 と同じ）"}')] },
       { text: `$${n}$ も同じ。$${big}$ より小さい素数でわれなければ、大きい数でもわれない。` },
     ],
@@ -198,7 +198,7 @@ export function whyCount(f: Fac, pens: Pens): Why {
   const m = product(g.map(([p, e]) => p ** e));
   return why('なぜ、（指数＋1）をかけるの？', '素数ごとに、$0$ 枚から指数の枚数までえらべる。**どれとどれを組み合わせてもよい**から、かけ算になる。', [
     { play: Array.from({ length: side.length + 1 }, (_, i) => gridFig(side, top, i, pp)), note: `$${facMx(g)}=${m}$ なら、たて $${side.length}$ とおり、よこ $${top.length}$ とおりの表になる` },
-    { lines: ctr(`(#${pp.side}{${g[0][1]}+1})×(#${pp.top}{${g[1][1]}+1})=${side.length * top.length}"（こ）"`) },
+    { lines: ctr(`(#${pp.side}{${g[0][1]}+1})×(#${pp.top}{${g[1][1]}+1})=${side.length * top.length}"（個）"`) },
     { text: '表のますの数が、約数の個数。素数が3種類あれば、もう1回かける。' },
   ]);
 }
@@ -312,7 +312,7 @@ export const whyShare = (A: number, B: number): Why => {
     ok = [2, 3, 5, 7].find((d) => g % d === 0 && d < g) ?? 1,
     ng = [2, 3, 5, 7, 11].find((d) => (A % d === 0) !== (B % d === 0)) ?? 13;
   const row = (X: number, d: number) => calc0(`${X}÷${d}=${Math.floor(X / d)}${X % d ? `" あまり "${X % d}` : ''}`);
-  return why('なぜ、公約数をさがすの？', `$${A}$ こも $${B}$ こも、あまりなく分けるには、人数で**両方わりきれる**ことが必要。`, [
+  return why('なぜ、公約数をさがすの？', `$${A}$ 個も $${B}$ 個も、あまりなく分けるには、人数で**両方わりきれる**ことが必要。`, [
     { lines: [row(A, ok), row(B, ok)], note: `$${ok}$ 人なら、どちらもぴったり分けられる` },
     { lines: [row(A, ng), row(B, ng)], note: `$${ng}$ 人だと、うまく分けられない` },
     { text: `だから、人数は $${A}$ と $${B}$ の公約数。「できるだけ多く」だから、その中でいちばん大きいものにする。` },
@@ -320,11 +320,11 @@ export const whyShare = (A: number, B: number): Why => {
 };
 export const whyRemain = (M: number, r: number): Why =>
   why('なぜ、あまりを先にひくの？', 'あまりをのぞいた分は、**ぴったりわりきれる**から。わりきれる形にすると、約数の問題になる。', [
-    { play: [dotsFig(17, 5), dotsFig(15, 5)], note: '$17$ こを $5$ でわると $2$ あまる。$2$ をひいた $15$ なら、ぴったり' },
+    { play: [dotsFig(17, 5), dotsFig(15, 5)], note: '$17$ 個を $5$ でわると $2$ あまる。$2$ をひいた $15$ なら、ぴったり' },
     { lines: ctr(`${M}-${r}=${M - r}`), note: `$${M}$ をわると $${r}$ あまる数は、$${M - r}$ をわりきる` },
   ], 'わる数は、かならず**あまりより大きい**。あまりのほうが大きければ、まだわれるはずだから。');
 export const whyShort = (M: number, r: number): Why =>
-  why('なぜ、たりない分をたすの？', 'あと何こかあれば、**ぴったり分けられる**。たりない分をたすと、わりきれる数になる。', [{ lines: ctr(`${M}+${r}=${M + r}`), note: `$${M}$ こでは $${r}$ こたりない。$${M + r}$ こなら、ぴったり` }], 'たりないときはたす、あまるときはひく。反対にしないように。');
+  why('なぜ、たりない分をたすの？', 'あと何個かあれば、**ぴったり分けられる**。たりない分をたすと、わりきれる数になる。', [{ lines: ctr(`${M}+${r}=${M + r}`), note: `$${M}$ 個では $${r}$ 個たりない。$${M + r}$ 個なら、ぴったり` }], 'たりないときはたす、あまるときはひく。反対にしないように。');
 
 /** 最大公約数・最小公倍数と、もとの2つの数 */
 export const whyGL = (G: number, L: number, A: number): Why => {

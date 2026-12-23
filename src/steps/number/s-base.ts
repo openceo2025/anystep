@@ -108,6 +108,8 @@ export const base: Sub<Base> = {
     const B = rN(v.f[0], '仮平均', { noFrac: true, min: 0, max: 100000 }),
       vs = rNs(v.f[1], 'データ', { noFrac: true, least: 2, most: 8, min: 0, max: 100000 });
     fine([B, ...vs], 'データ');
+    /* 整数のデータに 0.01 のような細かい仮平均だと、ちがいが 94.99 のような数ばかりになり、仮平均を使う意味がなくなる */
+    if (B.q.d > 10 && vs.every((x) => x.q.d === 1)) throw new UserError('仮平均が細かすぎます。データに近い、きりのよい数（100 など）にしてください');
     return { B, vs, u: rOpt(v, 0, CTXK) };
   },
   text: ({ B, vs, u }) => clip(`仮平均 ${T(B.s)}：${vs.map((x) => T(x.s)).join('、')}${u === 'no' ? '' : ` の平均`}`),
