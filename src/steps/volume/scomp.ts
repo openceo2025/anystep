@@ -236,7 +236,7 @@ const sideCone = (f: Fm, name: string, r: Rat, l: Rat, h: Rat | null, pen: 'a' |
     kind: 'cone',
   };
 };
-const sideHalf = (f: Fm, name: string, r: Rat, pen: 'a' | 'd', key: 'side' | 'top'): Side => {
+const sideHalf = (f: Fm, name: string, r: Rat, pen: 'a' | 'd', key: 'side' | 'top' | 'in'): Side => {
   const S = dbl(sq(r));
   return {
     name,
@@ -255,7 +255,7 @@ const sideHalf = (f: Fm, name: string, r: Rat, pen: 'a' | 'd', key: 'side' | 'to
       [`$π×${f.n(r)}^2$`, 'それは、平らな円の面積だよ'],
     ],
     why: () =>
-      why('半球の丸い面は、円いくつ分？', '球の表面積は、同じ半径の円の4つ分。その半分だから、円**2つ分**になる。', [{ lines: [eq('円1つ', f.pi(sq(r))), eq('丸い面', `${f.pi(sq(r))}×2=${f.pi(S)}`)], note: '4つ分の半分は、2つ分' }], '平らな円は、ほかの立体とくっついていて見えない。だから、ここではたさない。'),
+      why('半球の丸い面は、円いくつ分？', '球の表面積は、同じ半径の円の4つ分。その半分だから、円**2つ分**になる。', [{ lines: [eq('円1つ', f.pi(sq(r))), eq('丸い面', `${f.pi(sq(r))}×2=${f.pi(S)}`)], note: '4つ分の半分は、2つ分' }], key === 'in' ? '半球の平らな円の所は、くりぬいたあとの**あな**で、面が無い。だから、ここではたさない。' : '平らな円は、ほかの立体とくっついていて見えない。だから、ここではたさない。'),
   };
 };
 const disk = (f: Fm, name: string, r: Rat, paint: Paint, other?: Rat): Side => ({
@@ -408,6 +408,8 @@ export function compOf(f: Fm, x: CompIn, lab?: Partial<CLab>): { c: Comp; sides:
       return { c: mk(P('cyl', '円柱', 'a', R, h), P('cone', '円錐', 'd', r!, k, l)), sides: () => [sideCone(f, '円錐の側面', r!, l!, k ?? null, 'd', 'top'), sideCyl(f, '円柱の側面', R, h!, 'a', 'side'), ring(f, '輪の面', R, r!, { lid: { pen: 'b', fill: 0.4 } }), disk(f, '底面', R, { base: COL.base })], join: J, where: '円錐の底面が、円柱にのっている所' };
     case 'bore':
       return { c: mk(P('cyl', '円柱', 'a', R, h), P('cone', '円錐', 'd', R, k, l), true), sides: () => [sideCyl(f, '円柱の側面', R, h!, 'a', 'side'), sideCone(f, '穴の中の面', R, l!, k ?? null, 'd', 'in'), disk(f, '底面', R, { base: COL.base })] };
+    case 'scoop':
+      return { c: mk(P('cyl', '円柱', 'a', R, h), P('half', '半球', 'd', R, null), true), sides: () => [sideCyl(f, '円柱の側面', R, h!, 'a', 'side'), sideHalf(f, '穴の中の面', R, 'd', 'in'), disk(f, '底面', R, { base: COL.base })] };
     case 'pipe':
       return { c: mk(P('cyl', '大きい円柱', 'a', R, h), P('cyl', '小さい円柱', 'd', r!, h), true), sides: () => [sideCyl(f, '外の側面', R, h!, 'a', 'side'), sideCyl(f, '穴の側面', r!, h!, 'd', 'in'), ring(f, '輪の面', R, r!, { lid: { pen: 'b', fill: 0.4 }, base: { pen: 'b', fill: 0.3 } }, 2)] };
     default: {
@@ -465,6 +467,11 @@ export function compCheck(f: Fm, x: CompIn, V: Qt): string {
       const H = qadd(h!, qmul(Q(2, 3), R));
       return `半球は、高さが半径の $[2/3]$ の円柱と同じ体積。高さ $${f.n(h!)}+${f.n(qmul(Q(2, 3), R))}=${f.n(H)}$ cm の円柱とみると、$${f.pi(S)}×${f.n(H)}=${v}$ で、同じになった`;
     }
+    case 'scoop': {
+      const e = qmul(Q(2, 3), R),
+        H = qsub(h!, e);
+      return `半球は、高さが半径の $[2/3]$ の円柱と同じ体積。高さ $${f.n(h!)}-${f.n(e)}=${f.n(H)}$ cm の円柱とみると、$${f.pi(S)}×${f.n(H)}=${v}$ で、同じになった`;
+    }
     case 'drop': {
       const H = qadd(qmul(Q(2, 3), R), third(k!));
       return `どちらも同じ底面の円柱になおして考える。高さは $${f.n(qmul(Q(2, 3), R))}+${f.n(third(k!))}=${f.n(H)}$ cm になる。$${f.pi(S)}×${f.n(H)}=${v}$ で、同じになった`;
@@ -518,6 +525,8 @@ export function surfCheckOf(f: Fm, x: CompIn, S: Qt): string {
       return `下の円柱だけなら $${f.pi(cyl(R, h!))}$ になる。上にのせてふえるのは、上の円柱の側面 $${f.pi(qsub(S.c, cyl(R, h!)))}$ だけ。合わせて $${s}$`;
     case 'pipe':
       return `外と穴の側面をまとめると、$2π×(${f.n(R)}+${f.n(r!)})×${f.n(h!)}=${f.pi(qmul(dbl(qadd(R, r!)), h!))}$ になる。これに輪2つ分をたすと $${s}$ で、同じになった`;
+    case 'scoop':
+      return `くりぬく前の円柱は $${f.pi(cyl(R, h!))}$ になる。上の円1つ分がなくなって、半球の丸い面（円2つ分）がふえる。$${f.pi(cyl(R, h!))}+${f.pi(c)}=${s}$ で、同じになった`;
     case 'bore':
       return `くりぬく前の円柱は $${f.pi(cyl(R, h!))}$ になる。上の円がなくなって、穴の中の面がふえる。$${f.pi(cyl(R, h!))}-${f.pi(c)}+${f.pi(qmul(R, l!))}=${s}$ で、同じになった`;
     default:
@@ -530,6 +539,7 @@ export function surfCheckOf(f: Fm, x: CompIn, S: Qt): string {
 const COMB: Record<CombShape, { name: string; desc: (f: Fm, x: CompIn) => string }> = {
   tower: { name: '円柱に円錐をのせた立体', desc: () => '円柱の上に、底面が同じ大きさの円錐がのっている' },
   bore: { name: '円錐をくりぬいた円柱', desc: () => '円柱の上の面から、円錐の形にくりぬいてある' },
+  scoop: { name: '半球をくりぬいた円柱', desc: () => '円柱の上の面から、同じ半径の半球の形にくりぬいてある' },
   pipe: { name: '穴のあいた円柱', desc: () => '円柱のまん中に、円柱の形の穴があいている' },
   drop: { name: '半球に円錐をのせた立体', desc: () => '半球の上に、底面が同じ大きさの円錐がのっている' },
   dome: { name: '円柱に半球をのせた立体', desc: () => '円柱の上に、同じ半径の半球がのっている' },
@@ -549,7 +559,8 @@ export function combIn(p: Of<'comb'>): CompIn {
     case 'drop':
       return { form: 'drop', name, R: a!, k: b, l: c };
     case 'dome':
-      return { form: 'dome', name, R: a!, h: b };
+    case 'scoop':
+      return { form: p.s, name, R: a!, h: b };
     default:
       return { form: 'twin', name, R: a!, k: b, h: c, l: d, m: p.x[4] };
   }

@@ -451,7 +451,7 @@ export function volSteps(b: Builder, f: Fm, plan: Plan, fig: ColFig, H: Rat, o: 
       : plan.face === '長方形' || plan.face === '正方形'
         ? `下の#b{${plan.face}}を底面とみる。その形が、上まで続いている`
         : o.lie
-          ? `平行で、形も大きさも同じ2つの面が底面。たおれていても、#b{${plan.face}}が底面になる`
+          ? `平行で、同じ形の2つの面が底面。横にたおしても、#b{${plan.face}}が底面になる`
           : `平行で、形も大きさも同じ2つの面が底面。ここでは#b{${plan.face}}`,
     quiz: first ? baseQuiz(o, plan) : formQuiz(),
     fig: fig.bases(),
@@ -662,8 +662,8 @@ export function cylSurface(b: Builder, f: Fm, r: Rat, h: Rat, fig: CylFig, want:
       [`$${f.n(h)}$（円柱の高さ）`, '高さは、長方形のたての長さになるよ'],
     ]),
   });
-  b.step(eq('横', `2π×${f.n(r)}`), { label: '円周の式を書く', desc: `円周は $2π×$半径。底面の円のまわりが、そのまま横の長さになる`, ...fig.roll(b.figure!, f.u(C)), why: whyRoll(f, r, fig.rolls([0, 0.35, 0.7, 1], f.u(C))) });
-  b.step(eq('横', f.u(C)), { label: '横の長さを計算する', desc: `$2×${f.n(r)}=${f.n(C.c)}$ だから、$${f.pi(C.c)}$` });
+  b.step(eq('横', `2π×${f.n(r)}`), { label: '円周の式を書く', desc: `円周は $2π×$半径。底面の円のまわりが、そのまま横の長さになる`, ...fig.roll(b.figure!, `2π×${f.n(r)}'cm'`), why: whyRoll(f, r, fig.rolls([0, 0.35, 0.7, 1], `2π×${f.n(r)}'cm'`)) });
+  b.step(eq('横', f.u(C)), { label: '横の長さを計算する', desc: `$2×${f.n(r)}=${f.n(C.c)}$ だから、$${f.pi(C.c)}$`, fig: fig.net({ hi: 'edge', c: f.u(C) }) });
   b.group({
     label: '側面積を求める',
     goal: 'たて×横 で、#a{側面積}を求める',

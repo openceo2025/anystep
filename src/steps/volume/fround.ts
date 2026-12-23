@@ -104,6 +104,10 @@ export class CylFig {
   start(o: { half?: boolean } = {}): Scene {
     return put(this.f3, [round('c', this.R, this.R, this.H), this.labels(o)], '円柱の見取図。底面の半径と高さが書いてある');
   }
+  /** 底面積だけが分かっている図 */
+  given(S: string): Scene {
+    return put(this.f3, [round('c', this.R, this.R, this.H, { top: BASE }), this.labels({ r: false }), txt('S', this.top, S, { pen: 'b', bold: true, size: 15 })], '円柱の見取図。底面積と高さが書いてある');
+  }
   bases(): Scene {
     return put(this.f3, [round('c', this.R, this.R, this.H, { base: { pen: 'b', fill: 0.24 }, top: BASE }), this.labels({ half: true })], '円柱の、上と下の円に色をつけた図');
   }
@@ -257,6 +261,10 @@ export class ConeFig {
   }
   start(o: { half?: boolean } = {}): Scene {
     return put(this.f0, [round('c', this.R, 0, this.H), this.labels(o)], '円錐の見取図。底面の半径・高さ・母線が書いてある');
+  }
+  /** 底面積だけが分かっている図 */
+  given(S: string): Scene {
+    return put(this.f0, [round('c', this.R, 0, this.H, { base: BASE }), this.labels({ r: false, l: false }), txt('S', [0, -this.R * SP * 0.48], S, { pen: 'b', bold: true, size: 15 })], '円錐の見取図。底面積と高さが書いてある');
   }
   /** 同じ底面・同じ高さの円柱を重ねる */
   ghost(o: { hi?: boolean } = {}): Scene {

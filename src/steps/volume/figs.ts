@@ -3,8 +3,8 @@
  * 図の大きさは「見やすい形」にとどめる（とても細長い立体は、少しずんぐりさせて描く）。数字は、いつも本当の長さを書く。
  * 図のわく（view と h）は、文字まで全部入るいちばん大きい縮尺を、fit が自動で決める。
  * わくの中に余白もふくめてあるので、図から図へ動くとき、縮尺もなめらかに変わる。 */
-import { bounds, centroid, lerpP, RAD, type P2 } from '../../figure/geom.ts';
-import { arc, circ, curve, dim, dotp, ease, frameAt, labelOf, labelRect, poly, sceneHeight, seg, transform, txt, type El, type Pen, type Scene, type View } from '../../figure/scene.ts';
+import { bounds, centroid, lerpP, RAD, signedArea, type P2 } from '../../figure/geom.ts';
+import { arc, circ, curve, dim, dotp, ease, frameAt, labelOf, labelRect, poly, sceneHeight, seg, transform, txt, type El, type Pen, type PolyEl, type Scene, type SegEl, type View } from '../../figure/scene.ts';
 import { add3, far3, openCone, openCyl, openPyr, prism, pyramid, solidEls, view3, type Cam, type P3, type Solid, type SolidOpt } from '../../figure/solid.ts';
 import { mHeight, mWidth, mx } from '../../math/m.ts';
 
@@ -330,12 +330,6 @@ export const cross =
     const f = frameAt(a, b, u);
     return { view: f.view, h: lerp(a.h ?? 200, b.h ?? 200, ease(u)), pad: b.pad, alt: b.alt, els: f.els.map(({ e, draw }) => (draw < 1 ? ({ ...e, o: (e.o ?? 1) * draw } as El) : e)) };
   };
-/** そのまま待つ */
-export const hold =
-  (s: Scene): Part =>
-  () =>
-    s;
-
 /* ---- 部品の見た目を、まとめて変える ---- */
 
 type Tone = { pen?: Pen; o?: number; fill?: number; w?: number; hot?: boolean };
@@ -349,7 +343,7 @@ export const tone = (els: readonly El[], f: (id: string) => Tone | null | undefi
   });
 /** ぜんぶをうすくする（o をかける） */
 export const faint = (els: readonly El[], o: number): El[] => (o >= 1 ? [...els] : els.map((e) => ({ ...e, o: (e.o ?? 1) * o })));
-export const recolor = (els: readonly El[], pen: Pen): El[] => els.map((e) => ({ ...e, pen }) as El);
+
 
 /* ---- 文字 ---- */
 
@@ -375,7 +369,7 @@ export const leftBy = (v: string, size: number = 15): number => -wide(v, size) /
 export const wide = (v: string, size: number = 15): number => mWidth(mx(v)) * size;
 /** わくの縮尺（図の 1 が何 px か） */
 export const scaleOf = (f: Frame): number => (FULL_W - 2 * PAD) / (f.view.x1 - f.view.x0);
-export const mid2 = (a: P2, b: P2): P2 => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+
 
 /* ---- まるい立体（円柱・円錐・円錐の上を切り取った形） ---- */
 
@@ -514,8 +508,11 @@ export class Prism {
   readonly h: number;
   readonly lie: boolean;
   readonly cam: Cam;
-  constructor(base: readonly P2[], h: number, lie: boolean = false, cam?: Cam) {
+  /** 弧を細かい線でかいた所（何番の点から何番の点までか） */
+  readonly soft?: readonly [number, number];
+  constructor(base: readonly P2[], h: number, lie: boolean = false, cam?: Cam, soft?: readonly [number, number]) {
     this.b = [...base];
+    this.soft = soft;
     this.h = h;
     this.lie = lie;
     this.cam = cam ?? (lie ? CAML : CAM3);
@@ -541,7 +538,55 @@ export class Prism {
   }
   els(id: string, o: SolidOpt & { phi?: number; z0?: number; z1?: number } = {}): El[] {
     const { phi, z0, z1, ...rest } = o;
-    return solidEls(id, this.solid({ phi, z0, z1 }), { cam: this.cam, ...rest });
+    const out = solidEls(id, this.solid({ phi, z0, z1 }), { cam: this.cam, ...rest });
+    return this.soft ? this.smooth(id, out, rest.cam ?? this.cam, phi, z0 ?? 0, z1 ?? this.h) : out;
+  }
+  /** 弧の所を、なめらかなまがった面にする：たての辺は輪郭だけをのこし、細かい面と線は、つながったもの1つにまとめる */
+  private smooth(id: string, els: readonly El[], cam: Cam, phi: number | undefined, z0: number, z1: number): El[] {
+    const [s, e] = this.soft!,
+      n = this.b.length,
+      vis = new Set(this.seen(cam, phi)),
+      by = new Map(els.map((x) => [x.id, x])),
+      gone = new Set<string>();
+    const at = (i: number, z: number): P2 => this.at(this.b[i % n], z, cam, phi);
+    const key = (i: number, j: number, up: boolean): string => {
+      const [a, b] = [i % n, j % n].sort((x, y) => x - y);
+      return `${id}-e${a + (up ? n : 0)}-${b + (up ? n : 0)}`;
+    };
+    /* たての辺：見える面と見えない面のさかいだけが、輪郭になる */
+    for (let i = s + 1; i < e; i++) if (vis.has(i - 1) === vis.has(i)) gone.add(`${id}-e${i}-${i + n}`);
+    const lines: El[] = [],
+      sides = new Map<string, El>();
+    /* 同じ見え方がつづく所を、1つにまとめる */
+    const runs = (same: (i: number) => string, put: (i: number, j: number) => void): void => {
+      for (let i = s; i < e; ) {
+        let j = i + 1;
+        while (j < e && same(j) === same(i)) j++;
+        put(i, j);
+        i = j;
+      }
+    };
+    const span = (i: number, j: number): number[] => Array.from({ length: j - i + 1 }, (_, k) => i + k);
+    for (const up of [false, true]) {
+      const get1 = (i: number): SegEl | undefined => by.get(key(i, i + 1, up)) as SegEl | undefined;
+      runs(
+        (i) => `${!!get1(i)}${!!get1(i)?.dash}`,
+        (i, j) => {
+          const g = get1(i);
+          for (let k = i; k < j; k++) gone.add(key(k, k + 1, up));
+          if (g) lines.push(curve(`${id}-${up ? 'ct' : 'cb'}${i}`, span(i, j).map((k) => at(k, up ? z1 : z0)), { w: g.w, dash: g.dash, pen: g.pen }));
+        },
+      );
+    }
+    runs(
+      (i) => `${by.has(`${id}-f${i + 2}`)}${vis.has(i)}`,
+      (i, j) => {
+        const g = by.get(`${id}-f${i + 2}`) as PolyEl | undefined;
+        for (let k = i + 1; k < j; k++) gone.add(`${id}-f${k + 2}`);
+        if (g) sides.set(g.id, { ...g, p: [...span(i, j).map((k) => at(k, z0)), ...span(i, j).reverse().map((k) => at(k, z1))] });
+      },
+    );
+    return [...els.filter((x) => !gone.has(x.id)).map((x) => sides.get(x.id) ?? x), ...lines];
   }
   /** 手前に見えている側面の辺（番号 i は、底面の辺 i→i+1） */
   private seen(cam: Cam, phi?: number): number[] {
@@ -562,7 +607,14 @@ export class Prism {
     const cam = o.cam ?? this.cam,
       vis = this.seen(cam),
       n = this.b.length;
-    return zs.flatMap((z, k) => vis.map((i) => seg(`${id}-k${k}x${i}`, this.at(this.b[i], z, cam), this.at(this.b[(i + 1) % n], z, cam), { w: 1.1, pen: o.pen ?? 'b', o: o.o ?? 0.55, enter: 'fade' })));
+    const [s, e] = this.soft ?? [0, 0],
+      look = { w: 1.1, pen: o.pen ?? 'b', o: o.o ?? 0.55, enter: 'fade' } as const;
+    const arcs = vis.filter((i) => i >= s && i < e);
+    return zs.flatMap((z, k): El[] => [
+      ...vis.filter((i) => i < s || i >= e).map((i) => seg(`${id}-k${k}x${i}`, this.at(this.b[i], z, cam), this.at(this.b[(i + 1) % n], z, cam), look)),
+      /* 弧の所は、1本のまがった線でかく（見える所は、ひとつながり） */
+      ...(arcs.length ? [curve(`${id}-k${k}s`, [...arcs, arcs[arcs.length - 1] + 1].map((i) => this.at(this.b[i % n], z, cam)), look)] : []),
+    ]);
   }
 }
 /** 何だんに分けて見せるか：1 cm ずつ（多すぎるときは、まとめて）。disp は図の高さ、real は本当の高さ */
@@ -678,7 +730,7 @@ export function netCone(id: string, r: number, l: number, t: number, o: { open?:
 }
 /** 角柱の側面を、よこ1列にひらく。底面の 0→1 の辺の上の面は、動かない。
  *  へこみのある形（階段の形）もひらけるように、曲がる向きを左右どちらも見る（solid.ts の openTube は、へこみの無い形だけ） */
-export function netTube(id: string, base: readonly P2[], h: number, t: number, cam0: Cam = CAM3): NetFig {
+export function netTube(id: string, base: readonly P2[], h: number, t: number, cam0: Cam = CAM3, soft?: readonly [number, number]): NetFig {
   const n = base.length;
   const cam: Cam = { yaw: cam0.yaw * (1 - t), pitch: cam0.pitch * (1 - t) };
   const L = base.map((p, i) => Math.hypot(base[(i + 1) % n][0] - p[0], base[(i + 1) % n][1] - p[1]));
@@ -694,11 +746,20 @@ export function netTube(id: string, base: readonly P2[], h: number, t: number, c
     pts.push([q[0] + L[i] * Math.cos(a), q[1] + L[i] * Math.sin(a)]);
   }
   const w = (Math.PI / 2) * t;
-  const fs: { id: string; pen: Pen; p: P3[] }[] = base.map((_, i) => {
-    const p = pts[i],
-      q = pts[i + 1];
-    return { id: `${id}-s${i}`, pen: 'a', p: [[p[0], p[1], 0], [q[0], q[1], 0], [q[0], q[1], h], [p[0], p[1], h]] };
-  });
+  const fs: { id: string; pen: Pen; p: P3[] }[] = [];
+  const wall = (i: number, j: number): P3[] => {
+    const u = pts.slice(i, j + 1);
+    return [...u.map((p): P3 => [p[0], p[1], 0]), ...[...u].reverse().map((p): P3 => [p[0], p[1], h])];
+  };
+  const [s0, s1] = soft ?? [0, 0];
+  const front = (i: number): boolean => signedArea(wall(i, i + 1).map((p) => view3(p, cam))) > 0;
+  for (let i = 0; i < n; ) {
+    /* 弧の所は、同じ向きに見える面を1つにまとめて、まがった面にする */
+    let j = i + 1;
+    if (i >= s0 && i < s1) while (j < Math.min(s1, n) && front(j) === front(i)) j++;
+    fs.push({ id: `${id}-s${i}`, pen: 'a', p: wall(i, j) });
+    i = j;
+  }
   fs.push(
     { id: `${id}-b`, pen: 'b', p: base.map((p): P3 => [p[0], p[1] * Math.cos(w), -p[1] * Math.sin(w)]) },
     { id: `${id}-t`, pen: 'b', p: base.map((p): P3 => [p[0], p[1] * Math.cos(w), h + p[1] * Math.sin(w)]) },

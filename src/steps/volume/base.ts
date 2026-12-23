@@ -3,7 +3,7 @@
  * 体積や面積は「有理数」か「有理数 × π」のどちらかになる。π は最後まで π のまま書く（中1 の約束）ので、
  * 数は { c: 有理数, pi: π がつくか } の組（Qt）で持ち、3.14 にはしない。 */
 import { UserError } from '../../core/step.ts';
-import { sceneProblems } from '../../figure/scene.ts';
+import { sceneProblems, type Scene } from '../../figure/scene.ts';
 import { Q, qadd, qdiv, qeq, qmul, qneg, qsub, type Rat } from '../../core/rational.ts';
 import { choose, steps, type Builder } from '../../kit/build.ts';
 import { calc, calc0, ctr, eq, lineMinWidth, say, type Line } from '../../kit/line.ts';
@@ -20,7 +20,7 @@ export type { Builder, Line, Quiz, Rat };
 /** 求めるもの：v 体積、s 表面積、l 側面積 */
 export type Want = 'v' | 's' | 'l';
 export type RevShape = 'rect' | 'rtri' | 'semi' | 'quar' | 'trap' | 'trapb' | 'ell' | 'rectri' | 'dtri' | 'ring' | 'qrect' | 'qtri';
-export type CombShape = 'tower' | 'bore' | 'pipe' | 'drop' | 'dome' | 'twin';
+export type CombShape = 'tower' | 'bore' | 'pipe' | 'drop' | 'dome' | 'twin' | 'scoop';
 export type P = {
   /** 小数で打った数があるか（あれば、答えもできるだけ小数で書く） */
   dec: boolean;
@@ -32,7 +32,8 @@ export type P = {
   | { k: 'ell'; W: Rat; T: Rat; a: Rat; h: Rat; H: Rat; w: 'v' | 's' }
   | { k: 'stair'; W: Rat; T: Rat; n: number; H: Rat; w: 'v' | 's' }
   | { k: 'cyl'; r: Rat; d: boolean; h: Rat; w: Want }
-  | { k: 'area'; s: 'pri' | 'cone'; S: Rat; h: Rat }
+  | { k: 'pie'; r: Rat; g: Rat; h: Rat; w: 'v' | 's' }
+  | { k: 'area'; s: 'pri' | 'cone'; S: Qt; h: Rat }
   | { k: 'pyr'; a: Rat; h: Rat | null; l: Rat | null; w: Want }
   | { k: 'tpyr'; a: Rat; h: Rat; H: Rat | null; l: Rat | null; w: Want }
   | { k: 'cone'; r: Rat; d: boolean; h: Rat | null; l: Rat | null; w: Want }
@@ -78,9 +79,6 @@ export const pi = (c: Rat | number): Qt => qt(c, true);
 export const tAdd = (a: Qt, b: Qt): Qt => ({ c: qadd(a.c, b.c), pi: a.pi });
 export const tSub = (a: Qt, b: Qt): Qt => ({ c: qsub(a.c, b.c), pi: a.pi });
 export const tMul = (a: Qt, k: Rat): Qt => ({ c: qmul(a.c, k), pi: a.pi });
-/** だいたいの大きさ（図やたしかめに使う） */
-export const tNum = (a: Qt): number => qnum(a.c) * (a.pi ? Math.PI : 1);
-
 export const sq = (a: Rat): Rat => qmul(a, a);
 export const half = (a: Rat): Rat => qdiv(a, Q(2));
 export const dbl = (a: Rat): Rat => qmul(a, Q(2));
@@ -90,7 +88,6 @@ export const THIRD: Rat = Q(1, 3);
 
 export type Unit = 'cm' | 'cm2' | 'cm3';
 const UNIT: Record<Unit, string> = { cm: "'cm'", cm2: "'cm'^2", cm3: "'cm'^3" };
-export const uMx = (u: Unit): string => UNIT[u];
 /** 数を、記法・文章・ただの文字にする。dec は、割り切れるとき小数で書くか */
 export class Fm {
   readonly dec: boolean;
@@ -114,9 +111,6 @@ export class Fm {
   /** ただの文字の量 */
   pq = (a: Qt): string => (a.pi ? (qeq(a.c, Q(1)) ? 'π' : `${a.c.d === 1 || (this.dec && !nMx(a.c, true).startsWith('[')) ? this.p(a.c) : `${a.c.n}/${a.c.d} `}π`) : this.p(a.c));
 }
-/** かけ算に数を置くとき、負や分数でも読みちがえないように（この単元では正の数だけなので、そのまま） */
-export const color = (p: string, s: string): string => `#${p}{${s}}`;
-
 /* ---- 約分 ---- */
 
 /** [1/k] × A × B … の、約分した形。nums は整数の因数（pi つきは、うしろに π をつけて書く）。色も指定できる。
@@ -162,8 +156,9 @@ export function fits(sol: KitSolution): void {
     (s) =>
       s.lines.some(long) ||
       [...s.label].length > 18 ||
-      (s.fig && sceneProblems(s.fig).length > 0) ||
-      s.why?.blocks.some((b) => ('lines' in b ? (Array.isArray(b.lines) ? b.lines : [b.lines]).some(long) : 'fig' in b ? sceneProblems(b.fig).length > 0 : 'play' in b ? b.play.some((x) => sceneProblems(x).length > 0) : false)),
+      s.why?.blocks.some((b) => 'lines' in b && (Array.isArray(b.lines) ? b.lines : [b.lines]).some(long)),
   );
-  if (bad || sol.S.filter((s) => !s.mid).length > MAX_ROWS) throw new UserError('けた数が多くて、途中の式や図が画面に入りません。もう少し小さい数や、きりのよい数にしてください');
+  if (bad || sol.S.filter((s) => !s.mid).length > MAX_ROWS) throw new UserError('けた数が多くて、途中の式が画面に入りません。もう少し小さい数や、きりのよい数にしてください');
+  const out = (f: Scene): boolean => sceneProblems(f).length > 0;
+  if (sol.S.some((s) => (s.fig && out(s.fig)) || s.why?.blocks.some((b) => ('fig' in b ? out(b.fig) : 'play' in b ? b.play.some(out) : false)))) throw new UserError('図の中に、数や文字が入りきりません。けた数を少なくするか、長さどうしのちがいを小さくしてください');
 }

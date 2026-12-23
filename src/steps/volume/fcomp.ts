@@ -48,7 +48,7 @@ import {
 } from './figs.ts';
 import type { Shot } from './fprism.ts';
 
-export type Form = 'cyl' | 'cone' | 'ball' | 'half' | 'tower' | 'bore' | 'pipe' | 'drop' | 'dome' | 'two' | 'cap' | 'twin' | 'frus';
+export type Form = 'cyl' | 'cone' | 'ball' | 'half' | 'tower' | 'bore' | 'pipe' | 'drop' | 'dome' | 'two' | 'cap' | 'twin' | 'frus' | 'scoop';
 /** 長さ（本当の値）。R 下（外）の半径、r 上（穴）の半径、h 下の立体の高さ、k 上の立体（くりぬく立体）の高さ */
 export interface Dims {
   R: number;
@@ -74,7 +74,7 @@ const RR = 3;
 const SP = Math.sin(CAMR.pitch * RAD),
   CP = Math.cos(CAMR.pitch * RAD);
 /** くりぬく形か */
-const HOLE: readonly Form[] = ['bore', 'pipe'];
+const HOLE: readonly Form[] = ['bore', 'pipe', 'scoop'];
 
 export class CompFig {
   readonly form: Form;
@@ -96,7 +96,11 @@ export class CompFig {
     /* 円柱・円錐だけのときは、fround.ts の図と同じ高さにする（回転したあと、その図へつなぐため） */
     else if (form === 'cyl') h = 2 * RR * clamp(h / (2 * RR), 0.36, 1.45);
     else if (form === 'cone') h = clamp(h || RR * 1.4, RR * 0.7, RR * 2.5);
-    else {
+    /* 半球をくりぬいた円柱：穴のふかさは、半径と同じ */
+    else if (form === 'scoop') {
+      k = RR;
+      h = h > RR + 1e-6 ? clamp(h, RR * 1.18, 7) : RR;
+    } else {
       /* 高すぎ・低すぎは、見やすい高さにとどめる（図は正確ではない） */
       const inner = form === 'bore' || form === 'frus';
       const tot = inner ? h : h + (form === 'drop' || form === 'dome' ? RR * 0.9 : 0) + k;
@@ -125,6 +129,7 @@ export class CompFig {
       case 'drop':
         return RR;
       case 'frus':
+      case 'scoop':
         return this.h - this.k;
       default:
         return this.h;
@@ -134,6 +139,7 @@ export class CompFig {
   private get gap(): number {
     switch (this.form) {
       case 'bore':
+      case 'scoop':
         return this.k + 0.7;
       case 'pipe':
         return this.h + 0.7;
@@ -200,6 +206,11 @@ export class CompFig {
         A.push(...round('H', 0, R, k, { at: [0, 0, h - k], dash: true, side: p.in ?? { fill: 0.1, pen: 'g' } }).filter((e) => !/-t[bt]$/.test(e.id)));
         if (off) B.push(...round('B', 0, R, k, { at: [0, 0, h - k + dz], side: p.top ?? { pen: 'd', fill: 0.22 }, top: { pen: p.top?.pen ?? 'd', fill: 0.18 } }));
         break;
+      case 'scoop':
+        A.push(...cyl('A', R, h, 0, { side: p.side, base: p.base, top: p.lid ?? { fill: 0 } }));
+        A.push(...ball('H', R, { at: [0, 0, h], half: 'down', dash: true, back: 'none', side: p.in ?? { fill: 0.1, pen: 'g' } }).filter((e) => e.id !== 'H-bt'));
+        if (off) B.push(...ball('B', R, { at: [0, 0, h + dz], half: 'down', side: p.top ?? { pen: 'd', fill: 0.22 }, flat: { pen: p.top?.pen ?? 'd', fill: 0.18 } }));
+        break;
       case 'pipe':
         A.push(...cyl('A', R, h, 0, { side: p.side, base: p.base, top: p.lid ?? { fill: 0 } }));
         A.push(...round('H', r, r, h, { dash: true, side: p.in ?? { fill: 0.1, pen: 'g' } }).filter((e) => !/-t[bt]$/.test(e.id)));
@@ -254,7 +265,7 @@ export class CompFig {
       if (form === 'cyl') rad('R', h * CP, R, lab.R, -11);
       else if (form === 'ball') rad('R', R * CP, R, lab.R, -12);
       else if (form === 'drop' || form === 'twin') rad('R', jb, R, lab.R, 12);
-      else if (form === 'bore') rad('R', h * CP, R, lab.R, -11);
+      else if (form === 'bore' || form === 'scoop') rad('R', h * CP, R, lab.R, -11);
       else rad('R', 0, R, lab.R, 11);
     }
     if (lab.r && !no('r')) {
@@ -368,9 +379,9 @@ export class CompFig {
       else if (lab.h && form !== 'frus') out.push(dim('hh', [R, h * CP], [R, 0], lab.h, { pen: 'c', off: 17, size: 14 }));
     }
     if (hi !== 'A') {
-      const rb = form === 'tower' || form === 'drop' || form === 'dome' || form === 'twin' || form === 'bore' ? R : r;
+      const rb = form === 'tower' || form === 'drop' || form === 'dome' || form === 'twin' || form === 'bore' || form === 'scoop' ? R : r;
       const rv = rb === R && form !== 'two' && form !== 'cap' && form !== 'pipe' && form !== 'frus' ? lab.R : lab.r;
-      if (form === 'bore') rad('q', (zb + k) * CP, rb, rv ?? '', 'top');
+      if (form === 'bore' || form === 'scoop') rad('q', (zb + k) * CP, rb, rv ?? '', 'top');
       else if (form === 'pipe' || form === 'two') rad('q', (zb + (form === 'pipe' ? h : k)) * CP, rb, rv ?? '', 'top');
       else rad('q', zb * CP, rb, rv ?? '', 'end');
       const kv = lab.k ?? (form === 'bore' || form === 'pipe' ? lab.h : undefined);
@@ -415,7 +426,7 @@ export class CompFig {
   private get midB(): number {
     const { form, h, k } = this,
       z = this.zB + this.gap;
-    return form === 'bore' ? z + k * 0.62 : form === 'pipe' ? h * 0.4 + z : form === 'dome' ? z + RR * 0.45 : form === 'two' ? z + k * 0.45 : z + k * 0.24;
+    return form === 'bore' || form === 'scoop' ? z + k * 0.62 : form === 'pipe' ? h * 0.4 + z : form === 'dome' ? z + RR * 0.45 : form === 'two' ? z + k * 0.45 : z + k * 0.24;
   }
   /** もとの形にもどして、答えを書く */
   join(from: Scene, v: string): Shot {
@@ -424,7 +435,7 @@ export class CompFig {
     const paint: Paint = this.hole ? { side: { pen: 'a', fill: 0.24 }, in: { pen: 'g', fill: 0.06 } } : { side: { pen: 'a', fill: 0.26 }, top: { pen: 'a', fill: 0.26 } };
     const alt = `${this.name}の体積を書いた図`;
     if (this.form === 'frus') return this.leave(from, v);
-    const y = this.hole ? (this.form === 'bore' ? Math.max((this.h - this.k) * 0.5, 0.75) : this.h * 0.42) : this.zB * 0.5 + (this.form === 'drop' ? 0.6 : 0.2);
+    const y = this.hole ? (this.form === 'bore' || this.form === 'scoop' ? Math.max((this.h - this.k) * 0.5, 0.75) : this.h * 0.42) : this.zB * 0.5 + (this.form === 'drop' ? 0.6 : 0.2);
     const at = (u: number): Scene => {
       const s = 1 - ease(ramp(u, 0, 0.7));
       const els = this.body({ paint, sep: s });
@@ -468,6 +479,8 @@ export class CompFig {
         return [[0, 0], [R, 0], [R, h], [0, h + k]];
       case 'bore':
         return [[0, 0], [R, 0], [R, h], [0, h - k]];
+      case 'scoop':
+        return [[0, 0], [R, 0], ...arcP(0, -90, h)];
       case 'pipe':
         return [[r, 0], [R, 0], [R, h], [r, h]];
       case 'two':
@@ -490,6 +503,7 @@ export class CompFig {
     switch (form) {
       case 'cyl':
       case 'bore':
+      case 'scoop':
         return [[R, 0], [R, h]];
       case 'tower':
       case 'dome':

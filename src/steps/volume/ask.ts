@@ -3,6 +3,8 @@ import type { Ask } from '../../kit/theme.ts';
 import { dbl, Fm, qeq, type P, type Qt, type Rat, type Want } from './base.ts';
 import { projName } from './sback.ts';
 import { combName, REV } from './scomp.ts';
+import { areaName } from './scone.ts';
+import { pieName } from './spie.ts';
 
 const W: Record<Want, string> = { v: '体積', s: '表面積', l: '側面積' };
 
@@ -39,8 +41,10 @@ function sentence(p: P, f: Fm): string {
       return `同じ大きさの段が ${p.n} だんある、階段の形の立体がある。横は全体で ${t(p.W)}、たては全体で ${t(p.T)}、はばは ${t(p.H)}。\nこの立体の${W[p.w]}を求めよう。`;
     case 'cyl':
       return `底面の${p.d ? `直径が ${t(dbl(p.r))}` : `半径が ${t(p.r)}`}、高さが ${t(p.h)} の円柱がある。\nこの円柱の${W[p.w]}を求めよう。`;
+    case 'pie':
+      return `底面が、半径 ${t(p.r)}${pieName(p.g) === '半円の柱' ? ' の半円' : `、中心角 $${f.n(p.g)}°$ のおうぎ形`}で、高さが ${t(p.h)} の柱がある。\nこの立体の${W[p.w]}を求めよう。`;
     case 'area':
-      return `底面積が ${f.tu(p.S, 'cm2')}、高さが ${t(p.h)} の${p.s === 'pri' ? '五角柱' : '五角錐'}がある。\nこの立体の体積を求めよう。`;
+      return `底面積が ${f.tu(p.S, 'cm2')}、高さが ${t(p.h)} の${areaName(p)}がある。\nこの立体の体積を求めよう。`;
     case 'pyr':
       return `底面が1辺 ${t(p.a)} の正方形で、${list([p.h ? `高さが ${t(p.h)}` : '', p.l ? `側面の三角形の高さが ${t(p.l)}` : ''])} の正四角錐がある。\nこの正四角錐の${W[p.w]}を求めよう。`;
     case 'tpyr':
@@ -144,6 +148,8 @@ function combText(p: Extract<P, { k: 'comb' }>, f: Fm): string {
       return `半径 ${t(a)} の半球の上に、底面が同じ大きさで、${list([b ? `高さ ${t(b)}` : '', c ? `母線 ${t(c)}` : ''])} の円錐をのせた立体がある。`;
     case 'dome':
       return `底面の半径 ${t(a)}、高さ ${t(b)} の円柱の上に、同じ半径の半球をのせた立体がある。`;
+    case 'scoop':
+      return `底面の半径 ${t(a)}、高さ ${t(b)} の円柱から、同じ半径の半球をくりぬいた立体がある。`;
     default:
       return `底面の半径が ${t(a)} の2つの円錐を、底面でくっつけた立体がある。上の円錐は ${list([b ? `高さ ${t(b)}` : '', d ? `母線 ${t(d)}` : ''])}、下の円錐は ${list([c ? `高さ ${t(c)}` : '', e ? `母線 ${t(e)}` : ''])}。`;
   }
@@ -170,8 +176,10 @@ export function titleOf(p: P): string {
       return `${p.n}だんの階段の形の${W[p.w]}`;
     case 'cyl':
       return `円柱（${p.d ? `直径${c(dbl(p.r))}` : `半径${c(p.r)}`}・高さ${c(p.h)}）の${W[p.w]}`;
+    case 'pie':
+      return `${pieName(p.g)}（半径${c(p.r)}${pieName(p.g) === '半円の柱' ? '' : `・中心角${f.p(p.g)}°`}・高さ${c(p.h)}）の${W[p.w]}`;
     case 'area':
-      return `底面積${f.p(p.S)}cm²・高さ${c(p.h)}の${p.s === 'pri' ? '五角柱' : '五角錐'}の体積`;
+      return `底面積${f.pq(p.S)}cm²・高さ${c(p.h)}の${areaName(p)}の体積`;
     case 'pyr':
       return `正四角錐（底面の1辺${c(p.a)}・${p.w === 'v' ? `高さ${c(p.h)}` : `側面の高さ${c(p.l)}`}）の${W[p.w]}`;
     case 'tpyr':

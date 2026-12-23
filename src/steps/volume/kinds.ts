@@ -8,7 +8,7 @@ import type { Builder } from '../../kit/build.ts';
 import type { Kind } from '../../kit/theme.ts';
 import { rExpr, rNum, rOpt, type Vals } from '../../kit/vals.ts';
 import { toPoly } from '../../math/poly.ts';
-import { half, pi, Q, qadd, qdiv, qeq, qmul, qnum, qt, sq, vals, Fm, type BackR, type CombShape, type P, type Qt, type Rat, type RevShape } from './base.ts';
+import { half, Q, qadd, qdiv, qeq, qmul, qnum, qt, sq, vals, Fm, type BackR, type CombShape, type P, type Qt, type Rat, type RevShape } from './base.ts';
 import type { Scene } from './figs.ts';
 import { solveOf } from './solve.ts';
 import { radiusOf } from './sback.ts';
@@ -27,7 +27,8 @@ interface Rd {
   /** 角度 */
   deg: (i: number) => Rat;
   /** 面積や体積（π がついてもよい） */
-  qty: (i: number) => Qt;
+  /** π がついてもよい量。bare は、空の欄の見本に π をつけない */
+  qty: (i: number, bare?: boolean) => Qt;
   o: <T extends string>(i: number, ok: readonly T[]) => T;
 }
 type Nums = (number | null)[];
@@ -96,6 +97,7 @@ const SHAPES: { v: CombShape; t: string }[] = [
   { v: 'drop', t: '半球の上に円錐' },
   { v: 'twin', t: '2つの円錐' },
   { v: 'bore', t: '円柱から円錐をくりぬく' },
+  { v: 'scoop', t: '円柱から半球をくりぬく' },
   { v: 'pipe', t: '円柱から円柱をくりぬく' },
 ];
 /** 組み合わせた立体で、ア〜オが表す長さ */
@@ -105,6 +107,7 @@ export const COMB_F: Record<CombShape, string[]> = {
   pipe: ['外の円の半径', '穴の円の半径', '高さ'],
   drop: ['半球の半径', '円錐の高さ', '円錐の母線'],
   dome: ['底面の半径', '円柱の高さ'],
+  scoop: ['底面の半径', '円柱の高さ'],
   twin: ['底面の半径', '上の円錐の高さ', '下の円錐の高さ', '上の円錐の母線', '下の円錐の母線'],
 };
 const KANA = ['ア', 'イ', 'ウ', 'エ', 'オ'];
@@ -133,7 +136,7 @@ const REV_BASE: Record<RevShape, Nums> = {
   qrect: [3, 5, null, null, null],
   qtri: [3, 4, 5, null, null],
 };
-const COMB_BASE: Record<CombShape, Nums> = { tower: [3, 5, 4, 5, null], bore: [3, 6, 4, 5, null], pipe: [5, 2, 6, null, null], drop: [3, 4, 5, null, null], dome: [3, 5, null, null, null], twin: [4, 3, 3, 5, 5] };
+const COMB_BASE: Record<CombShape, Nums> = { tower: [3, 5, 4, 5, null], bore: [3, 6, 4, 5, null], pipe: [5, 2, 6, null, null], drop: [3, 4, 5, null, null], dome: [3, 5, null, null, null], scoop: [3, 5, null, null, null], twin: [4, 3, 3, 5, 5] };
 
 /** 回転体：できる立体の長さが、つじつまの合うものか */
 function ckRev(p: P): void {
@@ -233,6 +236,9 @@ function ckComb(p: P): void {
     case 'dome':
       get(1);
       break;
+    case 'scoop':
+      if (less(get(1), x[0]!)) throw no(`${n[1]}は、${n[0]}と同じか、それより長くしてください。短いと、底に穴があいてしまいます`);
+      break;
     default:
       if (S) {
         get(3);
@@ -302,9 +308,14 @@ const DEFS: Def[] = [
       f: [L('上底'), L('下底'), L('台形の高さ'), L('左の辺'), L('右の辺'), L('柱の高さ')],
       o: [VS],
       ex: [vals('trap', [4, 10, 4, 5, 5, 8], ['v']), vals('trap', [3, 6, 4, 4, 5, 10], ['s']), vals('trap', [5, 7, 3, '', '', 6], ['v'])],
-      note: '体積だけなら、ほかの2辺は空のままでよい。',
+      note: '体積だけなら、ほかの2辺は空のままでよい。図は、長いほうの底辺を下にかく。',
     },
-    rd: (g) => ({ k: 'trap', c: g.len(0), a: g.len(1), h: g.len(2), p: g.opt(3), q: g.opt(4), H: g.len(5), w: g.o(0, vs), dec: g.dec }),
+    /* 上底のほうが長いときは、上下をひっくり返した図でかく（長いほうが下。左右の辺は、そのまま） */
+    rd: (g) => {
+      const [x, y] = [g.len(0), g.len(1)],
+        up = less(y, x);
+      return { k: 'trap', c: up ? y : x, a: up ? x : y, h: g.len(2), p: g.opt(3), q: g.opt(4), H: g.len(5), w: g.o(0, vs), dec: g.dec };
+    },
     ck: (p) => {
       if (p.k !== 'trap') return;
       if (p.w === 's') {
@@ -399,17 +410,41 @@ const DEFS: Def[] = [
   },
   {
     kind: {
+      k: 'pie',
+      name: '底面がおうぎ形の柱',
+      group: '柱',
+      sub: '円柱を切り分けた形・半円の柱',
+      form: '底面は、半径 {0} cm、\n中心角 {1}° のおうぎ形。\n高さ {2} cm の柱の {a}',
+      f: [L('底面の半径'), L('中心角'), L('柱の高さ')],
+      o: [VS],
+      ex: [vals('pie', [6, 60, 10], ['v']), vals('pie', [6, 120, 10], ['s']), vals('pie', [4, 180, 9], ['s'])],
+      note: '底面が半円のときは、中心角を 180 にする。中心角は 180° まで。',
+    },
+    rd: (g) => ({ k: 'pie', r: g.len(0), g: g.deg(1), h: g.len(2), w: g.o(0, vs), dec: g.dec }),
+    /* 180° をこえると、展開図の底面と側面が重なって、図がかけない */
+    ck: (p) => {
+      if (p.k === 'pie' && qnum(p.g) > 180) throw no('中心角は、180° までにしてください。それより大きい形の体積は、円柱ぜんぶの体積から、欠けた所の体積をひくと求められます');
+    },
+    base: () => [6, 60, 10],
+    lab: () => ['半径', '中心角', '高さ'],
+  },
+  {
+    kind: {
       k: 'area',
       name: '底面積が分かる立体',
       group: '柱',
       sub: '底面積と高さから体積',
       form: '底面積が {0} cm²、\n高さが {1} cm の {a} の体積',
-      f: [L('底面積', 'm'), L('高さ')],
+      f: [PI('底面積'), L('高さ')],
       o: [{ name: '立体の種類', items: [{ v: 'pri', t: '柱' }, { v: 'cone', t: '錐' }] }],
-      ex: [vals('area', [15, 8], ['pri']), vals('area', [24, 7], ['cone']), vals('area', [12.5, 6], ['pri'])],
-      note: '柱は、同じ太さのままつづく立体。錐は、先がとがった立体。',
+      ex: [vals('area', [15, 8], ['pri']), vals('area', [24, 7], ['cone']), vals('area', ['9π', 7], ['pri'])],
+      note: '柱は、同じ太さのままつづく立体。錐は、先がとがった立体。底面が円なら、9π のように π をつける。',
     },
-    rd: (g) => ({ k: 'area', s: g.o(0, ['pri', 'cone']), S: g.len(0), h: g.len(1), dec: g.dec }),
+    rd: (g) => {
+      const S = g.qty(0, true);
+      if (g.dec && 100 % S.c.d !== 0) throw no('底面積は、小数第2位までの数にしてください');
+      return { k: 'area', s: g.o(0, ['pri', 'cone']), S, h: g.len(1), dec: g.dec };
+    },
     base: () => [15, 6],
   },
   /* ---- 錐 ---- */
@@ -596,6 +631,8 @@ const DEFS: Def[] = [
     rd: (g) => {
       const t = g.o(1, ['circ', 'quad', 'tri']),
         w = g.len(0);
+      const y = t === 'circ' ? g.opt(2) : null;
+      if (y && !qeq(y, w)) throw no('平面図が円のときは、横とたてが同じ長さになります。平面図のたては、空にしてください');
       return { k: 'proj', f: g.o(0, ['rect', 'tri']), t, w, h: g.len(1), d: t === 'circ' ? w : g.len(2), dec: g.dec };
     },
     base: (o) => (o[1] === 'circ' ? [6, 7, null] : [6, 7, o[1] === 'tri' ? 5 : 4]),
@@ -1145,7 +1182,7 @@ function preview(d: Def, v: Vals): Scene | null {
     opt: (i) => (has(i) ? typed.len(i) : base[i] === null || base[i] === undefined ? null : sample(i)),
     int: (i, min, max) => (has(i) ? typed.int(i, min, max) : ((blank = true), base[i] ?? min)),
     deg: (i) => (has(i) ? typed.deg(i) : sample(i, 1)),
-    qty: (i) => (has(i) ? typed.qty(i) : pi(sample(i, 1))),
+    qty: (i, bare) => (has(i) ? typed.qty(i) : qt(sample(i, 1), !bare)),
     o: typed.o,
   };
   const p = d.rd(g);

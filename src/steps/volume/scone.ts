@@ -3,10 +3,10 @@
  * 体積：同じ底面・高さの柱の3分の1と考える → 底面積 → 数を入れて約分
  * 表面積：展開図にひらく → 底面積 → 側面（おうぎ形・三角形） → たす。底面は1つだけ。 */
 import { cancel, choose, dbl, eq, gcdN, half, per, pi, Q, qdiv, qmul, qnum, qt, seedOf, sq, tAdd, THIRD, tMul, type Builder, type Fm, type Of, type Qt, type Quiz, type Rat } from './base.ts';
-import { clamp, type P2, type Scene } from './figs.ts';
+import { clamp, RAD, type P2, type Scene } from './figs.ts';
 import { PrismFig, type Shot } from './fprism.ts';
 import { PyrFig } from './fpyr.ts';
-import { ConeFig } from './fround.ts';
+import { ConeFig, CylFig } from './fround.ts';
 import { areaGroup, circlePlan, goalOf, radiusGroup, type ColFig, type Plan } from './sprism.ts';
 import { why } from '../../kit/build.ts';
 import type { Why } from '../../kit/theme.ts';
@@ -359,8 +359,8 @@ export function arcGroup(b: Builder, f: Fm, r: Rat, fig: ConeFig, h: Rat | null 
       h ? [`円錐の高さ`, '高さは立体の中にある長さで、展開図には出てこないよ'] : null,
     ]),
   });
-  b.step(eq('弧の長さ', `2π×#b{${f.n(r)}}`), { label: '円周の式を書く', desc: '組み立てると、弧が底面の円のまわりに、ぴったりくっつく', ...fig.roll(b.figure!, f.u(C)), why: whyArc(f, r, fig.rolls([0, 0.35, 0.7, 1], f.u(C))) });
-  b.step(eq('弧の長さ', f.u(C)), { label: '弧の長さを計算する', desc: `$2×${f.n(r)}=${f.n(C.c)}$ だから、$${f.pi(C.c)}$` });
+  b.step(eq('弧の長さ', `2π×#b{${f.n(r)}}`), { label: '円周の式を書く', desc: '組み立てると、弧が底面の円のまわりに、ぴったりくっつく', ...fig.roll(b.figure!, `2π×${f.n(r)}'cm'`), why: whyArc(f, r, fig.rolls([0, 0.35, 0.7, 1], `2π×${f.n(r)}'cm'`)) });
+  b.step(eq('弧の長さ', f.u(C)), { label: '弧の長さを計算する', desc: `$2×${f.n(r)}=${f.n(C.c)}$ だから、$${f.pi(C.c)}$`, fig: fig.net({ hi: 'edge', c: f.u(C) }) });
 }
 
 /* ---- 中心角を使う求め方 ---- */
@@ -413,7 +413,7 @@ export function solveFan(b: Builder, p: Of<'fan'>, f: Fm): Out {
   return { answer: w === 'l' ? s2(f, A) : s2(f, tAdd(S, A)), check: `中心角を使わない公式 $π×$母線$×$半径 でも確かめる。$π×${f.n(l)}×${f.n(r)}=${f.q(A)}$ で、同じになった`, doneGoal: w === 'l' ? '側面積が求められた！' : '表面積が求められた！' };
 }
 /** [120/360] を約分するときの説明。何でわるかも言う */
-function down(f: Fm, ang: Rat, k: Rat): string {
+export function down(f: Fm, ang: Rat, k: Rat): string {
   const g = ang.d === 1 ? gcdN(ang.n, 360) : 1;
   return g > 1 ? `$${f.n(ang)}$ と $360$ を、どちらも $${g}$ でわると、$${f.n(k)}$` : `$[${f.n(ang)}/360]=${f.n(k)}$`;
 }
@@ -509,46 +509,62 @@ export function solveFan2(b: Builder, p: Of<'fan2'>, f: Fm): Out {
 /* ---- 底面積と高さが分かっている立体 ---- */
 
 const PENTA: P2[] = [[0, 0], [3, -0.2], [4.4, 1.8], [2.4, 3.6], [-0.4, 2.4]];
+/** 錐では、手前の辺が高さの点線と重ならないように、少しまわした五角形を使う */
+const PENTA2: P2[] = [-126, -54, 18, 90, 162].map((t): P2 => [2.5 * Math.cos((t + 41) * RAD), 2.5 * Math.sin((t + 41) * RAD)]);
+/** 底面積に π がついていれば、底面は円 */
+export const areaName = (p: Of<'area'>): string => (p.S.pi ? (p.s === 'pri' ? '円柱' : '円錐') : p.s === 'pri' ? '五角柱' : '五角錐');
 export function solveArea(b: Builder, p: Of<'area'>, f: Fm): Out {
-  const S = qt(p.S),
-    a = f.u(p.S, 'cm2'),
-    seed = seedOf(p.S, p.h);
-  const plan: Plan = { face: '五角形', other: '長方形', rows: [], S, q: '', ng: [] };
+  const S = p.S,
+    a = f.u(S, 'cm2'),
+    n = f.q(S),
+    seed = seedOf(S.c, p.h),
+    name = areaName(p),
+    face = S.pi ? '円' : '五角形',
+    /* 図にだけ使う、だいたいの半径 */
+    r = Q(Math.max(1, Math.round(Math.sqrt(qnum(S.c)) * 10)), 10);
+  const plan: Plan = { face, other: S.pi ? 'まがった面' : '長方形', rows: [], S, q: '', ng: [] };
+  const start = (fig: Scene): Builder => b.start([], { label: '問題の図', desc: `#b{底面積}は $${a}$、#c{高さ}は $${f.n(p.h)}$ cm`, goal: goalOf('v'), fig });
   if (p.s === 'pri') {
-    const fig = new PrismFig('五角柱', { b: PENTA, need: [] }, p.h, f.u(p.h), { width: Math.max(3, Math.sqrt(qnum(p.S))) });
-    b.start([], { label: '問題の図', desc: `#b{底面積}は $${a}$、#c{高さ}は $${f.n(p.h)}$ cm`, goal: goalOf('v'), fig: fig.given(a) });
+    const fig = S.pi ? new CylFig(r, p.h, { h: f.u(p.h) }) : new PrismFig(name, { b: PENTA, need: [] }, p.h, f.u(p.h), { width: Math.max(3, Math.sqrt(qnum(S.c))) });
+    start(fig.given(a));
     const V = tMul(S, p.h);
-    const grows = fig.grows([0.02, 0.35, 0.7, 1], a);
     b.add(eq('体積', '#b{底面積}×#c{高さ}'), {
       label: '体積の式を書く',
       goal: '底面積と高さから、体積の式を書く',
-      desc: '底面が五角形でも、柱の体積は 底面積×高さ',
-      quiz: choose('この五角柱の体積は、どうやって求める？', '#b{底面積} × #c{高さ}', [
-        ['五角形の辺の長さをはかってから計算する', 'もう底面積が分かっているよ。それに高さをかけよう'],
+      desc: `底面が${face}でも、柱の体積は 底面積×高さ`,
+      quiz: choose(`この${name}の体積は、どうやって求める？`, '#b{底面積} × #c{高さ}', [
+        [S.pi ? '円の半径を求めてから計算する' : '五角形の辺の長さをはかってから計算する', 'もう底面積が分かっているよ。それに高さをかけよう'],
         ['#b{底面積} × #c{高さ} $×[1/3]$', '$[1/3]$ をかけるのは、先がとがった立体（錐）のときだよ'],
         ['#b{底面積} $×2$ ＋ #c{高さ}', '表面積の式とまざっているよ。体積は、積み重なった量'],
       ]),
       fig: fig.given(a),
-      why: whyLayers(f, S, p.h, grows),
+      why: whyLayers(f, S, p.h, fig.grows([0.02, 0.35, 0.7, 1], a), S.pi),
     });
     b.group({
       label: '数を入れて計算する',
       goal: '底面積に高さをかける',
-      desc: `$${f.n(p.S)}×${f.n(p.h)}=${f.q(V)}$。単位は cm³`,
+      desc: `$${n}×${f.n(p.h)}=${f.q(V)}$。単位は cm³`,
       quiz: choose('体積は、どれ？', v3(f, V), [
         [`$${f.u(V, 'cm2')}$`, 'cm² は面積の単位だよ'],
         [`$${f.u(tMul(V, THIRD), 'cm3')}$`, 'これは柱だから、$[1/3]$ はかけないよ'],
-        [`$${f.u(tAdd(S, qt(p.h)), 'cm3')}$`, 'たすのではなく、高さの分だけ積み重ねるよ'],
+        S.pi ? [`$${f.u(qt(V.c), 'cm3')}$`, '底面積についていた $π$ が、消えてしまっているよ'] : [`$${f.u(tAdd(S, qt(p.h)), 'cm3')}$`, 'たすのではなく、高さの分だけ積み重ねるよ'],
       ]),
     });
-    b.step(eq('体積', `#b{${f.n(p.S)}}×#c{${f.n(p.h)}}`), { label: '数を入れる', desc: `底面が、高さ $${f.n(p.h)}$ cm のぶんだけ積み重なる`, ...fig.stack(b.figure!, a) });
-    b.step(eq('体積', `#e{${f.u(V, 'cm3')}}`), { label: '計算して単位をつける', desc: `$${f.n(p.S)}×${f.n(p.h)}=${f.q(V)}$`, fig: fig.total(a, f.u(V, 'cm3')) });
-    return { answer: v3(f, V), check: `逆にたどってみる。体積 $${f.q(V)}$ を高さ $${f.n(p.h)}$ でわると $${f.n(p.S)}$ で、底面積にもどる`, doneGoal: '体積が求められた！' };
+    b.step(eq('体積', `#b{${n}}×#c{${f.n(p.h)}}`), { label: '数を入れる', desc: `底面が、高さ $${f.n(p.h)}$ cm のぶんだけ積み重なる`, ...fig.stack(b.figure!, a) });
+    b.step(eq('体積', `#e{${f.u(V, 'cm3')}}`), { label: '計算して単位をつける', desc: `$${n}×${f.n(p.h)}=${f.q(V)}$`, fig: fig.total(a, f.u(V, 'cm3')) });
+    return { answer: v3(f, V), check: `逆にたどってみる。体積 $${f.q(V)}$ を高さ $${f.n(p.h)}$ でわると $${n}$ で、底面積にもどる`, doneGoal: '体積が求められた！' };
   }
-  const fig = new PyrFig('五角錐', PENTA, 4.2, { h: f.u(p.h) });
-  const tip: TipFig = { start: () => fig.given(a), ghost: () => fig.ghost(), face: () => fig.given(a), toFace: (from) => fig.toFace(from), stack: (from, s) => fig.stack(from, s), melt: (from, v) => fig.melt(from, v) };
-  b.start([], { label: '問題の図', desc: `#b{底面積}は $${a}$、#c{高さ}は $${f.n(p.h)}$ cm`, goal: goalOf('v'), fig: fig.given(a) });
-  const V = tipVolume(b, f, plan, tip, p.h, { seed, name: '五角錐', col: '五角柱', kind: 'pyr', l: null, given: true });
-  return { answer: v3(f, V), check: tipCheck(f, S, p.h, V, '五角柱'), doneGoal: '体積が求められた！' };
+  let tip: TipFig;
+  if (S.pi) {
+    const fig = new ConeFig(r, p.h, null, { h: f.u(p.h) });
+    tip = { start: () => fig.given(a), ghost: () => fig.ghost({ hi: true }), face: () => fig.given(a), toFace: (from) => fig.toFace(from), stack: (from, s) => fig.stack(from, s), melt: (from, v) => fig.melt(from, v) };
+  } else {
+    const fig = new PyrFig('五角錐', PENTA2, 4.2, { h: f.u(p.h) });
+    tip = { start: () => fig.given(a), ghost: () => fig.ghost(), face: () => fig.given(a), toFace: (from) => fig.toFace(from), stack: (from, s) => fig.stack(from, s), melt: (from, v) => fig.melt(from, v) };
+  }
+  start(tip.start());
+  const col = S.pi ? '円柱' : '五角柱';
+  const V = tipVolume(b, f, plan, tip, p.h, { seed, name, col, kind: S.pi ? 'cone' : 'pyr', l: null, given: true });
+  return { answer: v3(f, V), check: tipCheck(f, S, p.h, V, col), doneGoal: '体積が求められた！' };
 }
 export type { Quiz };

@@ -254,17 +254,6 @@ export function twoDisks(k: number, r1: string, r2: string): Scene[] {
   return [0, 1].map((n) => put(f, els(n), '半径がちがう2つの円の、大きさくらべ'));
 }
 
-/** 1辺を 2 倍にした立方体は、もとの立方体の 8 つ分 */
-export function eightCubes(k: number = 2): Scene[] {
-  const m = 1.6;
-  const list: [number, number, number][] = [];
-  for (let z = 0; z < k; z++) for (let y = k - 1; y >= 0; y--) for (let x = 0; x < k; x++) list.push([x, y, z]);
-  const cube = (i: number, [x, y, z]: [number, number, number]): El[] => solidEls(`c${i}`, { v: prism([[x * m, y * m], [(x + 1) * m, y * m], [(x + 1) * m, (y + 1) * m], [x * m, (y + 1) * m]], m, z * m).v, f: prism([[0, 0], [1, 0], [1, 1], [0, 1]], 1).f }, { cam: CAM3, fill: 0.3, noHidden: true, w: 1.6 });
-  const all = (n: number): El[] => list.slice(0, n).flatMap((c, i) => cube(i, c));
-  const f = frameOf([all(list.length)], BOX);
-  return [1, k * k, k ** 3].map((n) => put(f, all(n), `1辺を ${k} 倍にした立方体は、もとの立方体の ${k ** 3} 個分`));
-}
-
 /** 中心角と、弧の長さ・面積は、円全体の同じ割合になる */
 export function sectorPart(l: string, deg: number, a: string, c: string): Scene {
   const R = 3,

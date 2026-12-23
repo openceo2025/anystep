@@ -16,6 +16,9 @@ import { checkTheme, mathIn, N, problems, throwsUser } from '../theme-kit.ts';
 
 checkTheme(theme);
 
+/** 答えを検算する、レベルごとの問題の数 */
+const M = Math.max(N, 200);
+
 /* ---- 式を、JavaScript の式にして計算する（エンジンの計算は使わない） ---- */
 
 const OPS: Record<string, string> = { '×': '*', '÷': '/', '+': '+', '−': '-' };
@@ -205,9 +208,17 @@ function pairs(p: P, got: number[]): [number, number][] {
     }
     case 'cyl':
       return pick(p.w === 'l' ? spin([[n(p.r), 0], [n(p.r), n(p.h)]]) : can(n(p.r), n(p.h)), p.w === 'l' ? 's' : p.w);
+    case 'pie': {
+      /* おうぎ形を、とても細かい多角形にして、柱を組み立てる */
+      const [r, t] = [n(p.r), (n(p.g) * Math.PI) / 180],
+        K = 1500;
+      return pick(prism([[0, 0], ...Array.from({ length: K + 1 }, (_, i): V2 => [r * Math.cos((t * i) / K), r * Math.sin((t * i) / K)])], n(p.h)), p.w);
+    }
     case 'area': {
+      /* π がついていれば、半径が √S の円 */
+      if (p.S.pi) return pick((p.s === 'pri' ? can : horn)(Math.sqrt(n(p.S.c)), n(p.h)), 'v');
       /* 面積が S の正五角形を底面にして作る */
-      const R = Math.sqrt(n(p.S) / (2.5 * Math.sin((72 * Math.PI) / 180)));
+      const R = Math.sqrt(n(p.S.c) / (2.5 * Math.sin((72 * Math.PI) / 180)));
       const b = Array.from({ length: 5 }, (_, i): V2 => [R * Math.cos((72 * i * Math.PI) / 180), R * Math.sin((72 * i * Math.PI) / 180)]);
       return pick(p.s === 'pri' ? prism(b, n(p.h)) : pyramid(b, [0, 0, n(p.h)]), 'v');
     }
@@ -288,6 +299,7 @@ function pairs(p: P, got: number[]): [number, number][] {
         drop: () => [...bow(0, r, -90, 0), [0, up(b, c, r)]],
         dome: () => [[0, 0], [r, 0], [r, n(b)], ...bow(n(b), r, 0, 90)],
         twin: () => [[0, -up(c, e, r)], [r, 0], [0, up(b, d, r)]],
+        scoop: () => [[0, 0], [r, 0], [r, n(b)], ...bow(n(b), r, 0, -90)],
       };
       return pick(spin(Z[p.s]()), p.w);
     }
@@ -399,7 +411,7 @@ function* everything(num: number = N, seed: string = 'test'): Generator<{ p: P; 
 
 test('volume：答えが、立体を組み立ててはかった大きさと合う', () => {
   const seen = new Set<string>();
-  for (const { p, sol, code: c } of everything()) {
+  for (const { p, sol, code: c } of everything(M)) {
     const got = answersOf(sol);
     assert.ok(got.length > 0 && got.every((v) => Number.isFinite(v) && v > 0), `?q=${c}：答えが読めない ${sol.answer}`);
     /* 正三角形の高さは「約 5.2 cm」のように書くので、そこだけ少しゆるくする */
@@ -408,7 +420,7 @@ test('volume：答えが、立体を組み立ててはかった大きさと合�
     seen.add(p.k);
   }
   /* 問題の型を、ぜんぶ通ったか */
-  assert.equal(seen.size, 35, [...seen].join(' '));
+  assert.equal(seen.size, 36, [...seen].join(' '));
 });
 
 test('volume：問題文が求めているものと、答えの単位が合う', () => {
@@ -498,6 +510,21 @@ test('volume：教科書や入試でよく出る数で、答えが合う', () =>
     ['box', [3, 4, 5], ['s'], "94'cm'^2"],
     ['tri', [3, 4, 4, 5, 6], ['s', 'up'], "84'cm'^2"],
     ['stair', [2, 8, 6, 5], ['v'], "180'cm'^3"],
+    /* 台形は、上底のほうが長くても同じ */
+    ['trap', [10, 4, 4, 5, 5, 8], ['v'], "224'cm'^3"],
+    ['trap', [4, 10, 4, 5, 5, 8], ['s'], "248'cm'^2"],
+    ['trap', [10, 4, 4, 5, 5, 8], ['s'], "248'cm'^2"],
+    /* おうぎ形の柱・半円の柱：表面積は、π のつく数とつかない数がまざる */
+    ['pie', [6, 60, 10], ['v'], "60π'cm'^3"],
+    ['pie', [6, 60, 10], ['s'], "(32π+120)'cm'^2"],
+    ['pie', [4, 180, 9], ['s'], "(52π+72)'cm'^2"],
+    ['pie', [4, 90, 5], ['s'], "(18π+40)'cm'^2"],
+    /* 底面積に π がつく、円柱と円錐 */
+    ['area', ['9π', 7], ['pri'], "63π'cm'^3"],
+    ['area', ['9π', 7], ['cone'], "21π'cm'^3"],
+    /* 円柱から半球をくりぬく：円柱 45π − 半球 18π、表面積は 48π−9π＋18π */
+    ['comb', [3, 5, '', '', ''], ['scoop', 'v'], "27π'cm'^3"],
+    ['comb', [3, 5, '', '', ''], ['scoop', 's'], "57π'cm'^2"],
     /* 錐：高さ 4、母線 5 の取りちがえに注意 */
     ['cone', [3, 4, 5], ['r', 'v'], "12π'cm'^3"],
     ['cone', [3, 4, 5], ['r', 's'], "24π'cm'^2"],
@@ -573,5 +600,37 @@ test('volume：作れない立体や、足りない数は、画面に出せる�
   throwsUser(theme, 'tilt', ['10', '6', '8', '9'], ['trap', 'v'], '短くしてください');
   /* けた数が多くて、途中の式が画面に入らない */
   throwsUser(theme, 'cut', ['82.21', '82.21', '82.21', '82.21', '82.21', '82.21'], ['cut'], 'けた数');
+  /* 数は小さいのに、形が細長すぎて図に入らない */
+  throwsUser(theme, 'tilt', ['1', '10', '3', ''], ['wedge', 'v'], '長さどうしのちがい');
+  throwsUser(theme, 'area', ['3.14159π', '3'], ['pri'], '小数第2位');
+  throwsUser(theme, 'pie', ['3', '360', '5'], ['v'], '360');
+  throwsUser(theme, 'pie', ['4', '270', '6'], ['s'], '180');
+  throwsUser(theme, 'comb', ['5', '4', '', '', ''], ['scoop', 'v'], '長くしてください');
+  throwsUser(theme, 'proj', ['6', '5', '8'], ['rect', 'circ'], '同じ長さ');
   throwsUser(theme, 'rev2', ['68.51', '27.41', '41.11', '54.81', ''], ['ell', 's'], 'けた数');
+});
+
+test('volume：式を書く手では、図に答えの数をまだ出さない', () => {
+  for (const [k, f, o] of [
+    ['cyl', [3, 5], ['r', 's']],
+    ['cyl', [4, 10], ['r', 'l']],
+    ['cone', [3, 4, 5], ['r', 's']],
+    ['fan', [3, 9], ['ang']],
+    ['pie', [6, 60, 10], ['s']],
+    ['join', [3, 6], ['a']],
+  ] as const) {
+    const S = theme.solve(theme.read(vals(k, f.map(String), [...o]))).S;
+    let hits = 0;
+    S.forEach((st, i) => {
+      /* 「円周（弧）の式を書く」手と、次の「計算する」手 */
+      if (!/(円周|弧)(の長さ)?の式を書く$/.test(st.label)) return;
+      const next = S[i + 1].lines.at(-1)!;
+      assert.ok(next.kind === 'eq');
+      const want = mText(next.R).replace(/\s/g, '');
+      const words = (st.fig?.els ?? []).flatMap((e) => ('v' in e && typeof e.v === 'string' ? [mText(mx(e.v)).replace(/\s/g, '')] : []));
+      assert.ok(!words.includes(want), `${k}：「${st.label}」の図に、もう ${want} がある`);
+      hits++;
+    });
+    assert.ok(hits > 0, `${k}：式を書く手が見つからない`);
+  }
 });

@@ -46,7 +46,8 @@ function lv1(t: Tools): Vals {
     [0.9, () => (t.chance(0.5) ? vals('quad', [2 * t.ri(2, 5), t.ri(3, 9), t.ri(4, 10)], ['rhom']) : vals('quad', [t.ri(4, 9), t.ri(3, 6), t.ri(5, 10)], ['para']))],
     [0.8, () => ell(t, 'v')],
     [0.6, () => stair(t, 'v')],
-    [0.6, () => vals('area', [t.pick([12, 15, 18, 20, 24, 25, 30, 14.5]), t.pick([4, 6, 8, 10])], ['pri'])],
+    [0.6, () => vals('area', [t.pick([12, 15, 18, 20, 24, 25, 30, 14.5, '9π', '16π', '25π', '20π']), t.pick([4, 6, 8, 10])], ['pri'])],
+    [0.8, () => pie(t, 'v')],
     [0.8, () => {
       const sq = t.chance(0.4),
         a = sq ? t.ri(3, 7) : t.pick([12, 15, 18, 20, 24]),
@@ -104,6 +105,9 @@ const stair = (t: Tools, w: string): Vals => {
     b = t.ri(1, 3);
   return vals('stair', [n, n * a, n * b, t.ri(4, 10)], [w]);
 };
+/** 底面がおうぎ形の柱：[半径, 中心角]。底面積も弧も、きれいな数になる組 */
+const PIE: [N, N][] = [[6, 60], [4, 90], [6, 120], [3, 120], [9, 120], [12, 30], [8, 45], [8, 90], [6, 180], [4, 180], [10, 72], [5, 72], [10, 36], [6, 90], [12, 60]];
+const pie = (t: Tools, w: string): Vals => vals('pie', [...t.pick(PIE), t.ri(4, 12)], [w]);
 const cyl = (t: Tools, w: string): Vals => {
   const r = t.ri(2, 8),
     h = until(() => {
@@ -193,6 +197,7 @@ function lv3(t: Tools): Vals {
     [1.6, () => cyl(t, t.chance(0.8) ? 's' : 'l')],
     [1.2, () => tri(t, 's')],
     [0.7, () => trap(t, 's')],
+    [0.7, () => pie(t, 's')],
     [0.8, () => box(t, 's')],
     [0.6, () => (t.chance(0.5) ? ell(t, 's') : stair(t, 's'))],
     [1.3, () => {
@@ -365,7 +370,7 @@ function comb(t: Tools): Vals {
   const w = t.pick(['v', 's']);
   const [r, h, l] = t.pick(SMALL),
     H = t.ri(3, 9);
-  switch (t.pick(['tower', 'bore', 'pipe', 'drop', 'dome', 'twin'] as const)) {
+  switch (t.pick(['tower', 'bore', 'pipe', 'drop', 'dome', 'twin', 'scoop'] as const)) {
     case 'tower':
       return vals('comb', [r, H, h, l, ''], ['tower', w]);
     case 'bore':
@@ -378,6 +383,10 @@ function comb(t: Tools): Vals {
       return vals('comb', [r, h, l, '', ''], ['drop', w]);
     case 'dome':
       return vals('comb', [t.pick([3, 3, 6, 2]), H, '', '', ''], ['dome', w]);
+    case 'scoop': {
+      const R = t.pick([3, 3, 6, 6]);
+      return vals('comb', [R, R + t.ri(0, 5), '', '', ''], ['scoop', w]);
+    }
     default: {
       const x = t.pick([[4, 3, 3, 5, 5], [6, 8, 8, 10, 10], [12, 5, 9, 13, 15], [12, 9, 16, 15, 20]]);
       return vals('comb', x, ['twin', w]);

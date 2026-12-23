@@ -7,10 +7,13 @@ import {
   CAM3,
   CAML,
   Prism,
+  RAD,
   beside,
   clamp,
   cross,
+  curve,
   dim,
+  dotp,
   ease,
   ensure,
   fit,
@@ -19,7 +22,6 @@ import {
   frameOf,
   lerp,
   levels,
-  mixCam,
   mixFrame,
   movie,
   netTone,
@@ -65,6 +67,10 @@ export interface Shape {
   need: Mark[];
   /** ほかの辺の長さ（表面積のとき・使わない数として見せるとき） */
   more?: Mark[];
+  /** 弧の所。何番の点から何番の点までが、弧を細かい線でかいた所か（この中の、たての辺はかかない） */
+  soft?: readonly [number, number];
+  /** 中心角の印（c は中心、r は半径、deg は角度、v は文字）。v が空なら、中心の点と半径の線だけ */
+  corner?: { c: P2; r: number; deg: number; v: string };
 }
 export interface Shot {
   fig: Scene;
@@ -94,7 +100,7 @@ export class PrismFig {
     this.s = s;
     this.hv = hv;
     this.real = qnum(H);
-    this.g = new Prism(s.b, heightFor(s.b, o.width, this.real, !!o.lie), !!o.lie, o.cam);
+    this.g = new Prism(s.b, heightFor(s.b, o.width, this.real, !!o.lie), !!o.lie, o.cam, s.soft);
     this.zs = levels(this.real, this.g.h);
   }
   /** ひらくときの、見る向き（たおれた柱も、立ててからひらく） */
@@ -120,7 +126,22 @@ export class PrismFig {
       }
       out.push(beside(`${id}t`, a, b, m.v, m.d, { pen, size: o.size ?? 15, at: m.at, o: o.o, ...(m.box && !o.skew ? { box: true } : {}) }));
     }
+    const q = this.s.corner;
+    if (q && o.need !== false) {
+      const on = (t: number, k: number): P2 => at([q.c[0] + q.r * k * Math.cos(t * RAD), q.c[1] + q.r * k * Math.sin(t * RAD)]);
+      const pre = o.pre ?? 'm';
+      if (!q.v) out.push(seg(`${pre}cl`, on(0, 0), on(0, 1), { pen: 'b', w: 2.6, o: o.o, enter: 'fade' }), dotp(`${pre}co`, on(0, 0), { r: 3, pen: 'b', o: o.o }));
+      else out.push(
+        curve(`${pre}ca`, Array.from({ length: 21 }, (_, i) => on((q.deg * i) / 20, q.deg < 50 ? 0.28 : 0.17)), { pen: 'e', w: 1.9, o: o.o, enter: 'fade' }),
+        txt(`${pre}cv`, on(q.deg / 2, this.cornerAt), q.v, { pen: 'e', size: (o.size ?? 15) - 1, o: o.o }),
+      );
+    }
     return out;
+  }
+  /** 中心角の数字を書く、中心からのきょり（半径の何倍か）。細いおうぎ形では、広い所まで外に出す */
+  private get cornerAt(): number {
+    const d = this.s.corner?.deg ?? 90;
+    return d < 40 ? 0.62 : d < 70 ? 0.44 : 0.34;
   }
   /** 見取図の中での、底面の寸法を置く場所：立てた柱では、手前の下の辺と、上の面。たおした柱では、手前の面 */
   marks3(o: { need?: boolean; more?: boolean; o?: number; top?: boolean } = {}): El[] {
@@ -210,7 +231,10 @@ export class PrismFig {
   }
   /** 面積の数字を置く場所：寸法の線と重ならない所 */
   private mid(at: (p: P2) => P2): { p: P2; dy: number } {
-    return { p: at(inside(this.g.b, this.s.need)), dy: 0 };
+    const q = this.s.corner;
+    /* 中心角の数字とも、はなす */
+    const e: Mark[] = q?.v ? [-1, 1].map((k): Mark => ({ id: 'c', a: q.c, b: [q.c[0] + q.r * (this.cornerAt * Math.cos((q.deg / 2) * RAD) + 0.1 * k), q.c[1] + q.r * this.cornerAt * Math.sin((q.deg / 2) * RAD)], v: '', d: 0, inner: true })) : [];
+    return { p: at(inside(this.g.b, [...this.s.need, ...e])), dy: 0 };
   }
   /** 底面を積み上げていく途中の図。u = 0 で底面だけ、1 で柱の全部 */
   private grow(u: number, S: string | null, v?: string, cam: Cam = this.g.cam): El[] {
@@ -246,18 +270,9 @@ export class PrismFig {
   grows(us: readonly number[], S: string): Scene[] {
     return us.map((u) => put(this.f3, this.grow(u, S), `${this.name}の底面が、高さのぶんだけ積み重なっていく図`));
   }
-  /** 横にたおれた柱を立てていく順の図 */
-  stands(us: readonly number[]): Scene[] {
-    const g = this.g;
-    return us.map((u) => {
-      const cam = mixCam(CAML, CAM3, u);
-      const els = g.els('p', { phi: lerp(90, 0, u), cam, faces: { 0: { pen: 'b', fill: 0.24 }, 1: PrismFig.BASE } });
-      return fit([els], `${this.name}を、底面が下になるように立てていく図`, { maxH: 190 });
-    });
-  }
   /** ひらいていく順の図 */
   opens(ts: readonly number[]): Scene[] {
-    return ts.map((t) => fit([netTube('n', this.g.b, this.g.h, t, this.cam).els], `${this.name}の側面が、1つの長方形にひらいていく図`, { maxH: 190 }));
+    return ts.map((t) => fit([netTube('n', this.g.b, this.g.h, t, this.cam, this.g.soft).els], `${this.name}の側面が、1つの長方形にひらいていく図`, { maxH: 190 }));
   }
   /** 積み重なった図に、体積の数字を書く */
   total(S: string, v: string): Scene {
@@ -301,7 +316,7 @@ export class PrismFig {
   /** ひらいた図。hi は注目する所：base 底面、side 側面、edge 側面の横の長さ、all ぜんぶ */
   net(o: { hi?: 'base' | 'side' | 'edge' | 'all'; edges?: readonly (string | null)[]; sum?: string; S?: string; A?: string } = {}): Scene {
     const g = this.g,
-      n = netTube('n', g.b, g.h, 1, this.cam);
+      n = netTube('n', g.b, g.h, 1, this.cam, g.soft);
     const hi = o.hi ?? 'all';
     const els = netTone(n.els, 'n', {
       base: { fill: hi === 'base' || hi === 'all' ? 0.36 : 0.08, o: hi === 'base' || hi === 'all' || hi === 'edge' ? 1 : 0.55 },
@@ -309,7 +324,10 @@ export class PrismFig {
     });
     const L = this.lens(),
       W = L.reduce((s, v) => s + v, 0);
-    const c = inside(g.b, [], 0.36);
+    /* おうぎ形では、中心角のまん中の、弧によった所（ななめの辺と重ならない） */
+    const q = this.s.corner,
+      k = !q ? 0 : q.deg < 50 ? 0.68 : 0.58;
+    const c: P2 = q?.v ? [q.c[0] + q.r * k * Math.cos((q.deg / 2) * RAD), q.c[1] + q.r * k * Math.sin((q.deg / 2) * RAD)] : inside(g.b, [], 0.36);
     const edge =
       hi === 'edge'
         ? [seg('nE', [0, 0], [W, 0], { pen: 'b', w: 4 }), poly('nP', g.b.map((p): P2 => [p[0], -p[1]]), { pen: 'b', w: 4 })]
@@ -344,7 +362,7 @@ export class PrismFig {
     const alt = `${this.name}がひらいて、展開図になっていくところ`;
     let f0 = frameIn(from);
     const at = (t: number): Scene => {
-      const els = netTube('n', g.b, g.h, t, this.cam).els;
+      const els = netTube('n', g.b, g.h, t, this.cam, g.soft).els;
       const fr = t >= 1 ? frameIn(to) : mixFrame(mixFrame(f0, frameOf([els]), ramp(t, 0, 0.3)), frameIn(to), ramp(t, 0.6, 1));
       /* 寸法は、ひらきおわるころに出てくる */
       const lab = ramp(t, 0.86, 1);

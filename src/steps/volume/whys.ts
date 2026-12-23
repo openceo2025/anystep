@@ -3,7 +3,7 @@
  * 図は順に動くもの（play）を中心にする。文を読まなくても、動きで「そうなるわけ」が伝わるように。 */
 import { why } from '../../kit/build.ts';
 import type { Why } from '../../kit/theme.ts';
-import { calc, calc0, dbl, eq, half, pi, qadd, qdiv, qmul, Q, qnum, sq, tMul, type Fm, type Qt, type Rat } from './base.ts';
+import { calc, calc0, dbl, eq, half, pi, qadd, qdiv, qmul, Q, qnum, sq, tMul, Fm, type Qt, type Rat } from './base.ts';
 import { circleToRect, fanToRect, fourDisks, sectorPart, threeCups, threePyr, triHalf, trapTwo, twoDisks, unitCubes } from './fflat.ts';
 import type { Scene } from './figs.ts';
 
@@ -169,6 +169,23 @@ export function whyPart(f: Fm, r: Rat, l: Rat, ang: Rat): Why {
       { lines: q === k ? [calc0(`${f.pi(dbl(l))}×${k}`), calc(f.pi(dbl(r)))] : [calc0(`${f.pi(dbl(l))}×${k}`), calc(`${f.pi(dbl(l))}×${q}`), calc(f.pi(dbl(r)))], note: `弧は、360° のうちの $${f.n(ang)}°$ の分だけ` },
     ],
     '分母は、いつも 360。円ぜんぶの中心角が 360° だから。',
+  );
+}
+/** 底面がおうぎ形の柱で、底面積を出すところ */
+export function whyPie(f: Fm, r: Rat, ang: Rat): Why {
+  const k = `[${f.n(ang)}/360]`,
+    part = `[${ang.n}/${360 * ang.d}]`,
+    all = pi(sq(r)),
+    q = qdiv(ang, Q(360));
+  return why(
+    'なぜ、中心角を 360 でわった数をかけるの？',
+    'おうぎ形は、円を中心で切り分けた1切れだから。1周 360° のうちの、中心角の分だけの広さになる。',
+    [
+      { fig: sectorPart(f.u(r), Math.min(340, Math.max(24, qnum(ang))), `${f.n(ang)}°`, ''), note: `点線の円ぜんぶの面積は $${f.u(all, 'cm2')}$。中心角が $${f.n(ang)}°$ だから、その $${ang.d === 1 ? k : part}$ だけ` },
+      { text: 'たとえば 90° なら、円を4つに切った1つ分。$[90/360]=[1/4]$ で、たしかに4分の1になる。' },
+      { lines: [calc0(`${f.pi(all.c)}×${new Fm(false).n(q)}`), calc(f.u(tMul(all, q), 'cm2'))] },
+    ],
+    '180 ではなく、360 でわる。円ぜんぶの中心角が 360° だから。',
   );
 }
 /** 中心角 */

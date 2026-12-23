@@ -305,7 +305,10 @@ function ballGroup(b: Builder, f: Fm, r: Rat, n: number, fig?: Scene): Qt {
   b.step(eq('#d{球の体積}', `[4/3]π×${f.n(r)}^3`), { label: '球の体積の式を書く', desc: `半径 $${f.n(r)}$ cm の球`, ...(fig ? { fig } : {}), why: whyCube(f, r) });
   volRows(f, r).forEach((x) => b.step(eq('#d{球の体積}', x.m), { label: x.label, desc: x.desc }));
   b.step(eq('#d{球の体積}', n > 1 ? f.q(one) : `#d{${f.q(one)}}`), { label: '計算する', desc: mulV(f, r) });
-  if (n > 1) b.step(eq(`#d{${n} 個分}`, `${f.q(one)}×${n}=#d{${f.q(V)}}`), { label: `${n} 個分にする`, desc: `同じ球が ${n} 個ある`, fresh: true });
+  if (n > 1) {
+    b.step(eq(`#d{${n} 個分}`, `${f.q(one)}×${n}`), { label: `${n} 個分の式を書く`, desc: `同じ球が ${n} 個ある`, fresh: true });
+    b.step(eq(`#d{${n} 個分}`, `#d{${f.q(V)}}`), { label: `${n} 個分を計算する`, desc: `$${f.n(one.c)}×${n}=${f.n(V.c)}$ だから、$${f.q(V)}$` });
+  }
   return V;
 }
 export function solveSink(b: Builder, p: Of<'sink'>, f: Fm): Out {
@@ -471,7 +474,8 @@ export function solveRoll(b: Builder, p: Of<'roll'>, f: Fm): Out {
   });
   b.step(eq('大きい円の円周', `2π×${X}`), { label: '大きい円の円周', desc: cup ? `半径が $${f.n(big)}$ cm の円` : '半径が#d{母線}の長さの円', ...(cup ? { fig: fig2.done('？回転') } : {}), fresh: true });
   if (!back) b.step(eq('大きい円の円周', f.u(pi(dbl(big)))), { label: '計算する', desc: `$2×${f.n(big)}=${f.n(dbl(big))}$` });
-  b.step(eq(`#b{${rimC}}`, `2π×${f.n(r)}=${f.u(c2)}`), { label: rimC, desc: `半径 $${f.n(r)}$ cm の円。1回転で、この長さだけ進む`, fresh: true });
+  b.step(eq(`#b{${rimC}}`, `2π×${f.n(r)}`), { label: rimC, desc: `半径 $${f.n(r)}$ cm の円。1回転で、この長さだけ進む`, fresh: true });
+  b.step(eq(`#b{${rimC}}`, f.u(c2)), { label: '円周を計算する', desc: `$2×${f.n(r)}=${f.n(c2.c)}$ だから、$${f.pi(c2.c)}$` });
   if (back) {
     b.group({
       label: '式をつくって x を求める',
@@ -525,8 +529,10 @@ export function solveJoin(b: Builder, p: Of<'join'>, f: Fm): Out {
       ['それぞれの底面の面積', '長さと面積は、くらべられないよ'],
     ]),
   });
-  b.step(eq('#a{左}の弧', `2π×${f.n(r1)}=#b{${f.u(c1)}}`), { label: '左の弧の長さ', desc: `底面の半径 $${f.n(r1)}$ cm の円周と同じ`, fig: net, why: whyArc(f, r1, [fig.net(0.7), net]) });
-  b.step(eq('#d{右}の弧', `2π×${f.n(r2)}=#b{${f.u(c2)}}`), { label: '右の弧の長さ', desc: `底面の半径 $${f.n(r2)}$ cm の円周と同じ`, fresh: true });
+  b.step(eq('#a{左}の弧', `2π×${f.n(r1)}`), { label: '左の弧の式を書く', desc: `底面の半径 $${f.n(r1)}$ cm の円周と同じ`, fig: fig.net(0.7), why: whyArc(f, r1, [fig.start(), fig.net(0.7)]) });
+  b.step(eq('#a{左}の弧', `#b{${f.u(c1)}}`), { label: '左の弧の長さ', desc: `$2×${f.n(r1)}=${f.n(c1.c)}$ だから、$${f.pi(c1.c)}$`, fig: fig.net(0.7, { arc: [arc[0], ''] }) });
+  b.step(eq('#d{右}の弧', `2π×${f.n(r2)}`), { label: '右の弧の式を書く', desc: `底面の半径 $${f.n(r2)}$ cm の円周と同じ`, fresh: true });
+  b.step(eq('#d{右}の弧', `#b{${f.u(c2)}}`), { label: '右の弧の長さ', desc: `$2×${f.n(r2)}=${f.n(c2.c)}$ だから、$${f.pi(c2.c)}$`, fig: net });
   const one = fig.net(0, { arc, l: 'x' });
   const jn = fig.join(b.figure!, one);
   b.group({
