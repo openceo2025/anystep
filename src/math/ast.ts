@@ -59,7 +59,8 @@ function tokens(arr: readonly EdNode[], o: ReadOpt): Tok[] {
       out.push({ ty: 'n', s });
       continue;
     } else if (/[a-zπ]/.test(n.v)) {
-      if (!(o.vars ?? '').includes(n.v)) throw err(o.vars ? `ここで使える文字は ${[...o.vars].join('、')} だけです` : 'ここには、文字の入らない数の式を入れてください');
+      if (!(o.vars ?? '').includes(n.v))
+        throw err(!o.vars ? 'ここには、文字の入らない数の式を入れてください' : o.vars.length > 6 ? `「${n.v}」は、ここでは使えない文字です` : `ここで使える文字は ${[...o.vars].join('、')} だけです`);
       out.push({ ty: 'v', v: n.v });
     } else if ('+-*/()'.includes(n.v)) out.push({ ty: n.v as '+' });
     else throw err(`「${n.v}」は、ここでは使えません`);
@@ -112,18 +113,30 @@ export function parseE(arr: readonly EdNode[], o: ReadOpt = {}): E {
         i++;
         const q = peek();
         if (q && (q.ty === '-' || q.ty === '+')) throw err('× や ÷ のあとの − は、かっこでかこんでください');
-        a.push({ o: p.ty, e: factor() });
+        a.push({ o: p.ty, e: p.ty === '/' ? divisor() : factor() });
         continue;
       }
-      if (p.ty === 'n' || p.ty === 'v' || p.ty === '(' || p.ty === 'f' || p.ty === 'r') {
-        const last = a[a.length - 1].e;
-        if (p.ty === 'n') throw err('文字やかっこのあとに数が続いています。× を入れるか、数を前に書いてください');
-        if (p.ty === 'f' && last.k === 'n') throw err('数と分数がならんでいます。帯分数は、仮分数になおして入れてください');
+      if (joined(a[a.length - 1].e)) {
         a.push({ o: '', e: factor() });
         continue;
       }
       break;
     }
+    return a.length === 1 ? a[0].e : { k: '*', a };
+  }
+  /** 次が、× を省いて続いている部品か（2x の x、3(x+1) の (…) など） */
+  function joined(last: E): boolean {
+    const p = peek();
+    if (!p) return false;
+    if (p.ty === 'n') throw err('文字やかっこのあとに数が続いています。× を入れるか、数を前に書いてください');
+    if (p.ty === 'f' && last.k === 'n') throw err('数と分数がならんでいます。帯分数は、仮分数になおして入れてください');
+    return p.ty === 'v' || p.ty === '(' || p.ty === 'f' || p.ty === 'r';
+  }
+  /** ÷ のうしろ。× を省いてつながっているもの（3xy、2√3）は、1つのまとまりとしてわる。
+   *  6x²y÷3xy は、教科書の約束では 6x²y÷(3xy)。3 だけでわって x と y をかけるのではない */
+  function divisor(): E {
+    const a: { o: ''; e: E }[] = [{ o: '', e: factor() }];
+    while (joined(a[a.length - 1].e)) a.push({ o: '', e: factor() });
     return a.length === 1 ? a[0].e : { k: '*', a };
   }
   function factor(): E {

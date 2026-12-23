@@ -119,8 +119,8 @@ export function sheet(alt: string, blocks: readonly ((y: number) => Block)[], o:
   return paper(els, Math.round(Math.max(y, o.min ?? 0)), alt);
 }
 
-/** 記法の文字の幅・高さ（px）。mWidth は、かっこを細めに見積もる（1つにつき 0.25 文字分くらい）。ますや右の端に合わせるときに、はみ出さないよう、その分を足す */
-export const wOf = (v: string, size: number): number => (mWidth(mx(v)) + 0.25 * (v.match(/[()]/g)?.length ?? 0)) * size;
+/** 記法の文字の幅・高さ（px）。ますや右の端に合わせるときに、はみ出さないよう、かっこの分を少し足す */
+export const wOf = (v: string, size: number): number => (mWidth(mx(v)) + 0.08 * (v.match(/[()]/g)?.length ?? 0)) * size;
 const hOf = (v: string, size: number): number => mHeight(mx(v)) * size * 1.2;
 /** 幅 w の文字が、紙からはみ出さない所まで寄せる */
 const inX = (x: number, w: number): number => Math.min(PW - w / 2, Math.max(w / 2, x));

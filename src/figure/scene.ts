@@ -292,6 +292,9 @@ export function elSVG(e: El, T: Tr, draw: number = 1): string {
     const d = draw < 1 && !dash ? ` pathLength="1" stroke-dasharray="${f1(draw)} 1.2"` : dash ? ' stroke-dasharray="5 4.5"' : '';
     return `${f} stroke="currentColor" stroke-width="${w ?? 2}" stroke-linecap="${dash ? 'butt' : 'round'}" stroke-linejoin="round"${d}`;
   };
+  /* 光らせる形に色がぬってあるときは、ぬる所と、線（class="hs"。ここだけ光る）を分けて描く */
+  const two = (s: { w?: number; dash?: boolean; fill?: number; line?: boolean }, draws: (attrs: string) => string): string =>
+    e.hot && s.fill && s.line !== false ? draws(st(s.w, s.dash, s.fill, false)) + draws(` class="hs"${st(s.w, s.dash, 0, s.line)}`) : draws(st(s.w, s.dash, s.fill, s.line));
   switch (e.k) {
     case 'seg': {
       const X0 = T.x(e.a),
@@ -337,20 +340,20 @@ export function elSVG(e: El, T: Tr, draw: number = 1): string {
     case 'poly': {
       if (!e.p.length) return '';
       const d = e.p.map((q, i) => `${i ? 'L' : 'M'}${f1(T.x(q))} ${f1(T.y(q))}`).join('') + (e.open ? '' : 'Z');
-      return `<path d="${d}"${st(e.w, e.dash, e.fill, e.line)}/>`;
+      return two(e, (a) => `<path d="${d}"${a}/>`);
     }
     case 'circ': {
       const rx = e.r * T.sx,
         ry = (e.ry ?? e.r) * T.sy;
-      if (draw < 1 && !e.dash) return `<path d="${arcD(T.x(e.c), T.y(e.c), rx, ry, 90, 90 - 359.99, false)}Z"${st(e.w, e.dash, e.fill, e.line)}/>`;
-      return `<ellipse cx="${f1(T.x(e.c))}" cy="${f1(T.y(e.c))}" rx="${f1(Math.max(0, rx))}" ry="${f1(Math.max(0, ry))}"${st(e.w, e.dash, e.fill, e.line)}/>`;
+      if (draw < 1 && !e.dash) return two(e, (a) => `<path d="${arcD(T.x(e.c), T.y(e.c), rx, ry, 90, 90 - 359.99, false)}Z"${a}/>`);
+      return two(e, (a) => `<ellipse cx="${f1(T.x(e.c))}" cy="${f1(T.y(e.c))}" rx="${f1(Math.max(0, rx))}" ry="${f1(Math.max(0, ry))}"${a}/>`);
     }
     case 'arc': {
       const rx = e.r * T.sx,
         ry = (e.ry ?? e.r) * T.sy;
       /* おうぎ形は、弧がひらいていくように描く */
       const a1 = draw < 1 && (e.pie || e.dash) ? e.a0 + (e.a1 - e.a0) * draw : e.a1;
-      return `<path d="${arcD(T.x(e.c), T.y(e.c), rx, ry, e.a0, a1, !!e.pie)}"${st(e.w, e.dash, e.fill, e.line)}/>`;
+      return two(e, (a) => `<path d="${arcD(T.x(e.c), T.y(e.c), rx, ry, e.a0, a1, !!e.pie)}"${a}/>`);
     }
     case 'ang': {
       const cx = T.x(e.c),
@@ -370,7 +373,7 @@ export function elSVG(e: El, T: Tr, draw: number = 1): string {
         end = a0 + (a1 - a0) * draw;
       let h = '';
       if (e.fill) h += `<path d="${arcD(cx, cy, r, r, a0, end, true)}" fill="currentColor" fill-opacity="${f1(e.fill)}" stroke="none"/>`;
-      for (let i = 0; i < n; i++) h += `<path d="${arcD(cx, cy, r - i * 4, r - i * 4, a0, end, false)}" fill="none" stroke="currentColor" stroke-width="${e.w ?? 2}"/>`;
+      for (let i = 0; i < n; i++) h += `<path${e.hot && e.fill ? ' class="hs"' : ''} d="${arcD(cx, cy, r - i * 4, r - i * 4, a0, end, false)}" fill="none" stroke="currentColor" stroke-width="${e.w ?? 2}"/>`;
       return h;
     }
     case 'dot': {
@@ -443,8 +446,10 @@ export function labelRect(l: Label): { x0: number; y0: number; x1: number; y1: n
 }
 export const labelHTML = (l: Label): string =>
   `<div class="figl pen-${l.pen}${l.box ? ' bx' : ''}${l.bold ? ' bd' : ''} an-${l.anchor}" data-id="${l.id}" style="left:${f1(l.x)}px;top:${f1(l.y)}px;font-size:${l.size}px${l.o < 1 ? `;opacity:${f1(l.o)}` : ''}">${l.html}</div>`;
+/** 部品の見た目の class。光らせる形に色がぬってあれば hotf（わくだけ光る） */
+export const groupClass = (e: El): string => `fg fp-${e.pen ?? 'k'}${!e.hot ? '' : 'fill' in e && e.fill && !('line' in e && e.line === false) ? ' hotf' : ' hot'}`;
 export const groupAttrs = (e: El): string =>
-  `class="fg fp-${e.pen ?? 'k'}${e.hot ? ' hot' : ''}"${e.o !== undefined && e.o < 1 ? ` style="opacity:${f1(e.o)}"` : ''}`;
+  `class="${groupClass(e)}"${e.o !== undefined && e.o < 1 ? ` style="opacity:${f1(e.o)}"` : ''}`;
 
 /** 動かない図の HTML（テストや「なぜ？」の小さな図） */
 export function sceneToHTML(s: Scene, W: number = BASE_W): string {

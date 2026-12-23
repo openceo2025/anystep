@@ -250,6 +250,8 @@ export interface CollectOpt {
   look?: (m: Mono) => TermKind;
   /** やってみるの問いを出すか（省くと出す） */
   quiz?: boolean;
+  /** 「1つにまとめる」のなぜ？を、その単元の言葉に変える（同じ説明が何度も出ないように、null で消すこともできる） */
+  whyLike?: (g: readonly Term[], r: Term) => Why | null;
 }
 /** 同じ文字の項を集める → まとめる。まとめたあとの項を返す。1手も要らなければ何もしない */
 export function collect(b: Builder, ts: readonly Term[], o: CollectOpt): Term[] {
@@ -268,13 +270,14 @@ export function collect(b: Builder, ts: readonly Term[], o: CollectOpt): Term[] 
   }
   const big = [...new Set(g.map((t) => monoKey(t.m)))].map((k) => g.filter((t) => monoKey(t.m) === k)).filter((x) => x.length > 1);
   const desc = big.map((x) => `$${plainMx(x)}=${termMx(sumLike(x).ts[0])}$`).join('、');
-  const main = big.find((x) => monoDeg(x[0].m)) ?? big[0];
+  const main = big.find((x) => monoDeg(x[0].m)) ?? big[0],
+    w = (o.whyLike ?? whyLike)(main, sumLike(main).ts[0]);
   b.add(o.line(cards(r.ts, look)), {
     label: '1つにまとめる',
     goal: '同じ文字の項を計算して、1つにまとめる',
     desc,
     merge: r.merge,
-    why: whyLike(main, sumLike(main).ts[0]),
+    ...(w ? { why: w } : {}),
     ...(o.quiz === false ? {} : { quiz: quizSum(g, r.ts) }),
   });
   return r.ts;

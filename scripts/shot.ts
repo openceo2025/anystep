@@ -1,4 +1,4 @@
-/* 画面写真をまとめてとる道具。開発サーバー（npm run dev、ポート 8123）を動かしておいて使う。
+/* 画面写真をまとめてとる道具。サーバーは自分で動かす（scripts/serve.ts）ので、これだけで使える。
  *
  *   node scripts/shot.ts signed                    その単元の主な画面を、1枚にならべた写真（一覧）にする
  *   node scripts/shot.ts signed 2                  レベル2の1問を、1手ずつ全部とってならべる（図と式の動きのあと）
@@ -9,6 +9,7 @@
  *   node scripts/shot.ts signed --quiz 2           やってみる（問いの画面）
  *   node scripts/shot.ts signed --why -q calcE…    なぜ？を、1つずつ
  *   node scripts/shot.ts / --page                  好きなページを1枚（パスを書く）
+ *   node scripts/shot.ts signed --levels           4つのレベルの1問ずつを、1手ずつ全部（4枚の写真を、1回で）
  *   つけたし：--dark 暗い画面、-w 320 幅、--out 名前 保存する名前
  *
  * 写真は test-results/shots/ に入る（コミットされない）。最後に保存した場所を出す。 */
@@ -18,12 +19,14 @@ import { chromium, type Browser, type Page } from '@playwright/test';
 import { encodeVals } from '../src/kit/codec.ts';
 import { makeTools, seeded } from '../src/kit/rng.ts';
 import type { Theme } from '../src/kit/theme.ts';
+import { serve } from './serve.ts';
 
 const args = process.argv.slice(2);
 const has = (n: string): boolean => args.includes(n);
 const flag = (n: string): string | null => (has(n) ? (args[args.indexOf(n) + 1] ?? '') : null);
 const id = args.find((a) => !a.startsWith('-') && !/^\d+$/.test(a)) ?? 'signed';
-const BASE = process.env.BASE ?? 'http://localhost:8123';
+const server = await serve();
+const BASE = server.base;
 const W = Number(flag('-w') ?? 375);
 const OUT = join(process.cwd(), 'test-results', 'shots');
 mkdirSync(OUT, { recursive: true });
@@ -40,9 +43,12 @@ async function open(b: Browser, path: string, h: number = 740): Promise<Page> {
   /* うまく動かないときに、長く待たないように */
   page.setDefaultTimeout(8000);
   page.on('console', (m) => {
-    if (m.type() === 'error') errs.push(m.text());
+    /* 自分用のサーバーは、読みなおしのための接続を持たない。そのお知らせは無視する */
+    if (m.type() === 'error' && !/WebSocket|\[vite\]|Vite server/.test(m.text())) errs.push(m.text());
   });
-  page.on('pageerror', (e) => errs.push(String(e)));
+  page.on('pageerror', (e) => {
+    if (!/WebSocket/.test(String(e))) errs.push(String(e));
+  });
   await page.goto(BASE + path);
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -56,12 +62,22 @@ const settle = (p: Page): Promise<void> =>
   });
 
 /** 写真を、番号と説明をつけて1枚にならべる */
-async function sheet(b: Browser, name: string, shots: Shot[], cols: number, cell: number): Promise<string> {
+async function sheet(b: Browser, name: string, all: Shot[], cols: number, cell: number): Promise<string> {
+  /* たてに長い写真は、読めるように、いくつかの列に切り分ける（同じ写真を、ずらして見せる） */
+  const COL = 1500;
+  const shots = all.flatMap((s) => {
+    const w = s.png.readUInt32BE(16),
+      h = (s.png.readUInt32BE(20) * cell) / w;
+    if (h <= COL * 1.25) return [{ ...s, y: 0, h }];
+    const n = Math.ceil(h / COL);
+    return Array.from({ length: n }, (_, i) => ({ ...s, cap: `${s.cap}（${i + 1}/${n}）`, y: Math.max(0, i * COL - 20), h: Math.min(COL + 20, h - Math.max(0, i * COL - 20)) }));
+  });
+  cols = Math.max(cols, Math.min(shots.length, 4));
   const ctx = await b.newContext({ viewport: { width: cols * (cell + 14) + 14, height: 600 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   await page.setContent(
     `<body style="margin:0;background:#889;font:13px sans-serif"><div style="display:flex;flex-wrap:wrap;gap:14px;padding:14px;align-items:flex-start">${shots
-      .map((s, i) => `<div style="width:${cell}px"><div style="background:#223;color:#fff;padding:3px 7px">${i + 1}. ${s.cap.replace(/</g, '&lt;')}</div><img style="display:block;width:${cell}px" src="data:image/png;base64,${s.png.toString('base64')}"></div>`)
+      .map((s, i) => `<div style="width:${cell}px"><div style="background:#223;color:#fff;padding:3px 7px">${i + 1}. ${s.cap.replace(/</g, '&lt;')}</div><div style="height:${s.h}px;overflow:hidden"><img style="display:block;width:${cell}px;margin-top:${-s.y}px" src="data:image/png;base64,${s.png.toString('base64')}"></div></div>`)
       .join('')}</div></body>`,
   );
   const f = join(OUT, `${name}.png`);
@@ -202,7 +218,10 @@ try {
   else if (has('--quiz')) made.push(await sheet(b, `${name}-quiz`, await quizzes(b, qArg ? `/${id}/?q=${qArg}&m=t` : `/${id}/?q=${await code(Number(lvArg ?? 1), seed)}&lv=${lvArg ?? 1}&m=t`), 4, W));
   else if (has('--why')) made.push(await sheet(b, `${name}-why`, await whys(b, qArg ? `/${id}/?q=${qArg}` : `/${id}/?q=${await code(Number(lvArg ?? 1), seed)}&lv=${lvArg ?? 1}`), 4, W));
   else if (qArg || lvArg) made.push(await sheet(b, `${name}-story${lvArg ?? ''}`, await story(b, qArg ? `/${id}/?q=${qArg}` : `/${id}/?q=${await code(Number(lvArg), seed)}&lv=${lvArg}`), 5, W));
-  else {
+  else if (has('--levels')) {
+    const got = await Promise.all([1, 2, 3, 4].map(async (lv) => sheet(b, `${name}-lv${lv}`, await story(b, `/${id}/?q=${await code(lv, seed)}&lv=${lv}`), 5, W)));
+    made.push(...got);
+  } else {
     const toEnd = async (p: Page): Promise<void> => {
       for (let i = 0; i < 40 && !(await p.locator('#c-next').isDisabled()); i++) await p.click('#c-next');
     };
@@ -215,6 +234,7 @@ try {
   }
 } finally {
   await b.close();
+  await server.close();
 }
 made.forEach((f) => console.log(f));
 if (errs.length) console.log(`コンソールのエラー：\n${[...new Set(errs)].join('\n')}`);

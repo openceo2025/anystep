@@ -89,7 +89,7 @@ export interface Ask {
 /* ---- 入力 ---- */
 
 /** 上の行のキー。数字・小数点・+ − × ÷ は、いつも下にある（ops で使えるものをしぼれる） */
-export type FnKey = 'frac' | 'paren' | 'sq' | 'pow' | 'root' | 'x' | 'y' | 'a' | 'b' | 'c' | 'n' | 'r' | 'h' | 'l' | 'm' | 's' | 't' | 'v' | 'z' | 'π' | ',' | ':' | '=';
+export type FnKey = 'frac' | 'paren' | 'sq' | 'pow' | 'root' | 'x' | 'y' | 'z' | 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'h' | 'k' | 'l' | 'm' | 'n' | 'p' | 'q' | 'r' | 's' | 't' | 'u' | 'v' | 'w' | 'π' | ',' | ':' | '=';
 export interface FieldDef {
   /** 欄の名前（読み上げ・エラー文にも使う） */
   name: string;

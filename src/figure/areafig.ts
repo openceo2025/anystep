@@ -176,7 +176,7 @@ function ruled(b: Box, n: number, k: number): P2[] {
 const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
 const num = (q: Rat): number => Math.abs(q.n / q.d);
 /** 文字の幅（em）。m.ts の見積もりは、かっこのまわりの空きが少し足りない（はかると、1組で 0.6em ほど）ので、たしておく */
-export const emWide = (s: string): number => mWidth(mx(s)) + 0.62 * (s.split('(').length - 1) + 0.12;
+export const emWide = (s: string): number => mWidth(mx(s)) + 0.2 * (s.split('(').length - 1) + 0.12;
 /** 使える幅 room（px）に入る文字の大きさ（px）。せまければ小さくする。tall は使える高さ（分数は、たてに長いので） */
 export const fitSize = (s: string, room: number, max: number = 16, min: number = 10.5, tall: number = Infinity): number =>
   Math.round(clamp(Math.min((room - 6) / (emWide(s) * 1.04), (tall - 3) / mHeight(mx(s))), min, max) * 10) / 10;

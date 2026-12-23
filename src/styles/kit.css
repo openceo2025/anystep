@@ -62,7 +62,8 @@
 .ra{position:relative;display:inline-flex;align-items:center;padding:.1em .1em 0 .06em}
 .rl{position:absolute;left:-.02em;right:0;top:0;height:1.5px;background:currentColor;transform-origin:50% 50%}
 .pg{display:inline-block}
-.pa.pb{padding:0 .1em}
+.pa.pb{padding:0;margin:0 -.1em}
+.mgap{flex:none;display:inline-block}
 /* 弧 */
 .marc{position:relative;display:inline-block}
 .marc::before{content:"";position:absolute;left:4%;right:4%;top:-.16em;height:.3em;border:solid currentColor;border-width:.08em 0 0;border-radius:50% 50% 0 0/100% 100% 0 0}
@@ -70,7 +71,7 @@
 .mg{display:inline-grid;row-gap:.16em;align-items:center}
 .gcell{display:flex;align-items:center;min-height:1.25em;padding:0 .04em}
 .al-l{justify-content:flex-start}.al-c{justify-content:center}.al-r{justify-content:flex-end}
-.grl{border-top:.07em solid currentColor;padding-top:.1em}
+.grl{grid-column:1/-1;height:.07em;min-height:1.2px;background:currentColor;margin:.02em 0 .08em}
 .msys{display:inline-flex;align-items:stretch;gap:.16em}
 .mbr{flex:none;width:.42em;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
 /* 項の札（青 x・黄 数 は app.css。緑と赤をふやす） */
@@ -98,6 +99,8 @@
 /* 文章の中の式 */
 .im{font-family:var(--math);font-size:1.06em;padding:0 .08em;line-height:1.2}
 .im:has(.fr){vertical-align:middle}
+.im.ic{padding:0}
+.nw{white-space:nowrap}
 .desc .im,.rule .im,.check .im{color:var(--ink)}
 .desc .im.im [class*="pen-"],.rule .im [class*="pen-"]{color:revert-layer}
 .rule .im{font-weight:500}
@@ -117,7 +120,8 @@
 .fg{transition:color .35s ease}
 .fp-a{color:var(--pa)}.fp-b{color:var(--pb)}.fp-c{color:var(--pc)}.fp-d{color:var(--pd)}.fp-e{color:var(--pe)}.fp-g{color:var(--pg)}.fp-k{color:var(--pk)}
 .fhol{fill:var(--surface)}
-.fg.hot{animation:hot 1s ease-in-out infinite alternate}
+/* 色をぬった形は、わくだけを光らせる（中まで光ると、中の文字が読みにくい） */
+.fg.hot,.fg.hotf .hs{animation:hot 1s ease-in-out infinite alternate}
 @keyframes hot{from{filter:drop-shadow(0 0 0 currentColor)}to{filter:drop-shadow(0 0 3.5px currentColor)}}
 .fighandle{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;touch-action:none;cursor:grab;z-index:3}
 .fighandle::after{content:"";position:absolute;inset:11px;border-radius:50%;border:2px dashed var(--accent);opacity:.75}

@@ -448,13 +448,15 @@ export function mHTML(m: M, lead: boolean = true): string {
       const nc = Math.max(...m.rows.map((r) => r.length));
       const al = m.align ?? 'c'.repeat(nc);
       const rules = new Set(m.rules ?? []);
+      /* 横線は、列ごとではなく、行ぜんたいで1本にする（列の間で切れたり、ずれたりしないように） */
       const cells = m.rows
-        .map((r, ri) =>
-          Array.from({ length: nc }, (_, ci) => {
-            const c = r[ci];
-            const cls = `gcell al-${al[ci] ?? 'c'}${rules.has(ri) ? ' grl' : ''}`;
-            return `<span class="${cls}">${c ? mHTML(c, ci === 0) : ''}</span>`;
-          }).join(''),
+        .map(
+          (r, ri) =>
+            (rules.has(ri) ? '<span class="grl"></span>' : '') +
+            Array.from({ length: nc }, (_, ci) => {
+              const c = r[ci];
+              return `<span class="gcell al-${al[ci] ?? 'c'}">${c ? mHTML(c, ci === 0) : ''}</span>`;
+            }).join(''),
         )
         .join('');
       const g = `<span class="mg" style="grid-template-columns:repeat(${nc},auto)">${cells}</span>`;
@@ -467,10 +469,15 @@ export function mHTML(m: M, lead: boolean = true): string {
 function rowHTML(a: M[], lead: boolean): string {
   let h = '',
     ld = lead;
-  for (const m of a) {
+  a.forEach((m, i) => {
     h += mHTML(m, ld);
     ld = m.k === 's' && (m.f === 'e' || m.f === 'o' || m.f === 'u' || m.f === 't');
-  }
+    /* 約分の線のとなりに書く小さい数が、次の文字に重ならないように、場所をあける */
+    if (m.k === 'x' && m.memo && a[i + 1]) {
+      const w = 0.62 * mWidth(m.memo) + 0.06 - (ld || (a[i + 1].k === 's' && 'oe'.includes((a[i + 1] as MSym).f)) ? 0.26 : 0);
+      if (w > 0) h += `<span class="mgap" style="width:${w.toFixed(2)}em"></span>`;
+    }
+  });
   return h;
 }
 
@@ -551,7 +558,7 @@ const strW = (s: string, f: SymFont): number => {
   for (const ch of s) {
     if (f === 't' || f === 's' || FULL.test(ch)) w += FULL.test(ch) || f === 's' ? 0.92 : 0.56;
     else if (f === 'n') w += ch === '.' ? 0.28 : 0.56;
-    else if (f === 'r') w += /[A-Z]/.test(ch) ? 0.68 : ch === '°' ? 0.4 : 0.56;
+    else if (f === 'r') w += /[A-Z]/.test(ch) ? 0.68 : ch === '°' ? 0.4 : ch === 'm' ? 0.88 : 0.56;
     else w += ch === 'm' || ch === 'w' ? 0.85 : 0.54;
   }
   return w;
@@ -581,7 +588,7 @@ export function mWidth(m: M, lead: boolean = true): number {
     case 'q':
       return mWidth(m.a) + 0.72;
     case '(':
-      return mWidth(m.a) + 0.9;
+      return mWidth(m.a) + (m.o === '|' ? 0.8 : 1.3);
     case 't':
       return mWidth(m.a) + 0.55 + (m.s < 0 || !lead || m.plus ? (lead ? 0.62 : 0.9) : 0);
     case 'x':
@@ -762,15 +769,50 @@ export function rich(text: string): string {
   let out = '';
   const parts = text.split('$');
   if (parts.length % 2 === 0) throw new MxError(`$ の数が合わない：${text}`);
+  let pre = '';
   parts.forEach((s, i) => {
-    if (i % 2) out += `<span class="im">${mHTML(mx(s))}</span>`;
-    else out += richPlain(s);
+    if (i % 2) {
+      /* 式のすぐあとの「、」「）」「cm」「は」などは、式と同じ行に置く（行の頭に来ると読みにくい） */
+      const nx = GLUE.exec(parts[i + 1])![0],
+        post = nx.trim() ? nx : '';
+      parts[i + 1] = parts[i + 1].slice(post.length);
+      const m = mx(s),
+        w = mWidth(m);
+      const cs = w > 11 ? chunks(m) : [m];
+      const im = (c: M, k: number): string => `<span class="im${cs.length > 1 ? ' ic' : ''}">${mHTML(c, k === 0)}</span>`;
+      const nw = (h: string): string => (pre || post ? `<span class="nw">${h}</span>` : h);
+      if (cs.length > 1) {
+        const last = cs.length - 1;
+        out += cs.map((c, k) => (k === 0 && pre ? `<span class="nw">${pre}${im(c, k)}</span>` : k === last && post ? `<span class="nw">${im(c, k)}${esc(post)}</span>` : im(c, k))).join('');
+      } else if (w > 9) out += pre + im(m, 0) + esc(post);
+      else out += nw(pre + im(m, 0) + esc(post));
+      pre = '';
+    } else {
+      /* 式のすぐ前の「（」「「」も、式と同じ行に置く */
+      const o = i + 1 < parts.length ? /[（「『]+$/.exec(s) : null;
+      pre = o ? o[0] : '';
+      out += richPlain(o ? s.slice(0, -o[0].length) : s);
+    }
   });
   return out;
+}
+const GLUE = /^ ?(?:(?:cm|mm|km|m|kg|g|mL|dL|L)(?![a-z])|[°％%]|円|人|個|本|枚|冊|回|倍|点|分|秒|時間|歳|通り|番目|段|台|組|度|割|から|より|なら|だけ|ずつ|まで|[はがをにのともでへや])?[、。，．）」』！？…]*/;
+/** 文章の中の長い式を、折り返せるように、＝や＋−の前で切る */
+function chunks(m: M): M[] {
+  if (m.k !== 'r' || m.id || m.pen || m.ring) return [m];
+  const out: M[][] = [[]];
+  m.a.forEach((x, i) => {
+    const cut = i > 0 && ((x.k === 's' && (x.f === 'e' || (x.f === 'o' && (x.v === '+' || x.v === MINUS)))) || (x.k === 't' && m.a[i - 1].k !== 's'));
+    if (cut) out.push([]);
+    out[out.length - 1].push(x);
+  });
+  return out.map((a) => row(a));
 }
 function richPlain(s: string): string {
   let h = esc(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
   h = h.replace(/#([abcdegk])\{([^{}]*)\}/g, '<span class="pen-$1">$2</span>');
+  /* 「A さん」「点 P は」の間と、「なぜ」の中では、折り返さない */
+  h = h.replace(/(^|[^A-Za-z0-9])([A-Z]) (?=[ぁ-ヿ一-龠])/g, '$1$2\u00a0').replace(/なぜ/g, '<span class="nw">なぜ</span>');
   return h.replace(/\n/g, '<br>');
 }
 /** 文章の記法 → ただの文字 */

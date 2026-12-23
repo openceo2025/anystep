@@ -3,7 +3,7 @@
  * どの画面の幅でも、図は幅 343px のつもりで描いてから、全体を同じ割合で拡大・縮小する。
  * こうすると、文字と線の位置の関係がどの端末でも同じになり、テスト（sceneProblems）で確かめたとおりに見える。 */
 import { RM } from '../core/dom.ts';
-import { BASE_W, ease, elSVG, frameAt, groupAttrs, labelHTML, labelOf, sceneHeight, transform, type El, type FrameEl, type P2, type Scene, type Tr, type View } from '../figure/scene.ts';
+import { BASE_W, ease, elSVG, frameAt, groupAttrs, groupClass, labelHTML, labelOf, sceneHeight, transform, type El, type FrameEl, type P2, type Scene, type Tr, type View } from '../figure/scene.ts';
 
 export interface PlayOpt {
   ms?: number;
@@ -143,7 +143,7 @@ export function createStage(host: HTMLElement, opt: { maxH?: () => number } = {}
       }
   }
   function setAttrs(g: SVGGElement, e: El): void {
-    g.setAttribute('class', `fg fp-${e.pen ?? 'k'}${e.hot ? ' hot' : ''}`);
+    g.setAttribute('class', groupClass(e));
     g.style.opacity = e.o !== undefined && e.o < 1 ? String(Math.max(0, e.o)) : '';
   }
   const still = (s: Scene): void => {
