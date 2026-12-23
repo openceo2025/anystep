@@ -294,6 +294,15 @@ const CHECK: Record<string, Check> = {
     eqNum(lo, num(u), a);
     eqNum(hi, num(v), a);
   },
+  rlin: ([s, p, q], [o], a) => {
+    const x = [num(p), num(q)] as const,
+      c = o === 'a' ? after(M1(a)) : 0,
+      f = o === 'a' ? (z: number): number => c * z * z : right(M1(a));
+    const [u, v] = [sweep(f, ...x), sweep(fn(s), ...x)];
+    eqNum(u[0], v[0], a);
+    eqNum(u[1], v[1], a);
+    if (o !== 'a') assert.ok(near(f(1) - f(0), f(3) - f(2)) && (o === 'p' ? f(1) > f(0) : f(1) < f(0)), a);
+  },
   rend: ([s, e, u, v], [side], a) => {
     const k = after(M1(a)),
       [p, q] = side === 'r' ? [num(e), k] : [k, num(e)];
@@ -458,6 +467,10 @@ test('解けない入力は、やさしい言葉で断る', () => {
   throwsUser(theme, 'val', ['2x', '3'], ['y']);
   throwsUser(theme, 'rng', ['x^2', '3', '1'], ['e', 'e'], '左に小さい数');
   throwsUser(theme, 'rrng', ['-2', '4', '1', '8'], [], '0');
+  throwsUser(theme, 'rlin', ['2x+4', '-3', '1'], ['a'], '両方');
+  throwsUser(theme, 'rlin', ['2x+5', '-2', '1'], ['a'], '一方のはしが 0');
+  throwsUser(theme, 'rlin', ['2x+4', '-2', '1'], ['p'], 'y＝ax²');
+  throwsUser(theme, 'rlin', ['2x^2', '-2', '1'], ['a'], '一次関数');
   throwsUser(theme, 'rrng', ['-2', '4', '-3', '8'], [], '両方');
   throwsUser(theme, 'rend', ['x^2', '-3', '0', '9'], ['r'], '1つに決まりません');
   throwsUser(theme, 'rend', ['x^2', '-2', '1', '9'], ['r'], 'ありません');

@@ -218,13 +218,13 @@ export const sqMod: Mod<SqP> = {
       quiz: ask('PS の長さを表す式は、どれ？', `$${par0(big).replace(/^\((.*)\)$/, s.right ? '($1)' : '$1')}-${par0(sm)}$`, [
         [`$${sm}-${par0(big)}$`, `右にあるのは、$P$ と $S$ のどちらかな。大きいほうからひこう`],
         s.sx.a.n || s.sx.b.n ? [`$${par0(big)}+${par0(sm)}$`, '間の長さは、ひき算で求めるよ'] : null,
-        [`$${tMx(s.sx)}$`, s.sx.a.n || s.sx.b.n ? 'それは $S$ の $x$ 座標。長さは、$P$ との差だよ' : '$y$ 軸からのきょりを考えよう'],
+        [`$${tMx(s.sx)}$`, s.sx.a.n || s.sx.b.n ? 'それは $S$ の $x$ 座標。長さは、$P$ との差だよ' : '$y$ 軸からの距離を考えよう'],
       ]),
     });
     const fY = cx.fig('よこの長さ PS', now({}), bd.bar('yy', R0[0], R0[3], null, { pen: 'b', hot: true }));
     b.step(eq('PS', `${par0(big).replace(/^\((.*)\)$/, s.right ? '($1)' : '$1')}-${par0(sm)}`), { label: '右から左をひく', desc: s.right ? '$S$ のほうが右にある。$S$ の $x$ 座標から、$P$ の $x$ 座標をひく' : '$P$ のほうが右にある。$P$ の $x$ 座標から、$S$ の $x$ 座標をひく', fig: fY, fresh: true });
     if (!(s.sx.a.n === 0 && s.sx.b.n === 0)) b.step(eq('PS', `#b{${tMx(s.yoko)}}`), { label: 'まとめる', desc: '同じ種類の項をまとめる', fig: cx.fig('よこの長さ PS', now({}), bd.bar('yy', R0[0], R0[3], tMx(s.yoko), { pen: 'b' })) });
-    else b.step(eq('PS', '#b{t}'), { label: 'まとめる', desc: '$y$ 軸からのきょりなので、$t$ がそのまま、よこの長さ', fig: cx.fig('よこの長さ PS', now({}), bd.bar('yy', R0[0], R0[3], 't', { pen: 'b' })) });
+    else b.step(eq('PS', '#b{t}'), { label: 'まとめる', desc: '$y$ 軸からの距離なので、$t$ がそのまま、よこの長さ', fig: cx.fig('よこの長さ PS', now({}), bd.bar('yy', R0[0], R0[3], 't', { pen: 'b' })) });
     const [T, Y] = [tMx(s.tate), tMx(s.yoko)];
     const [L, R] = t.what === 'sq' ? [T, Y] : t.what === 'yoko' ? [Y, `2${par0(T).startsWith('(') ? par0(T) : `(${T})`}`] : [T, `2(${Y})`];
     const plainT = (x: string): string => x.replace(/^2\((-?\d*t)\)$/, (_, u: string) => (u === 't' ? '2t' : `2×(${u})`)).replace(/^2×\((\d+)t\)$/, (_, n: string) => `${2 * Number(n)}t`);

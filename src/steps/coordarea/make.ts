@@ -321,7 +321,23 @@ function range(t: Tools, k: 'rnga' | 'rngb'): Vals {
     return vals(k, [nMx(c), ...(sw ? f2(B, A) : f2(A, B))]);
   });
 }
+/** AB がななめで、P が軸の上にある（入試でいちばん多い形） */
+function areaAx(t: Tools): Vals {
+  return until(() => {
+    const A = p(t, -4, 0, -1, 6),
+      B = p(t, 1, 6, 0, 8),
+      onY = t.chance(0.6);
+    const w = Math.abs(qnum(onY ? qsub(A[0], B[0]) : qsub(A[1], B[1]))),
+      l = through(A, B),
+      h = t.ri(2, 6);
+    if (l.h || !l.a.n || !okLn(l, 2, 3) || (w * h) % 2) return null;
+    const D = cross(l, onY ? { a: Q0, b: Q0, h: Q0 } : XAX);
+    if (!D || !int(...D) || !mild(9, 1, ...D, qadd(D[onY ? 1 : 0], Q(h)), qadd(D[onY ? 1 : 0], Q(-h)))) return null;
+    return vals('arp', [...f2(A, B), onY ? 'x=0' : 'y=0', (w * h) / 2]);
+  });
+}
 function areaPt(t: Tools): Vals {
+  if (t.chance(0.5)) return areaAx(t);
   return until(() => {
     const flat = t.chance(0.75),
       k = t.chance(0.65) ? 0 : t.ri(1, 2),
@@ -383,7 +399,8 @@ function quadHalf(t: Tools): Vals {
 }
 const lv4 = (t: Tools): Vals => {
   const r = t.ri(0, 19);
-  if (r < 4) return square(t);
+  if (r < 3) return square(t);
+  if (r < 4) return areaAx(t);
   if (r < 6) return vseg(t);
   if (r < 9) return shortest(t);
   if (r < 11) return range(t, 'rnga');

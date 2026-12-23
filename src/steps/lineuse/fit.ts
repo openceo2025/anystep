@@ -40,7 +40,7 @@ function setup(pl: Place, a: Rat, b: Rat, xs: Rat[], ys: Rat[], o: { pic?: () =>
   }
   const pcs: Pc[] = [{ a, b, x0: Q(0), x1: end }];
   const all = [...ys, b, yAt(pcs[0], end)].map(qnum);
-  const D = new Duo({ H: o.H ?? PIC_H, X: qnum(end), Y: Math.max(...all), Y0: Math.min(0, ...all), xName: axisName(pl.xn, pl.ux), yName: axisName(pl.yn, pl.uy), curves: [{ id: 'f', pen: 'a', pcs }], wide: ys.map(N) });
+  const D = new Duo({ H: o.H ?? PIC_H, X: qnum(end), Y: Math.max(...all), Y0: Math.min(0, ...all), xName: axisName(pl.xn, pl.ux), yName: axisName(pl.yn, pl.uy), curves: [{ id: 'f', pen: 'a', pcs }], wide: [...ys, b].map(N) });
   const hi = Math.max(...all),
     lo = Math.min(0, ...all);
   const look = (t: number, l: Partial<Look> = {}): Look => ({
@@ -72,7 +72,7 @@ function finish(c: Ctx, pl: Place, x: Rat, y: Rat, askX: boolean, o: { about?: b
     return c.b.done({ answer: `${bad}ので、**ならない**`, check: `式 $y=${lin(c.pcs[0].a, c.pcs[0].b)}$ の値は ${withU(y, pl.uy)} だけれど、現実にはありえない。`, doneGoal: '式が使える範囲も考えられた！' });
   }
   return c.b.done({
-    answer: askX ? `${o.about ? 'およそ ' : ''}**$${ab(x)}$ ${pl.ux}**（$x=${N(x)}$）` : `${o.about ? 'およそ ' : ''}**$${ab(y)}$ ${pl.uy}**（$y=${N(y)}$）`,
+    answer: askX ? `**${pl.when(`${o.about ? 'およそ ' : ''}$${ab(x)}$`)}**（$x=${N(x)}$）` : `${o.about ? 'およそ ' : ''}**$${ab(y)}$ ${pl.uy}**（$y=${N(y)}$）`,
     check: o.check ?? checkFrom(c, x),
     doneGoal: '一次関数で予想できた！',
   });
@@ -100,8 +100,8 @@ export const growMod: Mod<Grow> = {
       { name: '時間や値', ops: '-.', size: 's' },
     ],
     o: [placeOpt, askOpt],
-    ex: [vals('grow', [20, 5, 8], ['heat', 'y']), vals('grow', [18, '0.5', 6], ['candle', 'x']), vals('grow', [10, '0.2', 30], ['spring', 'y']), vals('grow', [24, 6, 0], ['alt', 'x']), vals('grow', [20, 5, 18], ['heat', 'y'])],
-    note: '水温とばねは増える場面、ろうそく・ダム・気温はへる場面。変わる量は、正の数で入れる',
+    ex: [vals('grow', [20, 5, 8], ['heat', 'y']), vals('grow', [10, 3, 40], ['pool', 'x']), vals('grow', [18, '0.5', 6], ['candle', 'x']), vals('grow', [10, '0.2', 30], ['spring', 'y']), vals('grow', [24, 6, 0], ['alt', 'x']), vals('grow', [20, 5, 18], ['heat', 'y'])],
+    note: '水温・ばね・水そうは増える場面、ろうそく・ダム・気温・ガソリンはへる場面。へる場面でも、変わる量は正の数で入れる',
   },
   read(v) {
     const pl = placeOf(rOpt(v, 0, pids)),
@@ -152,7 +152,7 @@ export const growMod: Mod<Grow> = {
       quiz: choose(`$x$ が $1$ ふえると、$y$ はどうなる？`, `いつも $${N(r)}$ ${pl.dir > 0 ? 'ふえる' : 'へる'}`, [
         [`いつも $${N(r)}$ 倍になる`, '「ずつ」は、同じ数をたしたり、ひいたりするという意味だよ'],
         b0.n !== 0 && !qeq(b0, r) ? [`いつも $${N(b0)}$ ${pl.dir > 0 ? 'ふえる' : 'へる'}`, `$${N(b0)}$ は、はじめの値だよ`] : null,
-        ['ふえ方が、だんだん大きくなる', '1つごとの変わる量は、いつも同じだよ'],
+        ['変わり方が、だんだん大きくなる', '1つごとの変わる量は、いつも同じだよ'],
       ]),
       why: why('点がまっすぐならぶのは、なぜ？', '同じだけ進むと、いつも同じだけ変わるから。階段の1段が、ぜんぶ同じ大きさになる。', [
         {
@@ -180,7 +180,7 @@ export const growMod: Mod<Grow> = {
     b.step([ctr(`y=${lin(a, b0)}`)], {
       label: '切片ははじめの値',
       desc: `$x=0$ のとき $y=${N(b0)}$。これが切片`,
-      ...D.run(0, X, (t) => ({ ...look(t, { upto: { f: t }, marks: [start], pic: read(pl, tick(t, u), null), now: ['f'] }) })),
+      ...D.run(0, X, (t) => ({ ...look(t, { upto: { f: t }, marks: [start], pic: read(pl, askX ? '？' : tick(t, u), null), now: ['f'] }) })),
     });
     if (askX) useWhen(c, y, { goal: `$y=${N(y)}$ を入れて、$x$ を求める` });
     else useAt(c, x, { goal: `$x=${N(x)}$ を入れて、${pl.yn}を求める` });
@@ -294,7 +294,7 @@ export const twoMod: Mod<Two> = {
       { name: '予想する所', ops: '-.', size: 's' },
     ],
     o: [placeOpt, askOpt],
-    ex: [vals('two', [2, 30, 5, 45, 10], ['heat', 'y']), vals('two', [20, 14, 50, 20, 26], ['spring', 'x']), vals('two', [5, 16, 15, 12, 0], ['candle', 'x']), vals('two', [0, 48, 6, 45, 20], ['dam', 'y']), vals('two', [1, 16, 3, 4, '2.5'], ['alt', 'y'])],
+    ex: [vals('two', [2, 30, 5, 45, 10], ['heat', 'y']), vals('two', [20, 14, 50, 20, 26], ['spring', 'x']), vals('two', [5, 16, 15, 12, 0], ['candle', 'x']), vals('two', [20, 38, 100, 30, 0], ['fuel', 'x']), vals('two', [0, 48, 6, 45, 20], ['dam', 'y']), vals('two', [1, 16, 3, 4, '2.5'], ['alt', 'y'])],
     note: '時間・重さ・標高などが $x$、水温・長さなどが $y$。「2 のとき 30」のように、組で入れる',
   },
   read(v) {
@@ -345,7 +345,7 @@ export const twoMod: Mod<Two> = {
         [`2つめの点からあとは、変わらないと考える`, '同じ変わり方が、つづくと考えよう'],
       ]),
       why: whyLinear(pl, [0, 1, 2].map((i) => D.at({ ...look(i === 2 ? X : qnum(q[0]), { upto: { f: i === 0 ? -1 : i === 1 ? qnum(q[0]) : X }, marks: [A, B] }), alt: '2つの点を通る直線' }))),
-      ...D.run(0, X, (t) => ({ ...look(t, { upto: { f: t }, marks: [A, B], pic: read(pl, tick(t, u), null), now: ['f'] }) })),
+      ...D.run(0, X, (t) => ({ ...look(t, { upto: { f: t }, marks: [A, B], pic: read(pl, askX ? '？' : tick(t, u), null), now: ['f'] }) })),
     });
     lineByTwo(c, p, q, [], () => read(pl, tick(qnum(q[0]), u), null));
     if (askX) useWhen(c, y, { goal: `$y=${N(y)}$ を入れて、$x$ を求める` });

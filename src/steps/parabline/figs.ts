@@ -153,7 +153,7 @@ function whyRat(cx: Cx, A: Pt, B: Pt, C: Pt, F: [Pt, Pt], ax: 'x' | 'y'): Why {
   const t1 = [bd.fill('t1', [C, A, F[0]], { pen: 'a', fill: 0.3, line: true })],
     t2 = [bd.fill('t2', [C, B, F[1]], { pen: 'e', fill: 0.24, line: true })];
   return why(
-    'なぜ、軸からのきょりの比と同じなの？',
+    'なぜ、軸からの距離の比と同じなの？',
     `垂線をひくと、**${ax === 'y' ? 'よこ' : 'たて'}の線は平行**。だから、色のついた2つの直角三角形は相似で、辺の比がどれも同じになる。`,
     [{ play: [cx.fig('A のほうの三角形', t1, [bd.seg('k1', A, F[0], { pen, w: 4 })]), cx.fig('B のほうの三角形', t2, [bd.seg('k2', B, F[1], { pen, w: 4 })]), cx.fig('2つの三角形は相似', t1, t2, [bd.seg('k1', A, F[0], { pen, w: 4 }), bd.seg('k2', B, F[1], { pen, w: 4 })])], ms: 1300, note: `$AC:CB$ は、${ax === 'y' ? 'よこ' : 'たて'}の辺の比と同じ` }],
     'ななめの長さ $AC$ と $CB$ を、三平方の定理で求めなくてもよい。',
@@ -205,8 +205,8 @@ export const ratMod: Mod<RatP> = {
     cx.put('t1', same ? [] : bd.fill('t1', [C, A, F[0]], { pen: 'a', fill: 0.22, line: true, w: 1.8 })).put('t2', same ? [] : bd.fill('t2', [C, B, F[1]], { pen: 'e', fill: 0.18, line: true, w: 1.8 }));
     const [H, K] = same ? ['C', 'C'] : ['H', 'K'];
     if (!same) cx.put('dH', bd.dot('H', F[0], { v: 'H', pen: 'g' })).put('dK', bd.dot('K', F[1], { v: 'K', pen: 'g' }));
-    b.add(ctr(same ? '"AC、BC は、"y" 軸までのきょり"' : `AC:CB=#${pen}{${side('A', H)}}:#${pen}{${side('B', K)}}`), {
-      label: same ? 'y 軸からのきょりを見る' : `${ax} 軸に垂線をひく`,
+    b.add(ctr(same ? '"AC、BC は、"y" 軸までの距離"' : `AC:CB=#${pen}{${side('A', H)}}:#${pen}{${side('B', K)}}`), {
+      label: same ? 'y 軸からの距離を見る' : `${ax} 軸に垂線をひく`,
       goal: same ? 'AC と BC の長さが、どこから分かるかを考える' : `ななめの比を、${onY ? 'よこ' : 'たて'}の長さの比におきかえる`,
       desc: same ? '$AB$ はよこの線。$C$ までの長さは、$x$ 座標から分かる' : `$A$、$B$ から $${ax}$ 軸に垂線 $AH$、$BK$ をひく。色のついた2つの三角形は相似`,
       fig: cx.fig(`${ax} 軸に垂線をひく`, [bd.seg('k1', A, F[0], { pen, w: 4, hot: true }), bd.seg('k2', B, F[1], { pen, w: 4, hot: true })]),
@@ -216,26 +216,26 @@ export const ratMod: Mod<RatP> = {
             { fig: cx.fig('A、C、B は、よこ一直線', [bd.seg('k1', A, C, { pen, w: 4 }), bd.seg('k2', C, B, { pen: 'e', w: 4 })]), note: '$C$ は $y$ 軸の上なので、$x$ 座標は 0。0 から何目もりはなれているかを見る' },
           ])
         : whyRat(cx, A, B, C, F, ax),
-      quiz: askW('$AC:CB$ と同じ比になるのは、どれ？', `$A$、$B$ から $${ax}$ 軸までのきょりの比`, [
-        [`$A$、$B$ から $${onY ? 'x' : 'y'}$ 軸までのきょりの比`, `$C$ は $${ax}$ 軸の上の点。$${ax}$ 軸に垂線をひくと、三角形はどうなるかな`],
+      quiz: askW('$AC:CB$ と同じ比になるのは、どれ？', `$A$、$B$ から $${ax}$ 軸までの距離の比`, [
+        [`$A$、$B$ から $${onY ? 'x' : 'y'}$ 軸までの距離の比`, `$C$ は $${ax}$ 軸の上の点。$${ax}$ 軸に垂線をひくと、三角形はどうなるかな`],
         ['$OA:OB$', '原点からの長さは、直線 $AB$ の上の比とはちがうよ'],
         ['直線 $AB$ の傾きと切片の比', '傾きは「かたむきぐあい」。長さの比ではないよ'],
       ]),
     });
     b.group({
-      label: 'きょりを求めて、比にする',
-      goal: `${ax} 軸までのきょりを、座標から求める`,
+      label: '距離を求めて、比にする',
+      goal: `${ax} 軸までの距離を、座標から求める`,
       desc: `$${side('A', H)}=${nMx(u)}$、$${side('B', K)}=${nMx(w)}$ なので、$${nMx(m)}:${nMx(n)}$`,
       quiz: ask('$AC:CB$ は、どれ？', `$${nMx(m)}:${nMx(n)}$`, [
         [`$${nMx(n)}:${nMx(m)}$`, '順番に気をつけよう。先に書くのは $AC$ だよ'],
-        [`$${nMx(ratio(A[1 - i], B[1 - i])[0])}:${nMx(ratio(A[1 - i], B[1 - i])[1])}$`, `$${ax}$ 軸までのきょりは、$${onY ? 'x' : 'y'}$ 座標から求めるよ`],
+        [`$${nMx(ratio(A[1 - i], B[1 - i])[0])}:${nMx(ratio(A[1 - i], B[1 - i])[1])}$`, `$${ax}$ 軸までの距離は、$${onY ? 'x' : 'y'}$ 座標から求めるよ`],
         [`$${nMx(m)}:${nMx(qadd(m, n))}$`, 'それは、かたほうが全体になっているよ'],
       ].filter((x) => !['$1:1$'].includes(x[0]) || !qeq(m, n)) as [string, string][]),
     });
     cx.put('k1', bd.bar('k1', A, F[0], nMx(u), { pen, w: 4 }));
-    b.step(eq(side('A', H), `#${pen}{${nMx(u)}}`), { label: `${side('A', H)} の長さ`, desc: `$A$ の $${onY ? 'x' : 'y'}$ 座標は $${nMx(A[i])}$。${A[i].n < 0 ? '長さなので、符号をとる' : 'そのまま、きょりになる'}`, fig: cx.fig('A から軸までのきょり'), fresh: true });
+    b.step(eq(side('A', H), `#${pen}{${nMx(u)}}`), { label: `${side('A', H)} の長さ`, desc: `$A$ の $${onY ? 'x' : 'y'}$ 座標は $${nMx(A[i])}$。${A[i].n < 0 ? '長さなので、符号をとる' : 'そのまま、距離になる'}`, fig: cx.fig('A から軸までの距離'), fresh: true });
     cx.put('k2', bd.bar('k2', B, F[1], nMx(w), { pen, w: 4 }));
-    b.step(eq(side('B', K), `#${pen}{${nMx(w)}}`), { label: `${side('B', K)} の長さ`, desc: `$B$ の $${onY ? 'x' : 'y'}$ 座標は $${nMx(B[i])}$。${B[i].n < 0 ? '長さなので、符号をとる' : 'そのまま、きょりになる'}`, fig: cx.fig('B から軸までのきょり'), fresh: true });
+    b.step(eq(side('B', K), `#${pen}{${nMx(w)}}`), { label: `${side('B', K)} の長さ`, desc: `$B$ の $${onY ? 'x' : 'y'}$ 座標は $${nMx(B[i])}$。${B[i].n < 0 ? '長さなので、符号をとる' : 'そのまま、距離になる'}`, fig: cx.fig('B から軸までの距離'), fresh: true });
     b.step(ctr(`AC:CB=${nMx(u)}:${nMx(w)}${qeq(u, m) && qeq(w, n) ? '' : `=${nMx(m)}:${nMx(n)}`}`), {
       label: '比をかんたんにする',
       desc: qeq(u, m) && qeq(w, n) ? 'これが、もっともかんたんな整数の比' : byNum(u, m),
@@ -308,25 +308,25 @@ export const ratbMod: Mod<RatbP> = {
     b.add(ctr(`#b{${nMx(u)}}:#b{"（B から "y" 軸）"}=${nMx(m)}:${nMx(n)}`), {
       label: 'よこの長さの比にする',
       goal: 'ななめの比を、よこの長さの比におきかえる',
-      desc: `$A$ から $y$ 軸までのきょりは $${nMx(u)}$。$B$ から $y$ 軸までのきょりとの比が、$${nMx(m)}:${nMx(n)}$ になる`,
+      desc: `$A$ から $y$ 軸までの距離は $${nMx(u)}$。$B$ から $y$ 軸までの距離との比が、$${nMx(m)}:${nMx(n)}$ になる`,
       fig: cx.fig('y 軸までのよこの長さをくらべる', [bd.seg('k2', B, F[1], { pen: 'b', w: 4, dash: true, hot: true })]),
       fresh: true,
-      why: same ? why('なぜ、よこの長さの比でいいの？', '比が $1:1$ なら、$C$ は $AB$ の**まん中**。$y$ 軸までのきょりも、左右で同じになる。', [{ fig: cx.fig('左右で同じ長さ'), note: '$A$ と $B$ は、$y$ 軸について対称な点になる' }]) : whyRat(cx, A, B, C, F, 'y'),
-      quiz: askW('$AC:CB$ と同じ比になるのは、どれ？', '$A$、$B$ から $y$ 軸までのきょりの比', [['$A$、$B$ から $x$ 軸までのきょりの比', '$C$ は $y$ 軸の上の点だよ。$y$ 軸に垂線をひいて考えよう'], ['$A$ と $B$ の $y$ 座標の比', 'それは、$x$ 軸までのきょりの比だよ'], ['$OA:OB$', '原点からの長さは、直線 $AB$ の上の比とはちがうよ']]),
+      why: same ? why('なぜ、よこの長さの比でいいの？', '比が $1:1$ なら、$C$ は $AB$ の**まん中**。$y$ 軸までの距離も、左右で同じになる。', [{ fig: cx.fig('左右で同じ長さ'), note: '$A$ と $B$ は、$y$ 軸について対称な点になる' }]) : whyRat(cx, A, B, C, F, 'y'),
+      quiz: askW('$AC:CB$ と同じ比になるのは、どれ？', '$A$、$B$ から $y$ 軸までの距離の比', [['$A$、$B$ から $x$ 軸までの距離の比', '$C$ は $y$ 軸の上の点だよ。$y$ 軸に垂線をひいて考えよう'], ['$A$ と $B$ の $y$ 座標の比', 'それは、$x$ 軸までの距離の比だよ'], ['$OA:OB$', '原点からの長さは、直線 $AB$ の上の比とはちがうよ']]),
     });
     cx.put('k2', bd.bar('k2', B, F[1], nMx(w), { pen: 'b', w: 4 }));
     b.add(ctr(`${nMx(u)}×${qeq(m, Q1) ? nMx(n) : n.d > 1 || m.d > 1 ? `(${nMx(n)}÷${nMx(m)})` : `[${nMx(n)}/${nMx(m)}]`}=${nMx(w)}"、B の "x"座標は "${nMx(q)}`), {
       label: 'B の x 座標を求める',
       goal: '比から、B の x 座標を求める',
-      desc: `きょりは $${nMx(w)}$。$B$ は、$y$ 軸をはさんで $A$ の反対がわなので、$x=${nMx(q)}$`,
+      desc: `距離は $${nMx(w)}$。$B$ は、$y$ 軸をはさんで $A$ の反対がわなので、$x=${nMx(q)}$`,
       fig: cx.fig('B の x 座標が分かった', bd.dot('xB', [q, Q0], { v: '', pen: 'b', hot: true })),
       fresh: true,
-      quiz: ask('$B$ の $x$ 座標は、どれ？', `$${nMx(q)}$`, [[`$${nMx(qneg(q))}$`, '$C$ は $A$ と $B$ の間。$B$ は、$A$ と反対がわにあるよ'], [`$${nMx(qneg(qdiv(qmul(p, m), n)))}$`, '比の順番に気をつけよう。$A$ のほうが $' + nMx(m) + '$ だよ'], [`$${nMx(n)}$`, 'それは比の数。$A$ のほうのきょりと、くらべよう']]),
+      quiz: ask('$B$ の $x$ 座標は、どれ？', `$${nMx(q)}$`, [[`$${nMx(qneg(q))}$`, '$C$ は $A$ と $B$ の間。$B$ は、$A$ と反対がわにあるよ'], [`$${nMx(qneg(qdiv(qmul(p, m), n)))}$`, '比の順番に気をつけよう。$A$ のほうが $' + nMx(m) + '$ だよ'], [`$${nMx(n)}$`, 'それは比の数。$A$ のほうの距離と、くらべよう']]),
     });
     cx.del('t1', 't2', 'k1', 'k2').put('xs', xMarks(cx, [['A', p], ['B', q]]));
     yHand(b, cx, a, [{ n: 'A', x: p }, { n: 'B', x: q }], { quiz: false });
     const L = lineHand(b, cx, { P: A, Q: B, nP: 'A', nQ: 'B', name: '直線 AB', id: 'ab', pen: 'd' });
-    return finish(b, cx, { answer: `$${lnMx(L)}$`, check: `$C${pMxy(C)}$。$y$ 軸までのきょりは、$A$ が $${nMx(u)}$、$B$ が $${nMx(w)}$ なので、${qeq(u, m) && qeq(w, n) ? `$${nMx(m)}:${nMx(n)}$` : `$${nMx(u)}:${nMx(w)}=${nMx(m)}:${nMx(n)}$`}。問題の比と合っている！`, doneGoal: '直線 AB の式が求められた！' });
+    return finish(b, cx, { answer: `$${lnMx(L)}$`, check: `$C${pMxy(C)}$。$y$ 軸までの距離は、$A$ が $${nMx(u)}$、$B$ が $${nMx(w)}$ なので、${qeq(u, m) && qeq(w, n) ? `$${nMx(m)}:${nMx(n)}$` : `$${nMx(u)}:${nMx(w)}=${nMx(m)}:${nMx(n)}$`}。問題の比と合っている！`, doneGoal: '直線 AB の式が求められた！' });
   },
 };
 
@@ -559,8 +559,8 @@ function revY(b: Builder, cx: Cx, t: RevP, A: Pt, B: Pt): KitSolution {
   cx.put('ov', ring(bd, 'ov', 'y', y, x, 1, 'b')).put('r', bd.bar('r', H, V, nMx(r), { pen: 'b', w: 3.4 }));
   if (!one) cx.put('dH', bd.dot('H', H, { v: 'H', pen: 'g' }));
   const Vv = cone(r, oc);
-  b.group({ label: '半径と高さを求める', goal: '円錐の底面の半径と、高さを座標から読む', desc: `半径 $#b{${nMx(r)}}$、高さは $#c{${nMx(h1)}}$${one ? '' : ` と $#c{${nMx(h2)}}$`}`, quiz: ask('底面の半径は、どれ？', `$${nMx(r)}$`, [[`$${nMx(h1)}$`, 'それは $y$ 座標。半径は、$y$ 軸からのよこのきょりだよ'], [`$${nMx(oc)}$`, 'それは、たての長さ $OC$ だよ'], [`$${nMx(qmul(Q(2), r))}$`, 'それは直径だよ']]) });
-  b.step(eq('"半径"', `#b{${nMx(r)}}`), { label: '底面の半径', desc: `$${n}$ の $x$ 座標は $${nMx(V[0])}$。$y$ 軸からのきょりが、半径になる`, fig: cx.fig('底面の半径'), fresh: true });
+  b.group({ label: '半径と高さを求める', goal: '円錐の底面の半径と、高さを座標から読む', desc: `半径 $#b{${nMx(r)}}$、高さは $#c{${nMx(h1)}}$${one ? '' : ` と $#c{${nMx(h2)}}$`}`, quiz: ask('底面の半径は、どれ？', `$${nMx(r)}$`, [[`$${nMx(h1)}$`, 'それは $y$ 座標。半径は、$y$ 軸からのよこの距離だよ'], [`$${nMx(oc)}$`, 'それは、たての長さ $OC$ だよ'], [`$${nMx(qmul(Q(2), r))}$`, 'それは直径だよ']]) });
+  b.step(eq('"半径"', `#b{${nMx(r)}}`), { label: '底面の半径', desc: `$${n}$ の $x$ 座標は $${nMx(V[0])}$。$y$ 軸からの距離が、半径になる`, fig: cx.fig('底面の半径'), fresh: true });
   const b1 = bd.bar('h1', O, H, nMx(h1), { pen: 'c', w: 4 }),
     b2 = one ? [] : bd.bar('h2', H, C, nMx(h2), { pen: 'd', w: 4 });
   if (one) b.step(eq('"高さ"', `#c{${nMx(oc)}}`), { label: '高さ', desc: '$O$ から底面の中心 $C$ まで', fig: cx.fig('円錐の高さ', b1), fresh: true });
@@ -624,7 +624,7 @@ function revX(b: Builder, cx: Cx, t: RevP, A: Pt, B: Pt): KitSolution {
       [eW, eN] = [qabs(qsub(E[0], W[0])), qabs(qsub(E[0], N[0]))];
     out = qsub(cone(rW, eW), cone(rN, eN));
     cx.put('ex', bd.seg('ex', E, W, { pen: 'd', w: 2, dash: true }));
-    b.group({ label: '円錐台の体積を求める', goal: '大きい円錐から、先の小さい円錐をひく', desc: `円錐台は、$E$ が頂点の円錐の先を切った形。体積は $${piMx(out)}$`, quiz: ask('大きい円錐（頂点 $E$）の、底面の半径と高さは？', `"半径 "${nMx(rW)}"、高さ "${nMx(eW)}`.replace(/^/, '$').replace(/$/, '$'), [[`$"半径 "${nMx(eW)}"、高さ "${nMx(rW)}$`, '半径は、$x$ 軸からのたてのきょり。高さは、$x$ 軸の向きだよ'], [`$"半径 "${nMx(rW)}"、高さ "${nMx(hW)}$`, '高さは、頂点 $E$ からはかろう'], [`$"半径 "${nMx(rN)}"、高さ "${nMx(eN)}$`, 'それは、切りとられる小さい円錐だよ']]) });
+    b.group({ label: '円錐台の体積を求める', goal: '大きい円錐から、先の小さい円錐をひく', desc: `円錐台は、$E$ が頂点の円錐の先を切った形。体積は $${piMx(out)}$`, quiz: ask('大きい円錐（頂点 $E$）の、底面の半径と高さは？', `"半径 "${nMx(rW)}"、高さ "${nMx(eW)}`.replace(/^/, '$').replace(/$/, '$'), [[`$"半径 "${nMx(eW)}"、高さ "${nMx(rW)}$`, '半径は、$x$ 軸からのたての距離。高さは、$x$ 軸の向きだよ'], [`$"半径 "${nMx(rW)}"、高さ "${nMx(hW)}$`, '高さは、頂点 $E$ からはかろう'], [`$"半径 "${nMx(rN)}"、高さ "${nMx(eN)}$`, 'それは、切りとられる小さい円錐だよ']]) });
     coneStep(b, '"大きい円錐"', rW, eW, cx.fig('E が頂点の、大きい円錐', [bd.fill('z', [E, W, down(W)], { pen: 'd', fill: 0.24, line: true })]), whyCone(rW, eW), `$E$ と $${nW}$`);
     coneStep(b, '"小さい円錐"', rN, eN, cx.fig('先の、小さい円錐', [bd.fill('z', [E, N, down(N)], { pen: 'e', fill: 0.3, line: true })]), undefined, `$E$ と $${nN}$`);
     b.step(eq('"円錐台"', `${piMx(cone(rW, eW))}-${piMx(cone(rN, eN))}=${piMx(out)}`), { label: '円錐台の体積', desc: '大きい円錐から、先の小さい円錐をひく', fig: cx.fig('円錐台', [bd.fill('z', [A, B, down(B), down(A)], { pen: 'd', fill: 0.2, line: true })]), fresh: true });

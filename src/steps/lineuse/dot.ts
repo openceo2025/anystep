@@ -155,6 +155,8 @@ interface Part {
   /** 底辺が動かない（true）か、底辺が変わって高さが動かない（false）か */
   baseFixed: boolean;
 }
+/** 目的の文。変域が長い分数のときは、1行に入らないので、辺の名前で言う */
+const domGoal = (p: Pc, on: string, tri: string): string => (dom(p).length > 14 ? `P が辺 ${on} の上のときの、△${tri} の面積を式にする` : `$${dom(p)}$ のときの、△${tri} の面積を式にする`);
 /** 折れ目の時間を求める手 */
 function turnSteps(b: Builder, F: DotFig, g: Pic, v: Rat, ts: Rat[], lens: Rat[], tri: string): void {
   const mid = Math.min(1, lens.length - 2);
@@ -203,7 +205,7 @@ function partSteps(c: Ctx, F: DotFig, i: number, part: Part, v: Rat, total: Rat,
   if (part.kind === 'flat') {
     b.add([ctr(`y=[1/2]×${N(part.fixQ)}×${N(part.hq!)}=#a{${f}}`)], {
       label: `${nm}の式`,
-      goal: `$${dom(p)}$ のときの、△${tri} の面積を式にする`,
+      goal: domGoal(p, part.on, tri),
       desc: `底辺 $${part.fix}$ も、高さも変わらない。面積はずっと ${cm2(p.b)}`,
       quiz: chooseVal(`P が辺 $${part.on}$ の上にいる間の式は、どれ？`, `$y=${f}$`, [
         [`$y=${lin(c.pcs[0].a, Q(0))}$`, '高さは、もう変わらないよ'],
@@ -220,7 +222,7 @@ function partSteps(c: Ctx, F: DotFig, i: number, part: Part, v: Rat, total: Rat,
   const expr = down ? `${N(total)}-${vx}` : vx;
   b.group({
     label: `${nm}の式`,
-    goal: `$${dom(p)}$ のときの、△${tri} の面積を式にする`,
+    goal: domGoal(p, part.on, tri),
     desc: `$${part.vary}=${expr}$ だから、$y=${f}$`,
     quiz: [
       ...chooseVal(`P が辺 $${part.on}$ の上のとき、$${part.vary}$ の長さは？`, ln(expr), down

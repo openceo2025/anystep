@@ -32,8 +32,8 @@ const missFig = ({ m, k, dir }: Miss, st: number, r?: Rt, ok?: boolean): Scene =
   return sheet(
     `ある数を2乗するのが正しい計算、${m}倍するのがまちがえた計算。まちがえた答えのほうが${td(k)}${small ? '小さい' : '大きい'}${ok === undefined ? '' : ok ? '。解を入れると合う' : '。解を入れると合わない'}`,
     [
-      () => chain('c1', [{ v: x, pen }, { v: sq, pen: 'd' }], ['"2乗"'], { name: '正しい計算', y: 0, w: 82, h: 32, gap: 70 }),
-      (y) => chain('c2', [{ v: x, pen }, { v: mu, pen: 'c' }], [`×${m}`], { name: 'まちがえた計算', y: y + 4, w: 82, h: 32, gap: 70 }),
+      () => chain('c1', [{ v: x, pen }, { v: sq, pen: 'd' }], ['"2乗"'], { name: '正しい計算', y: 0, w: 76, h: 32, gap: 46 }),
+      (y) => chain('c2', [{ v: x, pen }, { v: mu, pen: 'c' }], [`×${m}`], { name: 'まちがえた計算', y: y + 4, w: 76, h: 32, gap: 46 }),
       (y) => {
         const b = bars(
           'b',
@@ -43,7 +43,7 @@ const missFig = ({ m, k, dir }: Miss, st: number, r?: Rt, ok?: boolean): Scene =
           ],
           { y: y + 8, h: 26, gap: 8, nameW: 58 },
         );
-        return ok === undefined ? b : { els: [...b.els, stamp(286, 30, ok)], h: b.h };
+        return ok === undefined ? b : { els: [...b.els, stamp(293, 34, ok)], h: b.h };
       },
     ],
     { min: 186 },

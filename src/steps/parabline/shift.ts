@@ -110,7 +110,7 @@ export const halfMod: Mod<HalfP> = {
     const l = lineHand(b, cx, { P: V, Q: M, nP: nV, nQ: 'M', name: `直線 ${nV === 'O' ? 'OM' : `${nV}M`}`, id: 'ans', pen: 'e', more: t.at === 'o' ? [[through(A, B), 'それは、直線 $AB$ の式だよ']] : [] });
     cx.put('u1', cx.bd.fill('u1', [V, P, M], { pen: 'a', fill: 0.3 })).put('u2', cx.bd.fill('u2', [V, M, R], { pen: 'e', fill: 0.2 }));
     return finish(b, cx, {
-      answer: `$${lnMx(l)}$`,
+      answer: `$${lnMx(l)}$${l.h && !l.h.n ? '（$y$ 軸）' : ''}`,
       check: `$△${nV}${nP1}M$ の面積は $${S3(V, P, M)}$、$△${nV}${nR}M$ の面積も $${S3(V, R, M)}$。合わせると、$△OAB$ の面積 $${S3(O, A, B)}$ になる！`,
       doneGoal: '面積を2等分する直線が求められた！',
     });
@@ -469,7 +469,7 @@ export const twiceMod: Mod<TwP> = {
       desc: `$OC$ を底辺とみる。$[1/2]×${nMx(oc)}=${nMx(sHalf(oc, Q1))}$ なので、$${nMx(T)}÷${nMx(sHalf(oc, Q1))}=${nMx(h)}$`,
       fig: cx.fig(`y 軸から ${alt(nMx(h))} はなれた所`, strip(h, 's1')),
       fresh: true,
-      why: why('高さは、なぜ y 軸からのきょりなの？', '底辺 $OC$ は、**$y$ 軸の上**にある。だから、高さは $y$ 軸から $P$ まで、よこにはかった長さ。', [{ play: [onP(a, h), [h, Q0] as Pt, [h, l.b] as Pt].map((z): Scene => cx.fig('高さが同じなら、面積も同じ', [bd.fill('ex', [O, [Q0, l.b], z], { pen: 'e', fill: 0.24, line: true })], strip(h, 's1'))), ms: 1100, note: '頂点が、たての点線の上のどこにあっても、高さは同じ' }]),
+      why: why('高さは、なぜ y 軸からの距離なの？', '底辺 $OC$ は、**$y$ 軸の上**にある。だから、高さは $y$ 軸から $P$ まで、よこにはかった長さ。', [{ play: [onP(a, h), [h, Q0] as Pt, [h, l.b] as Pt].map((z): Scene => cx.fig('高さが同じなら、面積も同じ', [bd.fill('ex', [O, [Q0, l.b], z], { pen: 'e', fill: 0.24, line: true })], strip(h, 's1'))), ms: 1100, note: '頂点が、たての点線の上のどこにあっても、高さは同じ' }]),
     });
     b.step(ctr(`x=${nMx(qneg(h))}"、"x=${nMx(h)}`), { label: '右と左の両方を考える', desc: `$y$ 軸から $${nMx(h)}$ はなれた所は、右にも左にもある`, fig: cx.fig('y 軸の右と左に、1つずつ', strip(h, 's1'), strip(qneg(h), 's2')), fresh: true });
     yHand(b, cx, a, [{ n: 'P', x: qneg(h), pen: 'e' }, { n: 'Q', x: h, pen: 'e' }], { why: false, quiz: false, goal: '放物線の式に入れて、y 座標を求める', label: '2つの点の y 座標' });

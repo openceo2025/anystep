@@ -59,7 +59,7 @@ function model(v: Vals): Model | null {
     n = nums(v);
   const ask = (a: string): 'x' | 'y' => (a === 'x' || a === 'when' ? 'x' : 'y');
   if (v.k === 'grow') {
-    const s = o[0] === 'heat' || o[0] === 'spring' ? 1 : -1;
+    const s = ['heat', 'spring', 'pool'].includes(String(o[0])) ? 1 : -1;
     return { f: (x) => n[0] + s * n[1] * x, end: 1000, ask: ask(o[1]), q: n[2] };
   }
   if (v.k === 'two') {
@@ -269,7 +269,7 @@ function verify(v: Vals, ans: string, code: string): void {
     assert.ok(i.length === 2 && [i[0], (i[0] + i[1]) / 2, i[1]].every((x) => near(m.f(x), m.q)), at);
     return;
   }
-  const xs = [...ans.matchAll(/\*\*\$([^$]*)\$/g)].map((u) => num(u[1]));
+  const xs = [...ans.matchAll(/\*\*(?:標高 )?\$([^$]*)\$/g)].map((u) => num(u[1]));
   assert.ok(xs.length > 0 && xs.every((x) => near(m.f(x), m.q)), at);
   /* ちょうど折れ目の頂点で1回だけふれるときは、符号が変わらない */
   assert.ok(xs.length === c || (c === 0 && xs.length === 1), `${at}：答えは ${c} こ`);
@@ -307,6 +307,9 @@ test('lineuse：入力の例は、どれも正しく解ける', () => {
 test('lineuse：特別な場合', () => {
   const a = (k: string, f: (string | number)[], o: string[] = []): string => solveOf(theme, k, f, o).answer;
   /* 値がずっと同じ区間・ちょうど頂点 */
+  /* 単元の定番：水そうに水を入れる・ガソリンがへる */
+  assert.deepEqual(got(a('grow', [10, 3, 40], ['pool', 'x'])), [10]);
+  assert.deepEqual(got(a('two', [20, 38, 100, 30, 0], ['fuel', 'x'])), [400]);
   assert.match(a('dot', [6, 8, 2, 24], ['abcd', 'when']), /3\$ 秒後から \$7/);
   assert.deepEqual(got(a('dotr', [6, 8, 2, 24], ['when'])), [3]);
   assert.match(a('wall', [200, 300, 12, 600, 12], ['when']), /4\$ 分後から \$10/);

@@ -221,7 +221,8 @@ function wild(rnd: () => number): Vals {
     };
   const k = theme.kinds[r(0, theme.kinds.length - 1)],
     f = (k.f ?? []).map((q, i) => (k.k === 'halfp' || k.k === 'pgh' ? n() : /直線/.test(q.name) && !/切片|傾き/.test(q.name) ? ln() : /面積|長さ/.test(q.name) ? String(r(1, 20)) : n() || String(i)));
-  if (k.k === 'arp' && rnd() < 0.9) f[3] = f[1];
+  if (k.k === 'arp' && rnd() < 0.4) f[4] = rnd() < 0.5 ? 'x=0' : 'y=0';
+  else if (k.k === 'arp' && rnd() < 0.9) f[3] = f[1];
   if (k.k === 'pgh' && f.slice(0, 4).every((z) => /^-?\d+$/.test(z))) {
     [4, 5].forEach((i) => (f[i] = String(Number(f[i - 2]) + r(1, 6))));
     if (f.slice(0, 6).every((s) => Number.isFinite(Number(s)))) [6, 7].forEach((i) => (f[i] = String(Number(f[i - 6]) + Number(f[i - 2]) - Number(f[i - 4]))));

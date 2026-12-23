@@ -473,7 +473,7 @@ function quadHalf(t: QuadP): KitSolution {
       quiz: askW('面積を2等分する直線は、どこを通る？', '$A$ と $C$', [['$A$ と、辺 $BC$ の中点', `$△ABC$ と $△ACD$ の面積を、くらべてみよう`], ['$A$ と、辺 $CD$ の中点', `$△ABC$ と $△ACD$ の面積を、くらべてみよう`]]),
     });
     const l = lineHand(b, cx, { P: A, Q: C, nP: 'A', nQ: 'C', name: '直線 AC', id: 'ans', pen: 'a', w: 3.2 });
-    return b.done({ answer: `$${lnMx(l)}$`, check: `四角形 $ABCD$ の面積は $${nMx(S)}$。対角線 $AC$ で分けると、$${nMx(s)}$ と $${nMx(s)}$ で、同じ大きさになる。`, doneGoal: '面積を2等分する直線が求められた！' });
+    return b.done({ answer: `$${lnMx(l)}$${l.h && !l.h.n ? '（$y$ 軸）' : ''}`, check: `四角形 $ABCD$ の面積は $${nMx(S)}$。対角線 $AC$ で分けると、$${nMx(s)}$ と $${nMx(s)}$ で、同じ大きさになる。`, doneGoal: '面積を2等分する直線が求められた！' });
   }
   const s = side(nU, 'C');
   b.add(ctr(`"四角形 "ABCD=△A${nU}E`), {
@@ -495,7 +495,7 @@ function quadHalf(t: QuadP): KitSolution {
   midHand(b, cx, { P: U, Q: E, nP: nU, nQ: 'E', goal: `△A${nU}E を2等分するために、${side(nU, 'E')} の中点を求める`, why: whyMedian(A, U, E, ['A', nU, 'E']) });
   const l = lineHand(b, cx, { P: A, Q: M, nP: 'A', nQ: 'M', name: '直線 AM', id: 'ans', pen: 'a', w: 3.2, why: false, goal: 'A と M を通る直線の式を求める' });
   const h = areaQ(A, U, M);
-  return b.done({ answer: `$${lnMx(l)}$`, check: `四角形 $ABCD$ の面積は $${nMx(S)}$。分けたあとの $△A${nU}M$ の面積は $${nMx(h)}$ で、ちょうど半分になっている。`, doneGoal: '面積を2等分する直線が求められた！' });
+  return b.done({ answer: `$${lnMx(l)}$${l.h && !l.h.n ? '（$y$ 軸）' : ''}`, check: `四角形 $ABCD$ の面積は $${nMx(S)}$。分けたあとの $△A${nU}M$ の面積は $${nMx(h)}$ で、ちょうど半分になっている。`, doneGoal: '面積を2等分する直線が求められた！' });
 }
 export const quadMod: Mod<QuadP> = {
   kind: {

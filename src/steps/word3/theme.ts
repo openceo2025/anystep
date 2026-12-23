@@ -8,6 +8,7 @@ import { box, cut } from './box.ts';
 import { cons, cons3 } from './cons.ts';
 import { frame, road } from './land.ts';
 import { dia, mat, pat, thr } from './misc.ts';
+import { sqk, two } from './more.ts';
 import { dot, line, tri } from './move.ts';
 import { cal, miss, numw, sp } from './nums.ts';
 import { points } from './points.ts';
@@ -16,7 +17,7 @@ import { diff, rect, str } from './rects.ts';
 import { tieAll, tieAsk, type AnyWord } from './word.ts';
 
 /** 入力の画面にならぶ順番 */
-const WORDS: AnyWord[] = [cons, cons3, miss, numw, sp, cal, road, frame, rect, diff, str, box, cut, dot, tri, line, ud, rep, upw, thr, dia, mat, pat];
+const WORDS: AnyWord[] = [cons, cons3, sqk, miss, numw, sp, cal, road, frame, rect, diff, str, two, box, cut, dot, tri, line, ud, rep, upw, thr, dia, mat, pat];
 const BY = new Map(WORDS.map((w) => [w.kind.k, w]));
 
 /** 読みとった問題。k は型の名前、p の形は型ごとにちがう */
@@ -31,13 +32,13 @@ const of = (k: string): AnyWord => {
 };
 
 /** 図が無いと、どんな場面かが分かりにくい型。入力の画面でも、打っている間に図を見せる（解き方の1枚目と同じ図） */
-const WITH_FIG: AnyWord[] = [road, frame, str, box, cut, dot, tri, line, thr, dia, pat, cal];
+const WITH_FIG: AnyWord[] = [road, frame, str, two, box, cut, dot, tri, line, thr, dia, pat, cal];
 const preview = (w: AnyWord, v: Vals): Scene | null => (v.f.some((x) => x.length) ? (w.solve(w.read(v)).S[0].fig ?? null) : null);
 
 /** レベルごとに出す型。1つの [ ] が1つの場所で、どの場所も同じだけ出る。よく出る型は2回書く */
 const LEVEL: Record<number, AnyWord[][]> = {
-  1: [[cons], [cons], [cons3], [miss], [numw], [sp], [cal]],
-  2: [[road], [road], [rect], [diff], [str], [frame]],
+  1: [[cons], [cons], [cons3], [sqk], [miss], [numw], [sp], [cal]],
+  2: [[road], [road], [rect], [diff], [str], [two], [frame]],
   3: [[box], [box], [cut], [dot], [dot], [tri], [line]],
   4: [[thr], [thr], [dia], [mat], [upw], [pat], [ud], [rep]],
 };

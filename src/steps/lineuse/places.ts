@@ -130,6 +130,44 @@ export const PLACES: Place[] = [
     max: [10, 45],
     neg: true,
   },
+  {
+    v: 'pool',
+    t: '水そうに水を入れる',
+    dir: 1,
+    xn: '時間',
+    ux: '分',
+    yn: '水の量',
+    uy: 'L',
+    b0: 'はじめの水の量',
+    rate: (r) => `1分に ${r} L ずつふえる`,
+    grow: (b, r) => (b === '$0$' ? `空の水そうに、毎分 ${r} L ずつ水を入れる。` : `${b} L の水が入っている水そうに、毎分 ${r} L ずつ水を入れる。`),
+    pair: (x0, y0, x1, y1) => (x0 === '$0$' ? `${y0} L の水が入った水そうに、一定の割合で水を入れると、${x1} 分後に ${y1} L になった。` : `水そうに一定の割合で水を入れると、${x0} 分後に ${y0} L、${x1} 分後に ${y1} L になった。`),
+    tab: '水そうに水を入れて、時間と水の量を調べた。',
+    when: (n) => `${n} 分後`,
+    askY: (n) => `${n} 分後の水の量は何 L？`,
+    askX: (n) => `水の量が ${n} L になるのは、何分後？`,
+    bad: () => null,
+    max: [600, 1000],
+  },
+  {
+    v: 'fuel',
+    t: '車のガソリンがへる',
+    dir: -1,
+    xn: '道のり',
+    ux: 'km',
+    yn: '残り',
+    uy: 'L',
+    b0: 'はじめのガソリンの量',
+    rate: (r) => `1 km 走るごとに ${r} L ずつへる`,
+    grow: (b, r) => `ガソリンが ${b} L 入った車が、1 km 走るごとに ${r} L ずつ使う。`,
+    pair: (x0, y0, x1, y1) => (x0 === '$0$' ? `ガソリンが ${y0} L 入った車で ${x1} km 走ると、残りは ${y1} L になった。` : `車のガソリンの残りは、${x0} km 走ったときに ${y0} L、${x1} km 走ったときに ${y1} L だった。`),
+    tab: '車で走った道のりと、ガソリンの残りを調べた。',
+    when: (n) => `${n} km 走ったとき`,
+    askY: (n) => `${n} km 走ったとき、ガソリンの残りは何 L？`,
+    askX: (n) => (n === '$0$' ? 'ガソリンがなくなるのは、何 km 走ったとき？' : `ガソリンの残りが ${n} L になるのは、何 km 走ったとき？`),
+    bad: (_, y) => (qnum(y) < 0 ? 'ガソリンは、その前になくなってしまう' : null),
+    max: [2000, 200],
+  },
 ];
 export const placeOf = (v: string): Place => PLACES.find((p) => p.v === v)!;
 /** 温度計。k は、赤い液の高さ（0〜1） */
@@ -182,6 +220,24 @@ export function picOf(p: Place, x: number, y: number, r: { X: number; lo: number
         poly('dd', [at(98, 82), at(98, 10), at(108, 10), at(130, 82)], { pen: 'g', fill: 0.3, w: 1.8, enter: 'none' }),
         seg('dg', at(8, 82), at(136, 82), { pen: 'g', w: 2, enter: 'none' }),
         seg('rl', at(86, top), at(86, 80), { pen: 'c', w: 2, ...(80 - top > 12 ? { ends: '<>' as const } : {}), enter: 'none' }),
+      ];
+    }
+    case 'pool':
+      return [
+        curve('tp', [at(20, 6), at(48, 6), at(48, 14)], { pen: 'g', w: 5, enter: 'none' }),
+        seg('wf', at(48, 16), at(48, 78), { pen: 'a', w: 2.4, enter: 'none' }),
+        ...beaker('bk', { x: 28, y: 22, w: 84, h: 60, level: 0.04 + 0.9 * k, dark: 0.3, pen: 'a' }),
+      ];
+    case 'fuel': {
+      /* 車は右へ進み、上の帯（ガソリンの残り）が短くなる */
+      const cx = 30 + 80 * kx;
+      return [
+        boxAt('gt', 20, 12, 112, 16, { pen: 'g', w: 1.8, enter: 'none' }),
+        boxAt('gl', 21, 13, 110 * k, 14, { pen: 'b', fill: 0.55, line: false, enter: 'none' }),
+        seg('rd', at(8, 80), at(148, 80), { pen: 'g', w: 2, enter: 'none' }),
+        poly('cr', [at(cx - 20, 73), at(cx - 20, 62), at(cx - 12, 60), at(cx - 7, 50), at(cx + 8, 50), at(cx + 14, 60), at(cx + 20, 63), at(cx + 20, 73)], { pen: 'd', fill: 0.35, w: 1.8, enter: 'none' }),
+        circ('w1', at(cx - 11, 74), 5, { pen: 'k', fill: 0.8, w: 1.4, enter: 'none' }),
+        circ('w2', at(cx + 11, 74), 5, { pen: 'k', fill: 0.8, w: 1.4, enter: 'none' }),
       ];
     }
     default: {

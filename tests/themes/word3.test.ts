@@ -98,6 +98,8 @@ const WANT: Record<string, Want> = {
       .map((x) => [x, x + 1, x + 2])
       .filter((a) => (cond === 'sq' ? sumSq(a) === N : cond === 'ends' ? a[0] * a[2] === N : cond === 'low' ? a[0] * a[1] - sum(a) === N : a[0] ** 2 + a[1] ** 2 === a[2] ** 2))
       .flat(),
+  sqk: ([m, k], [sort, dir]) => zeros((x) => x * x - m * x - (dir === 'more' ? k : -k), sort === 'pos' || sort === 'nat' ? 0.0001 : -200, 200).filter((x) => sort === 'any' || sort === 'pos' || int(x)),
+  two: ([L, S], [w]) => zeros((x) => x * x + (L - x) ** 2 - S, 1e-6, L - 1e-6).filter((x) => w !== 'short' || x < L / 2 - 1e-6),
   miss: ([m, k], [sort, dir]) => zeros((x) => x * x - m * x - (dir === 'small' ? k : -k), sort === 'int' ? -2000 : 0.0001, 2000).filter((x) => sort === 'pos' || int(x)),
   num: ([a, N], [sort, op]) => zeros((x) => (x + (op === 'add' ? a : -a)) ** 2 - N, sort === 'pos' ? 1e-6 : -500, sort === 'neg' ? -1e-6 : 500),
   sp: ([a, N], [sort, how]) => {
@@ -207,6 +209,21 @@ for (const lv of [1, 2, 3, 4])
 
 const TRY: [string, (string | number)[], string[]][] = [
   ['num', [3, 5], ['pos', 'add']],
+  ['sqk', [1, 1], ['any', 'more']],
+  ['sqk', [5, 0], ['pos', 'more']],
+  ['sqk', [5, 0], ['any', 'less']],
+  ['sqk', [2, 5], ['any', 'less']],
+  ['sqk', [2, 1], ['any', 'less']],
+  ['sqk', [2, 1], ['nat', 'more']],
+  ['sqk', [1, 0.75], ['pos', 'more']],
+  ['two', [10, 52], ['any']],
+  ['two', [10, 50], ['any']],
+  ['two', [10, 50], ['short']],
+  ['two', [10, 60], ['short']],
+  ['two', [10, 40], ['any']],
+  ['two', [10, 100], ['any']],
+  ['two', [10, 120], ['short']],
+  ['two', [7.5, 31.25], ['short']],
   ['num', [4, 7], ['any', 'sub']],
   ['sp', [10, 20], ['any', 'sum']],
   ['sp', [6, 7], ['nat', 'sum']],

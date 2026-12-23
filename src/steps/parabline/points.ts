@@ -44,7 +44,7 @@ export const points: Point[] = [
   },
   {
     title: '放物線の上の2点を通る直線',
-    text: '$y=ax^2$ の上の、$x$ 座標が $p$、$q$ の2点を通る直線は、**傾き $a(p+q)$、切片 $-apq$**。たしかめにも使える。',
+    text: '$x$ 座標を $y=ax^2$ に入れて、2点の $y$ 座標を出す。あとは一次関数と同じで、傾き → 切片の順に求める。\n近道：$x$ 座標が $p$、$q$ の2点を通る直線は、**傾き $a(p+q)$、切片 $-apq$**。たしかめにも使える。',
     lines: [ctr('y=a(p+q)x-apq')],
     lab: {
       params: [
@@ -136,8 +136,8 @@ export const points: Point[] = [
     ex: vals('sq', [1], ['s']),
   },
   {
-    title: 'ななめの比は、軸からのきょりの比',
-    text: '直線 $AB$ と $y$ 軸の交点を $C$ とすると、$AC:CB$ は、$A$、$B$ から **$y$ 軸までのきょりの比**と同じ（相似な直角三角形）。',
+    title: 'ななめの比は、軸からの距離の比',
+    text: '直線 $AB$ と $y$ 軸の交点を $C$ とすると、$AC:CB$ は、$A$、$B$ から **$y$ 軸までの距離の比**と同じ（相似な直角三角形）。',
     fig: tB.scene([...tB.para('f', H), tB.fill('k1', [TA, [Q0, TA[1]], [Q0, TL.b]], { pen: 'a', fill: 0.3, line: true }), tB.fill('k2', [TB, [Q0, TB[1]], [Q0, TL.b]], { pen: 'e', fill: 0.22, line: true }), ...tB.bar('b1', TA, [Q0, TA[1]], '2', { pen: 'b' }), ...tB.bar('b2', TB, [Q0, TB[1]], '4', { pen: 'b' }), ...tB.dot('A', TA, { v: 'A' }), ...tB.dot('B', TB, { v: 'B' }), ...tB.dot('C', [Q0, TL.b], { v: 'C', pen: 'c' })], '直線 AB と y 軸の交点 C。よこの長さは 2 と 4'),
     lines: [ctr('AC:CB=#b{2}:#b{4}=1:2')],
     ex: vals('rat', ['[1/2]', -2, 4], ['y']),

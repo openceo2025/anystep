@@ -85,7 +85,7 @@ export const halfMod: Mod<HalfP> = {
     const { l, M } = median(b, cx, V, t.ps[i], t.ps[j], [N3[t.v], N3[i], N3[j]]);
     const S = areaQ(t.ps[0], t.ps[1], t.ps[2]),
       h = areaQ(V, t.ps[i], M);
-    return b.done({ answer: `$${lnMx(l)}$`, check: `長方形で囲む方法で面積を調べると、$△ABC$ は $${nMx(S)}$、$△${[N3[t.v], N3[i], 'M'].sort().join('')}$ は $${nMx(h)}$。ちょうど半分になっている！`, doneGoal: '面積を2等分する直線が求められた！' });
+    return b.done({ answer: `$${lnMx(l)}$${l.h && !l.h.n ? '（$y$ 軸）' : ''}`, check: `長方形で囲む方法で面積を調べると、$△ABC$ は $${nMx(S)}$、$△${[N3[t.v], N3[i], 'M'].sort().join('')}$ は $${nMx(h)}$。ちょうど半分になっている！`, doneGoal: '面積を2等分する直線が求められた！' });
   },
 };
 
@@ -312,7 +312,7 @@ export const halfpMod: Mod<HalfpP> = {
     if (t.want === 'line') {
       cx.del('ext');
       const l = lineHand(b, cx, { P: t.P, Q: X, nP: 'P', nQ: mid ? N3[iw] : 'Q', name: mid ? `直線 P${N3[iw]}` : '直線 PQ', id: 'ans', pen: 'a', w: 3.2, why: mid, goal: 'P を通る、2等分の直線の式を求める' });
-      ans = `$${lnMx(l)}$`;
+      ans = `$${lnMx(l)}$${l.h && !l.h.n ? '（$y$ 軸）' : ''}`;
     }
     const S = areaQ(t.ps[0], t.ps[1], t.ps[2]),
       h = areaQ(t.ps[iu], t.P, X);
@@ -393,6 +393,6 @@ export const pghMod: Mod<PghP> = {
     cx.put('dg', dg.map((e) => ({ ...e, o: 0.5 })));
     midHand(b, cx, { P: A, Q: C, nP: 'A', nQ: 'C', goal: '対角線の交点 M は AC の中点。その座標を求める' });
     const l = lineHand(b, cx, { P: t.P, Q: M, nP: 'P', nQ: 'M', name: '直線 PM', id: 'ans', pen: 'a', w: 3.2 });
-    return b.done({ answer: `$${lnMx(l)}$`, check: `もう1つの対角線 $BD$ の中点も、$${pMxy(midQ(B, D))}$ で $M$ と同じ。$M$ はたしかに対角線の交点で、${isOn(l, M) ? '直線はそこを通っている！' : ''}`, doneGoal: '面積を2等分する直線が求められた！' });
+    return b.done({ answer: `$${lnMx(l)}$${l.h && !l.h.n ? '（$y$ 軸）' : ''}`, check: `もう1つの対角線 $BD$ の中点も、$${pMxy(midQ(B, D))}$ で $M$ と同じ。$M$ はたしかに対角線の交点で、${isOn(l, M) ? '直線はそこを通っている！' : ''}`, doneGoal: '面積を2等分する直線が求められた！' });
   },
 };

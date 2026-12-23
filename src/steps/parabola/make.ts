@@ -4,10 +4,10 @@
  *   3 変域と変化の割合 … 定期テスト。y の変域・変域から a・分からない端・変化の割合・a を求める・一次関数と等しい・分からない x
  *   4 利用と動く図形 … 入試。平均の速さ・制動距離・追いつく・はなれる・区間で変わる・重なる面積・動く点・料金・倍々
  * どの数も、手で計算できて、図の目もりにきれいにのるものだけにする。 */
-import { Q, qmul, type Rat } from '../../core/rational.ts';
+import { Q, qdiv, qmul, qsub, type Rat } from '../../core/rational.ts';
 import { until, type Tools } from '../../kit/rng.ts';
 import { vals, type Vals } from '../../kit/vals.ts';
-import { nMx, qnum } from '../../math/num.ts';
+import { coefMx, nMx, qnum, sMx } from '../../math/num.ts';
 import { sq, sqMx, yAt } from './core.ts';
 import { yRange } from './range.ts';
 
@@ -183,6 +183,19 @@ const rrng: Gen = (t) => {
     Y = yRange(sq(a), [Q(p), Q(q)], [true, true]);
   return vals('rrng', [p, q, N(Y.lo), N(Y.hi)]);
 };
+/** 一次関数と y の変域が等しい。a を求めるほうは、先に a を決めて、直線をあとから作る */
+const rlin: Gen = (t) => {
+  const { a, m } = aAny(t, 2, 0.45, 0.3),
+    [p, q] = ends(t, m),
+    Y = yRange(sq(a), [Q(p), Q(q)], [true, true]),
+    s = t.chance(0.5) ? 1 : -1,
+    [e0, e1] = s > 0 ? [Y.lo, Y.hi] : [Y.hi, Y.lo],
+    k = qdiv(qsub(e1, e0), Q(q - p)),
+    c = qsub(e0, qmul(k, Q(p)));
+  if (k.d !== 1 || c.d !== 1 || Math.abs(qnum(k)) > 6) return null;
+  if (t.chance(0.4)) return vals('rlin', [S(a), p, q], [s > 0 ? 'p' : 'm']);
+  return vals('rlin', [`${coefMx(k, 'x')}${c.n ? sMx(c) : ''}`, p, q], ['a']);
+};
 const rend: Gen = (t) => {
   const { a, m } = aAny(t, 3, 0.3, 0.45),
     [p, q] = ends(t, m);
@@ -340,7 +353,7 @@ const dbl: Gen = (t) => (t.chance(0.5) ? vals('dbl', [1, t.ri(5, 8)], ['fold']) 
 const LEVELS: Gen[] = [
   mix([[18, eqV], [16, valY], [13, tab], [13, isq], [11, ctx], [9, ctxh], [11, pairY], [9, lawY]]),
   mix([[17, graph], [13, which], [12, cmp], [12, mono], [12, eqG], [8, eqP], [10, valX], [8, para], [8, sel]]),
-  mix([[30, rng], [13, rrng], [9, rend], [18, rate], [13, rrate], [9, rsame], [8, rk]]),
+  mix([[30, rng], [13, rrng], [9, rend], [9, rlin], [18, rate], [13, rrate], [9, rsame], [8, rk]]),
   mix([[11, avg], [6, avg2], [8, brk], [6, stop], [6, lawX], [9, race], [7, gap], [6, baton], [6, coast], [8, ovl], [10, moving('dot')], [5, moving('vol')], [5, step], [3, post], [4, dbl]]),
 ];
 export const make = (lv: number, t: Tools): Vals => until(() => LEVELS[lv - 1](t));

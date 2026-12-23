@@ -249,7 +249,8 @@ function solveDot(p: DotP): ReturnType<Mod<DotP>['solve']> {
       const U = [pos(0, 0, Hh), pos(AB, 0, Hh), pos(AB, AD, Hh), pos(0, AD, Hh)];
       els.push(pl('top', U, { pen: 'g', fill: 0, w: 1.4 }), ...[A, B, C, D].map((z, i) => seg(`e${i}`, at(...z), at(...U[i]), { pen: 'g', w: 1.4, dash: i === 3 })));
       if (x > 0) els.push(pl('s1', [U[0], A, Pp], { pen: 'c', fill: 0.14, w: 1.6 }), pl('s2', [U[0], Pp, Qp], { pen: 'c', fill: 0.2, w: 1.6 }));
-      els.push(lb('E', U[0][0] - 9, U[0][1] - 4, 'E'), lb('hh', x0 - 4, y0 - Hh / 2, `${N(h!)}'cm'`, { size: 12, anchor: 'r', pen: 'k' }));
+      /* 12.75 のような長い数は、左の余白に入らないので、数と cm を2段にする */
+      els.push(lb('E', U[0][0] - 9, U[0][1] - 4, 'E'), ...(N(h!).length > 3 && !N(h!).includes('[') ? [lb('hh', x0 - 2, y0 - Hh / 2 - 7, N(h!), { size: 10, anchor: 'r', pen: 'k' }), lb('hu', x0 - 2, y0 - Hh / 2 + 6, "'cm'", { size: 10, anchor: 'r', pen: 'k' })] : [lb('hh', x0 - 4, y0 - Hh / 2, `${N(h!)}'cm'`, { size: 12, anchor: 'r', pen: 'k' })]));
     }
     els.push(pl('apq', [A, Pp, Qp], { pen: 'c', fill: vol ? 0.3 : 0.36, hot: o.hl }));
     els.push(lb('A', A[0] - 9, A[1] + 9, 'A'), lb('B', B[0] + 9, B[1] + 9, 'B'), lb('C', C[0] + 10, C[1] - (vol ? 1 : 6), 'C', vol ? { size: 13 } : {}), lb('D', D[0] - 9, D[1] - 6, 'D', vol ? { size: 13 } : {}));

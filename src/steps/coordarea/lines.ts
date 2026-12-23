@@ -3,16 +3,16 @@
  *   arp 直線の上の点 P で、△ABP の面積が決まった数になる点 */
 import { Q, Q0, qabs, qadd, qdiv, qeq, qmul, qsub, type Rat } from '../../core/rational.ts';
 import { UserError } from '../../core/step.ts';
-import type { Pen } from '../../figure/scene.ts';
+import type { Pen, Scene } from '../../figure/scene.ts';
 import { steps, why, type Builder } from '../../kit/build.ts';
 import { ctr, eq } from '../../kit/line.ts';
 import type { KitSolution } from '../../kit/theme.ts';
 import { rNum, rOpt, vals, type Vals } from '../../kit/vals.ts';
-import { nMx, qnum } from '../../math/num.ts';
-import { EQF, NUM, O, XAX, YAX, alt, areaQ, ask, askW, cross, eqMx, isOn, isPar, ln, lnMx, near, noTwin, nP, pMxy, ptF, rEqn, rPts, same, subLine, tLn, tPt, through, twice, type Eqn, type Ln, type Mod, type Pt } from './base.ts';
+import { nMx, pMx, qnum } from '../../math/num.ts';
+import { EQF, NUM, O, XAX, YAX, alt, areaQ, ask, askW, cross, eqMx, isOn, isPar, ln, lnMx, lt, near, noTwin, nP, pMxy, ptF, rEqn, rPts, same, subLine, tLn, tPt, through, twice, type Eqn, type Ln, type Mod, type Pt } from './base.ts';
 import { Board, Cx, type Part } from './board.ts';
 import { areaAny, areaCheck, boxCheck, howOf } from './area.ts';
-import { axisHand, baseArea, halfMx, lenHand, meetHand, quizArea, sHalf, simulHand, toY } from './hands.ts';
+import { axisHand, baseArea, halfMx, lenHand, lineHand, meetHand, quizArea, sHalf, simulHand, toY } from './hands.ts';
 import { flat, whyBack } from './whys.ts';
 
 const TAGS = ['①', '②', '③'] as const;
@@ -247,7 +247,7 @@ function sum4(b: Builder, cx: Cx, t: Ln4P, s: Extract<Shape4, { way: 'sum' }>): 
     b.group({ label: `${nm} の面積`, goal: `${sd} を底辺にして、面積を求める`, desc: `底辺 $${sd}=${nMx(base)}$、高さは $B$ の $${onY ? 'x' : 'y'}$ 座標から $${nMx(h)}$。面積は $${nMx(S)}$`, quiz: quizArea(`${nm} の面積を求める式は？`, base, h) });
     const F: Pt = onY ? [Q0, B[1]] : [B[0], Q0];
     const dims = [...bd.bar('base', O, P, nMx(base), { pen: onY ? 'c' : 'b' }), ...bd.bar('hh', B, F, nMx(h), { pen: onY ? 'b' : 'c', dash: true })];
-    b.step([eq('"底辺"', nMx(base)), eq('"高さ"', nMx(h))], { label: '底辺と高さを読む', desc: `$${sd}$ は $${onY ? 'y' : 'x'}$ 軸の上。高さは、$B$ から $${onY ? 'y' : 'x'}$ 軸までのきょり`, fig: cx.fig(`${nm} の底辺と高さ`, [first ? f1(true) : f2(true)], dims), fresh: true });
+    b.step([eq('"底辺"', nMx(base)), eq('"高さ"', nMx(h))], { label: '底辺と高さを読む', desc: `$${sd}$ は $${onY ? 'y' : 'x'}$ 軸の上。高さは、$B$ から $${onY ? 'y' : 'x'}$ 軸までの距離`, fig: cx.fig(`${nm} の底辺と高さ`, [first ? f1(true) : f2(true)], dims), fresh: true });
     b.step(eq(nm, `${halfMx(base, h, !onY)}=${nMx(S)}`), { label: '面積を計算する', desc: '底辺×高さ×$[1/2]$', fig: cx.fig(`${nm} の面積は ${alt(nMx(S))}`, dims), fresh: true });
     return S;
   };
@@ -372,8 +372,32 @@ function arpPts(t: ArpP): { h: Rat; base: Rat; k: Rat; ps: [Pt, Pt]; at: [Rat, R
   const at: [Rat, Rat] = [qadd(k, h), qsub(k, h)];
   return { h, base, k, at, ps: at.map((v) => cross(t.e.ln, f ? ln(0, v) : { a: Q0, b: Q0, h: v })!) as [Pt, Pt] };
 }
+/** AB がななめのとき。P のある直線（たて・よこ）と AB の交点を D とすると、△ABP ＝ 1/2 × PD × はば */
+interface Slant {
+  /** ①がたての線か（はばは x 座標の差、PD はたての長さ） */
+  up: boolean;
+  d: Pt;
+  /** A と B のはば */
+  w: Rat;
+  /** PD の長さ */
+  pd: Rat;
+  ps: [Pt, Pt];
+}
+function slantOf(t: ArpP): Slant | null {
+  if (flat(t.A, t.B) || qeq(t.A[0], t.B[0])) return null;
+  const L = t.e.ln,
+    up = !!L.h,
+    d = cross(through(t.A, t.B), L)!,
+    i = up ? 0 : 1,
+    w = qabs(qsub(t.A[i], t.B[i])),
+    pd = qdiv(qmul(Q(2), t.S), w);
+  const at = (k: Rat): Pt => (up ? [d[0], qadd(d[1], k)] : [qadd(d[0], k), d[1]]);
+  return { up, d, w, pd, ps: [at(pd), at(qsub(Q0, pd))] };
+}
+const axOf = (l: Ln): 'x' | 'y' | null => (l.h ? (l.h.n ? null : 'y') : l.a.n || l.b.n ? null : 'x');
 const arpCx = (t: ArpP): Cx => {
-  const { ps } = arpPts(t),
+  const s = slantOf(t),
+    ps = s ? [...s.ps, s.d] : arpPts(t).ps,
     bd = new Board([t.A, t.B, ...ps, O]);
   return new Cx(bd).put('ls', bd.line('l1', t.e.ln, { pen: 'd', name: '①' })).put('pts', [...bd.dot('A', t.A), ...bd.dot('B', t.B)]);
 };
@@ -385,16 +409,25 @@ export const arpMod: Mod<ArpP> = {
     sub: '三角形の面積から点を求める',
     form: 'A（{0}，{1}）\nB（{2}，{3}）で、\n△ABP の面積が {5} になる、\n直線 {4} 上の点P',
     f: [...ptF('A'), ...ptF('B'), { name: '直線', ...EQF }, { name: '面積', keys: NUM.keys, ops: '.', size: 's' }],
-    ex: [vals('arp', [-1, 0, 4, 0, 'y=2x-2', 10]), vals('arp', [0, 0, 6, 0, 'y=[1/2]x+3', 6]), vals('arp', [0, 1, 0, 5, 'y=x-1', 6])],
-    note: '$A$ と $B$ は、$AB$ が $x$ 軸か $y$ 軸に平行になるように入れる',
+    ex: [vals('arp', [-1, 0, 4, 0, 'y=2x-2', 10]), vals('arp', [0, 0, 6, 0, 'y=[1/2]x+3', 6]), vals('arp', [0, 1, 0, 5, 'y=x-1', 6]), vals('arp', [-2, 2, 4, 8, 'x=0', 9])],
+    note: '$x$ 軸の上の点なら、直線に $y=0$、$y$ 軸の上の点なら $x=0$ と入れる。ななめの直線①を使えるのは、$AB$ が $x$ 軸か $y$ 軸に平行なとき',
   },
   read(v: Vals): ArpP {
     const [A, B] = rPts(v, 'AB'),
       e = rEqn(v.f[4], '直線'),
       S = rNum(v.f[5], '面積', { pos: true, max: 500 });
     const f = flat(A, B);
-    if (!f && !qeq(A[0], B[0])) throw new UserError('AB がななめの線になっています。x 座標か y 座標が同じ2点にしてください');
+    const tilt = !f && !qeq(A[0], B[0]);
+    if (tilt && same(A, B)) throw new UserError('A と B が同じ点です。ちがう2点にしてください');
+    if (tilt && !e.ln.h && e.ln.a.n) throw new UserError('AB も直線もななめだと、ここでは解けません。直線を x 軸（y＝0）や y 軸（x＝0）のように軸に平行なものにするか、A と B の x 座標か y 座標を同じにしてください');
     noTwin(through(A, B), e.ln, '直線と、2点 A、B を通る直線');
+    if (tilt) {
+      const t: ArpP = { k: 'arp', A, B, e, S };
+      if (S.d > 12) throw new UserError('面積の分母が大きすぎます。12 までの分母にしてください');
+      const s = slantOf(t)!;
+      near([...s.ps, s.d], '点 P');
+      return t;
+    }
     if (f ? !e.ln.h && !e.ln.a.n : !!e.ln.h) {
       throw new UserError('直線が AB に平行なので、P がどこにあっても △ABP の面積は同じです。平行でない直線にしてください');
     }
@@ -404,10 +437,12 @@ export const arpMod: Mod<ArpP> = {
     return t;
   },
   text: (t) => `A${tPt(t.A)}B${tPt(t.B)}で△ABPの面積が${alt(nMx(t.S)).replace(/(\d+)分の(\d+)/, '$2/$1')}になる点P`,
-  ask: (t) => ({ text: `2点 $${nP('A', t.A)}$、$${nP('B', t.B)}$ と直線①がある。①の上の点 $P$ で、$△ABP$ の面積が $${nMx(t.S)}$ になるものを、ぜんぶ求めよう。`, lines: [ctr(eqMx(t.e), { tag: '①' })] }),
+  ask: (t) => ({ text: `2点 $${nP('A', t.A)}$、$${nP('B', t.B)}$ と直線①${axOf(t.e.ln) ? `（$${axOf(t.e.ln)}$ 軸）` : ''}がある。①の上の点 $P$ で、$△ABP$ の面積が $${nMx(t.S)}$ になるものを、ぜんぶ求めよう。`, lines: [ctr(eqMx(t.e), { tag: '①' })] }),
   start: () => '面積が決まった数になる点を求める',
   fig0: (t) => arpCx(t).fig('2点 A、B と直線①'),
   solve(t): KitSolution {
+    const slant = slantOf(t);
+    if (slant) return arpSlant(t, slant, this.fig0(t));
     const b = steps(),
       cx = arpCx(t),
       { bd } = cx,
@@ -461,4 +496,97 @@ export const arpMod: Mod<ArpP> = {
   },
 };
 const lnMx2 = (l: Ln): string => alt(lnMx(l));
+
+/** AB がななめで、P が軸（や、軸に平行な直線）の上にあるとき */
+function arpSlant(t: ArpP, s: Slant, fig0: Scene): KitSolution {
+  const b = steps(),
+    cx = arpCx(t),
+    { bd } = cx,
+    { A, B, S } = t,
+    { up, d, w, pd, ps } = s,
+    L = t.e.ln,
+    ax = axOf(L),
+    where = ax ? `$${ax}$ 軸` : '①',
+    [i, k, wp, dp] = up ? ([0, 'y', 'b', 'c'] as const) : ([1, 'x', 'c', 'b'] as const),
+    j = (1 - i) as 0 | 1,
+    v = up ? 'x' : 'y';
+  b.start([ctr(eqMx(t.e), { tag: '①' }), ctr(`△ABP=${nMx(S)}`)], { label: '図を見る', goal: '面積が決まった数になる点を求める', desc: `$AB$ はななめの線。${where}と $AB$ が交わる点を使って、三角形を${up ? 'たて' : 'よこ'}の線で分けて考える`, fig: fig0 });
+  toY(b, t.e, '①', 'l1', 'd', cx);
+  const onA = same(d, A),
+    onB = same(d, B),
+    n = onA ? 'A' : onB ? 'B' : 'D';
+  if (n === 'D') {
+    const l = lineHand(b, cx, { P: A, Q: B, nP: 'A', nQ: 'B', name: '直線 AB', id: 'ab', goal: '2点 A、B を通る直線の式を求める' });
+    if (ax) axisHand(b, cx, { l, tag: '直線 AB', ax, n: 'D', pen: 'a' });
+    else meetHand(b, cx, { l, m: L, tl: '直線 AB', tm: '①', n: 'D', pen: 'a' });
+  }
+  /* P の場所はまだ分からない。答えの場所にかくと、ます目から長さが読めてしまうので、仮の場所（目もりの間）に置く */
+  const kari = qmul(pd, Q(7, 11)),
+    P0: Pt = up ? [d[0], qadd(d[1], kari)] : [qadd(d[0], kari), d[1]],
+    tri = (X: Pt, id: string = 't'): Part => bd.fill(id, [A, B, X], { fill: 0.16, line: true, w: 1.6 }),
+    pn = bd.dot('P', P0, { v: 'P', pen: 'a' }),
+    cut = (hot = true): Part[] => bd.bar('pd', d, P0, null, { pen: dp, hot }),
+    far: Pt = up ? [B[0], A[1]] : [A[0], B[1]],
+    wide = bd.bar('w', A, far, nMx(w), { pen: wp, dash: true });
+  const inside = lt(qmul(qsub(A[i], d[i]), qsub(B[i], d[i])), Q0);
+  const part = (X: Pt, id: string, pen: Pen): Part => bd.fill(id, [d, X, P0], { pen, fill: 0.3, line: true, w: 1.6 });
+  const [hi, lo] = lt(A[i], B[i]) ? [B[i], A[i]] : [A[i], B[i]];
+  const rule =
+    n !== 'D'
+      ? `$${n}$ は①の上の点。$P${n}$ を底辺にすると、高さは $A$ と $B$ の $${v}$ 座標の差になる。`
+      : inside
+        ? `$PD$ で2つに分けると、どちらも底辺が $PD$。**高さをたすと、$A$ と $B$ の $${v}$ 座標の差**になる。`
+        : `$PD$ を底辺とする2つの三角形の、大きいほうから小さいほうをひく。**高さの差が、$A$ と $B$ の $${v}$ 座標の差**になる。`;
+  b.add(ctr(`△ABP=[1/2]×P${n}×(${nMx(hi)}-${pMx(lo)})`), {
+    label: '面積の式をつくる',
+    goal: `P${n} の長さを使って、△ABP の面積を式にする`,
+    desc: `$P${n}$ を底辺とみる。高さにあたるのは、$A$ と $B$ の $${v}$ 座標の差 $${nMx(w)}$（図の $P$ は、仮の場所）`,
+    fig: cx.fig(`P${n} を底辺とみた △ABP`, [tri(P0)], cut(), pn, wide),
+    fresh: true,
+    quiz: askW(`$P${n}$ を底辺とみるとき、高さにあたるのはどれ？`, `$A$ と $B$ の $${v}$ 座標の差`, [
+      [`$A$ と $B$ の $${k}$ 座標の差`, `底辺は${up ? 'たて' : 'よこ'}向き。高さは、それに垂直な向きの長さだよ`],
+      ['$AB$ の長さ', '$AB$ はななめの線。高さは、底辺に垂直にはかるよ'],
+    ]),
+    why: why('なぜ、この式で面積が出るの？', rule, [
+      n === 'D'
+        ? { play: [cx.fig('△APD', pn, cut(false), [tri(P0), part(A, 'q1', 'b')]), cx.fig('△BPD', pn, cut(false), [tri(P0), part(B, 'q2', 'd')])], ms: 1300, note: inside ? `$△APD+△BPD=△ABP$` : `$△APD$ と $△BPD$ の差が、$△ABP$` }
+        : { fig: cx.fig(`P${n} が底辺の三角形`, pn, cut(), [tri(P0)], wide) },
+    ]),
+  });
+  b.group({
+    label: `P${n} の長さを求める`,
+    goal: `面積が ${alt(nMx(S))} になる P${n} の長さを、逆に求める`,
+    desc: `$[1/2]×P${n}×${nMx(w)}$ が $${nMx(S)}$ になるので、$P${n}=${nMx(pd)}$`,
+    quiz: ask(`$P${n}$ の長さは、いくつになればいい？`, `$${nMx(pd)}$`, [
+      [`$${nMx(qdiv(S, w))}$`, '三角形の面積には、$[1/2]$ がついていたね'],
+      [`$${nMx(qdiv(S, qmul(Q(2), w)))}$`, '$[1/2]$ をかけたあとの数が面積。もとにもどすには？'],
+      [`$${nMx(qadd(pd, Q(1)))}$`, '式に入れて、面積をたしかめてみよう'],
+    ]),
+  });
+  const show = cx.fig(`P${n} を求める`, [tri(P0)], cut(), pn, wide);
+  b.step(ctr(`[1/2]×P${n}×${nMx(w)}=${nMx(S)}`), { label: '面積を入れる', desc: `$△ABP$ の面積は $${nMx(S)}$`, fig: show, fresh: true });
+  b.step(ctr(`P${n}=${nMx(S)}×2÷${nMx(w)}=${nMx(pd)}`), { label: '長さを求める', desc: `両辺を 2倍して、$${nMx(w)}$ でわる`, fig: show, fresh: true });
+  const [u0, u1] = [ps[0][j], ps[1][j]],
+    both = [up ? '上と下' : '右と左', up ? '上' : '右'];
+  const two: Part[] = [...bd.dot('P', ps[0], { v: 'P', pen: 'a', hot: true }), ...bd.dot('Q', ps[1], { v: 'P', pen: 'a', hot: true }), ...bd.bar('pd', d, ps[0], nMx(pd), { pen: dp }), ...bd.bar('pe', d, ps[1], nMx(pd), { pen: dp })];
+  b.add([eq(k, `${nMx(d[j])}+${nMx(pd)}=${nMx(u0)}`), eq(k, `${nMx(d[j])}-${nMx(pd)}=${nMx(u1)}`)], {
+    label: `P の ${k} 座標を2つ出す`,
+    goal: `点 ${n} から ${alt(nMx(pd))} だけはなれた所をさがす`,
+    desc: `${where}の上で、$${n}$ から $${nMx(pd)}$ はなれた所は、${both[0]}の**2か所**ある`,
+    fig: cx.fig(`${n} から ${alt(nMx(pd))} はなれた、2つの点`, two),
+    fresh: true,
+    quiz: askW(`$P${n}=${nMx(pd)}$ になる P は、どこにある？`, `$${n}$ の${both[0]}の、両方`, [
+      [`$${n}$ より${both[1]}だけ`, `反対がわにも、$P${n}$ が同じ長さの点があるよ`],
+      !qeq(u0, pd) && !qeq(u1, pd) && [`$${k}$ 座標が $${nMx(pd)}$ の所だけ`, `$${nMx(pd)}$ は、$${n}$ からのはなれ方だよ`],
+      ['原点の所', `$${n}$ から、$${nMx(pd)}$ だけはなれた所をさがそう`],
+    ]),
+    why: why('なぜ、2つあるの？', `$P${n}$ の長さが同じなら、面積は同じ。$${n}$ の${both[0]}に、1つずつある。`, [{ play: ps.map((X, q) => cx.fig(q ? '反対がわの三角形' : '一方のがわの三角形', [tri(X), ...bd.dot('P', X, { v: 'P', pen: 'a' }), ...bd.bar('pd', d, X, nMx(pd), { pen: dp })])), ms: 1300, note: `どちらも $[1/2]×${nMx(pd)}×${nMx(w)}=${nMx(S)}$` }], '片方だけ答えて、終わりにしないように。'),
+  });
+  b.add(ctr(`P${ps.map((p) => pMxy(p)).join('"、"')}`), { label: '2つとも答える', goal: '見つけた2つの点を、答えにまとめる', desc: `${where}の上の点なので、$${v}$ 座標は $${nMx(d[i])}$`, fig: cx.fig('面積が同じ、2つの三角形', [bd.fill('t0', [A, B, ps[0]], { fill: 0.16, line: true, w: 1.4 }), bd.fill('t1', [A, B, ps[1]], { pen: 'd', fill: 0.16, line: true, w: 1.4 })], bd.dot('P', ps[0], { pen: 'a' }), bd.dot('Q', ps[1], { v: `P${pMxy(ps[1])}`, pen: 'a' })), fresh: true });
+  return b.done({
+    answer: `$P${ps.map((p) => pMxy(p)).join('$、$')}$`,
+    check: `長方形で囲む方法で面積を調べても、$P${pMxy(ps[0])}$ のとき $${nMx(areaQ(A, B, ps[0]))}$、$P${pMxy(ps[1])}$ のとき $${nMx(areaQ(A, B, ps[1]))}$。どちらも、もとの面積と同じ！`,
+    doneGoal: '面積の条件に合う点が求められた！',
+  });
+}
 

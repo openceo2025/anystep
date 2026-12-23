@@ -26,7 +26,7 @@ interface Line1 {
   max: number;
 }
 function place(t: Tools, only?: readonly string[]): Line1 {
-  const v = t.pick(only ?? ['heat', 'spring', 'candle', 'alt']);
+  const v = t.pick(only ?? ['heat', 'spring', 'candle', 'alt', 'pool', 'fuel']);
   if (v === 'heat') {
     const b = t.ri(10, 30),
       a = t.ri(3, 8);
@@ -42,6 +42,8 @@ function place(t: Tools, only?: readonly string[]): Line1 {
     const a = t.pick([0.25, 0.5, 1]);
     return { place: v, b: t.ri(40, 60), a: -a, dx: 2, max: 40 };
   }
+  if (v === 'pool') return { place: v, b: t.ri(1, 10) * 2, a: t.ri(2, 6), dx: 1, max: 20 };
+  if (v === 'fuel') return { place: v, b: t.ri(3, 6) * 10, a: -t.pick([0.05, 0.1]), dx: 20, max: 280 };
   return { place: v, b: t.ri(14, 30), a: -6, dx: 1, max: 6 };
 }
 const yOf = (l: Line1, x: number): number => r3(l.a * x + l.b);
@@ -58,7 +60,7 @@ const two =
   (askX: boolean): Mk =>
   (t) =>
     until(() => {
-      const l = place(t, ['heat', 'spring', 'candle', 'dam', 'alt']);
+      const l = place(t, ['heat', 'spring', 'candle', 'dam', 'alt', 'pool', 'fuel']);
       const [x0, x1, x] = [grid(t, l, t.chance(0.25) ? 0 : l.dx, l.max * 0.4), grid(t, l, l.dx * 2, l.max * 0.65), grid(t, l, l.dx * 2, l.max)];
       if (x1 - x0 < l.dx * 2 || x <= x1) return null;
       const f = [x0, yOf(l, x0), x1, yOf(l, x1), askX ? yOf(l, x) : x];
