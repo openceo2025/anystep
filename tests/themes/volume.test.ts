@@ -12,7 +12,7 @@ import type { KitSolution } from '../../src/kit/theme.ts';
 import { vals } from '../../src/kit/vals.ts';
 import { mText, mx, type M } from '../../src/math/m.ts';
 import { theme, type P } from '../../src/steps/volume/theme.ts';
-import { checkTheme, mathIn, N, problems, throwsUser } from '../theme-kit.ts';
+import { checkTheme, mathIn, N, problems, throwsUser, solveOf } from '../theme-kit.ts';
 
 checkTheme(theme);
 
@@ -600,8 +600,8 @@ test('volume：作れない立体や、足りない数は、画面に出せる�
   throwsUser(theme, 'tilt', ['10', '6', '8', '9'], ['trap', 'v'], '短くしてください');
   /* けた数が多くて、途中の式が画面に入らない */
   throwsUser(theme, 'cut', ['82.21', '82.21', '82.21', '82.21', '82.21', '82.21'], ['cut'], 'けた数');
-  /* 数は小さいのに、形が細長すぎて図に入らない */
-  throwsUser(theme, 'tilt', ['1', '10', '3', ''], ['wedge', 'v'], '長さどうしのちがい');
+  /* 細長い形でも、文字をずらして図に入れる（前は断っていた） */
+  assert.match(solveOf(theme, 'tilt', ['1', '10', '3', ''], ['wedge', 'v']).answer, /15/);
   throwsUser(theme, 'area', ['3.14159π', '3'], ['pri'], '小数第2位');
   throwsUser(theme, 'pie', ['3', '360', '5'], ['v'], '360');
   throwsUser(theme, 'pie', ['4', '270', '6'], ['s'], '180');

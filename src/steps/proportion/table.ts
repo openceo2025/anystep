@@ -6,7 +6,7 @@ import { Q, qdecPlaces, qdiv, qeq, qmul, qneg, qsub, type Rat } from '../../core
 import { UserError } from '../../core/step.ts';
 import { FuncFig, HOP, hop, hopsAll, stairsOn, type Hop } from '../../figure/funcfig.ts';
 import { dotp, type El, type Pen, type Scene } from '../../figure/scene.ts';
-import { choose, steps, why } from '../../kit/build.ts';
+import { choose, steps, why, tsu } from '../../kit/build.ts';
 import { ctr, eq, say } from '../../kit/line.ts';
 import { rList, rNum, rOpt, vals } from '../../kit/vals.ts';
 import { nMx, pMx, qnum, sMx } from '../../math/num.ts';
@@ -204,7 +204,7 @@ function solveTimes(p: Chg): ReturnType<Mod<Chg>['solve']> {
   });
   return b.done({
     answer: `$y$ も $${k}$ 倍になる`,
-    check: `$x$ のかたまりが $${k}$ つ分なら、$y$ のかたまりも $${k}$ つ分。$${N(y1)}×${k}=${N(y2)}$ で、合っている！`,
+    check: `$x$ のかたまりが ${tsu(k)}分なら、$y$ のかたまりも ${tsu(k)}分。$${N(y1)}×${k}=${N(y2)}$ で、合っている！`,
     doneGoal: '何倍になるかが分かった！',
   });
 }
@@ -254,7 +254,7 @@ function solvePlus(p: Chg): ReturnType<Mod<Chg>['solve']> {
   b.group({
     label: `${flat(N(m))}増えるときを求める`,
     goal: `$1$ 増えたときの変わり方を、$${N(m)}$ 倍する`,
-    desc: `$#d{${N(l.a)}}$ が $#b{${N(m)}}$ つ分だから、$#d{${N(l.a)}}×#b{${N(m)}}=#c{${N(dy)}}$`,
+    desc: `$#d{${N(l.a)}}$ ${m.d === 1 ? `が $#b{${N(m)}}$ ${m.n < 10 ? 'つ' : '個'}分` : `の $#b{${N(m)}}$ 倍`}だから、$#d{${N(l.a)}}×#b{${N(m)}}=#c{${N(dy)}}$`,
     quiz: choose(`$x$ が $${N(m)}$ 増えると、$y$ はどうなる？`, word(dy), [
       [word(qneg(dy)), '増えるのか減るのか、グラフの向きを見よう'],
       !qeq(m, Q(1)) && [word(l.a), 'それは、$x$ が $1$ 増えたときの変わり方だよ'],
@@ -262,7 +262,7 @@ function solvePlus(p: Chg): ReturnType<Mod<Chg>['solve']> {
       [word(Q(l.a.n * m.d + m.n * l.a.d, l.a.d * m.d)), 'たすのではなく、かけるよ'],
     ].map((t) => (t && !/\$0\$/.test(t[0]) ? t : false)) as ([string, string] | false)[]),
   });
-  b.step(ctr(`#d{${pMx(l.a, l.dec)}}×#b{${N(m)}}`), { label: '増えた分をかける', desc: `$1$ 増えるごとに $${sOf(l, l.a)}$。それが $${N(m)}$ つ分`, fig: make(many, `右へ ${alt(N(m))} 進むと、たてに ${alt(sOf(l, dy))}`), fresh: true, why: whyDown(l) });
+  b.step(ctr(`#d{${pMx(l.a, l.dec)}}×#b{${N(m)}}`), { label: '増えた分をかける', desc: `$1$ 増えるごとに $${sOf(l, l.a)}$。${m.d === 1 ? `それが ${tsu(m.n)}分` : `その $${N(m)}$ 倍`}`, fig: make(many, `右へ ${alt(N(m))} 進むと、たてに ${alt(sOf(l, dy))}`), fresh: true, why: whyDown(l) });
   b.step(ctr(`#d{${pMx(l.a, l.dec)}}×#b{${N(m)}}=#c{${N(dy)}}`), { label: '計算する', desc: `$#c{${N(dy)}}$ だから、$y$ は ${word(dy)}`, fig: make([O, ...stair([0, M], sOf(l, m), sOf(l, dy)), dotp('p1', [M, f(M)], { pen: 'a', r: 6 })], `x が ${alt(N(m))} 増えると、y は ${alt(sOf(l, dy))}`) });
   b.add(say(neg ? 'グラフは**右下がり**の直線' : 'グラフは**右上がり**の直線'), {
     label: 'グラフの向きを見る',

@@ -9,6 +9,7 @@ import { createEditor, edBack, edFill, edInsert, edMove, edRender, sanitizeNodes
 import { paintIcons } from '../core/icons.ts';
 import { maskMsg, track } from '../core/metrics.ts';
 import { UserError, type EdNode, type FormDef } from '../core/step.ts';
+import { tidy } from '../figure/scene.ts';
 import type { Kind } from '../kit/theme.ts';
 import type { Vals } from '../kit/vals.ts';
 import { rich } from '../math/m.ts';
@@ -191,7 +192,8 @@ function preview(): void {
   }
   let s = null;
   try {
-    s = f.kind.preview(valsOf(f));
+    const raw = f.kind.preview(valsOf(f));
+    s = raw && tidy(raw);
   } catch (e) {
     if (!(e instanceof UserError)) console.warn('図を出せませんでした', e);
   }

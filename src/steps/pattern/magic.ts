@@ -1,5 +1,5 @@
 /* 数あて：「思った数に p をたして、q 倍して、s をひく」。文字の式にすると、もとの数の当て方が分かる。 */
-import { why } from '../../kit/build.ts';
+import { tsu, why } from '../../kit/build.ts';
 import { ctr, eq } from '../../kit/line.ts';
 import type { KitSolution } from '../../kit/theme.ts';
 import { at, boxAt as box, paper } from '../../figure/chart.ts';
@@ -34,12 +34,12 @@ export function magicFig(m: Magic, stage: 0 | 1 | 2 | 3 | 4, end?: { sum: string
     els.push(box(`x${i}`, x0, y, w, 26, { pen: 'a', fill: 0.22 }), txt(`xt${i}`, at(x0 + w / 2, y + 13), stage === 0 ? '"思った数"' : (end?.x ?? 'x'), { pen: 'a', bold: true, size: 15 }));
     if (stage >= 1 && stage < 4) els.push(box(`p${i}`, x0 + w, y, v, 26, { pen: 'b', fill: 0.22 }), txt(`pt${i}`, at(x0 + w + v / 2, y + 13), `${m.p}`, { pen: 'b', bold: true, size: 15 }));
   }
-  if (stage >= 2) els.push(txt('q', at(30, 8 + (rows * rh) / 2 - 3), `${m.q}"つ"`, { size: 15, bold: true }));
+  if (stage >= 2) els.push(txt('q', at(30, 8 + (rows * rh) / 2 - 3), `${/^[1-9]$/.test(`${m.q}`) ? `${m.q}"つ"` : `${m.q}"個"`}`, { size: 15, bold: true }));
   const yb = 8 + rows * rh + 12;
   if (stage === 3) els.push(txt('s', at(x0 + w + v / 2, yb), `${m.p * m.q}#e{-${m.s}}`, { size: 15, bold: true, pen: 'b' }));
   if (end) els.push(txt('u', at(x0 + w / 2, yb), `"合わせて "${end.sum}`, { size: 15, bold: true }));
   if (stage === 4 && !end?.bare) els.push(...(c === 0 ? [txt('s', at(x0 + w + v / 2, 8 + (rows * rh) / 2), '"のこり "0', { size: 15, pen: 'g' })] : [txt('s', at(x0 + w + v / 2 + 6, 8 + (rows * rh) / 2), `${sMx(c)}`, { size: 18, bold: true, pen: 'b' })]));
-  return paper(els, H, stage === 0 ? '思った数を表す、1本の帯' : stage === 1 ? `思った数に ${m.p} をたした帯` : `思った数と ${m.p} の帯が ${m.q} つ分${stage >= 3 ? `。そこから ${m.s} をひいたもの` : ''}`);
+  return paper(els, H, stage === 0 ? '思った数を表す、1本の帯' : stage === 1 ? `思った数に ${m.p} をたした帯` : `思った数と ${m.p} の帯が ${tsu(`${m.q}`)}分${stage >= 3 ? `。そこから ${m.s} をひいたもの` : ''}`);
 }
 
 export function solveMagic(m: Magic): KitSolution {
@@ -63,7 +63,7 @@ export function solveMagic(m: Magic): KitSolution {
   b.step([ctr(`x+#b{${p}}`)], { label: `${p} をたす`, desc: `思った数を #a{$x$} とする。$${p}$ をたすと $x+${p}$`, fig: magicFig(m, 1), fresh: true });
   b.step([ctr(`${q}(x+#b{${p}})`)], {
     label: `${q} 倍する`,
-    desc: `$x+${p}$ のまとまりが $${q}$ つ。かっこに入れて、前に $${q}$ を書く`,
+    desc: `$x+${p}$ のまとまりが ${tsu(q)}。かっこに入れて、前に $${q}$ を書く`,
     fig: magicFig(m, 2),
     why: why('かっこをつけるのは、なぜ？', `**たしたあとの数ぜんぶ**を $${q}$ 倍するから。かっこが無いと、$x$ だけが $${q}$ 倍になってしまう。`, [
       { fig: magicFig(m, 2) },
@@ -82,7 +82,7 @@ export function solveMagic(m: Magic): KitSolution {
       [`$${lin(q, p * q, 'x')}$`, `$${s}$ をひくのを、わすれていないかな`],
     ]),
   });
-  b.step([ctr(`${q}x+#b{${p * q}}#e{-${s}}`)], { label: 'かっこをはずす', desc: `$${q}×x$ と $${q}×${p}$ になる`, why: why(`${q} を、両方にかけるのは？`, `$x+${p}$ が $${q}$ つあるから。**$x$ も $${q}$ つ、$${p}$ も $${q}$ つ**ある。`, [{ play: [magicFig(m, 1), magicFig(m, 2)], note: `#a{$x$ が $${q}$ つ}、#b{$${p}$ が $${q}$ つ}で $${p * q}$` }]) });
+  b.step([ctr(`${q}x+#b{${p * q}}#e{-${s}}`)], { label: 'かっこをはずす', desc: `$${q}×x$ と $${q}×${p}$ になる`, why: why(`${q} を、両方にかけるのは？`, `$x+${p}$ が ${tsu(q)}あるから。**$x$ も ${tsu(q)}、$${p}$ も ${tsu(q)}**ある。`, [{ play: [magicFig(m, 1), magicFig(m, 2)], note: `#a{$x$ が ${tsu(q)}}、#b{$${p}$ が ${tsu(q)}}で $${p * q}$` }]) });
   b.step([ctr(f)], { label: '数をまとめる', desc: c === 0 ? `$${p * q}-${s}=0$。よけいな数が消えて、$${lin(q, 0, 'x')}$ だけがのこる` : `$${p * q}-${s}=${c}$`, fig: magicFig(m, 4) });
   /* しくみ */
   b.add([eq(f, `${R}`)], {

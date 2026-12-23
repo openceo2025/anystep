@@ -645,4 +645,145 @@ export function sceneProblems(s: Scene, W: number = BASE_W): string[] {
   return out;
 }
 
+/* ---- 重なった文字を、はなす ---- */
+
+type Rect = ReturnType<typeof labelRect>;
+/** 重なった広さが、小さいほうの文字の何割か（sceneProblems と同じはかり方） */
+const lapOf = (a: Rect, b: Rect): number => {
+  const ox = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0),
+    oy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+  if (ox <= 1 || oy <= 1) return 0;
+  return (ox * oy) / Math.max(1, Math.min((a.x1 - a.x0) * (a.y1 - a.y0), (b.x1 - b.x0) * (b.y1 - b.y0)));
+};
+/** 線分が、四角の中を通るか */
+const crosses = (r: Rect, ax: number, ay: number, bx: number, by: number): boolean => {
+  let t0 = 0,
+    t1 = 1;
+  for (const [p, q] of [
+    [ax - bx, ax - r.x0],
+    [bx - ax, r.x1 - ax],
+    [ay - by, ay - r.y0],
+    [by - ay, r.y1 - ay],
+  ]) {
+    if (Math.abs(p) < 1e-9) {
+      if (q < 0) return false;
+    } else if (p < 0) t0 = Math.max(t0, q / p);
+    else t1 = Math.min(t1, q / p);
+  }
+  return t0 < t1;
+};
+/** ずらす所の候補（px）。近いほうから */
+const NUDGE: readonly P2[] = Array.from({ length: 13 }, (_, k) => 4 + k * 3).flatMap((r) => Array.from({ length: 12 }, (_, i): P2 => [r * Math.cos((i * Math.PI) / 6), r * Math.sin((i * Math.PI) / 6)]));
+const tidied = new WeakMap<Scene, Scene>();
+
+/** 図の文字が重なる・わくから出るときだけ、少しずらして読めるようにする。だいじょうぶな図は、そのまま返す。
+ *
+ *  単元の図は、ふつうの数なら重ならないように作ってある。これは、めずらしい数（とても近い2点、けた数の多い数）が
+ *  打たれたときのための、最後の手当て。Builder の done が、ぜんぶの図にかける。
+ *  動かすのは文字だけ（線や点は動かさない）。寸法（dim）の文字は動かさず、相手のほうを動かす。 */
+export function tidy(s: Scene): Scene {
+  const was = tidied.get(s);
+  if (was) return was;
+  const r = tidyUp(s, BASE_W);
+  tidied.set(s, r);
+  tidied.set(r, r);
+  return r;
+}
+function tidyUp(s: Scene, W: number): Scene {
+  const H = sceneHeight(s, W),
+    T = transform(s, W, H);
+  const L = s.els.flatMap((e, i) => {
+    const l = labelOf(e, T);
+    return l && l.o > 0.2 ? [{ i, e, l, r: labelRect(l), dx: 0, dy: 0, z: 1 }] : [];
+  });
+  type Lab = (typeof L)[number];
+  const moved = new Set<Lab>();
+  const move = (a: Lab, dx: number, dy: number): void => {
+    a.dx += dx;
+    a.dy += dy;
+    a.r = { x0: a.r.x0 + dx, x1: a.r.x1 + dx, y0: a.r.y0 + dy, y1: a.r.y1 + dy };
+    moved.add(a);
+  };
+  /* わくから出ている文字を、中へ */
+  for (const a of L) {
+    const { x0, y0, x1, y1 } = a.r;
+    if (a.e.k !== 'txt' || (x0 >= -3 && y0 >= -4 && x1 <= W + 3 && y1 <= H + 4)) continue;
+    const w = x1 - x0;
+    if (w > W - 4) {
+      /* 長すぎるときは、小さくする */
+      const z = Math.max(0.62, (W - 6) / w);
+      a.z = z;
+      const cx = (x0 + x1) / 2,
+        cy = (y0 + y1) / 2;
+      a.r = { x0: cx - (w * z) / 2, x1: cx + (w * z) / 2, y0: cy - ((y1 - y0) * z) / 2, y1: cy + ((y1 - y0) * z) / 2 };
+      /* 左右のはしで止めた文字は、小さくすると、その分だけ寄る */
+      const an = a.l.anchor === 'l' ? -1 : a.l.anchor === 'r' ? 1 : 0;
+      a.dx -= (an * w * (1 - z)) / 2;
+    }
+    move(a, a.r.x0 < 1 ? 1 - a.r.x0 : a.r.x1 > W - 1 ? W - 1 - a.r.x1 : 0, a.r.y0 < 0 ? -a.r.y0 : a.r.y1 > H ? H - a.r.y1 : 0);
+  }
+  const clash = (): [Lab, Lab] | null => {
+    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) if (lapOf(L[i].r, L[j].r) > 0.3 && !(stuck.has(L[i]) && stuck.has(L[j]))) return [L[i], L[j]];
+    return null;
+  };
+  const stuck = new Set<Lab>();
+  let hit = clash();
+  if (!hit && !moved.size) return s;
+  /* 線（文字が線の上に来ないように） */
+  const lines = s.els.flatMap((e): number[][] => {
+    if (e.k === 'seg') return [[T.x(e.a), T.y(e.a), T.x(e.b), T.y(e.b)]];
+    if (e.k === 'poly' && e.line !== false && e.p.length <= 40) {
+      const q = e.p.map((p) => [T.x(p), T.y(p)]);
+      return q.slice(e.open ? 1 : 0).map((p, i) => [...(e.open ? q[i] : (q[i - 1] ?? q[q.length - 1])), ...p]);
+    }
+    return [];
+  });
+  const over = (r: Rect): number => lines.filter((g) => crosses({ x0: r.x0 + 2, x1: r.x1 - 2, y0: r.y0 + 3, y1: r.y1 - 3 }, g[0], g[1], g[2], g[3])).length;
+  /** 動かしにくさ。目もりの数は、もとの所にあってほしい。点の名前は、動かしやすい */
+  const heavy = (a: Lab): number => (/^ax|g[xy]t$/.test(a.e.id) && /\d/.test(a.l.text) ? 2.2 : /^[A-Z]′?$/.test(a.l.text) ? 1 : 1.4);
+  for (let round = 0; hit && round < 14; round++) {
+    let best: { a: Lab; d: P2; c: number } | null = null;
+    for (const a of hit) {
+      if (a.e.k !== 'txt') continue;
+      const base = over(a.r);
+      for (const d of NUDGE) {
+        const far = Math.hypot(d[0], d[1]) * heavy(a);
+        if (best && far >= best.c) continue;
+        const r = { x0: a.r.x0 + d[0], x1: a.r.x1 + d[0], y0: a.r.y0 + d[1], y1: a.r.y1 + d[1] };
+        if (r.x0 < -1 || r.y0 < -2 || r.x1 > W + 1 || r.y1 > H + 2) continue;
+        if (L.some((b) => b !== a && lapOf(r, b.r) > 0.04)) continue;
+        const c = far + Math.max(0, over(r) - base) * 9;
+        if (!best || c < best.c) best = { a, d, c };
+      }
+    }
+    if (best) move(best.a, best.d[0], best.d[1]);
+    else hit.forEach((a) => stuck.add(a));
+    hit = clash();
+  }
+  if (!moved.size) return s;
+  const at = new Map([...moved].map((a) => [a.i, a]));
+  const r1 = (v: number): number => Math.round(v * 10) / 10;
+  return {
+    ...s,
+    els: s.els.map((e, i) => {
+      const a = at.get(i);
+      return a && e.k === 'txt' ? { ...e, dx: r1((e.dx ?? 0) + a.dx), dy: r1((e.dy ?? 0) + a.dy), ...(a.z < 1 ? { size: r1((e.size ?? 15) * a.z) } : {}) } : e;
+    }),
+  };
+}
+/** tidy で文字をずらした図 to へ向かう動きでも、文字がとちゅうで飛ばないように、ずれを少しずつ足す */
+export function tidyTween(f: (t: number) => Scene, to: Scene): (t: number) => Scene {
+  const end = tidy(to);
+  if (end === to) return f;
+  const off = new Map<string, P2>();
+  to.els.forEach((e, i) => {
+    const n = end.els[i];
+    if (e.k === 'txt' && n.k === 'txt' && n !== e) off.set(e.id, [(n.dx ?? 0) - (e.dx ?? 0), (n.dy ?? 0) - (e.dy ?? 0)]);
+  });
+  return (t) => {
+    const s = f(t);
+    return { ...s, els: s.els.map((e) => (e.k === 'txt' && off.has(e.id) ? { ...e, dx: (e.dx ?? 0) + off.get(e.id)![0] * t, dy: (e.dy ?? 0) + off.get(e.id)![1] * t } : e)) };
+  };
+}
+
 export { angleAt, centroid, dirOf, dist, lerpP, mid, polar };
