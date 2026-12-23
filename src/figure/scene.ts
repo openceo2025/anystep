@@ -510,6 +510,38 @@ export interface FrameEl {
 export const ease = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const clamp01 = (t: number): number => (t < 0 ? 0 : t > 1 ? 1 : t);
 
+const waits = new WeakMap<Scene, WeakMap<Scene, Set<string>>>();
+/** b で新しく出る文字のうち、a から消えていく文字と同じ場所に出るもの。
+ *  いっしょに出すと、消えかけの「10」と出かけの「0.3」が重なって読めないので、前の文字が消えてから出す */
+function waitOf(a: Scene, b: Scene): Set<string> {
+  let m = waits.get(a);
+  if (!m) waits.set(a, (m = new WeakMap()));
+  let set = m.get(b);
+  if (set) return set;
+  set = new Set();
+  const isT = (e: El): boolean => e.k === 'txt' || e.k === 'dim';
+  const A = new Map(a.els.map((e) => [e.id, e])),
+    B = new Map(b.els.map((e) => [e.id, e]));
+  const gone = a.els.filter((e) => isT(e) && !(B.has(e.id) && between(e, B.get(e.id)!, 0))),
+    born = b.els.filter((e) => isT(e) && !(A.has(e.id) && between(A.get(e.id)!, e, 0)));
+  if (gone.length && born.length) {
+    const TA = transform(a, BASE_W, sceneHeight(a, BASE_W)),
+      TB = transform(b, BASE_W, sceneHeight(b, BASE_W));
+    const rects = (es: readonly El[], T: Tr): { id: string; r: ReturnType<typeof labelRect> }[] =>
+      es.flatMap((e) => {
+        const l = labelOf(e, T);
+        return l ? [{ id: e.id, r: labelRect(l) }] : [];
+      });
+    /* はじめは前の図の縮尺、終わりは次の図の縮尺なので、どちらでも確かめる */
+    for (const T of [TA, TB]) {
+      const g = rects(gone, T);
+      for (const n of rects(born, T)) if (g.some(({ r }) => r.x0 < n.r.x1 - 1 && n.r.x0 < r.x1 - 1 && r.y0 < n.r.y1 - 2 && n.r.y0 < r.y1 - 2)) set.add(n.id);
+    }
+  }
+  m.set(b, set);
+  return set;
+}
+
 /** 前の図 a から次の図 b への、途中 t（0〜1）の図 */
 export function frameAt(a: Scene | null, b: Scene, t: number): { view: View; els: FrameEl[] } {
   const u = ease(clamp01(t));
@@ -520,6 +552,7 @@ export function frameAt(a: Scene | null, b: Scene, t: number): { view: View; els
   const order = new Map(fresh.map((e, i) => [e.id, i]));
   const n = Math.max(1, fresh.length),
     span = n === 1 ? 1 : Math.max(0.45, 1 / Math.sqrt(n));
+  const wait = a ? waitOf(a, b) : null;
   for (const e of b.els) {
     const p = A.get(e.id);
     const m = p ? between(p, e, u) : null;
@@ -528,8 +561,9 @@ export function frameAt(a: Scene | null, b: Scene, t: number): { view: View; els
       continue;
     }
     const i = order.get(e.id) ?? 0;
-    const t0 = n === 1 ? 0 : ((1 - span) * i) / (n - 1);
-    const v = ease(clamp01((t - t0) / span));
+    const w = wait?.has(e.id) ? 0.4 : 0;
+    const t0 = Math.max(w, n === 1 ? 0 : ((1 - span) * i) / (n - 1));
+    const v = ease(clamp01((t - t0) / Math.min(span, 1 - t0)));
     const how = e.enter ?? (e.k === 'txt' ? 'fade' : e.k === 'dot' ? 'pop' : 'draw');
     if (how === 'none') els.push({ e, draw: 1 });
     else if (how === 'fade' || e.k === 'txt') els.push({ e: { ...e, o: (e.o ?? 1) * v }, draw: 1 });

@@ -289,3 +289,13 @@ test('図の動き：はじめは前の図、おわりは次の図になる', ()
   assert.ok(!frameAt(a, b, 1).els.some((e) => e.e.id.startsWith('t')));
   assert.equal(frameAt(a, b, 1).els.find((e) => e.e.id === 'k')!.draw, 1);
 });
+test('図の動き：同じ場所の文字が入れかわるとき、新しい文字は、前の文字が消えてから出る', () => {
+  const v = { x0: 0, y0: 0, x1: 10, y1: 10 };
+  const a: Scene = { view: v, alt: 'a', els: [txt('old', [2, 5], '10')] };
+  const b: Scene = { view: v, alt: 'b', els: [txt('new', [2, 5], '0.3'), txt('far', [8, 5], '7')] };
+  const o = (t: number, id: string): number => frameAt(a, b, t).els.find((e) => e.e.id === id)?.e.o ?? (frameAt(a, b, t).els.some((e) => e.e.id === id) ? 1 : 0);
+  for (let t = 0; t <= 1; t += 0.05) assert.ok(Math.min(o(t, 'old~'), o(t, 'new')) < 0.01, `t=${t} で重なる`);
+  /* はなれた所の文字は、待たずに出はじめる */
+  assert.ok(o(0.4, 'far') > 0);
+  assert.equal(o(1, 'new'), 1);
+});
