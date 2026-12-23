@@ -30,14 +30,27 @@ export interface FigDef {
 }
 export const PACKS: Pack[] = [BASE, SUM, PARA, SIM];
 export const clamp = (x: number, a: number, b: number): number => Math.min(b, Math.max(a, x));
+/** 書いてある長さに、いちばん近い形をえらぶ（同じくらいなら、先に書いた形）。
+ *  「3cm の辺が、9cm の辺より長い」図にならないように、3つめの長さの割合にも合わせる */
+export const nearest = <T>(list: readonly T[], ratio: (x: T) => number, want: number): T => {
+  const far = (x: T): number => Math.max(0, Math.abs(Math.log(ratio(x) / want)) - 0.06);
+  return list.reduce((a, b) => (far(b) < far(a) - 1e-6 ? b : a));
+};
+
+/** 三角形 ABC の形の候補：A の横、A の高さ、BC */
+const PARAS: [number, number, number][] = [[3.4, 6.4, 9.4], [3, 6.4, 8.4], [2.6, 6.6, 7.4], [2.4, 7, 6.4], [2, 7.4, 5.4], [3.4, 6, 9.8], [3.2, 5.4, 10], [3, 4.8, 10], [2.6, 4.4, 10], [4.6, 6.2, 8.6], [5.6, 6, 8.2], [6.2, 5.4, 8.4], [6.8, 4.8, 8.8]];
+/** 砂時計の形の候補：A の横（左へ）、B の横（右へ）、A と B の高さ */
+const HOURS: [number, number, number][] = [[2.3, 1.7, 1.7], [2, 2, 1.7], [1.7, 2.3, 1.7], [1.4, 2.6, 1.7], [1.1, 2.9, 1.6], [0.8, 3.1, 1.5], [2.6, 1.4, 1.7], [2.9, 1.1, 1.6], [3.1, 0.8, 1.5], [2, 1.5, 2], [1.8, 1.2, 2.2], [1.7, 0.9, 2.4], [1.5, 0.7, 2.5]];
 
 const para: FigDef = {
   v: 'para',
   t: 'DE // BC の三角形',
   intro: '$△ABC$ の辺 $AB$ 上に点 $D$、辺 $AC$ 上に点 $E$ があり、$DE//BC$。',
-  src: (p = 0.6) => {
+  /* q は、AB を1としたときの長さ。正の数なら BC、負の数なら AC（− をとった長さ） */
+  src: (p = 0.6, q = 1.3) => {
     const t = clamp(p, 0.36, 0.72);
-    const [A, B, C]: P2[] = [[3.4, 6.4], [0, 0], [9.4, 0]];
+    const [ax, ay, c] = nearest(PARAS, ([x, y, w]) => (q > 0 ? w : Math.hypot(w - x, y)) / Math.hypot(x, y), Math.abs(q));
+    const [A, B, C]: P2[] = [[ax, ay], [0, 0], [c, 0]];
     return { pts: { A, B, C, D: lerpP(A, B, t), E: lerpP(A, C, t) }, lines: ['ADB', 'AEC'], segs: ['AB', 'AC', 'BC', 'DE'], tris: ['ADE', 'ABC'] };
   },
   given: (d) => [given(d, parL('DE', 'BC'))],
@@ -51,10 +64,12 @@ const hour: FigDef = {
   v: 'hour',
   t: '砂時計の形（AB // CD）',
   intro: '線分 $AD$ と $BC$ が点 $O$ で交わり、$AB//CD$。',
-  src: (p = 1.5) => {
+  /* q は、OA を1としたときの長さ。正の数なら AB、負の数なら OB（− をとった長さ） */
+  src: (p = 1.5, q = 1.4) => {
     const r = clamp(p, 0.52, 1.9);
-    const A: P2 = [-2.3, 1.7],
-      B: P2 = [1.7, 1.7];
+    const [a, b, h] = nearest(HOURS, ([x, y, z]) => (q > 0 ? x + y : Math.hypot(y, z)) / Math.hypot(x, z), Math.abs(q));
+    const A: P2 = [-a, h],
+      B: P2 = [b, h];
     return { pts: { O: [0, 0], A, B, C: [-B[0] * r, -B[1] * r], D: [-A[0] * r, -A[1] * r] }, lines: ['AOD', 'BOC'], segs: ['AD', 'BC', 'AB', 'CD'], tris: ['OAB', 'ODC'], dir: { O: 0 } };
   },
   given: (d) => [given(d, parL('AB', 'CD'))],

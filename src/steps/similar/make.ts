@@ -36,7 +36,8 @@ const rat: Mk = (t) => {
   const [m, k] = ratio2(t),
     [ab, de] = span(t, m, k),
     [p, q] = span(t, m, k);
-  if (p === ab) return rat(t); /* 同じ数が2回出ると、どれがどれか見分けにくい */
+  /* 同じ数が2回出ると、どれがどれか見分けにくい。割合が大きいと、三角形が細長くなって、図を数に合わせられない */
+  if (p === ab || p / ab < 0.55 || p / ab > 1.85) return rat(t);
   const s = t.pick(['bc', 'ca', 'ef', 'fd']);
   return V('rat', [ab, de, 'bc ca'.includes(s) ? p : q], [s, t.chance(0.7) ? 'pair' : 'side']);
 };
@@ -44,7 +45,7 @@ const ratq: Mk = (t) => {
   const [m, k] = ratio2(t),
     [ab, ef] = span(t, m, k, 12),
     [p, q] = span(t, m, k, 12);
-  if (p === ab) return ratq(t);
+  if (p === ab || p / ab < 0.5 || p / ab > 1.7) return ratq(t);
   const s = t.pick(['bc', 'cd', 'da', 'fg', 'gh', 'he']);
   return V('ratq', [ab, ef, 'bc cd da'.includes(s) ? p : q, t.ri(13, 22) * 5, t.ri(13, 22) * 5, t.ri(13, 22) * 5], [s]);
 };
@@ -159,7 +160,8 @@ const para: Mk = (t) => {
     [p, q] = span(t, m, k);
   const db = t.chance(0.45),
     s = t.pick(['de', 'bc', 'ae', 'ac']);
-  if (p === m) return para(t); /* 比の数と長さが同じ（3:5=3:x）だと、どれがどれか見分けにくい */
+  /* 比の数と長さが同じ（3:5=3:x）だと、どれがどれか見分けにくい。割合は、図をかける所まで */
+  if (p === m || p / ad < 0.7 || p / ad > ('de bc'.includes(s) ? 1.95 : 1.4)) return para(t);
   return V('para', [ad, db ? ab - ad : ab, 'de ae'.includes(s) ? p : q], [db ? 'db' : 'ab', s]);
 };
 const hour: Mk = (t) => {
@@ -167,7 +169,7 @@ const hour: Mk = (t) => {
     [a, d] = span(t, m, k),
     [p, q] = span(t, m, k),
     s = t.pick(['ab', 'cd', 'ob', 'oc']);
-  if (p === m) return hour(t);
+  if (p === m || p / a < ('ab cd'.includes(s) ? 0.8 : 0.6) || p / a > ('ab cd'.includes(s) ? 2.1 : 1.7)) return hour(t);
   return V('hour', [a, d, 'ab ob'.includes(s) ? p : q], [s]);
 };
 

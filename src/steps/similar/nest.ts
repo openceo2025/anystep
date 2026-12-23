@@ -159,7 +159,9 @@ const para = mk(
       z = rLen(v, 2, k);
     if (w === 'ab' && !less(AD, x)) throw new UserError('D は辺 AB の上の点です。AD は、AB より短くしてください');
     const AB = w === 'ab' ? x : qadd(AD, x);
-    return { d: def('para'), p: qnum(qdiv(AD, AB)), given: [['AD', AD], [w === 'ab' ? 'AB' : 'DB', x], [k, z]], rel: ['ADB', 'AEC'], ask: [{ DE: 'BC', BC: 'DE', AE: 'AC', AC: 'AE' }[k]!], brief: true };
+    /* 3つめの辺を、大きい三角形のほうの長さになおして、AB とくらべる */
+    const big = qnum(qdiv(k === 'DE' || k === 'AE' ? qdiv(qmul(z, AB), AD) : z, AB));
+    return { d: def('para'), p: qnum(qdiv(AD, AB)), q: k === 'DE' || k === 'BC' ? big : -big, given: [['AD', AD], [w === 'ab' ? 'AB' : 'DB', x], [k, z]], rel: ['ADB', 'AEC'], ask: [{ DE: 'BC', BC: 'DE', AE: 'AC', AC: 'AE' }[k]!], brief: true };
   },
   (o) => tl(o, 'DE//BC'),
 );
@@ -180,7 +182,8 @@ const hour = mk(
       d = rLen(v, 1, 'OD'),
       z = rLen(v, 2, k);
     if (same(a, d)) throw new UserError('OA と OD が同じ長さだと、相似比が 1：1 で、合同になります。ちがう長さにしてください');
-    return { d: def('hour'), p: qnum(qdiv(d, a)), given: [['OA', a], ['OD', d], [k, z]], ask: [{ AB: 'CD', CD: 'AB', OB: 'OC', OC: 'OB' }[k]!], brief: true };
+    const near = qnum(qdiv(k === 'CD' || k === 'OC' ? qdiv(qmul(z, a), d) : z, a));
+    return { d: def('hour'), p: qnum(qdiv(d, a)), q: k === 'AB' || k === 'CD' ? near : -near, given: [['OA', a], ['OD', d], [k, z]], ask: [{ AB: 'CD', CD: 'AB', OB: 'OC', OC: 'OB' }[k]!], brief: true };
   },
   (o) => tl(o, 'AB//CD'),
 );
