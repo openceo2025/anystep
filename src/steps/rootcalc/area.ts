@@ -272,7 +272,12 @@ export const times: Part<Times> = {
   make: (t, lv) => {
     const k = lv < 2 ? t.pick(['s', 's', 'r'] as const) : t.pick(['d', 'p', 'p'] as const);
     if (k === 'p') return vals('times', [t.pick([2, 2, 2, 4]), t.pick([2, 3, 4, 5, 6, 8, 12])], [k]);
-    return vals('times', [k === 'd' ? 2 * t.ri(1, 5) : t.ri(2, 8), t.pick([2, 2, 3, 3, 4, 5, 6, 7, 8])], [k]);
+    /* 「1辺 3 cm を 3 倍」のように、同じ数が2つ出ると、式の 3 が、どちらの 3 か分からなくなるので、ちがう数にする */
+    return until(() => {
+      const a = k === 'd' ? 2 * t.ri(1, 5) : t.ri(2, 8),
+        n = t.pick([2, 2, 3, 3, 4, 5, 6, 7, 8]);
+      return a !== n && (k !== 'd' || a / 2 !== n) && vals('times', [a, n], [k]);
+    });
   },
   read(v) {
     const k = rOpt(v, 0, ['s', 'r', 'd', 'p']) as Times['k'];

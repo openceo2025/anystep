@@ -73,8 +73,9 @@ function lv1(t: Tools): string {
 
 /* ==== レベル2：乗除のまじった計算（有理化は rat の型でも出す） ==== */
 
-/** √25 のように、はじめから√をはずせる数や、÷√5×√5 のように、もとにもどるだけの式か（出題しない） */
-const dull = (s: string): boolean => [...s.matchAll(/√\{(\d+)\}/g)].some((m) => simpRoot(Number(m[1])).m === 1) || /÷(√\{\d+\})×\1/.test(s) || /×(√\{\d+\})÷\1/.test(s);
+/** √25 のように、はじめから√をはずせる数や、÷√5×√5 のように、もとにもどるだけの式か（出題しない）。
+ *  √6×√6÷√2 も、まず √6×√6=6 とするほうが早く、√の中をまとめる練習にならないので、出題しない */
+const dull = (s: string): boolean => [...s.matchAll(/√\{(\d+)\}/g)].some((m) => simpRoot(Number(m[1])).m === 1) || /÷(√\{\d+\})×\1/.test(s) || /×(√\{\d+\})÷\1/.test(s) || /(√\{\d+\})×\1/.test(s);
 
 function lv2(t: Tools): string {
   return until(() => {
