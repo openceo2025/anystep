@@ -433,16 +433,28 @@ export interface SolveOpt {
   keepFrac?: boolean;
 }
 /** 「この方程式の解は？」のまちがい。生徒が本当に出しそうな、整数のまちがいから先に出す（x＝1/7 のような数は、さいごの手段） */
-export function wrongRoots(v: string, x: Rat, list: readonly (false | null | readonly [value: Rat | null, why: string])[]): Ng[] {
+export function wrongRoots(v: string, x: Rat, list: readonly (false | null | readonly [value: Rat | null, why: string])[], miss?: (q: Rat) => string): Ng[] {
   const got: { q: Rat; why: string; i: number }[] = [];
   list.forEach((c, i) => {
     if (!c || !c[0] || qeq(c[0], x) || got.some((g) => qeq(g.q, c[0]!))) return;
     got.push({ q: c[0], why: c[1], i });
   });
-  const hard = (q: Rat): number => (q.d === 1 ? 0 : q.d <= Math.max(6, x.d) ? 1 : 2);
+  const size = (q: Rat): number => Math.abs(q.n / q.d);
+  /** 正解とけたが大きくちがう数（x＝9 のときの 1920 など）は、見ただけで外せてしまう */
+  const wild = (q: Rat): boolean => size(q) > 7 * Math.max(size(x), 1);
+  const hard = (q: Rat): number => (wild(q) ? 2 : q.d === 1 ? 0 : q.d <= Math.max(6, x.d) ? 1 : 2);
   got.sort((a, b) => hard(a.q) - hard(b.q) || a.i - b.i);
-  /* けたの多い分数は、ほかに2つあれば出さない */
   const easy = got.filter((g) => hard(g.q) < 2);
+  /* 足りない分は、正解の近くの数。式に入れると合わないことを言う（たしかめの練習になる） */
+  if (miss && easy.length < 3 && x.n !== 0) {
+    const a = size(x),
+      step = a >= 100 ? 10 ** Math.floor(Math.log10(a) - 1) : a >= 20 ? (a % 5 === 0 ? 5 : 2) : 1;
+    for (const d of [step, -step, 2 * step]) {
+      const q = qadd(x, Q(d));
+      if (easy.length < 3 && q.n !== 0 && q.n > 0 === x.n > 0 && !got.some((g) => qeq(g.q, q))) easy.push({ q, why: miss(q), i: 99 });
+    }
+  }
+  /* けたの多い分数や、大きくちがう数は、ほかに2つあれば出さない */
   return (easy.length >= 2 ? easy : got).map((g): Ng => [`$${v}=${nMx(g.q)}$`, g.why]);
 }
 export interface EqOpt {
@@ -504,6 +516,11 @@ export class LinEq {
       ask = o.quiz !== false;
     /* はじめから「a＝3」の形なら、解く手が1つも無い。行の無いまとまりができないように、ここで終わる */
     if (this.text() === `${v}=${nMx(x)}`) return x;
+    /** まちがった数を入れると、左と右が同じにならないことを言う */
+    const miss =
+      (l: { a: Rat; b: Rat }, r: { a: Rat; b: Rat }) =>
+      (q: Rat): string =>
+        `$${v}=${nMx(q)}$ を入れると、左は $${nMx(qadd(qmul(l.a, q), l.b))}$、右は $${nMx(qadd(qmul(r.a, q), r.b))}$。同じにならないよ`;
     const fold = !!o.fold;
     if (fold) {
       const ok = `$${v}=${nMx(x)}$`;
@@ -526,7 +543,7 @@ export class LinEq {
                 !qeq(qabs(a), Q1) && [qadd(qadd(r.b, qneg(l.b)), qneg(a)), `$${coefMx(a, v)}$ は、$${nMx(a)}×${v}$ のこと。ひくのではなく、わるよ`],
                 x.n !== 0 && [qneg(x), '符号を、もう一度たしかめよう'],
                 !qeq(qabs(a), Q1) && [w3, `$${v}$ の係数で、両辺をわるよ`],
-              ])),
+              ], miss(l, r))),
             }
           : {}),
       });
@@ -676,11 +693,15 @@ export class LinEq {
             { lines: snap() },
           ], '係数でわるときは、移項とちがって、符号は変わらない。'),
         },
-        choose(`$${v}$ の値は、どれ？`, `$${v}=${nMx(x)}$`, [
-          nt.c.n !== 0 && [`$${v}=${nMx(qdiv(A, nt.c))}$`, `わるのは、$${v}$ の係数の $${at}$ のほうだよ`],
-          x.n !== 0 && [`$${v}=${nMx(qneg(x))}$`, 'わり算の符号を、たしかめよう'],
-          [`$${v}=${nMx(qadd(nt.c, qneg(A)))}$`, `$${termMx(xt)}$ は $${at}×${v}$ のこと。ひくのではなく、わるよ`],
-        ]),
+        choose(
+          `$${v}$ の値は、どれ？`,
+          `$${v}=${nMx(x)}$`,
+          wrongRoots(v, x, [
+            nt.c.n !== 0 && [qdiv(A, nt.c), `わるのは、$${v}$ の係数の $${at}$ のほうだよ`],
+            x.n !== 0 && [qneg(x), 'わり算の符号を、たしかめよう'],
+            [qadd(nt.c, qneg(A)), `$${termMx(xt)}$ は $${at}×${v}$ のこと。ひくのではなく、わるよ`],
+          ], miss({ a: A, b: Q(0) }, { a: Q(0), b: nt.c })),
+        ),
       );
     }
     return x;

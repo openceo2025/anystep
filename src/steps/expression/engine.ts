@@ -92,7 +92,7 @@ export class Calc {
   /** はじめの行（問題の式） */
   start(o: StartOpt = {}): void {
     if (this.want === 'sum') this.bars = fracPic(this.root.a.map(itemOf).filter((t): t is Item => !!t), this.look);
-    if (this.want === 'coef') this.grid = coefPic(this.root.a.filter(single), this.look);
+    if (this.want === 'coef') this.grid = this.root.a.every(single) ? coefPic(this.root.a as Tm[], this.look) : null;
     const p = this.bars ?? this.grid;
     this.b.start(calc0(this.mx()), { ...(this.st ? this.st.show(this.root, this.alt()) : p ? { fig: p.first } : {}), ...o });
   }
@@ -1064,7 +1064,7 @@ export class Calc {
       return;
     }
     if (!this.moves && ts.some((t) => t.dec)) this.opening = 'coef';
-    const grid = this.grid;
+    const grid = this.grid?.of(ts) ? this.grid : null;
     /* 集める。文字の項を先に、数の項をあとに */
     const g0 = gather(ts);
     const g = [...g0.filter((t) => !isNumT(t)), ...g0.filter(isNumT)] as Tm[];

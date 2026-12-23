@@ -591,7 +591,7 @@ function facts(p: Prod): { ts: Term[]; n: number }[] {
 /** 項と積のならび → 札つきの記法。項は色の札、積は、かっこの中の項に id だけをつける */
 function sideMxs(its: readonly MItem[], v: string, bare: boolean = false): string {
   const ts = its.filter((t) => !(isT(t) && t.c.n === 0));
-  if (!ts.length) return isT(its[0]) && !bare ? `&c@${its[0].id}{0}` : '0';
+  if (!ts.length) return its[0] && isT(its[0]) && !bare ? `&c@${its[0].id}{0}` : '0';
   const look = lookOf([v]);
   return ts
     .map((t, i) => {

@@ -642,8 +642,11 @@ const restBase: Mod<RestP> = {
       askX = rOpt(v, 0, ['at', 'when'] as const) === 'when';
     const q = rNum(v.f[2], askX ? '道のり' : '時間', { min: 0, max: 100000 });
     const top = t.ds.reduce((a, b) => (lt(a, b) ? b : a)),
+      low = t.ds.reduce((a, b) => (lt(b, a) ? b : a)),
       end = t.ts[t.ts.length - 1];
     if (askX && lt(top, q)) throw new UserError(`家から ${T(top)} ${U.d} までしか進んでいません。${T(top)} 以下の数にしてください`);
+    /* 家から始まらないグラフもある。いちばん近い所より近い道のりには、一度も来ない */
+    if (askX && lt(q, low)) throw new UserError(`家から ${T(low)} ${U.d} の所より近くには来ません。${T(low)} 以上の数にしてください`);
     if (!askX && lt(end, q)) throw new UserError(`グラフは ${T(end)} ${U.t}までです。${T(end)} 以下の数にしてください`);
     return { ...t, v: q, askX, u };
   },
