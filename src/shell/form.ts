@@ -162,7 +162,7 @@ function keypad(): void {
     keys.map((k) => `<button class="fk${k === 'frac' ? ' frk' : ''}" data-k="${k}">${FN[k] ?? `<span class="g"><em>${k}</em></span>文字 ${k}`}</button>`).join('') +
     '<button class="fk" data-k="del" id="k-del"><i data-ic="backspace"></i>削除</button>';
   const n = keys.length + 1;
-  box.style.gridTemplateColumns = `repeat(${n > 6 ? Math.ceil(n / 2) : n},1fr)`;
+  box.style.gridTemplateColumns = `repeat(${n > 16 ? Math.ceil(n / 3) : n > 6 ? Math.ceil(n / 2) : n},1fr)`;
   paintIcons(box);
   document.querySelectorAll<HTMLButtonElement>('#kp button[data-k]').forEach((b) => {
     if (ALL_OPS.includes(b.dataset.k!)) b.disabled = !ops.includes(b.dataset.k!);
