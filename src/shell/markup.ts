@@ -124,7 +124,7 @@ ${
     : ''
 }  <nav class="menu">
 ${d.levels.map((l) => '    ' + levelCard(l)).join('\n')}
-    <button class="card c5" id="go-input"><span class="ic"><i data-ic="pencil"></i></span><span class="ctx"><span class="t1">問題を入力</span>${isForm(d.input) ? '<span class="t2" style="display:block">自分の問題を、解説つきで解く</span>' : ''}</span><i class="chev" data-ic="right"></i></button>
+${canTry ? '    <button class="card c7" id="go-miss" hidden><span class="ic"><i data-ic="again"></i></span><span class="ctx"><span class="t1">まちがえた問題</span><span class="t2" style="display:block">もう一度解いて、できるようにしよう</span><span class="t3" id="miss-n"></span></span><i class="chev" data-ic="right"></i></button>\n' : ''}    <button class="card c5" id="go-input"><span class="ic"><i data-ic="pencil"></i></span><span class="ctx"><span class="t1">問題を入力</span>${isForm(d.input) ? '<span class="t2" style="display:block">自分の問題を、解説つきで解く</span>' : ''}</span><i class="chev" data-ic="right"></i></button>
 ${d.points?.length ? '    <button class="card c6" id="go-points"><span class="ic"><i data-ic="book"></i></span><span class="ctx"><span class="t1">まとめ</span><span class="t2" style="display:block">きまり・公式・動かせる図</span></span><i class="chev" data-ic="right"></i></button>\n' : ''}  </nav>
   <p class="foot">${d.homeFoot}</p>
   ${preLinks(info)}

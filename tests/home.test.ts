@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { READY, THEMES } from '../src/catalog.ts';
 import { phrases } from '../src/core/phrase.ts';
-import type { Rec } from '../src/core/rec.ts';
+import { KEEP_MISS, addMiss, dropMiss, parseMiss, type MissRec, type Rec } from '../src/core/rec.ts';
 import { sceneProblems } from '../src/figure/scene.ts';
 import { ART } from '../src/home/art.ts';
 import { DEMO_H, DEMOS } from '../src/home/demo.ts';
 import { homeHTML } from '../src/home/markup.ts';
-import { due, recent } from '../src/home/review.ts';
+import { due, missed, recent } from '../src/home/review.ts';
 import { makeFind, norm } from '../src/home/search.ts';
 import { monthsOf } from '../src/home/when.ts';
 import { YOMI } from '../src/home/yomi.ts';
@@ -90,6 +90,28 @@ test('そろそろ復習：クリアして7日たったレベルだけを、古�
   assert.equal(due(r, 110, has, 1).length, 1);
   assert.deepEqual(due({ t: {}, d: {} }, 110, has), []);
   assert.deepEqual(recent(r, 110), { today: 2, week: 5 });
+});
+
+test('まちがえた問題：古い順にならび、もう一度まちがえると後ろへ、できたら消える。数の上限と、こわれた記録', () => {
+  let m: MissRec = {};
+  m = addMiss(m, 'signed', 'aC1', 1, 100);
+  m = addMiss(m, 'signed', 'aC2', 2, 101);
+  m = addMiss(m, 'signed', 'aC1', 1, 102);
+  assert.deepEqual(m, { signed: [['aC2', 2, 101], ['aC1', 1, 102]] });
+  assert.deepEqual(parseMiss(JSON.stringify(m)), m);
+  assert.deepEqual(dropMiss(m, 'signed', 'aC2'), { signed: [['aC1', 1, 102]] });
+  assert.deepEqual(dropMiss(dropMiss(m, 'signed', 'aC2'), 'signed', 'aC1'), {});
+  assert.deepEqual(dropMiss(m, 'simul', 'aC2'), m);
+  for (let i = 0; i < 30; i++) m = addMiss(m, 'signed', `x${i}`, 3, 110);
+  assert.equal(m.signed.length, KEEP_MISS);
+  assert.equal(m.signed.at(-1)![0], 'x29');
+  /* いちばん前にまちがえたものがある単元。いまは無い単元の記録は使わない */
+  const r: MissRec = { gone: [['a', 1, 1]], simul: [['b', 1, 50], ['c', 1, 60]], signed: [['d', 1, 40]] };
+  assert.deepEqual(missed(r, (id) => id !== 'gone'), { id: 'signed', n: 1 });
+  assert.equal(missed({}, () => true), null);
+  assert.deepEqual(parseMiss('{"signed":[["<b>",1,1],["ok",2,3],[1,2,3],["z",12,1]],"BAD!":[["a",1,1]],"x":5}'), { signed: [['ok', 2, 3]] });
+  assert.deepEqual(parseMiss('こわれた'), {});
+  assert.deepEqual(parseMiss(null), {});
 });
 
 test('文節で折り返す：文は変えず、「分の1」のような言葉を切らない', () => {

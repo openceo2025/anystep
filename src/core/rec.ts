@@ -1,8 +1,9 @@
 /* 学習の記録。この端末の中（localStorage）にだけ残し、どこへも送らない。
  *
- * 覚えておくのは「どの単元の、どのレベルを、何問やって、何問クリアしたか」だけ。
- * 名前や、打った式は残さない。ホームの「記録を消す」で、いつでも消せる。
+ * 覚えておくのは「どの単元の、どのレベルを、何問やって、何問クリアしたか」と、「出された問題のうち、まちがえたもの」だけ。
+ * 名前や、自分で打った式は残さない。ホームの「記録を消す」で、いつでも消せる。
  *   as-rec-v1 = { t: { 単元: { レベル: [見た数, やった数, クリアした数, 最後の日] } }, d: { 日: やった数 }, last: 単元 }
+ *   as-miss-v1 = { 単元: [[問題のコード, レベル, まちがえた日], …] }（古い順）
  * クリア：「やってみる」で、すべての問いに1回目で正しく答えられた問題。 */
 import { store } from './dom.ts';
 
@@ -64,4 +65,42 @@ export function setLast(step: string): void {
   const r = loadRec();
   if (r.last !== step) store.set(KEY, JSON.stringify({ ...r, last: step }));
 }
-export const clearRec = (): void => store.set(KEY, '');
+
+/* ---- まちがえた問題 ----
+ * 力がつくのは、まちがえた問題をもう一度解いて、できるようになったとき。そこで、できるまで取っておく。 */
+const MISS = 'as-miss-v1';
+export type Miss = [code: string, lv: number, day: number];
+export type MissRec = Record<string, Miss[]>;
+/** 1つの単元で取っておく数。多すぎると、やる気がなくなるので、古いものから捨てる */
+export const KEEP_MISS = 10;
+
+export function parseMiss(raw: string | null): MissRec {
+  const out: MissRec = {};
+  try {
+    const o = JSON.parse(raw || 'null') as unknown;
+    if (!o || typeof o !== 'object') return out;
+    for (const [id, list] of Object.entries(o as Record<string, unknown>)) {
+      if (!/^[a-z0-9]+$/.test(id) || !Array.isArray(list)) continue;
+      const a = list.filter((m): m is Miss => Array.isArray(m) && typeof m[0] === 'string' && /^[0-9A-Za-z.-]{1,400}$/.test(m[0]) && /^[1-9]$/.test(String(m[1]))).map((m): Miss => [m[0], m[1], num(m[2])]);
+      if (a.length) out[id] = a.slice(-KEEP_MISS);
+    }
+  } catch {
+    /* 読めない記録は、無いのと同じ */
+  }
+  return out;
+}
+/** まちがえた問題を足す（前にもまちがえていたら、いちばん新しい所へ動かす）。元のものは変えない */
+export const addMiss = (r: MissRec, step: string, code: string, lv: number, day: number): MissRec => ({ ...r, [step]: [...(r[step] ?? []).filter((m) => m[0] !== code), [code, lv, day] as Miss].slice(-KEEP_MISS) });
+/** できるようになった問題を外す */
+export function dropMiss(r: MissRec, step: string, code: string): MissRec {
+  const { [step]: list = [], ...rest } = r;
+  const left = list.filter((m) => m[0] !== code);
+  return left.length ? { ...rest, [step]: left } : rest;
+}
+export const loadMiss = (): MissRec => parseMiss(store.get(MISS));
+export const saveMiss = (r: MissRec): void => store.set(MISS, JSON.stringify(r));
+
+export const clearRec = (): void => {
+  store.set(KEY, '');
+  store.set(MISS, '');
+};

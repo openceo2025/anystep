@@ -118,6 +118,28 @@ test('紙で解く：問題だけを出し、答え合わせは自分でえら�
   await expect(page.locator('#go-lv1 .t3')).toContainText('クリア 1問');
 });
 
+test('まちがえた問題：取っておいて、もう一度解いて、できたら消える', async ({ page }) => {
+  await page.goto('/equation/');
+  await expect(page.locator('#go-miss')).toBeHidden();
+  /* 1問めをまちがえる */
+  await page.goto(Q);
+  await pick(page, 1, '5x − 2x = 4 − 8');
+  for (const [i, t] of ['5x − 2x = 4 + 8', '3x = 12', 'x = 4'].entries()) await pick(page, i + 1, t);
+  await expect(page.locator('#done')).toContainText('1回目で正解：2 / 3');
+  await expect(page.locator('#d-next')).toHaveText('もう1問');
+  await page.click('#sv-back');
+  await expect(page.locator('#go-miss')).toContainText('1問');
+
+  /* 「すべての単元」のページからも、その問題へ行ける。まちがえた問題は、同じ問題がそのまま出る */
+  await page.click('.allbtn');
+  await page.locator('.ag.miss').click();
+  await expect(page).toHaveURL(/\/equation\/\?q=5x-8E2xP4&lv=1&m=t$/);
+  for (const [i, t] of ['5x − 2x = 4 + 8', '3x = 12', 'x = 4'].entries()) await pick(page, i + 1, t);
+  await expect(page.locator('#done')).toContainText('ぜんぶ1回目で正解！');
+  await page.click('#sv-back');
+  await expect(page.locator('#go-miss')).toBeHidden();
+});
+
 test('まとめ：動かせるてんびんと、例題', async ({ page }) => {
   await page.goto('/equation/');
   await page.click('#go-points');

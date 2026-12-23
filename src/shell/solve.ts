@@ -26,6 +26,9 @@ export interface SolveHandlers {
   share(): void;
   /** 同じ問題を、ほかの学び方で開く（省くと、見て学ぶ） */
   mode(how?: How): void;
+  /** やってみる・紙で解くの結果が出た。clear：何も見ずにできた、miss：まちがえた。
+   *  つづけて解く問題が決まっているときは、「もう1問」のかわりに出す文字を返す */
+  graded(r: 'clear' | 'miss'): string | null;
   /** 「なぜ？」シートを開いた／人がとじた */
   whyOpened(): void;
   whyDismissed(): void;
@@ -74,6 +77,8 @@ const APP = {
   asked: 0,
   first: 0,
   misses: [] as string[],
+  /** 「もう1問」のかわりに出す文字（まちがえた問題を続けて解いているとき） */
+  nextText: null as string | null,
 };
 let handlers: SolveHandlers;
 /** 図の舞台（図のある問題だけ使う） */
@@ -226,7 +231,7 @@ function renderDone(end: boolean): void {
     const head = !all ? '' : ok === all ? 'ぜんぶ1回目で正解！' : `1回目で正解：${ok} / ${all}`;
     const miss = APP.misses.length ? `<div class="check miss"><b>気をつけるところ</b><ul>${APP.misses.slice(0, 4).map((m) => `<li>${m}</li>`).join('')}</ul></div>` : '';
     el.innerHTML = card(
-      `${head ? `<div class="score${ok === all ? ' full' : ''}">${head}</div>` : ''}${check}${miss}<div class="btns"><button class="btn pri" id="d-next">${APP.lv ? 'もう1問' : '別の問題を入力'}</button><button class="btn" id="d-replay">もう一度やる</button><button class="btn" id="d-mode">見るで確かめる</button>${share}</div>`,
+      `${head ? `<div class="score${ok === all ? ' full' : ''}">${head}</div>` : ''}${check}${miss}<div class="btns"><button class="btn pri" id="d-next">${nextText()}</button><button class="btn" id="d-replay">もう一度やる</button><button class="btn" id="d-mode">見るで確かめる</button>${share}</div>`,
     );
     $('d-replay').onclick = restartTry;
   } else {
@@ -252,10 +257,12 @@ function renderDone(end: boolean): void {
   el.querySelectorAll<HTMLElement>('.eqbox').forEach(fitBox);
 }
 
+const nextText = (): string => (!APP.lv ? '別の問題を入力' : (APP.nextText ?? 'もう1問'));
+
 /* ---- 紙で解く：答え合わせ ---- */
 
 function renderPaper(el: HTMLElement, card: (body: string) => string, check: string, share: string): void {
-  const next = (pri: boolean): string => `<button class="btn${pri ? ' pri' : ''}" id="d-next">${APP.lv ? 'もう1問' : '別の問題を入力'}</button>`;
+  const next = (pri: boolean): string => `<button class="btn${pri ? ' pri' : ''}" id="d-next">${nextText()}</button>`;
   const see = (pri: boolean): string => `<button class="btn${pri ? ' pri' : ''}" id="d-see">1手ずつ動きで見る</button>`;
   if (!APP.self) {
     el.innerHTML = card(`${check}<div class="selfq"><b>自分の答えは、どうだった？</b><div><button id="d-ok" class="ok">${IC.check}合っていた</button><button id="d-ng" class="ng">${IC.cross}ちがった</button></div></div>`);
@@ -276,6 +283,7 @@ function gradeSelf(self: 'ok' | 'ng'): void {
   APP.self = self;
   record(def.id, APP.lv, 'try');
   if (self === 'ok' && !APP.peek) record(def.id, APP.lv, 'clear');
+  if (self === 'ng' || !APP.peek) APP.nextText = handlers.graded(self === 'ng' ? 'miss' : 'clear');
   track('paper_done', { lv: APP.lv, ok: self === 'ok', peek: APP.peek });
   updateUI();
 }
@@ -470,6 +478,11 @@ async function advance(): Promise<boolean> {
       track('try_done', { lv: APP.lv, miss: miss === 0 ? '0' : miss === 1 ? '1' : miss <= 3 ? '2-3' : '4+' });
       record(def.id, APP.lv, 'try');
       if (APP.asked && !miss) record(def.id, APP.lv, 'clear');
+      if (APP.asked) {
+        APP.nextText = handlers.graded(miss ? 'miss' : 'clear');
+        const b = document.getElementById('d-next');
+        if (b) b.textContent = nextText();
+      }
     } else if (!APP.paper) {
       track('done', { lv: APP.lv, lines: APP.lines.length, fine: APP.fine });
       record(def.id, APP.lv, 'see');
@@ -600,6 +613,7 @@ export function openSolve(lv: number, p: unknown, sol: ShellSolution, how?: How)
   APP.asked = 0;
   APP.first = 0;
   APP.misses = [];
+  APP.nextText = null;
   APP.lv = lv;
   APP.p = p;
   APP.sol = sol;

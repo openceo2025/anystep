@@ -7,7 +7,7 @@ import { paintIcons } from '../core/icons.ts';
 import { initMetrics, track } from '../core/metrics.ts';
 import { createNav } from '../core/nav.ts';
 import { shareLink } from '../core/share.ts';
-import { loadRec, setLast } from '../core/rec.ts';
+import { addMiss, dropMiss, loadMiss, loadRec, saveMiss, setLast, today, type Miss } from '../core/rec.ts';
 import { isForm, type ShellSolution, type ShellState, type StepDef } from '../core/step.ts';
 import { decodeVals, encodeVals } from '../kit/codec.ts';
 import { formKey, initForm, openForm, setForm } from './form.ts';
@@ -30,6 +30,8 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
 
   /** いま出ている画面 */
   let shown: Route | null = null;
+  /** まちがえた問題を、続けて解いているところか */
+  let redoing = false;
   /** いま解いている問題の文字（共有するときの文に使う） */
   let shownText = '';
 
@@ -98,6 +100,23 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
     }
     return { name: 'solve', code, lv, ...(as && def.quiz ? { how: as } : {}) };
   }
+  /** まちがえた問題（古い順）。いま出ている問題は除く */
+  const missList = (): Miss[] => {
+    const now = shown?.name === 'solve' ? shown.code : '';
+    return (loadMiss()[def.id] ?? []).filter((m) => m[0] !== now && m[1] <= maxLv);
+  };
+  /** 次の、まちがえた問題へ。無ければ null */
+  function nextMiss(): Route | null {
+    const m = missList()[0];
+    /* 見るだけでは、できるようになったか分からないので、「見て学ぶ」の人は「やってみる」で開く */
+    return m ? { name: 'solve', code: m[0], lv: m[1], how: how ?? 'try' } : null;
+  }
+  function redo(): void {
+    const to = nextMiss();
+    if (!to) return;
+    redoing = true;
+    nav.push(to);
+  }
   /** ホームの、学び方の切りかえと、レベルごとの記録 */
   function paintHome(): void {
     const rec = loadRec().t[def.id] ?? {};
@@ -105,6 +124,10 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
       el.innerHTML = recLine(rec[el.dataset.rec!]);
     });
     if (!def.quiz) return;
+    redoing = false;
+    const n = (loadMiss()[def.id] ?? []).length;
+    $('go-miss').hidden = !n;
+    $('miss-n').textContent = n ? `${n}問` : '';
     for (const m of ['see', 'try', 'paper']) $('mode-' + m).setAttribute('aria-pressed', String((how ?? 'see') === m));
   }
 
@@ -130,6 +153,7 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
     }),
   );
   $('go-input').onclick = () => nav.push({ name: 'input' });
+  if (def.quiz) $('go-miss').onclick = redo;
   if (def.quiz)
     for (const m of ['see', 'try', 'paper'] as const)
       $('mode-' + m).onclick = () => {
@@ -157,7 +181,21 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
       if (!shown || shown.name !== 'solve') return;
       nav.replace({ name: 'solve', code: shown.code, lv: shown.lv, ...(as ? { how: as } : {}) });
     },
+    graded: (r) => {
+      if (shown?.name !== 'solve' || !shown.lv) return null;
+      const m = loadMiss();
+      if (r === 'miss') saveMiss(addMiss(m, def.id, shown.code, shown.lv, today()));
+      else if (m[def.id]) saveMiss(dropMiss(m, def.id, shown.code));
+      const left = redoing ? missList().length : 0;
+      return left ? `次のまちがえた問題（あと${left}問）` : null;
+    },
     next: (lv) => {
+      const again = redoing ? nextMiss() : null;
+      if (again) {
+        nav.replace(again);
+        return;
+      }
+      redoing = false;
       if (lv) nav.replace(newProblem(lv, shown?.name === 'solve' ? shown.how : undefined));
       else if (nav.prev() === 'input') nav.back(['input'], { name: 'input' });
       else nav.push({ name: 'input' });
@@ -196,4 +234,9 @@ export function startStep<P, S extends ShellState, Sol extends ShellSolution<S>>
 
   track('visit', { from: nav.current().name });
   nav.start();
+  /* 「すべての単元」のページの「まちがえた問題」から来たとき */
+  if (def.quiz && location.hash === '#miss') {
+    history.replaceState(history.state, '', location.pathname + location.search);
+    redo();
+  }
 }

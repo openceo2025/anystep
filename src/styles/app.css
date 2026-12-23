@@ -82,6 +82,7 @@ svg{display:block}
 .c3{background:var(--lv3-soft)} .c3 .ic{background:var(--lv3)}
 .c4{background:var(--lv4-soft)} .c4 .ic{background:var(--lv4)}
 .c5{background:var(--lv5-soft)} .c5 .ic{background:var(--lv5)}
+.c7{background:var(--surface);border:2px solid var(--lv4-soft)} .c7 .ic{background:var(--lv4)}
 .foot{text-align:center;font-size:12px;color:var(--ink-3);padding-top:6px}
 
 /* ---- math ---- */

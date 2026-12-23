@@ -252,7 +252,7 @@
 .stars{color:var(--hl);letter-spacing:.04em;margin-right:7px}
 .stars i{font-style:normal;color:var(--ink-3);opacity:.4}
 .c6{background:var(--lv6-soft)} .c6 .ic{background:var(--lv6)}
-.card.c5 .t1,.card.c6 .t1{font-size:21px}
+.card.c5 .t1,.card.c6 .t1,.card.c7 .t1{font-size:21px}
 .pres{background:var(--surface-2);border-radius:20px;padding:12px 14px 14px}
 .pres p{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--ink-2);text-align:center}
 .pres div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}

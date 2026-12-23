@@ -5,10 +5,10 @@ import { $, store, toast } from '../core/dom.ts';
 import { paintIcons } from '../core/icons.ts';
 import { phraseHTML } from '../core/phrase.ts';
 import { initMetrics, track } from '../core/metrics.ts';
-import { clearRec, loadRec, stars, today, type LevelRec } from '../core/rec.ts';
+import { clearRec, loadMiss, loadRec, stars, today, type LevelRec } from '../core/rec.ts';
 import { DEMOS } from './demo.ts';
 import { startDemo } from './player.ts';
-import { due, recent } from './review.ts';
+import { due, missed, recent } from './review.ts';
 import { makeFind } from './search.ts';
 import { monthsOf } from './when.ts';
 
@@ -78,8 +78,11 @@ function paintAgain(t: ThemeInfo, r: ReturnType<typeof loadRec>): void {
     const x = themeOf(id)!;
     return `<a class="ag ${cls}" href="${href}" style="${cardOf.get(id)!.getAttribute('style')}"><span class="agart">${artOf(id)}</span><span class="agt"><small>${top}</small><b>${x.name}</b><span>${sub}</span></span><i data-ic="right"></i></a>`;
   };
+  /* まちがえた問題がたまっている単元（いちばん前にまちがえたもの）を1つ */
+  const m = missed(loadMiss(), (id) => cardOf.has(id));
   const cleared = Object.values(r.t[t.id] ?? {}).reduce((s, a) => s + a[2], 0);
-  $('again').innerHTML = `${n.week ? `<p class="agn">きょう <b>${n.today}</b>問　この7日間で <b>${n.week}</b>問</p>` : ''}<div class="ags">${small(t.id, `./${t.id}/`, 'つづきから', cleared ? `クリア ${cleared}問` : phraseHTML(t.desc), 'main')}${d
+  $('again').innerHTML = `${n.week ? `<p class="agn">きょう <b>${n.today}</b>問　この7日間で <b>${n.week}</b>問</p>` : ''}<div class="ags">${small(t.id, `./${t.id}/`, 'つづきから', cleared ? `クリア ${cleared}問` : phraseHTML(t.desc), 'main')}${m ? small(m.id, `./${m.id}/#miss`, 'まちがえた問題', `${m.n}問を、もう一度解いてみよう`, 'miss') : ''}${d
+    .filter((x) => x.id !== m?.id)
     .map((x) => small(x.id, `./${x.id}/?lv=${x.lv}&m=t`, `そろそろ復習（${x.days}日前）`, `${themeOf(x.id)!.levels[x.lv - 1]?.name ?? ''}を1問`, 'due'))
     .join('')}</div>`;
   paintIcons($('again'));

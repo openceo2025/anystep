@@ -2,7 +2,7 @@
  *
  * 一度できた問題も、日がたつと忘れる。忘れかけたころにもう一度やると、長く覚えていられる。
  * そこで、クリアしてから7日以上たったレベルを、古い順にすすめる。 */
-import { stars, type Rec } from '../core/rec.ts';
+import { stars, type MissRec, type Rec } from '../core/rec.ts';
 
 export const REVIEW_DAYS = 7;
 export interface Due {
@@ -24,6 +24,12 @@ export function due(r: Rec, today: number, has: (id: string) => boolean, max: nu
     if (best && !fresh) out.push(best);
   }
   return out.sort((a, b) => b.days - a.days).slice(0, max);
+}
+/** まちがえた問題が残っている単元のうち、いちばん前からあるもの */
+export function missed(r: MissRec, has: (id: string) => boolean): { id: string; n: number } | null {
+  let best: { id: string; n: number; day: number } | null = null;
+  for (const [id, list] of Object.entries(r)) if (has(id) && list.length && (!best || list[0][2] < best.day)) best = { id, n: list.length, day: list[0][2] };
+  return best && { id: best.id, n: best.n };
 }
 /** この7日間に、やってみるで解いた数と、きょうの数 */
 export function recent(r: Rec, today: number): { today: number; week: number } {
