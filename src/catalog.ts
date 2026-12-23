@@ -1002,7 +1002,7 @@ export const THEMES: ThemeInfo[] = [
 export const MAKING: readonly string[] = [
   
   
-  'word2',       'parabline', 'circle', 'pythause', ];
+  'word2',       'parabline', 'circle', ];
 /** 公開できる単元（ホームに出す・前後のリンクに出す） */
 export const READY: ThemeInfo[] = THEMES.filter((t) => !MAKING.includes(t.id));
 
