@@ -13,7 +13,7 @@ import { nodesStr, rNum, rOpt, vals, type Vals } from '../../kit/vals.ts';
 import { nMx, qnum } from '../../math/num.ts';
 import { plain } from '../../math/m.ts';
 import { G_COND, TURNS } from './cond.ts';
-import type { Job, Part } from './job.ts';
+import { titled, type Job, type Part } from './job.ts';
 import { FW, ease, lay, laid, moved, shapeEls, sheet, sideLab, triOfAngles, type AngMark, type Shape2, type SideMark, type Turn } from './two.ts';
 
 const nn = (q: Rat): string => nMx(q, true);
@@ -134,7 +134,7 @@ function solveX(D: Draft): void {
   }
 }
 /** かいた図。n：−1 まだ何もひいていない（底の辺を点線で）、0 底の辺だけ、1 1つめまで、2 2つめまで。tri：色をつける三角形の番号 */
-function drawOne(D: Draft, n: number, o: { tri?: number; done?: boolean } = {}): Scene {
+function drawOne(D: Draft, n: number, o: { tri?: number; done?: boolean; both?: boolean } = {}): Scene {
   const V: P2 = [0, 0],
     U: P2 = [D.s, 0];
   const ray = (p: P2, a: number, len: number): P2 => polar(p, len, a);
@@ -197,6 +197,8 @@ function drawOne(D: Draft, n: number, o: { tri?: number; done?: boolean } = {}):
   };
   const el: El[] = [];
   const tri = o.tri !== undefined ? px[o.tri] : null;
+  /* 答えのところでは、2つの三角形を、いっしょに見せる */
+  if (tri && o.both) el.push(poly('f2', [pv, pu, px[1 - o.tri!]], { pen: 'e', fill: 0.14, w: 2, enter: 'fade' }));
   if (tri) el.push(poly('f', [pv, pu, tri], { pen: o.tri ? 'e' : 'b', fill: 0.18, line: false, enter: 'fade' }));
   el.push(seg('s', pv, pu, n < 0 ? { pen: 'g', dash: true, w: 2 } : { pen: 'c', w: 3 }), sideLab('sl', pv, pu, `${D.sT}'cm'`, g, { pen: n < 0 ? 'g' : 'c' }));
   el.push(vtx('V', pv, D.V, inV, { size: 15, d: 15 }), vtx('U', pu, D.U, inU, { size: 15, d: 15 }));
@@ -292,7 +294,7 @@ function oneJob(v: Vals): Job {
   const n = D.xs.length;
   const { V, U, X } = D;
   return {
-    text: `${given.map((g) => g.t).join('、')} で、△ABC は1つに決まる？`,
+    text: titled(`${given.map((g) => g.t).join('、')} で、△ABC は1つに決まる？`, `${given.map((g) => g.t).join('、')} の △ABC`),
     ask: { text: `$△ABC$ を、次の3つだけを使ってかく。\n${given.map((g) => `$${g.m}$`).join('、')}\n三角形は、1つに決まる？ 決まらないときは、わけも考えよう。` },
     start: '三角形が、1つに決まるか調べる',
     solve() {
@@ -360,7 +362,7 @@ function oneJob(v: Vals): Job {
         label: '答えを決める',
         goal: 'できた三角形の数から答える',
         desc: n === 1 ? (cw ? `決めたのは「${cw}」。合同条件と同じ組み合わせになっている` : 'この数では、たまたま1つに決まった。長さを変えると、2つできることがある') : n === 2 ? `角が、2つの辺の **間にない** から、2つできてしまった` : '長さや角が、つり合っていない',
-        fig: n ? drawOne(D, 2, { tri: 0 }) : drawOne(D, 2),
+        fig: n ? drawOne(D, 2, { tri: 0, both: n === 2 }) : drawOne(D, 2),
         quiz: choose('三角形は、1つに決まる？', ans, [
           ['1つに決まる', `点 $${X}$ になる所は、いくつあったかな？`],
           ['1つに決まらない（2つできる）', `点 $${X}$ になる所は、いくつあったかな？ 下がわにできるものは、裏返すと重なるので数えないよ`],
@@ -642,7 +644,7 @@ function pairJob(v: Vals): Job {
   const g = (i: number): string => `∠${'DEF'[i]}=${P.r[i]}°`;
   const angOk = P.m !== null || (qeq(P.lq[1], P.rq[1]) && qeq(P.lq[2], P.rq[2])) || (qeq(P.lq[1], P.rq[2]) && qeq(P.lq[2], P.rq[1]));
   return {
-    text: `BC＝${plain(P.bc)}、∠B＝${plain(P.l[1])}°、∠C＝${plain(P.l[2])}°と、EF＝${plain(P.ef)}、${P.known.map((i) => plain(g(i)).replace(/ /g, '')).join('、').replace(/=/g, '＝')}`,
+    text: titled(`BC＝${plain(P.bc)}、∠B＝${plain(P.l[1])}°、∠C＝${plain(P.l[2])}°と、EF＝${plain(P.ef)}、${P.known.map((i) => plain(g(i)).replace(/ /g, '')).join('、').replace(/=/g, '＝')}`, `BC＝${plain(P.bc)} の △ABC と、EF＝${plain(P.ef)} の △DEF は合同？`),
     ask: {
       text: `$△ABC$ は、$BC=${P.bc}$ cm、$∠B=${P.l[1]}°$、$∠C=${P.l[2]}°$。\n$△DEF$ は、$EF=${P.ef}$ cm、${P.known.map((i) => `$${g(i)}$`).join('、')}。\nこの2つは、合同といえる？`,
     },
@@ -763,8 +765,8 @@ function pairJob(v: Vals): Job {
         fig: pic(onto(1)),
         tween: (t) => pic(onto(ease(t))),
         ms: 2200,
-        quiz: choose('この2つは、合同といえる？', '合同とはいえない', [
-          ['合同といえる', '辺の長さと、両はしの角が、ぜんぶ等しかったかな？'],
+        quiz: choose('この2つは、合同？', '合同ではない', [
+          ['合同', '辺の長さと、両はしの角が、ぜんぶ等しかったかな？'],
           ['角が2組わかれば、合同といえる', '角だけでは、大きさが決まらないよ'],
         ]),
         why: {
@@ -775,7 +777,7 @@ function pairJob(v: Vals): Job {
         },
       });
       return b.done({
-        answer: '合同とはいえない',
+        answer: '合同ではない',
         check: !P.sameLen && angOk ? `$BC=${P.bc}$ cm、$EF=${P.ef}$ cm。角がぜんぶ同じでも、辺の長さがちがう。` : `$∠B=${P.l[1]}°$、$∠C=${P.l[2]}°$ に対して、$∠E=${P.r[1]}°$、$∠F=${P.r[2]}°$。両はしの角の組が、合わない。`,
         doneGoal: 'どこがちがうか、数字で言えた！',
       });

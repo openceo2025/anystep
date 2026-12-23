@@ -14,7 +14,7 @@ import type { FieldDef, Kind } from '../../kit/theme.ts';
 import { nodesStr, rInt, rNum, rOpt, vals, type Vals } from '../../kit/vals.ts';
 import { nMx, qnum } from '../../math/num.ts';
 import { plain } from '../../math/m.ts';
-import type { Job, Part } from './job.ts';
+import { titled, type Job, type Part } from './job.ts';
 import { FW, ease, lay, laid, moved, placeTwo, quadFine, quadOf, shapeEls, sheet, triOf, triOfAngles, unlay, type AngMark, type Shape2, type SideMark, type Turn } from './two.ts';
 
 export const G_SHAPE = '合同な図形';
@@ -194,12 +194,12 @@ function corrJob(v: Vals): Job {
     given = ['AB', 'BC', 'CA'][i];
   const tri = `△${na.join('')}≡△${nb.join('')}`;
   return {
-    text: `${tri}、${['AB', 'BC', 'CA'].map((s, j) => `${s}＝${plain(L[j])}`).join('、')}（cm）のときの辺 ${ask}`,
+    text: titled(`${tri}、${['AB', 'BC', 'CA'].map((s, j) => `${s}＝${plain(L[j])}`).join('、')}（cm）のときの辺 ${ask}`, `${tri}、3辺が ${L.map((s) => plain(s)).join('、')}（cm）のときの辺 ${ask}`, `${tri} の、辺 ${ask} の長さ`),
     ask: { text: `$${tri}$ で、$AB=${L[0]}$ cm、$BC=${L[1]}$ cm、$CA=${L[2]}$ cm。\n辺 $${ask}$ の長さを求めよう。` },
     start: `辺 ${ask} の長さを求める`,
     solve() {
       const b = steps();
-      b.start([left(congMx(T, 0))], { label: '問題を読む', goal: `辺 ${ask} の長さを求める`, desc: '「≡」は、合同の記号。2つの三角形は、**形も大きさも同じ**。右は、向きを変えてある', fig: view(T, { n: 0 }) });
+      b.start([left(congMx(T, 0))], { label: '問題を読む', goal: `辺 ${ask} の長さを求める`, desc: `「≡」は、合同の記号。2つの三角形は、**形も大きさも同じ**${T.turn === 'same' ? '' : '。右は、向きを変えてある'}`, fig: view(T, { n: 0 }) });
       readPairs(b, T, x);
       overlay(b, T);
       const mark = (hot: boolean): Parameters<typeof view>[1] => ({
@@ -304,7 +304,7 @@ function corraJob(v: Vals): Job {
     start: `∠${ask} の大きさを求める`,
     solve() {
       const b = steps();
-      b.start([left(congMx(T, 0))], { label: '問題を読む', goal: `∠${ask} の大きさを求める`, desc: '「≡」は、合同の記号。2つの三角形は、**形も大きさも同じ**。右は、向きを変えてある', fig: view(T, { n: 0 }) });
+      b.start([left(congMx(T, 0))], { label: '問題を読む', goal: `∠${ask} の大きさを求める`, desc: `「≡」は、合同の記号。2つの三角形は、**形も大きさも同じ**${T.turn === 'same' ? '' : '。右は、向きを変えてある'}`, fig: view(T, { n: 0 }) });
       readPairs(b, T, i);
       overlay(b, T);
       const third = i === 2;
@@ -455,7 +455,7 @@ function quadJob(v: Vals): Job {
   const last = ask === 'hh';
   const kind = side ? '辺' : '角';
   return {
-    text: `四角形ABCD≡EFGH で、${side ? `辺 ${me} の長さ` : `${me} の大きさ`}（${[...L, ...G.slice(0, 3).map((x) => `${x}°`)].map(plain).join('、')}）`,
+    text: titled(`四角形ABCD≡EFGH で、${side ? `辺 ${me} の長さ` : `${me} の大きさ`}（${[...L, ...G.slice(0, 3).map((x) => `${x}°`)].map(plain).join('、')}）`, `四角形ABCD≡EFGH で、${side ? `辺 ${me} の長さ` : `${me} の大きさ`}`),
     ask: {
       text: `四角形 $ABCD$ ≡ 四角形 $EFGH$ で、$AB=${L[0]}$ cm、$∠A=${G[0]}°$、$∠B=${G[1]}°$、$FG=${L[1]}$ cm、$∠G=${G[2]}°$。\n${side ? `辺 $${me}$ の長さ` : `$${me}$ の大きさ`}を求めよう。`,
     },
@@ -779,7 +779,7 @@ function sameJob(v: Vals): Job {
   const onWay = (t: number): Scene => D.fig({ B: move(t), k: ease(t), c: end });
   return {
     text: `直角をはさむ辺が ${a[0]}と${a[1]}、${c[0]}と${c[1]} の直角三角形は合同？`,
-    ask: { text: `方眼の上に、2つの直角三角形アとイがある。\n直角をはさむ2つの辺は、アが $${a[0]}$ と $${a[1]}$、イが $${c[0]}$ と $${c[1]}$。\nアとイは、合同といえるか調べよう。` },
+    ask: { text: `方眼の上に、2つの直角三角形アとイがある。\n直角をはさむ辺の長さを目もりで数えて、合同かどうかを調べよう。` },
     start: 'アとイが、ぴったり重なるか調べる',
     solve() {
       const b = steps();
@@ -817,7 +817,7 @@ function sameJob(v: Vals): Job {
               warn: '「向きがちがうから合同でない」は、まちがい。',
             }
           : {
-              title: sameArea ? '面積が同じなのに、合同じゃないの？' : sameShape ? '同じ形なのに、合同じゃないの？' : 'なぜ、合同といえないの？',
+              title: sameArea ? '面積が同じなのに、合同じゃないの？' : sameShape ? '同じ形なのに、合同じゃないの？' : 'なぜ、合同ではないの？',
               rule: sameArea ? '合同は、**ぴったり重なる** こと。面積が同じでも、形がちがえば重ならない。' : sameShape ? '合同は、**大きさも同じ** こと。形が同じでも、大きさがちがえば重ならない。' : '合同は、**ぴったり重なる** こと。辺の長さがちがうと、どう動かしても重ならない。',
               blocks: [
                 { play: [D.fig({}), D.fig({ a: 3, B: goal })], note: '重ねると、ずれている所が見える' },
@@ -829,14 +829,14 @@ function sameJob(v: Vals): Job {
       b.add([say(ok ? 'アとイは **合同**' : 'アとイは **合同ではない**')], {
         label: '合同か答える',
         goal: '重なったかどうかで決める',
-        desc: ok ? '直角をはさむ2つの辺が、それぞれ等しい。ぴったり重なるので、合同' : `直角をはさむ辺が、$${a[0]}$ と $${a[1]}$、$${c[0]}$ と $${c[1]}$ で、ちがっている`,
-        quiz: choose('アとイは、合同といえる？', ok ? '合同といえる' : '合同とはいえない', [
-          ok ? ['合同とはいえない', 'ぴったり重なったかどうかを、もう一度見よう'] : ['合同といえる', 'ぴったり重なったかどうかを、もう一度見よう'],
+        desc: ok ? '直角をはさむ2つの辺が、それぞれ等しい。ぴったり重なるので、合同' : `直角をはさむ辺は、アが $${a[0]}$ と $${a[1]}$、イが $${c[0]}$ と $${c[1]}$。\n長さがちがうので、重ならない`,
+        quiz: choose('アとイは、合同？', ok ? '合同' : '合同ではない', [
+          ok ? ['合同ではない', 'ぴったり重なったかどうかを、もう一度見よう'] : ['合同', 'ぴったり重なったかどうかを、もう一度見よう'],
           ['この図からは、分からない', '方眼があるので、辺の長さを数えられるよ'],
         ]),
       });
       return b.done({
-        answer: ok ? 'アとイは、合同といえる' : 'アとイは、合同とはいえない',
+        answer: ok ? 'アとイは、合同' : 'アとイは、合同ではない',
         check: ok
           ? `直角をはさむ2つの辺が、どちらも $${Math.max(...a)}$ と $${Math.min(...a)}$。間の角も、どちらも $90°$ で同じ。`
           : sameArea

@@ -77,12 +77,13 @@ const PLACES: Place[] = [
     name: '池の両はしのきょり',
     how: '$AB$ は水の上。でも、反対がわに **同じ三角形** をつくれば、陸の上ではかれそう',
     top: 26,
-    back: (d) => {
+    back: (d, u) => {
       const [A, B, O] = [d.P.A, d.P.B, d.P.O];
       const m = mid(A, B),
         w = dist(A, B) / 2,
-        h = Math.min(w * 0.62, (A[1] - O[1]) * 0.55);
-      return [water('pond', blob(m, w * 1.02, h)), word('pondt', [m[0], m[1] - h * 0.5], '池')];
+        /* 幅のせまい池でも、「池」の字が辺の印に重ならないだけの、深さをとる */
+        h = Math.min((A[1] - O[1]) * 0.55, Math.max(w * 0.62, 24 * u));
+      return [water('pond', blob(m, w * 1.02, h)), word('pondt', [m[0], m[1] - Math.max(h * 0.5, 15 * u)], '池')];
     },
     ng: [
       ['$AB=CD$', 'それは、これから示したいこと。場面の文に「そうした」と書いてあることをえらぼう'],
@@ -138,7 +139,7 @@ const PLACES: Place[] = [
       const c = Math.sqrt(p * p + q * q - 2 * p * q * Math.cos(75 * RAD)),
         x = (p * p + c * c - q * q) / (2 * c),
         y = Math.sqrt(p * p - x * x);
-      return { pts: { A: [0, 0], B: [c, 0], P: [x, y], Q: [x, -y] }, segs: ['AB', 'AP', 'BP', 'AQ', 'BQ'], tris: ['PAB', 'QAB'], dir: { P: 0 } };
+      return { pts: { A: [0, 0], B: [c, 0], P: [x, y], Q: [x, -y] }, segs: ['AB', 'AP', 'BP', 'AQ', 'BQ'], tris: ['PAB', 'QAB'], dir: { P: 28 } };
     },
     hyps: [
       { word: '「$A$ で、同じ角をとった」', f: eqA('PAB', 'QAB') },
@@ -151,7 +152,7 @@ const PLACES: Place[] = [
     name: '船までのきょり',
     how: '$AP$ は海の上。でも、岸をはさんで **同じ三角形** をつくれば、陸の上ではかれそう',
     top: 12,
-    back: (d, u, b) => [water('sea', [[b.x0, 2 * u], [b.x1, 2 * u], [b.x1, b.y1], [b.x0, b.y1]]), word('seat', [b.x1 - 26 * u, b.y1 * 0.6], '海'), word('shipt', d.P.P, '船', 0, -14)],
+    back: (d, u, b) => [water('sea', [[b.x0, 2 * u], [b.x1, 2 * u], [b.x1, b.y1 + 12 * u], [b.x0, b.y1 + 12 * u]]), word('seat', [b.x1 - 26 * u, b.y1 * 0.6], '海'), word('shipt', d.P.P, '船', -5, -14)],
     ng: [
       ['$AP=AQ$', 'それは、これから示したいこと。場面の文に「そうした」と書いてあることをえらぼう'],
       ['$∠PAB=∠PBA$', '$A$ でとった角と、$B$ でとった角は、べつの大きさだよ'],
@@ -236,7 +237,7 @@ function farJob(pl: Place, p: number, q: number): Job {
   return {
     text: `${pl.t}：はかった長さ ${p} m と ${q} m`,
     ask: { text: `${pl.intro(p, q)}\n${pl.ask}` },
-    start: `${pl.name}を、はかれる長さから求める`,
+    start: `はかれる長さから、${pl.name}を求める`,
     solve() {
       const b = steps();
       const { d, F, tags } = stageOf(pl, p, q);
@@ -249,7 +250,7 @@ function farJob(pl: Place, p: number, q: number): Job {
       const first = F.scene({ alt: `${alt}。はかれない所に「？」`, extra: tags(false) });
       b.start([left(`#e{${pl.want}}="？"`)], {
         label: '場面を読む',
-        goal: `${pl.name}を、はかれる長さから求める`,
+        goal: `はかれる長さから、${pl.name}を求める`,
         desc: pl.how,
         fig: first,
       });
@@ -279,7 +280,7 @@ function farJob(pl: Place, p: number, q: number): Job {
       );
       b.add([left(`#e{${pl.want}}`), say('と等しくて、はかれる辺は？'), left(`#e{${pl.want}=${pl.got}}`), say('が言えればよい')], {
         label: '何を示すか決める',
-        goal: 'はかれない辺を、陸の上の辺におきかえる',
+        goal: 'かわりに、はかれる辺を見つける',
         desc: `$${pl.want}$ と $${pl.got}$ を、対応する辺にもつ三角形が2つある。それが合同なら、${goal}`,
         fig: F.scene({ alt: `${alt}。${plainGoal} を示したい`, marks: [...M, { f: pl.goal, role: 'goal', hot: true }], extra: tags(false) }),
         quiz: choose(`$${pl.want}$ の長さを知るには、何を示せばよい？`, goal, [

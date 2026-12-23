@@ -13,6 +13,9 @@ export interface Job {
   start: string;
   solve(): KitSolution;
 }
+/** 題。けた数の多い小数だと長くなりすぎるので、入りきる中で、いちばんくわしいものにする（46字まで） */
+export const titled = (...c: string[]): string => c.find((x) => [...x].length <= 46) ?? c[c.length - 1];
+
 export interface Part {
   kind: Kind;
   read(v: Vals): Job;

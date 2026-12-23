@@ -106,7 +106,7 @@ function angSpots(ps: readonly P2[], g: NonNullable<Shape2['g']>, side: Shape2['
     if (out) {
       /* 頂点の名前（重心の反対がわ）と、わくの左右のはし */
       const v = polar(V[i].o, 15.5, dirOf(G, V[i].o));
-      if (Math.abs(p[0] - v[0]) < V[i].hw + 6 && Math.abs(p[1] - v[1]) < 14) s += 60;
+      if (Math.abs(p[0] - v[0]) < V[i].hw + 8 && Math.abs(p[1] - v[1]) < 16) s += 60;
       if (p[0] - V[i].hw < 1 || p[0] + V[i].hw > FW - 1) s += 200;
       if (tags.some((t) => Math.abs(t.x - p[0]) < t.w + V[i].hw && Math.abs(t.y - p[1]) < 14)) s += 60;
     }
@@ -128,7 +128,7 @@ function angSpots(ps: readonly P2[], g: NonNullable<Shape2['g']>, side: Shape2['
       let best = cost(i, now[i]);
       const C = [0, 0.25, -0.25, 0.5, -0.5].flatMap((k) => [0, 5, 10, 16, 22].map((more) => ({ k, d: least(i, k) + more })));
       /* 外がわ：二等分線の反対の向きから、左右に 45°〜100° ずらした所 */
-      for (const a of [45, 60, 80, 100]) for (const g2 of [180 - a, 180 + a]) for (const d of [17, 21, 26]) C.push({ k: g2 / V[i].to, d });
+      for (const a of [45, 60, 80, 100]) for (const g2 of [180 - a, 180 + a]) for (const d of [17, 21, 26, 31]) C.push({ k: g2 / V[i].to, d });
       for (const c of C) {
         const s = cost(i, c);
         if (s < best - 1e-9) {
@@ -168,8 +168,10 @@ export function shapeEls(id: string, f: Shape2): El[] {
       out.push(ang(`${id}a${i}`, a, o, b, { pen: m.pen, right: true, r: 11, w: m.hot ? 3 : 2, enter: 'fade', ...(m.hot ? { hot: true } : {}), ...op }));
       return;
     }
-    const r = arcR(w, m.n);
-    out.push(ang(`${id}a${i}`, a, o, b, { pen: m.pen, n: m.n ?? 1, r, w: m.hot ? 2.6 : 2, fill: m.hot ? 0.34 : 0.14, ...(m.hot ? { hot: true } : {}), ...op }));
+    /* 90° と書いてある角は、教科書と同じように、四角い印にする */
+    const sq = m.t === '90°' && Math.abs(w - 90) < 0.5 && (m.n ?? 1) === 1;
+    const r = sq ? 11 : arcR(w, m.n);
+    out.push(ang(`${id}a${i}`, a, o, b, { pen: m.pen, ...(sq ? { right: true } : { n: m.n ?? 1 }), r, w: m.hot ? 2.6 : 2, fill: m.hot ? 0.34 : 0.14, ...(m.hot ? { hot: true } : {}), ...op }));
     if (m.t) {
       const e = ang('_', a, o, b),
         mid = (e.a0 + e.a1) / 2,
@@ -220,20 +222,28 @@ export function placeTwo(a: readonly P2[], b: readonly P2[], h: number, o: { m?:
   if (tags) {
     for (let k = m; ; k += 3) {
       const R = placeTwo(a, b, h, { m: k, top });
-      const out = R.some((ps, i) =>
-        tags[i].some((t, j) => {
-          if (!t) return false;
-          const e = sideLab('_', ps[j], ps[(j + 1) % ps.length], t, centroid(ps)),
-            x = e.p[0] + (e.dx ?? 0),
-            y = e.p[1] - (e.dy ?? 0),
-            w = (mWidth(mx(t)) * 14) / 2 + 3;
+      /** 長さの字の場所と、幅の半分 */
+      const spot = (i: number, j: number): { x: number; y: number; w: number } | null => {
+        const t = tags[i][j],
+          ps = R[i];
+        if (!t) return null;
+        const e = sideLab('_', ps[j], ps[(j + 1) % ps.length], t, centroid(ps));
+        return { x: e.p[0] + (e.dx ?? 0), y: e.p[1] - (e.dy ?? 0), w: (mWidth(mx(t)) * 14) / 2 + 3 };
+      };
+      const out = R.some((_, i) =>
+        tags[i].some((_t, j) => {
+          const c = spot(i, j);
+          if (!c) return false;
+          const { x, y, w } = c;
+          /* 左の図の字と、右の図の字が重ならないか */
+          if (i === 0 && tags[1].some((_u, l) => ((z) => !!z && Math.abs(z.x - x) < z.w + w && Math.abs(z.y - y) < 16)(spot(1, l)))) return true;
           /* わくの外に出ないか・となりの図の頂点の名前に重ならないか */
           const q = R[1 - i],
             g = centroid(q);
           return x - w < 0 || x + w > FW || q.some((v) => ((n) => Math.abs(n[0] - x) < w + 5 && Math.abs(n[1] - y) < 15)(polar(v, 15.5, dirOf(g, v))));
         }),
       );
-      if (!out || k > 52) return R;
+      if (!out || k > 62) return R;
     }
   }
   const w = FW / 2 - 2 * m + 12,
