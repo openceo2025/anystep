@@ -15,7 +15,7 @@
 
 計画・いまの状態・次にやることは [docs/PLAN.md](docs/PLAN.md)、単元の作り方は [docs/AUTHORING.md](docs/AUTHORING.md)、学ぶ内容の一覧は [docs/CURRICULUM.md](docs/CURRICULUM.md)、作業のきまりは [CLAUDE.md](CLAUDE.md)、公開のしかたは [docs/DEPLOY.md](docs/DEPLOY.md) にあります。
 
-公開しているのは、いまのところ `https://step.mind-atlas.org/equation/`（方程式STEP）だけです（限定公開。検索に出さない。2026-12-08 から）。ほかの単元とホームは、まだ出していません。
+全50単元とホームを、`https://step.mind-atlas.org/` で限定公開しています（検索に出さない。方程式STEPは 2026-12-08 から、ほかの単元とホームは 2026-12-24 から）。
 
 ## 単元（50）
 
